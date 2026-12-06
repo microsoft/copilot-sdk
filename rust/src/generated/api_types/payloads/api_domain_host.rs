@@ -17,9 +17,9 @@ pub use session_events::{
     McpServerMetadata, McpServerSource, McpServerStatus, McpSkillOrigin, ModelChangeSource,
     ModelProviderKind, ModelProviderRef, OmittedBinaryOmittedReason, PermissionDecisionSource,
     PermissionMode, PermissionPromptRequest, PermissionRule, PermissionSandboxPathGrant,
-    PolicyHelperCapabilities, PolicyHelperFailure, ProviderQuotaState, ReasoningSummary,
-    RemediationAction, SensitivityLabel, SessionLimitsConfig, SessionMode, ShutdownType,
-    SkillSource, TaskBlocker, TaskCompletionOutcome, UsageGetMetricsResult,
+    PolicyHelperCapabilities, PolicyHelperDiagnostic, PolicyHelperFailure, ProviderQuotaState,
+    ReasoningSummary, RemediationAction, SensitivityLabel, SessionLimitsConfig, SessionMode,
+    ShutdownType, SkillSource, TaskBlocker, TaskCompletionOutcome, UsageGetMetricsResult,
     UserInputImageAttachment, UserToolSessionApproval, Verbosity,
 };
 
@@ -6404,6 +6404,9 @@ pub(crate) enum GitHubSecretGistUseCase {
     /// Export debug logs under the existing debug account policy.
     #[serde(rename = "debug")]
     Debug,
+    /// Export a prompt-mode session transcript and report upload errors without a share prefix.
+    #[serde(rename = "export")]
+    Export,
     /// Unknown variant for forward compatibility.
     #[default]
     #[serde(other)]
@@ -6414,13 +6417,14 @@ impl<'de> Deserialize<'de> for GitHubSecretGistUseCase {
         let index = crate::enum_serde::deserialize_variant(
             deserializer,
             "GitHubSecretGistUseCase",
-            &["session", "research", "debug", "Unknown"],
-            Some(3),
+            &["session", "research", "debug", "export", "Unknown"],
+            Some(4),
         )?;
         Ok(match index {
             0 => Self::Session,
             1 => Self::Research,
             2 => Self::Debug,
+            3 => Self::Export,
             _ => Self::Unknown,
         })
     }

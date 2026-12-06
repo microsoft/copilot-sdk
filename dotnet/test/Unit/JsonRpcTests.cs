@@ -679,6 +679,7 @@ public class JsonRpcTests
     {
         var payloads = new[]
         {
+            "\"" + new string('x', 2 * 1024 * 1024) + "\"",
             "null",
             "false",
             "42",

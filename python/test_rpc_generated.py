@@ -98,22 +98,44 @@ from copilot.rpc import (
     SlashCommandTextResult,
     TaskAgentInfo,
     UIElicitationSchemaType,
+    UISnapshot,
     UpdateSubagentSettingsRequest,
     UserSettingsLoadRepoResult,
     UserSettingsRepoHookSources,
+    WorkflowAgentOptions,
 )
 
 
-def test_rpc_third_party_policy_preserves_positional_arguments():
+def test_workflow_agent_options_preserve_existing_positional_arguments():
+    assert WorkflowAgentOptions(None, None, "run").to_dict() == {"label": "run"}
+
+    schema = {"type": "object"}
+    options = WorkflowAgentOptions("explore", None, "run", "model", "high", schema)
+    assert options.to_dict() == {
+        "agent": "explore",
+        "label": "run",
+        "model": "model",
+        "reasoningEffort": "high",
+        "schema": schema,
+    }
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("session_mcp_get_third_party_policy_result", True),
+        ("extensions_begin_process_shutdown_result", 2),
+    ],
+)
+def test_rpc_additions_preserve_positional_arguments(field, value):
     parameters = signature(RPC).parameters
     old_positional = [
         name
         for name, parameter in parameters.items()
-        if parameter.kind == Parameter.POSITIONAL_OR_KEYWORD
-        and name != "session_mcp_get_third_party_policy_result"
+        if parameter.kind == Parameter.POSITIONAL_OR_KEYWORD and name != field
     ]
     values = [object() for _ in old_positional]
-    rpc = RPC(*values, session_mcp_get_third_party_policy_result=True)
+    rpc = RPC(*values, **{field: value})
 
     for name in (
         "session_mcp_external_client_exchange_result",
@@ -121,11 +143,18 @@ def test_rpc_third_party_policy_preserves_positional_arguments():
         "session_mcp_inspect_configuration_request",
     ):
         assert getattr(rpc, name) is values[old_positional.index(name)]
-    assert rpc.session_mcp_get_third_party_policy_result is True
-    assert parameters["session_mcp_get_third_party_policy_result"].kind == Parameter.KEYWORD_ONLY
+    assert getattr(rpc, field) == value
+    assert parameters[field].kind == Parameter.KEYWORD_ONLY
 
 
-def test_rpc_third_party_policy_serialization(monkeypatch):
+@pytest.mark.parametrize(
+    ("field", "wire_name", "value"),
+    [
+        ("session_mcp_get_third_party_policy_result", "SessionMcpGetThirdPartyPolicyResult", False),
+        ("extensions_begin_process_shutdown_result", "ExtensionsBeginProcessShutdownResult", 0),
+    ],
+)
+def test_rpc_optional_additions_serialization(monkeypatch, field, wire_name, value):
     placeholder = Mock()
     placeholder.to_dict.return_value = None
     for name in (
@@ -151,15 +180,46 @@ def test_rpc_third_party_policy_serialization(monkeypatch):
     )
     arguments = [placeholder] * positional_count
     omitted = RPC(*arguments)
-    disabled = RPC(*arguments, session_mcp_get_third_party_policy_result=False)
+    present = RPC(*arguments, **{field: value})
 
-    assert omitted.session_mcp_get_third_party_policy_result is None
-    assert "SessionMcpGetThirdPartyPolicyResult" not in omitted.to_dict()
-    assert disabled.to_dict()["SessionMcpGetThirdPartyPolicyResult"] is False
+    assert getattr(omitted, field) is None
+    assert wire_name not in omitted.to_dict()
+    assert present.to_dict()[wire_name] == value
 
 
 def test_extension_sources_preserve_existing_positional_arguments():
     assert ExtensionSources(None, None, False).to_dict() == {"user": False}
+
+
+def test_ui_snapshot_preserves_existing_positional_arguments():
+    snapshot = UISnapshot(
+        False,
+        0,
+        [],
+        [],
+        [],
+        False,
+        [],
+        [],
+        [],
+        False,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        {"assistant.message": 2},
+        7,
+    )
+
+    assert snapshot.plugin_activation_policy is None
+    assert snapshot.plugin_activation_snapshot is None
+    assert snapshot.primary_event_counts == {"assistant.message": 2}
+    assert snapshot.working_directory_revision == 7
+    assert snapshot.metadata is None
+    assert snapshot.to_dict()["primaryEventCounts"] == {"assistant.message": 2}
+    assert snapshot.to_dict()["workingDirectoryRevision"] == 7
 
 
 def test_utility_model_fields_preserve_existing_positional_arguments():

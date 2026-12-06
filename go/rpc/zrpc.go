@@ -800,7 +800,8 @@ type AcpTelemetryResult struct {
 	SelectionID *string `json:"selectionId,omitempty"`
 }
 
-// Already loaded custom-agent definitions without discovery, plugin admission, or events.
+// Already loaded and selected custom-agent definitions without discovery, plugin admission,
+// or events.
 // Experimental: AgentAvailableSnapshotResult is part of an experimental API and may change
 // or be removed.
 // Internal: AgentAvailableSnapshotResult is an internal SDK API and is not part of the
@@ -810,6 +811,10 @@ type AgentAvailableSnapshotResult struct {
 	// Each record keeps the runtime-owned definition fields, including `hasPromptCallback` and
 	// `hasBuildSystemPrompt` markers for host-registered callbacks.
 	Agents []any `json:"agents"`
+	// Selected custom-agent definition record as the session stores it, with the same callback
+	// markers. Omitted when no custom agent is selected, or when the agents lockdown blocks the
+	// selected agent.
+	SelectedAgent any `json:"selectedAgent,omitempty"`
 }
 
 // Canonical directory where custom agents can be discovered or created, with scope,
@@ -5943,6 +5948,29 @@ type ClientTaskCancelResult struct {
 	Cancelled bool `json:"cancelled"`
 }
 
+// Recorded remote sessions in the order their events must appear.
+// Experimental: CloudTasksAssembleSessionEventsParams is part of an experimental API and
+// may change or be removed.
+// Internal: CloudTasksAssembleSessionEventsParams is an internal SDK API and is not part of
+// the public surface.
+type CloudTasksAssembleSessionEventsParams struct {
+	// Ordered sessions. Sessions with empty logs contribute no events or prompt.
+	// Internal: Sessions is part of the SDK's internal API surface and is not intended for
+	// external use.
+	Sessions []CloudTasksSessionLogsInput `json:"sessions"`
+}
+
+// The event timeline assembled from recorded remote sessions.
+// Experimental: CloudTasksAssembleSessionEventsResult is part of an experimental API and
+// may change or be removed.
+// Internal: CloudTasksAssembleSessionEventsResult is an internal SDK API and is not part of
+// the public surface.
+type CloudTasksAssembleSessionEventsResult struct {
+	// JSON event array with one session.start, followed by ordered prompts and converted logs.
+	// Empty when no logs produce events.
+	EventsJSON string `json:"eventsJson"`
+}
+
 // Inputs for reconstructing host metadata from an accepted cloud task.
 // Experimental: CloudTasksBuildSessionMetadataParams is part of an experimental API and may
 // change or be removed.
@@ -6360,6 +6388,40 @@ type CloudTasksLookupCloudHistoryIDResult struct {
 	TaskID *string `json:"taskId,omitempty"`
 }
 
+// Selects the recorded sessions a host will read for a remote task.
+// Experimental: CloudTasksPlanSessionLogsParams is part of an experimental API and may
+// change or be removed.
+// Internal: CloudTasksPlanSessionLogsParams is an internal SDK API and is not part of the
+// public surface.
+type CloudTasksPlanSessionLogsParams struct {
+	// Remote resource identifier included in the diagnostic result.
+	ResourceID string `json:"resourceId"`
+	// Explicit session order. An empty list falls back to the task's sessions.
+	SessionIDs []string `json:"sessionIds,omitzero"`
+	// Service-owned task record, or null when the task lookup produced no record.
+	Task any `json:"task"`
+}
+
+// Ordered session-log requests without fetching logs or opening a session.
+// Experimental: CloudTasksPlanSessionLogsResult is part of an experimental API and may
+// change or be removed.
+// Internal: CloudTasksPlanSessionLogsResult is an internal SDK API and is not part of the
+// public surface.
+type CloudTasksPlanSessionLogsResult struct {
+	// Diagnostic for the selected sessions, or null when no diagnostic exists.
+	DebugMessage *string `json:"debugMessage,omitempty"`
+	// Whether at least one underlying session was selected.
+	Found bool `json:"found"`
+	// Explicit caller order, or task sessions ordered by creation time.
+	SessionIDs []string `json:"sessionIds"`
+	// Session identifiers and prompts in the selected order.
+	// Internal: SessionLogs is part of the SDK's internal API surface and is not intended for
+	// external use.
+	SessionLogs []CloudTasksSessionLog `json:"sessionLogs"`
+	// Task name, then the first task-session name, or null when neither exists.
+	SessionName *string `json:"sessionName,omitempty"`
+}
+
 // Identifies one resume value to resolve to an openable session, the credential for its
 // Mission Control steps, and the candidates the caller has already rejected.
 // Experimental: CloudTasksResolveResumeTargetParams is part of an experimental API and may
@@ -6571,6 +6633,31 @@ type CloudTasksResumeWorkingDirectory struct {
 	HostType *string `json:"hostType,omitempty"`
 	// Repository in `owner/name` form.
 	Repository *string `json:"repository,omitempty"`
+}
+
+// One selected session and the prompt to insert before its recorded events.
+// Experimental: CloudTasksSessionLog is part of an experimental API and may change or be
+// removed.
+// Internal: CloudTasksSessionLog is an internal SDK API and is not part of the public
+// surface.
+type CloudTasksSessionLog struct {
+	// Task-session prompt, or null when that session has no recorded prompt.
+	Prompt *string `json:"prompt,omitempty"`
+	// Session whose logs the host reads.
+	SessionID string `json:"sessionId"`
+}
+
+// Recorded Mission Control logs and the prompt for one remote session.
+// Experimental: CloudTasksSessionLogsInput is part of an experimental API and may change or
+// be removed.
+// Internal: CloudTasksSessionLogsInput is an internal SDK API and is not part of the public
+// surface.
+type CloudTasksSessionLogsInput struct {
+	// JSON array of Mission Control logs, as returned by cloudTasks.getSessionLogs. Use [] for
+	// absent logs.
+	LogsJSON string `json:"logsJson"`
+	// Prompt to insert before this session's events. Missing, null, or empty inserts no prompt.
+	Prompt *string `json:"prompt,omitempty"`
 }
 
 // Identifies one cloud coding-agent task whose sharing status is to be changed, the status
@@ -9112,6 +9199,13 @@ type ExtensionManagedPolicy struct {
 	Standalone StandaloneExtensionAdmission `json:"standalone"`
 }
 
+// Number of extension hosts signaled across the process.
+// Experimental: ExtensionsBeginProcessShutdownResult is part of an experimental API and may
+// change or be removed.
+// Internal: ExtensionsBeginProcessShutdownResult is an internal SDK API and is not part of
+// the public surface.
+type ExtensionsBeginProcessShutdownResult int64
+
 // Host-owned extension installation inputs. The runtime retains the service, process
 // policy, and connection lifecycle.
 // Experimental: ExtensionsConfigureRequest is part of an experimental API and may change or
@@ -9177,6 +9271,24 @@ type ExtensionsEnableRequest struct {
 type ExtensionsEnableResult struct {
 }
 
+// Retained outcome of the original host's extension reconciliation.
+// Experimental: ExtensionsHostReconciliation is part of an experimental API and may change
+// or be removed.
+// Internal: ExtensionsHostReconciliation is an internal SDK API and is not part of the
+// public surface.
+type ExtensionsHostReconciliation struct {
+	// Shared configuration revision within this runtime host.
+	ConfigurationRevision int64 `json:"configurationRevision"`
+	// Current host preference.
+	// Internal: Mode is part of the SDK's internal API surface and is not intended for external
+	// use.
+	Mode ExtensionHostMode `json:"mode"`
+	// Admission or completion remains pending.
+	Pending bool `json:"pending"`
+	// Running count after completion or adoption. Absent before any outcome.
+	RunningCount *int64 `json:"runningCount,omitempty"`
+}
+
 // Canonical extension policy and readiness for an existing local session.
 // Experimental: ExtensionsHostState is part of an experimental API and may change or be
 // removed.
@@ -9187,6 +9299,8 @@ type ExtensionsHostState struct {
 	ConfigDir *string `json:"configDir,omitempty"`
 	// Extension configuration, session negotiation, or initial extension startup remains active.
 	InitialStartupPending bool `json:"initialStartupPending"`
+	// Retained extension outcome when the original application supplies readiness.
+	Reconciliation *ExtensionsHostReconciliation `json:"reconciliation,omitempty"`
 	// An SDK create or resume explicitly disabled extensions for this session.
 	UserOptedOut bool `json:"userOptedOut"`
 }
@@ -12532,8 +12646,9 @@ type HistorySetCompactionConfigRequest struct {
 	// named provider, another of that provider's model selection IDs. An Azure
 	// provider, a model from a different provider, or a model the session's
 	// catalog or allowed-model policy rejects leaves compaction on the
-	// session's model. Takes precedence over any runtime experiment that picks
-	// a compaction model. Blank values are ignored.
+	// session's model. Takes precedence over the model the runtime picks for
+	// some session models, such as GPT-6 Luna for GPT-6 Astra. Blank values
+	// are ignored.
 	Model *string `json:"model,omitempty"`
 	// Summarization instruction sent as the final user message of a
 	// compaction request, replacing the built-in prompt entirely; the caller
@@ -12906,6 +13021,18 @@ type HostCallbackCaller struct {
 	IsExtension bool `json:"isExtension"`
 }
 
+// Callback file sinks currently stored for the session.
+// Experimental: HostCallbackFileSinksResult is part of an experimental API and may change
+// or be removed.
+// Internal: HostCallbackFileSinksResult is an internal SDK API and is not part of the
+// public surface.
+type HostCallbackFileSinksResult struct {
+	// Session events log directory override, when one is set.
+	EventsLogDirectory *string `json:"eventsLogDirectory,omitempty"`
+	// Trajectory output file, when one is set.
+	TrajectoryFile *string `json:"trajectoryFile,omitempty"`
+}
+
 // Experimental: HostCallbacksRegisterApplicationResult is part of an experimental API and
 // may change or be removed.
 // Internal: HostCallbacksRegisterApplicationResult is an internal SDK API and is not part
@@ -13111,6 +13238,20 @@ type HostExitedNotification struct {
 type HostExitedResult struct {
 }
 
+// Runtime identity of one foreground publication.
+// Experimental: HostForegroundSessionPublication is part of an experimental API and may
+// change or be removed.
+// Internal: HostForegroundSessionPublication is an internal SDK API and is not part of the
+// public surface.
+type HostForegroundSessionPublication struct {
+	// Identity of this publication, including repeated selection of the same session.
+	SelectionID int64 `json:"selectionId"`
+	// Canonical session incarnation admitted by this publication.
+	SessionGeneration int64 `json:"sessionGeneration"`
+	// Session displayed by this view.
+	SessionID string `json:"sessionId"`
+}
+
 // A request to select a session in the controller's user interface.
 // Experimental: HostForegroundSessionRequest is part of an experimental API and may change
 // or be removed.
@@ -13130,6 +13271,20 @@ type HostForegroundSessionResult struct {
 	Error *string `json:"error,omitempty"`
 	// Whether the controller selected the requested SDK session or cleared its selection.
 	Success bool `json:"success"`
+}
+
+// Outcome of an explicit foreground publication or conditional clear.
+// Experimental: HostForegroundSessionUpdate is part of an experimental API and may change
+// or be removed.
+// Internal: HostForegroundSessionUpdate is an internal SDK API and is not part of the
+// public surface.
+type HostForegroundSessionUpdate struct {
+	// False when the expected publication or session incarnation has changed.
+	Applied bool `json:"applied"`
+	// New identity when returnPublication is enabled.
+	// Internal: Publication is part of the SDK's internal API surface and is not intended for
+	// external use.
+	Publication *HostForegroundSessionPublication `json:"publication,omitempty"`
 }
 
 // Private credentials delivered only to a runtime-owned Mission Control hosting participant.
@@ -13838,16 +13993,25 @@ type HostSessionSummary struct {
 // Internal: HostSetForegroundSessionRequest is an internal SDK API and is not part of the
 // public surface.
 type HostSetForegroundSessionRequest struct {
+	// Clear only this matching publication and session incarnation. Requires a null sessionId.
+	// Internal: ExpectedPublication is part of the SDK's internal API surface and is not
+	// intended for external use.
+	ExpectedPublication *HostForegroundSessionPublication `json:"expectedPublication,omitempty"`
+	// Return a new publication identity for conditional cleanup. Requires a non-null sessionId.
+	// Defaults to false.
+	// Internal: ReturnPublication is part of the SDK's internal API surface and is not intended
+	// for external use.
+	ReturnPublication *bool `json:"returnPublication,omitempty"`
 	// Existing local session, or null to clear the foreground selection.
 	SessionID *string `json:"sessionId"`
 }
 
+// Null by default, or the outcome of an explicit publication or conditional clear.
 // Experimental: HostSetForegroundSessionResult is part of an experimental API and may
 // change or be removed.
 // Internal: HostSetForegroundSessionResult is an internal SDK API and is not part of the
 // public surface.
-type HostSetForegroundSessionResult struct {
-}
+type HostSetForegroundSessionResult = *HostForegroundSessionUpdate
 
 // Changes remote session creation admission without disconnecting clients.
 // Experimental: HostSetSessionCreationPolicyRequest is part of an experimental API and may
@@ -16211,6 +16375,9 @@ type ManagedSettingsIngestResult struct {
 	PolicyHelperAuthority *ManagedSettingsPolicyHelperAuthority `json:"policyHelperAuthority,omitempty"`
 	// A policy helper is configured for this host.
 	PolicyHelperConfigured bool `json:"policyHelperConfigured"`
+	// User-facing warnings the policy helper reported with a successful result in this
+	// ingestion. Omitted when it reported none.
+	PolicyHelperDiagnostics []PolicyHelperDiagnostic `json:"policyHelperDiagnostics,omitzero"`
 	// The policy helper's failure must be treated as fail-closed rather than ignored.
 	PolicyHelperFailClosed bool `json:"policyHelperFailClosed"`
 	// Structured latest Policy Helper failure for this ingestion, when one occurred.
@@ -16531,6 +16698,10 @@ type ManagedSettingsResolvedData struct {
 	// Explicit Policy Helper structured-failure and recheck capabilities supported by this
 	// runtime.
 	PolicyHelperCapabilities *PolicyHelperCapabilities `json:"policyHelperCapabilities,omitempty"`
+	// User-facing warnings the Policy Helper reported with the helper-derived policy in this
+	// snapshot. Read only when policyHelperCapabilities.diagnostics is true. Diagnostics never
+	// change which managed settings apply.
+	PolicyHelperDiagnostics []PolicyHelperDiagnostic `json:"policyHelperDiagnostics,omitzero"`
 	// The latest unresolved Policy Helper failure for this exact policy context. It remains
 	// present across retained-policy refresh failures and clears only after fresh success or
 	// authoritative removal.
@@ -16767,6 +16938,9 @@ type ManagedSettingsResolveStartupPolicyResult struct {
 	// The permissions layer specifically could not be confirmed, so permission gates apply
 	// their fail-closed posture.
 	PermissionPolicyUndetermined bool `json:"permissionPolicyUndetermined"`
+	// Warnings the Policy Helper reported with a successful result in this startup resolution.
+	// Omitted when it reported none.
+	PolicyHelperDiagnostics []PolicyHelperDiagnostic `json:"policyHelperDiagnostics,omitzero"`
 	// Structured latest Policy Helper failure for this startup resolution, when one occurred.
 	PolicyHelperFailure *PolicyHelperFailure `json:"policyHelperFailure,omitempty"`
 	// The policy helper was configured but could not be run, or its output could not be read.
@@ -17620,6 +17794,25 @@ type MCPConfigSourceDiagnostic struct {
 	Reason string `json:"reason"`
 }
 
+// The session's host-provided MCP configuration and its reload revision.
+// Experimental: MCPConfigState is part of an experimental API and may change or be removed.
+// Internal: MCPConfigState is an internal SDK API and is not part of the public surface.
+type MCPConfigState struct {
+	// Whether a host-driven MCP load has completed for this session.
+	Ensured bool `json:"ensured"`
+	// The built-in GitHub MCP tool configuration, when one is set.
+	GitHubMCPToolConfig any `json:"githubMcpToolConfig,omitempty"`
+	// Whether the user widened the built-in GitHub MCP tool surface.
+	GitHubMCPUserOverride bool `json:"githubMcpUserOverride"`
+	// The host-provided MCP server map, when one is set.
+	MCPServers any `json:"mcpServers,omitempty"`
+	// Whether this session owns its MCP host rather than borrowing a parent host.
+	OwnsHost bool `json:"ownsHost"`
+	// Opaque reload revision. With `awaitReload`, the revision of the admitted configuration.
+	// Without it, a readiness token that also changes while managed MCP policy input is pending.
+	ReloadRevision string `json:"reloadRevision"`
+}
+
 // MCP server name and replacement configuration to write to user configuration.
 // Experimental: MCPConfigUpdateRequest is part of an experimental API and may change or be
 // removed.
@@ -18367,6 +18560,18 @@ type MCPFilteredServer struct {
 	Reason string `json:"reason"`
 	// PII-free filter reason
 	RedactedReason *string `json:"redactedReason,omitempty"`
+}
+
+// Selects whether the MCP configuration state read waits for an in-flight reload.
+// Experimental: MCPGetConfigStateRequest is part of an experimental API and may change or
+// be removed.
+// Internal: MCPGetConfigStateRequest is an internal SDK API and is not part of the public
+// surface.
+type MCPGetConfigStateRequest struct {
+	// Wait until no reload holds the session's MCP reload lock, then read the admitted
+	// configuration and its reload revision. When omitted or false, read the current state
+	// without waiting.
+	AwaitReload *bool `json:"awaitReload,omitempty"`
 }
 
 // Explicit host approval for account-authenticated MCP endpoints.
@@ -21991,6 +22196,72 @@ type MemoryImportResult struct {
 	Records []MemoryImportItemResult `json:"records"`
 }
 
+// Outcome of an emergency compaction attempt that `memoryPressure.respond` started.
+// Experimental: MemoryPressureFinishCompactionRequest is part of an experimental API and
+// may change or be removed.
+// Internal: MemoryPressureFinishCompactionRequest is an internal SDK API and is not part of
+// the public surface.
+type MemoryPressureFinishCompactionRequest struct {
+	// Attempt that `memoryPressure.respond` returned.
+	Attempt int64 `json:"attempt"`
+	// Why the attempt failed. Allowed only with a `failure` outcome.
+	// Internal: FailureKind is part of the SDK's internal API surface and is not intended for
+	// external use.
+	FailureKind *MemoryPressureFailureKind `json:"failureKind,omitempty"`
+	// How the attempt ended.
+	// Internal: Outcome is part of the SDK's internal API surface and is not intended for
+	// external use.
+	Outcome MemoryPressureCompactionOutcome `json:"outcome"`
+}
+
+// Result of finishing an emergency compaction attempt.
+// Experimental: MemoryPressureFinishCompactionResult is part of an experimental API and may
+// change or be removed.
+// Internal: MemoryPressureFinishCompactionResult is an internal SDK API and is not part of
+// the public surface.
+type MemoryPressureFinishCompactionResult struct {
+	// Outcome the session's governor recorded.
+	// Internal: RecordedOutcome is part of the SDK's internal API surface and is not intended
+	// for external use.
+	RecordedOutcome MemoryPressureRecordedOutcome `json:"recordedOutcome"`
+}
+
+// A memory-pressure response that the host ended before it asked for a runtime decision.
+// Experimental: MemoryPressureReportReliefRequest is part of an experimental API and may
+// change or be removed.
+// Internal: MemoryPressureReportReliefRequest is an internal SDK API and is not part of the
+// public surface.
+type MemoryPressureReportReliefRequest struct {
+	// How the host ended the response.
+	// Internal: Outcome is part of the SDK's internal API surface and is not intended for
+	// external use.
+	Outcome MemoryPressureReliefOutcome `json:"outcome"`
+	// Number of host cache items released, for a `relieved_by_host` outcome.
+	ReleasedCount *int64 `json:"releasedCount,omitempty"`
+}
+
+// Host heap reading for a memory-pressure response that host relief did not clear.
+// Experimental: MemoryPressureRespondRequest is part of an experimental API and may change
+// or be removed.
+// Internal: MemoryPressureRespondRequest is an internal SDK API and is not part of the
+// public surface.
+type MemoryPressureRespondRequest struct {
+	// Whether the host heap is at or above its critical threshold. Critical pressure skips the
+	// wait for retired agents to finish tearing down and the session's compaction cooldown.
+	CriticalPressure bool `json:"criticalPressure"`
+}
+
+// The runtime's decision for a memory-pressure response.
+// Experimental: MemoryPressureRespondResult is part of an experimental API and may change
+// or be removed.
+// Internal: MemoryPressureRespondResult is an internal SDK API and is not part of the
+// public surface.
+type MemoryPressureRespondResult struct {
+	// Emergency compaction attempt the host must run and then finish with
+	// `memoryPressure.finishCompaction`. Absent when the runtime started no compaction.
+	Attempt *int64 `json:"attempt,omitempty"`
+}
+
 // A memory the agent stored after validation, secret filtering and approval.
 // Experimental: MemoryStoreRequest is part of an experimental API and may change or be
 // removed.
@@ -22758,6 +23029,18 @@ type ModelGenerateBranchSlugRequest struct {
 type ModelGenerateBranchSlugResult struct {
 	// Branch slug under the runtime's existing fallback policy.
 	Slug string `json:"slug"`
+}
+
+// The complementary-family critic model for the session's selected model.
+// Experimental: ModelGetComplementaryCriticResult is part of an experimental API and may
+// change or be removed.
+// Internal: ModelGetComplementaryCriticResult is an internal SDK API and is not part of the
+// public surface.
+type ModelGetComplementaryCriticResult struct {
+	// The critic model ID. Omitted when the session has no cached model catalog, when the
+	// catalog has no supported price category for the selected model, or when the
+	// complementary critic is not in the catalog.
+	ModelID *string `json:"modelId,omitempty"`
 }
 
 // Optional caller inputs for the current model snapshot.
@@ -27446,12 +27729,37 @@ type PluginUpdateResult struct {
 // Experimental: PolicyHelperCapabilities is part of an experimental API and may change or
 // be removed.
 type PolicyHelperCapabilities struct {
+	// The runtime reports policyHelperDiagnostics on managed-settings events and snapshots.
+	// When true, a missing list means the helper reported no diagnostics.
+	Diagnostics *bool `json:"diagnostics,omitempty"`
 	// The runtime supports session.managedSettings.recheckPolicyHelper for a fresh scoped
 	// helper evaluation.
 	Recheck bool `json:"recheck"`
 	// The runtime emits PolicyHelperFailure on shared managed-settings snapshots and applicable
 	// structured operation errors.
 	StructuredFailure bool `json:"structuredFailure"`
+}
+
+// One user-facing notice a Policy Helper reported with a successful result. Diagnostics
+// never change which managed settings apply. Helper-authored text and links are bounded but
+// untrusted; render text as plain text and keep it and links out of host logs, mirrors, and
+// telemetry. Never execute it or add it to model context.
+// Experimental: PolicyHelperDiagnostic is part of an experimental API and may change or be
+// removed.
+type PolicyHelperDiagnostic struct {
+	// Stable bounded helper-defined identifier. Not globally unique.
+	Code string `json:"code"`
+	// Optional explicit validated additional-information link. URLs embedded in other text are
+	// not links.
+	HelpLink *PolicyHelperHelpLink `json:"helpLink,omitempty"`
+	// Bounded helper-authored plain-text explanation.
+	Message string `json:"message"`
+	// Optional bounded helper-authored plain-text recovery guidance. It is explanatory and must
+	// not be executed automatically.
+	Remediation *string `json:"remediation,omitempty"`
+	// Helper-requested presentation severity. Known values are warning and info; treat an
+	// absent or unknown value as warning.
+	Severity *string `json:"severity,omitempty"`
 }
 
 // The latest unresolved Policy Helper failure for this policy context. Helper-authored text
@@ -27699,6 +28007,16 @@ type ProtocolMarkerSectionOverrideTransform struct {
 func (ProtocolMarkerSectionOverrideTransform) protocolMarkerSectionOverride() {}
 func (ProtocolMarkerSectionOverrideTransform) Action() ProtocolMarkerSectionOverrideAction {
 	return ProtocolMarkerSectionOverrideActionTransform
+}
+
+// Opt into programmatic tool calling.
+// Experimental: ProtocolProgrammaticToolCallingOptions is part of an experimental API and
+// may change or be removed.
+type ProtocolProgrammaticToolCallingOptions struct {
+	// Opt in to programmatic tool calling, which exposes the `run_program` tool so the model
+	// can call tools from a short program. Disabled by default for SDK sessions. Re-supply
+	// after a cold resume.
+	Enabled *bool `json:"enabled,omitempty"`
 }
 
 // Experimental: ProtocolSectionOverride is part of an experimental API and may change or be
@@ -30417,9 +30735,20 @@ type RuntimeHostConfiguration struct {
 	// Hook default for SDK creation and cold resume. Raw sessions.open retains its existing
 	// defaults.
 	SessionLifecycleMode *SessionLifecycleMode `json:"sessionLifecycleMode,omitempty"`
+	// Use the runtime's CLI capability defaults unless sessionCapabilities is explicit.
+	// Internal: UseCLISessionCapabilities is part of the SDK's internal API surface and is not
+	// intended for external use.
+	UseCLISessionCapabilities *bool `json:"useCliSessionCapabilities,omitempty"`
 	// Working directory for host defaults and relative launcher paths; does not change process
 	// cwd.
 	WorkingDirectory *string `json:"workingDirectory,omitempty"`
+}
+
+// Experimental: RuntimeHostDrainSessionTelemetryResult is part of an experimental API and
+// may change or be removed.
+// Internal: RuntimeHostDrainSessionTelemetryResult is an internal SDK API and is not part
+// of the public surface.
+type RuntimeHostDrainSessionTelemetryResult struct {
 }
 
 // Host experiment audience inputs. These values do not contain credentials.
@@ -30961,6 +31290,21 @@ type SandboxFilterPickerCandidatesResult struct {
 	Allowed []bool `json:"allowed"`
 }
 
+// The fixed command that makes one manual host change. The runtime builds it only from its
+// own table.
+// Experimental: SandboxFixCommand is part of an experimental API and may change or be
+// removed.
+type SandboxFixCommand struct {
+	// Program and arguments to run without a surrounding shell, in an interactive terminal.
+	// Starts with `sudo` unless the runtime runs as root, so any password prompt appears in
+	// that terminal.
+	Argv []string `json:"argv"`
+	// True when the change weakens a security setting for every program on the machine, such as
+	// allowing unprivileged user namespaces. Ask for consent to it separately, and never run it
+	// as part of a package install.
+	LowersSecurity bool `json:"lowersSecurity"`
+}
+
 // How shell commands start under the managed learning policy.
 // Experimental: SandboxGetLearningModeStartResult is part of an experimental API and may
 // change or be removed.
@@ -31120,6 +31464,21 @@ type SandboxHostSupport struct {
 	// Whether a process-containment backend is usable on this host: Seatbelt on macOS,
 	// Bubblewrap on Linux, or ProcessContainer on Windows.
 	Supported bool `json:"supported"`
+}
+
+// The fixed command that installs every requirement whose fix is `install`. The runtime
+// builds it only from its own package table.
+// Experimental: SandboxInstallPlan is part of an experimental API and may change or be
+// removed.
+type SandboxInstallPlan struct {
+	// Program and arguments to run without a surrounding shell, in an interactive terminal.
+	// Starts with `sudo` unless the runtime runs as root, so any password prompt appears in
+	// that terminal; the package manager itself runs non-interactively.
+	Argv []string `json:"argv"`
+	// The host's package manager: `apt`, `dnf`, `yum`, `zypper` or `pacman`.
+	PackageManager string `json:"packageManager"`
+	// Packages the command installs.
+	Packages []string `json:"packages"`
 }
 
 // Request for an admitted host to use its original remote sandbox owner.
@@ -31528,6 +31887,69 @@ type SandboxProxySecretSaveResult struct {
 	StoredInKeychain bool `json:"storedInKeychain"`
 }
 
+// One host dependency of the command sandbox.
+// Experimental: SandboxRequirement is part of an experimental API and may change or be
+// removed.
+type SandboxRequirement struct {
+	// What the host has, such as an installed version. Absent when missing or unknown.
+	Actual *string `json:"actual,omitempty"`
+	// What is wrong and, for a manual fix, what to change.
+	Detail *string `json:"detail,omitempty"`
+	// What the sandbox needs, such as `≥ 0.5.0` or `read/write`.
+	Expected *string `json:"expected,omitempty"`
+	// How to fix it when it is not met.
+	Fix SandboxRequirementFix `json:"fix"`
+	// Command that makes the manual change `detail` describes, such as loading a kernel module
+	// or setting a sysctl. Present only when `fix` is `manual`, the runtime knows the command,
+	// and this user can become root on the kernel it changes; never in a container.
+	FixCommand *SandboxFixCommand `json:"fixCommand,omitempty"`
+	// Stable identifier. Known values: `bubblewrap`, `slirp4netns`, `util_linux`, `iproute2`,
+	// `iptables`, `iptables_backend`, `nf_conntrack`, `dev_net_tun`, `namespaces` and
+	// `shell_tools`. Later runtimes can add identifiers.
+	ID string `json:"id"`
+	// The kind of dependency.
+	Kind SandboxRequirementKind `json:"kind"`
+	// Human-readable name.
+	Label string `json:"label"`
+	// Package that provides it on this host's package manager, when known.
+	Package *string `json:"package,omitempty"`
+	// Whether the requirement is met.
+	Status SandboxRequirementStatus `json:"status"`
+}
+
+// Every host dependency of the command sandbox and how to install the missing ones. Only
+// Linux has installable dependencies; other platforms report no requirements.
+// Experimental: SandboxRequirementsReport is part of an experimental API and may change or
+// be removed.
+type SandboxRequirementsReport struct {
+	// Why the sandbox cannot run on this host whatever is installed, such as Alpine Linux, or
+	// on other platforms the host's unsupported reason.
+	BlockedReason *string `json:"blockedReason,omitempty"`
+	// Command that installs the requirements whose fix is `install`. Absent when nothing can be
+	// installed.
+	Install *SandboxInstallPlan `json:"install,omitempty"`
+	// Each requirement, in display order. Empty when `blockedReason` is set and on platforms
+	// other than Linux.
+	Requirements []SandboxRequirement `json:"requirements"`
+}
+
+// Result of running the sandbox for real to check that its host dependencies work.
+// Experimental: SandboxRequirementsVerification is part of an experimental API and may
+// change or be removed.
+type SandboxRequirementsVerification struct {
+	// The checks that ran, in order. Empty on platforms other than Linux, where `passed`
+	// reports host support.
+	Checks []SandboxVerificationCheck `json:"checks"`
+	// Whether every check except `network` passed. Whether the host is online says nothing
+	// about the sandbox, so `network` never decides readiness.
+	Passed bool `json:"passed"`
+	// True when every check passed but this runtime process still reports the sandbox as
+	// unsupported, because it probed the host before the fix. Restart the process so sessions
+	// can use the sandbox and the unsupported warning stops. A network capability the process
+	// refused is re-checked in place and never requires a restart.
+	RestartRequired bool `json:"restartRequired"`
+}
+
 // Saved preference to adopt after clearing this session's temporary choices.
 // Experimental: SandboxResetSessionChoicesRequest is part of an experimental API and may
 // change or be removed.
@@ -31746,6 +32168,23 @@ type SandboxUnsupportedStartupNoticeResult struct {
 	// force actually allows. Absent when this machine supports a sandbox, so a host can call
 	// unconditionally and print only what it gets.
 	Notice *string `json:"notice,omitempty"`
+}
+
+// One step of sandbox verification.
+// Experimental: SandboxVerificationCheck is part of an experimental API and may change or
+// be removed.
+type SandboxVerificationCheck struct {
+	// Why the check failed. Present only when `passed` is false.
+	Detail *string `json:"detail,omitempty"`
+	// Known values, in order: `bwrap` (a Bubblewrap sandbox starts), `sandboxFilesystem` (a
+	// sandbox writes a read/write path and is refused a read-only and a denied one),
+	// `sandboxNetwork` (a sandbox with a private network starts and, when the host reaches the
+	// probe URL without a proxy, reaches it too) and `network` (the host reaches the probe URL
+	// without the sandbox; reported only when curl is installed, and informational). Later
+	// runtimes can add identifiers.
+	ID string `json:"id"`
+	// Whether the check succeeded.
+	Passed bool `json:"passed"`
 }
 
 // Request to add a model to the server-owned saved provider configuration.
@@ -33004,6 +33443,8 @@ type SessionExtensionsGetHostStateResult struct {
 	ConfigDir *string `json:"configDir,omitempty"`
 	// Extension configuration, session negotiation, or initial extension startup remains active.
 	InitialStartupPending bool `json:"initialStartupPending"`
+	// Retained extension outcome when the original application supplies readiness.
+	Reconciliation *ExtensionsHostReconciliation `json:"reconciliation,omitempty"`
 	// An SDK create or resume explicitly disabled extensions for this session.
 	UserOptedOut bool `json:"userOptedOut"`
 }
@@ -33729,6 +34170,11 @@ type SessionGitHubAuthResolveCurrentStateRequest struct {
 type SessionGitHubAuthSwitchToAuthResult struct {
 }
 
+// Whether this call claimed the staff-mode activation notice.
+// Experimental: SessionGitHubAuthWaitForStaffModeActivationResult is part of an
+// experimental API and may change or be removed.
+type SessionGitHubAuthWaitForStaffModeActivationResult bool
+
 // Requests confirmation before a handoff uses a different local repository.
 // Experimental: SessionHandoffConfirmationRequest is part of an experimental API and may
 // change or be removed.
@@ -33808,6 +34254,18 @@ type SessionHistoryImportConversationResult struct {
 // Experimental: SessionHistorySetCompactionConfigResult is part of an experimental API and
 // may change or be removed.
 type SessionHistorySetCompactionConfigResult struct {
+}
+
+// Callback file sinks currently stored for the session.
+// Experimental: SessionHostGetCallbackFileSinksResult is part of an experimental API and
+// may change or be removed.
+// Internal: SessionHostGetCallbackFileSinksResult is an internal SDK API and is not part of
+// the public surface.
+type SessionHostGetCallbackFileSinksResult struct {
+	// Session events log directory override, when one is set.
+	EventsLogDirectory *string `json:"eventsLogDirectory,omitempty"`
+	// Trajectory output file, when one is set.
+	TrajectoryFile *string `json:"trajectoryFile,omitempty"`
 }
 
 // Transient controls owned by the original embedding host.
@@ -35155,6 +35613,73 @@ type SessionMemoryImportRecordResult struct {
 	Status MemoryImportStatus `json:"status"`
 }
 
+// Outcome of an emergency compaction attempt that `memoryPressure.respond` started.
+// Experimental: SessionMemoryPressureFinishCompactionRequest is part of an experimental API
+// and may change or be removed.
+// Internal: SessionMemoryPressureFinishCompactionRequest is an internal SDK API and is not
+// part of the public surface.
+type SessionMemoryPressureFinishCompactionRequest struct {
+	// Attempt that `memoryPressure.respond` returned.
+	Attempt int64 `json:"attempt"`
+	// Why the attempt failed. Allowed only with a `failure` outcome.
+	FailureKind *MemoryPressureFailureKind `json:"failureKind,omitempty"`
+	// How the attempt ended.
+	Outcome MemoryPressureCompactionOutcome `json:"outcome"`
+}
+
+// Result of finishing an emergency compaction attempt.
+// Experimental: SessionMemoryPressureFinishCompactionResult is part of an experimental API
+// and may change or be removed.
+// Internal: SessionMemoryPressureFinishCompactionResult is an internal SDK API and is not
+// part of the public surface.
+type SessionMemoryPressureFinishCompactionResult struct {
+	// Outcome the session's governor recorded.
+	// Internal: RecordedOutcome is part of the SDK's internal API surface and is not intended
+	// for external use.
+	RecordedOutcome MemoryPressureRecordedOutcome `json:"recordedOutcome"`
+}
+
+// A memory-pressure response that the host ended before it asked for a runtime decision.
+// Experimental: SessionMemoryPressureReportReliefRequest is part of an experimental API and
+// may change or be removed.
+// Internal: SessionMemoryPressureReportReliefRequest is an internal SDK API and is not part
+// of the public surface.
+type SessionMemoryPressureReportReliefRequest struct {
+	// How the host ended the response.
+	Outcome MemoryPressureReliefOutcome `json:"outcome"`
+	// Number of host cache items released, for a `relieved_by_host` outcome.
+	ReleasedCount *int64 `json:"releasedCount,omitempty"`
+}
+
+// Experimental: SessionMemoryPressureReportReliefResult is part of an experimental API and
+// may change or be removed.
+// Internal: SessionMemoryPressureReportReliefResult is an internal SDK API and is not part
+// of the public surface.
+type SessionMemoryPressureReportReliefResult struct {
+}
+
+// Host heap reading for a memory-pressure response that host relief did not clear.
+// Experimental: SessionMemoryPressureRespondRequest is part of an experimental API and may
+// change or be removed.
+// Internal: SessionMemoryPressureRespondRequest is an internal SDK API and is not part of
+// the public surface.
+type SessionMemoryPressureRespondRequest struct {
+	// Whether the host heap is at or above its critical threshold. Critical pressure skips the
+	// wait for retired agents to finish tearing down and the session's compaction cooldown.
+	CriticalPressure bool `json:"criticalPressure"`
+}
+
+// The runtime's decision for a memory-pressure response.
+// Experimental: SessionMemoryPressureRespondResult is part of an experimental API and may
+// change or be removed.
+// Internal: SessionMemoryPressureRespondResult is an internal SDK API and is not part of
+// the public surface.
+type SessionMemoryPressureRespondResult struct {
+	// Emergency compaction attempt the host must run and then finish with
+	// `memoryPressure.finishCompaction`. Absent when the runtime started no compaction.
+	Attempt *int64 `json:"attempt,omitempty"`
+}
+
 // Working directory context options. Git access follows the original session host's
 // authority.
 // Experimental: SessionMetadataGetWorkingDirectoryContextRequest is part of an experimental
@@ -35358,6 +35883,18 @@ type SessionModelGenerateBranchSlugRequest struct {
 type SessionModelGenerateBranchSlugResult struct {
 	// Branch slug under the runtime's existing fallback policy.
 	Slug string `json:"slug"`
+}
+
+// The complementary-family critic model for the session's selected model.
+// Experimental: SessionModelGetComplementaryCriticResult is part of an experimental API and
+// may change or be removed.
+// Internal: SessionModelGetComplementaryCriticResult is an internal SDK API and is not part
+// of the public surface.
+type SessionModelGetComplementaryCriticResult struct {
+	// The critic model ID. Omitted when the session has no cached model catalog, when the
+	// catalog has no supported price category for the selected model, or when the
+	// complementary critic is not in the catalog.
+	ModelID *string `json:"modelId,omitempty"`
 }
 
 // SessionModelGetCurrentRequest is an alias for ModelGetCurrentRequest.
@@ -37394,6 +37931,15 @@ type SessionSettingsRepoSnapshot struct {
 type SessionSettingsSnapshot struct {
 	// Name of the SDK client that created the session.
 	ClientName *string `json:"clientName,omitempty"`
+	// Copilot API endpoint URL the session is pinned to, when one is set. Userinfo, query and
+	// fragment are removed because they can carry secrets.
+	// Internal: CopilotURL is part of the SDK's internal API surface and is not intended for
+	// external use.
+	CopilotURL *string `json:"copilotUrl,omitempty"`
+	// Whether the session's events log also records events from its subagents.
+	// Internal: EventsLogIncludesSubagents is part of the SDK's internal API surface and is not
+	// intended for external use.
+	EventsLogIncludesSubagents *bool `json:"eventsLogIncludesSubagents,omitempty"`
 	// Redacted job settings.
 	Job SessionSettingsJobSnapshot `json:"job"`
 	// Redacted model routing settings.
@@ -37886,10 +38432,32 @@ type SessionSkillsSourceGetDiagnosticsRequest struct {
 	AttachID int64 `json:"attachId"`
 }
 
+// Cheap activity flags from one canonical local session.
+// Experimental: SessionsListActiveActivity is part of an experimental API and may change or
+// be removed.
+type SessionsListActiveActivity struct {
+	// Whether a turn, queue processor, or other resume work is active.
+	HasActiveResumeWork bool `json:"hasActiveResumeWork"`
+	// Native identity of this session.
+	SessionID string `json:"sessionId"`
+	// Whether this session's agent turn is active, excluding its queue processor.
+	TurnControllerActive bool `json:"turnControllerActive"`
+}
+
+// Optional private projections of canonical live membership.
+// Experimental: SessionsListActiveRequest is part of an experimental API and may change or
+// be removed.
+type SessionsListActiveRequest struct {
+	// Include cheap activity flags. Only the original runtime controller may request them.
+	IncludeActivity *bool `json:"includeActivity,omitempty"`
+}
+
 // Canonical live membership owned by this runtime engine.
 // Experimental: SessionsListActiveResult is part of an experimental API and may change or
 // be removed.
 type SessionsListActiveResult struct {
+	// Requested activity flags. Omitted by default; unreadable state fails the request.
+	Activity []SessionsListActiveActivity `json:"activity,omitzero"`
 	// Native identities of the engine's live sessions, including protocol-created sessions.
 	SessionIDs []string `json:"sessionIds"`
 }
@@ -38613,6 +39181,10 @@ type SessionUpdateToolOptions struct {
 	// Larger results are persisted as a metadata-only marker and shown to the model as a short
 	// text note. Defaults to 10 MB.
 	MaxInlineBinaryBytes *int64 `json:"maxInlineBinaryBytes,omitempty"`
+	// Opt in to programmatic tool calling, which exposes the `run_program` tool so the model can
+	// call tools from a short program. Omitted values preserve the current setting. Re-supply on
+	// cold resume.
+	ProgrammaticToolCalling *ProtocolProgrammaticToolCallingOptions `json:"programmaticToolCalling,omitempty"`
 	// Per-session settings for built-in shell tools.
 	Shell *ShellOptions `json:"shell,omitempty"`
 	// PowerShell process flags applied to built-in and user-requested shell commands.
@@ -42717,6 +43289,9 @@ type UISnapshot struct {
 	IsExperimentalMode *bool `json:"isExperimentalMode,omitempty"`
 	// Whether the session's current telemetry pipeline accepts events.
 	IsSessionTelemetryEnabled *bool `json:"isSessionTelemetryEnabled,omitempty"`
+	// Canonical identifying state and retained workspace metadata without a disk read. Older
+	// runtimes can omit it.
+	Metadata *SessionMetadataSnapshot `json:"metadata,omitempty"`
 	// Unanswered elicitation requests, including their source and runtime request IDs.
 	PendingElicitationRequests []UIPendingElicitation `json:"pendingElicitationRequests"`
 	// Unanswered plan-approval requests, including their runtime request IDs.
@@ -42731,6 +43306,10 @@ type UISnapshot struct {
 	PrimaryEventCounts map[string]int64 `json:"primaryEventCounts,omitzero"`
 	// Whether the session currently processes queued or active messages.
 	Processing bool `json:"processing"`
+	// Repository roots the current hook generation uses, absent without a hook processor.
+	// Internal: RepoHookRoots is part of the SDK's internal API surface and is not intended for
+	// external use.
+	RepoHookRoots []string `json:"repoHookRoots,omitzero"`
 	// Long-lived services and their current status, progress, and display logs.
 	ServiceTasks []UIServiceTask `json:"serviceTasks"`
 	// Background agents managed by the session's sidekick registry.
@@ -47541,6 +48120,21 @@ const (
 	EventsReadViewReplay EventsReadView = "replay"
 )
 
+// Extension preference, independent of workspace readiness.
+// Experimental: ExtensionHostMode is part of an experimental API and may change or be
+// removed.
+// Internal: ExtensionHostMode is an internal SDK API and is not part of the public surface.
+type ExtensionHostMode string
+
+const (
+	// Do not run extension processes or offer management tools.
+	ExtensionHostModeDisabled ExtensionHostMode = "disabled"
+	// Run extension processes and offer management tools.
+	ExtensionHostModeLoadAndAugment ExtensionHostMode = "load_and_augment"
+	// Run extension processes without management tools.
+	ExtensionHostModeLoadOnly ExtensionHostMode = "load_only"
+)
+
 // Extension provenance.
 // Experimental: ExtensionSource is part of an experimental API and may change or be removed.
 type ExtensionSource string
@@ -48085,6 +48679,8 @@ type GitHubSecretGistUseCase string
 const (
 	// Export debug logs under the existing debug account policy.
 	GitHubSecretGistUseCaseDebug GitHubSecretGistUseCase = "debug"
+	// Export a prompt-mode session transcript and report upload errors without a share prefix.
+	GitHubSecretGistUseCaseExport GitHubSecretGistUseCase = "export"
 	// Export a research report under the existing research account policy.
 	GitHubSecretGistUseCaseResearch GitHubSecretGistUseCase = "research"
 	// Export a session transcript under the existing session account policy.
@@ -49960,6 +50556,70 @@ const (
 	MemoryModeUserPrompt MemoryMode = "user-prompt"
 )
 
+// How the host's emergency compaction attempt ended.
+// Experimental: MemoryPressureCompactionOutcome is part of an experimental API and may
+// change or be removed.
+// Internal: MemoryPressureCompactionOutcome is an internal SDK API and is not part of the
+// public surface.
+type MemoryPressureCompactionOutcome string
+
+const (
+	// The compaction was cancelled.
+	MemoryPressureCompactionOutcomeCancelled MemoryPressureCompactionOutcome = "cancelled"
+	// The compaction failed or left the heap under pressure.
+	MemoryPressureCompactionOutcomeFailure MemoryPressureCompactionOutcome = "failure"
+	// The compaction completed and relieved the heap.
+	MemoryPressureCompactionOutcomeSuccess MemoryPressureCompactionOutcome = "success"
+)
+
+// Why the host reports an emergency compaction attempt as failed.
+// Experimental: MemoryPressureFailureKind is part of an experimental API and may change or
+// be removed.
+// Internal: MemoryPressureFailureKind is an internal SDK API and is not part of the public
+// surface.
+type MemoryPressureFailureKind string
+
+const (
+	// The compaction threw an error.
+	MemoryPressureFailureKindCompactionError MemoryPressureFailureKind = "compaction_error"
+	// The compaction completed but the heap stayed under pressure.
+	MemoryPressureFailureKindHeapStillUnderPressure MemoryPressureFailureKind = "heap_still_under_pressure"
+)
+
+// Outcome the session's memory-pressure governor recorded for an attempt.
+// Experimental: MemoryPressureRecordedOutcome is part of an experimental API and may change
+// or be removed.
+// Internal: MemoryPressureRecordedOutcome is an internal SDK API and is not part of the
+// public surface.
+type MemoryPressureRecordedOutcome string
+
+const (
+	// The governor recorded a cancellation.
+	MemoryPressureRecordedOutcomeCancelled MemoryPressureRecordedOutcome = "cancelled"
+	// The governor recorded a failure and applied its backoff.
+	MemoryPressureRecordedOutcomeFailure MemoryPressureRecordedOutcome = "failure"
+	// The governor recorded a success.
+	MemoryPressureRecordedOutcomeSuccess MemoryPressureRecordedOutcome = "success"
+	// A newer attempt replaced this one, so the governor ignored the report.
+	MemoryPressureRecordedOutcomeSuperseded MemoryPressureRecordedOutcome = "superseded"
+)
+
+// How the host ended a memory-pressure response before it asked for a runtime decision.
+// Experimental: MemoryPressureReliefOutcome is part of an experimental API and may change
+// or be removed.
+// Internal: MemoryPressureReliefOutcome is an internal SDK API and is not part of the
+// public surface.
+type MemoryPressureReliefOutcome string
+
+const (
+	// A recent forced garbage collection throttled this response.
+	MemoryPressureReliefOutcomeGcThrottled MemoryPressureReliefOutcome = "gc_throttled"
+	// A forced garbage collection cleared the pressure.
+	MemoryPressureReliefOutcomeRelievedByGc MemoryPressureReliefOutcome = "relieved_by_gc"
+	// Releasing host caches cleared the pressure.
+	MemoryPressureReliefOutcomeRelievedByHost MemoryPressureReliefOutcome = "relieved_by_host"
+)
+
 // The current agent mode for this session (e.g., 'interactive', 'plan', 'autopilot')
 // Experimental: MetadataSnapshotCurrentMode is part of an experimental API and may change
 // or be removed.
@@ -51447,6 +52107,56 @@ const (
 	// This platform has no supported OS trust store. The proxy uses a per-process certificate
 	// bundle.
 	SandboxProxyCaStateUnsupported SandboxProxyCaState = "unsupported"
+)
+
+// How an unmet sandbox requirement can be fixed.
+// Experimental: SandboxRequirementFix is part of an experimental API and may change or be
+// removed.
+type SandboxRequirementFix string
+
+const (
+	// The report's `install` command installs or upgrades it.
+	SandboxRequirementFixInstall SandboxRequirementFix = "install"
+	// The user must change the host, such as a kernel module, security policy or device
+	// permission. The runtime never makes these changes; `fixCommand`, when present, is the
+	// command that does.
+	SandboxRequirementFixManual SandboxRequirementFix = "manual"
+	// Nothing to fix.
+	SandboxRequirementFixNone SandboxRequirementFix = "none"
+)
+
+// The kind of host dependency a sandbox requirement describes.
+// Experimental: SandboxRequirementKind is part of an experimental API and may change or be
+// removed.
+type SandboxRequirementKind string
+
+const (
+	// A kernel or security feature.
+	SandboxRequirementKindCapability SandboxRequirementKind = "capability"
+	// A device node.
+	SandboxRequirementKindDevice SandboxRequirementKind = "device"
+	// A program from a package.
+	SandboxRequirementKindPackage SandboxRequirementKind = "package"
+	// A program that must be at least a minimum version.
+	SandboxRequirementKindVersion SandboxRequirementKind = "version"
+)
+
+// Whether a sandbox requirement is met.
+// Experimental: SandboxRequirementStatus is part of an experimental API and may change or
+// be removed.
+type SandboxRequirementStatus string
+
+const (
+	// Present, but host configuration prevents the sandbox from using it.
+	SandboxRequirementStatusBlocked SandboxRequirementStatus = "blocked"
+	// The program, module or device is not present.
+	SandboxRequirementStatusMissing SandboxRequirementStatus = "missing"
+	// The requirement is met.
+	SandboxRequirementStatusOk SandboxRequirementStatus = "ok"
+	// The program is older than `expected`.
+	SandboxRequirementStatusOutdated SandboxRequirementStatus = "outdated"
+	// The runtime could not check it.
+	SandboxRequirementStatusUnknown SandboxRequirementStatus = "unknown"
 )
 
 // A session-scoped sandbox transition applied while handling a slash command
@@ -56927,6 +57637,28 @@ func (a *ServerRuntimeAPI) Shutdown(ctx context.Context) (*RuntimeShutdownResult
 // Experimental: ServerSandboxAPI contains experimental APIs that may change or be removed.
 type ServerSandboxAPI serverAPI
 
+// CheckRequirements lists every host dependency the command sandbox needs for both
+// filesystem and network isolation, with whether each is met, and the fixed command that
+// installs the missing ones. Each requirement is checked directly rather than through the
+// sandbox backend's own probe, which stops at the first missing piece. Changes nothing on
+// the host. Only Linux has installable dependencies.
+//
+// RPC method: sandbox.checkRequirements.
+//
+// Returns: Every host dependency of the command sandbox and how to install the missing
+// ones. Only Linux has installable dependencies; other platforms report no requirements.
+func (a *ServerSandboxAPI) CheckRequirements(ctx context.Context) (*SandboxRequirementsReport, error) {
+	raw, err := a.client.Request(ctx, "sandbox.checkRequirements", nil)
+	if err != nil {
+		return nil, err
+	}
+	var result SandboxRequirementsReport
+	if err := json.Unmarshal(raw, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
 // GetHostSupport reports whether the host running this runtime can run the command sandbox,
 // without starting a session or spawning a sandboxed command.
 //
@@ -56941,6 +57673,27 @@ func (a *ServerSandboxAPI) GetHostSupport(ctx context.Context) (*SandboxHostSupp
 		return nil, err
 	}
 	var result SandboxHostSupport
+	if err := json.Unmarshal(raw, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+// VerifyRequirements checks that the command sandbox works by running it: an explicit
+// Bubblewrap launch, a sandbox that must enforce read/write, read-only and denied paths,
+// and a request from inside the sandbox. Use it after installing the missing requirements
+// to decide whether the repair worked and whether the runtime process must restart before
+// sessions can use the sandbox. Can take tens of seconds on a slow network.
+//
+// RPC method: sandbox.verifyRequirements.
+//
+// Returns: Result of running the sandbox for real to check that its host dependencies work.
+func (a *ServerSandboxAPI) VerifyRequirements(ctx context.Context) (*SandboxRequirementsVerification, error) {
+	raw, err := a.client.Request(ctx, "sandbox.verifyRequirements", nil)
+	if err != nil {
+		return nil, err
+	}
+	var result SandboxRequirementsVerification
 	if err := json.Unmarshal(raw, &result); err != nil {
 		return nil, err
 	}
@@ -60255,6 +61008,38 @@ func (a *InternalServerCafeMetricsAPI) Start(ctx context.Context, params *CafeMe
 // be removed.
 type InternalServerCloudTasksAPI internalServerAPI
 
+// AssembleSessionEvents assembles a task's event timeline from recorded Mission Control
+// session logs in caller order. SDK hosts with cached logs or a selected subset use this
+// without another network request. Empty log arrays contribute nothing; prompts precede
+// their session's converted events, and only the first session.start remains. This
+// operation creates no local session and needs no credentials.
+//
+// RPC method: cloudTasks.assembleSessionEvents.
+//
+// Parameters: Recorded remote sessions in the order their events must appear.
+//
+// Returns: The event timeline assembled from recorded remote sessions.
+// Internal: AssembleSessionEvents is part of the SDK's internal handshake/plumbing;
+// external callers should not use it.
+func (a *InternalServerCloudTasksAPI) AssembleSessionEvents(ctx context.Context, params *CloudTasksAssembleSessionEventsParams) (*CloudTasksAssembleSessionEventsResult, error) {
+	if params != nil {
+		request := *params
+		if request.Sessions == nil {
+			request.Sessions = []CloudTasksSessionLogsInput{}
+		}
+		params = &request
+	}
+	raw, err := a.client.Request(ctx, "cloudTasks.assembleSessionEvents", params)
+	if err != nil {
+		return nil, err
+	}
+	var result CloudTasksAssembleSessionEventsResult
+	if err := json.Unmarshal(raw, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
 // BuildSessionMetadata builds remote-session metadata from an accepted Mission Control task
 // and the host's repository context. An IDE or SDK host uses this after cloud-task creation
 // to register the same session identity, timestamps, name, ordered session ids, and
@@ -60352,15 +61137,16 @@ func (a *InternalServerCloudTasksAPI) Delete(ctx context.Context, params *CloudT
 	return &result, nil
 }
 
-// Get reads one cloud coding-agent task from the Copilot API. This is the task a cloud
-// agent runs on a host's behalf, not a background task inside a session, so it is answered
-// above any session and the `tasks` group does not cover it. Hosts other than the CLI want
-// this: a GitHub App or an SDK consumer that shows the state of a cloud agent run must read
-// the same task record, and resolving it here keeps one credential-resolution, task-URL and
-// circuit-breaker path instead of each host rebuilding them. The result is the HTTP outcome
-// rather than the task itself: a caller must read `ok` and `statusCode` before
-// `payloadJson`, because a 404 is reported as a non-ok result rather than an error, which
-// is what lets a caller tell "no such task" apart from "the API call failed".
+// Get reads one cloud coding-agent task from Mission Control, through GitHub's API gateway.
+// This is the task a cloud agent runs on a host's behalf, not a background task inside a
+// session, so it is answered above any session and the `tasks` group does not cover it.
+// Hosts other than the CLI want this: a GitHub App or an SDK consumer that shows the state
+// of a cloud agent run must read the same task record, and resolving it here keeps one
+// credential-resolution, task-URL and circuit-breaker path instead of each host rebuilding
+// them. The result is the HTTP outcome rather than the task itself: a caller must read `ok`
+// and `statusCode` before `payloadJson`, because a 404 is reported as a non-ok result
+// rather than an error, which is what lets a caller tell "no such task" apart from "the API
+// call failed".
 //
 // RPC method: cloudTasks.get.
 //
@@ -60410,15 +61196,16 @@ func (a *InternalServerCloudTasksAPI) GetSession(ctx context.Context, params *Cl
 	return &result, nil
 }
 
-// GetSessionLogs reads the logs a cloud coding-agent session produced, from the Copilot
-// API. Answered above any session, for the same reason as `cloudTasks.get`: the session
-// being asked about runs remotely and has no local counterpart. Read `resolved` first. It
-// is false when no Copilot API URL could be resolved for the credential, which is a
-// different outcome from a request that was made and failed, and a caller that treats the
-// two alike will report a transport error for an account that simply has no API endpoint.
-// When `resolved` is true, `debugMessages` carries the diagnostics the fetch produced and
-// should be logged whatever the outcome, `errorString` reports a retrieval fault, and only
-// then do `ok` and `statusCode` describe the HTTP result.
+// GetSessionLogs reads the logs a cloud coding-agent session produced, from Mission Control
+// through GitHub's API gateway. Answered above any session, for the same reason as
+// `cloudTasks.get`: the session being asked about runs remotely and has no local
+// counterpart. Read `resolved` first. It is false when no Copilot API URL could be resolved
+// for the credential, which is a different outcome from a request that was made and failed,
+// and a caller that treats the two alike will report a transport error for an account that
+// simply has no API endpoint. When `resolved` is true, `debugMessages` carries the
+// diagnostics the fetch produced and should be logged whatever the outcome, `errorString`
+// reports a retrieval fault, and only then do `ok` and `statusCode` describe the HTTP
+// result.
 //
 // RPC method: cloudTasks.getSessionLogs.
 //
@@ -60509,7 +61296,7 @@ func (a *InternalServerCloudTasksAPI) GetSharingStatus(ctx context.Context, para
 
 // Lists remote task metadata for an explicit account, with numbered pagination, optional
 // full-catalog scans and structured HTTP failures. SDK hosts and the CLI use the same
-// credential, experiment-aware endpoint and repository-enrichment pipeline.
+// credential, Mission Control endpoint and repository-enrichment pipeline.
 //
 // RPC method: cloudTasks.list.
 //
@@ -60552,6 +61339,33 @@ func (a *InternalServerCloudTasksAPI) LookupCloudHistoryId(ctx context.Context, 
 		return nil, err
 	}
 	var result CloudTasksLookupCloudHistoryIDResult
+	if err := json.Unmarshal(raw, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+// PlanSessionLogs selects the ordered session logs and boundary prompts for an existing
+// remote task record. IDE and SDK hosts can reconstruct remote history with the same
+// task-session ordering as the CLI. This pure operation does not fetch logs, create
+// sessions, or resolve credentials. Explicit nonempty sessionIds preserve caller order; an
+// empty or omitted list uses the task's sessions in creation order. Unlike
+// cloudTasks.getSessionReplay, this accepts a task the host already fetched and permits
+// explicit session selection. Extensions cannot call this internal host operation.
+//
+// RPC method: cloudTasks.planSessionLogs.
+//
+// Parameters: Selects the recorded sessions a host will read for a remote task.
+//
+// Returns: Ordered session-log requests without fetching logs or opening a session.
+// Internal: PlanSessionLogs is part of the SDK's internal handshake/plumbing; external
+// callers should not use it.
+func (a *InternalServerCloudTasksAPI) PlanSessionLogs(ctx context.Context, params *CloudTasksPlanSessionLogsParams) (*CloudTasksPlanSessionLogsResult, error) {
+	raw, err := a.client.Request(ctx, "cloudTasks.planSessionLogs", params)
+	if err != nil {
+		return nil, err
+	}
+	var result CloudTasksPlanSessionLogsResult
 	if err := json.Unmarshal(raw, &result); err != nil {
 		return nil, err
 	}
@@ -60682,6 +61496,33 @@ func (a *InternalServerCloudTasksAPI) SetSharingStatus(ctx context.Context, para
 		return nil, err
 	}
 	var result CloudTasksSharingStatusResult
+	if err := json.Unmarshal(raw, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+// Experimental: InternalServerExtensionsAPI contains experimental APIs that may change or
+// be removed.
+type InternalServerExtensionsAPI internalServerAPI
+
+// BeginProcessShutdown signals extension children across every session and engine before
+// process exit. Requires a trusted in-process CLI host. Latches shutdown so concurrent
+// hosts inherit the signal, without closing sessions or their protocol peers. Each host
+// retains its normal ordered teardown. Returns the number of signaled hosts; registry
+// failures are logged.
+//
+// RPC method: extensions.beginProcessShutdown.
+//
+// Returns: Number of extension hosts signaled across the process.
+// Internal: BeginProcessShutdown is part of the SDK's internal handshake/plumbing; external
+// callers should not use it.
+func (a *InternalServerExtensionsAPI) BeginProcessShutdown(ctx context.Context) (*ExtensionsBeginProcessShutdownResult, error) {
+	raw, err := a.client.Request(ctx, "extensions.beginProcessShutdown", nil)
+	if err != nil {
+		return nil, err
+	}
+	var result ExtensionsBeginProcessShutdownResult
 	if err := json.Unmarshal(raw, &result); err != nil {
 		return nil, err
 	}
@@ -62508,16 +63349,20 @@ func (a *InternalServerHostAPI) RetainSession(ctx context.Context, params *HostR
 }
 
 // SetForegroundSession publishes the original SDK controller's existing local foreground
-// selection without requesting a UI switch. Null clears selection. Only the original
-// runtime controller can publish, and the selected local session must belong to this host.
+// selection without requesting a UI switch. Null clears selection. Publication requests
+// return an exact cleanup receipt; conditional clears preserve successor selections. Only
+// the original runtime controller can publish, and the selected local session must belong
+// to this host.
 //
 // RPC method: host.setForegroundSession.
 //
 // Parameters: The foreground selection already made by the original runtime controller.
+//
+// Returns: Null by default, or the outcome of an explicit publication or conditional clear.
 // Pass nil for params to use the default request options.
 // Internal: SetForegroundSession is part of the SDK's internal handshake/plumbing; external
 // callers should not use it.
-func (a *InternalServerHostAPI) SetForegroundSession(ctx context.Context, params *HostSetForegroundSessionRequest) (*HostSetForegroundSessionResult, error) {
+func (a *InternalServerHostAPI) SetForegroundSession(ctx context.Context, params *HostSetForegroundSessionRequest) (*HostForegroundSessionUpdate, error) {
 	if params == nil {
 		params = &HostSetForegroundSessionRequest{}
 	}
@@ -62525,11 +63370,11 @@ func (a *InternalServerHostAPI) SetForegroundSession(ctx context.Context, params
 	if err != nil {
 		return nil, err
 	}
-	var result HostSetForegroundSessionResult
+	var result *HostForegroundSessionUpdate
 	if err := json.Unmarshal(raw, &result); err != nil {
 		return nil, err
 	}
-	return &result, nil
+	return result, nil
 }
 
 // Experimental: InternalServerHostCallbacksAPI contains experimental APIs that may change
@@ -65470,11 +66315,17 @@ func (a *InternalServerSessionsAPI) ImportSemanticWithOptions(ctx context.Contex
 //
 // RPC method: sessions.listActive.
 //
+// Parameters: Optional private projections of canonical live membership.
+//
 // Returns: Canonical live membership owned by this runtime engine.
+// Pass nil for params to use the default request options.
 // Internal: ListActive is part of the SDK's internal handshake/plumbing; external callers
 // should not use it.
-func (a *InternalServerSessionsAPI) ListActive(ctx context.Context) (*SessionsListActiveResult, error) {
-	raw, err := a.client.Request(ctx, "sessions.listActive", nil)
+func (a *InternalServerSessionsAPI) ListActive(ctx context.Context, params *SessionsListActiveRequest) (*SessionsListActiveResult, error) {
+	if params == nil {
+		params = &SessionsListActiveRequest{}
+	}
+	raw, err := a.client.Request(ctx, "sessions.listActive", params)
 	if err != nil {
 		return nil, err
 	}
@@ -65584,8 +66435,8 @@ func (a *InternalServerSessionsAPI) PrepareProcessExit(ctx context.Context) (*Se
 	return &result, nil
 }
 
-// ResolvePersistedPrefix resolves a UUID prefix across persisted sessions, including
-// incomplete and detached sessions. Requires a trusted in-process CLI host.
+// ResolvePersistedPrefix resolves a UUID prefix across resident and persisted sessions,
+// including incomplete and detached sessions. Requires a trusted in-process CLI host.
 //
 // RPC method: sessions.resolvePersistedPrefix.
 //
@@ -66862,6 +67713,7 @@ type InternalServerRPC struct {
 	Ahp              *InternalServerAhpAPI
 	CafeMetrics      *InternalServerCafeMetricsAPI
 	CloudTasks       *InternalServerCloudTasksAPI
+	Extensions       *InternalServerExtensionsAPI
 	FeatureFlags     *InternalServerFeatureFlagsAPI
 	Feedback         *InternalServerFeedbackAPI
 	Git              *InternalServerGitAPI
@@ -66939,6 +67791,7 @@ func NewInternalServerRPC(client *jsonrpc2.Client) *InternalServerRPC {
 	r.Ahp = (*InternalServerAhpAPI)(&r.common)
 	r.CafeMetrics = (*InternalServerCafeMetricsAPI)(&r.common)
 	r.CloudTasks = (*InternalServerCloudTasksAPI)(&r.common)
+	r.Extensions = (*InternalServerExtensionsAPI)(&r.common)
 	r.FeatureFlags = (*InternalServerFeatureFlagsAPI)(&r.common)
 	r.Feedback = (*InternalServerFeedbackAPI)(&r.common)
 	r.Git = (*InternalServerGitAPI)(&r.common)
@@ -72217,7 +73070,8 @@ func (a *PermissionsLocationsAPI) AddToolApproval(ctx context.Context, params *P
 }
 
 // Apply applies persisted location-scoped tool approvals and allowed directories for a
-// working directory to this session's permission service.
+// working directory to this session's permission service. Sessions sharing another
+// session's permission service use that owner's working directory.
 //
 // RPC method: session.permissions.locations.apply.
 //
@@ -72240,7 +73094,8 @@ func (a *PermissionsLocationsAPI) Apply(ctx context.Context, params *PermissionL
 	return &result, nil
 }
 
-// Resolves the permission location key and type for a working directory.
+// Resolves the permission location key and type for a working directory. Sessions sharing
+// another session's permission service use that owner's working directory.
 //
 // RPC method: session.permissions.locations.resolve.
 //
@@ -76758,15 +77613,15 @@ func (a *InternalAgentAPI) FetchRemotePrompt(ctx context.Context, params *AgentF
 	return &result, nil
 }
 
-// GetAvailableSnapshot reads the session's already loaded custom-agent definitions without
-// running discovery, plugin admission, or publishing events. Applies the agents lockdown
-// filter and preserves session order. Returns session-provided agents while the discovery
-// cache is empty.
+// GetAvailableSnapshot reads the session's already loaded custom-agent definitions and its
+// selected custom-agent definition without running discovery, plugin admission, or
+// publishing events. Applies the agents lockdown filter to both and preserves session
+// order. Returns session-provided agents while the discovery cache is empty.
 //
 // RPC method: session.agent.getAvailableSnapshot.
 //
-// Returns: Already loaded custom-agent definitions without discovery, plugin admission, or
-// events.
+// Returns: Already loaded and selected custom-agent definitions without discovery, plugin
+// admission, or events.
 // Internal: GetAvailableSnapshot is part of the SDK's internal handshake/plumbing; external
 // callers should not use it.
 func (a *InternalAgentAPI) GetAvailableSnapshot(ctx context.Context) (*AgentAvailableSnapshotResult, error) {
@@ -77527,8 +78382,8 @@ func (a *InternalExtensionsAPI) Shutdown(ctx context.Context) (*SessionExtension
 type InternalGitHubAPI internalSessionAPI
 
 // CreateSecretGist creates a secret GitHub gist with the bound session's renewable
-// credential owner and existing account restrictions. Preserves session, research, and
-// debug export errors without returning credentials.
+// credential owner and existing account restrictions. Preserves session, research, debug,
+// and prompt-mode export errors without returning credentials.
 //
 // RPC method: session.github.createSecretGist.
 //
@@ -77825,6 +78680,29 @@ func (a *InternalGitHubAuthAPI) SwitchToAuth(ctx context.Context, params *Sessio
 	return &result, nil
 }
 
+// WaitForStaffModeActivation waits until staff-mode activation settles for the session's
+// current account. Returns true only for the one call that claims this runtime's activation
+// notice, and false when the account was already configured, the session closes, or the
+// caller detaches. A pending or ineligible account keeps waiting for a later account.
+//
+// RPC method: session.gitHubAuth.waitForStaffModeActivation.
+//
+// Returns: Whether this call claimed the staff-mode activation notice.
+// Internal: WaitForStaffModeActivation is part of the SDK's internal handshake/plumbing;
+// external callers should not use it.
+func (a *InternalGitHubAuthAPI) WaitForStaffModeActivation(ctx context.Context) (*SessionGitHubAuthWaitForStaffModeActivationResult, error) {
+	req := map[string]any{"sessionId": a.sessionID}
+	raw, err := a.client.Request(ctx, "session.gitHubAuth.waitForStaffModeActivation", req)
+	if err != nil {
+		return nil, err
+	}
+	var result SessionGitHubAuthWaitForStaffModeActivationResult
+	if err := json.Unmarshal(raw, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
 // Experimental: InternalHistoryAPI contains experimental APIs that may change or be removed.
 type InternalHistoryAPI internalSessionAPI
 
@@ -77854,6 +78732,27 @@ func (a *InternalHistoryAPI) WasFileChangeTrackingActive(ctx context.Context) (*
 
 // Experimental: InternalHostAPI contains experimental APIs that may change or be removed.
 type InternalHostAPI internalSessionAPI
+
+// GetCallbackFileSinks returns the callback file sinks currently stored for the session.
+// The original host reads them to configure its trajectory and events-log writers.
+//
+// RPC method: session.host.getCallbackFileSinks.
+//
+// Returns: Callback file sinks currently stored for the session.
+// Internal: GetCallbackFileSinks is part of the SDK's internal handshake/plumbing; external
+// callers should not use it.
+func (a *InternalHostAPI) GetCallbackFileSinks(ctx context.Context) (*SessionHostGetCallbackFileSinksResult, error) {
+	req := map[string]any{"sessionId": a.sessionID}
+	raw, err := a.client.Request(ctx, "session.host.getCallbackFileSinks", req)
+	if err != nil {
+		return nil, err
+	}
+	var result SessionHostGetCallbackFileSinksResult
+	if err := json.Unmarshal(raw, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
 
 // UpdateControls updates transient callback and queue controls owned by the original
 // private embedding host. Foreign and extension connections cannot update these controls.
@@ -77957,6 +78856,36 @@ func (a *InternalMCPAPI) ConfigureGitHub(ctx context.Context, params *MCPConfigu
 		return nil, err
 	}
 	var result MCPConfigureGitHubResult
+	if err := json.Unmarshal(raw, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+// GetConfigState reads the original host's MCP server map, GitHub MCP preferences, load
+// state, and reload revision without starting servers or publishing events.
+//
+// RPC method: session.mcp.getConfigState.
+//
+// Parameters: Selects whether the MCP configuration state read waits for an in-flight
+// reload.
+//
+// Returns: The session's host-provided MCP configuration and its reload revision.
+// Pass nil for params to use the default request options.
+// Internal: GetConfigState is part of the SDK's internal handshake/plumbing; external
+// callers should not use it.
+func (a *InternalMCPAPI) GetConfigState(ctx context.Context, params *MCPGetConfigStateRequest) (*MCPConfigState, error) {
+	req := map[string]any{"sessionId": a.sessionID}
+	if params != nil {
+		if params.AwaitReload != nil {
+			req["awaitReload"] = *params.AwaitReload
+		}
+	}
+	raw, err := a.client.Request(ctx, "session.mcp.getConfigState", req)
+	if err != nil {
+		return nil, err
+	}
+	var result MCPConfigState
 	if err := json.Unmarshal(raw, &result); err != nil {
 		return nil, err
 	}
@@ -78578,6 +79507,102 @@ func (a *InternalMCPSourceAPI) IdeClient(ctx context.Context, params *SessionMCP
 	return &result, nil
 }
 
+// Experimental: InternalMemoryPressureAPI contains experimental APIs that may change or be
+// removed.
+type InternalMemoryPressureAPI internalSessionAPI
+
+// FinishCompaction records how an emergency compaction attempt from
+// `memoryPressure.respond` ended, releases the process-wide gate, and reports the outcome
+// to telemetry. Requires the trusted in-process CLI host.
+//
+// RPC method: session.memoryPressure.finishCompaction.
+//
+// Parameters: Outcome of an emergency compaction attempt that `memoryPressure.respond`
+// started.
+//
+// Returns: Result of finishing an emergency compaction attempt.
+// Internal: FinishCompaction is part of the SDK's internal handshake/plumbing; external
+// callers should not use it.
+func (a *InternalMemoryPressureAPI) FinishCompaction(ctx context.Context, params *SessionMemoryPressureFinishCompactionRequest) (*SessionMemoryPressureFinishCompactionResult, error) {
+	req := map[string]any{"sessionId": a.sessionID}
+	if params != nil {
+		req["attempt"] = params.Attempt
+		if params.FailureKind != nil {
+			req["failureKind"] = *params.FailureKind
+		}
+		req["outcome"] = params.Outcome
+	}
+	raw, err := a.client.Request(ctx, "session.memoryPressure.finishCompaction", req)
+	if err != nil {
+		return nil, err
+	}
+	var result SessionMemoryPressureFinishCompactionResult
+	if err := json.Unmarshal(raw, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+// ReportRelief reports to telemetry a memory-pressure response that the host ended before
+// it called `memoryPressure.respond`. Repeated outcomes are thinned. Requires the trusted
+// in-process CLI host.
+//
+// RPC method: session.memoryPressure.reportRelief.
+//
+// Parameters: A memory-pressure response that the host ended before it asked for a runtime
+// decision.
+// Internal: ReportRelief is part of the SDK's internal handshake/plumbing; external callers
+// should not use it.
+func (a *InternalMemoryPressureAPI) ReportRelief(ctx context.Context, params *SessionMemoryPressureReportReliefRequest) (*SessionMemoryPressureReportReliefResult, error) {
+	req := map[string]any{"sessionId": a.sessionID}
+	if params != nil {
+		req["outcome"] = params.Outcome
+		if params.ReleasedCount != nil {
+			req["releasedCount"] = *params.ReleasedCount
+		}
+	}
+	raw, err := a.client.Request(ctx, "session.memoryPressure.reportRelief", req)
+	if err != nil {
+		return nil, err
+	}
+	var result SessionMemoryPressureReportReliefResult
+	if err := json.Unmarshal(raw, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+// Respond decides whether host memory pressure that the host's own relief did not clear
+// warrants an emergency compaction of this session. Retires delivered idle agents first,
+// then applies the session's compaction eligibility and cooldown and the process-wide gate
+// that admits one emergency compaction at a time. A returned attempt holds the gate until
+// the host reports it with `memoryPressure.finishCompaction`. Requires the trusted
+// in-process CLI host.
+//
+// RPC method: session.memoryPressure.respond.
+//
+// Parameters: Host heap reading for a memory-pressure response that host relief did not
+// clear.
+//
+// Returns: The runtime's decision for a memory-pressure response.
+// Internal: Respond is part of the SDK's internal handshake/plumbing; external callers
+// should not use it.
+func (a *InternalMemoryPressureAPI) Respond(ctx context.Context, params *SessionMemoryPressureRespondRequest) (*SessionMemoryPressureRespondResult, error) {
+	req := map[string]any{"sessionId": a.sessionID}
+	if params != nil {
+		req["criticalPressure"] = params.CriticalPressure
+	}
+	raw, err := a.client.Request(ctx, "session.memoryPressure.respond", req)
+	if err != nil {
+		return nil, err
+	}
+	var result SessionMemoryPressureRespondResult
+	if err := json.Unmarshal(raw, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
 // Experimental: InternalMetadataAPI contains experimental APIs that may change or be
 // removed.
 type InternalMetadataAPI internalSessionAPI
@@ -78803,6 +79828,31 @@ func (a *InternalModelAPI) GenerateBranchSlug(ctx context.Context, params *Sessi
 		return nil, err
 	}
 	var result SessionModelGenerateBranchSlugResult
+	if err := json.Unmarshal(raw, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+// GetComplementaryCritic gets the complementary-family critic model that the rubber-duck
+// agent's `complementary` strategy selects for the session's selected model. The runtime
+// resolves a model display name or alias against the session's model catalog and uses the
+// catalog's price category for that model. This method reads the session's cached model
+// catalog and does not resolve it, so call `session.model.list` first on a session that has
+// not listed models or run a turn; until then `modelId` is omitted.
+//
+// RPC method: session.model.getComplementaryCritic.
+//
+// Returns: The complementary-family critic model for the session's selected model.
+// Internal: GetComplementaryCritic is part of the SDK's internal handshake/plumbing;
+// external callers should not use it.
+func (a *InternalModelAPI) GetComplementaryCritic(ctx context.Context) (*SessionModelGetComplementaryCriticResult, error) {
+	req := map[string]any{"sessionId": a.sessionID}
+	raw, err := a.client.Request(ctx, "session.model.getComplementaryCritic", req)
+	if err != nil {
+		return nil, err
+	}
+	var result SessionModelGetComplementaryCriticResult
 	if err := json.Unmarshal(raw, &result); err != nil {
 		return nil, err
 	}
@@ -80507,6 +81557,7 @@ type InternalSessionRPC struct {
 	ManagedSettings *InternalManagedSettingsAPI
 	MCP             *InternalMCPAPI
 	MCPSource       *InternalMCPSourceAPI
+	MemoryPressure  *InternalMemoryPressureAPI
 	Metadata        *InternalMetadataAPI
 	Model           *InternalModelAPI
 	Name            *InternalNameAPI
@@ -80719,6 +81770,7 @@ func NewInternalSessionRPC(client *jsonrpc2.Client, sessionID string) *InternalS
 	r.ManagedSettings = (*InternalManagedSettingsAPI)(&r.common)
 	r.MCP = (*InternalMCPAPI)(&r.common)
 	r.MCPSource = (*InternalMCPSourceAPI)(&r.common)
+	r.MemoryPressure = (*InternalMemoryPressureAPI)(&r.common)
 	r.Metadata = (*InternalMetadataAPI)(&r.common)
 	r.Model = (*InternalModelAPI)(&r.common)
 	r.Name = (*InternalNameAPI)(&r.common)
@@ -83185,6 +84237,14 @@ func RegisterSessionHandoffHandler(client *jsonrpc2.Client, handler SessionHando
 // Internal: InternalRuntimeHostHandler is an internal SDK API and is not part of the public
 // surface.
 type InternalRuntimeHostHandler interface {
+	// DrainSessionTelemetry drains the original CLI host's accepted telemetry receipts before
+	// runtime session finalization. Does not close the shared host queue or end telemetry
+	// admission for other sessions.
+	//
+	// RPC method: runtimeHost.drainSessionTelemetry.
+	//
+	// Parameters: A session retained by the original runtime controller.
+	DrainSessionTelemetry(request *HostRetainSessionRequest) (*RuntimeHostDrainSessionTelemetryResult, error)
 	// ExtensionHostStateChanged tells the original application to refresh a session's canonical
 	// extension state after negotiation or configuration settles. Delivery does not gate
 	// session creation, resume, or extension startup.
@@ -83274,6 +84334,24 @@ type InternalRuntimeHostHandler interface {
 // Internal: RegisterInternalRuntimeHostHandler is an internal SDK API and is not part of
 // the public surface.
 func RegisterInternalRuntimeHostHandler(client *jsonrpc2.Client, handler InternalRuntimeHostHandler) {
+	client.SetRequestHandler("runtimeHost.drainSessionTelemetry", func(params json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
+		var request HostRetainSessionRequest
+		if err := json.Unmarshal(params, &request); err != nil {
+			return nil, &jsonrpc2.Error{Code: -32602, Message: fmt.Sprintf("Invalid params: %v", err)}
+		}
+		if handler == nil {
+			return nil, &jsonrpc2.Error{Code: -32603, Message: "No runtimeHost client-global handler registered"}
+		}
+		result, err := handler.DrainSessionTelemetry(&request)
+		if err != nil {
+			return nil, clientGlobalHandlerError(err)
+		}
+		raw, err := json.Marshal(result)
+		if err != nil {
+			return nil, &jsonrpc2.Error{Code: -32603, Message: fmt.Sprintf("Failed to marshal response: %v", err)}
+		}
+		return raw, nil
+	})
 	client.SetRequestHandler("runtimeHost.extensionHostStateChanged", func(params json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
 		var request HostRetainSessionRequest
 		if err := json.Unmarshal(params, &request); err != nil {

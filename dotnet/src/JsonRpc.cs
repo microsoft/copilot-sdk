@@ -583,15 +583,16 @@ internal sealed partial class JsonRpc : IDisposable
         }
         finally
         {
+            buffer.Dispose();
             FailPendingRequests(new ConnectionLostException());
             _ = CancelConnectionClosedAsync();
             _completionSource.TrySetResult();
         }
     }
 
-    private sealed class ReceiveBuffer
+    private sealed class ReceiveBuffer : IDisposable
     {
-        public byte[] Array { get; private set; } = new byte[InitialReadBufferSize];
+        public byte[] Array { get; private set; } = ArrayPool<byte>.Shared.Rent(InitialReadBufferSize);
 
         // Logical capacity preserves transport read sizes while spare backing capacity avoids growth copies.
         public int Length { get; private set; } = InitialReadBufferSize;
@@ -603,9 +604,7 @@ internal sealed partial class JsonRpc : IDisposable
                 int capacity = length <= MaximumRetainedReadBufferSize
                     ? Math.Min(MaximumRetainedReadBufferSize, Math.Max(length, Array.Length * 2))
                     : length;
-                var replacement = new byte[capacity];
-                Buffer.BlockCopy(Array, offset, replacement, 0, count);
-                Array = replacement;
+                Replace(capacity, offset, count);
             }
             else if (offset > 0)
             {
@@ -617,10 +616,25 @@ internal sealed partial class JsonRpc : IDisposable
 
         public void Shrink(int offset, int count)
         {
-            var replacement = new byte[Math.Max(InitialReadBufferSize, count)];
+            Length = Math.Max(InitialReadBufferSize, count);
+            Replace(Length, offset, count);
+        }
+
+        private void Replace(int capacity, int offset, int count)
+        {
+            var replacement = ArrayPool<byte>.Shared.Rent(capacity);
             Buffer.BlockCopy(Array, offset, replacement, 0, count);
+            var previous = Array;
             Array = replacement;
-            Length = replacement.Length;
+            ArrayPool<byte>.Shared.Return(previous);
+        }
+
+        public void Dispose()
+        {
+            var previous = Array;
+            Array = System.Array.Empty<byte>();
+            Length = 0;
+            ArrayPool<byte>.Shared.Return(previous);
         }
     }
 

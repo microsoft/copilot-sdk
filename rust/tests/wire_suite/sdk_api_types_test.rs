@@ -248,7 +248,7 @@ fn released_metadata_records_preserve_complete_struct_literals() {
 fn expanded_session_records_retain_the_current_wire_fields() {
     use copilot_sdk::rpc::{
         AutopilotObjectiveStateDetails, ExtensionDetails, SessionMetadataSnapshotDetails,
-        SessionMetadataSnapshotResultDetails,
+        SessionMetadataSnapshotResultDetails, SessionUiSnapshotResult, UISnapshot,
     };
 
     let objective: AutopilotObjectiveStateDetails = serde_json::from_value(serde_json::json!({
@@ -283,12 +283,32 @@ fn expanded_session_records_retain_the_current_wire_fields() {
         "runtimeInstanceId": "runtime-generation"
     });
     let details: SessionMetadataSnapshotDetails = serde_json::from_value(snapshot.clone()).unwrap();
-    let result: SessionMetadataSnapshotResultDetails = serde_json::from_value(snapshot).unwrap();
+    let result: SessionMetadataSnapshotResultDetails =
+        serde_json::from_value(snapshot.clone()).unwrap();
     assert_eq!(
         details.runtime_instance_id.as_deref(),
         Some("runtime-generation")
     );
     assert_eq!(result.runtime_instance_id, details.runtime_instance_id);
+    let ui_snapshot = serde_json::json!({
+        "agentTurnActive": false, "initializingServiceCount": 0,
+        "pendingElicitationRequests": [], "pendingExitPlanModeRequests": [],
+        "pendingUserInputRequests": [], "processing": false, "serviceTasks": [],
+        "sidekickBackgroundTasks": [], "startupPrompts": [], "supportsMcpApps": false,
+        "metadata": snapshot
+    });
+    let ui: UISnapshot = serde_json::from_value(ui_snapshot.clone()).unwrap();
+    let result: SessionUiSnapshotResult = serde_json::from_value(ui_snapshot).unwrap();
+    for metadata in [ui.metadata.unwrap(), result.metadata.unwrap()] {
+        assert_eq!(
+            metadata.runtime_instance_id.as_deref(),
+            Some("runtime-generation")
+        );
+        assert_eq!(
+            serde_json::to_value(metadata).unwrap()["runtimeInstanceId"],
+            "runtime-generation"
+        );
+    }
 }
 
 #[test]

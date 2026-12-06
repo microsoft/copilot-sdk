@@ -364,6 +364,10 @@ type SessionToolOptions struct {
 	// ImageGeneration is the non-persisted image generation opt-in.
 	// Experimental: this API may change or be removed in a future release.
 	ImageGeneration *ImageGenerationConfig
+	// ProgrammaticToolCalling is the programmatic tool calling opt-in, which
+	// exposes the `run_program` tool so the model can call tools from a short
+	// program. Off by default. Re-supply after runtime restart.
+	ProgrammaticToolCalling *ProgrammaticToolCallingConfig
 }
 
 // SessionAgentOptions configures session agents.
@@ -965,6 +969,7 @@ func (options *CreateSessionOptions) normalize() *sessionOptions {
 		LargeOutput:                        options.Tools.LargeOutput,
 		ToolSearch:                         options.Tools.Search,
 		ImageGeneration:                    options.Tools.ImageGeneration,
+		ProgrammaticToolCalling:            options.Tools.ProgrammaticToolCalling,
 		Memory:                             options.State.Memory,
 		StoreMemory:                        options.State.StoreMemory,
 		OnEvent:                            options.Events.OnEvent,
@@ -1153,6 +1158,7 @@ func (options *ResumeSessionOptions) normalize() *resumeOptions {
 		LargeOutput:                        options.Tools.LargeOutput,
 		ToolSearch:                         options.Tools.Search,
 		ImageGeneration:                    options.Tools.ImageGeneration,
+		ProgrammaticToolCalling:            options.Tools.ProgrammaticToolCalling,
 		Memory:                             options.State.Memory,
 		StoreMemory:                        options.State.StoreMemory,
 		GitHubToken:                        options.GitHub.Token,
@@ -1237,6 +1243,7 @@ var sessionWireGroups = map[string][]string{
 	"commands":                           {"interaction", "commands"},
 	"toolSearch":                         {"tools", "search"},
 	"imageGeneration":                    {"tools", "imageGeneration"},
+	"programmaticToolCalling":            {"tools", "programmaticToolCalling"},
 	"availableTools":                     {"tools", "availableTools"},
 	"excludedTools":                      {"tools", "excludedTools"},
 	"excludedBuiltinAgents":              {"agents", "excludedBuiltinAgents"},

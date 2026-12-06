@@ -1551,7 +1551,7 @@ struct ClientInner {
     session_fs_binary_declared: bool,
     session_fs_read_file_range_declared: bool,
     session_fs_provider_resolver: OnceLock<Arc<dyn SessionFsProviderResolver>>,
-    handoff_progress: Arc<OnceLock<mpsc::UnboundedSender<serde_json::Value>>>,
+    handoff_progress: Arc<OnceLock<mpsc::UnboundedSender<session_handoff::ProgressInput>>>,
     /// Inbound `llmInference.*` dispatcher, installed when
     /// [`StartupOptions::request_handler`] is set.
     llm_inference: OnceLock<Arc<copilot_request_handler::CopilotRequestDispatcher>>,
@@ -3116,6 +3116,14 @@ impl Client {
                         sessions.detached(&session_id, token);
                         continue;
                     }
+                    #[cfg(any(feature = "local-runtime", test))]
+                    router::DispatcherInput::HandoffProgressBarrier(completed) => {
+                        if let Some(progress) = handoff_progress.get() {
+                            let _ =
+                                progress.send(session_handoff::ProgressInput::Barrier(completed));
+                        }
+                        continue;
+                    }
                 };
                 let Some(params) = notification.params else {
                     continue;
@@ -3144,7 +3152,7 @@ impl Client {
                     }
                     "sessionHandoff.progress" => {
                         if let Some(progress) = handoff_progress.get() {
-                            let _ = progress.send(params);
+                            let _ = progress.send(session_handoff::ProgressInput::Update(params));
                         }
                     }
                     _ => {}
@@ -3502,7 +3510,26 @@ impl Client {
         method: &str,
         params: Option<serde_json::Value>,
     ) -> Result<serde_json::Value> {
-        self.call_with_inline_callback(method, params, None).await
+        #[cfg(feature = "local-runtime")]
+        let abandoned = (method == "session.detach")
+            .then_some(params.as_ref())
+            .flatten()
+            .and_then(|params| {
+                Some((
+                    SessionId::from(params.get("sessionId")?.as_str()?),
+                    params.get("attachmentId")?.as_str()?.to_owned(),
+                ))
+            });
+        let result = self.call_with_inline_callback(method, params, None).await;
+        #[cfg(feature = "local-runtime")]
+        if result.is_err()
+            && let Some((session_id, attachment_id)) = abandoned
+        {
+            self.inner
+                .router
+                .complete_terminal_attachment(&session_id, &attachment_id, false);
+        }
+        result
     }
 
     pub(crate) async fn call_typed<T: serde::de::DeserializeOwned>(
@@ -3514,7 +3541,11 @@ impl Client {
         let preserve_error_text = Self::preserve_rpc_error_text(method);
         let session_id = params
             .as_ref()
-            .and_then(|params| params.get("sessionId"))
+            .and_then(|params| {
+                params
+                    .get("sessionId")
+                    .or_else(|| params.get("controllerSessionId"))
+            })
             .and_then(serde_json::Value::as_str)
             .map(SessionId::from);
         let mut response = self.inner.rpc.send_raw_request(method, params).await?;
@@ -3548,13 +3579,14 @@ impl Client {
         let preserve_error_text = Self::preserve_rpc_error_text(method);
         let session_id = params
             .as_ref()
-            .and_then(|p| p.get("sessionId"))
+            .and_then(|p| p.get("sessionId").or_else(|| p.get("controllerSessionId")))
             .and_then(|v| v.as_str())
             .map(SessionId::from);
-        let request = self
-            .inner
-            .rpc
-            .begin_request_with_inline_callback(method, params, None)?;
+        let inline_callback = self.resume_detach_callback(method, params.as_ref());
+        let request =
+            self.inner
+                .rpc
+                .begin_request_with_inline_callback(method, params, inline_callback)?;
         Ok(async move { Self::call_result(request.await?, session_id, preserve_error_text) })
     }
 
@@ -3623,9 +3655,11 @@ impl Client {
         params: Option<serde_json::Value>,
         inline_callback: Option<crate::jsonrpc::InlineResponseCallback>,
     ) -> impl std::future::Future<Output = Result<serde_json::Value>> + Send + 'static + use<> {
+        let inline_callback =
+            inline_callback.or_else(|| self.resume_detach_callback(method, params.as_ref()));
         let session_id: Option<SessionId> = params
             .as_ref()
-            .and_then(|p| p.get("sessionId"))
+            .and_then(|p| p.get("sessionId").or_else(|| p.get("controllerSessionId")))
             .and_then(|v| v.as_str())
             .map(SessionId::from);
         let request = self.request_method(method).map(|method| {
@@ -3641,6 +3675,30 @@ impl Client {
             let response = request.await?;
             Self::call_result(response, session_id, preserve_error_text)
         }
+    }
+
+    fn resume_detach_callback(
+        &self,
+        method: &str,
+        params: Option<&serde_json::Value>,
+    ) -> Option<crate::jsonrpc::InlineResponseCallback> {
+        #[cfg(feature = "local-runtime")]
+        if method == "session.detach" {
+            let params = params?;
+            let session_id = SessionId::from(params.get("sessionId")?.as_str()?);
+            let attachment_id = params.get("attachmentId")?.as_str()?.to_owned();
+            let inner = Arc::downgrade(&self.inner);
+            return Some(Box::new(move |_| {
+                if let Some(inner) = inner.upgrade() {
+                    inner
+                        .router
+                        .complete_terminal_attachment(&session_id, &attachment_id, false);
+                }
+                Ok(())
+            }));
+        }
+        let _ = (method, params);
+        None
     }
 
     fn preserve_rpc_error_text(method: &str) -> bool {

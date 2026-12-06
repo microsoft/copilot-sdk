@@ -205,4 +205,15 @@ public final class SessionGitHubAuthApi {
         return caller.invoke("session.gitHubAuth.lastAuthErrors", java.util.Map.of("sessionId", this.sessionId), RpcMapper.INSTANCE.getTypeFactory().constructCollectionType(List.class, AuthValidationError.class));
     }
 
+    /**
+     * Waits until staff-mode activation settles for the session's current account. Returns true only for the one call that claims this runtime's activation notice, and false when the account was already configured, the session closes, or the caller detaches. A pending or ineligible account keeps waiting for a later account.
+     *
+     * @apiNote This method is experimental and may change in a future version.
+     * @since 1.0.0
+     */
+    @CopilotExperimental
+    CompletableFuture<Boolean> waitForStaffModeActivation() {
+        return caller.invoke("session.gitHubAuth.waitForStaffModeActivation", java.util.Map.of("sessionId", this.sessionId), Boolean.class);
+    }
+
 }

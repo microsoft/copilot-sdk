@@ -197,6 +197,38 @@ func TestRequiredListNilLeavesCallerRequest(t *testing.T) {
 	}
 }
 
+func TestCloudSessionEventAssemblyLists(t *testing.T) {
+	for _, test := range []struct {
+		name     string
+		sessions []CloudTasksSessionLogsInput
+	}{
+		{name: "nil"},
+		{name: "empty", sessions: []CloudTasksSessionLogsInput{}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			request := &CloudTasksAssembleSessionEventsParams{Sessions: test.sessions}
+			before, err := json.Marshal(request)
+			if err != nil {
+				t.Fatal(err)
+			}
+			raw := captureParams(t, "cloudTasks.assembleSessionEvents", func(ctx context.Context, srv *serverAPI, ses *sessionAPI) error {
+				_, err := (*InternalServerCloudTasksAPI)(&internalServerAPI{client: srv.client}).AssembleSessionEvents(ctx, request)
+				return err
+			})
+			if got, ok := wireField(t, raw, "sessions"); !ok || got != "[]" {
+				t.Errorf("sessions = %s (present %v), want []; params %s", got, ok, raw)
+			}
+			after, err := json.Marshal(request)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if string(after) != string(before) {
+				t.Errorf("request changed from %s to %s", before, after)
+			}
+		})
+	}
+}
+
 func TestDefaultModelCatalogWire(t *testing.T) {
 	for _, test := range []struct {
 		name   string

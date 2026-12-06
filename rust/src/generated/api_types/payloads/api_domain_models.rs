@@ -17,9 +17,9 @@ pub use session_events::{
     McpServerMetadata, McpServerSource, McpServerStatus, McpSkillOrigin, ModelChangeSource,
     ModelProviderKind, ModelProviderRef, OmittedBinaryOmittedReason, PermissionDecisionSource,
     PermissionMode, PermissionPromptRequest, PermissionRule, PermissionSandboxPathGrant,
-    PolicyHelperCapabilities, PolicyHelperFailure, ProviderQuotaState, ReasoningSummary,
-    RemediationAction, SensitivityLabel, SessionLimitsConfig, SessionMode, ShutdownType,
-    SkillSource, TaskBlocker, TaskCompletionOutcome, UsageGetMetricsResult,
+    PolicyHelperCapabilities, PolicyHelperDiagnostic, PolicyHelperFailure, ProviderQuotaState,
+    ReasoningSummary, RemediationAction, SensitivityLabel, SessionLimitsConfig, SessionMode,
+    ShutdownType, SkillSource, TaskBlocker, TaskCompletionOutcome, UsageGetMetricsResult,
     UserInputImageAttachment, UserToolSessionApproval, Verbosity,
 };
 
@@ -278,6 +278,23 @@ pub(crate) struct ModelGenerateBranchSlugResult {
     pub slug: String,
 }
 crate::record_serde::wire_record!(ModelGenerateBranchSlugResult { slug: "slug" });
+
+/// The complementary-family critic model for the session's selected model.
+///
+/// <div class="warning">
+///
+/// **Experimental.** This type is part of an experimental wire-protocol surface
+/// and may change or be removed in future SDK or CLI releases.
+///
+/// </div>
+#[derive(Debug, Clone, Default)]
+pub(crate) struct ModelGetComplementaryCriticResult {
+    /// The critic model ID. Omitted when the session has no cached model catalog, when the
+    /// catalog has no supported price category for the selected model, or when the
+    /// complementary critic is not in the catalog.
+    pub model_id: Option<String>,
+}
+crate::record_serde::wire_record!(ModelGetComplementaryCriticResult { model_id: "modelId" if is_none });
 
 /// Optional caller inputs for the current model snapshot.
 ///

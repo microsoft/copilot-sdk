@@ -35,7 +35,7 @@ import type {
     SessionManagementCreateResult,
     SessionManagementPolicy,
 } from "./generated/rpc.js";
-import { type Canvas, CanvasError } from "./canvas.js";
+import { type Canvas, type CanvasCallbackSession, CanvasError } from "./canvas.js";
 import type { OpenCanvasInstance } from "./generated/rpc.js";
 import { getTraceContext } from "./telemetry.js";
 import { rawHistoryResponse } from "./taskAnalyticsJson.js";
@@ -125,6 +125,7 @@ import {
 type PrivateWorkflowAgentTransportOptions = WireWorkflowAgentOptions & {
     role?: string;
     timeoutSeconds?: number;
+    workingDirectory?: string;
 };
 
 function isWorkflowResumeErrorCode(value: unknown): value is WorkflowResumeErrorCode {
@@ -2328,8 +2329,36 @@ export class CopilotSession {
         return this.toolHandlers.get(name);
     }
 
+    private createCanvasCallbackSession(
+        workingDirectory: string | undefined
+    ): CanvasCallbackSession {
+        const session = this;
+        const toJSON = () => (workingDirectory !== undefined ? { workingDirectory } : {});
+        // Fresh view target per callback carrying only the legacy `workingDirectory`
+        // own property (with CopilotSession's prototype for `instanceof`) so
+        // spread (`{ ...ctx.session }`), `Object.assign`, `Object.keys`, and
+        // `JSON.stringify` never expose or traverse live CopilotSession internals,
+        // and mutations on one callback's view cannot affect later callbacks.
+        const viewTarget = Object.create(Object.getPrototypeOf(session)) as Record<
+            PropertyKey,
+            unknown
+        >;
+        if (workingDirectory !== undefined) {
+            viewTarget.workingDirectory = workingDirectory;
+        }
+        return new Proxy(viewTarget, {
+            get(target, prop) {
+                if (prop === "workingDirectory") return workingDirectory;
+                if (prop === "toJSON") return toJSON;
+                if (Object.hasOwn(target, prop)) return Reflect.get(target, prop, target);
+                const value = Reflect.get(session, prop, session);
+                return typeof value === "function" ? value.bind(session) : value;
+            },
+        }) as unknown as CanvasCallbackSession;
+    }
+
     /**
-     * Registers canvas declarations and handlers for this session.
+     * Registers canvas handlers for this session.
      *
      * @param canvases - Canvases created via `createCanvas`, or undefined to clear all canvases
      * @internal Called by the SDK when creating/resuming a session with `canvases`.
@@ -2346,12 +2375,33 @@ export class CopilotSession {
         }
 
         const self = this;
+        const toCanvasContext = <T extends { session?: { workingDirectory?: string } }>(
+            params: T
+        ): Omit<T, "session"> & {
+            readonly workingDirectory?: string;
+            readonly session: CanvasCallbackSession;
+        } => {
+            const { session: wireSession, ...rest } = params;
+            const workingDirectory = wireSession?.workingDirectory;
+            const ctx =
+                workingDirectory !== undefined ? { ...rest, workingDirectory } : { ...rest };
+            return Object.defineProperty(ctx, "session", {
+                value: self.createCanvasCallbackSession(workingDirectory),
+                enumerable: false,
+                configurable: false,
+                writable: false,
+            }) as Omit<T, "session"> & {
+                readonly workingDirectory?: string;
+                readonly session: CanvasCallbackSession;
+            };
+        };
+
         this.clientSessionApis.canvas = {
             async open(params) {
                 const canvas = self.canvases.get(params.canvasId);
                 if (!canvas) throw new Error(`No canvas registered with id "${params.canvasId}"`);
                 try {
-                    return (await canvas.open(params)) ?? {};
+                    return (await canvas.open(toCanvasContext(params))) ?? {};
                 } catch (error) {
                     throw toCanvasRpcError(error);
                 }
@@ -2361,7 +2411,7 @@ export class CopilotSession {
                 if (!canvas) throw new Error(`No canvas registered with id "${params.canvasId}"`);
                 try {
                     if (canvas.onClose) {
-                        await canvas.onClose(params);
+                        await canvas.onClose(toCanvasContext(params));
                     }
                 } catch (error) {
                     throw toCanvasRpcError(error);
@@ -2378,7 +2428,7 @@ export class CopilotSession {
                     );
                 }
                 try {
-                    return (await handler(params)) as CanvasActionInvokeResult;
+                    return (await handler(toCanvasContext(params))) as CanvasActionInvokeResult;
                 } catch (error) {
                     throw toCanvasRpcError(error);
                 }
@@ -2470,6 +2520,7 @@ export class CopilotSession {
                                     copyDefinedWorkflowAgentOption(options, opts, key);
                                 }
                             }
+                            copyDefinedWorkflowAgentOption(options, opts, "workingDirectory");
                             const response = await awaitWorkflowOperation(
                                 () =>
                                     self.rpc.workflow.agent({

@@ -4086,6 +4086,21 @@ public sealed class ImageGenerationConfig
 }
 
 /// <summary>
+/// Opt-in to programmatic tool calling, which exposes the <c>run_program</c> tool so the model can call
+/// tools from a short program.
+/// </summary>
+public sealed class ProgrammaticToolCallingConfig
+{
+    /// <summary>
+    /// Opt in to programmatic tool calling. False disables it. When omitted, it stays off unless a
+    /// runtime feature flag or experiment enables it; set false to guarantee it is off.
+    /// Not persisted: re-supply after runtime restart or cold resume.
+    /// </summary>
+    [JsonPropertyName("enabled")]
+    public bool? Enabled { get; set; }
+}
+
+/// <summary>
 /// Overrides the runtime's built-in tool-search behavior.
 /// Defers tools to keep the model's active tool set small.
 /// To override the tool-search tool's implementation, register a tool
@@ -6090,6 +6105,13 @@ public class SessionToolOptions
     [JsonPropertyName("imageGeneration")]
     public ImageGenerationConfig? ImageGeneration { get; set; }
 
+    /// <summary>
+    /// Programmatic tool calling opt-in, which exposes the <c>run_program</c> tool. Off by default.
+    /// Re-supply after runtime restart.
+    /// </summary>
+    [JsonPropertyName("programmaticToolCalling")]
+    public ProgrammaticToolCallingConfig? ProgrammaticToolCalling { get; set; }
+
     internal SessionToolOptions Clone()
     {
         var copy = (SessionToolOptions)MemberwiseClone();
@@ -6100,6 +6122,7 @@ public class SessionToolOptions
         copy.LargeOutput = this.LargeOutput;
         copy.Search = this.Search;
         copy.ImageGeneration = this.ImageGeneration;
+        copy.ProgrammaticToolCalling = this.ProgrammaticToolCalling;
         return copy;
     }
 }

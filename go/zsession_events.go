@@ -326,6 +326,7 @@ type (
 	PersistedBinaryResultType                                      = rpc.PersistedBinaryResultType
 	PlanChangedOperation                                           = rpc.PlanChangedOperation
 	PolicyHelperCapabilities                                       = rpc.PolicyHelperCapabilities
+	PolicyHelperDiagnostic                                         = rpc.PolicyHelperDiagnostic
 	PolicyHelperFailure                                            = rpc.PolicyHelperFailure
 	PolicyHelperFailureDetail                                      = rpc.PolicyHelperFailureDetail
 	PolicyHelperHelpLink                                           = rpc.PolicyHelperHelpLink

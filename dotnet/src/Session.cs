@@ -2267,7 +2267,7 @@ public sealed partial class CopilotSession : IAsyncDisposable
         lock (_callbackLock)
         {
             ThrowIfCallbacksRetired();
-            ClientSessionApis.Canvas = handler is null ? null : new CanvasHandlerAdapter(handler);
+            ClientSessionApis.Canvas = handler is null ? null : new CanvasHandlerAdapter(handler, this);
         }
     }
 
@@ -2288,13 +2288,15 @@ public sealed partial class CopilotSession : IAsyncDisposable
         return element ?? NullJsonElement;
     }
 
-    private sealed class CanvasHandlerAdapter(ICanvasHandler handler) : Rpc.ICanvasHandler
+    private sealed class CanvasHandlerAdapter(ICanvasHandler handler, CopilotSession session) : Rpc.ICanvasHandler
     {
         public async Task<CanvasProviderOpenResult> OpenAsync(CanvasProviderOpenRequest request, CancellationToken cancellationToken = default)
         {
             try
             {
-                return await handler.OnOpenAsync(request, cancellationToken).ConfigureAwait(false);
+                return await handler
+                    .OnOpenAsync(new CanvasOpenContext(request, session), cancellationToken)
+                    .ConfigureAwait(false);
             }
             catch (CanvasException ce)
             {
@@ -2310,7 +2312,9 @@ public sealed partial class CopilotSession : IAsyncDisposable
         {
             try
             {
-                await handler.OnCloseAsync(request, cancellationToken).ConfigureAwait(false);
+                await handler
+                    .OnCloseAsync(new CanvasCloseContext(request, session), cancellationToken)
+                    .ConfigureAwait(false);
             }
             catch (CanvasException ce)
             {
@@ -2326,7 +2330,9 @@ public sealed partial class CopilotSession : IAsyncDisposable
         {
             try
             {
-                var result = await handler.OnActionAsync(request, cancellationToken).ConfigureAwait(false);
+                var result = await handler
+                    .OnActionAsync(new CanvasActionContext(request, session), cancellationToken)
+                    .ConfigureAwait(false);
                 return SerializeActionResult(result);
             }
             catch (CanvasException ce)

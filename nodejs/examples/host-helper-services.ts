@@ -56,6 +56,16 @@ export async function followCloudTask(
     });
 }
 
+/** Assemble cached Mission Control logs without another network request. */
+export async function assembleRecordedCloudEvents(
+    tasks: ReturnType<typeof createInternalServerRpc>["cloudTasks"],
+    sessions: Parameters<
+        ReturnType<typeof createInternalServerRpc>["cloudTasks"]["assembleSessionEvents"]
+    >[0]["sessions"]
+) {
+    return tasks.assembleSessionEvents({ sessions });
+}
+
 /** Wait for the cloud host without changing the caller's cleanup ownership. */
 export async function waitForCloudHost(session: CopilotSession, timeoutMs?: number) {
     return session["internalRpc"].remote.waitForStart({ timeoutMs });
@@ -98,6 +108,16 @@ export async function readCloudTaskMetadata(
     >[0]
 ) {
     return JSON.stringify(await tasks.buildSessionMetadata(request));
+}
+
+/** Select recorded sessions before a host downloads their logs. */
+export async function planCloudTaskLogs(
+    tasks: ReturnType<typeof createInternalServerRpc>["cloudTasks"],
+    request: Parameters<
+        ReturnType<typeof createInternalServerRpc>["cloudTasks"]["planSessionLogs"]
+    >[0]
+) {
+    return JSON.stringify(await tasks.planSessionLogs(request));
 }
 
 /** Read task-derived metadata before a host reconstructs a remote session. */

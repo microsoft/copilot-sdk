@@ -1070,6 +1070,20 @@ export interface ImageGenerationConfig {
 }
 
 /**
+ * Opt-in to programmatic tool calling, which exposes the `run_program` tool so
+ * the model can call tools from a short program.
+ */
+export interface ProgrammaticToolCallingConfig {
+    /**
+     * Opt in to programmatic tool calling. False disables it. When omitted, it
+     * stays off unless a runtime feature flag or experiment enables it; set
+     * false to guarantee it is off. Not persisted: re-supply after runtime
+     * restart or cold resume.
+     */
+    enabled?: boolean;
+}
+
+/**
  * SDK-supplied override for the runtime's built-in tool-search behavior.
  *
  * Tool search lets the model discover tools on demand instead of loading every
@@ -4134,6 +4148,11 @@ export interface SessionToolOptions {
      * @experimental This API may change or be removed in a future release.
      */
     imageGeneration?: ImageGenerationConfig;
+    /**
+     * Programmatic tool calling opt-in, which exposes the `run_program` tool.
+     * Off by default. Re-supply after runtime restart.
+     */
+    programmaticToolCalling?: ProgrammaticToolCallingConfig;
     /**
      * List of tool names to allow. When specified, only these tools will be available.
      *

@@ -130,7 +130,14 @@ from ._jsonrpc import (
     _propagates_unanswered,
 )
 from ._telemetry import get_trace_context, trace_context
-from .canvas import CanvasError, CanvasHandler, OpenCanvasInstance
+from .canvas import (
+    CanvasActionContext,
+    CanvasCloseContext,
+    CanvasError,
+    CanvasHandler,
+    CanvasOpenContext,
+    OpenCanvasInstance,
+)
 from .tools import (
     Tool,
     ToolHandler,
@@ -1918,6 +1925,18 @@ class ImageGenerationConfig(TypedDict, total=False):
     """
 
 
+class ProgrammaticToolCallingConfig(TypedDict, total=False):
+    """Opt in to programmatic tool calling.
+
+    Exposes the ``run_program`` tool so the model can call tools from a short
+    program. Off by default for SDK sessions. Not persisted: re-supply after
+    runtime restart or cold resume.
+    """
+
+    enabled: bool
+    """True opts in; False disables programmatic tool calling."""
+
+
 class ToolSearchConfig(TypedDict, total=False):
     """
     Override for the runtime's built-in tool-search behavior.
@@ -2147,12 +2166,15 @@ SessionEventHandler = Callable[[SessionEvent], None]
 
 
 class _CanvasHandlerAdapter:
-    def __init__(self, handler: CanvasHandler) -> None:
+    def __init__(self, handler: CanvasHandler, session: CopilotSession) -> None:
         self._handler = handler
+        self._session = session
 
     async def open(self, params: CanvasProviderOpenRequest) -> CanvasProviderOpenResult:
         try:
-            return await self._handler.on_open(params)
+            return await self._handler.on_open(
+                CanvasOpenContext.from_request(params, self._session)
+            )
         except CanvasError as err:
             raise JsonRpcError(-32603, err.message, data=err.to_envelope()) from err
         except Exception as err:
@@ -2160,7 +2182,7 @@ class _CanvasHandlerAdapter:
 
     async def close(self, params: CanvasProviderCloseRequest) -> None:
         try:
-            await self._handler.on_close(params)
+            await self._handler.on_close(CanvasCloseContext.from_request(params, self._session))
         except CanvasError as err:
             raise JsonRpcError(-32603, err.message, data=err.to_envelope()) from err
         except Exception as err:
@@ -2168,7 +2190,9 @@ class _CanvasHandlerAdapter:
 
     async def invoke(self, params: CanvasProviderInvokeActionRequest) -> Any:
         try:
-            result = await self._handler.on_action(params)
+            result = await self._handler.on_action(
+                CanvasActionContext.from_request(params, self._session)
+            )
         except CanvasError as err:
             raise JsonRpcError(-32603, err.message, data=err.to_envelope()) from err
         except Exception as err:
@@ -2456,7 +2480,7 @@ class CopilotSession:
         """
         return SessionUiApi(self)
 
-    @functools.cached_property
+    @property
     def workspace_path(self) -> pathlib.Path | None:
         """
         Path to the session workspace directory when infinite sessions are enabled.
@@ -3983,7 +4007,7 @@ class CopilotSession:
         with self._canvas_handler_lock:
             self._canvas_handler = handler
             self._client_session_apis.canvas = (
-                cast(RpcCanvasHandler, _CanvasHandlerAdapter(handler))
+                cast(RpcCanvasHandler, _CanvasHandlerAdapter(handler, self))
                 if handler is not None
                 else None
             )

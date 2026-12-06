@@ -2923,12 +2923,12 @@ def crate_repositories():
 
     maybe(
         http_archive,
-        name = "sdk_vendor__ureq-proto-0.7.1",
-        sha256 = "622dce33c252115466d83f63e9744a18f12b4406aae51a01c15ad8fcf1185eb3",
+        name = "sdk_vendor__ureq-proto-0.7.2",
+        sha256 = "cab9375d563e483ef4fa1268fbd7c0fefc0e39598920872e1e7eff4f05210b57",
         type = "tar.gz",
-        urls = ["https://static.crates.io/crates/ureq-proto/0.7.1/download"],
-        strip_prefix = "ureq-proto-0.7.1",
-        build_file = Label("//src/sdk/rust/bazel/crates:BUILD.ureq-proto-0.7.1.bazel"),
+        urls = ["https://static.crates.io/crates/ureq-proto/0.7.2/download"],
+        strip_prefix = "ureq-proto-0.7.2",
+        build_file = Label("//src/sdk/rust/bazel/crates:BUILD.ureq-proto-0.7.2.bazel"),
     )
 
     maybe(

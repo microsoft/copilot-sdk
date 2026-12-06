@@ -61,6 +61,7 @@ type sessionHandler struct {
 type Session struct {
 	// SessionID is the unique identifier for this session.
 	SessionID                          string
+	resumeStateMu                      sync.RWMutex
 	workspacePath                      string
 	transcriptRecovery                 *TranscriptRecoveryReport
 	permissionModeResult               *rpc.PermissionsSetModeResult
@@ -146,12 +147,22 @@ type pendingExternalTool struct {
 // sessions are enabled. Contains checkpoints/, plan.md, and files/ subdirectories.
 // Returns empty string if infinite sessions are disabled.
 func (s *Session) WorkspacePath() string {
+	s.resumeStateMu.RLock()
+	defer s.resumeStateMu.RUnlock()
 	return s.workspacePath
+}
+
+func (s *Session) setWorkspacePath(path string) {
+	s.resumeStateMu.Lock()
+	s.workspacePath = path
+	s.resumeStateMu.Unlock()
 }
 
 // TranscriptRecovery returns the report from session.resume, or nil if no
 // transcript repair was reported. The returned value is independent of session state.
 func (s *Session) TranscriptRecovery() *TranscriptRecoveryReport {
+	s.resumeStateMu.RLock()
+	defer s.resumeStateMu.RUnlock()
 	if s.transcriptRecovery == nil {
 		return nil
 	}
@@ -160,11 +171,19 @@ func (s *Session) TranscriptRecovery() *TranscriptRecoveryReport {
 	return &report
 }
 
+func (s *Session) setTranscriptRecovery(report *TranscriptRecoveryReport) {
+	s.resumeStateMu.Lock()
+	s.transcriptRecovery = report
+	s.resumeStateMu.Unlock()
+}
+
 // PermissionModeResult reports the outcome of the PermissionMode requested when
 // the session was created or resumed: whether it was applied, and the
 // authoritative mode the session started in. It returns nil when no mode was
 // requested. The returned value is independent of session state.
 func (s *Session) PermissionModeResult() *rpc.PermissionsSetModeResult {
+	s.resumeStateMu.RLock()
+	defer s.resumeStateMu.RUnlock()
 	if s.permissionModeResult == nil {
 		return nil
 	}
@@ -174,6 +193,12 @@ func (s *Session) PermissionModeResult() *rpc.PermissionsSetModeResult {
 		result.Reason = &reason
 	}
 	return &result
+}
+
+func (s *Session) setPermissionModeResult(result *rpc.PermissionsSetModeResult) {
+	s.resumeStateMu.Lock()
+	s.permissionModeResult = result
+	s.resumeStateMu.Unlock()
 }
 
 // OpenCanvases returns the open-canvas snapshot last reported by the runtime.
@@ -364,6 +389,13 @@ func newCanvasClientSessionAdapter(session *Session) rpc.CanvasHandler {
 	return &canvasClientSessionAdapter{session: session}
 }
 
+func canvasWorkingDirectory(wire *rpc.CanvasSessionContext) string {
+	if wire != nil && wire.WorkingDirectory != nil {
+		return *wire.WorkingDirectory
+	}
+	return ""
+}
+
 func (a *canvasClientSessionAdapter) Close(request *rpc.CanvasProviderCloseRequest) (*rpc.CanvasCloseResult, error) {
 	if request == nil {
 		return nil, canvasJSONRPCError(NewCanvasError("canvas_handler_unset", "missing canvas close request"))
@@ -372,8 +404,13 @@ func (a *canvasClientSessionAdapter) Close(request *rpc.CanvasProviderCloseReque
 	if err != nil {
 		return nil, err
 	}
-	if err := handler.OnClose(context.Background(), *request); err != nil {
-		return nil, canvasResultError(err)
+	closeErr := handler.OnClose(context.Background(), CanvasCloseContext{
+		CanvasProviderCloseRequest: *request,
+		WorkingDirectory:           canvasWorkingDirectory(request.Session),
+		Session:                    a.session,
+	})
+	if closeErr != nil {
+		return nil, canvasResultError(closeErr)
 	}
 	return nil, nil
 }
@@ -386,7 +423,11 @@ func (a *canvasClientSessionAdapter) Invoke(request *rpc.CanvasProviderInvokeAct
 	if err != nil {
 		return nil, err
 	}
-	result, actionErr := handler.OnAction(context.Background(), *request)
+	result, actionErr := handler.OnAction(context.Background(), CanvasActionContext{
+		CanvasProviderInvokeActionRequest: *request,
+		WorkingDirectory:                  canvasWorkingDirectory(request.Session),
+		Session:                           a.session,
+	})
 	if actionErr != nil {
 		return nil, canvasResultError(actionErr)
 	}
@@ -421,7 +462,11 @@ func (a *canvasClientSessionAdapter) Open(request *rpc.CanvasProviderOpenRequest
 	if err != nil {
 		return nil, err
 	}
-	result, openErr := handler.OnOpen(context.Background(), *request)
+	result, openErr := handler.OnOpen(context.Background(), CanvasOpenContext{
+		CanvasProviderOpenRequest: *request,
+		WorkingDirectory:          canvasWorkingDirectory(request.Session),
+		Session:                   a.session,
+	})
 	if openErr != nil {
 		return nil, canvasResultError(openErr)
 	}

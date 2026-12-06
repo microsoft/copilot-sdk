@@ -2315,6 +2315,21 @@ only because `policyHelperFailure` is absent. Only applicable `session.create` a
 the primary code/message. Activation callers read
 `managedSettings.resolve(...).resolved.policyHelperFailure` instead.
 
+When `policyHelperCapabilities.diagnostics` is `true`,
+`session.managed_settings_resolved` can include `policyHelperDiagnostics`.
+Each entry has `{ code, message, remediation?, severity?, helpLink? }` from a
+successful helper result. Runtimes accept at most 10 entries, with a
+64-character limit for `code` and a 1,000-character limit for `message` and
+`remediation`. `severity` is `"warning"` or `"info"`, and is `"warning"` when
+the helper omits it. `helpLink` has the same `{ url, label? }` shape and
+HTTP/HTTPS rule as a helper error's `helpLink`. Runtimes drop an entry with an
+unsupported `severity`, and drop only an invalid `helpLink`. Malformed entries
+never change which managed settings apply. Show diagnostics as untrusted plain
+text, like other helper text.
+
+Version 1 readers ignore unknown top-level keys. Include `diagnostics` only
+with a successful `managedSettings` result. Readers ignore it beside `error`.
+
 ### Permission Result Kinds
 
 The handler must return one of the `PermissionDecision` shapes (or `{ kind: "no-result" }`). Approval scopes are present-tense — they describe the decision to apply, not the outcome reported back on session events:

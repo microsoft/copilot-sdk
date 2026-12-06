@@ -1147,6 +1147,8 @@ type SessionManagedSettingsResolvedData struct {
 	PermissionsContext *ManagedPermissionsContext `json:"permissionsContext,omitempty"`
 	// Explicit Policy Helper structured-failure and recheck capabilities supported by this runtime.
 	PolicyHelperCapabilities *PolicyHelperCapabilities `json:"policyHelperCapabilities,omitempty"`
+	// User-facing warnings the Policy Helper reported with the helper-derived policy in this snapshot. Read only when policyHelperCapabilities.diagnostics is true. Diagnostics never change which managed settings apply.
+	PolicyHelperDiagnostics []PolicyHelperDiagnostic `json:"policyHelperDiagnostics,omitzero"`
 	// The latest unresolved Policy Helper failure for this exact policy context. It remains present across retained-policy refresh failures and clears only after fresh success or authoritative removal.
 	PolicyHelperFailure *PolicyHelperFailure `json:"policyHelperFailure,omitempty"`
 	// Whether the policy-helper managed-settings layer was present. The policy helper is the weakest channel: it fills keys no enterprise source set and can never replace one.
@@ -4528,13 +4530,19 @@ type CompactionCompleteAttemptMetrics struct {
 	// How the summarizer's context capacity was established: "authoritative" or "threshold_inferred".
 	// Internal: CapacitySource is part of the SDK's internal API surface and is not intended for external use.
 	CapacitySource *string `json:"capacitySource,omitempty"`
+	// Older tool outputs replaced with a placeholder in a summarizer retry after a context-limit rejection. Absent unless any were.
+	// Internal: ContextLimitOmittedToolOutputs is part of the SDK's internal API surface and is not intended for external use.
+	ContextLimitOmittedToolOutputs *int64 `json:"contextLimitOmittedToolOutputs,omitempty"`
+	// Times a summarizer request rejected for exceeding the context limit was retried with a smaller history. Absent when none was.
+	// Internal: ContextLimitShrinkCount is part of the SDK's internal API surface and is not intended for external use.
+	ContextLimitShrinkCount *int64 `json:"contextLimitShrinkCount,omitempty"`
 	// The deadline limit that ended the compaction, in milliseconds. Absent unless a deadline fired.
 	// Internal: DeadlineLimitMs is part of the SDK's internal API surface and is not intended for external use.
 	DeadlineLimitMs *int64 `json:"deadlineLimitMs,omitempty"`
 	// How long after its limit the deadline was observed to fire, in milliseconds. Absent unless a deadline fired.
 	// Internal: DeadlineOvershootMs is part of the SDK's internal API surface and is not intended for external use.
 	DeadlineOvershootMs *int64 `json:"deadlineOvershootMs,omitempty"`
-	// Deadline policy bounding the summarizer, such as "fixed" or "progress_aware"
+	// Deadline policy bounding the summarizer: "progress_aware". Events from older runtimes may report "fixed"
 	// Internal: DeadlinePolicy is part of the SDK's internal API surface and is not intended for external use.
 	DeadlinePolicy *string `json:"deadlinePolicy,omitempty"`
 	// Time a background compaction's summarizer was held for the turn's in-flight request to start responding before it was sent, in milliseconds. The compaction's deadline starts when the summarizer is sent. Absent when the summarizer was not held.
@@ -5274,7 +5282,7 @@ type PermissionPromptRequestExtensionLaunch struct {
 	// Assisted-approval information retained for this request, when present.
 	// Experimental: AssistedApproval is part of an experimental API and may change or be removed.
 	AssistedApproval *PermissionAssistedApproval `json:"assistedApproval,omitempty"`
-	// Contribution descriptions retained from historical capability-consent records. Absent for new launch requests.
+	// Contribution descriptions retained from historical capability-consent records, or permission-control capabilities ("handle permission requests", "observe permission requests") requiring fresh one-time confirmation during session join. Hosts should not offer persistent approval for permission-control prompts; the runtime treats session, location, or permanent approvals of them as approve-once.
 	Capabilities []string `json:"capabilities,omitzero"`
 	// Source-qualified identity of the extension to launch.
 	ExtensionName string `json:"extensionName"`
@@ -5390,6 +5398,10 @@ type PermissionPromptRequestPath struct {
 	// Assisted-approval judge information for this request; present only in assisted mode.
 	// Experimental: AssistedApproval is part of an experimental API and may change or be removed.
 	AssistedApproval *PermissionAssistedApproval `json:"assistedApproval,omitempty"`
+	// Complete shell command text that triggered this path prompt. Present only for shell path prompts.
+	FullCommandText *string `json:"fullCommandText,omitempty"`
+	// Human-readable description of what the triggering shell command intends to do. Present only for shell path prompts.
+	Intention *string `json:"intention,omitempty"`
 	// File paths that require explicit approval
 	Paths []string `json:"paths"`
 	// Canonical directory candidates that can be granted for file-tool read access in this logical session. Present only for read path prompts.
@@ -5589,7 +5601,7 @@ func (PermissionRequestExtensionEnvAccess) Kind() PermissionRequestKind {
 
 // Request approval before starting an extension process.
 type PermissionRequestExtensionLaunch struct {
-	// Contribution descriptions retained from historical capability-consent records. Absent for new launch requests.
+	// Contribution descriptions retained from historical capability-consent records, or permission-control capabilities ("handle permission requests", "observe permission requests") requiring fresh one-time confirmation during session join. Hosts should not offer persistent approval for permission-control prompts; the runtime treats session, location, or permanent approvals of them as approve-once.
 	Capabilities []string `json:"capabilities,omitzero"`
 	// Source-qualified identity of the extension to launch.
 	ExtensionName string `json:"extensionName"`

@@ -1503,7 +1503,8 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
                     ExcludedTools = toolFilter.ExcludedTools,
                     LargeOutput = config.Tools.LargeOutput,
                     Search = config.Tools.Search,
-                    ImageGeneration = config.Tools.ImageGeneration
+                    ImageGeneration = config.Tools.ImageGeneration,
+                    ProgrammaticToolCalling = config.Tools.ProgrammaticToolCalling
                 },
                 Hooks = new SessionHookRequest
                 {
@@ -1885,7 +1886,8 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
                     ExcludedTools = toolFilter.ExcludedTools,
                     LargeOutput = config.Tools.LargeOutput,
                     Search = config.Tools.Search,
-                    ImageGeneration = config.Tools.ImageGeneration
+                    ImageGeneration = config.Tools.ImageGeneration,
+                    ProgrammaticToolCalling = config.Tools.ProgrammaticToolCalling
                 },
                 Hooks = new SessionHookRequest
                 {
@@ -4731,6 +4733,9 @@ internal sealed class SessionToolRequest
 
     [JsonPropertyName("imageGeneration")]
     public ImageGenerationConfig? ImageGeneration { get; init; }
+
+    [JsonPropertyName("programmaticToolCalling")]
+    public ProgrammaticToolCallingConfig? ProgrammaticToolCalling { get; init; }
 }
 internal sealed class SessionFilesystemRequest
 {

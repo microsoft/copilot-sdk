@@ -320,6 +320,17 @@ public final class SessionModelApi {
     }
 
     /**
+     * Gets the complementary-family critic model that the rubber-duck agent's `complementary` strategy selects for the session's selected model. The runtime resolves a model display name or alias against the session's model catalog and uses the catalog's price category for that model. This method reads the session's cached model catalog and does not resolve it, so call `session.model.list` first on a session that has not listed models or run a turn; until then `modelId` is omitted.
+     *
+     * @apiNote This method is experimental and may change in a future version.
+     * @since 1.0.0
+     */
+    @CopilotExperimental
+    CompletableFuture<ModelGetComplementaryCriticResult> getComplementaryCritic() {
+        return caller.invoke("session.model.getComplementaryCritic", java.util.Map.of("sessionId", this.sessionId), ModelGetComplementaryCriticResult.class);
+    }
+
+    /**
      * Describes this client's Copilot model catalog using the session's original authentication and integration. Remote clients can enrich host models without forwarding this request to that host or changing its advertised membership. The result preserves raw CAPI descriptions, including billing.token_prices, capability flags, and snake_case limits. Unlike models.list and session.model.list, it does not normalize model fields. Sessions without Copilot authentication or with a custom provider return an empty list. Omitted skipCache preserves existing cache behavior.
      * <p>
      * Note: the {@code sessionId} field in the params record is overridden

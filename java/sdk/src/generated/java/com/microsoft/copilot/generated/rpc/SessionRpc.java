@@ -135,6 +135,8 @@ public final class SessionRpc {
     public final SessionShellApi shell;
     /** API methods for the {@code history} namespace. */
     public final SessionHistoryApi history;
+    /** API methods for the {@code memoryPressure} namespace. */
+    final SessionMemoryPressureApi memoryPressure;
     /** API methods for the {@code queue} namespace. */
     public final SessionQueueApi queue;
     /** API methods for the {@code usage} namespace. */
@@ -218,6 +220,7 @@ public final class SessionRpc {
         this.contentExclusion = new SessionContentExclusionApi(caller, sessionId);
         this.shell = new SessionShellApi(caller, sessionId);
         this.history = new SessionHistoryApi(caller, sessionId);
+        this.memoryPressure = new SessionMemoryPressureApi(caller, sessionId);
         this.queue = new SessionQueueApi(caller, sessionId);
         this.usage = new SessionUsageApi(caller, sessionId);
         this.quota = new SessionQuotaApi(caller, sessionId);

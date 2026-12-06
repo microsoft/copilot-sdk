@@ -12,7 +12,7 @@
 
 use super::api_types::{rpc_methods, *};
 use super::session_events::{SessionMode, UsageGetMetricsResult};
-use crate::session::Session;
+use crate::session::SessionRpcTarget;
 use crate::{Client, Error};
 
 /// Session method paths for in-process host adapters.
@@ -167,6 +167,10 @@ pub const SESSION_METHOD_PATHS: &[(&str, &[&str])] = &[
         &["model", "getReasoningSummaries"],
     ),
     (
+        "session.model.getComplementaryCritic",
+        &["model", "getComplementaryCritic"],
+    ),
+    (
         "session.model.describeClientCatalog",
         &["model", "describeClientCatalog"],
     ),
@@ -196,6 +200,7 @@ pub const SESSION_METHOD_PATHS: &[(&str, &[&str])] = &[
         &["mcp", "moveLoadingToBackground"],
     ),
     ("session.mcp.reloadWithConfig", &["mcp", "reloadWithConfig"]),
+    ("session.mcp.getConfigState", &["mcp", "getConfigState"]),
     ("session.mcp.executeSampling", &["mcp", "executeSampling"]),
     (
         "session.mcp.cancelSamplingExecution",
@@ -469,6 +474,10 @@ pub const SESSION_METHOD_PATHS: &[(&str, &[&str])] = &[
     (
         "session.gitHubAuth.lastAuthErrors",
         &["gitHubAuth", "lastAuthErrors"],
+    ),
+    (
+        "session.gitHubAuth.waitForStaffModeActivation",
+        &["gitHubAuth", "waitForStaffModeActivation"],
     ),
     ("session.accounts.list", &["accounts", "list"]),
     ("session.accounts.getActive", &["accounts", "getActive"]),
@@ -829,6 +838,10 @@ pub const SESSION_METHOD_PATHS: &[(&str, &[&str])] = &[
     ("session.provider.withdraw", &["provider", "withdraw"]),
     ("session.options.update", &["options", "update"]),
     ("session.host.updateControls", &["host", "updateControls"]),
+    (
+        "session.host.getCallbackFileSinks",
+        &["host", "getCallbackFileSinks"],
+    ),
     ("session.host.watchClose", &["host", "watchClose"]),
     ("session.lsp.initialize", &["lsp", "initialize"]),
     ("session.lsp.list", &["lsp", "list"]),
@@ -1181,6 +1194,18 @@ pub const SESSION_METHOD_PATHS: &[(&str, &[&str])] = &[
         &["history", "summarizeForHandoff"],
     ),
     ("session.history.clearContext", &["history", "clearContext"]),
+    (
+        "session.memoryPressure.respond",
+        &["memoryPressure", "respond"],
+    ),
+    (
+        "session.memoryPressure.finishCompaction",
+        &["memoryPressure", "finishCompaction"],
+    ),
+    (
+        "session.memoryPressure.reportRelief",
+        &["memoryPressure", "reportRelief"],
+    ),
     ("session.queue.pendingItems", &["queue", "pendingItems"]),
     ("session.queue.snapshot", &["queue", "snapshot"]),
     ("session.queue.moveItem", &["queue", "moveItem"]),
@@ -4138,6 +4163,35 @@ impl<'a> ClientRpcCloudTasks<'a> {
             .await
     }
 
+    /// Selects the ordered session logs and boundary prompts for an existing remote task record. IDE and SDK hosts can reconstruct remote history with the same task-session ordering as the CLI. This pure operation does not fetch logs, create sessions, or resolve credentials. Explicit nonempty sessionIds preserve caller order; an empty or omitted list uses the task's sessions in creation order. Unlike cloudTasks.getSessionReplay, this accepts a task the host already fetched and permits explicit session selection. Extensions cannot call this internal host operation.
+    ///
+    /// Wire method: `cloudTasks.planSessionLogs`.
+    ///
+    /// # Parameters
+    ///
+    /// * `params` - Selects the recorded sessions a host will read for a remote task.
+    ///
+    /// # Returns
+    ///
+    /// Ordered session-log requests without fetching logs or opening a session.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This API is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases. Pin both the
+    /// SDK and CLI versions if your code depends on it.
+    ///
+    /// </div>
+    pub(crate) async fn plan_session_logs(
+        &self,
+        params: CloudTasksPlanSessionLogsParams,
+    ) -> Result<CloudTasksPlanSessionLogsResult, Error> {
+        let wire_params = serde_json::to_value(params)?;
+        self.client
+            .call_typed(rpc_methods::CLOUDTASKS_PLANSESSIONLOGS, Some(wire_params))
+            .await
+    }
+
     /// Starts a cloud coding-agent task, the remote run whose record `cloudTasks.get` later reads. Answered above any session because the task it creates is not a background task inside one. Hosts other than the CLI want this: a GitHub App or an SDK consumer that hands work to a cloud agent creates the same task under the same credential, and resolving it here keeps one credential, endpoint and validation path. Target the task either by repository, supplying both `repositoryOwner` and `repositoryName`, or by `owner` alone for an account-level run. The result separates a rejected request from a failed one: when `ok` is false, `reason` categorises the rejection and `message` carries the explanation to show, while `failure` describes the HTTP call itself and is present only when one was actually made.
     ///
     /// Wire method: `cloudTasks.create`.
@@ -4196,7 +4250,7 @@ impl<'a> ClientRpcCloudTasks<'a> {
             .await
     }
 
-    /// Lists remote task metadata for an explicit account, with numbered pagination, optional full-catalog scans and structured HTTP failures. SDK hosts and the CLI use the same credential, experiment-aware endpoint and repository-enrichment pipeline.
+    /// Lists remote task metadata for an explicit account, with numbered pagination, optional full-catalog scans and structured HTTP failures. SDK hosts and the CLI use the same credential, Mission Control endpoint and repository-enrichment pipeline.
     ///
     /// Wire method: `cloudTasks.list`.
     ///
@@ -4225,7 +4279,7 @@ impl<'a> ClientRpcCloudTasks<'a> {
             .await
     }
 
-    /// Reads one cloud coding-agent task from the Copilot API. This is the task a cloud agent runs on a host's behalf, not a background task inside a session, so it is answered above any session and the `tasks` group does not cover it. Hosts other than the CLI want this: a GitHub App or an SDK consumer that shows the state of a cloud agent run must read the same task record, and resolving it here keeps one credential-resolution, task-URL and circuit-breaker path instead of each host rebuilding them. The result is the HTTP outcome rather than the task itself: a caller must read `ok` and `statusCode` before `payloadJson`, because a 404 is reported as a non-ok result rather than an error, which is what lets a caller tell "no such task" apart from "the API call failed".
+    /// Reads one cloud coding-agent task from Mission Control, through GitHub's API gateway. This is the task a cloud agent runs on a host's behalf, not a background task inside a session, so it is answered above any session and the `tasks` group does not cover it. Hosts other than the CLI want this: a GitHub App or an SDK consumer that shows the state of a cloud agent run must read the same task record, and resolving it here keeps one credential-resolution, task-URL and circuit-breaker path instead of each host rebuilding them. The result is the HTTP outcome rather than the task itself: a caller must read `ok` and `statusCode` before `payloadJson`, because a 404 is reported as a non-ok result rather than an error, which is what lets a caller tell "no such task" apart from "the API call failed".
     ///
     /// Wire method: `cloudTasks.get`.
     ///
@@ -4283,7 +4337,7 @@ impl<'a> ClientRpcCloudTasks<'a> {
             .await
     }
 
-    /// Reads the logs a cloud coding-agent session produced, from the Copilot API. Answered above any session, for the same reason as `cloudTasks.get`: the session being asked about runs remotely and has no local counterpart. Read `resolved` first. It is false when no Copilot API URL could be resolved for the credential, which is a different outcome from a request that was made and failed, and a caller that treats the two alike will report a transport error for an account that simply has no API endpoint. When `resolved` is true, `debugMessages` carries the diagnostics the fetch produced and should be logged whatever the outcome, `errorString` reports a retrieval fault, and only then do `ok` and `statusCode` describe the HTTP result.
+    /// Reads the logs a cloud coding-agent session produced, from Mission Control through GitHub's API gateway. Answered above any session, for the same reason as `cloudTasks.get`: the session being asked about runs remotely and has no local counterpart. Read `resolved` first. It is false when no Copilot API URL could be resolved for the credential, which is a different outcome from a request that was made and failed, and a caller that treats the two alike will report a transport error for an account that simply has no API endpoint. When `resolved` is true, `debugMessages` carries the diagnostics the fetch produced and should be logged whatever the outcome, `errorString` reports a retrieval fault, and only then do `ok` and `statusCode` describe the HTTP result.
     ///
     /// Wire method: `cloudTasks.getSessionLogs`.
     ///
@@ -4309,6 +4363,38 @@ impl<'a> ClientRpcCloudTasks<'a> {
         let wire_params = serde_json::to_value(params)?;
         self.client
             .call_typed(rpc_methods::CLOUDTASKS_GETSESSIONLOGS, Some(wire_params))
+            .await
+    }
+
+    /// Assembles a task's event timeline from recorded Mission Control session logs in caller order. SDK hosts with cached logs or a selected subset use this without another network request. Empty log arrays contribute nothing; prompts precede their session's converted events, and only the first session.start remains. This operation creates no local session and needs no credentials.
+    ///
+    /// Wire method: `cloudTasks.assembleSessionEvents`.
+    ///
+    /// # Parameters
+    ///
+    /// * `params` - Recorded remote sessions in the order their events must appear.
+    ///
+    /// # Returns
+    ///
+    /// The event timeline assembled from recorded remote sessions.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This API is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases. Pin both the
+    /// SDK and CLI versions if your code depends on it.
+    ///
+    /// </div>
+    pub(crate) async fn assemble_session_events(
+        &self,
+        params: CloudTasksAssembleSessionEventsParams,
+    ) -> Result<CloudTasksAssembleSessionEventsResult, Error> {
+        let wire_params = serde_json::to_value(params)?;
+        self.client
+            .call_typed(
+                rpc_methods::CLOUDTASKS_ASSEMBLESESSIONEVENTS,
+                Some(wire_params),
+            )
             .await
     }
 
@@ -4960,6 +5046,33 @@ pub struct ClientRpcExtensions<'a> {
 }
 
 impl<'a> ClientRpcExtensions<'a> {
+    /// Signals extension children across every session and engine before process exit. Requires a trusted in-process CLI host. Latches shutdown so concurrent hosts inherit the signal, without closing sessions or their protocol peers. Each host retains its normal ordered teardown. Returns the number of signaled hosts; registry failures are logged.
+    ///
+    /// Wire method: `extensions.beginProcessShutdown`.
+    ///
+    /// # Returns
+    ///
+    /// Number of extension hosts signaled across the process.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This API is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases. Pin both the
+    /// SDK and CLI versions if your code depends on it.
+    ///
+    /// </div>
+    pub(crate) async fn begin_process_shutdown(
+        &self,
+    ) -> Result<ExtensionsBeginProcessShutdownResult, Error> {
+        let wire_params = serde_json::json!({});
+        self.client
+            .call_typed(
+                rpc_methods::EXTENSIONS_BEGINPROCESSSHUTDOWN,
+                Some(wire_params),
+            )
+            .await
+    }
+
     /// Discovers user and enabled installed-plugin extensions from persisted Copilot home state, including enablement preferences. Launch-scoped additional plugins are not included.
     ///
     /// Wire method: `extensions.discover`.
@@ -7324,13 +7437,17 @@ impl<'a> ClientRpcHost<'a> {
         Ok(())
     }
 
-    /// Publishes the original SDK controller's existing local foreground selection without requesting a UI switch. Null clears selection. Only the original runtime controller can publish, and the selected local session must belong to this host.
+    /// Publishes the original SDK controller's existing local foreground selection without requesting a UI switch. Null clears selection. Publication requests return an exact cleanup receipt; conditional clears preserve successor selections. Only the original runtime controller can publish, and the selected local session must belong to this host.
     ///
     /// Wire method: `host.setForegroundSession`.
     ///
     /// # Parameters
     ///
     /// * `params` - The foreground selection already made by the original runtime controller.
+    ///
+    /// # Returns
+    ///
+    /// Null by default, or the outcome of an explicit publication or conditional clear.
     ///
     /// <div class="warning">
     ///
@@ -7342,13 +7459,11 @@ impl<'a> ClientRpcHost<'a> {
     pub(crate) async fn set_foreground_session(
         &self,
         params: HostSetForegroundSessionRequest,
-    ) -> Result<(), Error> {
+    ) -> Result<HostSetForegroundSessionResult, Error> {
         let wire_params = serde_json::to_value(params)?;
-        let _: serde::de::IgnoredAny = self
-            .client
+        self.client
             .call_typed(rpc_methods::HOST_SETFOREGROUNDSESSION, Some(wire_params))
-            .await?;
-        Ok(())
+            .await
     }
 
     /// Retains an existing local session for the original SDK controller independently of foreground selection. The runtime binds the lease to its session generation and controller connection. Controller disconnection releases the lease.
@@ -13323,6 +13438,50 @@ impl<'a> ClientRpcSandbox<'a> {
             .call_typed(rpc_methods::SANDBOX_GETHOSTSUPPORT, Some(wire_params))
             .await
     }
+
+    /// Lists every host dependency the command sandbox needs for both filesystem and network isolation, with whether each is met, and the fixed command that installs the missing ones. Each requirement is checked directly rather than through the sandbox backend's own probe, which stops at the first missing piece. Changes nothing on the host. Only Linux has installable dependencies.
+    ///
+    /// Wire method: `sandbox.checkRequirements`.
+    ///
+    /// # Returns
+    ///
+    /// Every host dependency of the command sandbox and how to install the missing ones. Only Linux has installable dependencies; other platforms report no requirements.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This API is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases. Pin both the
+    /// SDK and CLI versions if your code depends on it.
+    ///
+    /// </div>
+    pub async fn check_requirements(&self) -> Result<SandboxRequirementsReport, Error> {
+        let wire_params = serde_json::json!({});
+        self.client
+            .call_typed(rpc_methods::SANDBOX_CHECKREQUIREMENTS, Some(wire_params))
+            .await
+    }
+
+    /// Checks that the command sandbox works by running it: an explicit Bubblewrap launch, a sandbox that must enforce read/write, read-only and denied paths, and a request from inside the sandbox. Use it after installing the missing requirements to decide whether the repair worked and whether the runtime process must restart before sessions can use the sandbox. Can take tens of seconds on a slow network.
+    ///
+    /// Wire method: `sandbox.verifyRequirements`.
+    ///
+    /// # Returns
+    ///
+    /// Result of running the sandbox for real to check that its host dependencies work.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This API is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases. Pin both the
+    /// SDK and CLI versions if your code depends on it.
+    ///
+    /// </div>
+    pub async fn verify_requirements(&self) -> Result<SandboxRequirementsVerification, Error> {
+        let wire_params = serde_json::json!({});
+        self.client
+            .call_typed(rpc_methods::SANDBOX_VERIFYREQUIREMENTS, Some(wire_params))
+            .await
+    }
 }
 
 /// `sandbox.proxyCa.*` RPCs.
@@ -14535,6 +14694,35 @@ impl<'a> ClientRpcSessions<'a> {
             .await
     }
 
+    /// Lists canonical live session identities owned by this engine. Includes SDK and protocol sessions without scanning saved history or consulting terminal views.
+    ///
+    /// Wire method: `sessions.listActive`.
+    ///
+    /// # Parameters
+    ///
+    /// * `params` - Optional private projections of canonical live membership.
+    ///
+    /// # Returns
+    ///
+    /// Canonical live membership owned by this runtime engine.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This API is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases. Pin both the
+    /// SDK and CLI versions if your code depends on it.
+    ///
+    /// </div>
+    pub(crate) async fn list_active_with_params(
+        &self,
+        params: SessionsListActiveRequest,
+    ) -> Result<SessionsListActiveResult, Error> {
+        let wire_params = serde_json::to_value(params)?;
+        self.client
+            .call_typed(rpc_methods::SESSIONS_LISTACTIVE, Some(wire_params))
+            .await
+    }
+
     /// Reads lightweight persisted metadata for one local session without opening it.
     ///
     /// Wire method: `sessions.getMetadata`.
@@ -14741,7 +14929,7 @@ impl<'a> ClientRpcSessions<'a> {
             .await
     }
 
-    /// Resolves a UUID prefix across persisted sessions, including incomplete and detached sessions. Requires a trusted in-process CLI host.
+    /// Resolves a UUID prefix across resident and persisted sessions, including incomplete and detached sessions. Requires a trusted in-process CLI host.
     ///
     /// Wire method: `sessions.resolvePersistedPrefix`.
     ///
@@ -17896,10 +18084,10 @@ impl<'a> ClientRpcUserSettings<'a> {
     }
 }
 
-/// Typed view over a [`Session`]'s RPC namespace.
+/// Typed view over a [`crate::session::Session`]'s RPC namespace.
 #[derive(Clone, Copy)]
 pub struct SessionRpc<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpc<'a> {
@@ -18130,6 +18318,13 @@ impl<'a> SessionRpc<'a> {
     /// `session.memory.*` sub-namespace.
     pub fn memory(&self) -> SessionRpcMemory<'a> {
         SessionRpcMemory {
+            session: self.session,
+        }
+    }
+
+    /// `session.memoryPressure.*` sub-namespace.
+    pub(crate) fn memory_pressure(&self) -> SessionRpcMemoryPressure<'a> {
+        SessionRpcMemoryPressure {
             session: self.session,
         }
     }
@@ -18782,7 +18977,7 @@ impl<'a> SessionRpc<'a> {
 /// `session.accounts.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcAccounts<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcAccounts<'a> {
@@ -18989,7 +19184,7 @@ impl<'a> SessionRpcAccounts<'a> {
 /// `session.accounts.login.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcAccountsLogin<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcAccountsLogin<'a> {
@@ -19085,7 +19280,7 @@ impl<'a> SessionRpcAccountsLogin<'a> {
 /// `session.agent.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcAgent<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcAgent<'a> {
@@ -19140,13 +19335,13 @@ impl<'a> SessionRpcAgent<'a> {
             .await
     }
 
-    /// Reads the session's already loaded custom-agent definitions without running discovery, plugin admission, or publishing events. Applies the agents lockdown filter and preserves session order. Returns session-provided agents while the discovery cache is empty.
+    /// Reads the session's already loaded custom-agent definitions and its selected custom-agent definition without running discovery, plugin admission, or publishing events. Applies the agents lockdown filter to both and preserves session order. Returns session-provided agents while the discovery cache is empty.
     ///
     /// Wire method: `session.agent.getAvailableSnapshot`.
     ///
     /// # Returns
     ///
-    /// Already loaded custom-agent definitions without discovery, plugin admission, or events.
+    /// Already loaded and selected custom-agent definitions without discovery, plugin admission, or events.
     ///
     /// <div class="warning">
     ///
@@ -19427,7 +19622,7 @@ impl<'a> SessionRpcAgent<'a> {
 /// `session.authProviders.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcAuthProviders<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcAuthProviders<'a> {
@@ -19458,7 +19653,7 @@ impl<'a> SessionRpcAuthProviders<'a> {
 /// `session.autopilot.*` RPCs.
 #[derive(Clone, Copy)]
 pub(crate) struct SessionRpcAutopilot<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcAutopilot<'a> {
@@ -19494,7 +19689,7 @@ impl<'a> SessionRpcAutopilot<'a> {
 /// `session.autopilotObjective.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcAutopilotObjective<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcAutopilotObjective<'a> {
@@ -19590,7 +19785,7 @@ impl<'a> SessionRpcAutopilotObjective<'a> {
 /// `session.cafeMetrics.*` RPCs.
 #[derive(Clone, Copy)]
 pub(crate) struct SessionRpcCafeMetrics<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcCafeMetrics<'a> {
@@ -19640,7 +19835,7 @@ impl<'a> SessionRpcCafeMetrics<'a> {
 /// `session.canvas.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcCanvas<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcCanvas<'a> {
@@ -19762,7 +19957,7 @@ impl<'a> SessionRpcCanvas<'a> {
 /// `session.canvas.action.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcCanvasAction<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcCanvasAction<'a> {
@@ -19801,7 +19996,7 @@ impl<'a> SessionRpcCanvasAction<'a> {
 /// `session.canvas.provider.*` RPCs.
 #[derive(Clone, Copy)]
 pub(crate) struct SessionRpcCanvasProvider<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcCanvasProvider<'a> {
@@ -19873,7 +20068,7 @@ impl<'a> SessionRpcCanvasProvider<'a> {
 /// `session.canvasSource.*` RPCs.
 #[derive(Clone, Copy)]
 pub(crate) struct SessionRpcCanvasSource<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcCanvasSource<'a> {
@@ -19907,7 +20102,7 @@ impl<'a> SessionRpcCanvasSource<'a> {
 /// `session.capabilities.*` RPCs.
 #[derive(Clone, Copy)]
 pub(crate) struct SessionRpcCapabilities<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcCapabilities<'a> {
@@ -19941,7 +20136,7 @@ impl<'a> SessionRpcCapabilities<'a> {
 /// `session.commands.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcCommands<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcCommands<'a> {
@@ -20290,7 +20485,7 @@ impl<'a> SessionRpcCommands<'a> {
 /// `session.completions.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcCompletions<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcCompletions<'a> {
@@ -20357,7 +20552,7 @@ impl<'a> SessionRpcCompletions<'a> {
 /// `session.connectors.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcConnectors<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcConnectors<'a> {
@@ -20723,7 +20918,7 @@ impl<'a> SessionRpcConnectors<'a> {
 /// `session.contentExclusion.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcContentExclusion<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcContentExclusion<'a> {
@@ -20765,7 +20960,7 @@ impl<'a> SessionRpcContentExclusion<'a> {
 /// `session.customizations.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcCustomizations<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcCustomizations<'a> {
@@ -20825,7 +21020,7 @@ impl<'a> SessionRpcCustomizations<'a> {
 /// `session.debug.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcDebug<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcDebug<'a> {
@@ -20864,7 +21059,7 @@ impl<'a> SessionRpcDebug<'a> {
 /// `session.diagnostics.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcDiagnostics<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcDiagnostics<'a> {
@@ -20944,7 +21139,7 @@ impl<'a> SessionRpcDiagnostics<'a> {
 /// `session.diagnostics.lifecycle.*` RPCs.
 #[derive(Clone, Copy)]
 pub(crate) struct SessionRpcDiagnosticsLifecycle<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcDiagnosticsLifecycle<'a> {
@@ -20986,7 +21181,7 @@ impl<'a> SessionRpcDiagnosticsLifecycle<'a> {
 /// `session.dynamicContext.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcDynamicContext<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcDynamicContext<'a> {
@@ -21052,7 +21247,7 @@ impl<'a> SessionRpcDynamicContext<'a> {
 /// `session.eventLog.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcEventLog<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcEventLog<'a> {
@@ -21247,7 +21442,7 @@ impl<'a> SessionRpcEventLog<'a> {
 /// `session.extensions.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcExtensions<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcExtensions<'a> {
@@ -21626,7 +21821,7 @@ impl<'a> SessionRpcExtensions<'a> {
 /// `session.featureFlags.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcFeatureFlags<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcFeatureFlags<'a> {
@@ -21730,7 +21925,7 @@ impl<'a> SessionRpcFeatureFlags<'a> {
 /// `session.fleet.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcFleet<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcFleet<'a> {
@@ -21766,7 +21961,7 @@ impl<'a> SessionRpcFleet<'a> {
 /// `session.gitHubAuth.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcGitHubAuth<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcGitHubAuth<'a> {
@@ -22117,16 +22312,44 @@ impl<'a> SessionRpcGitHubAuth<'a> {
             )
             .await
     }
+
+    /// Waits until staff-mode activation settles for the session's current account. Returns true only for the one call that claims this runtime's activation notice, and false when the account was already configured, the session closes, or the caller detaches. A pending or ineligible account keeps waiting for a later account.
+    ///
+    /// Wire method: `session.gitHubAuth.waitForStaffModeActivation`.
+    ///
+    /// # Returns
+    ///
+    /// Whether this call claimed the staff-mode activation notice.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This API is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases. Pin both the
+    /// SDK and CLI versions if your code depends on it.
+    ///
+    /// </div>
+    pub(crate) async fn wait_for_staff_mode_activation(
+        &self,
+    ) -> Result<SessionGitHubAuthWaitForStaffModeActivationResult, Error> {
+        let wire_params = serde_json::json!({ "sessionId": self.session.id() });
+        self.session
+            .client()
+            .call_typed(
+                rpc_methods::SESSION_GITHUBAUTH_WAITFORSTAFFMODEACTIVATION,
+                Some(wire_params),
+            )
+            .await
+    }
 }
 
 /// `session.github.*` RPCs.
 #[derive(Clone, Copy)]
 pub(crate) struct SessionRpcGitHub<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcGitHub<'a> {
-    /// Creates a secret GitHub gist with the bound session's renewable credential owner and existing account restrictions. Preserves session, research, and debug export errors without returning credentials.
+    /// Creates a secret GitHub gist with the bound session's renewable credential owner and existing account restrictions. Preserves session, research, debug, and prompt-mode export errors without returning credentials.
     ///
     /// Wire method: `session.github.createSecretGist`.
     ///
@@ -22164,7 +22387,7 @@ impl<'a> SessionRpcGitHub<'a> {
 /// `session.history.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcHistory<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcHistory<'a> {
@@ -22550,7 +22773,7 @@ impl<'a> SessionRpcHistory<'a> {
 /// `session.host.*` RPCs.
 #[derive(Clone, Copy)]
 pub(crate) struct SessionRpcHost<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcHost<'a> {
@@ -22585,6 +22808,34 @@ impl<'a> SessionRpcHost<'a> {
             .await
     }
 
+    /// Returns the callback file sinks currently stored for the session. The original host reads them to configure its trajectory and events-log writers.
+    ///
+    /// Wire method: `session.host.getCallbackFileSinks`.
+    ///
+    /// # Returns
+    ///
+    /// Callback file sinks currently stored for the session.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This API is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases. Pin both the
+    /// SDK and CLI versions if your code depends on it.
+    ///
+    /// </div>
+    pub(crate) async fn get_callback_file_sinks(
+        &self,
+    ) -> Result<HostCallbackFileSinksResult, Error> {
+        let wire_params = serde_json::json!({ "sessionId": self.session.id() });
+        self.session
+            .client()
+            .call_typed(
+                rpc_methods::SESSION_HOST_GETCALLBACKFILESINKS,
+                Some(wire_params),
+            )
+            .await
+    }
+
     /// Waits until this canonical session generation starts disposal or this original host attachment closes. The original host uses this subscription to release its SDK handles and callback channels.
     ///
     /// Wire method: `session.host.watchClose`.
@@ -22610,7 +22861,7 @@ impl<'a> SessionRpcHost<'a> {
 /// `session.instructions.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcInstructions<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcInstructions<'a> {
@@ -22667,7 +22918,7 @@ impl<'a> SessionRpcInstructions<'a> {
 /// `session.limitPrediction.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcLimitPrediction<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcLimitPrediction<'a> {
@@ -22735,7 +22986,7 @@ impl<'a> SessionRpcLimitPrediction<'a> {
 /// `session.lsp.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcLsp<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcLsp<'a> {
@@ -22906,7 +23157,7 @@ impl<'a> SessionRpcLsp<'a> {
 /// `session.managedSettings.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcManagedSettings<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcManagedSettings<'a> {
@@ -23089,7 +23340,7 @@ impl<'a> SessionRpcManagedSettings<'a> {
 /// `session.management.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcManagement<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcManagement<'a> {
@@ -23252,7 +23503,7 @@ impl<'a> SessionRpcManagement<'a> {
 /// `session.mcp.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcMcp<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcMcp<'a> {
@@ -23606,6 +23857,37 @@ impl<'a> SessionRpcMcp<'a> {
         self.session
             .client()
             .call_typed(rpc_methods::SESSION_MCP_RELOADWITHCONFIG, Some(wire_params))
+            .await
+    }
+
+    /// Reads the original host's MCP server map, GitHub MCP preferences, load state, and reload revision without starting servers or publishing events.
+    ///
+    /// Wire method: `session.mcp.getConfigState`.
+    ///
+    /// # Parameters
+    ///
+    /// * `params` - Selects whether the MCP configuration state read waits for an in-flight reload.
+    ///
+    /// # Returns
+    ///
+    /// The session's host-provided MCP configuration and its reload revision.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This API is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases. Pin both the
+    /// SDK and CLI versions if your code depends on it.
+    ///
+    /// </div>
+    pub(crate) async fn get_config_state(
+        &self,
+        params: McpGetConfigStateRequest,
+    ) -> Result<McpConfigState, Error> {
+        let mut wire_params = serde_json::to_value(params)?;
+        wire_params["sessionId"] = serde_json::Value::String(self.session.id().to_string());
+        self.session
+            .client()
+            .call_typed(rpc_methods::SESSION_MCP_GETCONFIGSTATE, Some(wire_params))
             .await
     }
 
@@ -24058,7 +24340,7 @@ impl<'a> SessionRpcMcp<'a> {
 /// `session.mcp.apps.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcMcpApps<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcMcpApps<'a> {
@@ -24251,7 +24533,7 @@ impl<'a> SessionRpcMcpApps<'a> {
 /// `session.mcp.externalClient.*` RPCs.
 #[derive(Clone, Copy)]
 pub(crate) struct SessionRpcMcpExternalClient<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcMcpExternalClient<'a> {
@@ -24293,7 +24575,7 @@ impl<'a> SessionRpcMcpExternalClient<'a> {
 /// `session.mcp.headers.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcMcpHeaders<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcMcpHeaders<'a> {
@@ -24335,7 +24617,7 @@ impl<'a> SessionRpcMcpHeaders<'a> {
 /// `session.mcp.ide.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcMcpIde<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcMcpIde<'a> {
@@ -24366,7 +24648,7 @@ impl<'a> SessionRpcMcpIde<'a> {
 /// `session.mcp.oauth.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcMcpOauth<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcMcpOauth<'a> {
@@ -24913,7 +25195,7 @@ impl<'a> SessionRpcMcpOauth<'a> {
 /// `session.mcp.prompts.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcMcpPrompts<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcMcpPrompts<'a> {
@@ -24977,7 +25259,7 @@ impl<'a> SessionRpcMcpPrompts<'a> {
 /// `session.mcp.resources.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcMcpResources<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcMcpResources<'a> {
@@ -25081,7 +25363,7 @@ impl<'a> SessionRpcMcpResources<'a> {
 /// `session.mcpSource.*` RPCs.
 #[derive(Clone, Copy)]
 pub(crate) struct SessionRpcMcpSource<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcMcpSource<'a> {
@@ -25120,7 +25402,7 @@ impl<'a> SessionRpcMcpSource<'a> {
 /// `session.memory.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcMemory<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcMemory<'a> {
@@ -25156,10 +25438,118 @@ impl<'a> SessionRpcMemory<'a> {
     }
 }
 
+/// `session.memoryPressure.*` RPCs.
+#[derive(Clone, Copy)]
+pub(crate) struct SessionRpcMemoryPressure<'a> {
+    pub(crate) session: &'a dyn SessionRpcTarget,
+}
+
+impl<'a> SessionRpcMemoryPressure<'a> {
+    /// Decides whether host memory pressure that the host's own relief did not clear warrants an emergency compaction of this session. Retires delivered idle agents first, then applies the session's compaction eligibility and cooldown and the process-wide gate that admits one emergency compaction at a time. A returned attempt holds the gate until the host reports it with `memoryPressure.finishCompaction`. Requires the trusted in-process CLI host.
+    ///
+    /// Wire method: `session.memoryPressure.respond`.
+    ///
+    /// # Parameters
+    ///
+    /// * `params` - Host heap reading for a memory-pressure response that host relief did not clear.
+    ///
+    /// # Returns
+    ///
+    /// The runtime's decision for a memory-pressure response.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This API is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases. Pin both the
+    /// SDK and CLI versions if your code depends on it.
+    ///
+    /// </div>
+    pub(crate) async fn respond(
+        &self,
+        params: SessionMemoryPressureRespondParams,
+    ) -> Result<MemoryPressureRespondResult, Error> {
+        let mut wire_params = serde_json::to_value(params)?;
+        wire_params["sessionId"] = serde_json::Value::String(self.session.id().to_string());
+        self.session
+            .client()
+            .call_typed(
+                rpc_methods::SESSION_MEMORYPRESSURE_RESPOND,
+                Some(wire_params),
+            )
+            .await
+    }
+
+    /// Records how an emergency compaction attempt from `memoryPressure.respond` ended, releases the process-wide gate, and reports the outcome to telemetry. Requires the trusted in-process CLI host.
+    ///
+    /// Wire method: `session.memoryPressure.finishCompaction`.
+    ///
+    /// # Parameters
+    ///
+    /// * `params` - Outcome of an emergency compaction attempt that `memoryPressure.respond` started.
+    ///
+    /// # Returns
+    ///
+    /// Result of finishing an emergency compaction attempt.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This API is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases. Pin both the
+    /// SDK and CLI versions if your code depends on it.
+    ///
+    /// </div>
+    pub(crate) async fn finish_compaction(
+        &self,
+        params: SessionMemoryPressureFinishCompactionParams,
+    ) -> Result<MemoryPressureFinishCompactionResult, Error> {
+        let mut wire_params = serde_json::to_value(params)?;
+        wire_params["sessionId"] = serde_json::Value::String(self.session.id().to_string());
+        self.session
+            .client()
+            .call_typed(
+                rpc_methods::SESSION_MEMORYPRESSURE_FINISHCOMPACTION,
+                Some(wire_params),
+            )
+            .await
+    }
+
+    /// Reports to telemetry a memory-pressure response that the host ended before it called `memoryPressure.respond`. Repeated outcomes are thinned. Requires the trusted in-process CLI host.
+    ///
+    /// Wire method: `session.memoryPressure.reportRelief`.
+    ///
+    /// # Parameters
+    ///
+    /// * `params` - A memory-pressure response that the host ended before it asked for a runtime decision.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This API is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases. Pin both the
+    /// SDK and CLI versions if your code depends on it.
+    ///
+    /// </div>
+    pub(crate) async fn report_relief(
+        &self,
+        params: SessionMemoryPressureReportReliefParams,
+    ) -> Result<(), Error> {
+        let mut wire_params = serde_json::to_value(params)?;
+        wire_params["sessionId"] = serde_json::Value::String(self.session.id().to_string());
+        let _: serde::de::IgnoredAny = self
+            .session
+            .client()
+            .call_typed(
+                rpc_methods::SESSION_MEMORYPRESSURE_REPORTRELIEF,
+                Some(wire_params),
+            )
+            .await?;
+        Ok(())
+    }
+}
+
 /// `session.metadata.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcMetadata<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcMetadata<'a> {
@@ -25577,7 +25967,7 @@ impl<'a> SessionRpcMetadata<'a> {
 /// `session.mode.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcMode<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcMode<'a> {
@@ -25636,7 +26026,7 @@ impl<'a> SessionRpcMode<'a> {
 /// `session.model.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcModel<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcModel<'a> {
@@ -26306,6 +26696,34 @@ impl<'a> SessionRpcModel<'a> {
             .await
     }
 
+    /// Gets the complementary-family critic model that the rubber-duck agent's `complementary` strategy selects for the session's selected model. The runtime resolves a model display name or alias against the session's model catalog and uses the catalog's price category for that model. This method reads the session's cached model catalog and does not resolve it, so call `session.model.list` first on a session that has not listed models or run a turn; until then `modelId` is omitted.
+    ///
+    /// Wire method: `session.model.getComplementaryCritic`.
+    ///
+    /// # Returns
+    ///
+    /// The complementary-family critic model for the session's selected model.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This API is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases. Pin both the
+    /// SDK and CLI versions if your code depends on it.
+    ///
+    /// </div>
+    pub(crate) async fn get_complementary_critic(
+        &self,
+    ) -> Result<ModelGetComplementaryCriticResult, Error> {
+        let wire_params = serde_json::json!({ "sessionId": self.session.id() });
+        self.session
+            .client()
+            .call_typed(
+                rpc_methods::SESSION_MODEL_GETCOMPLEMENTARYCRITIC,
+                Some(wire_params),
+            )
+            .await
+    }
+
     /// Describes this client's Copilot model catalog using the session's original authentication and integration. Remote clients can enrich host models without forwarding this request to that host or changing its advertised membership. The result preserves raw CAPI descriptions, including billing.token_prices, capability flags, and snake_case limits. Unlike models.list and session.model.list, it does not normalize model fields. Sessions without Copilot authentication or with a custom provider return an empty list. Omitted skipCache preserves existing cache behavior.
     ///
     /// Wire method: `session.model.describeClientCatalog`.
@@ -26399,7 +26817,7 @@ impl<'a> SessionRpcModel<'a> {
 /// `session.name.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcName<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcName<'a> {
@@ -26515,7 +26933,7 @@ impl<'a> SessionRpcName<'a> {
 /// `session.options.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcOptions<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcOptions<'a> {
@@ -26554,7 +26972,7 @@ impl<'a> SessionRpcOptions<'a> {
 /// `session.permissions.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcPermissions<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcPermissions<'a> {
@@ -27191,7 +27609,7 @@ impl<'a> SessionRpcPermissions<'a> {
 /// `session.permissions.additionalDirectories.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcPermissionsAdditionalDirectories<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcPermissionsAdditionalDirectories<'a> {
@@ -27225,7 +27643,7 @@ impl<'a> SessionRpcPermissionsAdditionalDirectories<'a> {
 /// `session.permissions.folderTrust.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcPermissionsFolderTrust<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcPermissionsFolderTrust<'a> {
@@ -27335,11 +27753,11 @@ impl<'a> SessionRpcPermissionsFolderTrust<'a> {
 /// `session.permissions.locations.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcPermissionsLocations<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcPermissionsLocations<'a> {
-    /// Resolves the permission location key and type for a working directory.
+    /// Resolves the permission location key and type for a working directory. Sessions sharing another session's permission service use that owner's working directory.
     ///
     /// Wire method: `session.permissions.locations.resolve`.
     ///
@@ -27373,7 +27791,7 @@ impl<'a> SessionRpcPermissionsLocations<'a> {
             .await
     }
 
-    /// Applies persisted location-scoped tool approvals and allowed directories for a working directory to this session's permission service.
+    /// Applies persisted location-scoped tool approvals and allowed directories for a working directory to this session's permission service. Sessions sharing another session's permission service use that owner's working directory.
     ///
     /// Wire method: `session.permissions.locations.apply`.
     ///
@@ -27479,7 +27897,7 @@ impl<'a> SessionRpcPermissionsLocations<'a> {
 /// `session.permissions.paths.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcPermissionsPaths<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcPermissionsPaths<'a> {
@@ -27649,7 +28067,7 @@ impl<'a> SessionRpcPermissionsPaths<'a> {
 /// `session.permissions.urls.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcPermissionsUrls<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcPermissionsUrls<'a> {
@@ -27691,7 +28109,7 @@ impl<'a> SessionRpcPermissionsUrls<'a> {
 /// `session.persistence.*` RPCs.
 #[derive(Clone, Copy)]
 pub(crate) struct SessionRpcPersistence<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcPersistence<'a> {
@@ -27725,7 +28143,7 @@ impl<'a> SessionRpcPersistence<'a> {
 /// `session.plan.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcPlan<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcPlan<'a> {
@@ -27854,7 +28272,7 @@ impl<'a> SessionRpcPlan<'a> {
 /// `session.plugins.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcPlugins<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcPlugins<'a> {
@@ -28270,7 +28688,7 @@ impl<'a> SessionRpcPlugins<'a> {
 /// `session.plugins.marketplaces.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcPluginsMarketplaces<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcPluginsMarketplaces<'a> {
@@ -28534,7 +28952,7 @@ impl<'a> SessionRpcPluginsMarketplaces<'a> {
 /// `session.provider.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcProvider<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcProvider<'a> {
@@ -28793,7 +29211,7 @@ impl<'a> SessionRpcProvider<'a> {
 /// `session.providers.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcProviders<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcProviders<'a> {
@@ -28893,7 +29311,7 @@ impl<'a> SessionRpcProviders<'a> {
 /// `session.providers.models.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcProvidersModels<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcProvidersModels<'a> {
@@ -29029,7 +29447,7 @@ impl<'a> SessionRpcProvidersModels<'a> {
 /// `session.queue.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcQueue<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcQueue<'a> {
@@ -29610,7 +30028,7 @@ impl<'a> SessionRpcQueue<'a> {
 /// `session.quota.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcQuota<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcQuota<'a> {
@@ -29687,7 +30105,7 @@ impl<'a> SessionRpcQuota<'a> {
 /// `session.remote.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcRemote<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcRemote<'a> {
@@ -30031,7 +30449,7 @@ impl<'a> SessionRpcRemote<'a> {
 /// `session.research.*` RPCs.
 #[derive(Clone, Copy)]
 pub(crate) struct SessionRpcResearch<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcResearch<'a> {
@@ -30062,7 +30480,7 @@ impl<'a> SessionRpcResearch<'a> {
 /// `session.sandbox.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcSandbox<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcSandbox<'a> {
@@ -30488,7 +30906,7 @@ impl<'a> SessionRpcSandbox<'a> {
 /// `session.schedule.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcSchedule<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcSchedule<'a> {
@@ -30752,7 +31170,7 @@ impl<'a> SessionRpcSchedule<'a> {
 /// `session.settings.*` RPCs.
 #[derive(Clone, Copy)]
 pub(crate) struct SessionRpcSettings<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcSettings<'a> {
@@ -30817,7 +31235,7 @@ impl<'a> SessionRpcSettings<'a> {
 /// `session.shell.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcShell<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcShell<'a> {
@@ -30949,7 +31367,7 @@ impl<'a> SessionRpcShell<'a> {
 /// `session.skills.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcSkills<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcSkills<'a> {
@@ -31214,7 +31632,7 @@ impl<'a> SessionRpcSkills<'a> {
 /// `session.skills.resources.*` RPCs.
 #[derive(Clone, Copy)]
 pub(crate) struct SessionRpcSkillsResources<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcSkillsResources<'a> {
@@ -31290,7 +31708,7 @@ impl<'a> SessionRpcSkillsResources<'a> {
 /// `session.skillsSource.*` RPCs.
 #[derive(Clone, Copy)]
 pub(crate) struct SessionRpcSkillsSource<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcSkillsSource<'a> {
@@ -31332,7 +31750,7 @@ impl<'a> SessionRpcSkillsSource<'a> {
 /// `session.taskAnalytics.*` RPCs.
 #[derive(Clone, Copy)]
 pub(crate) struct SessionRpcTaskAnalytics<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcTaskAnalytics<'a> {
@@ -31364,7 +31782,7 @@ impl<'a> SessionRpcTaskAnalytics<'a> {
 /// `session.tasks.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcTasks<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcTasks<'a> {
@@ -31768,7 +32186,7 @@ impl<'a> SessionRpcTasks<'a> {
 /// `session.telemetry.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcTelemetry<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcTelemetry<'a> {
@@ -31855,7 +32273,7 @@ impl<'a> SessionRpcTelemetry<'a> {
 /// `session.tools.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcTools<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcTools<'a> {
@@ -32185,7 +32603,7 @@ impl<'a> SessionRpcTools<'a> {
 /// `session.ui.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcUi<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcUi<'a> {
@@ -32752,7 +33170,7 @@ impl<'a> SessionRpcUi<'a> {
 /// `session.usage.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcUsage<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcUsage<'a> {
@@ -32812,7 +33230,7 @@ impl<'a> SessionRpcUsage<'a> {
 /// `session.visibility.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcVisibility<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcVisibility<'a> {
@@ -32871,7 +33289,7 @@ impl<'a> SessionRpcVisibility<'a> {
 /// `session.workflow.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcWorkflow<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcWorkflow<'a> {
@@ -33279,7 +33697,7 @@ impl<'a> SessionRpcWorkflow<'a> {
 /// `session.workflow.journal.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcWorkflowJournal<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcWorkflowJournal<'a> {
@@ -33346,7 +33764,7 @@ impl<'a> SessionRpcWorkflowJournal<'a> {
 /// `session.workspaces.*` RPCs.
 #[derive(Clone, Copy)]
 pub struct SessionRpcWorkspaces<'a> {
-    pub(crate) session: &'a Session,
+    pub(crate) session: &'a dyn SessionRpcTarget,
 }
 
 impl<'a> SessionRpcWorkspaces<'a> {

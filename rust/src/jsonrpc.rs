@@ -1724,8 +1724,10 @@ impl JsonRpcClient {
                 | "session.resume"
                 | "host.telemetry.prepare"
         );
-        let retain_callback_on_drop = matches!(method, "session.delete" | "host.telemetry.prepare")
-            && matches!(mode, ResponseMode::Parsed(Some(_)));
+        let retain_callback_on_drop = matches!(
+            method,
+            "session.delete" | "host.telemetry.prepare" | "session.detach"
+        ) && matches!(mode, ResponseMode::Parsed(Some(_)));
         let frame = encode_frame(&request)?;
         let method = request.method;
         let (tx, rx) = oneshot::channel();

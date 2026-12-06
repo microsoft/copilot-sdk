@@ -99,7 +99,7 @@ rust_library(
         "@sdk_vendor__log-0.4.35//:log",
         "@sdk_vendor__percent-encoding-2.3.2//:percent_encoding",
         "@sdk_vendor__rustls-pki-types-1.16.0//:rustls_pki_types",
-        "@sdk_vendor__ureq-proto-0.7.1//:ureq_proto",
+        "@sdk_vendor__ureq-proto-0.7.2//:ureq_proto",
         "@sdk_vendor__utf8-zero-0.8.1//:utf8_zero",
     ] + select({
         "@rules_rust//rust/platform:aarch64-apple-darwin": [

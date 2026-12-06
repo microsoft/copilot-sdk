@@ -2770,6 +2770,7 @@ export class CopilotClient {
                     })),
                     search: config.tools?.search,
                     imageGeneration: config.tools?.imageGeneration,
+                    programmaticToolCalling: config.tools?.programmaticToolCalling,
                     availableTools: toolFilterOptions.availableTools,
                     excludedTools: toolFilterOptions.excludedTools,
                     largeOutput: toWireLargeOutput(config.tools?.largeOutput),
@@ -3308,6 +3309,7 @@ export class CopilotClient {
                     })),
                     search: config.tools?.search,
                     imageGeneration: config.tools?.imageGeneration,
+                    programmaticToolCalling: config.tools?.programmaticToolCalling,
                     largeOutput: toWireLargeOutput(config.tools?.largeOutput),
                 },
                 github: {

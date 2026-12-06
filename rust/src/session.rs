@@ -512,6 +512,7 @@ struct PendingSessionRegistration {
     /// Cleanup restores its callbacks only while its owner remains active;
     /// success drops it.
     replaced: Option<crate::router::ReplacedRegistration>,
+    terminal_attachment_id: Option<String>,
     disarmed: bool,
 }
 
@@ -793,6 +794,7 @@ impl PendingSessionRegistration {
             external_tools_shutdown,
             startup_tasks: Arc::new(StartupTasks::default()),
             replaced: None,
+            terminal_attachment_id: None,
             disarmed: false,
         }
     }
@@ -824,6 +826,7 @@ impl PendingSessionRegistration {
             external_tools_shutdown,
             startup_tasks: Arc::new(StartupTasks::default()),
             replaced: None,
+            terminal_attachment_id: None,
             disarmed: false,
         };
         let callback: crate::jsonrpc::InlineResponseCallback = Box::new(move |response| {
@@ -931,6 +934,12 @@ impl PendingSessionRegistration {
             state.mark_ready();
         }
         self.startup_tasks.disarm();
+        #[cfg(feature = "local-runtime")]
+        if let Some(attachment_id) = self.terminal_attachment_id.take()
+            && let Some(state) = &self.state
+        {
+            state.retain_terminal_attachment(attachment_id, self.replaced.take());
+        }
         self.replaced = None;
         self.disarmed = true;
     }
@@ -1180,6 +1189,23 @@ pub struct Session {
         ParkingLotMutex<Option<crate::github_token::GitHubTokenRegistration>>,
     /// Identity of this session's router registration.
     registration_token: crate::router::RegistrationToken,
+}
+
+/// Minimal session target needed by generated `SessionRpc` wrappers so both
+/// [`Session`] and [`crate::canvas::CanvasSession`] can expose `.rpc()`.
+pub(crate) trait SessionRpcTarget: Sync {
+    fn id(&self) -> &SessionId;
+    fn client(&self) -> &Client;
+}
+
+impl SessionRpcTarget for Session {
+    fn id(&self) -> &SessionId {
+        &self.id
+    }
+
+    fn client(&self) -> &Client {
+        &self.client
+    }
 }
 
 impl Session {
@@ -2639,19 +2665,51 @@ impl Client {
                     "options": options,
                     "emitStart": emit_start,
                 }),
+                handoff: None,
             },
             capacity,
         ))
     }
 
     #[cfg(feature = "local-runtime")]
+    pub(crate) fn prepare_cli_handoff_session(
+        &self,
+        request: Value,
+        config: CreateSessionOptions,
+        creation_handler: Option<Arc<dyn crate::SessionCreationHandler>>,
+        result: oneshot::Sender<crate::rpc::SessionsOpenResult>,
+    ) -> Result<PreparedSession, Error> {
+        let options = request
+            .get("options")
+            .filter(|value| !value.is_null())
+            .cloned()
+            .unwrap_or_else(|| serde_json::json!({}));
+        let mut prepared = self.prepare_cli_session(options, config, false)?;
+        let PreparedKind::CliCreate {
+            options, handoff, ..
+        } = &mut prepared.kind
+        else {
+            unreachable!("CLI create preparation always returns its CLI variant")
+        };
+        *options = request;
+        *handoff = Some(CliHandoffOpen {
+            result,
+            creation_handler,
+        });
+        Ok(prepared)
+    }
+
+    #[cfg(feature = "local-runtime")]
     pub(crate) fn prepare_cli_resume_session(
         &self,
-        options: Value,
+        mut options: Value,
         mut config: ResumeSessionOptions,
         emit_resume: bool,
         suppress_workspace_metadata_writeback: bool,
     ) -> Result<PreparedSession, Error> {
+        let attachment_id = options
+            .as_object_mut()
+            .and_then(|options| options.remove("__cliAttachmentId"));
         let shared: CliPreparationOptions = serde_json::from_value(options.clone())?;
         apply_cli_preparation_options!(config, shared);
         if let Some(id) = &shared.session_id
@@ -2673,6 +2731,7 @@ impl Client {
                     "options": options,
                     "resume": emit_resume,
                     "suppressResumeWorkspaceMetadataWriteback": suppress_workspace_metadata_writeback,
+                    "attachmentId": attachment_id,
                 }),
                 config: Box::new(config),
             },
@@ -2779,15 +2838,23 @@ impl Client {
     ) -> BoxFuture<'_, Result<Session, Error>> {
         match kind {
             PreparedKind::Create(config) => {
-                Box::pin(self.start_prepared_create(*config, event_tx, shutdown, None))
+                Box::pin(self.start_prepared_create(*config, event_tx, shutdown, None, None))
             }
             PreparedKind::Resume(config) => {
                 Box::pin(self.start_prepared_resume(*config, event_tx, shutdown, None))
             }
             #[cfg(feature = "local-runtime")]
-            PreparedKind::CliCreate { config, options } => {
-                Box::pin(self.start_prepared_create(*config, event_tx, shutdown, Some(options)))
-            }
+            PreparedKind::CliCreate {
+                config,
+                options,
+                handoff,
+            } => Box::pin(self.start_prepared_create(
+                *config,
+                event_tx,
+                shutdown,
+                Some(options),
+                handoff,
+            )),
             #[cfg(feature = "local-runtime")]
             PreparedKind::CliResume { config, options } => {
                 Box::pin(self.start_prepared_resume(*config, event_tx, shutdown, Some(options)))
@@ -2801,6 +2868,7 @@ impl Client {
         event_tx: tokio::sync::broadcast::Sender<SessionEvent>,
         shutdown: CancellationToken,
         cli_options: Option<Value>,
+        handoff: Option<CliHandoffOpen>,
     ) -> Result<Session, Error> {
         let total_start = Instant::now();
         if config.cloud.is_some() && config.skills.provider.is_some() {
@@ -2880,6 +2948,9 @@ impl Client {
                 wire.policy.managed_settings.as_ref(),
             ),
         );
+        if let Some(handoff) = &handoff {
+            *handlers.session_creation.write() = handoff.creation_handler.clone();
+        }
         let tool_handlers = handlers.tools.clone();
         let session_creation = handlers.session_creation.clone();
         let hooks = runtime.hooks_handler.take();
@@ -2907,15 +2978,25 @@ impl Client {
             params["emitStart"] = options["emitStart"].clone();
         }
         #[cfg(feature = "local-runtime")]
-        let _handoff_construction = if cli_options.is_some()
-            && let Some(handoff) = params
-                .as_object_mut()
-                .and_then(|params| params.remove("__cliRemoteHandoff"))
-        {
+        let _host_construction = if cli_options.is_some()
+            && let Some(staged) = params.as_object_mut().and_then(|params| {
+                params
+                    .remove("__cliRemoteHandoff")
+                    .map(|handoff| serde_json::json!({"remoteHandoff": handoff}))
+                    .or_else(|| {
+                        params
+                            .remove("__cliManagedChild")
+                            .map(|child| serde_json::json!({"managedChild": child}))
+                    })
+            }) {
             let library = self.in_process_library_path().ok_or_else(|| {
                 Error::with_message(
                     ErrorKind::InvalidConfig,
-                    "CLI handoff requires in-process transport",
+                    if staged.get("remoteHandoff").is_some() {
+                        "CLI handoff requires in-process transport"
+                    } else {
+                        "Managed CLI creation requires in-process transport"
+                    },
                 )
             })?;
             let connection_id = self.in_process_connection_id().ok_or_else(|| {
@@ -2927,7 +3008,7 @@ impl Client {
             let construction = crate::ffi::prepare_host_session_construction(
                 &library,
                 connection_id,
-                &serde_json::json!({ "remoteHandoff": handoff }).to_string(),
+                &staged.to_string(),
             )?;
             params["hostConstructionToken"] = construction.token.into();
             Some(construction)
@@ -3037,8 +3118,17 @@ impl Client {
             };
 
         let rpc_start = Instant::now();
+        let (method, params) = if handoff.is_some() {
+            let mut request = cli_options
+                .clone()
+                .expect("a prepared CLI handoff retains its request");
+            request["options"] = params;
+            ("sessions.open", request)
+        } else {
+            ("session.create", params)
+        };
         let result = match self
-            .call_with_inline_callback("session.create", Some(params), inline_callback)
+            .call_with_inline_callback(method, Some(params), inline_callback)
             .await
         {
             Ok(result) => result,
@@ -3054,6 +3144,17 @@ impl Client {
         let auto_mode_recovery = result
             .pointer("/capabilities/ui/autoModeRecovery")
             .and_then(Value::as_bool);
+        let handoff_result = if handoff.is_some() {
+            match serde_json::from_value::<crate::rpc::SessionsOpenResult>(result.clone()) {
+                Ok(result) => Some(result),
+                Err(error) => {
+                    event_loop.cleanup(pending_registration).await;
+                    return Err(error.into());
+                }
+            }
+        } else {
+            None
+        };
         let create_result: CreateSessionResult = match serde_json::from_value(result) {
             Ok(result) => result,
             Err(error) => {
@@ -3172,7 +3273,14 @@ impl Client {
             opt_manage_schedule_enabled,
             opt_included_builtin_skills,
         );
-        finish_session_setup(session, pending_registration, patch, initialization).await
+        let session =
+            finish_session_setup(session, pending_registration, patch, initialization).await?;
+        if let Some(handoff) = handoff {
+            let _ = handoff
+                .result
+                .send(handoff_result.expect("the handoff retains its complete result"));
+        }
+        Ok(session)
     }
 
     /// Resume an existing session on the CLI.
@@ -3335,7 +3443,7 @@ impl Client {
         let completion_observers: CompletionObservers = Arc::default();
         let open_canvases = Arc::new(parking_lot::RwLock::new(Vec::new()));
         let external_tools_shutdown = self.inner.rpc.connection_closed_token();
-        let registration = PendingSessionRegistration::new(
+        let mut registration = PendingSessionRegistration::new(
             self.clone(),
             session_id.clone(),
             registration_token,
@@ -3344,6 +3452,14 @@ impl Client {
             external_tools_shutdown.clone(),
         )
         .restoring_on_failure(replaced);
+        let attachment_id = cli_options
+            .as_ref()
+            .and_then(|options| options.get("attachmentId"))
+            .and_then(Value::as_str)
+            .map(str::to_owned);
+        registration
+            .terminal_attachment_id
+            .clone_from(&attachment_id);
         let event_loop = spawn_event_loop(
             session_id.clone(),
             self.clone_for_session(),
@@ -3375,6 +3491,9 @@ impl Client {
         );
 
         let rpc_start = Instant::now();
+        if let Some(attachment_id) = attachment_id {
+            params["attachmentId"] = Value::String(attachment_id);
+        }
         let result = match self.call("session.resume", Some(params)).await {
             Ok(result) => result,
             Err(error) => {
@@ -3382,6 +3501,13 @@ impl Client {
                 return Err(error);
             }
         };
+        #[cfg(feature = "local-runtime")]
+        if let Some(state) = &registration.state {
+            state.resumed_from_persisted.store(
+                result.get("resumedFromPersisted").and_then(Value::as_bool) == Some(true),
+                Ordering::Release,
+            );
+        }
         tracing::debug!(
             elapsed_ms = rpc_start.elapsed().as_millis(),
             session_id = %session_id,
@@ -3596,12 +3722,18 @@ enum PreparedKind {
     CliCreate {
         config: Box<CreateSessionOptions>,
         options: Value,
+        handoff: Option<CliHandoffOpen>,
     },
     #[cfg(feature = "local-runtime")]
     CliResume {
         config: Box<ResumeSessionOptions>,
         options: Value,
     },
+}
+
+struct CliHandoffOpen {
+    result: oneshot::Sender<crate::rpc::SessionsOpenResult>,
+    creation_handler: Option<Arc<dyn crate::SessionCreationHandler>>,
 }
 
 impl PreparedSession {
@@ -4035,6 +4167,12 @@ fn spawn_event_loop(
         shutdown: shutdown.clone(),
     };
     let connection_closed = client.inner.rpc.connection_closed_token();
+    let canvas_session = crate::canvas::CanvasSession::new(
+        session_id.clone(),
+        client.clone(),
+        shutdown.clone(),
+        event_tx.downgrade(),
+    );
     // A root span: the loop and every callback span nested under it outlive
     // the create or resume call, so they must not be attributed to whatever
     // span the caller had current at that moment.
@@ -4115,6 +4253,7 @@ fn spawn_event_loop(
                         let hooks = hooks.clone();
                         let transforms = transforms.clone();
                         let canvas_handler = canvas_handler.clone();
+                        let canvas_session = canvas_session.clone();
                         let session_fs_provider = session_fs_provider.clone();
                         let bearer_token_providers = bearer_token_providers.clone();
                         let request_id = request.id;
@@ -4134,6 +4273,7 @@ fn spawn_event_loop(
                                     hooks: hooks.as_deref(),
                                     transforms: transforms.as_deref(),
                                     canvas_handler: canvas_handler.as_ref(),
+                                    canvas_session: &canvas_session,
                                     session_fs_provider: session_fs_provider.as_ref(),
                                     bearer_token_providers: &bearer_token_providers,
                                     shell_authentication,
@@ -5110,6 +5250,7 @@ struct RequestDispatchContext<'a> {
     hooks: Option<&'a dyn SessionHooks>,
     transforms: Option<&'a dyn SystemMessageTransform>,
     canvas_handler: Option<&'a Arc<dyn CanvasHandler>>,
+    canvas_session: &'a crate::canvas::CanvasSession,
     session_fs_provider: Option<&'a Arc<dyn SessionFsProvider>>,
     bearer_token_providers: &'a HashMap<String, Arc<dyn BearerTokenProvider>>,
     shell_authentication: Option<crate::shell_authentication::ShellAuthenticationTicket>,
@@ -5319,7 +5460,13 @@ async fn handle_request(
     }
 
     if request.method.starts_with("canvas.") {
-        crate::canvas_dispatch::dispatch(client, canvas_handler, request).await;
+        crate::canvas_dispatch::dispatch(
+            client,
+            canvas_handler,
+            ctx.canvas_session.clone(),
+            request,
+        )
+        .await;
         return;
     }
 
