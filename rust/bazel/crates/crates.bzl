@@ -310,7 +310,7 @@ _NORMAL_DEPENDENCIES = {
             "bytes": Label("@sdk_vendor//bytes-1.12.2"),
             "flate2": Label("@sdk_vendor//flate2-1.1.11"),
             "futures-util": Label("@sdk_vendor//futures-util-0.3.34"),
-            "getrandom": Label("@sdk_vendor//getrandom-0.4.4"),
+            "getrandom": Label("@sdk_vendor//getrandom-0.4.3"),
             "http": Label("@sdk_vendor//http-1.6.0"),
             "indexmap": Label("@sdk_vendor//indexmap-2.14.2"),
             "libloading": Label("@sdk_vendor//libloading-0.9.1"),
@@ -318,7 +318,7 @@ _NORMAL_DEPENDENCIES = {
             "regex": Label("@sdk_vendor//regex-1.13.2"),
             "reqwest": Label("@sdk_vendor//reqwest-0.13.5"),
             "serde": Label("@sdk_vendor//serde-1.0.229"),
-            "serde_json": Label("@sdk_vendor//serde_json-1.0.157"),
+            "serde_json": Label("@sdk_vendor//serde_json-1.0.156"),
             "tar": Label("@sdk_vendor//tar-0.4.46"),
             "tokio": Label("@sdk_vendor//tokio-1.54.1"),
             "tokio-stream": Label("@sdk_vendor//tokio-stream-0.1.19"),
@@ -457,7 +457,7 @@ _BUILD_DEPENDENCIES = {
     "src/sdk/rust": {
         _COMMON_CONDITION: {
             "flate2": Label("@sdk_vendor//flate2-1.1.11"),
-            "serde_json": Label("@sdk_vendor//serde_json-1.0.157"),
+            "serde_json": Label("@sdk_vendor//serde_json-1.0.156"),
             "tar": Label("@sdk_vendor//tar-0.4.46"),
             "zip": Label("@sdk_vendor//zip-9.9.0"),
         },
@@ -521,15 +521,11 @@ _CONDITIONS = {
     "cfg(any(target_arch = \"x86_64\", target_arch = \"x86\"))": ["@rules_rust//rust/platform:x86_64-apple-darwin", "@rules_rust//rust/platform:x86_64-pc-windows-msvc", "@rules_rust//rust/platform:x86_64-unknown-linux-gnu"],
     "cfg(any(target_os = \"android\", target_os = \"linux\", target_os = \"macos\", target_os = \"hurd\"))": ["@rules_rust//rust/platform:aarch64-apple-darwin", "@rules_rust//rust/platform:aarch64-unknown-linux-gnu", "@rules_rust//rust/platform:x86_64-apple-darwin", "@rules_rust//rust/platform:x86_64-unknown-linux-gnu"],
     "cfg(any(target_os = \"dragonfly\", target_os = \"freebsd\", target_os = \"hurd\", target_os = \"illumos\", target_os = \"cygwin\", all(target_os = \"horizon\", target_arch = \"arm\")))": [],
-    "cfg(any(target_os = \"dragonfly\", target_os = \"freebsd\", target_os = \"hurd\", target_os = \"illumos\", target_os = \"cygwin\", target_os = \"nuttx\", all(target_os = \"horizon\", target_arch = \"arm\")))": [],
     "cfg(any(target_os = \"freebsd\", target_os = \"netbsd\"))": [],
-    "cfg(any(target_os = \"haiku\", target_os = \"nto\", target_os = \"aix\", target_os = \"qnx\"))": [],
     "cfg(any(target_os = \"haiku\", target_os = \"redox\", target_os = \"nto\", target_os = \"aix\"))": [],
     "cfg(any(target_os = \"ios\", target_os = \"visionos\", target_os = \"watchos\", target_os = \"tvos\"))": [],
     "cfg(any(target_os = \"macos\", target_os = \"freebsd\", target_os = \"openbsd\", target_os = \"netbsd\", target_os = \"dragonfly\"))": ["@rules_rust//rust/platform:aarch64-apple-darwin", "@rules_rust//rust/platform:x86_64-apple-darwin"],
-    "cfg(any(target_os = \"macos\", target_os = \"ios\", target_os = \"visionos\", target_os = \"watchos\", target_os = \"tvos\"))": ["@rules_rust//rust/platform:aarch64-apple-darwin", "@rules_rust//rust/platform:x86_64-apple-darwin"],
     "cfg(any(target_os = \"macos\", target_os = \"openbsd\", target_os = \"vita\", target_os = \"emscripten\"))": ["@rules_rust//rust/platform:aarch64-apple-darwin", "@rules_rust//rust/platform:x86_64-apple-darwin"],
-    "cfg(any(target_os = \"openbsd\", target_os = \"vita\", target_os = \"emscripten\"))": [],
     "cfg(any(target_vendor = \"apple\"))": ["@rules_rust//rust/platform:aarch64-apple-darwin", "@rules_rust//rust/platform:x86_64-apple-darwin"],
     "cfg(any(unix, target_os = \"hermit\", target_os = \"wasi\"))": ["@rules_rust//rust/platform:aarch64-apple-darwin", "@rules_rust//rust/platform:aarch64-unknown-linux-gnu", "@rules_rust//rust/platform:x86_64-apple-darwin", "@rules_rust//rust/platform:x86_64-unknown-linux-gnu"],
     "cfg(any(unix, target_os = \"motor\"))": ["@rules_rust//rust/platform:aarch64-apple-darwin", "@rules_rust//rust/platform:aarch64-unknown-linux-gnu", "@rules_rust//rust/platform:x86_64-apple-darwin", "@rules_rust//rust/platform:x86_64-unknown-linux-gnu"],
@@ -746,12 +742,12 @@ def crate_repositories():
 
     maybe(
         http_archive,
-        name = "sdk_vendor__block-buffer-0.12.2",
-        sha256 = "b0f73270c90b44a606fe795a9343b4dcdde2ba004e100a2657480afc6c70dfd7",
+        name = "sdk_vendor__block-buffer-0.12.1",
+        sha256 = "d2f6c7dbe95a6ed67ad9f18e57daf93a2f034c524b99fd2b76d18fdfeb6660aa",
         type = "tar.gz",
-        urls = ["https://static.crates.io/crates/block-buffer/0.12.2/download"],
-        strip_prefix = "block-buffer-0.12.2",
-        build_file = Label("//src/sdk/rust/bazel/crates:BUILD.block-buffer-0.12.2.bazel"),
+        urls = ["https://static.crates.io/crates/block-buffer/0.12.1/download"],
+        strip_prefix = "block-buffer-0.12.1",
+        build_file = Label("//src/sdk/rust/bazel/crates:BUILD.block-buffer-0.12.1.bazel"),
     )
 
     maybe(
@@ -1326,12 +1322,12 @@ def crate_repositories():
 
     maybe(
         http_archive,
-        name = "sdk_vendor__getrandom-0.4.4",
-        sha256 = "5f75376cdd048a779756122d303fbc591883b726d51683b0d6f681990d188f3f",
+        name = "sdk_vendor__getrandom-0.4.3",
+        sha256 = "300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099",
         type = "tar.gz",
-        urls = ["https://static.crates.io/crates/getrandom/0.4.4/download"],
-        strip_prefix = "getrandom-0.4.4",
-        build_file = Label("//src/sdk/rust/bazel/crates:BUILD.getrandom-0.4.4.bazel"),
+        urls = ["https://static.crates.io/crates/getrandom/0.4.3/download"],
+        strip_prefix = "getrandom-0.4.3",
+        build_file = Label("//src/sdk/rust/bazel/crates:BUILD.getrandom-0.4.3.bazel"),
     )
 
     maybe(
@@ -2026,12 +2022,12 @@ def crate_repositories():
 
     maybe(
         http_archive,
-        name = "sdk_vendor__r-efi-7.2.0",
-        sha256 = "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4",
+        name = "sdk_vendor__r-efi-6.0.0",
+        sha256 = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf",
         type = "tar.gz",
-        urls = ["https://static.crates.io/crates/r-efi/7.2.0/download"],
-        strip_prefix = "r-efi-7.2.0",
-        build_file = Label("//src/sdk/rust/bazel/crates:BUILD.r-efi-7.2.0.bazel"),
+        urls = ["https://static.crates.io/crates/r-efi/6.0.0/download"],
+        strip_prefix = "r-efi-6.0.0",
+        build_file = Label("//src/sdk/rust/bazel/crates:BUILD.r-efi-6.0.0.bazel"),
     )
 
     maybe(
@@ -2406,12 +2402,12 @@ def crate_repositories():
 
     maybe(
         http_archive,
-        name = "sdk_vendor__serde_json-1.0.157",
-        sha256 = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc",
+        name = "sdk_vendor__serde_json-1.0.156",
+        sha256 = "5ff6772e1658675ee7446b4443a9723add91340a1081c4e31432767c910f7cc3",
         type = "tar.gz",
-        urls = ["https://static.crates.io/crates/serde_json/1.0.157/download"],
-        strip_prefix = "serde_json-1.0.157",
-        build_file = Label("//src/sdk/rust/bazel/crates:BUILD.serde_json-1.0.157.bazel"),
+        urls = ["https://static.crates.io/crates/serde_json/1.0.156/download"],
+        strip_prefix = "serde_json-1.0.156",
+        build_file = Label("//src/sdk/rust/bazel/crates:BUILD.serde_json-1.0.156.bazel"),
     )
 
     maybe(
@@ -3431,7 +3427,7 @@ def crate_repositories():
         struct(repo = "sdk_vendor__bytes-1.12.2", is_dev_dep = False),
         struct(repo = "sdk_vendor__flate2-1.1.11", is_dev_dep = False),
         struct(repo = "sdk_vendor__futures-util-0.3.34", is_dev_dep = False),
-        struct(repo = "sdk_vendor__getrandom-0.4.4", is_dev_dep = False),
+        struct(repo = "sdk_vendor__getrandom-0.4.3", is_dev_dep = False),
         struct(repo = "sdk_vendor__http-1.6.0", is_dev_dep = False),
         struct(repo = "sdk_vendor__indexmap-2.14.2", is_dev_dep = False),
         struct(repo = "sdk_vendor__libc-0.2.191", is_dev_dep = False),
@@ -3443,7 +3439,7 @@ def crate_repositories():
         struct(repo = "sdk_vendor__reqwest-0.13.5", is_dev_dep = False),
         struct(repo = "sdk_vendor__rustls-platform-verifier-0.7.1", is_dev_dep = False),
         struct(repo = "sdk_vendor__serde-1.0.229", is_dev_dep = False),
-        struct(repo = "sdk_vendor__serde_json-1.0.157", is_dev_dep = False),
+        struct(repo = "sdk_vendor__serde_json-1.0.156", is_dev_dep = False),
         struct(repo = "sdk_vendor__tar-0.4.46", is_dev_dep = False),
         struct(repo = "sdk_vendor__tokio-1.54.1", is_dev_dep = False),
         struct(repo = "sdk_vendor__tokio-rustls-0.26.6", is_dev_dep = False),

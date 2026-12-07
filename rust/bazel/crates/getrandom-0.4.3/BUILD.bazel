@@ -9,7 +9,7 @@
 package(default_visibility = ["//visibility:public"])
 
 alias(
-    name = "serde_json-1.0.157",
-    actual = "@sdk_vendor__serde_json-1.0.157//:serde_json",
+    name = "getrandom-0.4.3",
+    actual = "@sdk_vendor__getrandom-0.4.3//:getrandom",
     tags = ["manual"],
 )

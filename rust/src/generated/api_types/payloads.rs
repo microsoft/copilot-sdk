@@ -19,9 +19,9 @@ pub use super::session_events::{
     ModelProviderKind, ModelProviderRef, OmittedBinaryOmittedReason, PermissionDecisionSource,
     PermissionMode, PermissionPromptRequest, PermissionRule, PermissionSandboxPathGrant,
     PolicyHelperCapabilities, PolicyHelperDiagnostic, PolicyHelperFailure, ProviderQuotaState,
-    ReasoningSummary, RemediationAction, SensitivityLabel, SessionLimitsConfig, SessionMode,
-    ShutdownType, SkillSource, TaskBlocker, TaskCompletionOutcome, UsageGetMetricsResult,
-    UserInputImageAttachment, UserToolSessionApproval, Verbosity,
+    ReasoningSummary, RemediationAction, SensitivityLabel, ServiceTierOptions, SessionLimitsConfig,
+    SessionMode, ShutdownType, SkillSource, TaskBlocker, TaskCompletionOutcome,
+    UsageGetMetricsResult, UserInputImageAttachment, UserToolSessionApproval, Verbosity,
 };
 use crate::types::{RequestId, SessionEvent, SessionId};
 
@@ -1214,6 +1214,8 @@ pub mod rpc_methods {
     pub const SESSION_MODEL_SETREASONINGEFFORT: &str = "session.model.setReasoningEffort";
     /// `session.model.getSelectionPolicy`
     pub const SESSION_MODEL_GETSELECTIONPOLICY: &str = "session.model.getSelectionPolicy";
+    /// `session.model.setServiceTier`
+    pub const SESSION_MODEL_SETSERVICETIER: &str = "session.model.setServiceTier";
     /// `session.model.getRepositoryPolicy`
     pub(crate) const SESSION_MODEL_GETREPOSITORYPOLICY: &str = "session.model.getRepositoryPolicy";
     /// `session.model.getProviderReasoningDefault`
@@ -2695,14 +2697,15 @@ pub use api_domain_session::{
     SessionModelListResult, SessionModelPriceCategory, SessionModelResolveDefaultParams,
     SessionModelResolveDefaultResult, SessionModelResolveSelectionParams,
     SessionModelResolveSelectionResult, SessionModelSetAllowedModelsResult,
-    SessionModelSetReasoningEffortResult, SessionModelStartupAdmissionResult,
-    SessionModelSwitchAutoTierResult, SessionModelSwitchFusionTierResult,
-    SessionModelSwitchToResult, SessionNameGetParams, SessionNameGetResult, SessionNameMatch,
-    SessionNameSetAutoResult, SessionOpenAgentOptions, SessionOpenEventOptions,
-    SessionOpenExecutionOptions, SessionOpenExperimentOptions, SessionOpenFilesystemOptions,
-    SessionOpenGitHubOptions, SessionOpenGitOptions, SessionOpenHookOptions,
-    SessionOpenInferenceOptions, SessionOpenInstructionOptions, SessionOpenInteractionOptions,
-    SessionOpenMcpOptions, SessionOpenOptions, SessionOpenOptionsAdditionalContentExclusionPolicy,
+    SessionModelSetReasoningEffortResult, SessionModelSetServiceTierResult,
+    SessionModelStartupAdmissionResult, SessionModelSwitchAutoTierResult,
+    SessionModelSwitchFusionTierResult, SessionModelSwitchToResult, SessionNameGetParams,
+    SessionNameGetResult, SessionNameMatch, SessionNameSetAutoResult, SessionOpenAgentOptions,
+    SessionOpenEventOptions, SessionOpenExecutionOptions, SessionOpenExperimentOptions,
+    SessionOpenFilesystemOptions, SessionOpenGitHubOptions, SessionOpenGitOptions,
+    SessionOpenHookOptions, SessionOpenInferenceOptions, SessionOpenInstructionOptions,
+    SessionOpenInteractionOptions, SessionOpenMcpOptions, SessionOpenOptions,
+    SessionOpenOptionsAdditionalContentExclusionPolicy,
     SessionOpenOptionsAdditionalContentExclusionPolicyRule,
     SessionOpenOptionsAdditionalContentExclusionPolicyRuleSource,
     SessionOpenOptionsAdditionalContentExclusionPolicyScope, SessionOpenOptionsEnvValueMode,
@@ -3301,10 +3304,11 @@ pub use api_domain_models::{
     ModelProviderModelsListRequest, ModelProviderPrepareConfigurationRequest, ModelProviderStatus,
     ModelResolveDefaultRequest, ModelResolveDefaultResult, ModelResolveSelectionRequest,
     ModelResolveSelectionResult, ModelSetAllowedModelsRequest, ModelSetAllowedModelsResult,
-    ModelSetReasoningEffortRequest, ModelSetReasoningEffortResult, ModelStartupAdmissionRequest,
-    ModelStartupAdmissionResult, ModelSwitchAutoTierRequest, ModelSwitchAutoTierResult,
-    ModelSwitchFusionTierRequest, ModelSwitchToRequest, ModelSwitchToResult, ModelTokenPriceUnit,
-    ModelTokenPriceUnitList, ModelsGetBuiltInCatalogResult, ModelsListRequest, ModelsListResult,
+    ModelSetReasoningEffortRequest, ModelSetReasoningEffortResult, ModelSetServiceTierRequest,
+    ModelSetServiceTierResult, ModelStartupAdmissionRequest, ModelStartupAdmissionResult,
+    ModelSwitchAutoTierRequest, ModelSwitchAutoTierResult, ModelSwitchFusionTierRequest,
+    ModelSwitchToRequest, ModelSwitchToResult, ModelTokenPriceUnit, ModelTokenPriceUnitList,
+    ModelsGetBuiltInCatalogResult, ModelsListRequest, ModelsListResult,
     ModelsListTokenPriceUnitsResult, ModelsResolveSelectionResult, ProviderAddRequest,
     ProviderAddResult, ProviderEndpoint, ProviderGetEndpointRequest, ProviderStatus,
     ProviderSyncRequest, ProviderSyncResult, ProviderTokenAcquireRequest,

@@ -18,9 +18,9 @@ pub use session_events::{
     ModelProviderKind, ModelProviderRef, OmittedBinaryOmittedReason, PermissionDecisionSource,
     PermissionMode, PermissionPromptRequest, PermissionRule, PermissionSandboxPathGrant,
     PolicyHelperCapabilities, PolicyHelperDiagnostic, PolicyHelperFailure, ProviderQuotaState,
-    ReasoningSummary, RemediationAction, SensitivityLabel, SessionLimitsConfig, SessionMode,
-    ShutdownType, SkillSource, TaskBlocker, TaskCompletionOutcome, UsageGetMetricsResult,
-    UserInputImageAttachment, UserToolSessionApproval, Verbosity,
+    ReasoningSummary, RemediationAction, SensitivityLabel, ServiceTierOptions, SessionLimitsConfig,
+    SessionMode, ShutdownType, SkillSource, TaskBlocker, TaskCompletionOutcome,
+    UsageGetMetricsResult, UserInputImageAttachment, UserToolSessionApproval, Verbosity,
 };
 
 use super::api_domain_shared::*;
@@ -1014,6 +1014,40 @@ pub struct ModelSetReasoningEffortResult {
 }
 crate::record_serde::wire_record!(ModelSetReasoningEffortResult {
     reasoning_effort: "reasoningEffort"
+});
+
+/// Service tier preference to apply to the session's model requests.
+///
+/// <div class="warning">
+///
+/// **Experimental.** This type is part of an experimental wire-protocol surface
+/// and may change or be removed in future SDK or CLI releases.
+///
+/// </div>
+#[derive(Debug, Clone, Default)]
+pub struct ModelSetServiceTierRequest {
+    /// Service tier preference to record. Pass `{ tier: "default" }` to turn flex processing off.
+    pub service_tier: ServiceTierOptions,
+}
+crate::record_serde::wire_record!(ModelSetServiceTierRequest {
+    service_tier: "serviceTier"
+});
+
+/// The service tier preference recorded on the session. The runtime applies it from the next model request, including tool continuations and retries in the current turn.
+///
+/// <div class="warning">
+///
+/// **Experimental.** This type is part of an experimental wire-protocol surface
+/// and may change or be removed in future SDK or CLI releases.
+///
+/// </div>
+#[derive(Debug, Clone, Default)]
+pub struct ModelSetServiceTierResult {
+    /// Service tier preference recorded on the session after the update.
+    pub service_tier: ServiceTierOptions,
+}
+crate::record_serde::wire_record!(ModelSetServiceTierResult {
+    service_tier: "serviceTier"
 });
 
 /// A message the host shows before its first turn.

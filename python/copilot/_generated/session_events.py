@@ -144,6 +144,8 @@ class SessionEventType(Enum):
     SESSION_INDEXED_SEARCH = "session.indexed_search"
     SESSION_WARNING = "session.warning"
     SESSION_MODEL_CHANGE = "session.model_change"
+    # Experimental: this event is part of an experimental API and may change or be removed.
+    SESSION_SERVICE_TIER_CHANGED = "session.service_tier_changed"
     SESSION_MODEL_DESELECTED = "session.model_deselected"
     # Experimental: this event is part of an experimental API and may change or be removed.
     SESSION_AUTO_TIER_RECOMMENDATION = "session.auto_tier_recommendation"
@@ -189,6 +191,8 @@ class SessionEventType(Enum):
     PENDING_MESSAGES_MODIFIED = "pending_messages.modified"
     ASSISTANT_TURN_START = "assistant.turn_start"
     ASSISTANT_TURN_RETRY = "assistant.turn_retry"
+    # Experimental: this event is part of an experimental API and may change or be removed.
+    ASSISTANT_SERVICE_TIER_WAIT = "assistant.service_tier_wait"
     AGENT_INTERRUPTED = "agent.interrupted"
     ASSISTANT_INTENT = "assistant.intent"
     # Experimental: this event is part of an experimental API and may change or be removed.
@@ -2236,6 +2240,31 @@ class SensitivityLabelFailure:
 
 # Experimental: this type is part of an experimental API and may change or be removed.
 @dataclass
+class ServiceTierOptions:
+    "Service tier preference for the session's model requests. The preference persists across model switches and resume. `flex` applies only to requests whose resolved model advertises it in `supportedServiceTiers`; other requests use the standard tier and the session emits a `service_tier_unsupported` warning when the effective tier changes. Auxiliary requests such as compaction and title generation always use the standard tier."
+    tier: ServiceTier
+    timeout_seconds: int | None = None
+
+    @staticmethod
+    def from_dict(obj: Any) -> "ServiceTierOptions":
+        assert isinstance(obj, dict)
+        tier = parse_enum(ServiceTier, obj.get("tier"))
+        timeout_seconds = from_union([from_none, from_int], obj.get("timeoutSeconds"))
+        return ServiceTierOptions(
+            tier=tier,
+            timeout_seconds=timeout_seconds,
+        )
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["tier"] = to_enum(ServiceTier, self.tier)
+        if self.timeout_seconds is not None:
+            result["timeoutSeconds"] = from_union([from_none, to_int], self.timeout_seconds)
+        return result
+
+
+# Experimental: this type is part of an experimental API and may change or be removed.
+@dataclass
 class SessionAutoModeResolvedData:
     "Auto or Fusion Single resolution: the concrete model the session settled on, with an optional explanation. Published when routing selects a model that differs from the one last published in the current selection; selecting a model, switching Auto tiers, or returning to Auto starts a new selection. Does not change the user's selected model or tier. Lets SDK clients render the chosen model and its selection notice. The core selection fields (chosenModel/reasoningBucket/categoryScores) are stable; the routing-analytics fields (predictedLabel/confidence/candidateModels) mirror the upstream intent service and may evolve, hence the event's experimental stability."
     chosen_model: str
@@ -3237,6 +3266,26 @@ class SessionSensitivityLabelObservationData:
 
 # Experimental: this type is part of an experimental API and may change or be removed.
 @dataclass
+class SessionServiceTierChangedData:
+    "The session service-tier preference changed. This durable event restores the preference on resume."
+    service_tier: ServiceTierOptions
+
+    @staticmethod
+    def from_dict(obj: Any) -> "SessionServiceTierChangedData":
+        assert isinstance(obj, dict)
+        service_tier = ServiceTierOptions.from_dict(obj.get("serviceTier"))
+        return SessionServiceTierChangedData(
+            service_tier=service_tier,
+        )
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["serviceTier"] = to_class(ServiceTierOptions, self.service_tier)
+        return result
+
+
+# Experimental: this type is part of an experimental API and may change or be removed.
+@dataclass
 class TaskBlocker:
     "Structured reason that the task cannot continue without intervention"
     kind: TaskBlockerKind
@@ -4041,6 +4090,56 @@ class AssistantServerToolProgressData:
         result["kind"] = from_str(self.kind)
         result["outputIndex"] = to_int(self.output_index)
         result["status"] = from_str(self.status)
+        return result
+
+
+@dataclass
+class AssistantServiceTierWaitData:
+    "An ephemeral wait before retrying a model request after a service-tier capacity refusal. This event is experimental and is not persisted."
+    attempt: int
+    remaining_budget_seconds: float
+    retry_after_seconds: float
+    service_tier: str
+    turn_id: str
+    discarded_message_ids: list[str] | None = None
+    discarded_reasoning_ids: list[str] | None = None
+    model: str | None = None
+
+    @staticmethod
+    def from_dict(obj: Any) -> "AssistantServiceTierWaitData":
+        assert isinstance(obj, dict)
+        attempt = from_int(obj.get("attempt"))
+        remaining_budget_seconds = from_float(obj.get("remainingBudgetSeconds"))
+        retry_after_seconds = from_float(obj.get("retryAfterSeconds"))
+        service_tier = from_str(obj.get("serviceTier"))
+        turn_id = from_str(obj.get("turnId"))
+        discarded_message_ids = from_union([from_none, lambda x: from_list(from_str, x)], obj.get("discardedMessageIds"))
+        discarded_reasoning_ids = from_union([from_none, lambda x: from_list(from_str, x)], obj.get("discardedReasoningIds"))
+        model = from_union([from_none, from_str], obj.get("model"))
+        return AssistantServiceTierWaitData(
+            attempt=attempt,
+            remaining_budget_seconds=remaining_budget_seconds,
+            retry_after_seconds=retry_after_seconds,
+            service_tier=service_tier,
+            turn_id=turn_id,
+            discarded_message_ids=discarded_message_ids,
+            discarded_reasoning_ids=discarded_reasoning_ids,
+            model=model,
+        )
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["attempt"] = to_int(self.attempt)
+        result["remainingBudgetSeconds"] = to_float(self.remaining_budget_seconds)
+        result["retryAfterSeconds"] = to_float(self.retry_after_seconds)
+        result["serviceTier"] = from_str(self.service_tier)
+        result["turnId"] = from_str(self.turn_id)
+        if self.discarded_message_ids is not None:
+            result["discardedMessageIds"] = from_union([from_none, lambda x: from_list(from_str, x)], self.discarded_message_ids)
+        if self.discarded_reasoning_ids is not None:
+            result["discardedReasoningIds"] = from_union([from_none, lambda x: from_list(from_str, x)], self.discarded_reasoning_ids)
+        if self.model is not None:
+            result["model"] = from_union([from_none, from_str], self.model)
         return result
 
 
@@ -11987,6 +12086,7 @@ class SessionErrorData:
     status_code: int | None = None
     turn_id: str | None = None
     url: str | None = None
+    retry_after_seconds: float | None = None
 
     @staticmethod
     def from_dict(obj: Any) -> "SessionErrorData":
@@ -12007,6 +12107,7 @@ class SessionErrorData:
         status_code = from_union([from_none, from_int], obj.get("statusCode"))
         turn_id = from_union([from_none, from_str], obj.get("turnId"))
         url = from_union([from_none, from_str], obj.get("url"))
+        retry_after_seconds = from_union([from_none, from_float], obj.get("retryAfterSeconds"))
         return SessionErrorData(
             error_type=error_type,
             message=message,
@@ -12024,6 +12125,7 @@ class SessionErrorData:
             status_code=status_code,
             turn_id=turn_id,
             url=url,
+            retry_after_seconds=retry_after_seconds,
         )
 
     def to_dict(self) -> dict:
@@ -12058,6 +12160,8 @@ class SessionErrorData:
             result["turnId"] = from_union([from_none, from_str], self.turn_id)
         if self.url is not None:
             result["url"] = from_union([from_none, from_str], self.url)
+        if self.retry_after_seconds is not None:
+            result["retryAfterSeconds"] = from_union([from_none, to_float], self.retry_after_seconds)
         return result
 
 
@@ -12651,6 +12755,8 @@ class SessionModelChangeData:
     reasoning_summary: ReasoningSummary | None = None
     source: ModelChangeSource | None = None
     verbosity: Verbosity | None = None
+    # Experimental: this field is part of an experimental API and may change or be removed.
+    service_tier: ServiceTierOptions | None = None
 
     @staticmethod
     def from_dict(obj: Any) -> "SessionModelChangeData":
@@ -12676,6 +12782,7 @@ class SessionModelChangeData:
         reasoning_summary = from_union([from_none, lambda x: parse_enum(ReasoningSummary, x)], obj.get("reasoningSummary"))
         source = from_union([from_none, lambda x: parse_enum(ModelChangeSource, x)], obj.get("source"))
         verbosity = from_union([from_none, lambda x: parse_enum(Verbosity, x)], obj.get("verbosity"))
+        service_tier = from_union([from_none, ServiceTierOptions.from_dict], obj.get("serviceTier"))
         return SessionModelChangeData(
             new_model=new_model,
             auto_tier=auto_tier,
@@ -12698,6 +12805,7 @@ class SessionModelChangeData:
             reasoning_summary=reasoning_summary,
             source=source,
             verbosity=verbosity,
+            service_tier=service_tier,
         )
 
     def to_dict(self) -> dict:
@@ -12743,6 +12851,8 @@ class SessionModelChangeData:
             result["source"] = from_union([from_none, lambda x: to_enum(ModelChangeSource, x)], self.source)
         if self.verbosity is not None:
             result["verbosity"] = from_union([from_none, lambda x: to_enum(Verbosity, x)], self.verbosity)
+        if self.service_tier is not None:
+            result["serviceTier"] = from_union([from_none, lambda x: to_class(ServiceTierOptions, x)], self.service_tier)
         return result
 
 
@@ -12888,6 +12998,8 @@ class SessionResumeData:
     session_limits: SessionLimitsConfig | None = None
     session_was_active: bool | None = None
     verbosity: Verbosity | None = None
+    # Experimental: this field is part of an experimental API and may change or be removed.
+    service_tier: ServiceTierOptions | None = None
 
     @staticmethod
     def from_dict(obj: Any) -> "SessionResumeData":
@@ -12916,6 +13028,7 @@ class SessionResumeData:
         session_limits = from_union([from_none, SessionLimitsConfig.from_dict], obj.get("sessionLimits"))
         session_was_active = from_union([from_none, from_bool], obj.get("sessionWasActive"))
         verbosity = from_union([from_none, lambda x: parse_enum(Verbosity, x)], obj.get("verbosity"))
+        service_tier = from_union([from_none, ServiceTierOptions.from_dict], obj.get("serviceTier"))
         return SessionResumeData(
             event_count=event_count,
             resume_time=resume_time,
@@ -12941,6 +13054,7 @@ class SessionResumeData:
             session_limits=session_limits,
             session_was_active=session_was_active,
             verbosity=verbosity,
+            service_tier=service_tier,
         )
 
     def to_dict(self) -> dict:
@@ -12991,6 +13105,8 @@ class SessionResumeData:
             result["sessionWasActive"] = from_union([from_none, from_bool], self.session_was_active)
         if self.verbosity is not None:
             result["verbosity"] = from_union([from_none, lambda x: to_enum(Verbosity, x)], self.verbosity)
+        if self.service_tier is not None:
+            result["serviceTier"] = from_union([from_none, lambda x: to_class(ServiceTierOptions, x)], self.service_tier)
         return result
 
 
@@ -13375,6 +13491,8 @@ class SessionStartData:
     selected_model: str | None = None
     session_limits: SessionLimitsConfig | None = None
     verbosity: Verbosity | None = None
+    # Experimental: this field is part of an experimental API and may change or be removed.
+    service_tier: ServiceTierOptions | None = None
 
     @staticmethod
     def from_dict(obj: Any) -> "SessionStartData":
@@ -13403,6 +13521,7 @@ class SessionStartData:
         selected_model = from_union([from_none, from_str], obj.get("selectedModel"))
         session_limits = from_union([from_none, SessionLimitsConfig.from_dict], obj.get("sessionLimits"))
         verbosity = from_union([from_none, lambda x: parse_enum(Verbosity, x)], obj.get("verbosity"))
+        service_tier = from_union([from_none, ServiceTierOptions.from_dict], obj.get("serviceTier"))
         return SessionStartData(
             copilot_version=copilot_version,
             producer=producer,
@@ -13428,6 +13547,7 @@ class SessionStartData:
             selected_model=selected_model,
             session_limits=session_limits,
             verbosity=verbosity,
+            service_tier=service_tier,
         )
 
     def to_dict(self) -> dict:
@@ -13475,6 +13595,8 @@ class SessionStartData:
             result["sessionLimits"] = from_union([from_none, lambda x: to_class(SessionLimitsConfig, x)], self.session_limits)
         if self.verbosity is not None:
             result["verbosity"] = from_union([from_none, lambda x: to_enum(Verbosity, x)], self.verbosity)
+        if self.service_tier is not None:
+            result["serviceTier"] = from_union([from_none, lambda x: to_class(ServiceTierOptions, x)], self.service_tier)
         return result
 
 
@@ -18960,6 +19082,23 @@ class ScheduleOrigin(Enum):
     MODEL = "model"
 
 
+class ServiceTier(Enum):
+    "Extensible model service tier. A tier the runtime does not recognize is kept as the session preference, but requests use the standard tier and the session emits a `service_tier_unsupported` warning."
+    # The standard service tier.
+    DEFAULT = "default"
+    # Lower-priority processing that can take longer to start and complete. Used only when the resolved model advertises `flex` in `supportedServiceTiers`.
+    FLEX = "flex"
+
+    @classmethod
+    def _missing_(cls, value: object):
+        if not isinstance(value, str):
+            return None
+        member = object.__new__(cls)
+        member._name_ = None
+        member._value_ = value
+        return cls._value2member_map_.setdefault(value, member)
+
+
 class SessionIndexedSearchDataKind(Enum):
     "Transient indexed-search status and diagnostics from the live runtime service. Never persisted or used to infer activation from session history. discriminator"
     STATUS = "status"
@@ -19236,7 +19375,7 @@ class WorkspaceFileChangedOperation(Enum):
     UPDATE = "update"
 
 
-SessionEventData = SessionSandboxStateChangedData | IdeConnectionChangedData | IdeSelectionChangedData | IdeAddFileReferenceData | IdeElicitationCompleteData | SessionJournalLinkData | SessionStartData | SessionResumeData | SessionRemoteSteerableChangedData | SessionErrorData | SessionIdleData | SessionAutopilotStoppedData | SessionTitleChangedData | SessionScheduleCreatedData | SessionScheduleCancelledData | SessionScheduleRearmedData | SessionAutopilotObjectiveChangedData | SessionInfoData | SessionIndexedSearchData | SessionWarningData | SessionModelChangeData | SessionModelDeselectedData | SessionAutoTierRecommendationData | SessionFeedbackNudgeData | SessionAutoTierSwitchFailedData | SessionModeChangedData | SessionModeNoticeDeliveredData | SessionSessionLimitsChangedData | SessionPermissionsChangedData | SessionPlanChangedData | SessionTodosChangedData | SessionWorkspaceFileChangedData | SessionHandoffData | SessionTruncationData | SessionSnapshotRewindData | SessionShutdownData | SessionUsageCheckpointData | SessionQuotaObservationData | SessionSensitivityLabelObservationData | SessionContextChangedData | SessionUsageInfoData | SessionContextClearedData | SessionCompactionStartData | SessionCompactionSummarizedData | SessionCompactionCompleteData | SessionTaskCompleteData | SessionCompletionReceiptData | SessionFusionRouteStartedData | SessionFusionRouteFailedData | SessionFusionResolvedData | SessionFusionCompletedData | SessionPermissionRecoveryData | UserMessageData | PendingMessagesModifiedData | AssistantTurnStartData | AssistantTurnRetryData | AgentInterruptedData | AssistantIntentData | AssistantFusionPhaseStartedData | AssistantFusionPhaseActivityData | AssistantFusionPhaseCompletedData | AssistantFusionPhaseFailedData | AssistantServerToolProgressData | AssistantReasoningData | AssistantReasoningDeltaData | AssistantToolCallDeltaData | AssistantStreamingDeltaData | AssistantMessageData | AssistantMessageStartData | AssistantMessageDeltaData | AssistantTurnEndData | AssistantIdleData | AssistantUsageData | PromptCacheBreakData | ModelCallFailureData | ModelCallFinalResultData | ModelCallFinishedData | ModelCallStartData | AbortData | ToolUserRequestedData | ToolExecutionStartData | ToolShellOutputData | ToolExecutionProgressData | ToolExecutionCompleteData | ToolSearchActivatedData | SkillInvokedData | SkillInvokedRefData | SkillContextDeliveredData | SkillContextDeliveredRefData | SandboxDecisionData | SubagentStartedData | SubagentConfiguredData | SubagentCompletedData | SubagentFailedData | SubagentSelectedData | SubagentDeselectedData | HookStartData | HookEndData | HookProgressData | SessionBinaryAssetData | SystemMessageData | InstructionUpdateData | SystemNotificationData | PermissionRequestedData | PermissionCompletedData | PermissionCarriedForwardData | PermissionMessageAuthorizationData | PermissionMessageAuthorizationReadData | PermissionMessageAuthorizationDegradedData | PermissionAssentDetectedData | PermissionContextualAuthorizationData | UserInputRequestedData | UserInputCompletedData | ElicitationRequestedData | ElicitationCompletedData | SamplingRequestedData | SamplingCompletedData | McpOauthRequiredData | McpOauthCompletedData | McpOauthRecoveryCompletedData | McpHeadersRefreshRequiredData | McpHeadersRefreshCompletedData | SessionCustomNotificationData | UiEphemeralQueryData | ExternalToolRequestedData | ExternalToolCompletedData | CommandQueuedData | CommandExecuteData | CommandCompletedData | AutoModeSwitchRequestedData | AutoModeSwitchCompletedData | AutoModeRecoveryConsentRequestedData | AutoModeRecoveryConsentCompletedData | AutoModeRecoveryOutcomeData | SessionLimitsExhaustedRequestedData | SessionLimitsExhaustedCompletedData | SessionAutoModeResolvedData | SessionManagedPluginProgressData | SessionManagedSettingsResolvedData | SessionManagedSettingsEnforcedData | CommandsChangedData | CapabilitiesChangedData | ExitPlanModeRequestedData | ExitPlanModeCompletedData | HumanResponseRecordedData | SessionToolsUpdatedData | SessionBackgroundTasksChangedData | WorkflowRunUpdatedData | WorkflowRunStartedData | WorkflowRunSettledData | SessionSkillsLoadedData | SessionCustomAgentsUpdatedData | SessionMcpServersLoadedData | SessionMcpServerStatusChangedData | SessionMcpServerToolsLoadedData | SessionMcpServerRemovedData | SessionMcpServerNeedsReconnectData | McpToolsListChangedData | McpResourcesListChangedData | McpPromptsListChangedData | SessionExtensionsLoadedData | SessionCanvasOpenedData | SessionCanvasRegistryChangedData | SessionCanvasClosedData | SessionCanvasUnavailableData | SessionCanvasRecordedData | SessionCanvasRemovedData | SessionExtensionsAttachmentsPushedData | McpAppToolCallCompleteData | RawSessionEventData | Data
+SessionEventData = SessionSandboxStateChangedData | IdeConnectionChangedData | IdeSelectionChangedData | IdeAddFileReferenceData | IdeElicitationCompleteData | SessionJournalLinkData | SessionStartData | SessionResumeData | SessionRemoteSteerableChangedData | SessionErrorData | SessionIdleData | SessionAutopilotStoppedData | SessionTitleChangedData | SessionScheduleCreatedData | SessionScheduleCancelledData | SessionScheduleRearmedData | SessionAutopilotObjectiveChangedData | SessionInfoData | SessionIndexedSearchData | SessionWarningData | SessionModelChangeData | SessionServiceTierChangedData | SessionModelDeselectedData | SessionAutoTierRecommendationData | SessionFeedbackNudgeData | SessionAutoTierSwitchFailedData | SessionModeChangedData | SessionModeNoticeDeliveredData | SessionSessionLimitsChangedData | SessionPermissionsChangedData | SessionPlanChangedData | SessionTodosChangedData | SessionWorkspaceFileChangedData | SessionHandoffData | SessionTruncationData | SessionSnapshotRewindData | SessionShutdownData | SessionUsageCheckpointData | SessionQuotaObservationData | SessionSensitivityLabelObservationData | SessionContextChangedData | SessionUsageInfoData | SessionContextClearedData | SessionCompactionStartData | SessionCompactionSummarizedData | SessionCompactionCompleteData | SessionTaskCompleteData | SessionCompletionReceiptData | SessionFusionRouteStartedData | SessionFusionRouteFailedData | SessionFusionResolvedData | SessionFusionCompletedData | SessionPermissionRecoveryData | UserMessageData | PendingMessagesModifiedData | AssistantTurnStartData | AssistantTurnRetryData | AssistantServiceTierWaitData | AgentInterruptedData | AssistantIntentData | AssistantFusionPhaseStartedData | AssistantFusionPhaseActivityData | AssistantFusionPhaseCompletedData | AssistantFusionPhaseFailedData | AssistantServerToolProgressData | AssistantReasoningData | AssistantReasoningDeltaData | AssistantToolCallDeltaData | AssistantStreamingDeltaData | AssistantMessageData | AssistantMessageStartData | AssistantMessageDeltaData | AssistantTurnEndData | AssistantIdleData | AssistantUsageData | PromptCacheBreakData | ModelCallFailureData | ModelCallFinalResultData | ModelCallFinishedData | ModelCallStartData | AbortData | ToolUserRequestedData | ToolExecutionStartData | ToolShellOutputData | ToolExecutionProgressData | ToolExecutionCompleteData | ToolSearchActivatedData | SkillInvokedData | SkillInvokedRefData | SkillContextDeliveredData | SkillContextDeliveredRefData | SandboxDecisionData | SubagentStartedData | SubagentConfiguredData | SubagentCompletedData | SubagentFailedData | SubagentSelectedData | SubagentDeselectedData | HookStartData | HookEndData | HookProgressData | SessionBinaryAssetData | SystemMessageData | InstructionUpdateData | SystemNotificationData | PermissionRequestedData | PermissionCompletedData | PermissionCarriedForwardData | PermissionMessageAuthorizationData | PermissionMessageAuthorizationReadData | PermissionMessageAuthorizationDegradedData | PermissionAssentDetectedData | PermissionContextualAuthorizationData | UserInputRequestedData | UserInputCompletedData | ElicitationRequestedData | ElicitationCompletedData | SamplingRequestedData | SamplingCompletedData | McpOauthRequiredData | McpOauthCompletedData | McpOauthRecoveryCompletedData | McpHeadersRefreshRequiredData | McpHeadersRefreshCompletedData | SessionCustomNotificationData | UiEphemeralQueryData | ExternalToolRequestedData | ExternalToolCompletedData | CommandQueuedData | CommandExecuteData | CommandCompletedData | AutoModeSwitchRequestedData | AutoModeSwitchCompletedData | AutoModeRecoveryConsentRequestedData | AutoModeRecoveryConsentCompletedData | AutoModeRecoveryOutcomeData | SessionLimitsExhaustedRequestedData | SessionLimitsExhaustedCompletedData | SessionAutoModeResolvedData | SessionManagedPluginProgressData | SessionManagedSettingsResolvedData | SessionManagedSettingsEnforcedData | CommandsChangedData | CapabilitiesChangedData | ExitPlanModeRequestedData | ExitPlanModeCompletedData | HumanResponseRecordedData | SessionToolsUpdatedData | SessionBackgroundTasksChangedData | WorkflowRunUpdatedData | WorkflowRunStartedData | WorkflowRunSettledData | SessionSkillsLoadedData | SessionCustomAgentsUpdatedData | SessionMcpServersLoadedData | SessionMcpServerStatusChangedData | SessionMcpServerToolsLoadedData | SessionMcpServerRemovedData | SessionMcpServerNeedsReconnectData | McpToolsListChangedData | McpResourcesListChangedData | McpPromptsListChangedData | SessionExtensionsLoadedData | SessionCanvasOpenedData | SessionCanvasRegistryChangedData | SessionCanvasClosedData | SessionCanvasUnavailableData | SessionCanvasRecordedData | SessionCanvasRemovedData | SessionExtensionsAttachmentsPushedData | McpAppToolCallCompleteData | RawSessionEventData | Data
 
 
 @dataclass
@@ -19287,6 +19426,7 @@ class SessionEvent:
             case SessionEventType.SESSION_INDEXED_SEARCH: data = SessionIndexedSearchData.from_dict(data_obj)
             case SessionEventType.SESSION_WARNING: data = SessionWarningData.from_dict(data_obj)
             case SessionEventType.SESSION_MODEL_CHANGE: data = SessionModelChangeData.from_dict(data_obj)
+            case SessionEventType.SESSION_SERVICE_TIER_CHANGED: data = SessionServiceTierChangedData.from_dict(data_obj)
             case SessionEventType.SESSION_MODEL_DESELECTED: data = SessionModelDeselectedData.from_dict(data_obj)
             case SessionEventType.SESSION_AUTO_TIER_RECOMMENDATION: data = SessionAutoTierRecommendationData.from_dict(data_obj)
             case SessionEventType.SESSION_FEEDBACK_NUDGE: data = SessionFeedbackNudgeData.from_dict(data_obj)
@@ -19322,6 +19462,7 @@ class SessionEvent:
             case SessionEventType.PENDING_MESSAGES_MODIFIED: data = PendingMessagesModifiedData.from_dict(data_obj)
             case SessionEventType.ASSISTANT_TURN_START: data = AssistantTurnStartData.from_dict(data_obj)
             case SessionEventType.ASSISTANT_TURN_RETRY: data = AssistantTurnRetryData.from_dict(data_obj)
+            case SessionEventType.ASSISTANT_SERVICE_TIER_WAIT: data = AssistantServiceTierWaitData.from_dict(data_obj)
             case SessionEventType.AGENT_INTERRUPTED: data = AgentInterruptedData.from_dict(data_obj)
             case SessionEventType.ASSISTANT_INTENT: data = AssistantIntentData.from_dict(data_obj)
             case SessionEventType.ASSISTANT_FUSION_PHASE_STARTED: data = AssistantFusionPhaseStartedData.from_dict(data_obj)
@@ -19500,6 +19641,7 @@ __all__ = [
     "AssistantReasoningData",
     "AssistantReasoningDeltaData",
     "AssistantServerToolProgressData",
+    "AssistantServiceTierWaitData",
     "AssistantStreamingDeltaData",
     "AssistantToolCallDeltaData",
     "AssistantTurnEndData",
@@ -19832,6 +19974,8 @@ __all__ = [
     "SensitivityLabel",
     "SensitivityLabelFailure",
     "SensitivityLabelOutcome",
+    "ServiceTier",
+    "ServiceTierOptions",
     "SessionAutoModeResolvedData",
     "SessionAutoTierRecommendationData",
     "SessionAutoTierSwitchFailedData",
@@ -19899,6 +20043,7 @@ __all__ = [
     "SessionScheduleCreatedData",
     "SessionScheduleRearmedData",
     "SessionSensitivityLabelObservationData",
+    "SessionServiceTierChangedData",
     "SessionSessionLimitsChangedData",
     "SessionShutdownData",
     "SessionSkillsLoadedData",

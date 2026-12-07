@@ -21,7 +21,7 @@ cargo_toml_env_vars(
 )
 
 rust_library(
-    name = "getrandom",
+    name = "serde_json",
     srcs = glob(
         include = ["**/*.rs"],
         allow_empty = True,
@@ -39,11 +39,15 @@ rust_library(
         ],
     ),
     crate_features = [
+        "alloc",
+        "default",
+        "indexmap",
+        "preserve_order",
+        "raw_value",
         "std",
-        "sys_rng",
     ],
     crate_root = "src/lib.rs",
-    edition = "2024",
+    edition = "2021",
     rustc_env_files = [
         ":cargo_toml_env_vars",
     ],
@@ -52,7 +56,7 @@ rust_library(
     ],
     tags = [
         "cargo-bazel",
-        "crate-name=getrandom",
+        "crate-name=serde_json",
         "manual",
         "noclippy",
         "norustfmt",
@@ -66,26 +70,16 @@ rust_library(
         "@rules_rust//rust/platform:x86_64-unknown-linux-gnu": [],
         "//conditions:default": ["@platforms//:incompatible"],
     }),
-    version = "0.4.4",
+    version = "1.0.156",
     deps = [
         ":build_script_build",
-        "@sdk_vendor__cfg-if-1.0.5//:cfg_if",
-        "@sdk_vendor__rand_core-0.10.1//:rand_core",
-    ] + select({
-        "@rules_rust//rust/platform:aarch64-apple-darwin": [
-            "@sdk_vendor__libc-0.2.191//:libc",  # cfg(any(target_os = "macos", target_os = "ios", target_os = "visionos", target_os = "watchos", target_os = "tvos"))
-        ],
-        "@rules_rust//rust/platform:aarch64-unknown-linux-gnu": [
-            "@sdk_vendor__libc-0.2.191//:libc",  # cfg(all(any(target_os = "linux", target_os = "android"), not(any(all(target_os = "linux", target_env = ""), getrandom_backend = "custom", getrandom_backend = "linux_raw", getrandom_backend = "rdrand", getrandom_backend = "rndr"))))
-        ],
-        "@rules_rust//rust/platform:x86_64-apple-darwin": [
-            "@sdk_vendor__libc-0.2.191//:libc",  # cfg(any(target_os = "macos", target_os = "ios", target_os = "visionos", target_os = "watchos", target_os = "tvos"))
-        ],
-        "@rules_rust//rust/platform:x86_64-unknown-linux-gnu": [
-            "@sdk_vendor__libc-0.2.191//:libc",  # cfg(all(any(target_os = "linux", target_os = "android"), not(any(all(target_os = "linux", target_env = ""), getrandom_backend = "custom", getrandom_backend = "linux_raw", getrandom_backend = "rdrand", getrandom_backend = "rndr"))))
-        ],
-        "//conditions:default": [],
-    }),
+        "@sdk_vendor__foldhash-0.2.0//:foldhash",
+        "@sdk_vendor__indexmap-2.14.2//:indexmap",
+        "@sdk_vendor__itoa-1.0.19//:itoa",
+        "@sdk_vendor__memchr-2.8.4//:memchr",
+        "@sdk_vendor__serde_core-1.0.229//:serde_core",
+        "@sdk_vendor__zmij-1.0.23//:zmij",
+    ],
 )
 
 cargo_build_script(
@@ -111,8 +105,12 @@ cargo_build_script(
         ],
     ),
     crate_features = [
+        "alloc",
+        "default",
+        "indexmap",
+        "preserve_order",
+        "raw_value",
         "std",
-        "sys_rng",
     ],
     crate_name = "build_script_build",
     crate_root = "build.rs",
@@ -128,9 +126,9 @@ cargo_build_script(
             "WORKSPACE.bazel",
         ],
     ),
-    edition = "2024",
+    edition = "2021",
     emit_warnings = False,
-    pkg_name = "getrandom",
+    pkg_name = "serde_json",
     rustc_env_files = [
         ":cargo_toml_env_vars",
     ],
@@ -139,12 +137,12 @@ cargo_build_script(
     ],
     tags = [
         "cargo-bazel",
-        "crate-name=getrandom",
+        "crate-name=serde_json",
         "manual",
         "noclippy",
         "norustfmt",
     ],
-    version = "0.4.4",
+    version = "1.0.156",
     visibility = ["//visibility:private"],
 )
 

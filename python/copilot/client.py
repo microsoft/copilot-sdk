@@ -86,6 +86,7 @@ from ._generated.rpc import (
 from ._generated.rpc import FusionTier as _RpcFusionTier
 from ._generated.session_events import (
     PermissionMode,
+    ServiceTierOptions,
     SessionEvent,
     UserInputImageAttachmentConstraints,
     session_event_from_dict,
@@ -1819,6 +1820,7 @@ _SESSION_WIRE_GROUPS: dict[str, tuple[str, ...]] = {
     "reasoningSummary": ("inference", "reasoningSummary"),
     "enableExperimentalMode": ("experiments", "enableExperimentalMode"),
     "contextTier": ("inference", "contextTier"),
+    "serviceTier": ("inference", "serviceTier"),
     "modelCapabilities": ("inference", "capabilities"),
     "largeOutput": ("tools", "largeOutput"),
     "tools": ("tools", "definitions"),
@@ -2035,6 +2037,7 @@ class SessionInferenceOptions(TypedDict, total=False):
     allow_multiple_tool_calls: bool | None
     reasoning_summary: ReasoningSummary | None
     context_tier: ContextTier | None
+    service_tier: ServiceTierOptions | None
     providers: list[NamedProviderConfig] | None
     models: list[ProviderModelConfig] | None
     # Omit to create without a default or preserve it on resume; None clears it.
@@ -3564,6 +3567,10 @@ class CopilotClient:
                 runtime decides when omitted.
             inference.context_tier: Context window tier for models that support it. Use
                 ``"long_context"`` to pin the session to the long-context tier.
+            inference.service_tier: Service tier preference, such as
+                ``ServiceTierOptions(tier=ServiceTier.FLEX)``. Flex applies only to
+                requests whose model lists ``"flex"`` in ``supported_service_tiers``;
+                omit on resume to keep the session's preference.
             tools.definitions: Custom tools to register with the session.
             system_message: System message configuration.
             tools.available_tools: Allowlist of tools to enable. When specified, only
@@ -3874,6 +3881,7 @@ class CopilotClient:
         reasoning_summary = (inference or {}).get("reasoning_summary", None)
         enable_experimental_mode = (experiments or {}).get("enable_experimental_mode", None)
         context_tier = (inference or {}).get("context_tier", None)
+        service_tier = (inference or {}).get("service_tier", None)
         tool_definitions = (tools or {}).get("definitions", None)
         tool_search = (tools or {}).get("search", None)
         image_generation = (tools or {}).get("image_generation", None)
@@ -4029,6 +4037,8 @@ class CopilotClient:
             payload["isExperimentalMode"] = enable_experimental_mode
         if context_tier:
             payload["contextTier"] = context_tier
+        if service_tier is not None:
+            payload["serviceTier"] = service_tier.to_dict()
         if tool_definitions is not None:
             payload["tools"] = tool_defs
 
@@ -4726,6 +4736,10 @@ class CopilotClient:
                 runtime decides when omitted.
             inference.context_tier: Context window tier for models that support it. Use
                 ``"long_context"`` to pin the session to the long-context tier.
+            inference.service_tier: Service tier preference, such as
+                ``ServiceTierOptions(tier=ServiceTier.FLEX)``. Flex applies only to
+                requests whose model lists ``"flex"`` in ``supported_service_tiers``;
+                omit on resume to keep the session's preference.
             tools.definitions: Custom tools to register with the session. An empty list
                 replaces the tools previously registered for this session with
                 none; ``None`` leaves them unchanged.
@@ -5038,6 +5052,7 @@ class CopilotClient:
         reasoning_summary = (inference or {}).get("reasoning_summary", None)
         enable_experimental_mode = (experiments or {}).get("enable_experimental_mode", None)
         context_tier = (inference or {}).get("context_tier", None)
+        service_tier = (inference or {}).get("service_tier", None)
         tool_definitions = (tools or {}).get("definitions", None)
         tool_search = (tools or {}).get("search", None)
         image_generation = (tools or {}).get("image_generation", None)
@@ -5186,6 +5201,8 @@ class CopilotClient:
             payload["isExperimentalMode"] = enable_experimental_mode
         if context_tier:
             payload["contextTier"] = context_tier
+        if service_tier is not None:
+            payload["serviceTier"] = service_tier.to_dict()
         if tool_definitions is not None:
             payload["tools"] = tool_defs
         wire_system_message, transform_callbacks = _extract_transform_callbacks(system_message)

@@ -3857,6 +3857,48 @@ class TestCreateSessionConfig:
             await client.force_stop()
 
     @pytest.mark.asyncio
+    async def test_create_and_resume_session_forward_service_tier(self):
+        from copilot import ServiceTier, ServiceTierOptions
+
+        client = CopilotClient(
+            mode="coding-agent", runtime=RuntimeConnection.for_spawned_stdio(path=CLI_PATH)
+        )
+        await client.start()
+        try:
+            captured = {}
+
+            async def mock_request(method, params, **kwargs):
+                captured[method] = params
+                if method in ("session.create", "session.resume"):
+                    result = {"sessionId": params.get("sessionId") or "session-1"}
+                    callback = kwargs.get("on_response_inline")
+                    if callback is not None:
+                        callback(result)
+                    return result
+                return {}
+
+            client._client.request = mock_request
+            session = await client.create_session(
+                permissions={"on_request": PermissionHandler.approve_all},
+                inference={
+                    "service_tier": ServiceTierOptions(tier=ServiceTier.FLEX, timeout_seconds=120)
+                },
+            )
+            await client.resume_session(
+                session.session_id,
+                permissions={"on_request": PermissionHandler.approve_all},
+                inference={"service_tier": ServiceTierOptions(tier=ServiceTier.DEFAULT)},
+            )
+
+            assert captured["session.create"]["inference"]["serviceTier"] == {
+                "tier": "flex",
+                "timeoutSeconds": 120,
+            }
+            assert captured["session.resume"]["inference"]["serviceTier"] == {"tier": "default"}
+        finally:
+            await client.force_stop()
+
+    @pytest.mark.asyncio
     async def test_create_and_resume_session_forward_tool_metadata(self):
         client = CopilotClient(
             mode="coding-agent", runtime=RuntimeConnection.for_spawned_stdio(path=CLI_PATH)

@@ -21,6 +21,7 @@ import type {
     PermissionRequestedData as GeneratedPermissionRequestedData,
     PermissionRequestedEvent as GeneratedPermissionRequestedEvent,
     ReasoningSummary,
+    ServiceTierOptions,
     SessionLimitsConfig,
     SessionEvent as GeneratedSessionEvent,
     UserInputImageAttachmentConstraints,
@@ -195,10 +196,16 @@ export type {
 } from "./generated/rpc.js";
 export type SessionEvent =
     Exclude<GeneratedSessionEvent, { type: "permission.requested" }> | PermissionRequestedEvent;
-export type { AutoTier, ReasoningSummary } from "./generated/session-events.js";
+export type {
+    AutoTier,
+    ReasoningSummary,
+    ServiceTier,
+    ServiceTierOptions,
+} from "./generated/session-events.js";
 export type {
     CurrentModel,
     FusionTier,
+    ModelSetServiceTierResult,
     ModelSwitchAutoTierResult,
     ModelSwitchAutoTierStatus,
     ModelSwitchConfirmation,
@@ -4000,6 +4007,19 @@ export interface SessionInferenceOptions {
      * the session to the long-context tier; omit or use "default" otherwise.
      */
     contextTier?: ContextTier;
+    /**
+     * Service tier preference for the session's model requests, such as
+     * `{ tier: "flex" }` for lower-priority, best-effort processing. Flex applies only
+     * to requests whose model lists `"flex"` in
+     * `ModelInfo.supportedServiceTiers`; other requests use the standard tier
+     * and the session emits a `service_tier_unsupported` warning when the
+     * effective tier changes. Omit on resume to keep the session's preference;
+     * pass `{ tier: "default" }` to turn flex off. Change it later with
+     * {@link CopilotSession.setServiceTier}.
+     *
+     * @experimental
+     */
+    serviceTier?: ServiceTierOptions;
     /** Per-property overrides for model capabilities, deep-merged over runtime defaults. */
     capabilities?: ModelCapabilitiesOverride;
     /**

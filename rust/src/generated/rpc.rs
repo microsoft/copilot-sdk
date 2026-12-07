@@ -158,6 +158,7 @@ pub const SESSION_METHOD_PATHS: &[(&str, &[&str])] = &[
         "session.model.getSelectionPolicy",
         &["model", "getSelectionPolicy"],
     ),
+    ("session.model.setServiceTier", &["model", "setServiceTier"]),
     (
         "session.model.getRepositoryPolicy",
         &["model", "getRepositoryPolicy"],
@@ -26725,6 +26726,37 @@ impl<'a> SessionRpcModel<'a> {
                 rpc_methods::SESSION_MODEL_GETSELECTIONPOLICY,
                 Some(wire_params),
             )
+            .await
+    }
+
+    /// Updates the session's service tier preference without changing the selected model or its other settings.
+    ///
+    /// Wire method: `session.model.setServiceTier`.
+    ///
+    /// # Parameters
+    ///
+    /// * `params` - Service tier preference to apply to the session's model requests.
+    ///
+    /// # Returns
+    ///
+    /// The service tier preference recorded on the session. The runtime applies it from the next model request, including tool continuations and retries in the current turn.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This API is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases. Pin both the
+    /// SDK and CLI versions if your code depends on it.
+    ///
+    /// </div>
+    pub async fn set_service_tier(
+        &self,
+        params: ModelSetServiceTierRequest,
+    ) -> Result<ModelSetServiceTierResult, Error> {
+        let mut wire_params = serde_json::to_value(params)?;
+        wire_params["sessionId"] = serde_json::Value::String(self.session.id().to_string());
+        self.session
+            .client()
+            .call_typed(rpc_methods::SESSION_MODEL_SETSERVICETIER, Some(wire_params))
             .await
     }
 

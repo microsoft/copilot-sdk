@@ -19384,6 +19384,12 @@ public sealed class Model
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IList<string>? SupportedReasoningEfforts { get; set; }
 
+    /// <summary>Service tiers this model accepts in addition to the standard tier, for example `flex`. Absent when the model advertises none.</summary>
+    [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+    [JsonPropertyName("supportedServiceTiers")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IList<string>? SupportedServiceTiers { get; set; }
+
     /// <summary>`true` for a utility model the runtime recognizes: a session on it sends every request as background work. Hosts can run background work, such as titles or summaries, in a session on a utility model. Present only when `models.list` was called with `includeUtilityModels: true`.</summary>
     [JsonPropertyName("utility")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -33824,6 +33830,12 @@ public sealed class CurrentModel
     [JsonPropertyName("reasoningEffort")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? ReasoningEffort { get; set; }
+
+    /// <summary>Service tier preference recorded on the session. Omitted when no preference was set. This is the preference, not the tier of any particular request: a request uses the standard tier when its resolved model does not advertise the preferred tier.</summary>
+    [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+    [JsonPropertyName("serviceTier")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ServiceTierOptions? ServiceTier { get; set; }
 }
 
 /// <summary>Optional caller inputs for the current model snapshot.</summary>
@@ -34791,6 +34803,28 @@ internal sealed class SessionModelGetSelectionPolicyRequestWithSession
     [JsonPropertyName("snapshot")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     internal ModelSelectionSnapshot? Snapshot { get; set; }
+}
+
+/// <summary>The service tier preference recorded on the session. The runtime applies it from the next model request, including tool continuations and retries in the current turn.</summary>
+[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+public sealed class ModelSetServiceTierResult
+{
+    /// <summary>Service tier preference recorded on the session after the update.</summary>
+    [JsonPropertyName("serviceTier")]
+    public ServiceTierOptions ServiceTier { get; set; } = null!;
+}
+
+/// <summary>Service tier preference to apply to the session's model requests.</summary>
+[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+internal sealed class ModelSetServiceTierRequest
+{
+    /// <summary>Service tier preference to record. Pass `{ tier: "default" }` to turn flex processing off.</summary>
+    [JsonPropertyName("serviceTier")]
+    public ServiceTierOptions ServiceTier { get; set; } = null!;
+
+    /// <summary>Target session identifier.</summary>
+    [JsonPropertyName("sessionId")]
+    public string SessionId { get; set; } = string.Empty;
 }
 
 /// <summary>Repository restrictions without the session's separate host allowlist.</summary>
@@ -42273,6 +42307,11 @@ public sealed class WorkflowAgentOptions
     [JsonPropertyName("schema")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public JsonElement? Schema { get; set; }
+
+    /// <summary>Optional service-tier preference for the subagent. When omitted, the parent session's preference is inherited.</summary>
+    [JsonPropertyName("serviceTier")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ServiceTierOptions? ServiceTier { get; set; }
 }
 
 /// <summary>Parameters for one workflow-scoped subagent call.</summary>
@@ -46978,6 +47017,12 @@ public sealed class SessionUpdateInferenceOptions
     [JsonPropertyName("reasoningSummary")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public OptionsUpdateReasoningSummary? ReasoningSummary { get; set; }
+
+    /// <summary>Service tier preference for model requests. Pass `{ tier: "default" }` to turn flex processing off.</summary>
+    [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+    [JsonPropertyName("serviceTier")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ServiceTierOptions? ServiceTier { get; set; }
 
     /// <summary>Output verbosity level for supported models.</summary>
     [JsonPropertyName("verbosity")]
@@ -92281,6 +92326,19 @@ public sealed class ModelApi
         return await CopilotClient.InvokeRpcAsync<SessionModelGetSelectionPolicyResult>(_session.Rpc, "session.model.getSelectionPolicy", [wireRequest], cancellationToken);
     }
 
+    /// <summary>Updates the session's service tier preference without changing the selected model or its other settings.</summary>
+    /// <param name="serviceTier">Service tier preference to record. Pass `{ tier: "default" }` to turn flex processing off.</param>
+    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
+    /// <returns>The service tier preference recorded on the session. The runtime applies it from the next model request, including tool continuations and retries in the current turn.</returns>
+    public async Task<ModelSetServiceTierResult> SetServiceTierAsync(ServiceTierOptions serviceTier, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(serviceTier);
+        _session.ThrowIfDisposed();
+
+        var request = new ModelSetServiceTierRequest { SessionId = _session.SessionId, ServiceTier = serviceTier };
+        return await CopilotClient.InvokeRpcAsync<ModelSetServiceTierResult>(_session.Rpc, "session.model.setServiceTier", [request], cancellationToken);
+    }
+
     /// <summary>Reads canonical repository model restrictions and fallback choice for a directory supplied by the session's host. SDK applications use this to present repository restrictions separately from catalog pricing and host allowlists. The runtime inspects the supplied directory on this host, even for a relay session; it never substitutes the session directory. Missing or empty cwd returns a deny-all policy and a notice only once per runtime process. This read does not change model selection or host restrictions. Policy load errors reject the request.</summary>
     /// <param name="cwd">Host directory to inspect. Missing or empty means deny all, not the session directory.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
@@ -99537,6 +99595,8 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(Microsoft.Copilot.AssistantReasoningEvent), TypeInfoPropertyName = "SessionEventsAssistantReasoningEvent")]
 [JsonSerializable(typeof(Microsoft.Copilot.AssistantServerToolProgressData), TypeInfoPropertyName = "SessionEventsAssistantServerToolProgressData")]
 [JsonSerializable(typeof(Microsoft.Copilot.AssistantServerToolProgressEvent), TypeInfoPropertyName = "SessionEventsAssistantServerToolProgressEvent")]
+[JsonSerializable(typeof(Microsoft.Copilot.AssistantServiceTierWaitData), TypeInfoPropertyName = "SessionEventsAssistantServiceTierWaitData")]
+[JsonSerializable(typeof(Microsoft.Copilot.AssistantServiceTierWaitEvent), TypeInfoPropertyName = "SessionEventsAssistantServiceTierWaitEvent")]
 [JsonSerializable(typeof(Microsoft.Copilot.AssistantStreamingDeltaData), TypeInfoPropertyName = "SessionEventsAssistantStreamingDeltaData")]
 [JsonSerializable(typeof(Microsoft.Copilot.AssistantStreamingDeltaEvent), TypeInfoPropertyName = "SessionEventsAssistantStreamingDeltaEvent")]
 [JsonSerializable(typeof(Microsoft.Copilot.AssistantToolCallDeltaData), TypeInfoPropertyName = "SessionEventsAssistantToolCallDeltaData")]
@@ -99900,6 +99960,8 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(Microsoft.Copilot.SensitivityLabel), TypeInfoPropertyName = "SessionEventsSensitivityLabel")]
 [JsonSerializable(typeof(Microsoft.Copilot.SensitivityLabelFailure), TypeInfoPropertyName = "SessionEventsSensitivityLabelFailure")]
 [JsonSerializable(typeof(Microsoft.Copilot.SensitivityLabelOutcome), TypeInfoPropertyName = "SessionEventsSensitivityLabelOutcome")]
+[JsonSerializable(typeof(Microsoft.Copilot.ServiceTier), TypeInfoPropertyName = "SessionEventsServiceTier")]
+[JsonSerializable(typeof(Microsoft.Copilot.ServiceTierOptions), TypeInfoPropertyName = "SessionEventsServiceTierOptions")]
 [JsonSerializable(typeof(Microsoft.Copilot.SessionEvent), TypeInfoPropertyName = "SessionEventsSessionEvent")]
 [JsonSerializable(typeof(Microsoft.Copilot.SessionLimitsConfig), TypeInfoPropertyName = "SessionEventsSessionLimitsConfig")]
 [JsonSerializable(typeof(Microsoft.Copilot.SessionLimitsExhaustedCompletedData), TypeInfoPropertyName = "SessionEventsSessionLimitsExhaustedCompletedData")]
@@ -101134,6 +101196,8 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(ModelSetAllowedModelsResult))]
 [JsonSerializable(typeof(ModelSetReasoningEffortRequest))]
 [JsonSerializable(typeof(ModelSetReasoningEffortResult))]
+[JsonSerializable(typeof(ModelSetServiceTierRequest))]
+[JsonSerializable(typeof(ModelSetServiceTierResult))]
 [JsonSerializable(typeof(ModelStartupAdmissionRequest))]
 [JsonSerializable(typeof(ModelStartupAdmissionResult))]
 [JsonSerializable(typeof(ModelSwitchAutoTierRequest))]

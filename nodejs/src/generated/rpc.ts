@@ -9,7 +9,7 @@ import { sendCancellableRequest } from "../rpcCancellation.js";
 import { sendRequestWithSignal } from "../jsonrpcTypes.js";
 import { assertStrictJson, validateMaxToolTurns } from "../jsonValue.js";
 import { settingsResponseParams, type SettingsResponse, type SettingsResponseOptions } from "../settingsJson.js";
-import type { AbortReason, AgentModelPolicy, AssistedApprovalAssessment, Attachment, AutoTier, ContextTier, EmbeddedBlobResourceContents, EmbeddedTextResourceContents, IdeConnectionState, IndexedSearchState, ManagedPermissionsContext, ManagedSettingsResolvedData, McpOauthHttpResponse, McpOauthWWWAuthenticateParams, McpServerMetadata, McpServerSource, McpServerStatus, McpSkillOrigin, ModelChangeSource, ModelProviderKind, ModelProviderRef, PermissionDecisionSource, PermissionMode, PermissionPromptRequest, PermissionRule, PermissionSandboxPathGrant, PolicyHelperDiagnostic, PolicyHelperFailure, ProviderQuotaState, ReasoningSummary, RemediationAction, SensitivityLabel, SessionEvent, SessionLimitsConfig, SessionMode, ShutdownType, SkillSource, TaskCompleteData, TaskCompletionOutcome, UsageGetMetricsResult, UserInputImageAttachment, UserToolSessionApproval, Verbosity } from "./session-events.js";
+import type { AbortReason, AgentModelPolicy, AssistedApprovalAssessment, Attachment, AutoTier, ContextTier, EmbeddedBlobResourceContents, EmbeddedTextResourceContents, IdeConnectionState, IndexedSearchState, ManagedPermissionsContext, ManagedSettingsResolvedData, McpOauthHttpResponse, McpOauthWWWAuthenticateParams, McpServerMetadata, McpServerSource, McpServerStatus, McpSkillOrigin, ModelChangeSource, ModelProviderKind, ModelProviderRef, PermissionDecisionSource, PermissionMode, PermissionPromptRequest, PermissionRule, PermissionSandboxPathGrant, PolicyHelperDiagnostic, PolicyHelperFailure, ProviderQuotaState, ReasoningSummary, RemediationAction, SensitivityLabel, ServiceTierOptions, SessionEvent, SessionLimitsConfig, SessionMode, ShutdownType, SkillSource, TaskCompleteData, TaskCompletionOutcome, UsageGetMetricsResult, UserInputImageAttachment, UserToolSessionApproval, Verbosity } from "./session-events.js";
 import type { LifecycleDiagnosticEvent } from "./lifecycle-diagnostics.js";
 
 import type { PermissionRequest } from "./session-events.js";
@@ -21444,6 +21444,14 @@ export interface CurrentModel {
    * Auto preference currently claimed by an in-progress activation. Null means the activation is returning to provider-default routing.
    */
   activatingAutoTier?: AutoTier | null;
+  /**
+   * Service tier preference recorded on the session. Omitted when no preference was set. This is the preference, not the tier of any particular request: a request uses the standard tier when its resolved model does not advertise the preferred tier.
+   *
+   * @experimental
+   *
+   * @experimental
+   */
+  serviceTier?: ServiceTierOptions;
 }
 /**
  * Lightweight metadata for a currently initialized session tool
@@ -39004,6 +39012,12 @@ export interface Model {
    */
   supportedContextTiers?: string[];
   /**
+   * Service tiers this model accepts in addition to the standard tier, for example `flex`. Absent when the model advertises none.
+   *
+   * @experimental
+   */
+  supportedServiceTiers?: string[];
+  /**
    * Model capability category for grouping in the model picker
    */
   modelPickerCategory?: ModelPickerCategory;
@@ -40746,6 +40760,32 @@ export interface ModelSetReasoningEffortResult {
    * Reasoning effort level recorded on the session after the update
    */
   reasoningEffort: string;
+}
+/**
+ * Service tier preference to apply to the session's model requests.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "ModelSetServiceTierRequest".
+ */
+/** @experimental */
+export interface ModelSetServiceTierRequest {
+  /**
+   * Service tier preference to record. Pass `{ tier: "default" }` to turn flex processing off.
+   */
+  serviceTier: ServiceTierOptions;
+}
+/**
+ * The service tier preference recorded on the session. The runtime applies it from the next model request, including tool continuations and retries in the current turn.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "ModelSetServiceTierResult".
+ */
+/** @experimental */
+export interface ModelSetServiceTierResult {
+  /**
+   * Service tier preference recorded on the session after the update.
+   */
+  serviceTier: ServiceTierOptions;
 }
 /**
  * A message the host shows before its first turn.
@@ -55719,6 +55759,12 @@ export interface SessionUpdateInferenceOptions {
    * Context tier for models with tiered pricing. The session uses this to derive effective `modelCapabilitiesOverrides` so compaction, truncation, token display, and request limits honor the selected tier.
    */
   contextTier?: OptionsUpdateContextTier;
+  /**
+   * Service tier preference for model requests. Pass `{ tier: "default" }` to turn flex processing off.
+   *
+   * @experimental
+   */
+  serviceTier?: ServiceTierOptions;
 }
 /**
  * Instruction sources and discovery.
@@ -61768,6 +61814,10 @@ export interface WorkflowAgentOptions {
    * Optional context tier override for the subagent.
    */
   contextTier?: ContextTier;
+  /**
+   * Optional service-tier preference for the subagent. When omitted, the parent session's preference is inherited.
+   */
+  serviceTier?: ServiceTierOptions;
   /**
    * Optional built-in or custom agent name whose definition configures the subagent.
    */
@@ -75369,6 +75419,15 @@ export function createSessionRpc(connection: MessageConnection, sessionId: strin
              */
             getSelectionPolicy: async (): Promise<SessionModelGetSelectionPolicyResult> =>
                 connection.sendRequest("session.model.getSelectionPolicy", { sessionId }),
+            /**
+             * Updates the session's service tier preference without changing the selected model or its other settings.
+             *
+             * @param params Service tier preference to apply to the session's model requests.
+             *
+             * @returns The service tier preference recorded on the session. The runtime applies it from the next model request, including tool continuations and retries in the current turn.
+             */
+            setServiceTier: async (params: ModelSetServiceTierRequest): Promise<ModelSetServiceTierResult> =>
+                connection.sendRequest("session.model.setServiceTier", { ...params, sessionId }),
             /**
              * Computes whether the session's current model shows reasoning summaries and how a host should present them: the default Ctrl+T visibility, reasoning headers, the hidden-summaries hint, and whether a persisted `showReasoning` setting is redundant. The runtime folds in the session's model catalog, selection and reasoning-summaries experiment assignment; the host supplies only its own persisted setting and current visibility. This method reads the session's resolved model catalog rather than resolving it, so call `session.model.list` first on a session that has not listed models or run a turn; until then the result is `ready: false`. A session that resolves models without a Copilot catalog, that is a BYOK registry or an alternate provider, never caches one and stays `ready: false`.
              *

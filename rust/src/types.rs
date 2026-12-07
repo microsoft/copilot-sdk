@@ -125,6 +125,8 @@ pub use crate::generated::api_types::ExtensionSources;
 /// Copilot Fusion tier, matching the CLI's `--fusion-tier`. The runtime
 /// resolves each tier to the Auto routing preference it stands for.
 pub use crate::generated::api_types::FusionTier;
+/// Result of [`Session::set_service_tier`](crate::session::Session::set_service_tier).
+pub use crate::generated::api_types::ModelSetServiceTierResult;
 /// Outcome of an initial permission mode requested at create or resume.
 pub use crate::generated::api_types::PermissionsSetModeResult;
 pub use crate::generated::api_types::{
@@ -147,6 +149,11 @@ pub use crate::generated::session_events::PermissionMode;
 use crate::generated::session_events::ReasoningSummary;
 /// Context window tier for models that support tiered context windows.
 pub use crate::generated::session_events::{ContextTier, SessionLimitsConfig};
+/// Service tier preference for a session's model requests.
+///
+/// **Experimental.** Part of an experimental service tier surface and may
+/// change or be removed in a future release.
+pub use crate::generated::session_events::{ServiceTier, ServiceTierOptions};
 use crate::github_token::GitHubTokenProvider;
 use crate::handler::{
     AutoModeSwitchHandler, ElicitationHandler, ExitPlanModeHandler, McpAuthHandler,
@@ -2635,6 +2642,12 @@ pub struct SessionInferenceOptions {
     /// Context window tier to apply after resuming the session. Use
     /// `"long_context"` to pin the session to the long-context tier.
     pub context_tier: Option<String>,
+    /// **Experimental.** Service tier preference for the session's model
+    /// requests. `None` omits the option, keeping the session's current
+    /// preference on resume. Flex applies only to requests whose resolved
+    /// model lists `"flex"` in `supported_service_tiers`; other requests use
+    /// the standard tier.
+    pub service_tier: Option<ServiceTierOptions>,
     /// Named connection for unqualified BYOK selections. Requires
     /// `github.capi.enabled=false`. `None` creates no default and preserves it on
     /// resume; `Some(None)` clears it. Does not select the initial model.
@@ -2686,6 +2699,7 @@ impl SessionInferenceOptions {
             reasoning_effort: self.reasoning_effort,
             reasoning_summary: self.reasoning_summary,
             context_tier: self.context_tier,
+            service_tier: self.service_tier,
             default_provider: self.default_provider,
             providers: self.providers,
             models: self.models,
@@ -2722,6 +2736,12 @@ impl SessionInferenceOptions {
     /// `"long_context"`).
     pub fn with_context_tier(mut self, tier: impl Into<String>) -> Self {
         self.context_tier = Some(tier.into());
+        self
+    }
+
+    /// **Experimental.** Set [`service_tier`](Self::service_tier).
+    pub fn with_service_tier(mut self, service_tier: ServiceTierOptions) -> Self {
+        self.service_tier = Some(service_tier);
         self
     }
 

@@ -339,6 +339,51 @@ fn default_provider_preserves_omitted_and_null_on_create_and_resume() {
 }
 
 #[test]
+fn service_tier_is_forwarded_on_create_and_resume_and_omitted_when_unset() {
+    use super::{ServiceTier, ServiceTierOptions};
+
+    let flex = ServiceTierOptions {
+        tier: ServiceTier::Flex,
+        timeout_seconds: Some(120),
+    };
+    let create = CreateSessionOptions::default()
+        .with_inference(|group| group.with_service_tier(flex))
+        .into_wire(None)
+        .map(|(wire, _)| serde_json::to_value(wire).unwrap())
+        .unwrap();
+    assert_eq!(
+        create["inference"]["serviceTier"],
+        json!({ "tier": "flex", "timeoutSeconds": 120 })
+    );
+
+    let off = ServiceTierOptions {
+        tier: ServiceTier::Default,
+        timeout_seconds: None,
+    };
+    let resume = ResumeSessionOptions::new(SessionId::from("tier"))
+        .with_inference(|group| group.with_service_tier(off))
+        .into_wire()
+        .map(|(wire, _)| serde_json::to_value(wire).unwrap())
+        .unwrap();
+    assert_eq!(
+        resume["inference"]["serviceTier"],
+        json!({ "tier": "default" })
+    );
+
+    let unset = ResumeSessionOptions::new(SessionId::from("tier"))
+        .into_wire()
+        .map(|(wire, _)| serde_json::to_value(wire).unwrap())
+        .unwrap();
+    assert!(
+        unset
+            .get("inference")
+            .and_then(|inference| inference.get("serviceTier"))
+            .is_none(),
+        "{unset}"
+    );
+}
+
+#[test]
 fn programmatic_typed_first_event_preserves_null_parent() {
     use super::{ProgrammaticToolCallEvent, SessionEventWithMetadata};
 
