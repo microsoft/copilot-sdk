@@ -64,7 +64,7 @@ rust_library(
     version = "0.7.2",
     deps = [
         "@sdk_vendor__base64-0.23.1//:base64",
-        "@sdk_vendor__http-1.6.0//:http",
+        "@sdk_vendor__http-1.5.0//:http",
         "@sdk_vendor__httparse-1.10.1//:httparse",
         "@sdk_vendor__log-0.4.35//:log",
     ],

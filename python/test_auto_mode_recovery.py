@@ -45,9 +45,6 @@ class Runtime:
             callback(response)
         return response
 
-    def _call_soon_after_notifications(self, callback, *args):
-        self._loop.call_soon_threadsafe(callback, *args)
-
 
 def client_for(runtime):
     client = CopilotClient(mode="coding-agent", runtime=RuntimeConnection.for_tcp("localhost", 1))

@@ -10,7 +10,6 @@ package com.microsoft.copilot.generated;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.microsoft.copilot.CopilotExperimental;
 import javax.annotation.processing.Generated;
 
 /**
@@ -78,9 +77,6 @@ public final class SessionModelChangeEvent extends SessionEvent {
         @JsonProperty("autoTier") AutoTier autoTier,
         /** True when autoTier is a managed-policy default. Omitted for user-authored and legacy values. */
         @JsonProperty("autoTierManaged") Boolean autoTierManaged,
-        /** Service tier preference after the model configuration change. Omitted when the session has no preference or in older session histories. */
-        @CopilotExperimental
-        @JsonProperty("serviceTier") ServiceTierOptions serviceTier,
         @com.fasterxml.jackson.annotation.JsonIgnore java.util.Set<String> $explicitNulls
     ) {
 
@@ -128,7 +124,6 @@ public final class SessionModelChangeEvent extends SessionEvent {
             private AutoTier autoTier;
             private boolean $presence19;
             private Boolean autoTierManaged;
-            private ServiceTierOptions serviceTier;
 
             /**
              * Sets the {@code providerRouting} property.
@@ -366,18 +361,6 @@ public final class SessionModelChangeEvent extends SessionEvent {
             }
 
             /**
-             * Sets the {@code serviceTier} property.
-             * @param value the property value
-             * @return this builder
-             * @since 2.0.0
-             */
-            @com.microsoft.copilot.CopilotExperimental
-            public Builder serviceTier(ServiceTierOptions value) {
-                this.serviceTier = value;
-                return this;
-            }
-
-            /**
              * Builds a record after checking required property presence.
              * @return a new record
              * @throws IllegalStateException if a required property is missing
@@ -390,7 +373,7 @@ public final class SessionModelChangeEvent extends SessionEvent {
                 if ($presence7 && reasoningEffort == null) $explicitNulls.add("reasoningEffort");
                 if ($presence14 && contextTier == null) $explicitNulls.add("contextTier");
                 if ($presence19 && autoTier == null) $explicitNulls.add("autoTier");
-                return new SessionModelChangeEventData(providerRouting, previousModel, newModel, providerId, previousProviderId, reasoningInvalidated, previousReasoningEffort, reasoningEffort, reasoningEffortModel, reasoningEffortManaged, previousReasoningSummary, reasoningSummary, previousVerbosity, verbosity, contextTier, contextTierManaged, cause, source, previousAutoTier, autoTier, autoTierManaged, serviceTier, $explicitNulls);
+                return new SessionModelChangeEventData(providerRouting, previousModel, newModel, providerId, previousProviderId, reasoningInvalidated, previousReasoningEffort, reasoningEffort, reasoningEffortModel, reasoningEffortManaged, previousReasoningSummary, reasoningSummary, previousVerbosity, verbosity, contextTier, contextTierManaged, cause, source, previousAutoTier, autoTier, autoTierManaged, $explicitNulls);
             }
         }
 
@@ -416,7 +399,7 @@ public final class SessionModelChangeEvent extends SessionEvent {
                 if (tree.has("reasoningEffort") && tree.get("reasoningEffort").isNull()) $explicitNulls.add("reasoningEffort");
                 if (tree.has("contextTier") && tree.get("contextTier").isNull()) $explicitNulls.add("contextTier");
                 if (tree.has("autoTier") && tree.get("autoTier").isNull()) $explicitNulls.add("autoTier");
-                return new SessionModelChangeEventData(readProperty(context, tree, "providerRouting", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "previousModel", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "newModel", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "providerId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "previousProviderId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "reasoningInvalidated", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "previousReasoningEffort", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "reasoningEffort", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "reasoningEffortModel", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "reasoningEffortManaged", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "previousReasoningSummary", new com.fasterxml.jackson.core.type.TypeReference<ReasoningSummary>() {}), readProperty(context, tree, "reasoningSummary", new com.fasterxml.jackson.core.type.TypeReference<ReasoningSummary>() {}), readProperty(context, tree, "previousVerbosity", new com.fasterxml.jackson.core.type.TypeReference<Verbosity>() {}), readProperty(context, tree, "verbosity", new com.fasterxml.jackson.core.type.TypeReference<Verbosity>() {}), readProperty(context, tree, "contextTier", new com.fasterxml.jackson.core.type.TypeReference<ContextTier>() {}), readProperty(context, tree, "contextTierManaged", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "cause", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "source", new com.fasterxml.jackson.core.type.TypeReference<ModelChangeSource>() {}), readProperty(context, tree, "previousAutoTier", new com.fasterxml.jackson.core.type.TypeReference<AutoTier>() {}), readProperty(context, tree, "autoTier", new com.fasterxml.jackson.core.type.TypeReference<AutoTier>() {}), readProperty(context, tree, "autoTierManaged", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "serviceTier", new com.fasterxml.jackson.core.type.TypeReference<ServiceTierOptions>() {}), $explicitNulls);
+                return new SessionModelChangeEventData(readProperty(context, tree, "providerRouting", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "previousModel", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "newModel", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "providerId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "previousProviderId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "reasoningInvalidated", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "previousReasoningEffort", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "reasoningEffort", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "reasoningEffortModel", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "reasoningEffortManaged", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "previousReasoningSummary", new com.fasterxml.jackson.core.type.TypeReference<ReasoningSummary>() {}), readProperty(context, tree, "reasoningSummary", new com.fasterxml.jackson.core.type.TypeReference<ReasoningSummary>() {}), readProperty(context, tree, "previousVerbosity", new com.fasterxml.jackson.core.type.TypeReference<Verbosity>() {}), readProperty(context, tree, "verbosity", new com.fasterxml.jackson.core.type.TypeReference<Verbosity>() {}), readProperty(context, tree, "contextTier", new com.fasterxml.jackson.core.type.TypeReference<ContextTier>() {}), readProperty(context, tree, "contextTierManaged", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "cause", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "source", new com.fasterxml.jackson.core.type.TypeReference<ModelChangeSource>() {}), readProperty(context, tree, "previousAutoTier", new com.fasterxml.jackson.core.type.TypeReference<AutoTier>() {}), readProperty(context, tree, "autoTier", new com.fasterxml.jackson.core.type.TypeReference<AutoTier>() {}), readProperty(context, tree, "autoTierManaged", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), $explicitNulls);
             }
 
             private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,

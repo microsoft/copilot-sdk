@@ -202,7 +202,7 @@ public sealed partial class ClientSessionLifetimeTests
         Task? stopping = null;
         try
         {
-            await entered.Task;
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
             stopping = shutdown switch
             {
                 "stop" => client.StopAsync(),
@@ -258,7 +258,7 @@ public sealed partial class ClientSessionLifetimeTests
         });
         try
         {
-            await entered.Task;
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
             stoppingThreadId = Environment.CurrentManagedThreadId;
             try
             {
@@ -309,7 +309,7 @@ public sealed partial class ClientSessionLifetimeTests
             // A notification receives the connection token directly. Keep the reader inside the
             // handler so its EOF cleanup cannot independently cancel the connection during this check.
             await server.SendNotificationAsync("extensionLaunchProvider.resolve", new() { ["id"] = "pending" });
-            var token = await entered.Task;
+            var token = await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
             var stoppingThreadId = Environment.CurrentManagedThreadId;
             var cancellationContext = new AsyncLocal<bool>(change =>
             {
@@ -507,6 +507,7 @@ public sealed partial class ClientSessionLifetimeTests
     [InlineData(true)]
     public async Task Start_After_Failed_Start_Connects_Again(bool autoStart)
     {
+        var timeout = TimeSpan.FromSeconds(10);
         var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
         await using var client = new CopilotClient(new CopilotClientOptions
@@ -517,17 +518,17 @@ public sealed partial class ClientSessionLifetimeTests
 
         // The runtime drops the first connection, which fails the first startup.
         var dropFirst = DropNextConnectionAsync();
-        await Assert.ThrowsAnyAsync<Exception>(() => client.StartAsync());
-        await dropFirst;
+        await Assert.ThrowsAnyAsync<Exception>(() => client.StartAsync().WaitAsync(timeout));
+        await dropFirst.WaitAsync(timeout);
         await using var server = FakeCopilotServer.ServeNextConnection(listener);
 
         if (autoStart)
         {
-            await using var session = await client.CreateSessionAsync(new CreateSessionOptions());
+            await using var session = await client.CreateSessionAsync(new CreateSessionOptions()).WaitAsync(timeout);
         }
         else
         {
-            await client.StartAsync();
+            await client.StartAsync().WaitAsync(timeout);
         }
 
         Assert.Contains(server.Requests, r => r.Method == "connect");
@@ -1407,7 +1408,7 @@ public sealed partial class ClientSessionLifetimeTests
         var stop = factory.StartNew(() => force ? client.ForceStopAsync() : client.StopAsync()).Unwrap();
         try
         {
-            await shutdownStarted.Task;
+            await shutdownStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
             await factory.StartNew(() => { }).WaitAsync(TimeSpan.FromSeconds(5));
             Assert.False(stop.IsCompleted, "Stop returned before native shutdown completed.");
         }
@@ -2701,14 +2702,14 @@ public sealed partial class ClientSessionLifetimeTests
         { Permissions = new SessionPermissionOptions { OnRequest = PermissionHandler.ApproveAll }, Tools = new SessionToolOptions { Definitions = [AIFunctionFactory.Create(BlockedTool, "blocked_tool")] } });
 
         DispatchEvent(session, ExternalToolRequested("request-1"));
-        await toolStarted.Task;
+        await toolStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
         DispatchEvent(session, new ExternalToolCompletedEvent
         {
             Data = new ExternalToolCompletedData { RequestId = "request-1" }
         });
 
-        await toolCancelled.Task;
+        await toolCancelled.Task.WaitAsync(TimeSpan.FromSeconds(5));
         await Task.Delay(50);
         Assert.DoesNotContain(server.Requests,
             request => request.Method == "session.tools.handlePendingToolCall"
@@ -2747,20 +2748,20 @@ public sealed partial class ClientSessionLifetimeTests
         try
         {
             DispatchEvent(session, ExternalToolRequested("request-blocking-callback"));
-            await toolStarted.Task;
+            await toolStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
             var dispatchTask = Task.Run(() => DispatchEvent(session, new ExternalToolCompletedEvent
             {
                 Data = new ExternalToolCompletedData { RequestId = "request-blocking-callback" }
             }));
-            await callbackStarted.Task;
+            await callbackStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
             await dispatchTask.WaitAsync(TimeSpan.FromSeconds(5));
         }
         finally
         {
             releaseCallback.TrySetResult();
         }
-        await toolCancelled.Task;
+        await toolCancelled.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
         async Task<string> BlockedTool(CancellationToken cancellationToken)
         {
@@ -2796,11 +2797,11 @@ public sealed partial class ClientSessionLifetimeTests
         { Permissions = new SessionPermissionOptions { OnRequest = PermissionHandler.ApproveAll }, Tools = new SessionToolOptions { Definitions = [AIFunctionFactory.Create(BlockedTool, "blocked_tool")] } });
 
         DispatchEvent(session, ExternalToolRequested("request-force-stop"));
-        await toolStarted.Task;
+        await toolStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
         await client.ForceStopAsync();
 
-        await toolCancelled.Task;
+        await toolCancelled.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
         async Task<string> BlockedTool(CancellationToken cancellationToken)
         {
@@ -2883,7 +2884,7 @@ public sealed partial class ClientSessionLifetimeTests
             : client.CreateSessionAsync(new CreateSessionOptions { State = new SessionStateOptions { CreateSessionFsProvider = CreateProvider } }));
         try
         {
-            var session = await setupStarted.Task;
+            var session = await setupStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
             if (force)
             {
                 await client.ForceStopAsync().WaitAsync(TimeSpan.FromSeconds(5));
@@ -3384,7 +3385,7 @@ public sealed partial class ClientSessionLifetimeTests
                 ["messageId"] = "force-stop-dispatch",
                 ["content"] = "STOP_EVENT_DISPATCH"
             });
-            Assert.Same(scheduler.ExclusiveScheduler, await handlerStarted.Task);
+            Assert.Same(scheduler.ExclusiveScheduler, await handlerStarted.Task.WaitAsync(TimeSpan.FromSeconds(5)));
             await stop(client, session, () =>
             {
                 second.Dispose();
@@ -3560,11 +3561,11 @@ public sealed partial class ClientSessionLifetimeTests
         { Permissions = new SessionPermissionOptions { OnRequest = PermissionHandler.ApproveAll }, Tools = new SessionToolOptions { Definitions = [AIFunctionFactory.Create(BlockedTool, "blocked_tool")] } });
 
         DispatchEvent(session, ExternalToolRequested("request-connection-close"));
-        await toolStarted.Task;
+        await toolStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
         server.CloseConnection();
 
-        await toolCancelled.Task;
+        await toolCancelled.Task.WaitAsync(TimeSpan.FromSeconds(5));
         await client.ForceStopAsync();
 
         async Task<string> BlockedTool(CancellationToken cancellationToken)
@@ -3594,11 +3595,11 @@ public sealed partial class ClientSessionLifetimeTests
         { Permissions = new SessionPermissionOptions { OnRequest = PermissionHandler.ApproveAll }, Tools = new SessionToolOptions { Definitions = [AIFunctionFactory.Create(BlockedTool, "blocked_tool")] } });
 
         DispatchEvent(session, ExternalToolRequested("request-2"));
-        await toolStarted.Task;
+        await toolStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
         await session.DisposeAsync();
 
-        await toolCancelled.Task;
+        await toolCancelled.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
         async Task<string> BlockedTool(CancellationToken cancellationToken)
         {
@@ -3885,7 +3886,7 @@ public sealed partial class ClientSessionLifetimeTests
             }
         });
 
-        await received.Task;
+        await received.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
         Assert.Equal(["unknown", "tool.execution_start"], firstHandlerEvents);
         Assert.IsType<SessionEvent>(secondHandlerEvents[0]);
@@ -3946,7 +3947,7 @@ public sealed partial class ClientSessionLifetimeTests
                 ["messageId"] = "assistant-1",
                 ["content"] = "Acknowledged"
             });
-            await assistantReceived.Task;
+            await assistantReceived.Task.WaitAsync(TimeSpan.FromSeconds(5));
         }
         Assert.False(sendTask.IsCompleted);
 
@@ -4272,7 +4273,7 @@ public sealed partial class ClientSessionLifetimeTests
         await using var server = await FakeCopilotServer.StartAsync();
         await using var client = new CopilotClient(new CopilotClientOptions { Mode = CopilotClientMode.CodingAgent, Runtime = RuntimeConnection.ForTcp(server.Host, server.Port) });
         await using var session = await client.CreateSessionAsync(new CreateSessionOptions());
-        var timeout = Timeout.InfiniteTimeSpan;
+        var timeout = TimeSpan.FromSeconds(5);
         var sendCount = 0;
         server.BeforeResponseAsync = async (request, cancellationToken) =>
         {
@@ -4325,7 +4326,7 @@ public sealed partial class ClientSessionLifetimeTests
         };
 
         // Exercise the E2E test's actual ordering and assertions, without launching a CLI.
-        await E2E.SessionE2ETests.AssertAbortAndRecoveryAsync(session);
+        await E2E.SessionE2ETests.AssertAbortAndRecoveryAsync(session, timeout);
 
         Assert.Equal(
             ["session.send", "session.abort", "session.send"],
@@ -4374,7 +4375,7 @@ public sealed partial class ClientSessionLifetimeTests
         DispatchEvent(session, new SessionIdleEvent
         { Id = Guid.NewGuid(), Data = new SessionIdleData { Mode = SessionMode.Autopilot } });
 
-        await continuationIdleProcessed.Task;
+        await continuationIdleProcessed.Task.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.False(sendTask.IsCompleted);
 
         DispatchEvent(session, new AssistantMessageEvent
@@ -4437,9 +4438,9 @@ public sealed partial class ClientSessionLifetimeTests
             ["message"] = "child failed"
         }, "child-1");
         await server.SendSessionEventAsync(session.SessionId, "session.idle", new(), "child-1");
-        await childMessageReceived.Task;
-        await childErrorReceived.Task;
-        await childIdleReceived.Task;
+        await childMessageReceived.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        await childErrorReceived.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        await childIdleReceived.Task.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.False(sendTask.IsCompleted);
 
         await server.SendSessionEventAsync(session.SessionId, "user.message", new()
@@ -4477,7 +4478,7 @@ public sealed partial class ClientSessionLifetimeTests
                 ["content"] = "hello"
             });
             await server.SendSessionEventAsync(session.SessionId, "session.idle", new());
-            await entered.Task;
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
             await Assert.ThrowsAsync<TimeoutException>(() =>
                 pending.WaitAsync(TimeSpan.FromMilliseconds(250)));
         }
@@ -4514,7 +4515,7 @@ public sealed partial class ClientSessionLifetimeTests
             ["content"] = "child reply"
         }, "child-1");
         await server.SendSessionEventAsync(session.SessionId, "session.idle", new(), "child-1");
-        await childIdleReceived.Task;
+        await childIdleReceived.Task.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.False(sendTask.IsCompleted);
 
         await server.SendSessionEventAsync(session.SessionId, "assistant.message", new()
@@ -4633,7 +4634,7 @@ public sealed partial class ClientSessionLifetimeTests
                 ProgramToolCallId = programToolCallId
             }
         });
-        var invocation = await permissionInvocation.Task;
+        var invocation = await permissionInvocation.Task.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.Equal("managed-permission", invocation.RequestId);
         Assert.True(invocation.ManagedSettingsEnabled);
         Assert.Equal(programToolCallId, invocation.ProgramToolCallId);
@@ -4866,7 +4867,7 @@ public sealed partial class ClientSessionLifetimeTests
             }
         });
 
-        await handlerInvoked.Task;
+        await handlerInvoked.Task.WaitAsync(TimeSpan.FromSeconds(5));
         // The completed handler returns inline during DispatchEvent. A response it
         // initiated would precede this ping on the same serialized JSON-RPC writer.
         await client.PingAsync().WaitAsync(TimeSpan.FromSeconds(5));

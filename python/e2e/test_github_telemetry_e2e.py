@@ -43,7 +43,7 @@ class TestGitHubTelemetryE2E:
                 permissions={"on_request": PermissionHandler.approve_all}
             )
 
-            notification = await received
+            notification = await asyncio.wait_for(received, timeout=30.0)
             assert isinstance(notification.session_id, str)
             assert notification.session_id
             assert isinstance(notification.restricted, bool)

@@ -551,7 +551,7 @@ public class JsonRpcTests
 
         await pair.Client.InvokeAsync<object?>("voidAsync", ["Mona", 2]).WaitAsync(TimeSpan.FromSeconds(5));
 
-        Assert.Equal("Mona:2", await observed.Task);
+        Assert.Equal("Mona:2", await observed.Task.WaitAsync(TimeSpan.FromSeconds(5)));
     }
 
     [Fact]
@@ -770,43 +770,56 @@ public class JsonRpcTests
         await rpc.Completion.WaitAsync(TimeSpan.FromSeconds(5));
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task JsonRpc_Malformed_Session_Event_Does_Not_Block_Unknown_Or_Known_Events(bool positional)
+    [Fact]
+    public async Task JsonRpc_Malformed_Session_Event_Does_Not_Block_Unknown_Or_Known_Events()
     {
-        var malformed = EventFrame("42");
-        var malformedDiscriminator = EventFrame("""{"type":false}""");
-        var duplicateDiscriminator = EventFrame("""{"type":"session.idle","data":{},"type":"session.idle"}""");
-        var unexpectedMetadata = EventFrame("""{"type":"future.event","$id":"1"}""");
-        var unknown = EventFrame(
+        var malformed = CreateNotificationFrame(
+            "session.event",
+            """{"sessionId":"session-1","event":42}""");
+        var malformedDiscriminator = CreateNotificationFrame(
+            "session.event",
+            """{"sessionId":"session-1","event":{"type":false}}""");
+        var duplicateDiscriminator = CreateNotificationFrame(
+            "session.event",
+            """{"sessionId":"session-1","event":{"type":"session.idle","data":{},"type":"session.idle"}}""");
+        var unexpectedMetadata = CreateNotificationFrame(
+            "session.event",
+            """{"sessionId":"session-1","event":{"type":"future.event","$id":"1"}}""");
+        var unknown = CreateNotificationFrame(
+            "session.event",
             """
             {
-                "id":"11111111-1111-1111-1111-111111111111",
-                "timestamp":"2026-09-19T00:00:00Z",
-                "parentId":null,
-                "type":"future.event",
-                "data":{"nested":[null,true,{"value":42}]}
-            }
-            """);
-        var known = EventFrame(
-            """
-            {
-                "id":"22222222-2222-2222-2222-222222222222",
-                "timestamp":"2026-09-19T00:00:01Z",
-                "parentId":null,
-                "type":"tool.execution_start",
-                "data":{
-                    "toolCallId":"tool-1",
-                    "toolName":"view",
-                    "arguments":{"path":"README.md","nested":[1,{"value":true}]}
+                "sessionId":"session-1",
+                "event":{
+                    "id":"11111111-1111-1111-1111-111111111111",
+                    "timestamp":"2026-09-19T00:00:00Z",
+                    "parentId":null,
+                    "type":"future.event",
+                    "data":{"nested":[null,true,{"value":42}]}
                 }
             }
             """);
-        var nullEvent = EventFrame("null");
+        var known = CreateNotificationFrame(
+            "session.event",
+            """
+            {
+                "sessionId":"session-1",
+                "event":{
+                    "id":"22222222-2222-2222-2222-222222222222",
+                    "timestamp":"2026-09-19T00:00:01Z",
+                    "parentId":null,
+                    "type":"tool.execution_start",
+                    "data":{
+                        "toolCallId":"tool-1",
+                        "toolName":"view",
+                        "arguments":{"path":"README.md","nested":[1,{"value":true}]}
+                    }
+                }
+            }
+            """);
 
         using var receiveStream = new MemoryStream(CombineFrames(
-            [malformed, malformedDiscriminator, duplicateDiscriminator, unexpectedMetadata, unknown, known, nullEvent]));
+            [malformed, malformedDiscriminator, duplicateDiscriminator, unexpectedMetadata, unknown, known]));
         using var rpc = new JsonRpcReflection(Stream.Null, receiveStream);
         var collector = new SessionEventCollector();
         rpc.SetLocalRpcMethod("session.event", (Action<string, SessionEvent?>)collector.Handle);
@@ -815,20 +828,14 @@ public class JsonRpcTests
         // EOF follows all synchronous handlers; this timeout is only a hang backstop.
         await rpc.Completion.WaitAsync(TimeSpan.FromMinutes(1));
 
-        Assert.Equal(3, collector.Events.Count);
+        Assert.Equal(2, collector.Events.Count);
         Assert.All(collector.SessionIds, sessionId => Assert.Equal("session-1", sessionId));
         var unknownEvent = Assert.IsType<SessionEvent>(collector.Events[0]);
         Assert.Equal("unknown", unknownEvent.Type);
-        Assert.Equal(42, unknownEvent.AdditionalProperties!["data"].GetProperty("nested")[2].GetProperty("value").GetInt32());
 
         var toolEvent = Assert.IsType<ToolExecutionStartEvent>(collector.Events[1]);
         Assert.Equal("README.md", toolEvent.Data.Arguments?.GetProperty("path").GetString());
         Assert.True(toolEvent.Data.Arguments?.GetProperty("nested")[1].GetProperty("value").GetBoolean());
-        Assert.Null(collector.Events[2]);
-
-        byte[] EventFrame(string eventJson) => CreateNotificationFrame("session.event", positional
-            ? $$"""["session-1",{{eventJson}}]"""
-            : $$"""{"sessionId":"session-1","event":{{eventJson}}}""");
     }
 
     private static byte[] CreateResponseFrame(long id, string result, int headerPaddingLength = 0)

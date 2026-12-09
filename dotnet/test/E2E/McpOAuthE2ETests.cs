@@ -105,7 +105,7 @@ public class McpOAuthE2ETests(E2ETestFixture fixture, ITestOutputHelper output) 
 
         var reload = session.Rpc.Mcp.ReloadAsync();
         var connected = WaitForMcpServerStatusAsync(session, serverName, McpServerStatus.Connected);
-        var request = await authRequests.Reader.ReadAsync();
+        var request = await authRequests.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(30));
 
         while (true)
         {
@@ -121,7 +121,7 @@ public class McpOAuthE2ETests(E2ETestFixture fixture, ITestOutputHelper output) 
             {
                 break;
             }
-            request = await authRequests.Reader.ReadAsync();
+            request = await authRequests.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(30));
         }
 
         Assert.NotEmpty(request.RequestId);
@@ -234,7 +234,7 @@ public class McpOAuthE2ETests(E2ETestFixture fixture, ITestOutputHelper output) 
         // so the callback fires only on a later auth retry (now that interest is registered),
         // with the same `Initial` reason. Await the callback rather than sampling it the instant
         // `needs-auth` first appears, which is what made this test flaky.
-        var observedRequest = await authRequest.Task;
+        var observedRequest = await authRequest.Task.WaitAsync(TimeSpan.FromSeconds(60));
 
         Assert.NotEmpty(observedRequest.RequestId);
         Assert.Equal(serverName, observedRequest.ServerName);
@@ -288,7 +288,8 @@ public class McpOAuthE2ETests(E2ETestFixture fixture, ITestOutputHelper output) 
 
             var process = Process.Start(startInfo)
                 ?? throw new InvalidOperationException("Failed to start OAuth MCP server.");
-            return await WaitForListeningAsync(process, CancellationToken.None);
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            return await WaitForListeningAsync(process, cts.Token);
         }
 
         public static async Task<OAuthMcpServer> WaitForListeningAsync(Process process, CancellationToken cancellationToken)

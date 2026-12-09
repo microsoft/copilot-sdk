@@ -55,6 +55,8 @@ public final class SessionRpc {
     public final SessionGitHubAuthApi gitHubAuth;
     /** API methods for the {@code accounts} namespace. */
     public final SessionAccountsApi accounts;
+    /** API methods for the {@code authProviders} namespace. */
+    public final SessionAuthProvidersApi authProviders;
     /** API methods for the {@code debug} namespace. */
     public final SessionDebugApi debug;
     /** API methods for the {@code canvas} namespace. */
@@ -143,14 +145,10 @@ public final class SessionRpc {
     public final SessionQuotaApi quota;
     /** API methods for the {@code limitPrediction} namespace. */
     public final SessionLimitPredictionApi limitPrediction;
-    /** API methods for the {@code nextActionPrediction} namespace. */
-    public final SessionNextActionPredictionApi nextActionPrediction;
     /** API methods for the {@code visibility} namespace. */
     public final SessionVisibilityApi visibility;
     /** API methods for the {@code schedule} namespace. */
     public final SessionScheduleApi schedule;
-    /** API methods for the {@code prAuto} namespace. */
-    final SessionPrAutoApi prAuto;
     /** API methods for the {@code cafeMetrics} namespace. */
     final SessionCafeMetricsApi cafeMetrics;
     /** API methods for the {@code mcpSource} namespace. */
@@ -182,6 +180,7 @@ public final class SessionRpc {
         this.sandbox = new SessionSandboxApi(caller, sessionId);
         this.gitHubAuth = new SessionGitHubAuthApi(caller, sessionId);
         this.accounts = new SessionAccountsApi(caller, sessionId);
+        this.authProviders = new SessionAuthProvidersApi(caller, sessionId);
         this.debug = new SessionDebugApi(caller, sessionId);
         this.canvas = new SessionCanvasApi(caller, sessionId);
         this.canvasSource = new SessionCanvasSourceApi(caller, sessionId);
@@ -226,10 +225,8 @@ public final class SessionRpc {
         this.usage = new SessionUsageApi(caller, sessionId);
         this.quota = new SessionQuotaApi(caller, sessionId);
         this.limitPrediction = new SessionLimitPredictionApi(caller, sessionId);
-        this.nextActionPrediction = new SessionNextActionPredictionApi(caller, sessionId);
         this.visibility = new SessionVisibilityApi(caller, sessionId);
         this.schedule = new SessionScheduleApi(caller, sessionId);
-        this.prAuto = new SessionPrAutoApi(caller, sessionId);
         this.cafeMetrics = new SessionCafeMetricsApi(caller, sessionId);
         this.mcpSource = new SessionMcpSourceApi(caller, sessionId);
         this.research = new SessionResearchApi(caller, sessionId);

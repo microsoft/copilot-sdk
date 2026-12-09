@@ -40,9 +40,7 @@ class TestPermissions:
 
         write_file(ctx.work_dir, "test.txt", "original content")
 
-        await session.send_and_wait(
-            "Edit test.txt and replace 'original' with 'modified'", timeout=float("inf")
-        )
+        await session.send_and_wait("Edit test.txt and replace 'original' with 'modified'")
 
         # Should have received at least one permission request
         assert len(permission_requests) > 0
@@ -88,9 +86,7 @@ class TestPermissions:
         original_content = "protected content"
         write_file(ctx.work_dir, "protected.txt", original_content)
 
-        await session.send_and_wait(
-            "Edit protected.txt and replace 'protected' with 'hacked'.", timeout=float("inf")
-        )
+        await session.send_and_wait("Edit protected.txt and replace 'protected' with 'hacked'.")
 
         assert len(user_rejected_events) > 0
 
@@ -108,7 +104,7 @@ class TestPermissions:
             permissions={"on_request": PermissionHandler.approve_all}
         )
         session_id = session1.session_id
-        await session1.send_and_wait("What is 1+1?", timeout=float("inf"))
+        await session1.send_and_wait("What is 1+1?")
         await session1.disconnect()
 
         def deny_all(request, invocation):
@@ -136,7 +132,7 @@ class TestPermissions:
         session2.on(on_event)
 
         await session2.send("Run 'node --version'")
-        await done_event.wait()
+        await asyncio.wait_for(done_event.wait(), timeout=60)
 
         assert len(denied_events) > 0
 
@@ -157,10 +153,13 @@ class TestPermissions:
         try:
             await session.send("Run 'echo test'. If you can't, say 'failed'.")
 
-            permission_request = await permission_request_received
+            permission_request = await asyncio.wait_for(
+                permission_request_received,
+                timeout=30,
+            )
             assert permission_request.kind == "shell"
 
-            exchanges = await ctx.wait_for_exchanges(2)
+            exchanges = await ctx.wait_for_exchanges(2, timeout=60)
             tool_messages = [
                 message
                 for exchange in exchanges
@@ -208,8 +207,8 @@ class TestPermissions:
             session.send_and_wait("Run 'echo slow_handler_test'", timeout=float("inf"))
         )
         try:
-            await handler_entered
-            target_id = await target_tool_call_id
+            await asyncio.wait_for(handler_entered, timeout=30.0)
+            target_id = await asyncio.wait_for(target_tool_call_id, timeout=30.0)
             assert target_id
 
             # Tool should not have completed yet while handler is blocking
@@ -219,7 +218,7 @@ class TestPermissions:
 
             release_handler.set_result(True)
 
-            message = await response_task
+            message = await asyncio.wait_for(response_task, timeout=60.0)
 
             perm_start = next(
                 (
@@ -290,7 +289,7 @@ class TestPermissions:
             permission_request_count += 1
             if permission_request_count >= 2 and not both_started.done():
                 both_started.set_result(True)
-            await both_started
+            await asyncio.wait_for(both_started, timeout=30.0)
             return PermissionDecisionApproveOnce()
 
         def first_tool_handler(invocation: ToolInvocation) -> ToolResult:
@@ -344,8 +343,8 @@ class TestPermissions:
                     "Call both first_permission_tool and second_permission_tool in the same turn."
                     " Do not call any other tools."
                 )
-                await both_started
-                await idle_future
+                await asyncio.wait_for(both_started, timeout=30.0)
+                await asyncio.wait_for(idle_future, timeout=60.0)
 
                 assert permission_request_count == 2, (
                     "Expected exactly 2 permission requests (one per tool)"

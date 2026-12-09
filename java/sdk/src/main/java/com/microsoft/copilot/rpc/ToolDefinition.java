@@ -607,6 +607,7 @@ public record ToolDefinition(@JsonProperty("name") String name, @JsonProperty("d
      * @return a new {@code ToolDefinition} with the hint applied
      * @since 1.0.15-preview.1
      */
+    @CopilotExperimental
     public ToolDefinition idempotent(boolean value) {
         return new ToolDefinition(name, description, parameters, handler, overridesBuiltInTool, skipPermission, defer,
                 metadata, isTerminal, namespace, value, exposure, onlyOverridesBuiltInTool);

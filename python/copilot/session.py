@@ -58,12 +58,9 @@ from ._generated.rpc import (
     MCPOauthPendingRequestResponse,
     MCPServerConfigDeferTools,
     ModelCapabilitiesOverride,
-    ModelSetServiceTierRequest,
-    ModelSetServiceTierResult,
     ModelSwitchAutoTierResult,
     ModelSwitchFusionTierRequest,
     ModelSwitchToRequest,
-    ModelSwitchToResult,
     PermissionDecision,
     PermissionDecisionApproveOnce,
     PermissionDecisionContext,
@@ -74,7 +71,6 @@ from ._generated.rpc import (
     ProtocolExternalToolExposure,
     ProviderTokenAcquireRequest,
     ProviderTokenAcquireResult,
-    ServiceTierOptions,
     SessionLogLevel,
     SessionRpc,
     SkillProviderDescriptor,
@@ -183,17 +179,7 @@ ReasoningSummary = Literal["none", "concise", "detailed"]
 ContextTier = Literal["default", "long_context"]
 AutoTier = str
 FusionTier = Literal["standard", "high", "max"]
-# Answer to a model-switch compaction confirmation.
-ModelSwitchCompactionDecision = Literal["compact", "cancel"]
 SessionFsConventions = Literal["posix", "windows"]
-
-
-class ModelSwitchConfirmationRequiredError(Exception):
-    """A model switch did not apply because it needs a compaction decision."""
-
-    def __init__(self, result: ModelSwitchToResult) -> None:
-        super().__init__("Model switch requires a compaction decision")
-        self.result = result
 
 
 class _Unset:
@@ -284,10 +270,6 @@ _DispatchResolver = Callable[[], asyncio.Task[Any] | None]
 _handler_dispatch: ContextVar[
     tuple[asyncio.Task[Any] | None, _DispatchResolver, CopilotSession] | None
 ] = ContextVar("copilot_handler_dispatch", default=None)
-
-
-class _TransportClosedBeforeHandler(Exception):
-    """A command handler was not started because the connection ended first."""
 
 
 def _handler_awaits(handler: asyncio.Task[Any], task: asyncio.Task[Any]) -> bool:
@@ -741,7 +723,7 @@ class PermissionInvocation(TypedDict, total=False):
     session_id: Required[str]
     request_id: NotRequired[str]
     managed_settings_enabled: NotRequired[bool]
-    # Owning program invocation, absent for ordinary requests.
+    # Experimental: owning program invocation, absent for ordinary requests.
     program_tool_call_id: NotRequired[str]
     assisted_approval_assessment: NotRequired[AssistedApprovalAssessment]
     # Only standard prompt kinds can clear a raw managed-approval requirement.
@@ -803,7 +785,6 @@ class McpAuthRequest(TypedDict, total=False):
     wwwAuthenticateParams: McpAuthWwwAuthenticateParams
     resourceMetadata: str
     staticClientConfig: McpAuthStaticClientConfig
-    configuredScope: str
 
 
 class McpAuthToken(TypedDict, total=False):
@@ -1391,10 +1372,9 @@ class PreMcpToolCallHookOutput(TypedDict, total=False):
     metaToUse semantics:
     - Key absent: preserve the current request _meta
     - Key present with None value: drop hook-controlled _meta; the runtime
-      still sends its own keys when the call has them:
-      com.github.copilot/toolCallId when the call serves a model tool call
-      (not a session.mcp.callTool RPC call), and com.github.copilot/turnId
-      when the turn was started with a client_turn_id
+      still sends its own keys, com.github.copilot/toolCallId and
+      com.github.copilot/turnId (present only when the turn was started with
+      a client_turn_id)
     - Key present with dict value: use this dict as request _meta
     """
 
@@ -2381,14 +2361,7 @@ class CopilotSession:
         self._rpc: SessionRpc | None = None
         self._destroyed = False
         self._response_waits: set[Callable[[], None]] = set()
-        # Set from the reader thread when the connection ends, before the loop runs
-        # the notifications it already queued.
-        self._transport_closed = False
-        # Set on the loop after the events queued ahead of the close have run.
-        self._response_waits_retired = False
         self._structured_waits: set[asyncio.Future[SessionEvent]] = set()
-        # Structured waits whose send has not yet resumed with its message ID.
-        self._unadmitted_structured_waits: set[asyncio.Future[SessionEvent]] = set()
         self._completion_rpc_unsupported = False
         self._disconnect_lock = asyncio.Lock()
         self._on_disconnect = on_disconnect
@@ -2421,20 +2394,16 @@ class CopilotSession:
             if task is not current_task and task is not dispatch:
                 task.cancel()
 
-    def _retire_response_waits(self, *, keep_unadmitted: bool = False) -> None:
-        for fail in tuple(self._response_waits):
-            fail()
-        self._response_waits.clear()
-        self._response_waits_retired = True
-        self._fail_structured_waits(keep_unadmitted=keep_unadmitted)
-
     def _mark_disconnected(self, initiating_dispatch: asyncio.Task[Any] | None = None) -> None:
         with self._event_handlers_lock:
             if self._destroyed:
                 return
             self._destroyed = True
             self._event_handlers.clear()
-        self._retire_response_waits()
+        for fail in tuple(self._response_waits):
+            fail()
+        self._response_waits.clear()
+        self._fail_structured_waits()
         self._cancel_pending_external_tools(initiating_dispatch)
         with self._tool_handlers_lock:
             self._tool_handlers.clear()
@@ -2475,10 +2444,8 @@ class CopilotSession:
         self._client_session_apis = ClientSessionApiHandlers()
         self._run_disconnect_callback()
 
-    def _fail_structured_waits(self, *, keep_unadmitted: bool = False) -> None:
+    def _fail_structured_waits(self) -> None:
         for future in tuple(self._structured_waits):
-            if keep_unadmitted and future in self._unadmitted_structured_waits:
-                continue
             if not future.done():
                 future.set_exception(
                     RuntimeError("Session closed before structured output completed")
@@ -3018,13 +2985,8 @@ class CopilotSession:
         unsubscribe = self.on(handler)
         self._response_waits.add(closed.set)
         closed_task = asyncio.create_task(closed.wait())
-        reply = asyncio.get_running_loop().create_future()
         request = asyncio.create_task(
-            self._client.request(
-                "session.sendAndWait",
-                {"sessionId": self.session_id, **params},
-                response_future=reply,
-            )
+            self._client.request("session.sendAndWait", {"sessionId": self.session_id, **params})
         )
 
         async def drain(event_id: str | None) -> None:
@@ -3043,12 +3005,10 @@ class CopilotSession:
 
         try:
             await asyncio.wait((request, closed_task), return_when=asyncio.FIRST_COMPLETED)
-            # EOF can follow a reply while the request task is still awaiting its write.
-            completed = reply if closed.is_set() and reply.done() else request
-            if not completed.done():
+            if not request.done():
                 raise RuntimeError("Session closed before response completed")
             try:
-                result = completed.result()
+                result = request.result()
             except (ProcessExitedError, OSError) as error:
                 if closed.is_set():
                     raise RuntimeError("Session closed before response completed") from error
@@ -3134,7 +3094,6 @@ class CopilotSession:
             raise RuntimeError("Session is disconnected")
         completion: asyncio.Future[SessionEvent] = asyncio.get_running_loop().create_future()
         self._structured_waits.add(completion)
-        self._unadmitted_structured_waits.add(completion)
         pending: list[SessionEvent] = []
         message_id: str | None = None
         started = False
@@ -3211,21 +3170,13 @@ class CopilotSession:
                 if completion.done():
                     return completion.result()
                 message_id = await admission
-                self._unadmitted_structured_waits.discard(completion)
                 for event in pending:
                     process(event)
                 pending.clear()
-                # A close that arrived before admission resumed spared this wait so
-                # the events buffered ahead of it could complete it first.
-                if not completion.done() and (self._destroyed or self._response_waits_retired):
-                    completion.set_exception(
-                        RuntimeError("Session closed before structured output completed")
-                    )
                 return await completion
         finally:
             unsubscribe()
             self._structured_waits.discard(completion)
-            self._unadmitted_structured_waits.discard(completion)
             if admission is not None:
                 admission.cancel()
                 await asyncio.gather(admission, return_exceptions=True)
@@ -3456,8 +3407,6 @@ class CopilotSession:
                     if data.static_client_config.scope is not None:
                         static_client_config["scope"] = data.static_client_config.scope
                     request["staticClientConfig"] = static_client_config
-                if data.configured_scope is not None:
-                    request["configuredScope"] = data.configured_scope
                 asyncio.ensure_future(self._execute_mcp_auth_and_respond(request, handler))
 
             case CommandExecuteData() as data:
@@ -3465,7 +3414,7 @@ class CopilotSession:
                 command_name = data.command_name
                 command = data.command
                 args = data.args
-                if not request_id or not command_name or self._transport_closed:
+                if not request_id or not command_name:
                     return
                 asyncio.ensure_future(
                     self._execute_command_and_respond(
@@ -3883,15 +3832,7 @@ class CopilotSession:
                 args=args,
             )
             handler_start = time.perf_counter()
-
-            def invoke(ctx: CommandContext) -> Any:
-                # Runs in the handler's own task, after any EOF that arrived since
-                # the command was scheduled.
-                if self._transport_closed:
-                    raise _TransportClosedBeforeHandler
-                return handler(ctx)
-
-            await _run_handler(self, invoke, ctx)
+            await _run_handler(self, handler, ctx)
             log_timing(
                 logger,
                 logging.DEBUG,
@@ -3914,8 +3855,6 @@ class CopilotSession:
                 request_id=request_id,
                 command_name=command_name,
             )
-        except _TransportClosedBeforeHandler:
-            return  # The acknowledgement could not be delivered.
         except BaseException as exc:
             if _propagates_unanswered(exc):
                 raise
@@ -4813,52 +4752,11 @@ class CopilotSession:
         auto_tier: AutoTier | _RpcAutoTier | None | _Unset = _UNSET,
         fusion_tier: FusionTier | _RpcFusionTier | None = None,
     ) -> None:
-        """Change the session model without returning the switch outcome.
-
-        Raises :class:`ModelSwitchConfirmationRequiredError` if the switch needs
-        confirmation. Use :meth:`switch_model` to answer it.
-        """
-        result = await self.switch_model(
-            model,
-            reasoning_effort=reasoning_effort,
-            reasoning_summary=reasoning_summary,
-            context_tier=context_tier,
-            model_capabilities=model_capabilities,
-            auto_tier=auto_tier,
-            fusion_tier=fusion_tier,
-        )
-        if result.status == "confirmation_required":
-            raise ModelSwitchConfirmationRequiredError(result)
-
-    async def switch_model(
-        self,
-        model: str,
-        *,
-        reasoning_effort: str | None = None,
-        reasoning_summary: ReasoningSummary | None = None,
-        context_tier: ContextTier | None = None,
-        model_capabilities: ModelCapabilitiesOverride | None = None,
-        auto_tier: AutoTier | _RpcAutoTier | None | _Unset = _UNSET,
-        fusion_tier: FusionTier | _RpcFusionTier | None = None,
-        compaction_decision: ModelSwitchCompactionDecision | None = None,
-    ) -> ModelSwitchToResult:
         """
         Change the model for this session.
 
         The new model takes effect for the next message. Conversation history
         is preserved.
-
-        A switch can need the conversation compacted first, for example when
-        it no longer fits the new model's context window. The switch is then
-        not applied: the result reports status ``"confirmation_required"`` with
-        a ``confirmation`` describing the compaction. Call ``switch_model`` again
-        with ``compaction_decision="compact"`` to compact and switch, or
-        ``"cancel"`` to keep the current model, which reports status
-        ``"cancelled"``. A session created without ``interactive_user=True``
-        whose earlier conversation is stored as a native compaction item the
-        new model cannot read does not get a confirmation: the switch rewrites
-        that item as a text summary, which takes one extra model request, and
-        is applied.
 
         Args:
             model: Model ID to switch to (e.g., "gpt-5.4", "claude-sonnet-4").
@@ -4890,23 +4788,6 @@ class CopilotSession:
                 ``auto_tier``. Cannot be combined with ``auto_tier``; use
                 :meth:`set_fusion_tier` to change the tier without changing the
                 selected model.
-            compaction_decision: Answer to a compaction confirmation:
-                ``"compact"`` compacts the conversation and switches,
-                ``"cancel"`` keeps the current model and conversation. When it is
-                omitted, a switch that needs compaction returns a
-                ``"confirmation_required"`` result and changes nothing, except in
-                a session created without ``interactive_user=True`` whose
-                conversation holds a native compaction item the new model cannot
-                read: there omission counts as ``"compact"``, so the switch
-                rewrites that item as a text summary, which takes one extra model
-                request, and is applied. Pass ``"cancel"`` to leave such a session
-                unchanged without that request.
-
-        Returns:
-            The runtime's outcome for the switch: ``status`` is ``"applied"``,
-            ``"unchanged"``, ``"confirmation_required"`` or ``"cancelled"``, and
-            ``deferred`` is true when the switch waits for the active turn to
-            end.
 
         Raises:
             Exception: If the session has been destroyed or the connection fails.
@@ -4915,9 +4796,6 @@ class CopilotSession:
             >>> await session.set_model("gpt-5.4")
             >>> await session.set_model("claude-sonnet-4.6", reasoning_effort="high")
             >>> await session.set_model("fusion", fusion_tier="high")
-            >>> result = await session.switch_model("gpt-5.4-mini")
-            >>> if result.status == "confirmation_required":
-            ...     await session.switch_model("gpt-5.4-mini", compaction_decision="compact")
         """
         rpc_caps = None
         if model_capabilities is not None:
@@ -4931,10 +4809,10 @@ class CopilotSession:
             context_tier=(_RpcContextTier(context_tier) if context_tier is not None else None),
             model_capabilities=rpc_caps,
             fusion_tier=(_fusion_tier_to_rpc(fusion_tier) if fusion_tier is not None else None),
-            compaction_decision=compaction_decision,
         )
         if isinstance(auto_tier, _Unset):
-            return await self.rpc.model.switch_to(request)
+            await self.rpc.model.switch_to(request)
+            return
 
         # The generated wrapper drops null fields, which would silently turn a
         # request for default Auto routing into "leave the preference alone", so
@@ -4942,9 +4820,7 @@ class CopilotSession:
         params = {k: v for k, v in request.to_dict().items() if v is not None}
         params["autoTier"] = _auto_tier_to_wire(auto_tier)
         params["sessionId"] = self.session_id
-        return ModelSwitchToResult.from_dict(
-            await self._client.request("session.model.switchTo", params)
-        )
+        await self._client.request("session.model.switchTo", params)
 
     async def set_auto_tier(
         self, auto_tier: AutoTier | _RpcAutoTier | None
@@ -5030,37 +4906,6 @@ class CopilotSession:
         """
         return await self.rpc.model.switch_fusion_tier(
             ModelSwitchFusionTierRequest(fusion_tier=_fusion_tier_to_rpc(fusion_tier))
-        )
-
-    async def set_service_tier(self, service_tier: ServiceTierOptions) -> ModelSetServiceTierResult:
-        """
-        Change the service tier preference without changing the selected model
-        or any other model setting.
-
-        **Experimental.** Part of an experimental service tier surface and may
-        change or be removed in a future release.
-
-        The preference applies from the session's next model request, including
-        tool continuations and retries in a turn already running. ``flex`` is
-        used only while the resolved model lists ``"flex"`` in
-        ``ModelInfo.supported_service_tiers``; otherwise requests use the
-        standard tier and the session emits a ``session.warning`` with
-        ``warning_type`` ``service_tier_unsupported`` when the effective tier
-        changes. Pass ``ServiceTierOptions(tier=ServiceTier.DEFAULT)`` to turn
-        flex off.
-
-        Args:
-            service_tier: Service tier preference to record.
-
-        Returns:
-            The preference recorded on the session. This confirms the
-            preference, not the tier of any particular request.
-
-        Example:
-            >>> await session.set_service_tier(ServiceTierOptions(tier=ServiceTier.FLEX))
-        """
-        return await self.rpc.model.set_service_tier(
-            ModelSetServiceTierRequest(service_tier=service_tier)
         )
 
     async def log(

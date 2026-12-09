@@ -6,7 +6,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.NullNode;
 import com.fasterxml.jackson.databind.node.TextNode;
 import com.microsoft.copilot.CopilotExperimental;
-import com.microsoft.copilot.generated.rpc.ServiceTierOptions;
 import java.util.List;
 /** Grouped SessionInferenceRequest configuration. */
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -23,9 +22,6 @@ public class SessionInferenceRequestOptions {
 
     @JsonProperty("contextTier")
     private String contextTier;
-
-    @JsonProperty("serviceTier")
-    private ServiceTierOptions serviceTier;
 
     @JsonProperty("defaultProvider")
     private JsonNode defaultProvider;
@@ -90,20 +86,6 @@ public class SessionInferenceRequestOptions {
     /** Sets the context window tier. @param contextTier the context window tier */
     public SessionInferenceRequestOptions setContextTier(String contextTier) {
         this.contextTier = contextTier;
-        return this;
-    }
-
-    /** Gets the service tier preference. @return the service tier preference */
-    public ServiceTierOptions getServiceTier() {
-        return serviceTier;
-    }
-
-    /**
-     * Sets the service tier preference. @param serviceTier the service tier
-     * preference
-     */
-    public SessionInferenceRequestOptions setServiceTier(ServiceTierOptions serviceTier) {
-        this.serviceTier = serviceTier;
         return this;
     }
 

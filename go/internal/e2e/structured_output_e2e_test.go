@@ -44,7 +44,8 @@ func TestStructuredOutputE2E(t *testing.T) {
 
 	t.Run("infers_typed_result_after_custom_tool", func(t *testing.T) {
 		harness.ConfigureForTest(t)
-		ctx := testDeadlineContext(t)
+		ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
+		defer cancel()
 		var calls atomic.Int32
 		config := structuredSessionConfig(harness.ProxyURL)
 		streaming := true
@@ -106,7 +107,8 @@ func TestStructuredOutputE2E(t *testing.T) {
 
 	t.Run("send_selects_correlated_response_after_idle", func(t *testing.T) {
 		harness.ConfigureForTest(t)
-		ctx := testDeadlineContext(t)
+		ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
+		defer cancel()
 		entered, release := make(chan struct{}), make(chan struct{})
 		var releaseOnce sync.Once
 		defer releaseOnce.Do(func() { close(release) })
@@ -249,7 +251,8 @@ func TestStructuredOutputE2E(t *testing.T) {
 
 	t.Run("sends_explicit_schema_for_message_and_batch", func(t *testing.T) {
 		harness.ConfigureForTest(t)
-		ctx := testDeadlineContext(t)
+		ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
+		defer cancel()
 		session, err := client.CreateSession(ctx, structuredSessionConfig(harness.ProxyURL))
 		if err != nil {
 			t.Fatal(err)
@@ -326,7 +329,8 @@ func TestStructuredOutputE2E(t *testing.T) {
 
 	t.Run("typed_wait_returns_stop_hook_correction_after_terminal_tool", func(t *testing.T) {
 		harness.ConfigureForTest(t)
-		ctx := testDeadlineContext(t)
+		ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
+		defer cancel()
 		var calls, stops atomic.Int32
 		tool := copilot.DefineTool("lookup_number", "Return the number needed for the calculation.",
 			func(_ struct{}, _ copilot.ToolInvocation) (int, error) { calls.Add(1); return 58, nil })
@@ -375,7 +379,8 @@ func TestStructuredOutputE2E(t *testing.T) {
 
 	t.Run("typed_wait_returns_late_steering_response", func(t *testing.T) {
 		harness.ConfigureForTest(t)
-		ctx := testDeadlineContext(t)
+		ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
+		defer cancel()
 		var session *copilot.Session
 		var stops atomic.Int32
 		config := structuredSessionConfig(harness.ProxyURL)
@@ -399,7 +404,8 @@ func TestStructuredOutputE2E(t *testing.T) {
 
 	t.Run("typed_result_after_terminal_tool_and_steering", func(t *testing.T) {
 		harness.ConfigureForTest(t)
-		ctx := testDeadlineContext(t)
+		ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
+		defer cancel()
 		var session *copilot.Session
 		var calls atomic.Int32
 		tool := copilot.DefineTool("lookup_number", "Return the number needed for the calculation.",
@@ -446,7 +452,8 @@ func TestStructuredOutputE2E(t *testing.T) {
 
 	t.Run("concurrent_typed_sends_return_their_own_results", func(t *testing.T) {
 		harness.ConfigureForTest(t)
-		ctx := testDeadlineContext(t)
+		ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
+		defer cancel()
 		entered, release := make(chan struct{}), make(chan struct{})
 		var releaseOnce sync.Once
 		defer releaseOnce.Do(func() { close(release) })

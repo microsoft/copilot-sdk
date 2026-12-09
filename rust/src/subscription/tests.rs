@@ -6,6 +6,7 @@ use std::sync::Barrier;
 use std::time::Duration;
 
 use futures_util::FutureExt;
+use tokio::sync::broadcast;
 use tokio::time::timeout;
 
 use super::*;
@@ -26,8 +27,8 @@ fn next_ready(events: &mut EventSubscription) -> Option<Result<SessionEvent, Lag
         .expect("expected stream item or closure on its first poll")
 }
 
-fn make_event(id: &str) -> Arc<SessionEvent> {
-    Arc::new(SessionEvent {
+fn make_event(id: &str) -> SessionEvent {
+    SessionEvent {
         id: id.into(),
         timestamp: "2025-01-01T00:00:00Z".into(),
         parent_id: None,
@@ -37,7 +38,7 @@ fn make_event(id: &str) -> Arc<SessionEvent> {
         debug_ws_forwarded_at_ms: None,
         event_type: "noop".into(),
         data: serde_json::json!({}),
-    })
+    }
 }
 
 #[tokio::test]
@@ -53,11 +54,10 @@ async fn closed_subscription_ends_on_its_first_poll() {
 
 #[tokio::test]
 async fn force_stop_discards_buffered_live_events_with_a_retained_producer() {
-    let (tx, rx) = crate::event_queue::channel();
+    let (tx, rx) = broadcast::channel(8);
     let force_stop = CancellationToken::new();
-    let mut events = EventSubscription::new(rx)
-        .with_force_stop(force_stop.clone(), &SubscriptionRegistry::default());
-    tx.send(&make_event("unread")).unwrap();
+    let mut events = EventSubscription::new(rx).with_force_stop(force_stop.clone());
+    tx.send(make_event("unread")).unwrap();
     force_stop.cancel();
 
     assert!(next_ready(&mut events).is_none());
@@ -70,13 +70,11 @@ async fn force_stop_discards_buffered_live_events_with_a_retained_producer() {
 
 #[tokio::test]
 async fn force_stop_discards_owned_resume_bootstrap() {
-    let (tx, _) = crate::event_queue::channel();
+    let (tx, _) = broadcast::channel(8);
     let bootstrap = ResumeBootstrap::new(&tx);
-    bootstrap.publish(&tx, &make_event("unread"));
+    bootstrap.publish(&tx, make_event("unread"));
     let force_stop = CancellationToken::new();
-    let mut events = bootstrap
-        .subscribe(&tx)
-        .with_force_stop(force_stop.clone(), &SubscriptionRegistry::default());
+    let mut events = bootstrap.subscribe(&tx).with_force_stop(force_stop.clone());
     force_stop.cancel();
 
     assert!(next_ready(&mut events).is_none());
@@ -88,75 +86,6 @@ async fn force_stop_discards_owned_resume_bootstrap() {
         recv_ready(&mut events).unwrap_err().kind(),
         RecvErrorKind::Closed
     ));
-}
-
-#[tokio::test]
-async fn force_stop_releases_unpolled_bootstrap_after_producer_exit() {
-    let (tx, _) = crate::event_queue::channel();
-    let bootstrap = ResumeBootstrap::new(&tx);
-    let event = make_event("retained");
-    let retained = Arc::downgrade(&event);
-    bootstrap.publish(&tx, &event);
-    drop(event);
-    let registry = SubscriptionRegistry::default();
-    let force_stop = CancellationToken::new();
-    let mut events = bootstrap
-        .subscribe(&tx)
-        .with_force_stop(force_stop.clone(), &registry);
-    drop(bootstrap.cleanup_guard());
-    drop(tx);
-    assert!(
-        retained.upgrade().is_some(),
-        "ordinary shutdown must allow draining"
-    );
-
-    force_stop.cancel();
-    registry.clear();
-
-    assert!(
-        retained.upgrade().is_none(),
-        "force-stop must release unpolled content"
-    );
-    assert!(next_ready(&mut events).is_none());
-}
-
-#[test]
-fn publication_wakes_observers_outside_the_bootstrap_lock() {
-    use std::task::{Wake, Waker};
-
-    struct SubscribeOnWake {
-        bootstrap: Arc<ResumeBootstrap>,
-        sender: EventSender,
-    }
-
-    impl Wake for SubscribeOnWake {
-        fn wake(self: Arc<Self>) {
-            assert!(
-                self.bootstrap.state.try_lock().is_some(),
-                "publication must release the bootstrap lock before waking"
-            );
-            drop(self.bootstrap.subscribe(&self.sender));
-        }
-    }
-
-    let (tx, _) = crate::event_queue::channel();
-    let bootstrap = ResumeBootstrap::new(&tx);
-    bootstrap.publish(&tx, &make_event("prefix"));
-    let mut owner = bootstrap.subscribe(&tx);
-    let mut observer = bootstrap.subscribe(&tx);
-    let waker = Waker::from(Arc::new(SubscribeOnWake {
-        bootstrap: bootstrap.clone(),
-        sender: tx.clone(),
-    }));
-    assert!(
-        Pin::new(&mut observer)
-            .poll_next(&mut Context::from_waker(&waker))
-            .is_pending()
-    );
-    bootstrap.publish(&tx, &make_event("next"));
-    assert_eq!(recv_ready(&mut owner).unwrap().id, "prefix");
-    assert_eq!(recv_ready(&mut owner).unwrap().id, "next");
-    assert_eq!(recv_ready(&mut observer).unwrap().id, "next");
 }
 
 #[tokio::test]
@@ -172,10 +101,9 @@ async fn force_stop_wakes_a_pending_receive_without_producer_shutdown() {
         }
     }
 
-    let (_tx, rx) = crate::event_queue::channel();
+    let (_tx, rx) = broadcast::channel(8);
     let force_stop = CancellationToken::new();
-    let mut events = EventSubscription::new(rx)
-        .with_force_stop(force_stop.clone(), &SubscriptionRegistry::default());
+    let mut events = EventSubscription::new(rx).with_force_stop(force_stop.clone());
     let mut receive = Box::pin(events.recv());
     let woke = Arc::new(WakeFlag(AtomicBool::new(false)));
     let waker = Waker::from(woke.clone());
@@ -201,9 +129,9 @@ async fn force_stop_wakes_a_pending_receive_without_producer_shutdown() {
 
 #[tokio::test]
 async fn stream_impl_matches_recv_semantics() {
-    let (tx, rx) = crate::event_queue::channel();
+    let (tx, rx) = broadcast::channel(8);
     let mut sub = EventSubscription::new(rx);
-    tx.send(&make_event("a")).unwrap();
+    tx.send(make_event("a")).unwrap();
     drop(tx);
 
     let next = next_ready(&mut sub);
@@ -213,10 +141,10 @@ async fn stream_impl_matches_recv_semantics() {
 
 #[tokio::test]
 async fn resume_bootstrap_is_lossless_before_and_during_catchup() {
-    let (tx, _) = crate::event_queue::channel();
+    let (tx, _) = broadcast::channel(1);
     let bootstrap = ResumeBootstrap::new(&tx);
     for index in 0..600 {
-        bootstrap.publish(&tx, &make_event(&format!("event-{index}")));
+        bootstrap.publish(&tx, make_event(&format!("event-{index}")));
     }
     let mut events = bootstrap.subscribe(&tx);
     for index in 0..300 {
@@ -226,7 +154,7 @@ async fn resume_bootstrap_is_lossless_before_and_during_catchup() {
         );
     }
     for index in 600..1200 {
-        bootstrap.publish(&tx, &make_event(&format!("event-{index}")));
+        bootstrap.publish(&tx, make_event(&format!("event-{index}")));
     }
     for index in 300..1200 {
         assert_eq!(
@@ -235,26 +163,26 @@ async fn resume_bootstrap_is_lossless_before_and_during_catchup() {
         );
     }
     assert!(events.recv().now_or_never().is_none());
-    bootstrap.publish(&tx, &make_event("live"));
+    bootstrap.publish(&tx, make_event("live"));
     assert_eq!(recv_ready(&mut events).unwrap().id, "live");
     assert!(events.recv().now_or_never().is_none());
 }
 
 #[tokio::test]
 async fn first_subscription_claims_before_polling_while_later_observers_stay_live() {
-    let (tx, _) = crate::event_queue::channel();
+    let (tx, _) = broadcast::channel(8);
     let bootstrap = ResumeBootstrap::new(&tx);
-    bootstrap.publish(&tx, &make_event("bootstrap"));
+    bootstrap.publish(&tx, make_event("bootstrap"));
 
     let mut first = bootstrap.subscribe(&tx);
     let mut second = bootstrap.subscribe(&tx);
     assert!(second.recv().now_or_never().is_none());
-    bootstrap.publish(&tx, &make_event("during-catchup"));
+    bootstrap.publish(&tx, make_event("during-catchup"));
     assert_eq!(recv_ready(&mut second).unwrap().id, "during-catchup");
     assert_eq!(recv_ready(&mut first).unwrap().id, "bootstrap");
     assert_eq!(recv_ready(&mut first).unwrap().id, "during-catchup");
     assert!(first.recv().now_or_never().is_none());
-    bootstrap.publish(&tx, &make_event("live"));
+    bootstrap.publish(&tx, make_event("live"));
     for sub in [&mut first, &mut second] {
         assert_eq!(recv_ready(sub).unwrap().id, "live");
         assert!(sub.recv().now_or_never().is_none());
@@ -263,9 +191,9 @@ async fn first_subscription_claims_before_polling_while_later_observers_stay_liv
 
 #[tokio::test]
 async fn concurrent_subscribers_claim_bootstrap_exactly_once() {
-    let (tx, _) = crate::event_queue::channel();
+    let (tx, _) = broadcast::channel(8);
     let bootstrap = ResumeBootstrap::new(&tx);
-    bootstrap.publish(&tx, &make_event("bootstrap"));
+    bootstrap.publish(&tx, make_event("bootstrap"));
     let barrier = Barrier::new(2);
     let mut subscriptions = std::thread::scope(|scope| {
         let subscribe = || {
@@ -286,7 +214,7 @@ async fn concurrent_subscribers_claim_bootstrap_exactly_once() {
     }
     assert_eq!(owners, 1);
     for id in ["during-catchup", "live"] {
-        bootstrap.publish(&tx, &make_event(id));
+        bootstrap.publish(&tx, make_event(id));
         for sub in &mut subscriptions {
             assert_eq!(recv_ready(sub).unwrap().id, id);
             assert!(sub.recv().now_or_never().is_none());
@@ -296,11 +224,11 @@ async fn concurrent_subscribers_claim_bootstrap_exactly_once() {
 
 #[tokio::test]
 async fn claimed_bootstrap_drains_after_shutdown_without_retaining_sender() {
-    let (tx, _) = crate::event_queue::channel();
+    let (tx, _) = broadcast::channel(1);
     let bootstrap = ResumeBootstrap::new(&tx);
-    bootstrap.publish(&tx, &make_event("first"));
+    bootstrap.publish(&tx, make_event("first"));
     let mut events = bootstrap.subscribe(&tx);
-    bootstrap.publish(&tx, &make_event("second"));
+    bootstrap.publish(&tx, make_event("second"));
     drop(bootstrap.cleanup_guard());
     assert_eq!(tx.strong_count(), 1);
     drop(tx);
@@ -315,36 +243,37 @@ async fn claimed_bootstrap_drains_after_shutdown_without_retaining_sender() {
 }
 
 #[tokio::test]
-async fn bootstrap_handoff_is_cancel_safe_and_keeps_every_live_event() {
-    let (tx, _) = crate::event_queue::channel();
+async fn bootstrap_handoff_is_cancel_safe_and_preserves_live_lag() {
+    let (tx, _) = broadcast::channel(1);
     let bootstrap = ResumeBootstrap::new(&tx);
-    bootstrap.publish(&tx, &make_event("bootstrap"));
+    bootstrap.publish(&tx, make_event("bootstrap"));
     let mut events = bootstrap.subscribe(&tx);
     // A buffered event must return Ready on the first poll, never be removed
     // and held across a suspension that cancellation could discard.
     assert_eq!(recv_ready(&mut events).unwrap().id, "bootstrap");
-    // Cancel the pending receive after it installs live delivery.
+    // Cancel the pending receive after it installs bounded live delivery.
     assert!(events.recv().now_or_never().is_none());
-    bootstrap.publish(&tx, &make_event("first"));
-    bootstrap.publish(&tx, &make_event("second"));
-    assert_eq!(recv_ready(&mut events).unwrap().id, "first");
-    assert_eq!(recv_ready(&mut events).unwrap().id, "second");
+    bootstrap.publish(&tx, make_event("overwritten"));
+    bootstrap.publish(&tx, make_event("live"));
+    let error = recv_ready(&mut events).unwrap_err();
+    let RecvErrorKind::Lagged(lag) = error.kind() else {
+        panic!("expected live lag, got {error:?}");
+    };
+    assert_eq!(lag.skipped(), 1);
+    assert_eq!(recv_ready(&mut events).unwrap().id, "live");
     assert!(events.next().now_or_never().is_none());
-    bootstrap.publish(&tx, &make_event("stream-first"));
-    bootstrap.publish(&tx, &make_event("stream-second"));
-    assert_eq!(next_ready(&mut events).unwrap().unwrap().id, "stream-first");
-    assert_eq!(
-        next_ready(&mut events).unwrap().unwrap().id,
-        "stream-second"
-    );
+    bootstrap.publish(&tx, make_event("stream-overwritten"));
+    bootstrap.publish(&tx, make_event("stream-live"));
+    assert_eq!(next_ready(&mut events).unwrap().unwrap_err().skipped(), 1);
+    assert_eq!(next_ready(&mut events).unwrap().unwrap().id, "stream-live");
 }
 
 #[tokio::test]
 async fn publication_racing_empty_queue_handoff_has_no_gap_or_duplicate() {
     for _ in 0..32 {
-        let (tx, _) = crate::event_queue::channel();
+        let (tx, _) = broadcast::channel(1024);
         let bootstrap = ResumeBootstrap::new(&tx);
-        bootstrap.publish(&tx, &make_event("prefix"));
+        bootstrap.publish(&tx, make_event("prefix"));
         let mut events = bootstrap.subscribe(&tx);
         assert_eq!(recv_ready(&mut events).unwrap().id, "prefix");
 
@@ -355,7 +284,7 @@ async fn publication_racing_empty_queue_handoff_has_no_gap_or_duplicate() {
             move || {
                 barrier.wait();
                 for index in 0..600 {
-                    bootstrap.publish(&tx, &make_event(&format!("event-{index}")));
+                    bootstrap.publish(&tx, make_event(&format!("event-{index}")));
                 }
             }
         });
@@ -379,9 +308,9 @@ async fn publication_racing_empty_queue_handoff_has_no_gap_or_duplicate() {
 
 #[tokio::test]
 async fn dropping_unpolled_bootstrap_owner_discards_backlog_without_transfer() {
-    let (tx, _) = crate::event_queue::channel();
+    let (tx, _) = broadcast::channel(8);
     let bootstrap = ResumeBootstrap::new(&tx);
-    bootstrap.publish(&tx, &make_event("discarded"));
+    bootstrap.publish(&tx, make_event("discarded"));
     let first = bootstrap.subscribe(&tx);
     let mut second = bootstrap.subscribe(&tx);
     drop(first);
@@ -393,7 +322,7 @@ async fn dropping_unpolled_bootstrap_owner_discards_backlog_without_transfer() {
     for sub in [&mut second, &mut third] {
         assert!(sub.recv().now_or_never().is_none());
     }
-    bootstrap.publish(&tx, &make_event("live"));
+    bootstrap.publish(&tx, make_event("live"));
     for sub in [&mut second, &mut third] {
         assert_eq!(recv_ready(sub).unwrap().id, "live");
     }
@@ -401,14 +330,14 @@ async fn dropping_unpolled_bootstrap_owner_discards_backlog_without_transfer() {
 
 #[tokio::test]
 async fn dropping_partially_drained_owner_discards_remaining_backlog() {
-    let (tx, _) = crate::event_queue::channel();
+    let (tx, _) = broadcast::channel(1);
     let bootstrap = ResumeBootstrap::new(&tx);
     for id in ["consumed", "discarded"] {
-        bootstrap.publish(&tx, &make_event(id));
+        bootstrap.publish(&tx, make_event(id));
     }
     let mut owner = bootstrap.subscribe(&tx);
     assert_eq!(recv_ready(&mut owner).unwrap().id, "consumed");
-    bootstrap.publish(&tx, &make_event("also-discarded"));
+    bootstrap.publish(&tx, make_event("also-discarded"));
     drop(owner);
     assert!(matches!(
         *bootstrap.state.lock(),
@@ -416,7 +345,7 @@ async fn dropping_partially_drained_owner_discards_remaining_backlog() {
     ));
     let mut observer = bootstrap.subscribe(&tx);
     assert!(observer.recv().now_or_never().is_none());
-    bootstrap.publish(&tx, &make_event("live"));
+    bootstrap.publish(&tx, make_event("live"));
     assert_eq!(recv_ready(&mut observer).unwrap().id, "live");
     assert!(matches!(
         *bootstrap.state.lock(),
@@ -426,9 +355,9 @@ async fn dropping_partially_drained_owner_discards_remaining_backlog() {
 
 #[tokio::test]
 async fn cleanup_releases_backlog_when_task_is_aborted_before_first_poll() {
-    let (tx, _) = crate::event_queue::channel();
+    let (tx, _) = broadcast::channel(1);
     let bootstrap = ResumeBootstrap::new(&tx);
-    bootstrap.publish(&tx, &make_event("unclaimed"));
+    bootstrap.publish(&tx, make_event("unclaimed"));
     let cleanup = bootstrap.cleanup_guard();
     let task = tokio::spawn(async move {
         let _cleanup = cleanup;

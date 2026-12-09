@@ -73,7 +73,6 @@ from ._generated.rpc import (
     SessionManagedSandbox,
     SessionsFindByPrefixRequest,
     UIThreadRunRequest,
-    _AccountAuthChangedNotification,
     _ConnectResult,
     _HookInvokeRequest,
     _HookInvokeResponse,
@@ -87,7 +86,6 @@ from ._generated.rpc import (
 from ._generated.rpc import FusionTier as _RpcFusionTier
 from ._generated.session_events import (
     PermissionMode,
-    ServiceTierOptions,
     SessionEvent,
     UserInputImageAttachmentConstraints,
     session_event_from_dict,
@@ -1159,41 +1157,6 @@ class _GitHubTelemetryAdapter:
             logger.warning("Error handling gitHubTelemetry.event notification", exc_info=True)
 
 
-class _AccountAdapter:
-    """Delivers ``account.authChanged`` notifications to ``_on_auth_changed`` observers."""
-
-    def __init__(self, client: CopilotClient, connection: JsonRpcClient) -> None:
-        self._client = client
-        self._connection = connection
-        # Each connection owns its queue, so an old observer cannot delay a reconnect.
-        self._delivery = asyncio.Lock()
-
-    def prepare(self, params: dict) -> Awaitable[None]:
-        """Captures the observers when the notification arrives, on the reader thread."""
-        notification = _AccountAuthChangedNotification.from_dict(params)
-        with self._client._lifecycle_handlers_lock:
-            handlers = list(self._client._auth_changed_handlers)
-        return self._deliver(notification, handlers)
-
-    async def _deliver(
-        self,
-        params: _AccountAuthChangedNotification,
-        handlers: list[Callable[[_AccountAuthChangedNotification], Awaitable[None] | None]],
-    ) -> None:
-        async with self._delivery:
-            for handler in handlers:
-                if self._client._client is not self._connection or self._connection.is_closed:
-                    return
-                try:
-                    outcome = handler(params)
-                    if inspect.isawaitable(outcome):
-                        await outcome
-                except (Exception, asyncio.CancelledError) as exc:
-                    if _is_dispatch_cancellation(exc):
-                        raise
-                    logger.warning("Account auth observer failed", exc_info=True)
-
-
 class _CancellableCallbackAdapter:
     """Runs client callbacks for runtime requests whose handlers are registered as cancellable.
 
@@ -1856,7 +1819,6 @@ _SESSION_WIRE_GROUPS: dict[str, tuple[str, ...]] = {
     "reasoningSummary": ("inference", "reasoningSummary"),
     "enableExperimentalMode": ("experiments", "enableExperimentalMode"),
     "contextTier": ("inference", "contextTier"),
-    "serviceTier": ("inference", "serviceTier"),
     "modelCapabilities": ("inference", "capabilities"),
     "largeOutput": ("tools", "largeOutput"),
     "tools": ("tools", "definitions"),
@@ -2073,7 +2035,6 @@ class SessionInferenceOptions(TypedDict, total=False):
     allow_multiple_tool_calls: bool | None
     reasoning_summary: ReasoningSummary | None
     context_tier: ContextTier | None
-    service_tier: ServiceTierOptions | None
     providers: list[NamedProviderConfig] | None
     models: list[ProviderModelConfig] | None
     # Omit to create without a default or preserve it on resume; None clears it.
@@ -2792,9 +2753,6 @@ class CopilotClient:
         self._models_cache_generation = 0
         self._lifecycle_handlers: list[SessionLifecycleHandler] = []
         self._extension_host_state_handlers: list[Callable[[str], Awaitable[None] | None]] = []
-        self._auth_changed_handlers: list[
-            Callable[[_AccountAuthChangedNotification], Awaitable[None] | None]
-        ] = []
         self._typed_lifecycle_handlers: dict[
             SessionLifecycleEventType, list[SessionLifecycleHandler]
         ] = {}
@@ -2929,8 +2887,7 @@ class CopilotClient:
         callers do not need to call it explicitly.
 
         Raises:
-            RuntimeError: If shutdown is in progress, the server fails to start,
-                or the connection fails.
+            RuntimeError: If the server fails to start or the connection fails.
 
         Example:
             >>> client = CopilotClient(mode="coding-agent")
@@ -3031,8 +2988,6 @@ class CopilotClient:
                 self._handle_connection_close()
 
         with self._sessions_lock:
-            # EOF can publish disconnected before an active stop releases its handles.
-            self._assert_not_stopping()
             if self._state == "connected":
                 return
             connection_lost = self._connection_lost
@@ -3306,16 +3261,6 @@ class CopilotClient:
         # route or authenticate requests while it shuts down.
         if self._network_adapter is not None:
             self._network_adapter.cancel_pending()
-
-        # Close the receive buffer before JSON-RPC joins its blocked reader.
-        if self._ffi_host is not None:
-            try:
-                await asyncio.to_thread(self._ffi_host.dispose)
-            except Exception:
-                logger.debug("Error while disposing in-process FFI host", exc_info=True)
-            self._ffi_host = None
-            self._process = None
-
         if self._client:
             rpc_client = self._client
             await rpc_client.stop()
@@ -3327,6 +3272,15 @@ class CopilotClient:
 
         # Clear models cache
         self._clear_models_cache()
+
+        # Dispose the in-process FFI host and release the loaded native library.
+        if self._ffi_host is not None:
+            try:
+                await asyncio.to_thread(self._ffi_host.dispose)
+            except Exception:
+                logger.debug("Error while disposing in-process FFI host", exc_info=True)
+            self._ffi_host = None
+            self._process = None
 
         # Close TCP socket wrappers without treating them as owned processes.
         if self._process is not None and self._process is not self._cli_process:
@@ -3610,10 +3564,6 @@ class CopilotClient:
                 runtime decides when omitted.
             inference.context_tier: Context window tier for models that support it. Use
                 ``"long_context"`` to pin the session to the long-context tier.
-            inference.service_tier: Service tier preference, such as
-                ``ServiceTierOptions(tier=ServiceTier.FLEX)``. Flex applies only to
-                requests whose model lists ``"flex"`` in ``supported_service_tiers``;
-                omit on resume to keep the session's preference.
             tools.definitions: Custom tools to register with the session.
             system_message: System message configuration.
             tools.available_tools: Allowlist of tools to enable. When specified, only
@@ -3688,11 +3638,9 @@ class CopilotClient:
                 Omitted fields use runtime defaults.
             instructions.refresh_custom_instructions: When True, invalidates the process-wide
                 custom-instruction discovery cache before constructing this new
-                session. Omitted or False retains the cache. Sessions already running
-                in this runtime keep the instructions they resolved from the shared
-                discovery cache until they reload them, even when resumed while still
-                running; instruction discovery may report the updated files. This
-                does not watch files or enable disabled instruction loading.
+                session. Omitted or False retains the cache. Other sessions in this
+                runtime may observe updated instructions on later turns or discovery.
+                This does not watch files or enable disabled instruction loading.
             filesystem.trust_working_directory: Trust the canonical working directory
                 ("session") or persistently for the user ("user"). Omitted leaves
                 existing folder trust unchanged.
@@ -3924,7 +3872,6 @@ class CopilotClient:
         reasoning_summary = (inference or {}).get("reasoning_summary", None)
         enable_experimental_mode = (experiments or {}).get("enable_experimental_mode", None)
         context_tier = (inference or {}).get("context_tier", None)
-        service_tier = (inference or {}).get("service_tier", None)
         tool_definitions = (tools or {}).get("definitions", None)
         tool_search = (tools or {}).get("search", None)
         image_generation = (tools or {}).get("image_generation", None)
@@ -4080,8 +4027,6 @@ class CopilotClient:
             payload["isExperimentalMode"] = enable_experimental_mode
         if context_tier:
             payload["contextTier"] = context_tier
-        if service_tier is not None:
-            payload["serviceTier"] = service_tier.to_dict()
         if tool_definitions is not None:
             payload["tools"] = tool_defs
 
@@ -4779,10 +4724,6 @@ class CopilotClient:
                 runtime decides when omitted.
             inference.context_tier: Context window tier for models that support it. Use
                 ``"long_context"`` to pin the session to the long-context tier.
-            inference.service_tier: Service tier preference, such as
-                ``ServiceTierOptions(tier=ServiceTier.FLEX)``. Flex applies only to
-                requests whose model lists ``"flex"`` in ``supported_service_tiers``;
-                omit on resume to keep the session's preference.
             tools.definitions: Custom tools to register with the session. An empty list
                 replaces the tools previously registered for this session with
                 none; ``None`` leaves them unchanged.
@@ -5095,7 +5036,6 @@ class CopilotClient:
         reasoning_summary = (inference or {}).get("reasoning_summary", None)
         enable_experimental_mode = (experiments or {}).get("enable_experimental_mode", None)
         context_tier = (inference or {}).get("context_tier", None)
-        service_tier = (inference or {}).get("service_tier", None)
         tool_definitions = (tools or {}).get("definitions", None)
         tool_search = (tools or {}).get("search", None)
         image_generation = (tools or {}).get("image_generation", None)
@@ -5244,8 +5184,6 @@ class CopilotClient:
             payload["isExperimentalMode"] = enable_experimental_mode
         if context_tier:
             payload["contextTier"] = context_tier
-        if service_tier is not None:
-            payload["serviceTier"] = service_tier.to_dict()
         if tool_definitions is not None:
             payload["tools"] = tool_defs
         wire_system_message, transform_callbacks = _extract_transform_callbacks(system_message)
@@ -6178,30 +6116,6 @@ class CopilotClient:
                 if subscribed:
                     subscribed = False
                     self._extension_host_state_handlers.remove(observer)
-
-        return unsubscribe
-
-    def _on_auth_changed(
-        self, handler: Callable[[_AccountAuthChangedNotification], Awaitable[None] | None]
-    ) -> HandlerUnsubcribe:
-        """Observe changes to this connection's signed-in account (internal, never a token)."""
-        subscribed = True
-
-        def observer(event: _AccountAuthChangedNotification) -> Awaitable[None] | None:
-            with self._lifecycle_handlers_lock:
-                if not subscribed:
-                    return None
-            return handler(event)
-
-        with self._lifecycle_handlers_lock:
-            self._auth_changed_handlers.append(observer)
-
-        def unsubscribe() -> None:
-            nonlocal subscribed
-            with self._lifecycle_handlers_lock:
-                if subscribed:
-                    subscribed = False
-                    self._auth_changed_handlers.remove(observer)
 
         return unsubscribe
 
@@ -7212,11 +7126,6 @@ class CopilotClient:
             ),
         )
         connection = self._client
-        connection.set_notification_method_handler(
-            "account.authChanged",
-            _AccountAdapter(self, connection).prepare,
-            prepare_inline=True,
-        )
         extension_host_state_lock = asyncio.Lock()
 
         def handle_extension_host_state_changed(params: dict) -> Awaitable[None]:
@@ -7278,7 +7187,7 @@ class CopilotClient:
                 loop = client._loop
                 if loop is not None and not loop.is_closed():
                     try:
-                        client._call_soon_after_notifications(network_adapter.cancel_pending)
+                        loop.call_soon_threadsafe(network_adapter.cancel_pending)
                     except RuntimeError:
                         logger.debug("Event loop closed while handling connection loss")
             if self._client is client:
@@ -7326,13 +7235,12 @@ class CopilotClient:
         with self._github_token_providers_lock:
             self._github_token_providers.clear()
         for session in sessions:
-            session._transport_closed = True
             session._clear_skill_provider()
             session._register_memory_store(None)
         client = self._client
         llm_inference_adapter = self._llm_inference_adapter
         loop = client._loop if client is not None else None
-        if client is not None and loop is not None and not loop.is_closed():
+        if loop is not None and not loop.is_closed():
 
             def cancel_pending_external_tools() -> None:
                 self._ahp_hosts.disconnect()
@@ -7340,12 +7248,10 @@ class CopilotClient:
                     llm_inference_adapter.cancel_pending()
                 for session in sessions:
                     session._cancel_pending_external_tools()
-                    # Queued notifications were dispatched before this callback ran.
-                    session._retire_response_waits(keep_unadmitted=True)
                 self._cancel_pending_shell_authentication_requests()
 
             try:
-                client._call_soon_after_notifications(cancel_pending_external_tools)
+                loop.call_soon_threadsafe(cancel_pending_external_tools)
             except RuntimeError:
                 logger.debug("Event loop closed while handling connection loss")
 

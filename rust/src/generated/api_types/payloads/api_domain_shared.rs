@@ -18,15 +18,15 @@ pub use session_events::{
     ModelProviderKind, ModelProviderRef, OmittedBinaryOmittedReason, PermissionDecisionSource,
     PermissionMode, PermissionPromptRequest, PermissionRule, PermissionSandboxPathGrant,
     PolicyHelperCapabilities, PolicyHelperDiagnostic, PolicyHelperFailure, ProviderQuotaState,
-    ReasoningSummary, RemediationAction, SensitivityLabel, ServiceTierOptions, SessionLimitsConfig,
-    SessionMode, ShutdownType, SkillSource, TaskBlocker, TaskCompletionOutcome,
-    UsageGetMetricsResult, UserInputImageAttachment, UserToolSessionApproval, Verbosity,
+    ReasoningSummary, RemediationAction, SensitivityLabel, SessionLimitsConfig, SessionMode,
+    ShutdownType, SkillSource, TaskBlocker, TaskCompletionOutcome, UsageGetMetricsResult,
+    UserInputImageAttachment, UserToolSessionApproval, Verbosity,
 };
 
 use crate::generated::{lifecycle_diagnostics, session_events};
 use crate::types::{RequestId, SessionEvent, SessionId};
 
-/// Credential-free metadata for a known account, including saved identities and accounts that are not currently available.
+/// One known account, including saved identities and accounts that are not currently authenticated or selectable.
 ///
 /// <div class="warning">
 ///
@@ -36,28 +36,32 @@ use crate::types::{RequestId, SessionEvent, SessionId};
 /// </div>
 #[derive(Debug, Clone, Default)]
 pub struct Account {
-    /// Stable opaque account identifier, shared across credential sources for the same identity. Distinct from a credential selectionId.
+    /// Stable opaque account id used for selection, logout, and forest lineage. Credential sources for the same identified account share one account entry.
     pub account_id: String,
-    /// Human-readable credential source, such as gh or GITHUB_TOKEN, when applicable.
+    /// Whether this is the active account.
+    pub active: bool,
+    /// Human-readable credential source used to authenticate this account, such as `gh` or `GITHUB_TOKEN`.
     pub auth_source: Option<String>,
-    /// Opaque accountId of the base identity, when applicable.
+    /// Opaque accountId of the account this one was derived from; absent for a root account.
     pub derived_from: Option<String>,
-    /// Account availability in the context of this read; not a guarantee of session switch eligibility.
+    /// Canonical availability treatment for this account.
     pub health: Option<AccountHealth>,
     /// Authentication host URL.
     pub host: String,
     /// The provider kind of this account.
     pub kind: AccountKind,
-    /// Human-readable identity and provider label.
+    /// Human-readable identity and provider label owned by the runtime.
     pub label: Option<String>,
-    /// Account login or display identity.
+    /// Authenticated login/username.
     pub login: String,
     /// Human-readable availability or recovery reason.
     pub status_message: Option<String>,
-    /// Whether this is an inference account rather than a base sign-in identity.
+    /// Whether this is an inference account, independently of its current health or selectability. False for base sign-in identities.
     pub supports_inference: bool,
+    /// Whether the account is currently a valid switch target.
+    pub switchable: Option<bool>,
 }
-crate::record_serde::wire_record!(Account { account_id: "accountId", auth_source: "authSource" if is_none, derived_from: "derivedFrom" if is_none, health: "health" if is_none, host: "host", kind: "kind", label: "label" if is_none, login: "login", status_message: "statusMessage" if is_none, supports_inference: "supportsInference" });
+crate::record_serde::wire_record!(Account { account_id: "accountId", active: "active", auth_source: "authSource" if is_none, derived_from: "derivedFrom" if is_none, health: "health" if is_none, host: "host", kind: "kind", label: "label" if is_none, login: "login", status_message: "statusMessage" if is_none, supports_inference: "supportsInference", switchable: "switchable" if is_none });
 
 /// Endpoint URLs from the raw Copilot `/copilot_internal/v2/token` user-response passthrough.
 ///
@@ -1015,6 +1019,29 @@ crate::record_serde::wire_record!(AuthLoginStepDeviceCode {
     kind: "kind",
     user_code: "userCode",
     verification_uri: "verificationUri"
+});
+
+/// An authentication provider offered for interactive login.
+///
+/// <div class="warning">
+///
+/// **Experimental.** This type is part of an experimental wire-protocol surface
+/// and may change or be removed in future SDK or CLI releases.
+///
+/// </div>
+#[derive(Debug, Clone, Default)]
+pub struct AuthProviderDescriptor {
+    /// Whether this transport currently supports signing in with this provider.
+    pub available: bool,
+    /// The authentication provider kind.
+    pub kind: LoginProviderKind,
+    /// Human-readable menu label, owned by the runtime so every consumer renders identical text.
+    pub label: String,
+}
+crate::record_serde::wire_record!(AuthProviderDescriptor {
+    available: "available",
+    kind: "kind",
+    label: "label"
 });
 
 /// Validation error from an authentication attempt.
@@ -2568,17 +2595,8 @@ pub struct CurrentModel {
     pub provider_id: Option<String>,
     /// Reasoning effort level currently applied to the active model, when one is set. Reads `Session.getReasoningEffort()` synchronously after `getSelectedModel()` resolves so the two values are reported as a snapshot.
     pub reasoning_effort: Option<String>,
-    /// Service tier preference recorded on the session. Omitted when no preference was set. This is the preference, not the tier of any particular request: a request uses the standard tier when its resolved model does not advertise the preferred tier.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub service_tier: Option<ServiceTierOptions>,
 }
-crate::record_serde::wire_record!(CurrentModel { activating_auto_tier: "activatingAutoTier" if is_none, auto_tier: "autoTier" if is_none, context_tier: "contextTier" if is_none, fusion_tier: "fusionTier" if is_none, model_id: "modelId" if is_none, pending_auto_tier: "pendingAutoTier" if is_none, plan_base_model_id: "planBaseModelId" if is_none, plan_base_provider_id: "planBaseProviderId" if is_none, provider_id: "providerId" if is_none, reasoning_effort: "reasoningEffort" if is_none, service_tier: "serviceTier" if is_none });
+crate::record_serde::wire_record!(CurrentModel { activating_auto_tier: "activatingAutoTier" if is_none, auto_tier: "autoTier" if is_none, context_tier: "contextTier" if is_none, fusion_tier: "fusionTier" if is_none, model_id: "modelId" if is_none, pending_auto_tier: "pendingAutoTier" if is_none, plan_base_model_id: "planBaseModelId" if is_none, plan_base_provider_id: "planBaseProviderId" if is_none, provider_id: "providerId" if is_none, reasoning_effort: "reasoningEffort" if is_none });
 
 /// A file included in the session debug bundle.
 ///
@@ -5332,15 +5350,6 @@ pub struct Model {
     pub supported_context_tiers: Option<Vec<String>>,
     /// Supported reasoning effort levels (only present if model supports reasoning effort)
     pub supported_reasoning_efforts: Option<Vec<String>>,
-    /// Service tiers this model accepts in addition to the standard tier, for example `flex`. Absent when the model advertises none.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub supported_service_tiers: Option<Vec<String>>,
     /// `true` for a utility model the runtime recognizes: a session on it sends every request as background work. Hosts can run background work, such as titles or summaries, in a session on a utility model. Present only when `models.list` was called with `includeUtilityModels: true`.
     pub utility: Option<bool>,
     /// Model vendor as the Copilot API reports it, for example "Anthropic" or "Azure OpenAI". Open vocabulary, passed through unchanged. It can name the vendor that serves the model instead of the one that built it, or a label that is not a vendor, such as "Experimental". Absent when the Copilot API reports no vendor.
@@ -5350,7 +5359,7 @@ pub struct Model {
     /// Warning text the service requires hosts to surface for this model. Present only when the service published at least one warning.
     pub warning_text: Option<ModelWarningText>,
 }
-crate::record_serde::wire_record!(Model { billing: "billing" if is_none, capabilities: "capabilities", custom_model: "customModel" if is_none, default_reasoning_effort: "defaultReasoningEffort" if is_none, id: "id", info_messages: "infoMessages" if is_none, issues: "issues" if is_none, metadata: "metadata" if is_none, model_picker_category: "modelPickerCategory" if is_none, model_picker_price_category: "modelPickerPriceCategory" if is_none, name: "name", policy: "policy" if is_none, provider: "provider" if is_none, supported_context_tiers: "supportedContextTiers" if is_none, supported_reasoning_efforts: "supportedReasoningEfforts" if is_none, supported_service_tiers: "supportedServiceTiers" if is_none, utility: "utility" if is_none, vendor: "vendor" if is_none, warning_messages: "warningMessages" if is_none, warning_text: "warningText" if is_none });
+crate::record_serde::wire_record!(Model { billing: "billing" if is_none, capabilities: "capabilities", custom_model: "customModel" if is_none, default_reasoning_effort: "defaultReasoningEffort" if is_none, id: "id", info_messages: "infoMessages" if is_none, issues: "issues" if is_none, metadata: "metadata" if is_none, model_picker_category: "modelPickerCategory" if is_none, model_picker_price_category: "modelPickerPriceCategory" if is_none, name: "name", policy: "policy" if is_none, provider: "provider" if is_none, supported_context_tiers: "supportedContextTiers" if is_none, supported_reasoning_efforts: "supportedReasoningEfforts" if is_none, utility: "utility" if is_none, vendor: "vendor" if is_none, warning_messages: "warningMessages" if is_none, warning_text: "warningText" if is_none });
 
 /// Default resolution only needs the catalog billing multiplier.
 ///
@@ -5536,25 +5545,6 @@ crate::record_serde::wire_record!(ModelSelectionSnapshot {
     model_id: "modelId"
 });
 
-/// Filesystem and environment context used to resolve model-picker settings.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct ModelPickerSettingsContext {
-    /// Optional Copilot configuration directory containing persisted settings.
-    pub config_dir: Option<String>,
-    /// Environment variables consulted while resolving model-picker settings.
-    pub environment: serde_json::Value,
-    /// User home directory used when resolving persisted settings.
-    pub home_directory: String,
-}
-crate::record_serde::wire_record!(ModelPickerSettingsContext { config_dir: "configDir" if is_none, environment: "environment", home_directory: "homeDirectory" });
-
 /// The runtime's classification and explanation of a model authorization failure.
 ///
 /// <div class="warning">
@@ -5574,6 +5564,25 @@ crate::record_serde::wire_record!(ModelLoadAuthorizationError {
     kind: "kind",
     message: "message"
 });
+
+/// Filesystem and environment context used to resolve model-picker settings.
+///
+/// <div class="warning">
+///
+/// **Experimental.** This type is part of an experimental wire-protocol surface
+/// and may change or be removed in future SDK or CLI releases.
+///
+/// </div>
+#[derive(Debug, Clone, Default)]
+pub struct ModelPickerSettingsContext {
+    /// Optional Copilot configuration directory containing persisted settings.
+    pub config_dir: Option<String>,
+    /// Environment variables consulted while resolving model-picker settings.
+    pub environment: serde_json::Value,
+    /// User home directory used when resolving persisted settings.
+    pub home_directory: String,
+}
+crate::record_serde::wire_record!(ModelPickerSettingsContext { config_dir: "configDir" if is_none, environment: "environment", home_directory: "homeDirectory" });
 
 /// Adapter-declared policy that tells clients whether discovery may run automatically.
 ///
@@ -5835,8 +5844,6 @@ crate::record_serde::wire_record!(ModelResolveSelectionSettings { effort_level: 
 pub struct ModelSwitchConfirmation {
     /// Current conversation token count before switching models.
     pub current_tokens: f64,
-    /// Display name of the model whose compacted form of the earlier conversation the target model cannot read, present only when switching first needs that model to rewrite it as a text summary, which takes one extra model request. Resubmit the switch with compactionDecision set to compact to rewrite it and switch, or to cancel to keep the current model and history.
-    pub history_conversion_model_display_name: Option<String>,
     /// Effective prompt-token limit with the target model's long_context tier, present only when that tier can fit the conversation and managed policy permits it. Resubmit the switch with contextTier set to long_context to avoid compaction.
     pub long_context_limit: Option<f64>,
     /// Target model token limit used by the compaction preflight.
@@ -5844,28 +5851,7 @@ pub struct ModelSwitchConfirmation {
     /// Display name of the model that requires compaction confirmation.
     pub target_model_display_name: String,
 }
-crate::record_serde::wire_record!(ModelSwitchConfirmation { current_tokens: "currentTokens", history_conversion_model_display_name: "historyConversionModelDisplayName" if is_none, long_context_limit: "longContextLimit" if is_none, target_limit: "targetLimit", target_model_display_name: "targetModelDisplayName" });
-
-/// Next Action Prediction session policy. Omitted or null fields keep their values on update; use false to disable a switch.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct NextActionPredictionOptions {
-    /// In autopilot mode, answer the agent's `ask_user` questions with the suggested reply; defaults to false.
-    pub answer_questions: Option<bool>,
-    /// In autopilot mode, apply suggested steers to the running turn; defaults to false.
-    pub apply_steers: Option<bool>,
-    /// Turns suggestions on where policy and the rollout allow them; defaults to false.
-    pub enabled: Option<bool>,
-    /// The user's consent to read their Work IQ mail, chats and meetings; defaults to false.
-    pub work_iq: Option<bool>,
-}
-crate::record_serde::wire_record!(NextActionPredictionOptions { answer_questions: "answerQuestions" if is_none, apply_steers: "applySteers" if is_none, enabled: "enabled" if is_none, work_iq: "workIq" if is_none });
+crate::record_serde::wire_record!(ModelSwitchConfirmation { current_tokens: "currentTokens", long_context_limit: "longContextLimit" if is_none, target_limit: "targetLimit", target_model_display_name: "targetModelDisplayName" });
 
 /// External tool call of the session or one of its sub-agents that is still waiting for session.tools.handlePendingToolCall.
 ///
@@ -6229,39 +6215,6 @@ pub struct UIPluginActivationSnapshot {
 }
 crate::record_serde::wire_record!(UIPluginActivationSnapshot { context: "context", fingerprint: "fingerprint", inventory: "inventory", plugins: "plugins", repository_live_plugin_paths: "repositoryLivePluginPaths" if is_none, resolution_failure: "resolutionFailure" if is_none, warnings: "warnings" });
 
-/// Current status of the session's runtime-owned pull request automation controller.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct PrAutoStatusResult {
-    /// Whether a pull request automation controller is currently active.
-    pub active: bool,
-    /// Reason the controller is blocked, when state is blocked.
-    pub blocked_reason: Option<String>,
-    /// Target goal for the watched pull request, when configured.
-    pub goal: Option<PrAutoGoal>,
-    /// Most recently observed pull request head commit SHA.
-    pub head_sha: Option<String>,
-    /// Pull request number, when configured.
-    pub number: Option<i64>,
-    /// Repository owner for the watched pull request, when configured.
-    pub owner: Option<String>,
-    /// Repository name for the watched pull request, when configured.
-    pub repo: Option<String>,
-    /// Current lifecycle state of the controller.
-    pub state: PrAutoState,
-    /// Concise human-readable status summary.
-    pub summary: Option<String>,
-    /// Current wake transport mode.
-    pub transport_mode: Option<PrAutoTransportMode>,
-}
-crate::record_serde::wire_record!(PrAutoStatusResult { active: "active", blocked_reason: "blockedReason" if is_none, goal: "goal" if is_none, head_sha: "headSha" if is_none, number: "number" if is_none, owner: "owner" if is_none, repo: "repo" if is_none, state: "state", summary: "summary" if is_none, transport_mode: "transportMode" if is_none });
-
 /// Opt into native CAPI image generation.
 ///
 /// <div class="warning">
@@ -6308,6 +6261,13 @@ pub struct ProtocolImageGenerationOptions {
 crate::record_serde::wire_record!(ProtocolImageGenerationOptions { enabled: "enabled" if is_none, save_to_disk: "saveToDisk" if is_none, watermark: "watermark" if is_none });
 
 /// Opt into programmatic tool calling.
+///
+/// <div class="warning">
+///
+/// **Experimental.** This type is part of an experimental wire-protocol surface
+/// and may change or be removed in future SDK or CLI releases.
+///
+/// </div>
 #[derive(Debug, Clone, Default)]
 pub struct ProtocolProgrammaticToolCallingOptions {
     /// Opt in to programmatic tool calling, which exposes the `run_program` tool so the model
@@ -6478,46 +6438,6 @@ crate::record_serde::wire_record!(SandboxCredentialsConfig {
     env_vars: "envVars"
 });
 
-/// Platform-specific filesystem rules appended to the common filesystem lists when the execution host matches that OS.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct SandboxConfigUserPolicyFilesystemPlatform {
-    /// Paths explicitly denied on this execution OS.
-    pub denied_paths: Option<Vec<String>>,
-    /// Paths granted enumerate-only access on this execution OS. Honored only on Windows hosts with the `filesystem_enumeration` capability; ignored elsewhere.
-    pub enumerate_paths: Option<Vec<String>>,
-    /// Paths granted read-only access on this execution OS.
-    pub readonly_paths: Option<Vec<String>>,
-    /// Paths granted read/write access on this execution OS.
-    pub readwrite_paths: Option<Vec<String>>,
-}
-crate::record_serde::wire_record!(SandboxConfigUserPolicyFilesystemPlatform { denied_paths: "deniedPaths" if is_none, enumerate_paths: "enumeratePaths" if is_none, readonly_paths: "readonlyPaths" if is_none, readwrite_paths: "readwritePaths" if is_none });
-
-/// Sparse per-execution-OS filesystem path branches merged after the common lists before policy composition.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct SandboxConfigUserPolicyFilesystemPlatforms {
-    /// Filesystem rules applied when the execution host is Linux (including native WSL runtimes).
-    pub linux: Option<SandboxConfigUserPolicyFilesystemPlatform>,
-    /// Filesystem rules applied when the execution host is macOS.
-    pub macos: Option<SandboxConfigUserPolicyFilesystemPlatform>,
-    /// Filesystem rules applied when the execution host is Windows.
-    pub windows: Option<SandboxConfigUserPolicyFilesystemPlatform>,
-}
-crate::record_serde::wire_record!(SandboxConfigUserPolicyFilesystemPlatforms { linux: "linux" if is_none, macos: "macos" if is_none, windows: "windows" if is_none });
-
 /// Filesystem rules to merge into the base policy.
 ///
 /// <div class="warning">
@@ -6532,14 +6452,12 @@ pub struct SandboxConfigUserPolicyFilesystem {
     pub denied_paths: Option<Vec<String>>,
     /// Paths granted enumerate-only access: sandboxed commands can list these directories without reading the files in them. Honored only on Windows hosts with the `filesystem_enumeration` capability; ignored elsewhere. An entry at or under a read-only, read-write, or denied path is ignored, so it never narrows a grant or reopens a denial.
     pub enumerate_paths: Option<Vec<String>>,
-    /// Optional per-execution-OS filesystem path branches (`windows`, `linux`, `macos`) appended to the common lists on the matching execution host.
-    pub platforms: Option<SandboxConfigUserPolicyFilesystemPlatforms>,
     /// Paths granted read-only access.
     pub readonly_paths: Option<Vec<String>>,
     /// Paths granted read/write access.
     pub readwrite_paths: Option<Vec<String>>,
 }
-crate::record_serde::wire_record!(SandboxConfigUserPolicyFilesystem { denied_paths: "deniedPaths" if is_none, enumerate_paths: "enumeratePaths" if is_none, platforms: "platforms" if is_none, readonly_paths: "readonlyPaths" if is_none, readwrite_paths: "readwritePaths" if is_none });
+crate::record_serde::wire_record!(SandboxConfigUserPolicyFilesystem { denied_paths: "deniedPaths" if is_none, enumerate_paths: "enumeratePaths" if is_none, readonly_paths: "readonlyPaths" if is_none, readwrite_paths: "readwritePaths" if is_none });
 
 /// HTTP proxy configuration for sandboxed traffic.
 ///
@@ -6835,26 +6753,6 @@ pub struct ServerSkill {
     pub user_invocable: bool,
 }
 crate::record_serde::wire_record!(ServerSkill { argument_hint: "argumentHint" if is_none, command_name: "commandName" if is_none, description: "description", enabled: "enabled", name: "name", path: "path" if is_none, plugin_id: "pluginId" if is_none, project_path: "projectPath" if is_none, source: "source", user_invocable: "userInvocable" });
-
-/// One resolved credential owner's selection and credential-free identity.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct SessionAuthState {
-    /// Public identity from the same resolved account. Contains no credential.
-    pub auth_info: AuthIdentity,
-    /// Opaque credential-source identity, independent of Copilot user metadata.
-    pub selection_id: String,
-}
-crate::record_serde::wire_record!(SessionAuthState {
-    auth_info: "authInfo",
-    selection_id: "selectionId"
-});
 
 /// Public-facing projection of workspace metadata for SDK / TUI consumers
 #[derive(Debug, Clone, Default)]
@@ -8712,6 +8610,47 @@ impl<'de> Deserialize<'de> for ProviderConfigWireApi {
         Ok(match index {
             0 => Self::Completions,
             1 => Self::Responses,
+            _ => Self::Unknown,
+        })
+    }
+}
+
+/// A provider a consumer may interactively sign in with.
+///
+/// <div class="warning">
+///
+/// **Experimental.** This type is part of an experimental wire-protocol surface
+/// and may change or be removed in future SDK or CLI releases.
+///
+/// </div>
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub enum LoginProviderKind {
+    /// OAuth github.com sign-in, in the browser (web loopback + PKCE) or by device code — see the login method.
+    #[serde(rename = "gitHub")]
+    GitHub,
+    /// A GitHub Enterprise Cloud account on a non-github.com host, e.g. *.ghe.com; the host is supplied interactively through the input-required step.
+    #[serde(rename = "gitHubEnterpriseCloud")]
+    GitHubEnterpriseCloud,
+    /// Microsoft Entra sign-in that derives service accounts from a base identity.
+    #[serde(rename = "entra")]
+    Entra,
+    /// Unknown variant for forward compatibility.
+    #[default]
+    #[serde(other)]
+    Unknown,
+}
+impl<'de> Deserialize<'de> for LoginProviderKind {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let index = crate::enum_serde::deserialize_variant(
+            deserializer,
+            "LoginProviderKind",
+            &["gitHub", "gitHubEnterpriseCloud", "entra", "Unknown"],
+            Some(3),
+        )?;
+        Ok(match index {
+            0 => Self::GitHub,
+            1 => Self::GitHubEnterpriseCloud,
+            2 => Self::Entra,
             _ => Self::Unknown,
         })
     }
@@ -13985,145 +13924,6 @@ impl<'de> Deserialize<'de> for PluginInstallStagingMode {
         Ok(match index {
             0 => Self::External,
             1 => Self::DestinationSibling,
-            _ => Self::Unknown,
-        })
-    }
-}
-
-/// Target completion goal for a runtime-owned pull request automation controller.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum PrAutoGoal {
-    /// Drive the pull request to green checks, resolved feedback, and no merge conflicts without merging.
-    #[serde(rename = "green")]
-    Green,
-    /// Drive the pull request to green and merge it once all requirements pass.
-    #[serde(rename = "merge")]
-    Merge,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for PrAutoGoal {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "PrAutoGoal",
-            &["green", "merge", "Unknown"],
-            Some(2),
-        )?;
-        Ok(match index {
-            0 => Self::Green,
-            1 => Self::Merge,
-            _ => Self::Unknown,
-        })
-    }
-}
-
-/// Lifecycle state of the session's runtime-owned pull request automation controller.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum PrAutoState {
-    /// No pull request automation controller is active for this session.
-    #[serde(rename = "idle")]
-    Idle,
-    /// The controller is watching the pull request for state changes.
-    #[serde(rename = "observing")]
-    Observing,
-    /// The controller identified an actionable change for the current pull request head.
-    #[serde(rename = "actionPending")]
-    ActionPending,
-    /// The controller stopped because human intervention or an external prerequisite is required.
-    #[serde(rename = "blocked")]
-    Blocked,
-    /// The pull request reached its requested goal.
-    #[serde(rename = "complete")]
-    Complete,
-    /// The controller was explicitly stopped.
-    #[serde(rename = "stopped")]
-    Stopped,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for PrAutoState {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "PrAutoState",
-            &[
-                "idle",
-                "observing",
-                "actionPending",
-                "blocked",
-                "complete",
-                "stopped",
-                "Unknown",
-            ],
-            Some(6),
-        )?;
-        Ok(match index {
-            0 => Self::Idle,
-            1 => Self::Observing,
-            2 => Self::ActionPending,
-            3 => Self::Blocked,
-            4 => Self::Complete,
-            5 => Self::Stopped,
-            _ => Self::Unknown,
-        })
-    }
-}
-
-/// Current wake transport mode for the pull request automation controller.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum PrAutoTransportMode {
-    /// Listening for real-time GitHub pull request events over server-sent events.
-    #[serde(rename = "sse")]
-    Sse,
-    /// Using paced polling because the event stream is unavailable or disabled.
-    #[serde(rename = "pollingFallback")]
-    PollingFallback,
-    /// No wake transport is currently running.
-    #[serde(rename = "inactive")]
-    Inactive,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for PrAutoTransportMode {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "PrAutoTransportMode",
-            &["sse", "pollingFallback", "inactive", "Unknown"],
-            Some(3),
-        )?;
-        Ok(match index {
-            0 => Self::Sse,
-            1 => Self::PollingFallback,
-            2 => Self::Inactive,
             _ => Self::Unknown,
         })
     }

@@ -550,6 +550,8 @@ type PermissionInvocation struct {
 	ManagedSettingsEnabled bool
 	// ProgramToolCallID identifies the owning program invocation, or is nil for
 	// ordinary requests.
+	//
+	// Experimental: this API may change or be removed.
 	ProgramToolCallID *string
 }
 
@@ -719,11 +721,6 @@ type MCPAuthHandler func(request MCPAuthRequest, invocation MCPAuthInvocation) (
 // omitted. Return MCPAuthResultRuntimeRefresh only for an advertised Refresh.
 // Other requests retain the host's existing token or cancellation policy.
 type MCPAuthRuntimeRefreshHandler func(request MCPAuthRequest, invocation MCPAuthInvocation, runtimeRefreshSupported bool) (*MCPAuthResult, error)
-
-// MCPAuthConfiguredScopeHandler opts into receiving server-configured OAuth scopes
-// alongside runtime-owned refresh support without changing legacy MCPAuthRequest or
-// MCPAuthInvocation positional literals. configuredScope is nil when omitted.
-type MCPAuthConfiguredScopeHandler func(request MCPAuthRequest, invocation MCPAuthInvocation, runtimeRefreshSupported bool, configuredScope *string) (*MCPAuthResult, error)
 
 // UserInputRequest represents a request for user input from the agent
 type UserInputRequest struct {
@@ -1991,8 +1988,6 @@ type sessionOptions struct {
 	// OnPermissionRequestWithEnvelope overrides the other permission decision
 	// handlers when non-nil, preserving the complete permission envelope.
 	OnPermissionRequestWithEnvelope PermissionHandlerWithEnvelopeFunc
-	// OnMCPAuthWithConfiguredScope overrides OnMCPAuthRuntimeRefresh and OnMCPAuthRequest when non-nil.
-	OnMCPAuthWithConfiguredScope MCPAuthConfiguredScopeHandler
 	// OnMCPAuthRuntimeRefresh overrides OnMCPAuthRequest when non-nil.
 	OnMCPAuthRuntimeRefresh MCPAuthRuntimeRefreshHandler
 	// AutoModeRecovery enrolls in runtime-owned active-request recovery.
@@ -2028,13 +2023,6 @@ type sessionOptions struct {
 	// ContextTier pins the session to a context window tier for models that support it.
 	// Use ContextTierDefault or ContextTierLongContext for the currently known tiers.
 	ContextTier ContextTier
-	// ServiceTier sets the session's service tier preference. Nil omits the option,
-	// keeping the session's current preference on resume. Flex applies only to requests
-	// whose resolved model lists "flex" in ModelInfo.SupportedServiceTiers; otherwise
-	// requests use the standard tier.
-	//
-	// Experimental: ServiceTier is part of an experimental API and may change or be removed.
-	ServiceTier *ServiceTierOptions
 	// ConfigDirectory overrides the default configuration directory location.
 	// When specified, the session will use this directory for storing config and state.
 	ConfigDirectory string
@@ -2228,10 +2216,8 @@ type sessionOptions struct {
 	SkipCustomInstructions *bool
 	// RefreshCustomInstructions, when true, invalidates the process-wide custom-instruction
 	// discovery cache before constructing this new session. Nil or false retains the cache.
-	// Sessions already running in this runtime keep the instructions they resolved from
-	// the shared discovery cache until they reload them, even when resumed while still
-	// running; instruction discovery may report the updated files. It does not watch
-	// files or enable disabled instruction loading.
+	// Other sessions in this runtime may observe updated instructions on later turns
+	// or discovery. It does not watch files or enable disabled instruction loading.
 	RefreshCustomInstructions *bool
 	// CustomAgentsLocalOnly, when non-nil, restricts custom agents to those
 	// defined locally. See also [ClientOptions.Mode] = [ModeEmpty].
@@ -2993,8 +2979,6 @@ type resumeOptions struct {
 	// OnPermissionRequestWithEnvelope overrides the other permission decision
 	// handlers when non-nil, preserving the complete permission envelope.
 	OnPermissionRequestWithEnvelope PermissionHandlerWithEnvelopeFunc
-	// OnMCPAuthWithConfiguredScope overrides OnMCPAuthRuntimeRefresh and OnMCPAuthRequest when non-nil.
-	OnMCPAuthWithConfiguredScope MCPAuthConfiguredScopeHandler
 	// OnMCPAuthRuntimeRefresh overrides OnMCPAuthRequest when non-nil.
 	OnMCPAuthRuntimeRefresh MCPAuthRuntimeRefreshHandler
 	// AutoModeRecovery enrolls in runtime-owned active-request recovery.
@@ -3117,13 +3101,6 @@ type resumeOptions struct {
 	// ContextTier pins the session to a context window tier for models that support it.
 	// Use ContextTierDefault or ContextTierLongContext for the currently known tiers.
 	ContextTier ContextTier
-	// ServiceTier sets the session's service tier preference. Nil omits the option,
-	// keeping the session's current preference on resume. Flex applies only to requests
-	// whose resolved model lists "flex" in ModelInfo.SupportedServiceTiers; otherwise
-	// requests use the standard tier.
-	//
-	// Experimental: ServiceTier is part of an experimental API and may change or be removed.
-	ServiceTier *ServiceTierOptions
 	// OnPermissionRequest is an optional handler for permission requests from the server.
 	// When nil, permission requests are surfaced as events and left pending for the
 	// consumer to resolve via pending permission RPCs.
@@ -3951,7 +3928,6 @@ type createSessionRequest struct {
 	ReasoningEffort                    string                         `json:"reasoningEffort,omitempty"`
 	ReasoningSummary                   ReasoningSummary               `json:"reasoningSummary,omitempty"`
 	ContextTier                        ContextTier                    `json:"contextTier,omitempty"`
-	ServiceTier                        *ServiceTierOptions            `json:"serviceTier,omitempty"`
 	Tools                              []sdkToolDefinition            `json:"tools,omitzero"`
 	SystemMessage                      *SystemMessageConfig           `json:"systemMessage,omitempty"`
 	AvailableTools                     []string                       `json:"availableTools"`
@@ -4076,7 +4052,6 @@ type resumeSessionRequest struct {
 	ReasoningEffort                    string                         `json:"reasoningEffort,omitempty"`
 	ReasoningSummary                   ReasoningSummary               `json:"reasoningSummary,omitempty"`
 	ContextTier                        ContextTier                    `json:"contextTier,omitempty"`
-	ServiceTier                        *ServiceTierOptions            `json:"serviceTier,omitempty"`
 	Tools                              []sdkToolDefinition            `json:"tools,omitzero"`
 	SystemMessage                      *SystemMessageConfig           `json:"systemMessage,omitempty"`
 	AvailableTools                     []string                       `json:"availableTools"`

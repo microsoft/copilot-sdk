@@ -95,7 +95,7 @@ class TestModeHandlers:
 
         try:
             await session.rpc.mode.set(ModeSetRequest(mode=SessionMode.PLAN))
-            response = await session.send_and_wait(PLAN_PROMPT, timeout=float("inf"))
+            response = await session.send_and_wait(PLAN_PROMPT)
 
             assert len(exit_plan_mode_requests) == 1
             request = exit_plan_mode_requests[0]
@@ -104,10 +104,10 @@ class TestModeHandlers:
             assert request["recommendedAction"] == "interactive"
             assert request.get("planContent") is not None
 
-            requested = await requested_event
+            requested = await asyncio.wait_for(requested_event, timeout=30.0)
             assert requested.data.summary == PLAN_SUMMARY
 
-            completed = await completed_event
+            completed = await asyncio.wait_for(completed_event, timeout=30.0)
             assert completed.data.approved is True
             assert completed.data.selected_action == ExitPlanModeAction.INTERACTIVE
             assert completed.data.feedback == "Approved by the Python E2E test"

@@ -84,7 +84,7 @@ class ElicitationMultiClientContext:
         self._client2 = CopilotClient(
             mode="coding-agent",
             runtime=RuntimeConnection.for_tcp(
-                "127.0.0.1", self._actual_port, connection_token="py-tcp-shared-test-token"
+                "localhost", self._actual_port, connection_token="py-tcp-shared-test-token"
             ),
         )
 
@@ -140,7 +140,7 @@ class ElicitationMultiClientContext:
         return CopilotClient(
             mode="coding-agent",
             runtime=RuntimeConnection.for_tcp(
-                "127.0.0.1", self._actual_port, connection_token="py-tcp-shared-test-token"
+                "localhost", self._actual_port, connection_token="py-tcp-shared-test-token"
             ),
         )
 
@@ -224,7 +224,7 @@ class TestUiElicitationMultiClient:
         )
 
         try:
-            await commands_changed.wait()
+            await asyncio.wait_for(commands_changed.wait(), timeout=15.0)
             assert captured
             commands = captured[-1].commands or []
             assert any(c.name == "deploy" and c.description == "Deploy the app" for c in commands)
@@ -268,7 +268,7 @@ class TestUiElicitationMultiClient:
             interaction={"on_elicitation_request": handler},
         )
 
-        await cap_enabled.wait()
+        await asyncio.wait_for(cap_enabled.wait(), timeout=15.0)
         unsub_enabled()
         assert session1.capabilities.get("ui", {}).get("elicitation") is True
 
@@ -287,6 +287,6 @@ class TestUiElicitationMultiClient:
         # Force-stop client 3 â€” destroys the socket, triggering server-side cleanup
         await client3.force_stop()
 
-        await cap_disabled.wait()
+        await asyncio.wait_for(cap_disabled.wait(), timeout=15.0)
         unsub_disabled()
         assert session1.capabilities.get("ui", {}).get("elicitation") is False

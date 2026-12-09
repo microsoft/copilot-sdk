@@ -226,7 +226,7 @@ func (c *Client) applyResumeDefaultsForMode(config *resumeOptions) {
 // four overridable feature flags default to safe values; caller values win.
 // plugins.installed=[] is unconditional in empty mode. skills.includedBuiltinSkills
 // defaults to [] but callers can explicitly allow selected runtime-bundled skills.
-func (c *Client) updateSessionOptionsForMode(ctx context.Context, session *Session, base optBackInFields, deleteOnFailure bool) (*rpc.SessionUpdateOptionsParams, error) {
+func (c *Client) updateSessionOptionsForMode(ctx context.Context, session *Session, base optBackInFields, deleteOnFailure bool) error {
 	patch := &rpc.SessionUpdateOptionsParams{}
 	hasAny := false
 	if c.options.Mode == ModeEmpty {
@@ -273,11 +273,11 @@ func (c *Client) updateSessionOptionsForMode(ctx context.Context, session *Sessi
 		hasAny = true
 	}
 	if !hasAny {
-		return nil, nil
+		return nil
 	}
 	if _, err := session.RPC.Options.Update(ctx, patch); err != nil {
 		if deleteOnFailure {
-			return nil, c.cleanupFailedSession(ctx, session,
+			return c.cleanupFailedSession(ctx, session,
 				fmt.Errorf("failed to apply mode-specific session options: %w", err), true, true)
 		}
 		// The runtime session exists but the post-create options patch
@@ -287,9 +287,9 @@ func (c *Client) updateSessionOptionsForMode(ctx context.Context, session *Sessi
 		c.sessionsMux.Lock()
 		delete(c.sessions, session.SessionID)
 		c.sessionsMux.Unlock()
-		return nil, fmt.Errorf("failed to apply mode-specific session options: %w", err)
+		return fmt.Errorf("failed to apply mode-specific session options: %w", err)
 	}
-	return patch, nil
+	return nil
 }
 
 // optBackInFields is the subset of sessionOptions / resumeOptions shared

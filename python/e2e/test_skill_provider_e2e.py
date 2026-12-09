@@ -120,8 +120,7 @@ class TestSkillProviders:
 
             message = await session.send_and_wait(
                 "Use the skill tool to load the file-notes skill and the "
-                "provider-audit skill, then reply with both verification words.",
-                timeout=float("inf"),
+                "provider-audit skill, then reply with both verification words."
             )
 
             assert provider.reads == ["provider-audit"]
@@ -158,8 +157,7 @@ class TestSkillProviders:
         try:
             # A completed turn persists the session so that it can be resumed after disconnecting.
             await first.send_and_wait(
-                "Without using any tools or skills, reply with exactly REBIND_READY.",
-                timeout=float("inf"),
+                "Without using any tools or skills, reply with exactly REBIND_READY."
             )
         finally:
             await first.disconnect()
@@ -175,8 +173,7 @@ class TestSkillProviders:
         try:
             message = await session.send_and_wait(
                 "Use the skill tool to load the rebind-check skill, "
-                "then reply with its verification word.",
-                timeout=float("inf"),
+                "then reply with its verification word."
             )
 
             assert replacement.reads == ["rebind-check"]
@@ -217,8 +214,7 @@ class TestSkillProviders:
         try:
             message = await session.send_and_wait(
                 "Use the skill tool to load the broken-lookup skill. "
-                "If loading fails, reply with exactly LOAD_FAILED.",
-                timeout=float("inf"),
+                "If loading fails, reply with exactly LOAD_FAILED."
             )
 
             assert "broken-lookup" in provider.reads
@@ -254,8 +250,7 @@ class TestSkillProviders:
         try:
             message = await session.send_and_wait(
                 "Use the skill tool to load the vanished-lookup skill. "
-                "If loading fails, reply with exactly LOAD_FAILED.",
-                timeout=float("inf"),
+                "If loading fails, reply with exactly LOAD_FAILED."
             )
 
             assert "vanished-lookup" in provider.reads
@@ -343,9 +338,9 @@ class TestSkillProviders:
         # cancellation matters here.
         listing = asyncio.create_task(session.rpc.skills.list())
         try:
-            await entered.wait()
+            await asyncio.wait_for(entered.wait(), timeout=30)
             await session.disconnect()
-            await cancelled.wait()
+            await asyncio.wait_for(cancelled.wait(), timeout=10)
         finally:
             listing.cancel()
             await asyncio.gather(listing, return_exceptions=True)

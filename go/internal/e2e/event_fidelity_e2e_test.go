@@ -1,11 +1,13 @@
 package e2e
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	copilot "github.com/microsoft/copilot-sdk/go/v2"
 	"github.com/microsoft/copilot-sdk/go/v2/internal/e2e/testharness"
@@ -34,7 +36,7 @@ func TestEventFidelityE2E(t *testing.T) {
 			mu.Unlock()
 		})
 
-		if _, err := session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{
+		if _, err := session.SendAndWait(t.Context(), copilot.MessageOptions{
 			Prompt: "What is 5+5? Reply with just the number.",
 		}); err != nil {
 			t.Fatalf("SendAndWait failed: %v", err)
@@ -89,7 +91,7 @@ func TestEventFidelityE2E(t *testing.T) {
 			mu.Unlock()
 		})
 
-		if _, err := session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{
+		if _, err := session.SendAndWait(t.Context(), copilot.MessageOptions{
 			Prompt: "What is 5+5? Reply with just the number.",
 		}); err != nil {
 			t.Fatalf("SendAndWait failed: %v", err)
@@ -139,7 +141,8 @@ func TestEventFidelityE2E(t *testing.T) {
 		t.Cleanup(pendingModified.Close)
 		t.Cleanup(finalAssistant.Close)
 
-		waitCtx := testDeadlineContext(t)
+		waitCtx, cancel := context.WithTimeout(t.Context(), 60*time.Second)
+		defer cancel()
 
 		if _, err := session.Send(waitCtx, copilot.MessageOptions{
 			Prompt: "What is 9+9? Reply with just the number.",
@@ -180,7 +183,7 @@ func TestEventFidelityE2E(t *testing.T) {
 		}
 		t.Cleanup(func() { _ = session.Disconnect() })
 
-		if _, err := session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{
+		if _, err := session.SendAndWait(t.Context(), copilot.MessageOptions{
 			Prompt: "Read the file 'order.txt' and tell me what the number is.",
 		}); err != nil {
 			t.Fatalf("SendAndWait failed: %v", err)
@@ -291,7 +294,7 @@ func TestEventFidelityE2E(t *testing.T) {
 			mu.Unlock()
 		})
 
-		if _, err := session.SendAndWait(testDeadlineContext(t), copilot.MessageOptions{
+		if _, err := session.SendAndWait(t.Context(), copilot.MessageOptions{
 			Prompt: "What is 5+5? Reply with just the number.",
 		}); err != nil {
 			t.Fatalf("SendAndWait failed: %v", err)

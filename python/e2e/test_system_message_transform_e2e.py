@@ -43,9 +43,7 @@ class TestSystemMessageTransform:
 
         write_file(ctx.work_dir, "test.txt", "Hello transform!")
 
-        await session.send_and_wait(
-            "Read the contents of test.txt and tell me what it says", timeout=float("inf")
-        )
+        await session.send_and_wait("Read the contents of test.txt and tell me what it says")
 
         # Both transform callbacks should have been invoked
         assert len(identity_contents) > 0
@@ -78,7 +76,7 @@ class TestSystemMessageTransform:
 
         write_file(ctx.work_dir, "hello.txt", "Hello!")
 
-        await session.send_and_wait("Read the contents of hello.txt", timeout=float("inf"))
+        await session.send_and_wait("Read the contents of hello.txt")
 
         # Verify the transform result was actually applied to the system message
         traffic = await ctx.get_exchanges()

@@ -6,6 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization.Metadata;
 using System.Text.RegularExpressions;
 using Microsoft.Copilot.Rpc;
 using Microsoft.Extensions.Logging;
@@ -450,14 +451,13 @@ public sealed partial class CopilotClient
         }
     }
 
-    private void CaptureAhpSession<T>(CopilotSession session, T request, AppliedSessionOptions? appliedOptions)
+    private void CaptureAhpSession<T>(CopilotSession session, T request, JsonTypeInfo<T> typeInfo, AppliedSessionOptions? appliedOptions)
     {
         AhpHandoff[] entries;
         lock (_ahpGate)
             entries = _ahpHandoffs.Values.Where(entry => entry.SessionId == session.SessionId && entry.Configs is not null).ToArray();
         if (entries.Length == 0) return;
-        // Avoid initializing request metadata on the ordinary create/resume path.
-        var config = JsonSerializer.SerializeToNode(request, typeof(T), ClientJsonContext.Default)!.AsObject();
+        var config = JsonSerializer.SerializeToNode(request, typeInfo)!.AsObject();
         // These settings are sent by the post-create options patch, never in
         // the create or resume request, so record the values that patch applied.
         if (appliedOptions?.SkipCustomInstructions is { } skipCustomInstructions)
@@ -466,8 +466,6 @@ public sealed partial class CopilotClient
             SetAhpSetting(config, "coauthorEnabled", JsonValue.Create(coauthorEnabled));
         if (appliedOptions?.ManageScheduleEnabled is { } manageScheduleEnabled)
             SetAhpSetting(config, "manageScheduleEnabled", JsonValue.Create(manageScheduleEnabled));
-        if (appliedOptions?.IncludedBuiltinSkills is { } includedBuiltinSkills)
-            SetAhpSetting(config, "includedBuiltinSkills", JsonSerializer.SerializeToNode(includedBuiltinSkills, TypesJsonContext.Default.StringArray));
         var snapshot = JsonSerializer.SerializeToElement(config, TypesJsonContext.Default.JsonObject);
         lock (_ahpGate)
             foreach (var entry in entries)
@@ -509,7 +507,6 @@ public sealed partial class CopilotClient
             "memory" => ("state", "memory"),
             "pluginDirectories" => ("plugins", "directories"),
             "skillDirectories" => ("skills", "directories"),
-            "includedBuiltinSkills" => ("skills", "includedBuiltinSkills"),
             "agentDirectories" => ("agents", "directories"),
             "hookDirectories" => ("hooks", "directories"),
             "instructionDirectories" => ("instructions", "directories"),

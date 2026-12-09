@@ -358,14 +358,7 @@ pub async fn start_for_client<E>(
 where
     E: From<Error>,
 {
-    start_configured(
-        options,
-        None,
-        client_type,
-        StartupAuth::default(),
-        validate_image,
-    )
-    .await
+    start_configured(options, None, client_type, validate_image).await
 }
 
 /// Start the native CLI with host defaults applied before connection admission.
@@ -381,31 +374,13 @@ pub async fn start_with_host_configuration<E>(
 where
     E: From<Error>,
 {
-    start_configured(
-        options,
-        Some(configuration),
-        client_type,
-        StartupAuth::default(),
-        validate_image,
-    )
-    .await
+    start_configured(options, Some(configuration), client_type, validate_image).await
 }
 
-/// Startup authentication for the repository's CLI-owned host.
-#[derive(Default)]
-pub struct StartupAuth {
-    /// Apply CLI startup policy even when no live process auth owner is supplied.
-    pub cli_host: bool,
-    /// The host environment variable to read; never the credential itself.
-    pub token_env_var: Option<String>,
-}
-
-/// Start the native CLI with its host defaults and startup auth before admission.
-pub async fn start_configured<E>(
+async fn start_configured<E>(
     options: ClientOptions,
     configuration: Option<Value>,
     client_type: Option<&str>,
-    auth: StartupAuth,
     validate_image: impl FnOnce(&Client) -> Result<(), E>,
 ) -> Result<Client, E>
 where
@@ -429,8 +404,6 @@ where
     let client = Box::pin(async move {
         let mut options = options.into_startup()?;
         options.in_process_host_configuration = configuration;
-        options.in_process_cli_host = auth.cli_host;
-        options.in_process_auth_token_env_var = auth.token_env_var;
         Client::start_with_options(options, Some(integration_id), client_type).await
     })
     .await

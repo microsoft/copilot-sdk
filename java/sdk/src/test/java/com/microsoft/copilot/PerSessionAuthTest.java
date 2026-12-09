@@ -134,12 +134,11 @@ public class PerSessionAuthTest {
     }
 
     @Test
-    @CaptureExpectedExceptions
     void shouldFailWithInvalidToken() throws Exception {
         setupCopilotUsers();
 
         try (CopilotClient client = createAuthTestClient()) {
-            Exception ex = ExpectedExceptionLogs.assertThrows(Exception.class, () -> {
+            Exception ex = assertThrows(Exception.class, () -> {
                 CopilotSession session = client.createSession(ctx.newSessionConfig()
                         .setGitHub(ctx.newSessionConfig().getGitHub().setToken("invalid-token")).setPermissions(
                                 ctx.newSessionConfig().getPermissions().setOnRequest(PermissionHandler.APPROVE_ALL)))
@@ -148,8 +147,6 @@ public class PerSessionAuthTest {
             });
 
             assertNotNull(ex);
-            assertInstanceOf(JsonRpcException.class, ex.getCause());
-            assertTrue(ex.getCause().getMessage().contains("401"), ex.toString());
         }
     }
 }

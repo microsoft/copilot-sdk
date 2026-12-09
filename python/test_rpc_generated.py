@@ -1,10 +1,6 @@
 """Tests for generated RPC method behavior."""
 
 import json
-import os
-import subprocess
-import sys
-import time
 import typing
 from copy import deepcopy
 from datetime import UTC, datetime, timedelta
@@ -12,10 +8,8 @@ from inspect import Parameter, signature
 from unittest.mock import AsyncMock, Mock
 
 import pytest
-from dateutil.parser import ParserError, parse
 
 from copilot._generated import rpc as generated_rpc
-from copilot._generated import session_events as generated_events
 from copilot._generated.rpc import (
     RPC,
     CustomizationReloadOutcome,
@@ -35,7 +29,6 @@ from copilot._generated.rpc import (
     UserSettingsProblemsRequest,
     UserSettingsSetRequest,
     UserSettingsValidateRequest,
-    UserSettingsWriteAllIfUnchangedRequest,
     UserSettingsWriteAllRequest,
     UserSettingsWriteKeyRequest,
     _AgentGeneratedMetadata,
@@ -52,10 +45,7 @@ from copilot._generated.rpc import (
 )
 from copilot._jsonrpc import JsonRpcClient
 from copilot.rpc import (
-    Account,
-    AccountGetQuotaRequest,
-    AccountLogoutRequest,
-    AuthInfoType,
+    AccountsGetActiveResult,
     AutopilotObjectiveState,
     AutopilotObjectiveStatus,
     BuiltinToolInputSchemaType,
@@ -63,7 +53,6 @@ from copilot.rpc import (
     CommandsApi,
     CommandsInvokeRequest,
     CommandsRespondToQueuedCommandRequest,
-    CopilotUserResponse,
     ExtensionSources,
     ExternalToolTextResultForLlm,
     HandlePendingToolCallRequest,
@@ -82,7 +71,6 @@ from copilot.rpc import (
     ModelCapabilities,
     ModelsListRequest,
     ModelsListTokenPriceUnitsRequest,
-    ModelSwitchConfirmation,
     PendingPermissionRequest,
     QueuedCommandHandled,
     QueuedCommandNotHandled,
@@ -94,7 +82,6 @@ from copilot.rpc import (
     SandboxConfig,
     SandboxConfigSource,
     ServerRpc,
-    SessionAuthStatus,
     SessionImportRequest,
     SessionLifecycleMode,
     SessionList,
@@ -117,106 +104,6 @@ from copilot.rpc import (
     UserSettingsRepoHookSources,
     WorkflowAgentOptions,
 )
-
-
-@pytest.mark.parametrize("decode", [generated_rpc.from_datetime, generated_events.from_datetime])
-@pytest.mark.parametrize(
-    ("wire", "expected"),
-    [
-        ("2026-01-02T03:04:05.123Z", "2026-01-02T03:04:05.123000+00:00"),
-        ("2024-02-29T23:59:59.000Z", "2024-02-29T23:59:59+00:00"),
-        ("2026-01-02T03:04:05.123456+05:30", "2026-01-02T03:04:05.123456+05:30"),
-        ("2026-01-02T03:04:05", "2026-01-02T03:04:05"),
-        ("Fri, 02 Jan 2026 03:04:05 GMT", "2026-01-02T03:04:05+00:00"),
-    ],
-)
-def test_generated_timestamps_preserve_precision_timezone_and_legacy_formats(
-    decode, wire, expected
-):
-    assert decode(wire).isoformat() == expected
-
-
-@pytest.mark.parametrize("decode", [generated_rpc.from_datetime, generated_events.from_datetime])
-def test_generated_timestamps_keep_dateutil_utc_tzinfo(decode):
-    wire = "2026-01-02T03:04:05.123Z"
-    parsed = decode(wire)
-    assert type(parsed.tzinfo) is type(parse(wire).tzinfo)
-    assert type(decode(parsed.isoformat()).tzinfo) is type(parsed.tzinfo)
-
-
-@pytest.mark.parametrize("decode", [generated_rpc.from_datetime, generated_events.from_datetime])
-def test_generated_timestamps_match_dateutil_on_fixed_utc_host(decode, monkeypatch):
-    for name, value in [
-        ("tzname", ("UTC", "UTC")),
-        ("daylight", 0),
-        ("timezone", 0),
-        ("altzone", 0),
-    ]:
-        monkeypatch.setattr(time, name, value)
-    wire = "2026-01-02T03:04:05.123Z"
-    parsed = decode(wire)
-    assert type(parsed.tzinfo) is type(parse(wire).tzinfo)
-    assert parsed == parse(wire)
-
-
-def test_generated_timestamps_match_dateutil_across_dst_on_utc_named_host():
-    # dateutil picks "Z"'s tzinfo per date on a host whose standard zone is named UTC, so the
-    # simulated host must be in place before the generated modules are imported.
-    code = (
-        "import dateutil.parser, dateutil.tz, time, types\n"
-        "from datetime import datetime, timezone\n"
-        "time.tzname, time.daylight, time.timezone, time.altzone = ('UTC', 'BST'), 1, 0, -3600\n"
-        "time.localtime = lambda ts: types.SimpleNamespace(\n"
-        "    tm_isdst=int(4 <= datetime.fromtimestamp(ts, timezone.utc).month <= 10)\n"
-        ")\n"
-        "from copilot._generated import rpc, session_events\n"
-        "from dateutil.parser import parse\n"
-        "for wire in ['2026-01-02T03:04:05.123Z', '2026-07-02T03:04:05.123Z']:\n"
-        "    for decode in (rpc.from_datetime, session_events.from_datetime):\n"
-        "        got, want = decode(wire), parse(wire)\n"
-        "        assert got == want and got.utcoffset() == want.utcoffset(), (wire, got, want)\n"
-        "        assert got.tzname() == want.tzname(), (wire, got, want)\n"
-    )
-    result = subprocess.run(
-        [sys.executable, "-c", code],
-        env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)},
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert result.returncode == 0, result.stderr
-
-
-@pytest.mark.parametrize("decode", [generated_rpc.from_datetime, generated_events.from_datetime])
-@pytest.mark.parametrize(
-    "wire",
-    [
-        "2026-02-30T03:04:05.123Z",
-        "2026-01-02T03:04:60.123Z",
-        "2026-01-02T24:00:00.000Z",
-        "not-a-timestamp",
-    ],
-)
-def test_generated_timestamps_preserve_invalid_date_errors(decode, wire):
-    with pytest.raises(ParserError):
-        decode(wire)
-
-
-def test_model_switch_confirmation_preserves_positional_long_context_limit():
-    confirmation = ModelSwitchConfirmation(100, 200, "target", 300)
-    wire = {
-        "currentTokens": 100,
-        "targetLimit": 200,
-        "targetModelDisplayName": "target",
-        "longContextLimit": 300,
-    }
-    assert confirmation.to_dict() == wire
-
-    wire["historyConversionModelDisplayName"] = "producer"
-    confirmation = ModelSwitchConfirmation.from_dict(wire)
-    assert confirmation.long_context_limit == 300
-    assert confirmation.history_conversion_model_display_name == "producer"
-    assert confirmation.to_dict() == wire
 
 
 def test_workflow_agent_options_preserve_existing_positional_arguments():
@@ -583,12 +470,6 @@ def test_mcp_secret_save_repr_hides_credential_without_changing_wire():
         ("set", UserSettingsSetRequest, {}, "settings"),
         ("_update", _UserSettingsUpdateRequest, {"key": "statusLine"}, "value"),
         ("_write_all", UserSettingsWriteAllRequest, {}, "settings"),
-        (
-            "_write_all_if_unchanged",
-            UserSettingsWriteAllIfUnchangedRequest,
-            {"expectedFileText": "{}\n"},
-            "settings",
-        ),
         ("_write_key", UserSettingsWriteKeyRequest, {"key": "statusLine"}, "value"),
         (
             "_apply_top_key",
@@ -726,22 +607,6 @@ async def test_settings_update_preserves_circular_reference_error():
         )
 
     client.request.assert_not_awaited()
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("integer", [-(2**63), 2**64 - 1])
-async def test_conditional_settings_write_preserves_supported_integers(integer):
-    client = Mock(request=AsyncMock(return_value=True))
-    payload = {
-        "settings": {"custom": {"nested": [integer]}},
-        "expectedFileText": '{"custom":{}}\n',
-    }
-    params = UserSettingsWriteAllIfUnchangedRequest.from_dict(deepcopy(payload))
-
-    assert await _InternalServerRpc(client).user.settings._write_all_if_unchanged(params) is True
-
-    client.request.assert_awaited_once_with("user.settings.writeAllIfUnchanged", payload)
-    assert params.to_dict() == payload
 
 
 @pytest.mark.parametrize(
@@ -1382,64 +1247,17 @@ async def test_mcp_start_request_preserves_header_values(config):
     )
 
 
-@pytest.mark.asyncio
-async def test_get_active_account_decodes_flat_account_or_null():
+def test_active_account_result_preserves_null_and_identity_metadata():
     payload = {
-        "accountId": "github:octocat",
-        "host": "https://github.com",
-        "kind": "gitHub",
-        "supportsInference": True,
-        "login": "octocat",
+        "account": None,
+        "authInfo": {"type": "user", "host": "https://github.com", "login": "octocat"},
     }
-    client = Mock()
-    client.request = AsyncMock(side_effect=[payload, None])
-    accounts = SessionRpc(client, "account-session").accounts
-
-    account = await accounts.get_active()
-    assert isinstance(account, Account)
-    assert account.to_dict() == payload
-    assert await accounts.get_active() is None
-    client.request.assert_awaited_with(
-        "session.accounts.getActive", {"sessionId": "account-session"}
-    )
-
-
-def test_account_requests_keep_the_legacy_positional_selectors():
-    assert AccountLogoutRequest(None, "credential").to_dict() == {"selectionId": "credential"}
-    assert AccountLogoutRequest(account_id="saved-account").to_dict() == {
-        "accountId": "saved-account"
-    }
-    assert AccountGetQuotaRequest("token", "credential").to_dict() == {
-        "gitHubToken": "token",
-        "selectionId": "credential",
-    }
-    assert AccountGetQuotaRequest(account_id="saved-account").to_dict() == {
-        "accountId": "saved-account"
-    }
-
-
-def test_session_auth_status_preserves_its_positional_fields():
-    status = SessionAuthStatus(
-        True, AuthInfoType.USER, "business", True, "https://github.com", "octocat", "Signed in"
-    )
-    expected = {
-        "isAuthenticated": True,
-        "authType": "user",
-        "copilotPlan": "business",
-        "hasGitHubToken": True,
-        "host": "https://github.com",
-        "login": "octocat",
-        "statusMessage": "Signed in",
-    }
-    assert status.to_dict() == expected
-
-    with_user = SessionAuthStatus(True, copilot_user=CopilotUserResponse(copilot_plan="business"))
-    wire = {
-        "isAuthenticated": True,
-        "copilotUser": {"copilot_plan": "business"},
-    }
-    assert with_user.to_dict() == wire
-    assert SessionAuthStatus.from_dict(wire) == with_user
+    result = AccountsGetActiveResult.from_dict(payload)
+    assert result.auth_info is not None
+    assert result.auth_info.login == "octocat"
+    assert result.account is None
+    assert result.to_dict() == payload
+    assert AccountsGetActiveResult().to_dict() == {"account": None}
 
 
 def test_model_list_round_trips_metadata_without_remapping_existing_fields():

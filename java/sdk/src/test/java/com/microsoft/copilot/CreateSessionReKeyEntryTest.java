@@ -163,7 +163,6 @@ class CreateSessionReKeyEntryTest {
     }
 
     @Test
-    @CaptureExpectedExceptions
     void createSession_serverReturnsDifferentSessionId_throwsAndRemovesPreRegisteredEntry() throws Exception {
         String clientSessionId = "client-supplied-id";
         String serverSessionId = "server-returned-id";
@@ -176,8 +175,7 @@ class CreateSessionReKeyEntryTest {
             var config = new CreateSessionOptions().setSessionId(clientSessionId)
                     .setPermissions(new SessionPermissionOptions().setOnRequest(PermissionHandler.APPROVE_ALL));
 
-            ExecutionException ex = ExpectedExceptionLogs.assertThrows(ExecutionException.class,
-                    () -> client.createSession(config).get());
+            ExecutionException ex = assertThrows(ExecutionException.class, () -> client.createSession(config).get());
             assertNotNull(ex.getCause());
             assertTrue(ex.getCause().getMessage().contains(serverSessionId),
                     "Error message should mention the server-returned sessionId");

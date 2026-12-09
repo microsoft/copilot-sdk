@@ -34,7 +34,6 @@ import com.microsoft.copilot.rpc.McpAuthToken;
  * reply without a deadline, so every non-fatal failure is answered
  * {@code cancelled}.
  */
-@CaptureExpectedExceptions
 class McpAuthHandlerFailureReplyTest {
 
     private static final String SESSION_ID = "mcp-auth-failure-session";
@@ -55,16 +54,14 @@ class McpAuthHandlerFailureReplyTest {
     @ParameterizedTest
     @ValueSource(strings = {"throws-error", "throws-exception", "fails-with-error"})
     void failedMcpAuthHandlerIsAnsweredCancelled(String row) throws Exception {
-        var assertion = new AssertionError("auth assertion");
-        var exception = new IllegalStateException("auth failed");
         McpAuthHandler handler = switch (row) {
             case "throws-error" -> (request, invocation) -> {
-                throw assertion;
+                throw new AssertionError("auth assertion");
             };
             case "throws-exception" -> (request, invocation) -> {
-                throw exception;
+                throw new IllegalStateException("auth failed");
             };
-            default -> (request, invocation) -> CompletableFuture.failedFuture(assertion);
+            default -> (request, invocation) -> CompletableFuture.failedFuture(new AssertionError("auth assertion"));
         };
         session.registerMcpAuthHandler(handler);
 
@@ -74,8 +71,7 @@ class McpAuthHandlerFailureReplyTest {
         assertNotNull(reply, "No reply for " + row);
         assertEquals(SESSION_ID, reply.path("sessionId").asText());
         assertEquals("request-" + row, reply.path("requestId").asText());
-        ExpectedExceptionLogs.verify("throws-exception".equals(row) ? exception : assertion,
-                () -> assertEquals("cancelled", reply.path("result").path("kind").asText(), reply.toString()));
+        assertEquals("cancelled", reply.path("result").path("kind").asText(), reply.toString());
     }
 
     @Test

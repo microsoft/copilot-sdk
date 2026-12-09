@@ -58,7 +58,6 @@ class RpcSmokeE2ETest {
     }
 
     @Test
-    @CaptureExpectedExceptions
     void testShouldRejectOversizedSettingsIntegerWithoutAWrite() throws Exception {
         try (var context = E2ETestContext.create(); var client = context.createClient()) {
             var file = context.getHomeDir().resolve("settings.json");
@@ -69,7 +68,7 @@ class RpcSmokeE2ETest {
             var params = UserSettingsSetParams.builder().settings(settings).build();
             client.start().get(30, TimeUnit.SECONDS);
 
-            var error = ExpectedExceptionLogs.assertThrows(ExecutionException.class,
+            var error = assertThrows(ExecutionException.class,
                     () -> client.getRpc().user.settings.set(params).get(30, TimeUnit.SECONDS));
             Throwable cause = error;
             while (cause.getCause() != null) {

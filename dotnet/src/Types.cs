@@ -1073,6 +1073,7 @@ public sealed class PermissionInvocation
     /// <summary>
     /// Program invocation owning this permission request; absent for ordinary requests.
     /// </summary>
+    [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
     public string? ProgramToolCallId { get; set; }
 
     /// <summary>
@@ -1816,9 +1817,6 @@ public sealed class McpAuthContext
 
     /// <summary>Static OAuth client configuration, if the server specifies one.</summary>
     public McpOauthRequiredStaticClientConfig? StaticClientConfig { get; set; }
-
-    /// <summary>Space-delimited OAuth scopes configured for the server, used when the server challenge omits scope.</summary>
-    public string? ConfiguredScope { get; set; }
 }
 
 /// <summary>
@@ -2089,7 +2087,7 @@ public sealed class PreMcpToolCallHookInput
 /// <para>The <see cref="MetaToUse"/> property controls outgoing MCP request metadata:</para>
 /// <list type="bullet">
 /// <item><description>Return <c>null</c> from the hook handler: preserve existing <c>_meta</c> (no-op).</description></item>
-/// <item><description>Return a <see cref="PreMcpToolCallHookOutput"/> with <see cref="MetaToUse"/> left as <c>null</c>: drop hook-controlled <c>_meta</c>; the runtime still sends its own keys when the call has them: <c>com.github.copilot/toolCallId</c> when the call serves a model tool call (not a <c>session.mcp.callTool</c> RPC call), and <c>com.github.copilot/turnId</c> when the turn was started with a <see cref="MessageOptions.ClientTurnId"/>.</description></item>
+/// <item><description>Return a <see cref="PreMcpToolCallHookOutput"/> with <see cref="MetaToUse"/> left as <c>null</c>: drop hook-controlled <c>_meta</c>; the runtime still sends its own keys, <c>com.github.copilot/toolCallId</c> and <c>com.github.copilot/turnId</c> (present only when the turn was started with a <see cref="MessageOptions.ClientTurnId"/>).</description></item>
 /// <item><description>Return a <see cref="PreMcpToolCallHookOutput"/> with <see cref="MetaToUse"/> set to a <see cref="JsonElement"/> object: replace <c>_meta</c> with that object.</description></item>
 /// </list>
 /// </remarks>
@@ -4233,40 +4231,6 @@ public sealed class CloudSessionOptions
 }
 
 /// <summary>
-/// Thrown by <see cref="CopilotSession.SetModelAsync(string, SetModelOptions, CancellationToken)"/>
-/// when the runtime did not switch models because the conversation needs a compaction decision
-/// first.
-/// </summary>
-/// <remarks>
-/// The selected model is unchanged. Call
-/// <see cref="CopilotSession.SwitchModelAsync(string, SetModelOptions, CancellationToken)"/> with
-/// <see cref="SetModelOptions.CompactionDecision"/> set to <c>"compact"</c> to compact and switch,
-/// or <c>"cancel"</c> to keep the current model.
-/// </remarks>
-public sealed class ModelSwitchConfirmationRequiredException : Exception
-{
-    internal const string ConfirmationRequiredStatus = "confirmation_required";
-
-    /// <summary>Initializes a new <see cref="ModelSwitchConfirmationRequiredException"/>.</summary>
-    /// <param name="result">The runtime's result for the switch.</param>
-    [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-    public ModelSwitchConfirmationRequiredException(ModelSwitchToResult result)
-        : base("The model switch needs a compaction decision before it can be applied. Call SwitchModelAsync with SetModelOptions.CompactionDecision to answer it.")
-    {
-        ArgumentNullException.ThrowIfNull(result);
-        Result = result;
-    }
-
-    /// <summary>
-    /// The runtime's result: <see cref="ModelSwitchToResult.Status"/> is
-    /// <c>confirmation_required</c> and <see cref="ModelSwitchToResult.Confirmation"/> describes
-    /// the compaction.
-    /// </summary>
-    [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-    public ModelSwitchToResult Result { get; }
-}
-
-/// <summary>
 /// Optional settings for <see cref="CopilotSession.SetModelAsync(string, SetModelOptions, CancellationToken)"/>.
 /// </summary>
 public struct SetModelOptions
@@ -4327,22 +4291,6 @@ public struct SetModelOptions
     /// </remarks>
     [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
     public FusionTier? FusionTier { get; set; }
-
-    /// <summary>
-    /// Answer to a compaction confirmation that
-    /// <see cref="CopilotSession.SwitchModelAsync(string, SetModelOptions, CancellationToken)"/> reported.
-    /// </summary>
-    /// <remarks>
-    /// <c>"compact"</c> compacts the conversation and switches; <c>"cancel"</c> keeps the
-    /// current model and conversation. When it is unset, a switch that needs compaction returns
-    /// a <c>confirmation_required</c> result and changes nothing, except in a session created
-    /// without <see cref="SessionGitHubOptions.InteractiveUser"/> set to <see langword="true"/>
-    /// whose conversation holds a native compaction item the new model cannot read: there an
-    /// unset decision counts as <c>"compact"</c>, so the switch rewrites that item as a text
-    /// summary, which takes one extra model request, and is applied. Set <c>"cancel"</c> to
-    /// leave such a session unchanged without that request.
-    /// </remarks>
-    public string? CompactionDecision { get; set; }
 }
 
 /// <summary>
@@ -5751,18 +5699,6 @@ public class SessionInferenceOptions
     [JsonPropertyName("contextTier")]
     public ContextTier? ContextTier { get; set; }
 
-    /// <summary>
-    /// Service tier preference for the session's model requests.
-    /// </summary>
-    /// <remarks>
-    /// Leave unset to keep the session's current preference on resume. Flex applies only to
-    /// requests whose resolved model lists <c>flex</c> in
-    /// <see cref="Microsoft.Copilot.Rpc.Model.SupportedServiceTiers"/>; other requests use the standard tier.
-    /// </remarks>
-    [Experimental(Diagnostics.Experimental)]
-    [JsonPropertyName("serviceTier")]
-    public ServiceTierOptions? ServiceTier { get; set; }
-
     /// <summary>Per-property overrides for model capabilities, deep-merged over runtime defaults.</summary>
     [JsonPropertyName("capabilities")]
     public ModelCapabilitiesOverride? Capabilities { get; set; }
@@ -5832,9 +5768,6 @@ public class SessionInferenceOptions
         copy.ReasoningEffort = this.ReasoningEffort;
         copy.ReasoningSummary = this.ReasoningSummary;
         copy.ContextTier = this.ContextTier;
-        copy.ServiceTier = this.ServiceTier is not null
-            ? new ServiceTierOptions { Tier = this.ServiceTier.Tier, TimeoutSeconds = this.ServiceTier.TimeoutSeconds }
-            : null;
         copy.Capabilities = this.Capabilities;
         copy.EnableCitations = this.EnableCitations;
         copy.Providers = this.Providers is not null ? [.. this.Providers] : null;
@@ -6839,10 +6772,8 @@ public class CreateSessionInstructionOptions : SessionInstructionOptions
     /// <summary>
     /// When true, invalidates process-wide custom-instruction discovery caches before
     /// constructing this new session. Omitted or false reuses the caches.
-    /// Sessions already running in this runtime keep the instructions they resolved
-    /// from the shared discovery cache until they reload them, even when resumed
-    /// while still running; instruction discovery may report the updated files. This
-    /// does not watch files or override instruction enablement.
+    /// Other sessions in this runtime may observe updated instructions on later turns
+    /// or discovery. This does not watch files or override instruction enablement.
     /// </summary>
     [JsonPropertyName("refreshCustomInstructions")]
     public bool? RefreshCustomInstructions { get; set; }

@@ -122,13 +122,6 @@ type SessionInferenceOptions struct {
 	// ContextTier pins the session to a context window tier for models that support it.
 	// Use ContextTierDefault or ContextTierLongContext for the currently known tiers.
 	ContextTier ContextTier
-	// ServiceTier sets the session's service tier preference. Nil omits the option,
-	// keeping the session's current preference on resume. Flex applies only to requests
-	// whose resolved model lists "flex" in ModelInfo.SupportedServiceTiers; otherwise
-	// requests use the standard tier.
-	//
-	// Experimental: ServiceTier is part of an experimental API and may change or be removed.
-	ServiceTier *ServiceTierOptions
 	// DefaultProvider resolves unqualified BYOK selections using a named connection.
 	// Requires GitHub.Capi.Enabled=false. Nil omits the option (preserving it on
 	// resume); a pointer to a nil *string clears it. Does not select the model.
@@ -271,10 +264,8 @@ type CreateSessionInstructionOptions struct {
 	SkipCustomInstructions *bool
 	// RefreshCustomInstructions, when true, invalidates the process-wide custom-instruction
 	// discovery cache before constructing this new session. Nil or false retains the cache.
-	// Sessions already running in this runtime keep the instructions they resolved from
-	// the shared discovery cache until they reload them, even when resumed while still
-	// running; instruction discovery may report the updated files. It does not watch
-	// files or enable disabled instruction loading.
+	// Other sessions in this runtime may observe updated instructions on later turns
+	// or discovery. It does not watch files or enable disabled instruction loading.
 	RefreshCustomInstructions *bool
 	// Directories contains explicit discovery-only instruction roots using existing SDK formats.
 	// No filesystem grant. Available without EnableConfigDiscovery, subject to instruction/managed
@@ -441,8 +432,6 @@ type SessionPermissionOptions struct {
 
 // SessionMCPOptions configures session mcp.
 type SessionMCPOptions struct {
-	// OnAuthWithConfiguredScope overrides OnAuthRuntimeRefresh and OnAuthRequest when non-nil.
-	OnAuthWithConfiguredScope MCPAuthConfiguredScopeHandler
 	// OnAuthRuntimeRefresh overrides OnAuthRequest when non-nil.
 	OnAuthRuntimeRefresh MCPAuthRuntimeRefreshHandler
 	// OnAuthRequest is an optional handler for MCP OAuth requests from MCP servers.
@@ -899,7 +888,6 @@ func (options *CreateSessionOptions) normalize() *sessionOptions {
 	}
 	result := &sessionOptions{
 		OnPermissionRequestWithEnvelope:    options.Permissions.OnRequestWithEnvelope,
-		OnMCPAuthWithConfiguredScope:       options.MCP.OnAuthWithConfiguredScope,
 		OnMCPAuthRuntimeRefresh:            options.MCP.OnAuthRuntimeRefresh,
 		AutoModeRecovery:                   options.Interaction.AutoModeRecovery,
 		AllowMultipleToolCalls:             options.Inference.AllowMultipleToolCalls,
@@ -910,7 +898,6 @@ func (options *CreateSessionOptions) normalize() *sessionOptions {
 		ReasoningEffort:                    options.Inference.ReasoningEffort,
 		ReasoningSummary:                   options.Inference.ReasoningSummary,
 		ContextTier:                        options.Inference.ContextTier,
-		ServiceTier:                        options.Inference.ServiceTier,
 		ConfigDirectory:                    options.ConfigDirectory,
 		EnableConfigDiscovery:              options.EnableConfigDiscovery,
 		ExtensionSources:                   options.ExtensionSources,
@@ -1094,7 +1081,6 @@ func (options *ResumeSessionOptions) normalize() *resumeOptions {
 	}
 	result := &resumeOptions{
 		OnPermissionRequestWithEnvelope:    options.Permissions.OnRequestWithEnvelope,
-		OnMCPAuthWithConfiguredScope:       options.MCP.OnAuthWithConfiguredScope,
 		OnMCPAuthRuntimeRefresh:            options.MCP.OnAuthRuntimeRefresh,
 		AutoModeRecovery:                   options.Interaction.AutoModeRecovery,
 		AllowMultipleToolCalls:             options.Inference.AllowMultipleToolCalls,
@@ -1127,7 +1113,6 @@ func (options *ResumeSessionOptions) normalize() *resumeOptions {
 		ReasoningEffort:                    options.Inference.ReasoningEffort,
 		ReasoningSummary:                   options.Inference.ReasoningSummary,
 		ContextTier:                        options.Inference.ContextTier,
-		ServiceTier:                        options.Inference.ServiceTier,
 		OnPermissionRequest:                options.Permissions.OnRequest,
 		OnPermissionRequestWithPrompt:      options.Permissions.OnRequestWithPrompt,
 		OnMCPAuthRequest:                   options.MCP.OnAuthRequest,
@@ -1246,7 +1231,6 @@ var sessionWireGroups = map[string][]string{
 	"reasoningSummary":                   {"inference", "reasoningSummary"},
 	"enableExperimentalMode":             {"experiments", "enableExperimentalMode"},
 	"contextTier":                        {"inference", "contextTier"},
-	"serviceTier":                        {"inference", "serviceTier"},
 	"modelCapabilities":                  {"inference", "capabilities"},
 	"largeOutput":                        {"tools", "largeOutput"},
 	"tools":                              {"tools", "definitions"},

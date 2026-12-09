@@ -587,28 +587,6 @@ func (r AccountLoginProcessResultWeb) MarshalJSON() ([]byte, error) {
 	})
 }
 
-func (r *AccountLogoutOptions) UnmarshalJSON(data []byte) error {
-	type rawAccountLogoutOptions struct {
-		AccountID   *string         `json:"accountId,omitempty"`
-		AuthInfo    json.RawMessage `json:"authInfo,omitempty"`
-		SelectionID *string         `json:"selectionId,omitempty"`
-	}
-	var raw rawAccountLogoutOptions
-	if err := json.Unmarshal(data, &raw); err != nil {
-		return err
-	}
-	r.AccountID = raw.AccountID
-	if raw.AuthInfo != nil {
-		value, err := unmarshalAuthInfo(raw.AuthInfo)
-		if err != nil {
-			return err
-		}
-		r.AuthInfo = value
-	}
-	r.SelectionID = raw.SelectionID
-	return nil
-}
-
 func (r *AccountLogoutRequest) UnmarshalJSON(data []byte) error {
 	type rawAccountLogoutRequest struct {
 		AuthInfo    json.RawMessage `json:"authInfo,omitempty"`
@@ -9121,7 +9099,6 @@ func (r *MCPOauthAuthenticateRequest) UnmarshalJSON(data []byte) error {
 		CallbackSuccessMessage              *string                         `json:"callbackSuccessMessage,omitempty"`
 		ClientIDMetadataURL                 *string                         `json:"clientIdMetadataUrl,omitempty"`
 		ClientName                          *string                         `json:"clientName,omitempty"`
-		ConfiguredScope                     *string                         `json:"configuredScope,omitempty"`
 		DeviceCodeOfferTimeoutMs            *int64                          `json:"deviceCodeOfferTimeoutMs,omitempty"`
 		DeviceCodePollIntervalMs            *int64                          `json:"deviceCodePollIntervalMs,omitempty"`
 		FlowID                              string                          `json:"flowId"`
@@ -9150,7 +9127,6 @@ func (r *MCPOauthAuthenticateRequest) UnmarshalJSON(data []byte) error {
 	r.CallbackSuccessMessage = raw.CallbackSuccessMessage
 	r.ClientIDMetadataURL = raw.ClientIDMetadataURL
 	r.ClientName = raw.ClientName
-	r.ConfiguredScope = raw.ConfiguredScope
 	r.DeviceCodeOfferTimeoutMs = raw.DeviceCodeOfferTimeoutMs
 	r.DeviceCodePollIntervalMs = raw.DeviceCodePollIntervalMs
 	r.FlowID = raw.FlowID
@@ -14302,7 +14278,6 @@ func (r *SessionMCPOauthAuthenticateRequest) UnmarshalJSON(data []byte) error {
 		CallbackSuccessMessage              *string                         `json:"callbackSuccessMessage,omitempty"`
 		ClientIDMetadataURL                 *string                         `json:"clientIdMetadataUrl,omitempty"`
 		ClientName                          *string                         `json:"clientName,omitempty"`
-		ConfiguredScope                     *string                         `json:"configuredScope,omitempty"`
 		DeviceCodeOfferTimeoutMs            *int64                          `json:"deviceCodeOfferTimeoutMs,omitempty"`
 		DeviceCodePollIntervalMs            *int64                          `json:"deviceCodePollIntervalMs,omitempty"`
 		FlowID                              string                          `json:"flowId"`
@@ -14331,7 +14306,6 @@ func (r *SessionMCPOauthAuthenticateRequest) UnmarshalJSON(data []byte) error {
 	r.CallbackSuccessMessage = raw.CallbackSuccessMessage
 	r.ClientIDMetadataURL = raw.ClientIDMetadataURL
 	r.ClientName = raw.ClientName
-	r.ConfiguredScope = raw.ConfiguredScope
 	r.DeviceCodeOfferTimeoutMs = raw.DeviceCodeOfferTimeoutMs
 	r.DeviceCodePollIntervalMs = raw.DeviceCodePollIntervalMs
 	r.FlowID = raw.FlowID
@@ -15063,7 +15037,6 @@ func (r *SessionUpdateInferenceOptions) UnmarshalJSON(data []byte) error {
 		EnableReasoningSummaries *bool                          `json:"enableReasoningSummaries,omitempty"`
 		ReasoningEffort          *string                        `json:"reasoningEffort,omitempty"`
 		ReasoningSummary         *OptionsUpdateReasoningSummary `json:"reasoningSummary,omitempty"`
-		ServiceTier              *ServiceTierOptions            `json:"serviceTier,omitempty"`
 		Verbosity                *Verbosity                     `json:"verbosity,omitempty"`
 	}
 	var raw rawSessionUpdateInferenceOptions
@@ -15072,7 +15045,6 @@ func (r *SessionUpdateInferenceOptions) UnmarshalJSON(data []byte) error {
 	raw.EnableReasoningSummaries = r.EnableReasoningSummaries
 	raw.ReasoningEffort = r.ReasoningEffort
 	raw.ReasoningSummary = r.ReasoningSummary
-	raw.ServiceTier = r.ServiceTier
 	raw.Verbosity = r.Verbosity
 	if err := json.Unmarshal(data, &raw); err != nil {
 		return err
@@ -15089,7 +15061,6 @@ func (r *SessionUpdateInferenceOptions) UnmarshalJSON(data []byte) error {
 	r.EnableReasoningSummaries = raw.EnableReasoningSummaries
 	r.ReasoningEffort = raw.ReasoningEffort
 	r.ReasoningSummary = raw.ReasoningSummary
-	r.ServiceTier = raw.ServiceTier
 	r.Verbosity = raw.Verbosity
 	return nil
 }
@@ -17376,11 +17347,6 @@ func (r UserSettingsValidateRequest) MarshalJSON() ([]byte, error) {
 	return settingsMarshalJSON(wire(r))
 }
 
-func (r UserSettingsWriteAllIfUnchangedRequest) MarshalJSON() ([]byte, error) {
-	type wire UserSettingsWriteAllIfUnchangedRequest
-	return settingsMarshalJSON(wire(r))
-}
-
 func (r UserSettingsWriteAllRequest) MarshalJSON() ([]byte, error) {
 	type wire UserSettingsWriteAllRequest
 	return settingsMarshalJSON(wire(r))
@@ -17731,12 +17697,6 @@ func settingsGeneratedValue(value any) (any, bool) {
 		return wire(v), true
 	case *UserSettingsValidateRequest:
 		type wire UserSettingsValidateRequest
-		return (*wire)(v), true
-	case UserSettingsWriteAllIfUnchangedRequest:
-		type wire UserSettingsWriteAllIfUnchangedRequest
-		return wire(v), true
-	case *UserSettingsWriteAllIfUnchangedRequest:
-		type wire UserSettingsWriteAllIfUnchangedRequest
 		return (*wire)(v), true
 	case UserSettingsWriteAllRequest:
 		type wire UserSettingsWriteAllRequest

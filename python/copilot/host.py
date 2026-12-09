@@ -345,7 +345,6 @@ class _AhpHostManager:
                         ("instructions", "skipCustomInstructions"),
                         ("git", "coauthorEnabled"),
                         ("tools", "manageScheduleEnabled"),
-                        ("skills", "includedBuiltinSkills"),
                     ):
                         applied = options_patch.get(group, {})
                         if member in applied:

@@ -89,7 +89,7 @@ class TestCopilotRequestHandlerError:
         try:
             # The callback throws on inference; the turn surfaces an error (or
             # completes without an assistant message) rather than hanging.
-            await session.send_and_wait("Say OK.", timeout=float("inf"))
+            await session.send_and_wait("Say OK.")
         except Exception:  # noqa: BLE001
             # Any turn-level error is expected here; we only assert the callback
             # was reached below.
@@ -113,9 +113,9 @@ class TestCopilotRequestHandlerCancel:
         )
         try:
             await session.send("Say OK.")
-            await handler.inference_entered.wait()
+            await asyncio.wait_for(handler.inference_entered.wait(), timeout=60.0)
             await session.abort()
-            await handler.abort_seen.wait()
+            await asyncio.wait_for(handler.abort_seen.wait(), timeout=30.0)
         finally:
             await session.disconnect()
 

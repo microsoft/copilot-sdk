@@ -81,7 +81,7 @@ public class ScenarioTestingCallbacksE2ETests(E2ETestFixture fixture, ITestOutpu
             Prompt = "Original hidden scenario hook prompt.",
             DisplayPrompt = "Run scenario hook pipeline",
             Source = MessageSource.Agent("scenario-client"),
-        }, timeout: Timeout.InfiniteTimeSpan);
+        });
 
         AssertHookContext(submitted, session.SessionId);
         AssertHookContext(transformed, session.SessionId);
@@ -131,7 +131,7 @@ public class ScenarioTestingCallbacksE2ETests(E2ETestFixture fixture, ITestOutpu
             }
         });
 
-        await allEventsReceived.Task;
+        await allEventsReceived.Task.WaitAsync(TimeSpan.FromSeconds(30));
 
         UserInputRequestedEvent userInput;
         List<ElicitationRequestedEvent> elicitations;
@@ -218,9 +218,9 @@ public class ScenarioTestingCallbacksE2ETests(E2ETestFixture fixture, ITestOutpu
             Source = MessageSource.Agent("scenario-client"),
         });
 
-        await callbackStarted.Task;
+        await callbackStarted.Task.WaitAsync(TimeSpan.FromSeconds(60));
         await client.ForceStopAsync();
-        await callbackCancelled.Task;
+        await callbackCancelled.Task.WaitAsync(TimeSpan.FromSeconds(60));
 
         [Description("Waits for scenario host channel cancellation")]
         async Task<string> BlockingHostCallback(
@@ -282,14 +282,15 @@ public class ScenarioTestingCallbacksE2ETests(E2ETestFixture fixture, ITestOutpu
             Prompt = "Create a scenario client plan, then request approval with exit_plan_mode.",
             DisplayPrompt = "Review proposed scenario client plan",
             Source = MessageSource.Agent("scenario-client"),
-        }, timeout: Timeout.InfiniteTimeSpan);
+        }, timeout: TimeSpan.FromSeconds(120));
 
-        await Task.WhenAll(userMessageTask.Task, requestedTask.Task, completedTask.Task);
+        await Task.WhenAll(userMessageTask.Task, requestedTask.Task, completedTask.Task)
+            .WaitAsync(TimeSpan.FromSeconds(30));
         var userMessage = await userMessageTask.Task;
         Assert.Equal("Review proposed scenario client plan", userMessage.Data.Content);
         Assert.Equal(UserMessageAgentMode.Plan, userMessage.Data.AgentMode);
 
-        var (request, invocation) = await callback.Task;
+        var (request, invocation) = await callback.Task.WaitAsync(TimeSpan.FromSeconds(30));
         Assert.Equal(session.SessionId, invocation.SessionId);
         Assert.Equal(summary, request.Summary);
         Assert.Equal(["autopilot", "interactive", "exit_only"], request.Actions);
@@ -364,7 +365,7 @@ public class ScenarioTestingCallbacksE2ETests(E2ETestFixture fixture, ITestOutpu
         var userMessage = await userMessageTask;
         Assert.Equal("Continue scenario client request automatically", userMessage.Data.Content);
 
-        var (request, invocation) = await callback.Task;
+        var (request, invocation) = await callback.Task.WaitAsync(TimeSpan.FromSeconds(30));
         Assert.Equal(session.SessionId, invocation.SessionId);
         Assert.Equal("user_weekly_rate_limited", request.ErrorCode);
         Assert.Equal(expectedRetryAfter, request.RetryAfterSeconds);
@@ -395,6 +396,7 @@ public class ScenarioTestingCallbacksE2ETests(E2ETestFixture fixture, ITestOutpu
         string description) where T : SessionEvent
     {
         var result = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         using var subscription = session.On<SessionEvent>(evt =>
         {
             if (evt is T typed && predicate(typed))
@@ -403,10 +405,12 @@ public class ScenarioTestingCallbacksE2ETests(E2ETestFixture fixture, ITestOutpu
             }
             else if (evt is SessionErrorEvent { Data.ErrorType: not "rate_limit" } error)
             {
-                result.TrySetException(new Exception($"While waiting for {description}: {error.Data.Message ?? "session error"}"));
+                result.TrySetException(new Exception(error.Data.Message ?? "session error"));
             }
         });
 
+        using var registration = timeout.Token.Register(
+            () => result.TrySetException(new TimeoutException($"Timed out waiting for {description}.")));
         return await result.Task;
     }
 

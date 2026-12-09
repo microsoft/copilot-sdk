@@ -25,7 +25,7 @@ public class ClientLifecycleE2ETests(E2ETestFixture fixture, ITestOutputHelper o
         });
 
         await using var session = await CreateSessionAsync();
-        var evt = await created.Task;
+        var evt = await created.Task.WaitAsync(TimeSpan.FromSeconds(10));
 
         Assert.IsType<SessionCreatedEvent>(evt);
         Assert.Equal(session.SessionId, evt.SessionId);
@@ -41,7 +41,7 @@ public class ClientLifecycleE2ETests(E2ETestFixture fixture, ITestOutputHelper o
         using var activeSubscription = Client.OnLifecycle<SessionCreatedEvent>(evt => created.TrySetResult(evt));
 
         await using var session = await CreateSessionAsync();
-        var evt = await created.Task;
+        var evt = await created.Task.WaitAsync(TimeSpan.FromSeconds(10));
 
         Assert.Equal(session.SessionId, evt.SessionId);
         Assert.Equal(0, Interlocked.CompareExchange(ref count, 0, 0));
@@ -135,7 +135,7 @@ public class ClientLifecycleE2ETests(E2ETestFixture fixture, ITestOutputHelper o
         // which the runtime forwards as session.updated to lifecycle subscribers.
         await session.Rpc.Mode.SetAsync(SessionMode.Plan);
 
-        var evt = await updated.Task;
+        var evt = await updated.Task.WaitAsync(TimeSpan.FromSeconds(15));
         Assert.IsType<SessionUpdatedEvent>(evt);
         Assert.Equal(session.SessionId, evt.SessionId);
     }
@@ -150,7 +150,7 @@ public class ClientLifecycleE2ETests(E2ETestFixture fixture, ITestOutputHelper o
         // (LocalSessionManager.SessionWriter gates flushing on shouldSaveSession).
         // session.delete fails with "Session file not found" otherwise, so prime
         // persistence with a real LLM round-trip first.
-        await session.SendAndWaitAsync(new MessageOptions { Prompt = "Say SESSION_DELETED_OK exactly." }, timeout: Timeout.InfiniteTimeSpan);
+        await session.SendAndWaitAsync(new MessageOptions { Prompt = "Say SESSION_DELETED_OK exactly." });
 
         var deleted = new TaskCompletionSource<SessionLifecycleEvent>(TaskCreationOptions.RunContinuationsAsynchronously);
         using var subscription = Client.OnLifecycle<SessionDeletedEvent>(evt =>
@@ -166,7 +166,7 @@ public class ClientLifecycleE2ETests(E2ETestFixture fixture, ITestOutputHelper o
         // delete afterwards still succeeds, but skipping dispose keeps the test minimal.
         await Client.DeleteSessionAsync(sessionId);
 
-        var evt = await deleted.Task;
+        var evt = await deleted.Task.WaitAsync(TimeSpan.FromSeconds(15));
         Assert.IsType<SessionDeletedEvent>(evt);
         Assert.Equal(sessionId, evt.SessionId);
 

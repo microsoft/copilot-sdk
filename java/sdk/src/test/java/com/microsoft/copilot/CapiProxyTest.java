@@ -23,10 +23,9 @@ import org.junit.jupiter.api.Test;
 class CapiProxyTest {
 
     @Test
-    @CaptureProxyDiagnostics
-    void replayMissFailsShutdownAfterProcessCleanup(ProxyDiagnostics diagnostics) throws Exception {
+    void replayMissFailsShutdownAfterProcessCleanup() throws Exception {
         var directory = Files.createTempDirectory("sdk-replay-failure-");
-        var proxy = new CapiProxy(diagnostics);
+        var proxy = new CapiProxy();
         try {
             var url = proxy.start();
             var client = HttpClient.newHttpClient();

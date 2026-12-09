@@ -205,7 +205,9 @@ fn frame_decoder_preserves_message_classification_payloads_and_errors() {
                 response.into_response().map(JsonRpcMessage::Response)
             }
             Some(IncomingMessage::Message(message)) => Ok(message),
-            Some(_) => unreachable!("the raw decoder does not classify unreadable frames"),
+            Some(
+                IncomingMessage::InvalidResponse { .. } | IncomingMessage::InvalidRequest { .. },
+            ) => unreachable!(),
             None => JsonRpcMessage::from_slice(body.as_bytes()).map_err(Error::from),
         }
         .map(|message| serde_json::to_value(message).unwrap())
@@ -654,10 +656,9 @@ async fn buffered_and_fragmented_frames_preserve_boundaries_after_repair() {
         let mut reader = BufReader::with_capacity(capacity, frames.as_bytes());
         let pending = RwLock::new(HashMap::new());
         let raw_requests = AtomicUsize::new(0);
-        let mut header_line = String::new();
         for expected in ["first", "\u{fffd}", "last"] {
             let Some(IncomingMessage::Message(JsonRpcMessage::Notification(notification))) =
-                JsonRpcClient::read_message(&mut reader, &mut header_line, &pending, &raw_requests)
+                JsonRpcClient::read_message(&mut reader, &pending, &raw_requests)
                     .await
                     .unwrap()
             else {
@@ -666,7 +667,7 @@ async fn buffered_and_fragmented_frames_preserve_boundaries_after_repair() {
             assert_eq!(notification.params.unwrap()["text"], expected);
         }
         assert!(
-            JsonRpcClient::read_message(&mut reader, &mut header_line, &pending, &raw_requests)
+            JsonRpcClient::read_message(&mut reader, &pending, &raw_requests)
                 .await
                 .unwrap()
                 .is_none()

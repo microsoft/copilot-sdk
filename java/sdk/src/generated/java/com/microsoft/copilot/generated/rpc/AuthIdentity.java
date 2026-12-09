@@ -20,7 +20,7 @@ import javax.annotation.processing.Generated;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
-record AuthIdentity(
+public record AuthIdentity(
     /** Authentication type */
     @JsonProperty("type") AuthInfoType type,
     /** Authentication host */
@@ -39,7 +39,7 @@ record AuthIdentity(
      * Creates a record positionally.
      * Use {@link #builder()} for named construction.
      */
-    AuthIdentity {}
+    public AuthIdentity {}
 
     /**
      * Returns a named builder.

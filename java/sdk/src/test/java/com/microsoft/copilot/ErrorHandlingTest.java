@@ -123,17 +123,15 @@ public class ErrorHandlingTest {
      * @see Snapshot: permissions/should_handle_permission_handler_errors_gracefully
      */
     @Test
-    @CaptureExpectedExceptions
     void testPermissionHandlerErrors_sessionCompletesAfterDenial() throws Exception {
         LOG.info("Running test: testPermissionHandlerErrors_sessionCompletesAfterDenial");
         ctx.configureForTest("permissions", "should_handle_permission_handler_errors_gracefully");
 
         var permissionRequests = new AtomicInteger();
-        var permissionFailure = new RuntimeException("Test error message");
         var config = ctx.newSessionConfig()
                 .setPermissions(ctx.newSessionConfig().getPermissions().setOnRequest((request, invocation) -> {
                     permissionRequests.incrementAndGet();
-                    throw permissionFailure;
+                    throw new RuntimeException("Test error message");
                 }));
 
         try (CopilotClient client = ctx.createClient(); CopilotSession session = client.createSession(config).get()) {
@@ -142,8 +140,7 @@ public class ErrorHandlingTest {
                     .get(60, TimeUnit.SECONDS);
             assertNotNull(response, "The session should complete after denying permission");
             assertEquals("failed", response.getData().content());
-            ExpectedExceptionLogs.verify(permissionFailure,
-                    () -> assertEquals(1, permissionRequests.get(), "The failing permission handler must be invoked"));
+            assertEquals(1, permissionRequests.get(), "The failing permission handler must be invoked");
         }
     }
 

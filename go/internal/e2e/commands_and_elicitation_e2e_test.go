@@ -3,6 +3,7 @@ package e2e
 import (
 	"strings"
 	"testing"
+	"time"
 
 	copilot "github.com/microsoft/copilot-sdk/go/v2"
 	"github.com/microsoft/copilot-sdk/go/v2/internal/e2e/testharness"
@@ -29,7 +30,7 @@ func TestCommandsE2E(t *testing.T) {
 		t.Fatalf("Expected non-zero port from TCP mode client")
 	}
 
-	client2 := copilot.NewClient(&copilot.ClientOptions{Mode: copilot.ModeCodingAgent, Runtime: copilot.TCPConnection{Host: "127.0.0.1", Port: runtimePort, ConnectionToken: sharedTCPToken}})
+	client2 := copilot.NewClient(&copilot.ClientOptions{Mode: copilot.ModeCodingAgent, Runtime: copilot.TCPConnection{Host: "localhost", Port: runtimePort, ConnectionToken: sharedTCPToken}})
 	t.Cleanup(func() { client2.ForceStop() })
 
 	t.Run("session commands list returns builtins and respects client command filter", func(t *testing.T) {
@@ -44,7 +45,7 @@ func TestCommandsE2E(t *testing.T) {
 		defer session.Disconnect()
 
 		var clientCommands *rpc.CommandList
-		waitForRPCCondition(t, "client commands to be listed", func() (bool, error) {
+		waitForRPCCondition(t, 30*time.Second, "client commands to be listed", func() (bool, error) {
 			var err error
 			clientCommands, err = session.RPC.Commands.List(t.Context(), &rpc.SessionCommandsListRequest{
 				IncludeBuiltins:       rpcPtr(false),
@@ -96,7 +97,7 @@ func TestCommandsE2E(t *testing.T) {
 		}
 		defer session.Disconnect()
 
-		waitForRPCCondition(t, "registered deploy command", func() (bool, error) {
+		waitForRPCCondition(t, 30*time.Second, "registered deploy command", func() (bool, error) {
 			commands, err := session.RPC.Commands.List(t.Context(), &rpc.SessionCommandsListRequest{
 				IncludeBuiltins:       rpcPtr(false),
 				IncludeClientCommands: rpcPtr(true),
@@ -115,7 +116,12 @@ func TestCommandsE2E(t *testing.T) {
 		if result.Error != nil {
 			t.Fatalf("Expected command execution to succeed, got error %q", *result.Error)
 		}
-		captured := <-invoked
+		var captured copilot.CommandContext
+		select {
+		case captured = <-invoked:
+		case <-time.After(10 * time.Second):
+			t.Fatal("Timed out waiting for command handler execution")
+		}
 		if captured.SessionID != session.SessionID || captured.Command != "/deploy production" ||
 			captured.CommandName != "deploy" || captured.Args != "production" {
 			t.Fatalf("Unexpected command context: %+v", captured)
@@ -191,24 +197,28 @@ func TestCommandsE2E(t *testing.T) {
 			t.Fatalf("Failed to resume session: %v", err)
 		}
 
-		event := <-commandsChangedCh
-		d, ok := event.Data.(*copilot.CommandsChangedData)
-		if !ok || len(d.Commands) == 0 {
-			t.Errorf("Expected commands in commands.changed event")
-		} else {
-			found := false
-			for _, cmd := range d.Commands {
-				if cmd.Name == "deploy" {
-					found = true
-					if cmd.Description == nil || *cmd.Description != "Deploy the app" {
-						t.Errorf("Expected deploy command description 'Deploy the app', got %v", cmd.Description)
+		select {
+		case event := <-commandsChangedCh:
+			d, ok := event.Data.(*copilot.CommandsChangedData)
+			if !ok || len(d.Commands) == 0 {
+				t.Errorf("Expected commands in commands.changed event")
+			} else {
+				found := false
+				for _, cmd := range d.Commands {
+					if cmd.Name == "deploy" {
+						found = true
+						if cmd.Description == nil || *cmd.Description != "Deploy the app" {
+							t.Errorf("Expected deploy command description 'Deploy the app', got %v", cmd.Description)
+						}
+						break
 					}
-					break
+				}
+				if !found {
+					t.Errorf("Expected 'deploy' command in commands.changed event, got %+v", d.Commands)
 				}
 			}
-			if !found {
-				t.Errorf("Expected 'deploy' command in commands.changed event, got %+v", d.Commands)
-			}
+		case <-time.After(30 * time.Second):
+			t.Fatal("Timed out waiting for commands.changed event")
 		}
 
 		session2.Disconnect()
@@ -540,7 +550,7 @@ func TestUIElicitationMultiClientE2E(t *testing.T) {
 		})
 
 		// Client3 (dedicated for this test) joins with elicitation handler
-		client3 := copilot.NewClient(&copilot.ClientOptions{Mode: copilot.ModeCodingAgent, Runtime: copilot.TCPConnection{Host: "127.0.0.1", Port: runtimePort, ConnectionToken: sharedTCPToken}})
+		client3 := copilot.NewClient(&copilot.ClientOptions{Mode: copilot.ModeCodingAgent, Runtime: copilot.TCPConnection{Host: "localhost", Port: runtimePort, ConnectionToken: sharedTCPToken}})
 		_, err = client3.ResumeSession(t.Context(), session1.SessionID, &copilot.ResumeSessionOptions{Permissions: copilot.SessionPermissionOptions{OnRequest: copilot.PermissionHandler.ApproveAll}, SuppressResumeEvent: true, Interaction: copilot.SessionInteractionOptions{OnElicitationRequest: func(ctx copilot.ElicitationContext) (copilot.ElicitationResult, error) {
 			return copilot.ElicitationResult{Action: copilot.ElicitationActionAccept, Content: map[string]any{}}, nil
 		}},
@@ -550,7 +560,14 @@ func TestUIElicitationMultiClientE2E(t *testing.T) {
 			t.Fatalf("Failed to resume session for client3: %v", err)
 		}
 
-		<-capEnabledCh
+		// Wait for elicitation to become enabled
+		select {
+		case <-capEnabledCh:
+			// Good — elicitation is now enabled
+		case <-time.After(30 * time.Second):
+			client3.ForceStop()
+			t.Fatal("Timed out waiting for capabilities.changed event (elicitation enabled)")
+		}
 		unsubEnabled()
 
 		// Now listen for elicitation to become disabled
@@ -567,7 +584,12 @@ func TestUIElicitationMultiClientE2E(t *testing.T) {
 		// Disconnect client3 — should trigger capabilities.changed with elicitation=false
 		client3.ForceStop()
 
-		<-capDisabledCh
+		select {
+		case <-capDisabledCh:
+			// Good — got the disabled event
+		case <-time.After(30 * time.Second):
+			t.Fatal("Timed out waiting for capabilities.changed event (elicitation disabled)")
+		}
 		unsubDisabled()
 	})
 }

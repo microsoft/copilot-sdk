@@ -21,7 +21,7 @@ public class StreamingFidelityE2ETests(E2ETestFixture fixture, ITestOutputHelper
         var events = new List<SessionEvent>();
         session.On<SessionEvent>(evt => { lock (events) { events.Add(evt); } });
 
-        await session.SendAndWaitAsync(new MessageOptions { Prompt = "Say 'hello world'." }, timeout: Timeout.InfiniteTimeSpan);
+        await session.SendAndWaitAsync(new MessageOptions { Prompt = "Say 'hello world'." });
 
         List<SessionEvent> snapshot;
         lock (events) { snapshot = [.. events]; }
@@ -46,7 +46,7 @@ public class StreamingFidelityE2ETests(E2ETestFixture fixture, ITestOutputHelper
         var events = new List<SessionEvent>();
         session.On<SessionEvent>(evt => { lock (events) { events.Add(evt); } });
 
-        await session.SendAndWaitAsync(new MessageOptions { Prompt = "Count from 1 to 5, separated by commas." }, timeout: Timeout.InfiniteTimeSpan);
+        await session.SendAndWaitAsync(new MessageOptions { Prompt = "Count from 1 to 5, separated by commas." });
 
         List<SessionEvent> snapshot;
         lock (events) { snapshot = [.. events]; }

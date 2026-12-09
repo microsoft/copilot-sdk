@@ -41,7 +41,7 @@ class TestHooksExtended:
             hooks={"handlers": {"on_user_prompt_submitted": on_user_prompt_submitted}},
         )
         try:
-            response = await session.send_and_wait("Say something else", timeout=float("inf"))
+            response = await session.send_and_wait("Say something else")
             assert inputs
             assert all(session_id == session.session_id for session_id in invocation_session_ids)
             assert "Say something else" in inputs[0].get("prompt", "")
@@ -64,9 +64,7 @@ class TestHooksExtended:
             hooks={"handlers": {"on_user_prompt_transformed": on_user_prompt_transformed}},
         )
         try:
-            response = await session.send_and_wait(
-                "Answer the request above.", timeout=float("inf")
-            )
+            response = await session.send_and_wait("Answer the request above.")
             assert inputs
             assert "Answer the request above." in inputs[0]["prompt"]
             assert "Answer the request above." in inputs[0]["transformedPrompt"]
@@ -91,7 +89,7 @@ class TestHooksExtended:
             hooks={"handlers": {"on_session_start": on_session_start}},
         )
         try:
-            await session.send_and_wait("Say hi", timeout=float("inf"))
+            await session.send_and_wait("Say hi")
             assert inputs
             assert all(session_id == session.session_id for session_id in invocation_session_ids)
             assert inputs[0].get("source") == "new"
@@ -115,9 +113,9 @@ class TestHooksExtended:
             permissions={"on_request": PermissionHandler.approve_all},
             hooks={"handlers": {"on_session_end": on_session_end}},
         )
-        await session.send_and_wait("Say bye", timeout=float("inf"))
+        await session.send_and_wait("Say bye")
         await session.disconnect()
-        await hook_invoked
+        await asyncio.wait_for(hook_invoked, 10.0)
         assert inputs
         assert all(session_id == session.session_id for session_id in invocation_session_ids)
 
@@ -139,9 +137,7 @@ class TestHooksExtended:
             hooks={"handlers": {"on_agent_stop": on_agent_stop}},
         )
         try:
-            response = await session.send_and_wait(
-                "Reply with exactly: AGENT_STOP_INITIAL", timeout=float("inf")
-            )
+            response = await session.send_and_wait("Reply with exactly: AGENT_STOP_INITIAL")
             assert len(inputs) == 2
             assert inputs[0].get("stopHookActive") is not True
             assert inputs[1].get("stopHookActive") is True
@@ -195,8 +191,7 @@ class TestHooksExtended:
         )
         try:
             response = await session.send_and_wait(
-                "Call echo_value with value 'original', then reply with the result.",
-                timeout=float("inf"),
+                "Call echo_value with value 'original', then reply with the result."
             )
             assert inputs
             assert any(inp.get("toolName") == "echo_value" for inp in inputs)
@@ -225,8 +220,7 @@ class TestHooksExtended:
         )
         try:
             response = await session.send_and_wait(
-                "Call the view tool to read the current directory, then reply done.",
-                timeout=float("inf"),
+                "Call the view tool to read the current directory, then reply done."
             )
             assert any(inp.get("toolName") == "view" for inp in inputs)
             tool_messages = [
@@ -275,8 +269,7 @@ class TestHooksExtended:
         try:
             response = await session.send_and_wait(
                 "Call the view tool with path 'missing.txt'. "
-                "If it fails, use the hook guidance to answer.",
-                timeout=float("inf"),
+                "If it fails, use the hook guidance to answer."
             )
             assert not post_tool_use_inputs
             assert len(failure_inputs) == 1

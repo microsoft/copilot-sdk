@@ -168,6 +168,17 @@ public final class SessionGitHubAuthApi {
     }
 
     /**
+     * Logs out the session's current GitHub authentication.
+     *
+     * @apiNote This method is experimental and may change in a future version.
+     * @since 1.0.0
+     */
+    @CopilotExperimental
+    CompletableFuture<Boolean> logout() {
+        return caller.invoke("session.gitHubAuth.logout", java.util.Map.of("sessionId", this.sessionId), Boolean.class);
+    }
+
+    /**
      * Logs out a specific GitHub authentication.
      * <p>
      * Note: the {@code sessionId} field in the params record is overridden
@@ -181,6 +192,17 @@ public final class SessionGitHubAuthApi {
         com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
         _p.put("sessionId", this.sessionId);
         return caller.invoke("session.gitHubAuth.logoutUser", _p, Boolean.class);
+    }
+
+    /**
+     * Gets validation errors from the most recent authentication attempt.
+     *
+     * @apiNote This method is experimental and may change in a future version.
+     * @since 1.0.0
+     */
+    @CopilotExperimental
+    CompletableFuture<List<AuthValidationError>> lastAuthErrors() {
+        return caller.invoke("session.gitHubAuth.lastAuthErrors", java.util.Map.of("sessionId", this.sessionId), RpcMapper.INSTANCE.getTypeFactory().constructCollectionType(List.class, AuthValidationError.class));
     }
 
     /**

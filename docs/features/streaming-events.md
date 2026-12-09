@@ -231,7 +231,8 @@ async fn create_without_missing_startup_events(
     client: &Client,
 ) -> Result<(), copilot_sdk::Error> {
     let prepared = client.prepare_session(
-        CreateSessionOptions::default(),
+        CreateSessionOptions::default()
+            .with_events(|__sdk_group| __sdk_group.with_buffer_capacity(2048)),
     )?;
 
     // Installed before any wire activity: nothing is dropped for lack of a receiver.
@@ -252,9 +253,9 @@ async fn create_without_missing_startup_events(
 
 Startup buffering is worth planning for:
 
-* Each Rust session subscriber has an unbounded FIFO queue. The compatibility-only `SessionEventOptions::buffer_capacity` does not limit delivery; `0` remains invalid.
-* Slow subscribers retain every event without backpressure or `Lagged`. Unread backlogs consume memory until the subscription is dropped or the client is force-stopped.
-* Startup bursts are retained even without concurrent draining. Drain promptly to avoid sustained memory growth. Only lifecycle subscriptions remain bounded and report `Lagged`.
+* The event buffer is finite—512 events unless `event_buffer_capacity` overrides it. A capacity of `0` is rejected with an invalid-config error rather than clamped.
+* Slow subscribers observe a `Lagged` error reporting how many events were skipped. They never apply backpressure to the session's event loop.
+* Consumers that need a lossless view of a large startup burst must either configure a capacity that covers it or drain the subscription concurrently with `start()`.
 
 > [!NOTE]
 > For cloud sessions where the server assigns the session ID, the SDK cannot route notifications until the create response arrives and the ID is known. Events emitted before that point are not routable to any session. The guarantee is narrower: routed events are never dropped for lack of an installed receiver. Pin `session_id` on the config to get routing—and full pre-response coverage—from the first byte.
@@ -514,7 +515,7 @@ Ephemeral. Token usage and cost information for an individual API call.
 
 ### `assistant.streaming_delta`
 
-Ephemeral. Low-level network progress indicator—total bytes received from the streaming API response. Updates may be coalesced: the first sized chunk of each model call is reported immediately, later updates may be spaced about 33 ms apart, and the exact total is reported before the call's `model.call_finished`, or when its stream ends, including when it is aborted. Use `assistant.message_delta`, `assistant.reasoning_delta` and `assistant.tool_call_delta` for content; they are not coalesced.
+Ephemeral. Low-level network progress indicator—total bytes received from the streaming API response.
 
 | Data Field | Type | Required | Description |
 |------------|------|----------|-------------|

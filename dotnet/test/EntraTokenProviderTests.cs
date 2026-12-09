@@ -67,7 +67,7 @@ public class EntraTokenProviderTests
         try
         {
             await peer.SendAsync(Request(201, "identity"));
-            var cancellation = await entered.Task;
+            var cancellation = await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
             await peer.CancelAsync(201);
             var response = await peer.ReadFrameAsync();
             Assert.Equal(-32800, response.GetProperty("error").GetProperty("code").GetInt32());
@@ -95,11 +95,11 @@ public class EntraTokenProviderTests
         try
         {
             await peer.SendAsync(Request(301, "identity"));
-            var cancellation = await entered.Task;
+            var cancellation = await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
             var cancelled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             using var registration = cancellation.Register(() => cancelled.TrySetResult());
             peer.CloseTransport();
-            await cancelled.Task;
+            await cancelled.Task.WaitAsync(TimeSpan.FromSeconds(5));
         }
         finally { await peer.DisposeAsync(); }
     }

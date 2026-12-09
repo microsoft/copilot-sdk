@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static com.microsoft.copilot.ExpectedExceptionLogs.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.doAnswer;
@@ -73,18 +73,15 @@ import com.microsoft.copilot.rpc.CreateSessionOptions;
 import com.microsoft.copilot.rpc.SessionHooks;
 import com.microsoft.copilot.rpc.ToolDefinition;
 
-@CaptureExpectedExceptions
 class ForceStopSessionTest {
 
     public static void main(String[] args) throws Exception {
-        ExpectedExceptionLogs.runChild(scope -> {
-            var tests = new ForceStopSessionTest();
-            tests.commonPoolExecutorDeliversCompletionEvents();
-            tests.admittedHandlerCanWaitForForceStopWithTheDefaultExecutor();
-            if (Runtime.version().feature() >= 25) {
-                tests.forceStopEventuallyInterruptsOwnedHandlers();
-            }
-        });
+        var tests = new ForceStopSessionTest();
+        tests.commonPoolExecutorDeliversCompletionEvents();
+        tests.admittedHandlerCanWaitForForceStopWithTheDefaultExecutor();
+        if (Runtime.version().feature() >= 25) {
+            tests.forceStopEventuallyInterruptsOwnedHandlers();
+        }
     }
 
     @CopilotResponse
@@ -210,7 +207,6 @@ class ForceStopSessionTest {
             managerField.set(client, manager);
             var lostSession = createSession(client);
             var replacementStarted = new CountDownLatch(1);
-            var pendingPingFailure = new AtomicReference<Throwable>();
 
             try {
                 client.start().get(5, TimeUnit.SECONDS);
@@ -223,7 +219,6 @@ class ForceStopSessionTest {
                             "The ping must be pending before the process exits");
                     recovering = ping.handle((result, error) -> {
                         assertNotNull(error, "Process retirement must fail the pending ping");
-                        pendingPingFailure.set(error);
                         awaitRelease(replacementStarted);
                         client.start().orTimeout(5, TimeUnit.SECONDS).join();
                         return null;
@@ -234,12 +229,6 @@ class ForceStopSessionTest {
                 client.start().get(5, TimeUnit.SECONDS);
                 replacementStarted.countDown();
                 recovering.get(5, TimeUnit.SECONDS);
-                if (recoverFromPendingPing) {
-                    ExpectedExceptionLogs.verify(pendingPingFailure.get(), () -> {
-                        assertNotNull(pendingPingFailure.get(), "The retired process must fail its pending ping");
-                        assertEquals(ConnectionState.CONNECTED, client.getState());
-                    });
-                }
 
                 assertThrows(IllegalStateException.class, () -> lostSession.send("retired"));
                 verify(manager, times(2)).startCliServer();
@@ -261,11 +250,9 @@ class ForceStopSessionTest {
             client.start().get(5, TimeUnit.SECONDS);
             lostServer.holdPing = true;
             var ping = client.ping("pending at transport loss");
-            var pendingPingFailure = new AtomicReference<Throwable>();
             assertNotNull(lostServer.heldPings.poll(5, TimeUnit.SECONDS), "The ping must be pending before EOF");
             var recovering = ping.handle((result, error) -> {
                 assertNotNull(error, "Transport loss must fail the pending ping");
-                pendingPingFailure.set(error);
                 // Bound an uninterruptible join so a deadlock fails without leaking the reader.
                 client.start().orTimeout(5, TimeUnit.SECONDS).join();
                 return null;
@@ -275,10 +262,7 @@ class ForceStopSessionTest {
                 lostServer.socket.shutdownOutput();
                 recovering.get(10, TimeUnit.SECONDS);
 
-                ExpectedExceptionLogs.verify(pendingPingFailure.get(), () -> {
-                    assertNotNull(pendingPingFailure.get(), "Transport loss must fail its pending ping");
-                    assertEquals(ConnectionState.CONNECTED, client.getState());
-                });
+                assertEquals(ConnectionState.CONNECTED, client.getState());
                 client.ping("replacement").get(5, TimeUnit.SECONDS);
                 client.forceStop().get(5, TimeUnit.SECONDS);
             }
@@ -292,8 +276,7 @@ class ForceStopSessionTest {
         var javaBin = java.nio.file.Path.of(System.getProperty("java.home"), "bin", "java").toString();
         var classpath = System.getProperty("surefire.test.class.path", System.getProperty("java.class.path"))
                 + java.io.File.pathSeparator + System.getProperty("jdk.module.path", "");
-        var probe = new ProcessBuilder(javaBin, "-Djava.util.concurrent.ForkJoinPool.common.parallelism=2",
-                "-Dproject.build.directory=" + System.getProperty("project.build.directory", "target"), "-cp",
+        var probe = new ProcessBuilder(javaBin, "-Djava.util.concurrent.ForkJoinPool.common.parallelism=2", "-cp",
                 classpath, BusyCommonPoolCloseProbe.class.getName()).redirectErrorStream(true)
                 .redirectOutput(output.toFile()).start();
         try {
@@ -307,10 +290,6 @@ class ForceStopSessionTest {
 
     public static final class BusyCommonPoolCloseProbe {
         public static void main(String[] args) throws Exception {
-            ExpectedExceptionLogs.runChild(BusyCommonPoolCloseProbe::run);
-        }
-
-        private static void run(ExpectedExceptionLogs.Scope scope) throws Exception {
             var entered = new CountDownLatch(2);
             var release = new CountDownLatch(1);
             var workers = new CompletableFuture<?>[2];
@@ -336,8 +315,7 @@ class ForceStopSessionTest {
                 assertTrue(entered.await(5, TimeUnit.SECONDS), "Both common-pool workers must be occupied");
                 var pending = rpc.invoke("ping", Map.of(), Object.class);
                 rpc.close();
-                scope.expect(org.junit.jupiter.api.Assertions.assertThrows(ExecutionException.class,
-                        () -> pending.get(5, TimeUnit.SECONDS)));
+                assertThrows(ExecutionException.class, () -> pending.get(5, TimeUnit.SECONDS));
             } finally {
                 readerRelease.countDown();
                 release.countDown();
@@ -452,7 +430,6 @@ class ForceStopSessionTest {
     void concurrentFailedResumesDuringGracefulStopRetireDisplacedWaits() throws Exception {
         try (var server = new Server(); var client = server.createClient()) {
             var resident = createSession(client);
-            server.expectLegacyCompletions(1);
             var waiting = resident.sendAndWait(new MessageOptions().setPrompt("pending response"), 0);
             assertNotNull(server.sends.poll(5, TimeUnit.SECONDS), "The legacy wait must be admitted");
             client.ping("send acknowledgement barrier").get(5, TimeUnit.SECONDS);
@@ -482,8 +459,7 @@ class ForceStopSessionTest {
             }
 
             var error = assertThrows(ExecutionException.class, () -> waiting.get(5, TimeUnit.SECONDS));
-            server.verifyLegacyFallbacks(
-                    () -> assertEquals("Session closed before response completed", error.getCause().getMessage()));
+            assertEquals("Session closed before response completed", error.getCause().getMessage());
             assertThrows(IllegalStateException.class, () -> resident.on(event -> {
             }));
         }
@@ -603,24 +579,8 @@ class ForceStopSessionTest {
         var entered = new CountDownLatch(1);
         var release = new CountDownLatch(1);
         var deliveries = Executors.newCachedThreadPool();
-        var deliveryTasks = new java.util.concurrent.Phaser(1);
-        Executor trackedDeliveries = task -> {
-            deliveryTasks.register();
-            try {
-                deliveries.execute(() -> {
-                    try {
-                        task.run();
-                    } finally {
-                        deliveryTasks.arriveAndDeregister();
-                    }
-                });
-            } catch (RuntimeException | Error failure) {
-                deliveryTasks.arriveAndDeregister();
-                throw failure;
-            }
-        };
         var laterCalls = new AtomicInteger();
-        try (var server = new Server(); var client = server.createClient(trackedDeliveries)) {
+        try (var server = new Server(); var client = server.createClient(deliveries)) {
             var session = createSession(client);
             try (var first = session.on(event -> {
                 entered.countDown();
@@ -649,8 +609,6 @@ class ForceStopSessionTest {
                     assertEquals(1, release.getCount(), "Force stop must not join an admitted handler");
                 } finally {
                     release.countDown();
-                    // A finishing event can schedule its queued successor on this executor.
-                    deliveryTasks.arriveAndAwaitAdvance();
                     awaitDeliveries(deliveries, "The displaced session's handler must finish after its release");
                 }
                 assertEquals(0, laterCalls.get(),
@@ -792,12 +750,6 @@ class ForceStopSessionTest {
             }
             assertEquals(request.get("id"), server.cancellations.poll(5, TimeUnit.SECONDS),
                     "Abandoning the caller's future must ask the runtime to cancel the resume");
-            if (timeout) {
-                var failure = assertThrows(ExecutionException.class, () -> resuming.get(5, TimeUnit.SECONDS));
-                assertInstanceOf(TimeoutException.class, failure.getCause());
-            } else {
-                assertThrows(CancellationException.class, () -> resuming.get(5, TimeUnit.SECONDS));
-            }
             try (var pending = original.on(event -> {
             })) {
                 // Displacement alone must not terminate the original before the runtime
@@ -820,11 +772,8 @@ class ForceStopSessionTest {
                 }
                 assertEquals(0, server.detaches.get(), "Committing a cancelled resume must not detach it");
             } else {
-                var cancellationFailure = ExpectedExceptionLogs.remoteFailure("session.resume", -32800);
-                cancellationFailure.replyTo(server, request.path("id").asText(), request.path("method").asText(),
-                        () -> server.writeMessage(Map.of("jsonrpc", "2.0", "id", request.get("id"), "error",
-                                Map.of("code", -32800, "message", "Session resume was cancelled", "data",
-                                        cancellationFailure.data()))));
+                server.writeMessage(Map.of("jsonrpc", "2.0", "id", request.get("id"), "error",
+                        Map.of("code", -32800, "message", "Session resume was cancelled")));
                 long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
                 while (true) {
                     try {
@@ -841,16 +790,7 @@ class ForceStopSessionTest {
                     assertTrue(delivered.await(5, TimeUnit.SECONDS),
                             "Rollback must route the session's events to the original again");
                 }
-                cancellationFailure.verify(() -> {
-                    if (timeout) {
-                        var failure = assertThrows(ExecutionException.class, () -> resuming.get(5, TimeUnit.SECONDS));
-                        assertInstanceOf(TimeoutException.class, failure.getCause());
-                    } else {
-                        assertThrows(CancellationException.class, () -> resuming.get(5, TimeUnit.SECONDS));
-                    }
-                    assertEquals(0, delivered.getCount(), "Rollback must restore the original event owner");
-                    assertEquals(0, server.detaches.get(), "A cancelled resume must leave the original attached");
-                });
+                assertEquals(0, server.detaches.get(), "A cancelled resume must leave the original attached");
             }
         }
     }
@@ -1091,7 +1031,6 @@ class ForceStopSessionTest {
     void failedOptionsUpdatePreservesAdmittedToolResponses(boolean toolFails) throws Exception {
         var started = new CountDownLatch(1);
         var toolFuture = new CompletableFuture<Object>();
-        var toolFailure = new IllegalStateException("controlled tool failure");
         try (var server = new Server(); var client = server.createClient()) {
             var original = createSession(client);
             server.holdOptions = true;
@@ -1117,7 +1056,7 @@ class ForceStopSessionTest {
             assertEquals(0, server.detaches.get(), "Rollback must keep the original attached");
             assertFalse(toolFuture.isCancelled(), "Non-detaching rollback must preserve the admitted tool future");
             if (toolFails) {
-                toolFuture.completeExceptionally(toolFailure);
+                toolFuture.completeExceptionally(new IllegalStateException("controlled tool failure"));
             } else {
                 toolFuture.complete("completed after rollback");
             }
@@ -1125,10 +1064,8 @@ class ForceStopSessionTest {
             assertNotNull(reply, "The provisional owner's admitted tool must still answer the runtime");
             assertEquals("rollback-tool", reply.path("params").path("requestId").asText());
             if (toolFails) {
-                ExpectedExceptionLogs.verify(toolFailure,
-                        () -> assertTrue(
-                                reply.path("params").path("error").asText().contains("controlled tool failure"),
-                                reply.toString()));
+                assertTrue(reply.path("params").path("error").asText().contains("controlled tool failure"),
+                        reply.toString());
             } else {
                 assertEquals("completed after rollback",
                         reply.path("params").path("result").path("textResultForLlm").asText());
@@ -1183,7 +1120,6 @@ class ForceStopSessionTest {
         var deliveries = Executors.newSingleThreadExecutor();
         var started = new CountDownLatch(1);
         var toolFuture = new CompletableFuture<Object>();
-        var toolFailure = new IllegalStateException("controlled tool failure");
         try (var server = new Server(); var client = server.createClient(deliveries)) {
             server.holdToolReplies = true;
             var original = client.createSession(new CreateSessionOptions()
@@ -1209,7 +1145,7 @@ class ForceStopSessionTest {
             assertFalse(toolFuture.isCancelled(), "Resume must preserve the admitted tool future");
             assertThrows(IllegalStateException.class, () -> original.send("displaced handle"));
             if (outcome.equals("failure")) {
-                toolFuture.completeExceptionally(toolFailure);
+                toolFuture.completeExceptionally(new IllegalStateException("controlled tool failure"));
             } else {
                 toolFuture.complete("completed after resume");
             }
@@ -1218,28 +1154,18 @@ class ForceStopSessionTest {
             assertEquals(original.getSessionId(), reply.path("params").path("sessionId").asText());
             assertEquals("resumed-tool", reply.path("params").path("requestId").asText());
             if (outcome.equals("failure")) {
-                var failedReply = reply;
-                ExpectedExceptionLogs.verify(toolFailure, () -> assertEquals("controlled tool failure",
-                        failedReply.path("params").path("error").asText()));
+                assertEquals("controlled tool failure", reply.path("params").path("error").asText());
             } else {
                 assertEquals("completed after resume",
                         reply.path("params").path("result").path("textResultForLlm").asText());
             }
             if (outcome.equals("delivery-failure")) {
-                var deliveryFailure = ExpectedExceptionLogs.remoteFailure("session.tools.handlePendingToolCall",
-                        -32603);
-                var delivery = reply;
-                deliveryFailure.replyTo(server, delivery.path("id").asText(), delivery.path("method").asText(),
-                        () -> server.writeMessage(
-                                Map.of("jsonrpc", "2.0", "id", delivery.get("id"), "error", Map.of("code", -32603,
-                                        "message", "controlled delivery failure", "data", deliveryFailure.data()))));
+                server.writeMessage(Map.of("jsonrpc", "2.0", "id", reply.get("id"), "error",
+                        Map.of("code", -32603, "message", "controlled delivery failure")));
                 reply = server.toolReplies.poll(5, TimeUnit.SECONDS);
                 assertNotNull(reply, "An undelivered result must still answer with an error after resume");
-                var errorReply = reply;
-                deliveryFailure.verify(() -> {
-                    assertEquals("resumed-tool", errorReply.path("params").path("requestId").asText());
-                    assertEquals("controlled delivery failure", errorReply.path("params").path("error").asText());
-                });
+                assertEquals("resumed-tool", reply.path("params").path("requestId").asText());
+                assertEquals("controlled delivery failure", reply.path("params").path("error").asText());
             }
             server.writeMessage(Map.of("jsonrpc", "2.0", "id", reply.get("id"), "result", Map.of()));
             assertNotNull(replacement.send("replacement remains usable").get(5, TimeUnit.SECONDS));
@@ -1297,12 +1223,6 @@ class ForceStopSessionTest {
             assertThrows(CancellationException.class, () -> toolFuture.get(5, TimeUnit.SECONDS));
             assertEquals(cancellation.equals("stop") || cancellation.startsWith("close") ? 1 : 0, server.detaches.get(),
                     "Only graceful stop or close of the current handle may detach");
-            if (cancellation.equals("connection-close")) {
-                // Observe transport-driven cancellation before cleaning up the already closed
-                // connection locally.
-                client.forceStop().get(5, TimeUnit.SECONDS);
-                assertEquals(0, server.detaches.get(), "Cleanup must not detach over the closed transport");
-            }
         } finally {
             awaitDeliveries(deliveries, "The admitted tool worker must finish");
         }
@@ -1495,13 +1415,10 @@ class ForceStopSessionTest {
 
     @Test
     void handlerErrorDoesNotStrandCorrelatedCompletionWithoutTimeout() throws Exception {
-        var handlerFailure = new AssertionError("terminal handler failed");
-        var failures = new AtomicInteger();
         try (var server = new Server(); var client = server.createClient()) {
             server.completionSupported = true;
             try (var session = createSession(client); var subscription = session.on(SessionIdleEvent.class, event -> {
-                failures.incrementAndGet();
-                throw handlerFailure;
+                throw new AssertionError("terminal handler failed");
             })) {
                 var waiting = session.sendAndWait(new MessageOptions().setPrompt("question"), 0);
                 var request = server.completions.poll(5, TimeUnit.SECONDS);
@@ -1509,11 +1426,8 @@ class ForceStopSessionTest {
                 var idle = server.emitEvent(session.getSessionId(), "session.idle", Map.of());
                 server.writeMessage(Map.of("jsonrpc", "2.0", "id", request.get("id"), "result",
                         Map.of("messageId", "owned-request", "aborted", false, "completionEventId", idle.get("id"))));
-                ExpectedExceptionLogs.verify(handlerFailure, () -> {
-                    assertNull(waiting.get(5, TimeUnit.SECONDS),
-                            "A failed user handler must not strand the internal completion boundary");
-                    assertEquals(1, failures.get(), "The terminal handler must exercise its failure");
-                });
+                assertNull(waiting.get(5, TimeUnit.SECONDS),
+                        "A failed user handler must not strand the internal completion boundary");
             }
         }
     }
@@ -1522,9 +1436,6 @@ class ForceStopSessionTest {
     @CsvSource({"false,false", "false,true", "true,false", "true,true"})
     void handlerFailureDoesNotStrandLegacyCompletionWithoutTimeout(boolean typed, boolean fatal) throws Exception {
         var failures = new AtomicInteger();
-        Throwable handlerFailure = fatal
-                ? new AssertionError("response handler failed")
-                : new IllegalStateException("response handler failed");
         try (var server = new Server();
                 var client = server.createClient();
                 var session = createSession(client);
@@ -1533,12 +1444,11 @@ class ForceStopSessionTest {
                             || event instanceof SessionIdleEvent) {
                         failures.incrementAndGet();
                         if (fatal) {
-                            throw (AssertionError) handlerFailure;
+                            throw new AssertionError("response handler failed");
                         }
-                        throw (IllegalStateException) handlerFailure;
+                        throw new IllegalStateException("response handler failed");
                     }
                 })) {
-            server.expectLegacyCompletions(1);
             var options = new MessageOptions().setPrompt("question");
             CompletableFuture<?> waiting = typed
                     ? session.sendAndWait(options, Answer.class, 0)
@@ -1557,8 +1467,8 @@ class ForceStopSessionTest {
                         assertInstanceOf(com.microsoft.copilot.generated.AssistantMessageEvent.class, response)
                                 .getData().content());
             }
-            ExpectedExceptionLogs.verify(handlerFailure, () -> server.verifyLegacyFallbacks(() -> assertEquals(2,
-                    failures.get(), "Both response tracking and terminal observers must survive handler failures")));
+            assertEquals(2, failures.get(),
+                    "Both response tracking and terminal observers must survive handler failures");
         }
     }
 
@@ -1618,12 +1528,9 @@ class ForceStopSessionTest {
     @ValueSource(booleans = {false, true})
     void admittedHandlerCanWaitForGracefulStopWithInlineExecutors(boolean rejected) throws Exception {
         var reject = new AtomicBoolean();
-        var rejection = new java.util.concurrent.RejectedExecutionException("Controlled executor rejection");
-        var rejectedTasks = new AtomicInteger();
         Executor executor = task -> {
             if (reject.get()) {
-                rejectedTasks.incrementAndGet();
-                throw rejection;
+                throw new java.util.concurrent.RejectedExecutionException("Controlled executor rejection");
             }
             task.run();
         };
@@ -1641,10 +1548,6 @@ class ForceStopSessionTest {
                 reject.set(rejected);
                 server.emitIdle(session.getSessionId());
                 stopped.get(10, TimeUnit.SECONDS);
-                if (rejected) {
-                    ExpectedExceptionLogs.verify(rejection,
-                            () -> assertTrue(rejectedTasks.get() > 0, "The handler must survive executor rejection"));
-                }
             }
         }
     }
@@ -1835,7 +1738,6 @@ class ForceStopSessionTest {
                 assertEquals(unsupportedRecovery ? 2 : 0, resumedEvents.get(),
                         "The retired resident must not remove an accepted resume's callback owner");
                 assertEquals(1, server.detaches.get(), "Rejected resume must not detach the resident a second time");
-                server.holdDetachResponse = false;
             }
         }
     }
@@ -1846,9 +1748,6 @@ class ForceStopSessionTest {
         var events = new AtomicInteger();
         var delivered = new java.util.concurrent.LinkedBlockingQueue<Integer>();
         var hooks = new AtomicInteger();
-        var detachFailure = outcome.equals("rpc-error")
-                ? ExpectedExceptionLogs.remoteFailure("session.detach", -32603)
-                : null;
         try (var server = new Server(); var client = server.createClient()) {
             server.holdDetachResponse = true;
             var session = client.createSession(new CreateSessionOptions()
@@ -1865,14 +1764,7 @@ class ForceStopSessionTest {
                 var detach = server.heldDetaches.poll(5, TimeUnit.SECONDS);
                 assertNotNull(detach, "The peer must receive the actual detach request");
                 try (var acknowledgement = (AutoCloseable) () -> {
-                    if (detachFailure == null) {
-                        server.completeDetach(detach, outcome);
-                    } else {
-                        detachFailure.replyTo(server, detach.path("id").asText(), detach.path("method").asText(),
-                                () -> server.writeMessage(Map.of("jsonrpc", "2.0", "id", detach.get("id"), "error",
-                                        Map.of("code", -32603, "message", "controlled detach RPC error", "data",
-                                                detachFailure.data()))));
-                    }
+                    server.completeDetach(detach, outcome);
                     client.ping("detach acknowledgement barrier").get(5, TimeUnit.SECONDS);
                 }) {
                     server.emitIdle(session.getSessionId());
@@ -1893,10 +1785,6 @@ class ForceStopSessionTest {
                 server.emitIdle(session.getSessionId());
                 client.ping("after detach acknowledgement barrier").get(5, TimeUnit.SECONDS);
                 assertEquals(2, events.get(), "The actual detach ACK must retire callbacks");
-                if (detachFailure != null) {
-                    detachFailure.verify(
-                            () -> assertEquals(2, events.get(), "A failed detach ACK must still retire callbacks"));
-                }
             }
         }
     }
@@ -1968,7 +1856,6 @@ class ForceStopSessionTest {
 
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
-    @CaptureScenarioDiagnostics
     void transportFailureSettlesPendingDetach(boolean timeoutFirst) throws Exception {
         try (var server = new Server(); var client = server.createClient()) {
             server.holdDetachResponse = true;
@@ -1998,14 +1885,12 @@ class ForceStopSessionTest {
     }
 
     @Test
-    @CaptureScenarioDiagnostics
     void forceStopAfterCloseTimeoutDropsUnadmittedCallbacks() throws Exception {
         var entered = new CountDownLatch(1);
         var release = new CountDownLatch(1);
         var deliveries = Executors.newCachedThreadPool();
         var laterCalls = new AtomicInteger();
         var errorCalls = new AtomicInteger();
-        var handlerFailure = new IllegalStateException("Admitted callback failed after forced retirement");
         try (var server = new Server(); var client = server.createClient(deliveries)) {
             server.holdDetachResponse = true;
             var session = createSession(client);
@@ -2013,7 +1898,7 @@ class ForceStopSessionTest {
             try (var first = session.on(event -> {
                 entered.countDown();
                 awaitRelease(release);
-                throw handlerFailure;
+                throw new IllegalStateException("Admitted callback failed after forced retirement");
             }); var second = session.on(event -> laterCalls.incrementAndGet())) {
                 var closing = closeOnOwnThread(session);
                 assertNotNull(server.heldDetaches.poll(5, TimeUnit.SECONDS));
@@ -2029,8 +1914,7 @@ class ForceStopSessionTest {
                     assertEquals(1, release.getCount(), "Force stop must not join the admitted callback");
                 }
                 assertEquals(0, laterCalls.get(), "Force stop must drop the remaining dispatch snapshot");
-                ExpectedExceptionLogs.verify(handlerFailure,
-                        () -> assertEquals(0, errorCalls.get(), "Force stop must also retire the error callback"));
+                assertEquals(0, errorCalls.get(), "Force stop must also retire the error callback");
                 session.close();
                 assertEquals(1, server.detaches.get(), "Force stop must not resend the pending detach");
             }
@@ -2084,7 +1968,6 @@ class ForceStopSessionTest {
         var release = new CountDownLatch(1);
         var deliveries = Executors.newCachedThreadPool();
         var errorCalls = new AtomicInteger();
-        var handlerFailure = new IllegalStateException("Admitted handler failed after forced retirement");
         try (var server = new Server(); var client = server.createClient(deliveries)) {
             server.holdDetachResponse = true;
             var session = createSession(client);
@@ -2092,7 +1975,7 @@ class ForceStopSessionTest {
             try (var first = session.on(event -> {
                 entered.countDown();
                 awaitRelease(release);
-                throw handlerFailure;
+                throw new IllegalStateException("Admitted handler failed after forced retirement");
             })) {
                 try {
                     server.emitIdle(session.getSessionId());
@@ -2105,8 +1988,7 @@ class ForceStopSessionTest {
                     assertEquals(1, release.getCount(), "Shutdown must not join the admitted callback");
                     release.countDown();
                     awaitDeliveries(deliveries, "The admitted handler must finish after its release");
-                    ExpectedExceptionLogs.verify(handlerFailure, () -> assertEquals(0, errorCalls.get(),
-                            "Force stop must discard the unadmitted error callback"));
+                    assertEquals(0, errorCalls.get(), "Force stop must discard the unadmitted error callback");
                 } finally {
                     release.countDown();
                     awaitDeliveries(deliveries, "The admitted handler must finish after forced cleanup");
@@ -2124,7 +2006,6 @@ class ForceStopSessionTest {
         var release = new CountDownLatch(1);
         try (var server = new Server(); var client = server.createClient()) {
             var session = createSession(client);
-            server.expectLegacyCompletions(1);
             server.completionSupported = firstFallback;
             var occupying = session.sendAndWait(new MessageOptions().setPrompt("occupy scheduler"), 0);
             var continuation = occupying.whenComplete((value, error) -> {
@@ -2179,11 +2060,9 @@ class ForceStopSessionTest {
                 }
                 if (terminalError) {
                     var error = assertThrows(ExecutionException.class, () -> completed.get(5, TimeUnit.SECONDS));
-                    server.verifyLegacyFallbacks(() -> assertEquals("Session error: original terminal failure",
-                            error.getCause().getMessage()));
+                    assertEquals("Session error: original terminal failure", error.getCause().getMessage());
                 } else {
-                    server.verifyLegacyFallbacks(() -> assertEquals("completed before retirement",
-                            completed.get(5, TimeUnit.SECONDS).getData().content()));
+                    assertEquals("completed before retirement", completed.get(5, TimeUnit.SECONDS).getData().content());
                 }
                 assertEquals(1, release.getCount(), "Retirement must not join the admitted continuation");
             }
@@ -2197,7 +2076,6 @@ class ForceStopSessionTest {
         var release = new CountDownLatch(1);
         try (var server = new Server(); var client = server.createClient()) {
             var session = createSession(client);
-            server.expectLegacyCompletions(2);
             var plain = session.sendAndWait(new MessageOptions().setPrompt("plain"), 0);
             var structured = session.sendAndWait(new MessageOptions().setPrompt("structured"), Answer.class, 0);
             assertNotNull(server.sends.poll(5, TimeUnit.SECONDS), "First legacy send must be admitted");
@@ -2222,10 +2100,8 @@ class ForceStopSessionTest {
                 var structuredError = assertThrows(ExecutionException.class, () -> structured.get(5, TimeUnit.SECONDS));
                 assertInstanceOf(IllegalStateException.class, plainError.getCause());
                 assertInstanceOf(IllegalStateException.class, structuredError.getCause());
-                server.verifyLegacyFallbacks(() -> {
-                    assertTrue(plainError.getCause().getMessage().contains("closed"));
-                    assertTrue(structuredError.getCause().getMessage().contains("closed"));
-                });
+                assertTrue(plainError.getCause().getMessage().contains("closed"));
+                assertTrue(structuredError.getCause().getMessage().contains("closed"));
             }
             assertThrows(ExecutionException.class, () -> plainContinuation.get(5, TimeUnit.SECONDS));
             assertThrows(ExecutionException.class, () -> structuredContinuation.get(5, TimeUnit.SECONDS));
@@ -2238,7 +2114,6 @@ class ForceStopSessionTest {
         var release = new CountDownLatch(1);
         try (var server = new Server(); var client = server.createClient()) {
             var session = createSession(client);
-            server.expectLegacyCompletions(2);
             var plain = session.sendAndWait(new MessageOptions().setPrompt("plain"), 0);
             var structured = session.sendAndWait(new MessageOptions().setPrompt("structured"), Answer.class, 0);
             assertNotNull(server.sends.poll(5, TimeUnit.SECONDS), "First legacy send must be admitted");
@@ -2262,10 +2137,8 @@ class ForceStopSessionTest {
                 var structuredError = assertThrows(ExecutionException.class, () -> structured.get(5, TimeUnit.SECONDS));
                 assertInstanceOf(IllegalStateException.class, plainError.getCause());
                 assertInstanceOf(IllegalStateException.class, structuredError.getCause());
-                server.verifyLegacyFallbacks(() -> {
-                    assertEquals("Session closed before response completed", plainError.getCause().getMessage());
-                    assertEquals("Session closed before response completed", structuredError.getCause().getMessage());
-                });
+                assertEquals("Session closed before response completed", plainError.getCause().getMessage());
+                assertEquals("Session closed before response completed", structuredError.getCause().getMessage());
                 assertEquals(1, server.detaches.get(), "Graceful close must still acknowledge one detach");
                 session.close();
                 assertEquals(1, server.detaches.get(), "Repeated close must not detach again");
@@ -2359,7 +2232,6 @@ class ForceStopSessionTest {
                         Map.of("errorType", "query", "message", "stale failure"));
                 client.ping("stale error read barrier").get(5, TimeUnit.SECONDS);
 
-                server.expectLegacyCompletions(1);
                 var waiting = session.sendAndWait(new MessageOptions().setPrompt("new request"), 0);
                 assertEquals("new request", server.sends.poll(5, TimeUnit.SECONDS),
                         "The legacy wait must subscribe before its response events arrive");
@@ -2368,8 +2240,7 @@ class ForceStopSessionTest {
                 server.emitIdle(session.getSessionId());
                 release.countDown();
 
-                server.verifyLegacyFallbacks(
-                        () -> assertEquals("{\"value\":42}", waiting.get(5, TimeUnit.SECONDS).getData().content()));
+                assertEquals("{\"value\":42}", waiting.get(5, TimeUnit.SECONDS).getData().content());
             } finally {
                 release.countDown();
             }
@@ -2385,7 +2256,6 @@ class ForceStopSessionTest {
         var release = new CountDownLatch(1);
         try (var server = new Server(); var client = server.createClient(executor)) {
             var session = createSession(client);
-            server.expectLegacyCompletions(1);
             var waiting = session.sendAndWait(new MessageOptions().setPrompt("pending legacy response"), 0);
             client.ping("legacy send acknowledged").get(5, TimeUnit.SECONDS);
             assertFalse(waiting.isDone());
@@ -2399,8 +2269,7 @@ class ForceStopSessionTest {
             executor.shutdownNow();
             assertThrows(IllegalStateException.class, () -> session.send("after stop"));
             var error = assertThrows(ExecutionException.class, () -> waiting.get(5, TimeUnit.SECONDS));
-            server.verifyLegacyFallbacks(
-                    () -> assertEquals("Session closed before response completed", error.getCause().getMessage()));
+            assertEquals("Session closed before response completed", error.getCause().getMessage());
             assertEquals(1, server.detaches.get(), "Detach must not wait for the blocked executor");
         } finally {
             release.countDown();
@@ -2451,7 +2320,6 @@ class ForceStopSessionTest {
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
     @AllowCopilotExperimental
-    @CaptureScenarioDiagnostics
     void stopReturnsBeforeAnInlineDetachWriteUnblocks(boolean rejected) throws Exception {
         var reject = new AtomicBoolean();
         Executor executor = task -> {
@@ -2560,7 +2428,6 @@ class ForceStopSessionTest {
 
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
-    @CaptureScenarioDiagnostics
     void callerCompletionOfStopCannotSuppressRegistryCleanup(boolean timeout) throws Exception {
         try (var server = new Server(); var client = server.createClient()) {
             server.holdDetachResponse = true;
@@ -2603,12 +2470,9 @@ class ForceStopSessionTest {
     @ValueSource(booleans = {false, true})
     void stopRoutesCallbacksUntilDetachSettlesWithInlineExecutors(boolean rejected) throws Exception {
         var reject = new AtomicBoolean();
-        var rejection = new java.util.concurrent.RejectedExecutionException("Controlled executor rejection");
-        var rejectedTasks = new AtomicInteger();
         Executor executor = task -> {
             if (reject.get()) {
-                rejectedTasks.incrementAndGet();
-                throw rejection;
+                throw new java.util.concurrent.RejectedExecutionException("Controlled executor rejection");
             }
             task.run();
         };
@@ -2643,19 +2507,11 @@ class ForceStopSessionTest {
                 server.completeDetach(detach, "success");
                 stopping.get(5, TimeUnit.SECONDS);
                 assertThrows(IllegalStateException.class, () -> session.on(event -> fail("Retired handler")));
-                if (rejected) {
-                    ExpectedExceptionLogs.verify(rejection, () -> {
-                        assertTrue(rejectedTasks.get() > 0, "Callbacks must exercise the rejecting executor");
-                        assertEquals(1, events.get(), "Executor rejection must preserve event delivery");
-                        assertEquals(1, hooks.get(), "Executor rejection must preserve hook delivery");
-                    });
-                }
             }
         }
     }
 
     @Test
-    @CaptureScenarioDiagnostics
     void stopSharesOneDetachDeadlineWithoutHoldingTheCallersExecutor() throws Exception {
         var executor = Executors.newSingleThreadExecutor();
         try (var server = new Server(); var client = server.createClient(executor)) {
@@ -2895,23 +2751,16 @@ class ForceStopSessionTest {
                         Map.of("requestId", "request-blocks", "sessionId", second.getSessionId(), "toolCallId",
                                 "call-blocks", "toolName", "blocks", "arguments", Map.of()));
                 assertTrue(toolEntered.await(5, TimeUnit.SECONDS), "The second tool must occupy the sole worker");
-                var deliveryFailure = ExpectedExceptionLogs.remoteFailure("session.tools.handlePendingToolCall",
-                        -32603);
-                deliveryFailure.replyTo(server, delivery.path("id").asText(), delivery.path("method").asText(),
-                        () -> server
-                                .writeMessage(Map.of("jsonrpc", "2.0", "id", delivery.get("id"), "error", Map.of("code",
-                                        -32603, "message", "tool result rejected", "data", deliveryFailure.data()))));
+                server.writeMessage(Map.of("jsonrpc", "2.0", "id", delivery.get("id"), "error",
+                        Map.of("code", -32603, "message", "tool result rejected")));
 
                 var answer = server.toolReplies.poll(5, TimeUnit.SECONDS);
                 assertNotNull(answer, "The failed result must be answered without waiting for the blocked handler");
                 var params = answer.path("params");
-                deliveryFailure.verify(() -> {
-                    assertEquals(first.getSessionId(), params.path("sessionId").asText());
-                    assertEquals("request-delivers", params.path("requestId").asText());
-                    assertEquals("tool result rejected", params.path("error").asText());
-                    assertTrue(params.path("result").isMissingNode() || params.path("result").isNull(),
-                            params.toString());
-                });
+                assertEquals(first.getSessionId(), params.path("sessionId").asText());
+                assertEquals("request-delivers", params.path("requestId").asText());
+                assertEquals("tool result rejected", params.path("error").asText());
+                assertTrue(params.path("result").isMissingNode() || params.path("result").isNull(), params.toString());
                 server.writeMessage(Map.of("jsonrpc", "2.0", "id", answer.get("id"), "result", Map.of()));
             } finally {
                 releaseTool.countDown();
@@ -2939,8 +2788,6 @@ class ForceStopSessionTest {
         private final java.util.concurrent.BlockingQueue<JsonNode> heldPings = new java.util.concurrent.LinkedBlockingQueue<>();
         private final java.util.concurrent.BlockingQueue<JsonNode> heldConnects = new java.util.concurrent.LinkedBlockingQueue<>();
         private final java.util.concurrent.BlockingQueue<JsonNode> toolReplies = new java.util.concurrent.LinkedBlockingQueue<>();
-        private final java.util.concurrent.BlockingQueue<ExpectedExceptionLogs.RemoteFailure> expectedLegacyCompletions = new java.util.concurrent.LinkedBlockingQueue<>();
-        private final List<ExpectedExceptionLogs.RemoteFailure> legacyFallbacks = new java.util.concurrent.CopyOnWriteArrayList<>();
         private volatile Socket socket;
         private volatile boolean closed;
         private volatile boolean emitDetachCallbacks;
@@ -2978,19 +2825,6 @@ class ForceStopSessionTest {
         CopilotClient createClient(Executor executor) {
             return new CopilotClient(new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)
                     .setRuntime(RuntimeConnection.forTcp("127.0.0.1", listener.getLocalPort())).setExecutor(executor));
-        }
-
-        void expectLegacyCompletions(int maximumRequests) {
-            for (int i = 0; i < maximumRequests; i++) {
-                expectedLegacyCompletions.add(ExpectedExceptionLogs.remoteFailure("session.sendAndWait", -32601));
-            }
-        }
-
-        void verifyLegacyFallbacks(org.junit.jupiter.api.function.Executable assertions) {
-            assertFalse(legacyFallbacks.isEmpty(), "The wait must exercise the unsupported completion RPC");
-            for (var fallback : legacyFallbacks) {
-                fallback.verify(assertions);
-            }
         }
 
         void emitIdle(String sessionId) throws IOException {
@@ -3069,17 +2903,8 @@ class ForceStopSessionTest {
                         if (completionSupported) {
                             completions.add(request);
                         } else {
-                            var fallback = expectedLegacyCompletions.poll();
-                            if (fallback == null) {
-                                writeMessage(Map.of("jsonrpc", "2.0", "id", request.get("id"), "error",
-                                        Map.of("code", -32601, "message", "Method not found")));
-                            } else {
-                                legacyFallbacks.add(fallback);
-                                fallback.replyTo(accepted, request.path("id").asText(), request.path("method").asText(),
-                                        () -> writeMessage(Map.of("jsonrpc", "2.0", "id", request.get("id"), "error",
-                                                Map.of("code", -32601, "message", "Method not found", "data",
-                                                        fallback.data()))));
-                            }
+                            writeMessage(Map.of("jsonrpc", "2.0", "id", request.get("id"), "error",
+                                    Map.of("code", -32601, "message", "Method not found")));
                         }
                         continue;
                     }

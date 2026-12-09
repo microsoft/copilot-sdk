@@ -18,7 +18,6 @@ import com.microsoft.copilot.rpc.SessionLifecycleEvent;
  * dispatch, typed handlers, wildcard handlers, and error handling paths
  * identified as gaps by JaCoCo.
  */
-@CaptureExpectedExceptions
 class LifecycleEventManagerTest {
 
     private LifecycleEventManager manager;
@@ -114,31 +113,29 @@ class LifecycleEventManagerTest {
     @Test
     void typedHandlerExceptionDoesNotPreventOtherHandlers() {
         var received = new ArrayList<SessionLifecycleEvent>();
-        var failure = new RuntimeException("typed handler error");
 
         // First handler throws
         manager.subscribe("created", e -> {
-            throw failure;
+            throw new RuntimeException("typed handler error");
         });
         // Second handler should still receive the event
         manager.subscribe("created", received::add);
 
         assertDoesNotThrow(() -> manager.dispatch(event("created")));
-        ExpectedExceptionLogs.verify(failure, () -> assertEquals(1, received.size()));
+        assertEquals(1, received.size());
     }
 
     @Test
     void wildcardHandlerExceptionDoesNotPreventOtherHandlers() {
         var received = new ArrayList<SessionLifecycleEvent>();
-        var failure = new RuntimeException("wildcard handler error");
 
         manager.subscribe(e -> {
-            throw failure;
+            throw new RuntimeException("wildcard handler error");
         });
         manager.subscribe(received::add);
 
         assertDoesNotThrow(() -> manager.dispatch(event("created")));
-        ExpectedExceptionLogs.verify(failure, () -> assertEquals(1, received.size()));
+        assertEquals(1, received.size());
     }
 
     // ===== multiple handlers =====

@@ -14,7 +14,7 @@ use tokio_util::sync::CancellationToken;
 
 use crate::Client;
 use crate::generated::api_types::{CanvasAction, CanvasHostContext};
-use crate::types::SessionId;
+use crate::types::{SessionEvent, SessionId};
 
 /// JSON Schema object used for canvas inputs and canvas-scoped tools.
 ///
@@ -155,7 +155,7 @@ pub struct CanvasSession {
     id: SessionId,
     client: Client,
     shutdown: CancellationToken,
-    event_tx: crate::event_queue::WeakEventSender,
+    event_tx: tokio::sync::broadcast::WeakSender<SessionEvent>,
 }
 
 impl std::fmt::Debug for CanvasSession {
@@ -181,7 +181,7 @@ impl CanvasSession {
         id: SessionId,
         client: Client,
         shutdown: CancellationToken,
-        event_tx: crate::event_queue::WeakEventSender,
+        event_tx: tokio::sync::broadcast::WeakSender<SessionEvent>,
     ) -> Self {
         Self {
             id,
@@ -213,7 +213,7 @@ impl CanvasSession {
 
     /// Subscribe to live events emitted for this session.
     ///
-    /// Subscribes to an unbounded live event queue without claiming the
+    /// Subscribes directly to the live broadcast channel without claiming the
     /// session owner's one-shot resume bootstrap queue.
     pub fn subscribe(&self) -> crate::subscription::EventSubscription {
         let connection_closed = self.client.inner.rpc.connection_closed_token();
@@ -223,10 +223,8 @@ impl CanvasSession {
         let Some(event_tx) = self.event_tx.upgrade() else {
             return crate::subscription::EventSubscription::closed();
         };
-        crate::subscription::EventSubscription::new(event_tx.subscribe()).with_force_stop(
-            self.client.inner.force_stop_requested.clone(),
-            &self.client.inner.session_subscriptions,
-        )
+        crate::subscription::EventSubscription::new(event_tx.subscribe())
+            .with_force_stop(self.client.inner.force_stop_requested.clone())
     }
 }
 

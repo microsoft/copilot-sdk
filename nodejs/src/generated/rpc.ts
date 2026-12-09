@@ -9,7 +9,7 @@ import { sendCancellableRequest } from "../rpcCancellation.js";
 import { sendRequestWithSignal } from "../jsonrpcTypes.js";
 import { assertStrictJson, validateMaxToolTurns } from "../jsonValue.js";
 import { settingsResponseParams, type SettingsResponse, type SettingsResponseOptions } from "../settingsJson.js";
-import type { AbortReason, AgentModelPolicy, AssistedApprovalAssessment, Attachment, AutoTier, ContextTier, EmbeddedBlobResourceContents, EmbeddedTextResourceContents, IdeConnectionState, IndexedSearchState, ManagedPermissionsContext, ManagedSettingsResolvedData, McpOauthHttpResponse, McpOauthWWWAuthenticateParams, McpServerMetadata, McpServerSource, McpServerStatus, McpSkillOrigin, ModelChangeSource, ModelProviderKind, ModelProviderRef, PermissionDecisionSource, PermissionMode, PermissionPromptRequest, PermissionRule, PermissionSandboxPathGrant, PolicyHelperDiagnostic, PolicyHelperFailure, ProviderQuotaState, ReasoningSummary, RemediationAction, SensitivityLabel, ServiceTierOptions, SessionEvent, SessionLimitsConfig, SessionMode, ShutdownType, SkillSource, TaskCompleteData, TaskCompletionOutcome, UsageGetMetricsResult, UserInputImageAttachment, UserToolSessionApproval, Verbosity } from "./session-events.js";
+import type { AbortReason, AgentModelPolicy, AssistedApprovalAssessment, Attachment, AutoTier, ContextTier, EmbeddedBlobResourceContents, EmbeddedTextResourceContents, IdeConnectionState, IndexedSearchState, ManagedPermissionsContext, ManagedSettingsResolvedData, McpOauthHttpResponse, McpOauthWWWAuthenticateParams, McpServerMetadata, McpServerSource, McpServerStatus, McpSkillOrigin, ModelChangeSource, ModelProviderKind, ModelProviderRef, PermissionDecisionSource, PermissionMode, PermissionPromptRequest, PermissionRule, PermissionSandboxPathGrant, PolicyHelperDiagnostic, PolicyHelperFailure, ProviderQuotaState, ReasoningSummary, RemediationAction, SensitivityLabel, SessionEvent, SessionLimitsConfig, SessionMode, ShutdownType, SkillSource, TaskCompleteData, TaskCompletionOutcome, UsageGetMetricsResult, UserInputImageAttachment, UserToolSessionApproval, Verbosity } from "./session-events.js";
 import type { LifecycleDiagnosticEvent } from "./lifecycle-diagnostics.js";
 
 import type { PermissionRequest } from "./session-events.js";
@@ -114,14 +114,6 @@ export type AuthInfoType =
   | "token-provider"
   /** Authentication from a Copilot API token. */
   | "copilot-api-token";
-/**
- * Known shared accounts, one entry per canonical account identifier.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "AccountList".
- */
-/** @experimental */
-export type AccountList = Account[];
 /**
  * A pre-session login action. Every action after open retains the same credential and persistence owner.
  *
@@ -288,7 +280,7 @@ export type AccountLoginProcessResult =
       kind: "done";
     };
 /**
- * User to log out. Do not combine accountId with selectionId or authInfo. When both legacy fields are present, selectionId takes precedence.
+ * User to log out
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
  * via the `definition` "AccountLogoutRequest".
@@ -299,13 +291,13 @@ export type AccountLogoutRequest1 = {
   [k: string]: unknown | undefined;
 };
 /**
- * The selected account, or null when none is active.
+ * Known accounts, including saved accounts when automatic authentication is disabled; empty when no accounts are known.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "AccountsGetActiveResult".
+ * via the `definition` "AccountsList".
  */
 /** @experimental */
-export type AccountsGetActiveResult = Account | null;
+export type AccountsList = Account[];
 /**
  * The transaction step requested from the embedding host.
  *
@@ -857,7 +849,9 @@ export type ProviderConfigModelProvider =
 
 /** @experimental */
 export type ProtocolSystemMessageConfig =
-  ProtocolSystemMessageAppendConfig | ProtocolSystemMessageReplaceConfig | ProtocolSystemMessageCustomizeConfig;
+  | ProtocolSystemMessageAppendConfig
+  | ProtocolSystemMessageReplaceConfig
+  | ProtocolSystemMessageCustomizeConfig;
 
 /** @experimental */
 export type ProtocolAppendMode = "append";
@@ -1466,7 +1460,9 @@ export type CatalogAgentPluginInstallability =
  */
 /** @experimental */
 export type CatalogAgentPluginInstallSource =
-  CatalogAgentPluginMaterializationSource | CatalogAgentPluginMarketplaceSource | CatalogAgentPluginRepositorySource;
+  | CatalogAgentPluginMaterializationSource
+  | CatalogAgentPluginMarketplaceSource
+  | CatalogAgentPluginRepositorySource;
 /**
  * Discriminator for a materialisation install source
  *
@@ -3919,7 +3915,8 @@ export type ExternalToolTextResultForLlmContentResourceLinkIconTheme =
  */
 /** @experimental */
 export type ExternalToolTextResultForLlmContentResourceDetails =
-  EmbeddedTextResourceContents | EmbeddedBlobResourceContents;
+  | EmbeddedTextResourceContents
+  | EmbeddedBlobResourceContents;
 /**
  * The population a feature flag is declared for, before overrides.
  *
@@ -4626,7 +4623,10 @@ export type SessionWorkingDirectoryContextHostType =
  */
 /** @experimental */
 export type InstalledPluginSource =
-  string | InstalledPluginSourceGitHub | InstalledPluginSourceUrl | InstalledPluginSourceLocal;
+  | string
+  | InstalledPluginSourceGitHub
+  | InstalledPluginSourceUrl
+  | InstalledPluginSourceLocal;
 /**
  * Optional compaction parameters.
  *
@@ -4646,8 +4646,7 @@ export type HistoryCompactRequest =
       /**
        * What initiated this compaction request, recorded as the `trigger` on the persisted `session.compaction_start` / `session.compaction_complete` events. When absent, the compaction is persisted without trigger attribution (initiator unknown).
        */
-      trigger?:
-        /** User-requested compaction, e.g. the /compact command or a direct history.compact call. */
+      trigger?: /** User-requested compaction, e.g. the /compact command or a direct history.compact call. */
         | "manual"
         /** Compaction requested while switching to a model with a smaller context window. */
         | "model_switch";
@@ -7677,22 +7676,6 @@ export type NetworkScope =
   /** Also serve the runtime's shared background traffic. Only one connection at a time may claim this scope. */
   | "runtime";
 /**
- * What the user did with a Next Action Prediction suggestion.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "NextActionInteractionAction".
- */
-/** @experimental */
-export type NextActionInteractionAction =
-  /** The client showed it. */
-  | "shown"
-  /** The user copied it into their input; this does not claim it was sent. */
-  | "accepted"
-  /** The user dismissed it. */
-  | "dismissed"
-  /** The user sent or answered with it. Supply exactly one ordinary messageId or requestId; actual text is recovered from authoritative history, including for a recently ended suggestion. */
-  | "applied";
-/**
  * Allowed values for the `OptionsUpdateAdditionalContentExclusionPolicyScope` enumeration.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -8217,52 +8200,6 @@ export type PluginsReloadRequest =
       deferRepoHooks?: boolean;
     };
 /**
- * Target completion goal for a runtime-owned pull request automation controller.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "PrAutoGoal".
- */
-/** @experimental */
-export type PrAutoGoal =
-  /** Drive the pull request to green checks, resolved feedback, and no merge conflicts without merging. */
-  | "green"
-  /** Drive the pull request to green and merge it once all requirements pass. */
-  | "merge";
-/**
- * Lifecycle state of the session's runtime-owned pull request automation controller.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "PrAutoState".
- */
-/** @experimental */
-export type PrAutoState =
-  /** No pull request automation controller is active for this session. */
-  | "idle"
-  /** The controller is watching the pull request for state changes. */
-  | "observing"
-  /** The controller identified an actionable change for the current pull request head. */
-  | "actionPending"
-  /** The controller stopped because human intervention or an external prerequisite is required. */
-  | "blocked"
-  /** The pull request reached its requested goal. */
-  | "complete"
-  /** The controller was explicitly stopped. */
-  | "stopped";
-/**
- * Current wake transport mode for the pull request automation controller.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "PrAutoTransportMode".
- */
-/** @experimental */
-export type PrAutoTransportMode =
-  /** Listening for real-time GitHub pull request events over server-sent events. */
-  | "sse"
-  /** Using paced polling because the event stream is unavailable or disabled. */
-  | "pollingFallback"
-  /** No wake transport is currently running. */
-  | "inactive";
-/**
  * Controls whether the runtime may defer loading an external tool definition.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -8396,7 +8333,10 @@ export type QuotaTakeWarningsResult = QuotaWarningProjection[];
  */
 /** @experimental */
 export type RemoteControlStatus =
-  RemoteControlStatusOff | RemoteControlStatusConnecting | RemoteControlStatusActive | RemoteControlStatusError;
+  | RemoteControlStatusOff
+  | RemoteControlStatusConnecting
+  | RemoteControlStatusActive
+  | RemoteControlStatusError;
 /**
  * Per-session remote mode. "off" disables remote, "export" exports session events to GitHub without enabling remote steering, "on" enables both export and remote steering.
  *
@@ -9404,7 +9344,10 @@ export type SessionsOpenProgressStatus =
  */
 /** @experimental */
 export type SessionInstalledPluginSource =
-  string | SessionInstalledPluginSourceGitHub | SessionInstalledPluginSourceUrl | SessionInstalledPluginSourceLocal;
+  | string
+  | SessionInstalledPluginSourceGitHub
+  | SessionInstalledPluginSourceUrl
+  | SessionInstalledPluginSourceLocal;
 /**
  * Client population used for the prediction baseline.
  *
@@ -11348,14 +11291,6 @@ export type SandboxGetUnsupportedSettingDisabledNoticeResult = string;
 /** @experimental */
 export type SandboxCheckEnforcementCommandResult = boolean;
 /**
- * True when the replacement committed; false when the original file text no longer matches.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "UserSettingsWriteAllIfUnchangedResult".
- */
-/** @experimental */
-export type UserSettingsWriteAllIfUnchangedResult = boolean;
-/**
  * The persisted AHP environment compute identity.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -11480,6 +11415,14 @@ export type SessionCancelAllBackgroundAgentsResult = number;
 /** @experimental */
 export type SessionGitHubAuthGetAllAuthAvailableResult = SessionAuthStatus[];
 /**
+ * Whether the current authentication was logged out.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "SessionGitHubAuthLogoutResult".
+ */
+/** @experimental */
+export type SessionGitHubAuthLogoutResult = boolean;
+/**
  * Whether the requested authentication was logged out.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -11579,7 +11522,7 @@ export interface AcceptedEnqueueCommandResult {
   queueId: string;
 }
 /**
- * Credential-free metadata for a known account, including saved identities and accounts that are not currently available.
+ * One known account, including saved identities and accounts that are not currently authenticated or selectable.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
  * via the `definition` "Account".
@@ -11587,7 +11530,7 @@ export interface AcceptedEnqueueCommandResult {
 /** @experimental */
 export interface Account {
   /**
-   * Stable opaque account identifier, shared across credential sources for the same identity. Distinct from a credential selectionId.
+   * Stable opaque account id used for selection, logout, and forest lineage. Credential sources for the same identified account share one account entry.
    */
   accountId: string;
   /**
@@ -11595,11 +11538,11 @@ export interface Account {
    */
   host: string;
   /**
-   * Account login or display identity.
+   * Authenticated login/username.
    */
   login: string;
   /**
-   * Human-readable identity and provider label.
+   * Human-readable identity and provider label owned by the runtime.
    */
   label?: string;
   /**
@@ -11607,19 +11550,27 @@ export interface Account {
    */
   kind: AccountKind;
   /**
-   * Whether this is an inference account rather than a base sign-in identity.
+   * Whether this is an inference account, independently of its current health or selectability. False for base sign-in identities.
    */
   supportsInference: boolean;
   /**
-   * Human-readable credential source, such as gh or GITHUB_TOKEN, when applicable.
+   * Human-readable credential source used to authenticate this account, such as `gh` or `GITHUB_TOKEN`.
    */
   authSource?: string;
   /**
-   * Opaque accountId of the base identity, when applicable.
+   * Opaque accountId of the account this one was derived from; absent for a root account.
    */
   derivedFrom?: string;
   /**
-   * Account availability in the context of this read; not a guarantee of session switch eligibility.
+   * Whether this is the active account.
+   */
+  active: boolean;
+  /**
+   * Whether the account is currently a valid switch target.
+   */
+  switchable?: boolean;
+  /**
+   * Canonical availability treatment for this account.
    */
   health?: AccountHealth;
   /**
@@ -12299,22 +12250,18 @@ export interface ApiKeyAuthInfo {
   copilotUser?: CopilotUserResponse;
 }
 /**
- * The runtime's new credential-free authentication state after its signed-in account changed.
+ * The authentication identity whose shared wording should be rendered.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "AccountAuthChangedNotification".
+ * via the `definition` "AccountDescribeAuthInfoRequest".
  */
 /** @experimental */
 /** @internal */
-export interface AccountAuthChangedNotification {
+export interface AccountDescribeAuthInfoRequest {
   /**
-   * New authentication information. Absent when no account is signed in.
+   * Identity to describe.
    */
-  authInfo?: AuthIdentity;
-  /**
-   * Opaque credential selector for the signed-in account, as returned by `account.getAllUsers`. Absent when no account is signed in.
-   */
-  selectionId?: string;
+  identity: AuthIdentity;
 }
 /**
  * Credential-free authentication identity safe to expose to hosts and user interfaces.
@@ -12348,20 +12295,6 @@ export interface AuthIdentity {
    * Snapshot of the authenticated user's Copilot subscription info, if known
    */
   copilotUser?: CopilotUserResponse;
-}
-/**
- * The authentication identity whose shared wording should be rendered.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "AccountDescribeAuthInfoRequest".
- */
-/** @experimental */
-/** @internal */
-export interface AccountDescribeAuthInfoRequest {
-  /**
-   * Identity to describe.
-   */
-  identity: AuthIdentity;
 }
 /**
  * The wording the runtime uses for an authentication identity.
@@ -12513,15 +12446,11 @@ export interface AccountGetHostUrlResult {
 /** @experimental */
 export interface AccountGetQuotaRequest {
   /**
-   * Opaque account identifier from account.list. Do not combine with selectionId or gitHubToken.
-   */
-  accountId?: string;
-  /**
-   * Opaque credential selector returned by account.getAllUsers.
+   * Opaque account identifier returned by `account.getAllUsers`. When omitted, the current account is used.
    */
   selectionId?: string;
   /**
-   * GitHub token accepted for compatibility with existing SDK clients. When supported and provided, takes precedence over selectionId.
+   * GitHub token accepted for compatibility with existing SDK clients. When provided, resolves this token instead of using the current account.
    */
   gitHubToken?: string;
 }
@@ -12809,11 +12738,7 @@ export interface AccountLoginResult {
 }
 export interface AccountLogoutRequest2 {
   /**
-   * Opaque account identifier from account.list. Removes saved accounts even when their credentials are unavailable.
-   */
-  accountId?: string;
-  /**
-   * Opaque credential selector returned by `account.getAllUsers`
+   * Opaque account identifier returned by `account.getAllUsers`
    */
   selectionId?: string;
   /**
@@ -12856,17 +12781,47 @@ export interface AccountRelayBootstrapConfig {
   tokenUpgradeable: boolean;
 }
 /**
- * Select a signed-in account for this session.
+ * The selected account and its credential-free identity metadata.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "AccountsSetActiveRequest".
+ * via the `definition` "AccountsGetActiveResult".
  */
 /** @experimental */
-export interface AccountsSetActiveRequest {
+export interface AccountsGetActiveResult {
   /**
-   * Opaque account identifier from account.list. The runtime resolves the credential and checks its eligibility for this session.
+   * The selected account, or null when none is active.
    */
-  accountId: string;
+  account: Account | null;
+  /**
+   * Credential-free identity metadata for the active account, including resolved Copilot user information when available.
+   */
+  authInfo?: AuthIdentity;
+}
+/**
+ * Options for listing the canonical account inventory.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "AccountsListRequest".
+ */
+/** @experimental */
+export interface AccountsListRequest {
+  /**
+   * Whether to discard the cached inventory and re-run credential reads and availability checks for every account before returning the canonical account projection.
+   */
+  refresh?: boolean;
+}
+/**
+ * Log out a signed-in account.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "AccountsLogoutRequest".
+ */
+/** @experimental */
+export interface AccountsLogoutRequest {
+  /**
+   * Account id returned by accounts.list, including accounts that are not switchable. When omitted, logs out the active account. Removes runtime-owned credentials; externally owned credentials are not deleted.
+   */
+  accountId?: string;
 }
 /**
  * A GitHub credential to install and persist.
@@ -12888,6 +12843,19 @@ export interface AccountsSetCredentialsRequest {
    * GitHub authentication token to install.
    */
   token: string;
+}
+/**
+ * Select a signed-in account for this session.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "AccountsSwitchActiveRequest".
+ */
+/** @experimental */
+export interface AccountsSwitchActiveRequest {
+  /**
+   * Account id returned by accounts.list. The runtime selects the account's credentials.
+   */
+  accountId: string;
 }
 /**
  * The authentication identity to enroll in Copilot Free.
@@ -15328,7 +15296,7 @@ export interface AuthLoginBeginRequest {
    */
   mode?: AuthLoginMode;
   /**
-   * Opaque accountId of a saved base identity returned by account.list. Valid only with default mode; consumers must not parse it.
+   * Opaque accountId of a saved base identity returned by accounts.list. Valid only with default mode; consumers must not parse it.
    */
   accountId?: string;
 }
@@ -19884,34 +19852,6 @@ export interface CloudTasksSessionLog {
   prompt?: string | null;
 }
 /**
- * A cloud task's recorded event timeline to replay.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "CloudTasksReplaySessionEventsParams".
- */
-/** @experimental */
-/** @internal */
-export interface CloudTasksReplaySessionEventsParams {
-  /**
-   * JSON event array, as cloudTasks.assembleSessionEvents returns in eventsJson or cloudTasks.getSessionReplay returns in replayEventsJson.
-   */
-  eventsJson: string;
-}
-/**
- * The event log a session resumed from the timeline holds.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "CloudTasksReplaySessionEventsResult".
- */
-/** @experimental */
-/** @internal */
-export interface CloudTasksReplaySessionEventsResult {
-  /**
-   * Every event, in order, as session.eventLog.read returns it for the resumed session.
-   */
-  events: SessionEvent[];
-}
-/**
  * Identifies one resume value to resolve to an openable session, the credential for its Mission Control steps, and the candidates the caller has already rejected.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -21524,14 +21464,6 @@ export interface CurrentModel {
    * Auto preference currently claimed by an in-progress activation. Null means the activation is returning to provider-default routing.
    */
   activatingAutoTier?: AutoTier | null;
-  /**
-   * Service tier preference recorded on the session. Omitted when no preference was set. This is the preference, not the tier of any particular request: a request uses the standard tier when its resolved model does not advertise the preferred tier.
-   *
-   * @experimental
-   *
-   * @experimental
-   */
-  serviceTier?: ServiceTierOptions;
 }
 /**
  * Lightweight metadata for a currently initialized session tool
@@ -22783,7 +22715,7 @@ export interface McpServerConfigHttp {
    */
   oauthClientId?: string;
   /**
-   * Non-empty array of valid RFC 6749 scope-token strings to request for this remote MCP OAuth server when the server challenge omits scope or provides an empty scope. Works with both statically configured and dynamically registered OAuth clients, and takes precedence over protected-resource metadata.
+   * Non-empty array of valid RFC 6749 scope-token strings to request for the statically configured OAuth client when the server challenge omits scope or provides an empty scope. Requires a non-empty oauthClientId. These scopes take precedence over protected-resource metadata.
    */
   oauthScopes?: string[];
   /**
@@ -31628,8 +31560,7 @@ export interface LocalModelsEvent {
   /**
    * Host notification or model-list refresh.
    */
-  type:
-    /** Display a model-management message. */
+  type: /** Display a model-management message. */
     | "notify"
     /** Refresh the host's available model list. */
     | "refresh";
@@ -31653,8 +31584,7 @@ export interface LocalModelTimelineMessage {
   /**
    * Information, warning, or error.
    */
-  type:
-    /** Inform the user about progress or completion. */
+  type: /** Inform the user about progress or completion. */
     | "info"
     /** Report a condition that requires attention. */
     | "warning"
@@ -31723,8 +31653,7 @@ export interface LocalModelsSetupRequest {
   /**
    * Download, update, or repair intent.
    */
-  intent:
-    /** Acquire and register an available model. */
+  intent: /** Acquire and register an available model. */
     | "download"
     /** Acquire the latest version of an installed model. */
     | "update"
@@ -35890,10 +35819,6 @@ export interface McpOauthAuthenticateRequest {
    */
   staticClientConfig?: McpOauthFlowStaticClientConfig;
   /**
-   * Space-delimited OAuth scopes configured for the server, used when the server challenge omits scope.
-   */
-  configuredScope?: string;
-  /**
    * Bypass cached grants for explicit account selection.
    */
   forceReauth?: boolean;
@@ -39096,12 +39021,6 @@ export interface Model {
    */
   supportedContextTiers?: string[];
   /**
-   * Service tiers this model accepts in addition to the standard tier, for example `flex`. Absent when the model advertises none.
-   *
-   * @experimental
-   */
-  supportedServiceTiers?: string[];
-  /**
    * Model capability category for grouping in the model picker
    */
   modelPickerCategory?: ModelPickerCategory;
@@ -39338,24 +39257,6 @@ export interface ModelCustomModel {
    */
   provider?: string;
 }
-
-/** @experimental */
-/** @internal */
-export interface ModelApplyRequestedSessionLimitsRequest {
-  /**
-   * AI-credit limit the host requested for this resume.
-   */
-  maxAiCredits: number;
-}
-
-/** @experimental */
-/** @internal */
-export interface ModelApplyRequestedSessionLimitsResult {
-  /**
-   * Why the session keeps its recorded limit. Absent when the requested limit is the session's limit.
-   */
-  rejection?: string;
-}
 /**
  * Managed, repository, and CLI model overrides to overlay onto the session at startup.
  *
@@ -39416,20 +39317,6 @@ export interface ModelApplyStartupOverlayRequest {
    * Context tier paired with the effective organization-managed model. Applies only when that concrete managed model is selected; it is ignored for Auto and for CLI, resume, or user overrides.
    */
   managedContextTier?: string;
-}
-/**
- * Client-version deprecation warnings for the session's selected model, returned at most once for each session.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ModelClaimStartupDeprecationWarningsResult".
- */
-/** @experimental */
-/** @internal */
-export interface ModelClaimStartupDeprecationWarningsResult {
-  /**
-   * Warning messages to show, in catalog order. Empty until the session has a model catalog and a selected model, and empty after an earlier call returned them.
-   */
-  warnings: string[];
 }
 
 /** @experimental */
@@ -39909,63 +39796,6 @@ export interface ModelHostAutoAvailabilityRequest {
   sessionId: string;
 }
 /**
- * Host settings for the one-time cleanup of a redundant reasoning-summaries setting.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ModelInitializeReasoningSummariesRequest".
- */
-/** @experimental */
-/** @internal */
-export interface ModelInitializeReasoningSummariesRequest {
-  /**
-   * The host's persisted `showReasoning` user setting, omitted when unset.
-   */
-  persistedShowReasoning?: boolean;
-  /**
-   * Settings paths and host environment that select the settings and global state documents.
-   */
-  settingsContext: ModelPickerSettingsContext;
-}
-/**
- * Filesystem and environment context used to resolve model-picker settings.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ModelPickerSettingsContext".
- */
-/** @experimental */
-export interface ModelPickerSettingsContext {
-  /**
-   * Optional Copilot configuration directory containing persisted settings.
-   */
-  configDir?: string;
-  /**
-   * User home directory used when resolving persisted settings.
-   */
-  homeDirectory: string;
-  /**
-   * Environment variables consulted while resolving model-picker settings.
-   */
-  environment: {};
-}
-/**
- * Outcome of the one-time reasoning-summaries settings cleanup.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ModelInitializeReasoningSummariesResult".
- */
-/** @experimental */
-/** @internal */
-export interface ModelInitializeReasoningSummariesResult {
-  /**
-   * False until the session has a model catalog and a selected model. While false, the runtime changes no file.
-   */
-  ready: boolean;
-  /**
-   * Whether this call deleted the redundant `showReasoning` setting from the settings document.
-   */
-  configCleared: boolean;
-}
-/**
  * List of Copilot models available to the resolved user, including capabilities and billing metadata.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -40069,6 +39899,27 @@ export interface ModelPickerPersistenceRequest {
    * Whether context tier was explicitly selected and should be persisted.
    */
   contextTierExplicit?: boolean;
+}
+/**
+ * Filesystem and environment context used to resolve model-picker settings.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "ModelPickerSettingsContext".
+ */
+/** @experimental */
+export interface ModelPickerSettingsContext {
+  /**
+   * Optional Copilot configuration directory containing persisted settings.
+   */
+  configDir?: string;
+  /**
+   * User home directory used when resolving persisted settings.
+   */
+  homeDirectory: string;
+  /**
+   * Environment variables consulted while resolving model-picker settings.
+   */
+  environment: {};
 }
 /**
  * Normalized model-provider adapter definitions available to the session, not discovered instances.
@@ -40846,32 +40697,6 @@ export interface ModelSetReasoningEffortResult {
   reasoningEffort: string;
 }
 /**
- * Service tier preference to apply to the session's model requests.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ModelSetServiceTierRequest".
- */
-/** @experimental */
-export interface ModelSetServiceTierRequest {
-  /**
-   * Service tier preference to record. Pass `{ tier: "default" }` to turn flex processing off.
-   */
-  serviceTier: ServiceTierOptions;
-}
-/**
- * The service tier preference recorded on the session. The runtime applies it from the next model request, including tool continuations and retries in the current turn.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ModelSetServiceTierResult".
- */
-/** @experimental */
-export interface ModelSetServiceTierResult {
-  /**
-   * Service tier preference recorded on the session after the update.
-   */
-  serviceTier: ServiceTierOptions;
-}
-/**
  * A message the host shows before its first turn.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -41264,10 +41089,6 @@ export interface ModelSwitchConfirmation {
    * Effective prompt-token limit with the target model's long_context tier, present only when that tier can fit the conversation and managed policy permits it. Resubmit the switch with contextTier set to long_context to avoid compaction.
    */
   longContextLimit?: number;
-  /**
-   * Display name of the model whose compacted form of the earlier conversation the target model cannot read, present only when switching first needs that model to rewrite it as a text summary, which takes one extra model request. Resubmit the switch with compactionDecision set to compact to rewrite it and switch, or to cancel to keep the current model and history.
-   */
-  historyConversionModelDisplayName?: string;
 }
 /**
  * A Copilot Fusion tier request for the session, named as the CLI's `--fusion-tier` names it. The runtime resolves the tier to the Auto routing preference it stands for and requests that preference exactly as `switchAutoTier` does. This updates Auto configuration only; it does not change the selected model to `auto`.
@@ -41339,7 +41160,7 @@ export interface ModelSwitchToRequest {
    */
   deferIfModelChangeQueued?: boolean;
   /**
-   * Explicit response to a model-switch compaction preflight: `compact` compacts the conversation and then switches; `cancel` keeps the current model and conversation and reports status `cancelled`. Omit it to have a switch that needs compaction report status `confirmation_required` with a `confirmation` projection and change nothing; resubmit with a decision to proceed. One exception: when the conversation holds a native compaction item the target model cannot read and the session was not created with `interactiveUser: true`, omission counts as `compact`, so the model that produced the item rewrites it as a text summary, which takes one extra model request, and the switch is applied. Sessions created with `interactiveUser: true` get the `confirmation_required` result instead, with `historyConversionModelDisplayName` set. Send `cancel` to leave such a session unchanged without that request.
+   * Explicit response to a model-switch compaction preflight. Omit to request a confirmation projection when compaction is necessary.
    */
   compactionDecision?: string;
   /**
@@ -41769,164 +41590,6 @@ export interface NetworkSetProviderRequest {
    * Present when the client answers `network.authenticateBasic`.
    */
   authenticateBasic?: NetworkAuthenticateBasicOptions;
-}
-/**
- * Next Action Prediction session policy. Omitted or null fields keep their values on update; use false to disable a switch.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "NextActionPredictionOptions".
- */
-/** @experimental */
-export interface NextActionPredictionOptions {
-  /**
-   * Turns suggestions on where policy and the rollout allow them; defaults to false.
-   */
-  enabled?: boolean;
-  /**
-   * The user's consent to read their Work IQ mail, chats and meetings; defaults to false.
-   */
-  workIq?: boolean;
-  /**
-   * In autopilot mode, answer the agent's `ask_user` questions with the suggested reply; defaults to false.
-   */
-  answerQuestions?: boolean;
-  /**
-   * In autopilot mode, apply suggested steers to the running turn; defaults to false.
-   */
-  applySteers?: boolean;
-}
-/**
- * What the user did with a Next Action Prediction suggestion.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "NextActionPredictionReportInteractionRequest".
- */
-/** @experimental */
-export interface NextActionPredictionReportInteractionRequest {
-  /**
-   * The suggestion's `id`.
-   */
-  suggestionId: string;
-  /**
-   * What the user did.
-   */
-  action: NextActionInteractionAction;
-  /**
-   * For `applied` to a question or plan, its completed request ID. Mutually exclusive with `messageId`.
-   */
-  requestId?: string;
-  /**
-   * For `applied` to a message, the ordinary send's message ID. Report after its `user.message` event.
-   */
-  messageId?: string;
-  /**
-   * Optional explanation for a dismissal, retained only in private learning.
-   */
-  reason?: string;
-}
-/**
- * The user's sessions the client lists that the runtime doesn't run. This session keeps them in memory only.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "NextActionPredictionReportSessionsRequest".
- */
-/** @experimental */
-export interface NextActionPredictionReportSessionsRequest {
-  /**
-   * Every such session active in the last 7 days, replacing the last list.
-   */
-  sessions: NextActionReportedSession[];
-}
-/**
- * A session the client lists that the runtime doesn't run.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "NextActionReportedSession".
- */
-/** @experimental */
-export interface NextActionReportedSession {
-  /**
-   * The client's ID for it.
-   */
-  id: string;
-  /**
-   * Its title.
-   */
-  title: string;
-  /**
-   * When it was last active, in milliseconds since the Unix epoch.
-   */
-  updatedAt: number;
-  /**
-   * Its repository, as `owner/name`.
-   */
-  repository?: string;
-  /**
-   * Its branch.
-   */
-  branch?: string;
-  /**
-   * Its first turn and its latest ones, oldest first.
-   */
-  turns: NextActionReportedTurn[];
-}
-/**
- * A turn of a reported session: what the user sent and the agent's reply.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "NextActionReportedTurn".
- */
-/** @experimental */
-export interface NextActionReportedTurn {
-  /**
-   * When the user sent it, in milliseconds since the Unix epoch.
-   */
-  at: number;
-  /**
-   * What the user sent.
-   */
-  userMessage: string;
-  /**
-   * The agent's final reply, once it gave one.
-   */
-  assistantResponse?: string;
-}
-/**
- * The state of one of the client's inputs, keyed by connection and `inputId`; debounce updates to about 0.4 s.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "NextActionPredictionUpdateInputRequest".
- */
-/** @experimental */
-export interface NextActionPredictionUpdateInputRequest {
-  /**
-   * The client's name for the input box.
-   */
-  inputId: string;
-  /**
-   * Bumped on every change; an older version never overwrites a newer one.
-   */
-  version: number;
-  /**
-   * For a question's answer box, the pending request's ID; absent for the chat composer.
-   */
-  requestId?: string;
-  /**
-   * For a question's answer box, its form field or the request's only question.
-   */
-  questionId?: string;
-  /**
-   * The input's text; omit it only for a secret field.
-   */
-  text?: string;
-  /**
-   * In characters; zero reports the input empty.
-   */
-  length: number;
-  /**
-   * Whether the input has focus.
-   */
-  focused: boolean;
 }
 /**
  * Content-exclusion policy supplied to `session.options.update`, with rules, last-updated data, and scope.
@@ -44001,46 +43664,6 @@ export interface PermissionsPathsUpdatePrimaryResult {
 /** @experimental */
 export interface PermissionsPendingRequestsRequest {}
 /**
- * Permission decision that a host-side handler settled before the session's permission service ran.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "PermissionsRecordPreServiceDecisionRequest".
- */
-/** @experimental */
-/** @internal */
-export interface PermissionsRecordPreServiceDecisionRequest {
-  /**
-   * Permission request that the handler decided, including all request-specific fields.
-   *
-   * @internal
-   */
-  request: JsonValue;
-  /**
-   * Permission result that the handler settled.
-   *
-   * @internal
-   */
-  result: JsonValue;
-  /**
-   * Source of the decision, such as `delegated_handler` or `managed_policy`.
-   *
-   * @internal
-   */
-  decidedBy: string;
-  /**
-   * Permission mode in effect when the request was delegated.
-   *
-   * @internal
-   */
-  permissionMode?: string;
-  /**
-   * Agent mode in effect when the request was delegated.
-   *
-   * @internal
-   */
-  agentMode?: string;
-}
-/**
  * Clears session-scoped tool approvals and optionally clears location-scoped approvals and exact session-approved paths.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -45617,105 +45240,6 @@ export interface PluginUpdateResult {
   warnings?: string[];
 }
 /**
- * Start or replace the runtime-owned pull request automation controller for the session.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "PrAutoStartRequest".
- */
-/** @experimental */
-export interface PrAutoStartRequest {
-  /**
-   * GitHub repository owner (organization or user login).
-   */
-  owner: string;
-  /**
-   * GitHub repository name.
-   */
-  repo: string;
-  /**
-   * Pull request number.
-   */
-  number: number;
-  /**
-   * Target goal for the pull request automation loop.
-   */
-  goal: PrAutoGoal;
-  /**
-   * Optional GitHub host name (defaults to github.com).
-   */
-  host?: string;
-  /**
-   * Optional additional user instructions carried into bounded action turns.
-   */
-  instructions?: string;
-}
-/**
- * Current status of the session's runtime-owned pull request automation controller.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "PrAutoStatusResult".
- */
-/** @experimental */
-export interface PrAutoStatusResult {
-  /**
-   * Whether a pull request automation controller is currently active.
-   */
-  active: boolean;
-  /**
-   * Current lifecycle state of the controller.
-   */
-  state: PrAutoState;
-  /**
-   * Repository owner for the watched pull request, when configured.
-   */
-  owner?: string;
-  /**
-   * Repository name for the watched pull request, when configured.
-   */
-  repo?: string;
-  /**
-   * Pull request number, when configured.
-   */
-  number?: number;
-  /**
-   * Target goal for the watched pull request, when configured.
-   */
-  goal?: PrAutoGoal;
-  /**
-   * Most recently observed pull request head commit SHA.
-   */
-  headSha?: string;
-  /**
-   * Current wake transport mode.
-   */
-  transportMode?: PrAutoTransportMode;
-  /**
-   * Reason the controller is blocked, when state is blocked.
-   */
-  blockedReason?: string;
-  /**
-   * Concise human-readable status summary.
-   */
-  summary?: string;
-}
-/**
- * Result of stopping the session's runtime-owned pull request automation controller.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "PrAutoStopResult".
- */
-/** @experimental */
-export interface PrAutoStopResult {
-  /**
-   * Whether an active controller was running and stopped by this call.
-   */
-  stopped: boolean;
-  /**
-   * Controller status after stop.
-   */
-  status: PrAutoStatusResult;
-}
-/**
  * Serializable definition of a caller-implemented tool whose execution is handled over the SDK connection.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -45858,6 +45382,7 @@ export interface ProtocolImageGenerationOptions {
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
  * via the `definition` "ProtocolProgrammaticToolCallingOptions".
  */
+/** @experimental */
 export interface ProtocolProgrammaticToolCallingOptions {
   /**
    * Opt in to programmatic tool calling, which exposes the `run_program` tool so the model
@@ -45927,9 +45452,9 @@ export interface ProviderAddResult {
 /** @internal */
 export interface ProviderContextResolveRequest {
   /**
-   * Path to the host's provider configuration file. Native wire requests can omit this path for environment-only resolution.
+   * Path to the host's provider configuration file.
    */
-  path?: string;
+  path: string;
   /**
    * Whether the host selected the path explicitly.
    */
@@ -45938,16 +45463,6 @@ export interface ProviderContextResolveRequest {
    * Model selected by the host, when present.
    */
   cliModel?: string;
-  /**
-   * Exact environment snapshot. Omit to read the process environment; an empty map disables ambient discovery.
-   *
-   * @internal
-   *
-   * @internal
-   */
-  environment?: {
-    [k: string]: string | undefined;
-  };
 }
 /**
  * Provider context and diagnostics for the host.
@@ -48423,15 +47938,6 @@ export interface RuntimeHostConfiguration {
    */
   powerShellPromptPrewarm?: boolean;
   /**
-   * When true, arm the managed MCP policy gate for interactive sessions as this configuration is applied.
-   * Interactive sessions then wait for the managed policy before they start MCP servers. False or omitted changes nothing.
-   *
-   * @internal
-   *
-   * @internal
-   */
-  expectManagedMcpPolicy?: boolean;
-  /**
    * Additional secret environment variable names. The runtime strips them from shell, MCP,
    * extension and hook environments, and redacts their values. Applied before host startup.
    *
@@ -48631,56 +48137,6 @@ export interface SandboxConfigUserPolicyFilesystem {
   deniedPaths?: string[];
   /**
    * Paths granted enumerate-only access: sandboxed commands can list these directories without reading the files in them. Honored only on Windows hosts with the `filesystem_enumeration` capability; ignored elsewhere. An entry at or under a read-only, read-write, or denied path is ignored, so it never narrows a grant or reopens a denial.
-   */
-  enumeratePaths?: string[];
-  /**
-   * Optional per-execution-OS filesystem path branches (`windows`, `linux`, `macos`) appended to the common lists on the matching execution host.
-   */
-  platforms?: SandboxConfigUserPolicyFilesystemPlatforms;
-}
-/**
- * Sparse per-execution-OS filesystem path branches merged after the common lists before policy composition.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SandboxConfigUserPolicyFilesystemPlatforms".
- */
-/** @experimental */
-export interface SandboxConfigUserPolicyFilesystemPlatforms {
-  /**
-   * Filesystem rules applied when the execution host is Windows.
-   */
-  windows?: SandboxConfigUserPolicyFilesystemPlatform;
-  /**
-   * Filesystem rules applied when the execution host is Linux (including native WSL runtimes).
-   */
-  linux?: SandboxConfigUserPolicyFilesystemPlatform;
-  /**
-   * Filesystem rules applied when the execution host is macOS.
-   */
-  macos?: SandboxConfigUserPolicyFilesystemPlatform;
-}
-/**
- * Platform-specific filesystem rules appended to the common filesystem lists when the execution host matches that OS.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SandboxConfigUserPolicyFilesystemPlatform".
- */
-/** @experimental */
-export interface SandboxConfigUserPolicyFilesystemPlatform {
-  /**
-   * Paths granted read/write access on this execution OS.
-   */
-  readwritePaths?: string[];
-  /**
-   * Paths granted read-only access on this execution OS.
-   */
-  readonlyPaths?: string[];
-  /**
-   * Paths explicitly denied on this execution OS.
-   */
-  deniedPaths?: string[];
-  /**
-   * Paths granted enumerate-only access on this execution OS. Honored only on Windows hosts with the `filesystem_enumeration` capability; ignored elsewhere.
    */
   enumeratePaths?: string[];
 }
@@ -50527,12 +49983,6 @@ export interface SendMessagesRequest {
    */
   clientTurnId?: string;
   /**
-   * SDK-owned invocation identifier for an embedder.sendAdmission callback after canonical queue admission. Only the original trusted in-process host may request it. Does not change wait or turn completion semantics.
-   *
-   * @internal
-   */
-  sendAdmissionId?: string;
-  /**
    * If true, await completion of the agentic loop for this turn before returning. Defaults to false (fire-and-forget). When true, the result still contains the same `messageIds`; the caller can rely on the agent having processed the messages before the call resolves. Transport-dependent tail semantics: on a LOCAL (in-process) session the wait additionally blocks until the completed turn's event tail has been dispatched to this session's in-process subscribers, so a subsequent read of subscriber state already reflects the turn; on a REMOTE session the wait resolves once the loop completes and mirrored delivery follows over the wire. Callers that need the stronger local guarantee on remote sessions should await the event stream explicitly.
    */
   wait?: boolean;
@@ -50888,10 +50338,6 @@ export interface SessionAuthStatus {
    * Copilot plan tier (e.g., individual_pro, business)
    */
   copilotPlan?: string;
-  /**
-   * Credential-free Copilot user metadata for this authentication, if known.
-   */
-  copilotUser?: CopilotUserResponse;
 }
 /**
  * Parameters for switching the session's active authentication.
@@ -56053,12 +55499,6 @@ export interface SessionUpdateExecutionOptions {
    * Patch the Autopilot policy. Omitted fields retain their current values; an empty object makes no changes. Does not change the session mode.
    */
   autopilot?: AutopilotOptions;
-  /**
-   * Patches the Next Action Prediction policy; the last update wins across clients.
-   *
-   * @experimental
-   */
-  nextActionPrediction?: NextActionPredictionOptions;
 }
 /**
  * Feature experimentation and trusted assignments.
@@ -56171,12 +55611,6 @@ export interface SessionUpdateInferenceOptions {
    * Context tier for models with tiered pricing. The session uses this to derive effective `modelCapabilitiesOverrides` so compaction, truncation, token display, and request limits honor the selected tier.
    */
   contextTier?: OptionsUpdateContextTier;
-  /**
-   * Service tier preference for model requests. Pass `{ tier: "default" }` to turn flex processing off.
-   *
-   * @experimental
-   */
-  serviceTier?: ServiceTierOptions;
 }
 /**
  * Instruction sources and discovery.
@@ -61446,10 +60880,6 @@ export interface UserSettingsMergeRepoValueParams {
    * The repository's checked-in settings layer.
    */
   repoSettings: UserSettingsJsonValue;
-  /**
-   * Root of the repository the layer was read from. When present, the repository's relative `directory` marketplaces are resolved against it before the merge.
-   */
-  repoRoot?: string | null;
 }
 /**
  * The repository layer folded into the user layer.
@@ -61928,27 +61358,6 @@ export interface UserSettingsValidateResult {
   issues?: UserSettingsValidationIssue[];
 }
 /**
- * A whole-file settings replacement guarded by the exact original file text.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "UserSettingsWriteAllIfUnchangedRequest".
- */
-/** @experimental */
-export interface UserSettingsWriteAllIfUnchangedRequest {
-  /**
-   * Settings object that replaces the entire file when the precondition matches.
-   */
-  settings: UserSettingsJsonValue;
-  /**
-   * Exact original file text, including whitespace and comments. A missing file compares as "{}\n".
-   */
-  expectedFileText: string;
-  /**
-   * Optional trusted-host context that selects the settings file. Omit it to use the configured host profile.
-   */
-  context?: UserSettingsHostContext;
-}
-/**
  * The whole content to store in the user settings file.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -62226,10 +61635,6 @@ export interface WorkflowAgentOptions {
    * Optional context tier override for the subagent.
    */
   contextTier?: ContextTier;
-  /**
-   * Optional service-tier preference for the subagent. When omitted, the parent session's preference is inherited.
-   */
-  serviceTier?: ServiceTierOptions;
   /**
    * Optional built-in or custom agent name whose definition configures the subagent.
    */
@@ -64321,15 +63726,6 @@ export interface HostConfigureSessionDefaultsRequest {
    */
   powerShellPromptPrewarm?: boolean;
   /**
-   * When true, arm the managed MCP policy gate for interactive sessions as this configuration is applied.
-   * Interactive sessions then wait for the managed policy before they start MCP servers. False or omitted changes nothing.
-   *
-   * @internal
-   *
-   * @internal
-   */
-  expectManagedMcpPolicy?: boolean;
-  /**
    * Additional secret environment variable names. The runtime strips them from shell, MCP,
    * extension and hook environments, and redacts their values. Applied before host startup.
    *
@@ -65285,9 +64681,9 @@ export interface ProvidersResolveContextResult {
 /** @internal */
 export interface ProvidersResolveContextRequest {
   /**
-   * Path to the host's provider configuration file. Native wire requests can omit this path for environment-only resolution.
+   * Path to the host's provider configuration file.
    */
-  path?: string;
+  path: string;
   /**
    * Whether the host selected the path explicitly.
    */
@@ -65296,16 +64692,6 @@ export interface ProvidersResolveContextRequest {
    * Model selected by the host, when present.
    */
   cliModel?: string;
-  /**
-   * Exact environment snapshot. Omit to read the process environment; an empty map disables ambient discovery.
-   *
-   * @internal
-   *
-   * @internal
-   */
-  environment?: {
-    [k: string]: string | undefined;
-  };
 }
 /**
  * Saved configuration. Reading does not activate, select, or load a model.
@@ -67616,24 +67002,6 @@ export interface SessionModelClearStartupSeedRequest {
    */
   gptDefaultModelEnabled?: boolean;
 }
-
-/** @experimental */
-/** @internal */
-export interface SessionModelApplyRequestedSessionLimitsResult {
-  /**
-   * Why the session keeps its recorded limit. Absent when the requested limit is the session's limit.
-   */
-  rejection?: string;
-}
-
-/** @experimental */
-/** @internal */
-export interface SessionModelApplyRequestedSessionLimitsRequest {
-  /**
-   * AI-credit limit the host requested for this resume.
-   */
-  maxAiCredits: number;
-}
 /**
  * Policy from cached and registered models without a network request.
  *
@@ -67962,10 +67330,6 @@ export interface SessionMcpOauthAuthenticateRequest {
    * Static OAuth client settings for this attempt.
    */
   staticClientConfig?: McpOauthFlowStaticClientConfig;
-  /**
-   * Space-delimited OAuth scopes configured for the server, used when the server challenge omits scope.
-   */
-  configuredScope?: string;
   /**
    * Bypass cached grants for explicit account selection.
    */
@@ -69382,46 +68746,6 @@ export interface SessionPermissionsEvaluateManagedDenialRequest {
   request: PermissionRequest | JsonValue;
 }
 /**
- * Permission decision that a host-side handler settled before the session's permission service ran.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionPermissionsRecordPreServiceDecisionRequest".
- */
-/** @experimental */
-/** @internal */
-export interface SessionPermissionsRecordPreServiceDecisionRequest {
-  /**
-   * Permission request that the handler decided, including all request-specific fields.
-   *
-   * @internal
-   */
-  request: JsonValue;
-  /**
-   * Permission result that the handler settled.
-   *
-   * @internal
-   */
-  result: JsonValue;
-  /**
-   * Source of the decision, such as `delegated_handler` or `managed_policy`.
-   *
-   * @internal
-   */
-  decidedBy: string;
-  /**
-   * Permission mode in effect when the request was delegated.
-   *
-   * @internal
-   */
-  permissionMode?: string;
-  /**
-   * Agent mode in effect when the request was delegated.
-   *
-   * @internal
-   */
-  agentMode?: string;
-}
-/**
  * A rendered prompt for one runtime-owned permission request.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -69519,8 +68843,7 @@ export interface SessionHistoryCompactRequest {
   /**
    * What initiated this compaction request, recorded as the `trigger` on the persisted `session.compaction_start` / `session.compaction_complete` events. When absent, the compaction is persisted without trigger attribution (initiator unknown).
    */
-  trigger?:
-    /** User-requested compaction, e.g. the /compact command or a direct history.compact call. */
+  trigger?: /** User-requested compaction, e.g. the /compact command or a direct history.compact call. */
     | "manual"
     /** Compaction requested while switching to a model with a smaller context window. */
     | "model_switch";
@@ -71146,7 +70469,7 @@ export function createServerRpc(connection: MessageConnection) {
             /**
              * Gets Copilot quota usage for the current or opaquely selected authenticated user.
              *
-             * @param params Account, credential selector, or GitHub token used to look up quota. When omitted, the current account is used.
+             * @param params Optional opaque account selection or compatibility GitHub token used to look up quota.
              *
              * @returns Quota usage snapshots for the resolved user, keyed by quota type.
              */
@@ -71167,23 +70490,6 @@ export function createServerRpc(connection: MessageConnection) {
             getAllUsers: async (): Promise<AccountGetAllUsersResult> =>
                 connection.sendRequest("account.getAllUsers", {}),
             /**
-             * Lists the calling connection's shared accounts, including saved identities with unavailable credentials. Returns one credential-free row per account, without session-specific state.
-             *
-             * @returns Known shared accounts, one entry per canonical account identifier.
-             */
-            list: async (): Promise<AccountList> =>
-                connection.sendRequest("account.list", {}),
-            /** @experimental */
-            authProvider: {
-                /**
-                 * Lists authentication providers and whether the calling connection supports signing in with each. Unavailable providers remain in the list.
-                 *
-                 * @returns Authentication providers offered for interactive login.
-                 */
-                list: async (): Promise<AuthProvidersList> =>
-                    connection.sendRequest("account.authProvider.list", {}),
-            },
-            /**
              * Validates and stores authentication credentials. When login is omitted, resolves the authenticated user from the token before persistence.
              *
              * @param params Credentials to validate and store. Omit login to resolve the authenticated user from the token.
@@ -71195,7 +70501,7 @@ export function createServerRpc(connection: MessageConnection) {
             /**
              * Removes user authentication from keychain and persisted state.
              *
-             * @param params User to log out. Do not combine accountId with selectionId or authInfo. When both legacy fields are present, selectionId takes precedence.
+             * @param params User to log out
              *
              * @returns Logout result indicating if more users remain
              */
@@ -73142,13 +72448,6 @@ export function createInternalServerRpc(connection: MessageConnection) {
             loginProcess: async (params: AccountLoginProcessRequest): Promise<AccountLoginProcessResult> =>
                 connection.sendRequest("account.loginProcess", params),
             /**
-             * Resolves the connection's current credential and returns its exact credential-source selection identity and credential-free metadata together, or null when no account is available. Only the CLI host connection may call it; it passes the selection identity to session creation and resume so the session uses the credential that it validated.
-             *
-             * @returns The resolved credential-owner state, or null when no account is available.
-             */
-            resolveCurrentState: async (): Promise<SessionAuthState | null> =>
-                connection.sendRequest("account.resolveCurrentState", {}),
-            /**
              * Resolves relay endpoints through the original account owner before any session exists. Requires a usable GitHub credential and preserves the owner's captured environment.
              *
              * @returns Relay endpoints from the original account owner and its captured credential environment.
@@ -74424,15 +73723,6 @@ export function createInternalServerRpc(connection: MessageConnection) {
                 writeAll: async (params: UserSettingsWriteAllRequest): Promise<void> =>
                     connection.sendRequest("user.settings.writeAll", params),
                 /**
-                 * Replaces the entire user settings object only when the file still contains exactly expectedFileText, including whitespace and comments. The comparison and replacement share the settings transaction and file locks. Returns false without writing or recording mutations on a mismatch. A missing file compares as "{}\n"; other read errors and write errors reject. Successful writes record changes to showReasoning and logLevel for startup cleanup. An explicit context requires a trusted host or direct SDK caller; otherwise the configured host profile applies. Settings editors can use this operation to save raw edits without overwriting another writer.
-                 *
-                 * @param params A whole-file settings replacement guarded by the exact original file text.
-                 *
-                 * @returns True when the replacement committed; false when the original file text no longer matches.
-                 */
-                writeAllIfUnchanged: async (params: UserSettingsWriteAllIfUnchangedRequest): Promise<UserSettingsWriteAllIfUnchangedResult> =>
-                    connection.sendRequest("user.settings.writeAllIfUnchanged", params),
-                /**
                  * Merges a partial object into one top-level user setting under its cross-process transaction and local file lock. Unlike `user.settings.set`, this preserves unnamed sub-fields when the stored and supplied values are objects; otherwise the supplied value replaces the stored value. Optional `ifFieldsMatch` checks shallow fields of the stored object under those same locks, with missing fields equivalent to JSON null. A mismatch leaves the file unchanged and returns `applied: false`. A match returns `applied: true`. Without a precondition, the update remains unconditional and omits `applied`. Returns the current stored value in `value`.
                  *
                  * @param params Names the user setting to merge into, and the partial object to merge.
@@ -75402,15 +74692,6 @@ export function createInternalServerRpc(connection: MessageConnection) {
             assembleSessionEvents: async (params: CloudTasksAssembleSessionEventsParams): Promise<CloudTasksAssembleSessionEventsResult> =>
                 connection.sendRequest("cloudTasks.assembleSessionEvents", params),
             /**
-             * Replays a cloud task's recorded event timeline and returns the event log a session resumed from it would hold. The runtime resumes the timeline into a temporary session that no host owns, reads its whole log through the same filtering and externalization as `session.eventLog.read`, and removes the session before it answers. Replay can compact history and remove transient events, so the result can differ from the input. An empty timeline is a task that has not started and returns no events. Use this to inspect or export a remote task's history without a session handle. This operation makes no network request and needs no credentials.
-             *
-             * @param params A cloud task's recorded event timeline to replay.
-             *
-             * @returns The event log a session resumed from the timeline holds.
-             */
-            replaySessionEvents: async (params: CloudTasksReplaySessionEventsParams): Promise<CloudTasksReplaySessionEventsResult> =>
-                connection.sendRequest("cloudTasks.replaySessionEvents", params),
-            /**
              * Reconstructs the session a cloud coding-agent task recorded, by reading that task's events and ordering them for replay. Answered above any session, for the same reason as `cloudTasks.get`: the session being rebuilt ran remotely and has no local counterpart. Hosts other than the CLI want this: an SDK consumer attaching to a run in progress, an ACP client resuming one, or a GitHub App rendering a task's transcript all rebuild the same history from the same events, and resolving it here keeps one credential, endpoint, ordering and anchor-detection path. A newly created task has no events yet, so this polls for them and fails once they do not arrive. Read `preStart` before either list: when it is true the session has not started, `replayEventsJson` is deliberately empty because there is no history to reconstruct, and only `observedEventsJson` is meaningful.
              *
              * @param params Identifies one cloud coding-agent task whose recorded session is to be replayed, and the credential to read it under.
@@ -75846,15 +75127,6 @@ export function createSessionRpc(connection: MessageConnection, sessionId: strin
             getSelectionPolicy: async (): Promise<SessionModelGetSelectionPolicyResult> =>
                 connection.sendRequest("session.model.getSelectionPolicy", { sessionId }),
             /**
-             * Updates the session's service tier preference without changing the selected model or its other settings.
-             *
-             * @param params Service tier preference to apply to the session's model requests.
-             *
-             * @returns The service tier preference recorded on the session. The runtime applies it from the next model request, including tool continuations and retries in the current turn.
-             */
-            setServiceTier: async (params: ModelSetServiceTierRequest): Promise<ModelSetServiceTierResult> =>
-                connection.sendRequest("session.model.setServiceTier", { ...params, sessionId }),
-            /**
              * Computes whether the session's current model shows reasoning summaries and how a host should present them: the default Ctrl+T visibility, reasoning headers, the hidden-summaries hint, and whether a persisted `showReasoning` setting is redundant. The runtime folds in the session's model catalog, selection and reasoning-summaries experiment assignment; the host supplies only its own persisted setting and current visibility. This method reads the session's resolved model catalog rather than resolving it, so call `session.model.list` first on a session that has not listed models or run a turn; until then the result is `ready: false`. A session that resolves models without a Copilot catalog, that is a BYOK registry or an alternate provider, never caches one and stays `ready: false`.
              *
              * @param params Host presentation state the reasoning-summaries policy depends on.
@@ -76228,11 +75500,6 @@ export function createSessionRpc(connection: MessageConnection, sessionId: strin
             tail: async (): Promise<EventLogTailResult> =>
                 connection.sendRequest("session.eventLog.tail", { sessionId }),
             /**
-             * Attempts to release in-memory copies of persisted events without removing history or changing the model context. Subsequent history reads can return the same reduced payloads as a resumed session.
-             */
-            evict: async (): Promise<void> =>
-                connection.sendRequest("session.eventLog.evict", { sessionId }),
-            /**
              * Registers consumer interest in an event type for runtime gating purposes.
              *
              * @param params Event type to register consumer interest for, used by runtime gating logic.
@@ -76474,7 +75741,7 @@ export function createSessionRpc(connection: MessageConnection, sessionId: strin
             disableForSession: async (params: SandboxDisableForSessionRequest): Promise<SandboxDisableForSessionResult> =>
                 connection.sendRequest("session.sandbox.disableForSession", { ...params, sessionId }),
             /**
-             * Adds the path offered by a pending sandbox escalation permission request's sandboxPathGrant to the session's sandbox policy and approves the request, so the blocked operation re-runs inside the sandbox rather than outside it. The request is rejected unless the exact request is still pending, carries a sandboxPathGrant, and the grant still takes effect under the current managed policy. Does not persist the path; hosts that store sandbox settings save it themselves. To accept the grant without re-running a blocked shell command, use session.sandbox.grantPathWithoutRerunForRequest.
+             * Adds the path offered by a pending sandbox escalation permission request's sandboxPathGrant to the session's sandbox policy and approves the request, so the blocked operation re-runs inside the sandbox rather than outside it. The request is rejected unless the exact request is still pending, carries a sandboxPathGrant, and the grant still takes effect under the current managed policy. Does not persist the path; hosts that store sandbox settings save it themselves.
              *
              * @param params Request to accept the sandbox path grant offered on an active sandbox escalation permission prompt.
              *
@@ -76482,15 +75749,6 @@ export function createSessionRpc(connection: MessageConnection, sessionId: strin
              */
             grantPathForRequest: async (params: SandboxGrantPathForRequestRequest): Promise<SandboxGrantPathForRequestResult> =>
                 connection.sendRequest("session.sandbox.grantPathForRequest", { ...params, sessionId }),
-            /**
-             * Like session.sandbox.grantPathForRequest, adds the path offered by a pending sandbox escalation permission request's sandboxPathGrant to the session's sandbox policy and approves the request, but does not re-run the blocked shell command: the tool returns the blocked run's result to the agent with a note saying what was granted, so steps that run already completed are not repeated. Offer it when the request's sandboxPathGrant has rerunMayRepeatSideEffects. Only shell command requests are accepted. Runtimes that predate this method reject it as method-not-found and leave the request pending, so a host never gets a re-run it did not ask for. The request is rejected unless the exact request is still pending, carries a sandboxPathGrant, and the grant still takes effect under the current managed policy. Does not persist the path; hosts that store sandbox settings save it themselves.
-             *
-             * @param params Request to accept the sandbox path grant offered on an active sandbox escalation permission prompt.
-             *
-             * @returns Result of accepting a sandbox path grant.
-             */
-            grantPathWithoutRerunForRequest: async (params: SandboxGrantPathForRequestRequest): Promise<SandboxGrantPathForRequestResult> =>
-                connection.sendRequest("session.sandbox.grantPathWithoutRerunForRequest", { ...params, sessionId }),
             /**
              * Checks fresh sandbox admission against the session's existing enforcement owner.
              */
@@ -76568,9 +75826,18 @@ export function createSessionRpc(connection: MessageConnection, sessionId: strin
         /** @experimental */
         accounts: {
             /**
-             * Reads the session's already-selected account, or null when none is resolved. Does not discover or apply credentials.
+             * Lists known accounts, including saved identities and derived accounts even when automatic authentication is disabled. Listing does not select or sign in an account. The active entry identifies the session's selected account.
              *
-             * @returns The selected account, or null when none is active.
+             * @param params Options for listing the canonical account inventory.
+             *
+             * @returns Known accounts, including saved accounts when automatic authentication is disabled; empty when no accounts are known.
+             */
+            list: async (params?: AccountsListRequest): Promise<AccountsList> =>
+                connection.sendRequest("session.accounts.list", { ...params, sessionId }),
+            /**
+             * Gets the selected account and its credential-free identity metadata, including resolved Copilot user information when available.
+             *
+             * @returns The selected account and its credential-free identity metadata.
              */
             getActive: async (): Promise<AccountsGetActiveResult> =>
                 connection.sendRequest("session.accounts.getActive", { sessionId }),
@@ -76586,15 +75853,17 @@ export function createSessionRpc(connection: MessageConnection, sessionId: strin
              *
              * @param params Select a signed-in account for this session.
              */
-            setActive: async (params: AccountsSetActiveRequest): Promise<void> =>
-                connection.sendRequest("session.accounts.setActive", { ...params, sessionId }),
+            switchActive: async (params: AccountsSwitchActiveRequest): Promise<void> =>
+                connection.sendRequest("session.accounts.switchActive", { ...params, sessionId }),
             /**
-             * Logs out the session's active account without selecting a fallback. Removes runtime-owned credentials without deleting externally owned credentials. To remove another saved account, use account.logout.
+             * Logs out the specified account, or the active account when accountId is omitted. Removes runtime-owned credentials without deleting externally owned credentials.
+             *
+             * @param params Log out a signed-in account.
              *
              * @returns Whether other signed-in accounts remain. Returns false when there is no active account to log out.
              */
-            logout: async (): Promise<SessionAccountsLogoutResult> =>
-                connection.sendRequest("session.accounts.logout", { sessionId }),
+            logout: async (params: AccountsLogoutRequest): Promise<SessionAccountsLogoutResult> =>
+                connection.sendRequest("session.accounts.logout", { ...params, sessionId }),
             /**
              * Installs and persists a GitHub authentication token for the given host and login. This credential shape is specific to GitHub, not a general token setter for every authentication provider.
              *
@@ -76630,6 +75899,16 @@ export function createSessionRpc(connection: MessageConnection, sessionId: strin
                 cancel: async (params: AuthLoginCancelRequest): Promise<void> =>
                     connection.sendRequest("session.accounts.login.cancel", { ...params, sessionId }),
             },
+        },
+        /** @experimental */
+        authProviders: {
+            /**
+             * Lists authentication providers and whether this transport supports signing in with each. Availability is determined by the runtime; unavailable providers remain in the list.
+             *
+             * @returns Authentication providers offered for interactive login.
+             */
+            list: async (): Promise<AuthProvidersList> =>
+                connection.sendRequest("session.authProviders.list", { sessionId }),
         },
         /** @experimental */
         debug: {
@@ -78591,30 +77870,6 @@ export function createSessionRpc(connection: MessageConnection, sessionId: strin
                 connection.sendRequest("session.limitPrediction.predict", { ...params, sessionId }),
         },
         /** @experimental */
-        nextActionPrediction: {
-            /**
-             * Reports what the user did with a Next Action Prediction suggestion.
-             *
-             * @param params What the user did with a Next Action Prediction suggestion.
-             */
-            reportInteraction: async (params: NextActionPredictionReportInteractionRequest): Promise<void> =>
-                connection.sendRequest("session.nextActionPrediction.reportInteraction", { ...params, sessionId }),
-            /**
-             * Reports the state of this connection's chat composer or a question's answer box, so the runtime doesn't steer over a user who is typing.
-             *
-             * @param params The state of one of the client's inputs, keyed by connection and `inputId`; debounce updates to about 0.4 s.
-             */
-            updateInput: async (params: NextActionPredictionUpdateInputRequest): Promise<void> =>
-                connection.sendRequest("session.nextActionPrediction.updateInput", { ...params, sessionId }),
-            /**
-             * Replaces the host client's typed external-session context for this session's Next Action Prediction. The data stays in memory until replaced or the session ends.
-             *
-             * @param params The user's sessions the client lists that the runtime doesn't run. This session keeps them in memory only.
-             */
-            reportSessions: async (params: NextActionPredictionReportSessionsRequest): Promise<void> =>
-                connection.sendRequest("session.nextActionPrediction.reportSessions", { ...params, sessionId }),
-        },
-        /** @experimental */
         visibility: {
             /**
              * Returns the session's current Mission Control sharing status and shareable GitHub URL. Reflects whether the synced session is visible to repository readers ("repo") or restricted to its creator and collaborators ("unshared").
@@ -78840,11 +78095,6 @@ export function createInternalSessionRpc(connection: MessageConnection, sessionI
             clearStartupSeed: async (params: SessionModelClearStartupSeedRequest): Promise<SessionModelClearStartupSeedResult> =>
                 connection.sendRequest("session.model.clearStartupSeed", { ...params, sessionId }),
             /**
-             * Makes an AI-credit limit the host requested for a cold resume the session's limit, replacing the one replay restored, without a limit-change event or telemetry. A limit at or below the AI credits the session has already used is refused, and the session keeps its recorded limit.
-             */
-            applyRequestedSessionLimits: async (params: SessionModelApplyRequestedSessionLimitsRequest): Promise<SessionModelApplyRequestedSessionLimitsResult> =>
-                connection.sendRequest("session.model.applyRequestedSessionLimits", { ...params, sessionId }),
-            /**
              * Reads pricing, enablement, entitled reasoning policy, and selectable context tiers from the session's cached and registered model catalog. IDE and protocol hosts use this to render model selectors without duplicating runtime policy. This read never resolves credentials or fetches a catalog. Call session.model.list first; ready remains false until a cached or registered model catalog is available.
              *
              * @param params Optional caller inputs for model selection policy.
@@ -78871,22 +78121,6 @@ export function createInternalSessionRpc(connection: MessageConnection, sessionI
              */
             getProviderReasoningDefault: async (params: ModelGetProviderReasoningDefaultRequest): Promise<ModelGetProviderReasoningDefaultResult> =>
                 connection.sendRequest("session.model.getProviderReasoningDefault", { ...params, sessionId }),
-            /**
-             * Runs the one-time cleanup of a persisted `showReasoning` setting that only restates the session model's default. The runtime deletes the setting only when its value and in-process mutation revision are unchanged, then records the `reasoningSummariesCleanupDone` global state marker. It runs at most once for each session and does nothing when the marker exists or the global state document is unreadable. Returns `ready: false` without changes until the session has a model catalog and a selected model.
-             *
-             * @param params Host settings for the one-time cleanup of a redundant reasoning-summaries setting.
-             *
-             * @returns Outcome of the one-time reasoning-summaries settings cleanup.
-             */
-            initializeReasoningSummaries: async (params: ModelInitializeReasoningSummariesRequest): Promise<ModelInitializeReasoningSummariesResult> =>
-                connection.sendRequest("session.model.initializeReasoningSummaries", { ...params, sessionId }),
-            /**
-             * Claims the `client_version_deprecated` warnings that the service published for the session's selected model, so the host can show them once at startup. The first call after the session has a model catalog and a selected model returns the warnings and records the claim for the session in this runtime process; later calls return no warnings. Calls before then return no warnings and do not record the claim. Only the session's original host can call this method.
-             *
-             * @returns Client-version deprecation warnings for the session's selected model, returned at most once for each session.
-             */
-            claimStartupDeprecationWarnings: async (): Promise<ModelClaimStartupDeprecationWarningsResult> =>
-                connection.sendRequest("session.model.claimStartupDeprecationWarnings", { sessionId }),
             /**
              * Gets the complementary-family critic model that the rubber-duck agent's `complementary` strategy selects for the session's selected model. The runtime resolves a model display name or alias against the session's model catalog and uses the catalog's price category for that model. This method reads the session's cached model catalog and does not resolve it, so call `session.model.list` first on a session that has not listed models or run a turn; until then `modelId` is omitted.
              *
@@ -79271,6 +78505,13 @@ export function createInternalSessionRpc(connection: MessageConnection, sessionI
             switchToAuth: async (params: SessionAuthSwitchRequest): Promise<void> =>
                 connection.sendRequest("session.gitHubAuth.switchToAuth", { ...params, sessionId }),
             /**
+             * Logs out the session's current GitHub authentication.
+             *
+             * @returns Whether the current authentication was logged out.
+             */
+            logout: async (): Promise<SessionGitHubAuthLogoutResult> =>
+                connection.sendRequest("session.gitHubAuth.logout", { sessionId }),
+            /**
              * Logs out a specific GitHub authentication.
              *
              * @param params Parameters identifying a GitHub authentication to log out.
@@ -79279,6 +78520,13 @@ export function createInternalSessionRpc(connection: MessageConnection, sessionI
              */
             logoutUser: async (params: SessionAuthLogoutUserRequest): Promise<SessionGitHubAuthLogoutUserResult> =>
                 connection.sendRequest("session.gitHubAuth.logoutUser", { ...params, sessionId }),
+            /**
+             * Gets validation errors from the most recent authentication attempt.
+             *
+             * @returns Validation errors from the most recent authentication attempt.
+             */
+            lastAuthErrors: async (): Promise<AuthValidationErrors> =>
+                connection.sendRequest("session.gitHubAuth.lastAuthErrors", { sessionId }),
             /**
              * Waits until staff-mode activation settles for the session's current account. Returns true only for the one call that claims this runtime's activation notice, and false when the account was already configured, the session closes, or the caller detaches. A pending or ineligible account keeps waiting for a later account.
              *
@@ -79615,13 +78863,6 @@ export function createInternalSessionRpc(connection: MessageConnection, sessionI
              */
             evaluateManagedDenial: async (params: SessionPermissionsEvaluateManagedDenialRequest): Promise<SessionPermissionsEvaluateManagedDenialResult> =>
                 connection.sendRequest("session.permissions.evaluateManagedDenial", { ...params, sessionId }),
-            /**
-             * Records `permission_prompt` telemetry for a decision that a host-side handler settled outside the session's permission service, so the request still counts in the decision rates.
-             *
-             * @param params Permission decision that a host-side handler settled before the session's permission service ran.
-             */
-            recordPreServiceDecision: async (params: SessionPermissionsRecordPreServiceDecisionRequest): Promise<void> =>
-                connection.sendRequest("session.permissions.recordPreServiceDecision", { ...params, sessionId }),
             /** @experimental */
             locations: {
                 /**
@@ -79843,32 +79084,6 @@ export function createInternalSessionRpc(connection: MessageConnection, sessionI
              */
             rearmSelfPaced: async (params: ScheduleRearmSelfPacedRequest): Promise<ScheduleAddResult> =>
                 connection.sendRequest("session.schedule.rearmSelfPaced", { ...params, sessionId }),
-        },
-        /** @experimental */
-        prAuto: {
-            /**
-             * Starts or replaces the runtime-owned pull request automation controller for the session.
-             *
-             * @param params Start or replace the runtime-owned pull request automation controller for the session.
-             *
-             * @returns Current status of the session's runtime-owned pull request automation controller.
-             */
-            start: async (params: PrAutoStartRequest): Promise<PrAutoStatusResult> =>
-                connection.sendRequest("session.prAuto.start", { ...params, sessionId }),
-            /**
-             * Returns the current status of the session's runtime-owned pull request automation controller.
-             *
-             * @returns Current status of the session's runtime-owned pull request automation controller.
-             */
-            status: async (): Promise<PrAutoStatusResult> =>
-                connection.sendRequest("session.prAuto.status", { sessionId }),
-            /**
-             * Stops the session's runtime-owned pull request automation controller.
-             *
-             * @returns Result of stopping the session's runtime-owned pull request automation controller.
-             */
-            stop: async (): Promise<PrAutoStopResult> =>
-                connection.sendRequest("session.prAuto.stop", { sessionId }),
         },
         /** @experimental */
         cafeMetrics: {

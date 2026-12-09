@@ -7,7 +7,6 @@ package com.microsoft.copilot;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -61,29 +60,12 @@ public class CapiProxy implements AutoCloseable {
     private static final HttpClient HTTP_CLIENT = HttpClient.newHttpClient();
 
     private Process process;
-    private volatile String proxyUrl;
+    private String proxyUrl;
     private String connectProxyUrl;
     private String caFilePath;
     private BufferedReader stdoutReader;
-    private Thread stderrThread;
-    private volatile IOException stderrFailure;
-    private final StringBuilder startupErrors = new StringBuilder();
-    private final ProxyDiagnostics diagnostics;
-    private ProxyDiagnostics.Capture capture;
-    private List<ProcessHandle> descendants = List.of();
 
     public CapiProxy() {
-        diagnostics = null;
-    }
-
-    /**
-     * Creates a proxy whose stderr belongs only to the supplied invocation.
-     *
-     * @param diagnostics
-     *            the parameter supplied by {@link CaptureProxyDiagnostics}
-     */
-    public CapiProxy(ProxyDiagnostics diagnostics) {
-        this.diagnostics = java.util.Objects.requireNonNull(diagnostics);
     }
 
     /**
@@ -121,92 +103,65 @@ public class CapiProxy implements AutoCloseable {
         // live API with a fake token and crash the proxy's JSON parser.
         pb.environment().put("GITHUB_ACTIONS", "true");
 
-        try {
-            capture = diagnostics == null ? null : diagnostics.open(this);
-            stderrFailure = null;
-            startupErrors.setLength(0);
-            process = pb.start();
+        process = pb.start();
 
-            // Read stdout to get the listening URL
-            // Note: We keep the reader open to avoid closing the process input stream
-            stdoutReader = new BufferedReader(new InputStreamReader(process.getInputStream()));
+        // Read stdout to get the listening URL
+        // Note: We keep the reader open to avoid closing the process input stream
+        stdoutReader = new BufferedReader(new InputStreamReader(process.getInputStream()));
 
-            // Also consume stderr in a background thread to prevent blocking
-            var ownedProcess = process;
-            var ownedCapture = capture;
-            stderrThread = new Thread(() -> {
-                try (var stderr = ownedProcess.getErrorStream()) {
-                    if (ownedCapture != null) {
-                        var bytes = new byte[8192];
-                        int count;
-                        while ((count = stderr.read(bytes)) != -1) {
-                            ownedCapture.write(bytes, count);
-                        }
-                    } else {
-                        var errReader = new BufferedReader(new InputStreamReader(stderr, StandardCharsets.UTF_8));
-                        String errLine;
-                        while ((errLine = errReader.readLine()) != null) {
-                            System.err.println("[CapiProxy stderr] " + errLine);
-                            if (proxyUrl == null) {
-                                synchronized (startupErrors) {
-                                    startupErrors.append(errLine).append('\n');
-                                }
-                            }
-                        }
-                    }
-                } catch (IOException e) {
-                    stderrFailure = e;
-                    e.printStackTrace(System.err);
-                } finally {
-                    if (ownedCapture != null) {
-                        ownedCapture.complete();
-                    }
+        // Also consume stderr in a background thread to prevent blocking
+        Thread stderrThread = new Thread(() -> {
+            try (BufferedReader errReader = new BufferedReader(new InputStreamReader(process.getErrorStream()))) {
+                String errLine;
+                while ((errLine = errReader.readLine()) != null) {
+                    System.err.println("[CapiProxy stderr] " + errLine);
                 }
-            }, "capi-proxy-stderr-" + process.pid());
-            stderrThread.setDaemon(true);
-            stderrThread.start();
-
-            String line = stdoutReader.readLine();
-            if (line == null) {
-                throw new IOException("Failed to read proxy URL - server may have crashed");
+            } catch (IOException e) {
+                // Ignore
             }
+        });
+        stderrThread.setDaemon(true);
+        stderrThread.start();
 
-            Matcher matcher = LISTENING_PATTERN.matcher(line);
-            if (!matcher.find()) {
-                throw new IOException("Unexpected proxy output: " + line);
-            }
-
-            String url = matcher.group(1);
-
-            // Parse optional metadata (CONNECT proxy details)
-            String metadata = matcher.group(2);
-            if (metadata != null && !metadata.isEmpty()) {
-                try {
-                    Map<String, String> meta = MAPPER.readValue(metadata, new TypeReference<Map<String, String>>() {
-                    });
-                    connectProxyUrl = meta.get("connectProxyUrl");
-                    caFilePath = meta.get("caFilePath");
-                } catch (IOException e) {
-                    throw new IOException("Failed to parse proxy startup metadata: " + metadata, e);
+        String line = stdoutReader.readLine();
+        if (line == null) {
+            // Try to get error info
+            StringBuilder errInfo = new StringBuilder();
+            try (BufferedReader errReader = new BufferedReader(new InputStreamReader(process.getErrorStream()))) {
+                String errLine;
+                while ((errLine = errReader.readLine()) != null) {
+                    errInfo.append(errLine).append("\n");
                 }
             }
-
-            descendants = process.descendants().toList();
-            // Only set proxyUrl after all parsing succeeds to avoid inconsistent state
-            proxyUrl = url;
-            return proxyUrl;
-        } catch (IOException | RuntimeException | Error failure) {
-            var cleanup = releaseProcess();
-            if (cleanup != null) {
-                failure.addSuppressed(cleanup);
-            }
-            synchronized (startupErrors) {
-                if (!startupErrors.isEmpty()) {
-                    failure.addSuppressed(new IOException("Proxy startup stderr:\n" + startupErrors));
-                }
-            }
-            throw failure;
+            process.destroyForcibly();
+            throw new IOException("Failed to read proxy URL - server may have crashed. Stderr: " + errInfo);
         }
+
+        Matcher matcher = LISTENING_PATTERN.matcher(line);
+        if (!matcher.find()) {
+            process.destroyForcibly();
+            throw new IOException("Unexpected proxy output: " + line);
+        }
+
+        String url = matcher.group(1);
+
+        // Parse optional metadata (CONNECT proxy details)
+        String metadata = matcher.group(2);
+        if (metadata != null && !metadata.isEmpty()) {
+            try {
+                Map<String, String> meta = MAPPER.readValue(metadata, new TypeReference<Map<String, String>>() {
+                });
+                connectProxyUrl = meta.get("connectProxyUrl");
+                caFilePath = meta.get("caFilePath");
+            } catch (Exception e) {
+                process.destroyForcibly();
+                throw new IOException("Failed to parse proxy startup metadata: " + metadata, e);
+            }
+        }
+
+        // Only set proxyUrl after all parsing succeeds to avoid inconsistent state
+        proxyUrl = url;
+        return proxyUrl;
     }
 
     /**
@@ -240,11 +195,6 @@ public class CapiProxy implements AutoCloseable {
      *             if the request is interrupted
      */
     public void configure(String filePath, String workDir, TestInfo testInfo) throws IOException, InterruptedException {
-        configure(filePath, workDir, testInfo, false);
-    }
-
-    void configure(String filePath, String workDir, TestInfo testInfo, boolean replayOnly)
-            throws IOException, InterruptedException {
         if (proxyUrl == null) {
             throw new IllegalStateException("Proxy not started");
         }
@@ -252,7 +202,6 @@ public class CapiProxy implements AutoCloseable {
         Map<String, Object> config = new java.util.HashMap<>();
         config.put("filePath", filePath);
         config.put("workDir", workDir);
-        config.put("replayOnly", replayOnly);
         if (testInfo != null) {
             config.put("testInfo", Map.of("file", testInfo.file(), "line", testInfo.line()));
         }
@@ -438,26 +387,30 @@ public class CapiProxy implements AutoCloseable {
             }
 
             if (!process.waitFor(5, TimeUnit.SECONDS)) {
-                shutdownFailure = ProxyDiagnostics.append(shutdownFailure,
-                        new IOException("Proxy did not exit after shutdown"));
+                process.destroyForcibly();
+                if (!process.waitFor(5, TimeUnit.SECONDS)) {
+                    shutdownFailure = new IOException("Proxy did not exit after being killed", shutdownFailure);
+                }
             }
             if (!process.isAlive() && process.exitValue() != 0 && shutdownFailure == null) {
                 shutdownFailure = new IOException("Proxy exited with code " + process.exitValue());
             }
-        } catch (InterruptedException interrupted) {
-            Thread.currentThread().interrupt();
         } finally {
-            var cleanup = releaseProcess();
-            if (cleanup != null) {
-                shutdownFailure = ProxyDiagnostics.append(shutdownFailure, cleanup);
+            if (process.isAlive()) {
+                process.destroyForcibly();
             }
-        }
-        if (Thread.interrupted()) {
-            var interrupted = new InterruptedException("Interrupted stopping replay proxy");
-            if (shutdownFailure != null) {
-                interrupted.addSuppressed(shutdownFailure);
+            if (stdoutReader != null) {
+                try {
+                    stdoutReader.close();
+                } catch (IOException e) {
+                    // The process has already been stopped.
+                }
+                stdoutReader = null;
             }
-            throw interrupted;
+            process = null;
+            proxyUrl = null;
+            connectProxyUrl = null;
+            caFilePath = null;
         }
         if (shutdownFailure != null) {
             throw shutdownFailure;
@@ -511,85 +464,17 @@ public class CapiProxy implements AutoCloseable {
      *             if the startup is interrupted
      */
     public String restart() throws IOException, InterruptedException {
-        stop(true);
-        return start();
-    }
-
-    private IOException releaseProcess() {
-        boolean interrupted = Thread.interrupted();
-        IOException failure = null;
         try {
+            stop(true); // Skip writing cache on restart
+        } catch (Exception e) {
+            // Best effort - force cleanup
             if (process != null) {
-                var ownedChildren = new java.util.LinkedHashSet<>(descendants);
-                ownedChildren.addAll(process.descendants().toList());
-                var deepestFirst = ownedChildren.stream()
-                        .sorted(java.util.Comparator.comparingInt(CapiProxy::processDepth).reversed()).toList();
-                for (var child : deepestFirst) {
-                    if (child.isAlive()) {
-                        child.destroyForcibly();
-                        // Keep parents alive to reap children before terminating their launchers.
-                        child.onExit().join();
-                    }
-                }
-                if (process.isAlive()) {
-                    process.destroyForcibly();
-                }
-                while (true) {
-                    try {
-                        process.waitFor();
-                        break;
-                    } catch (InterruptedException interruption) {
-                        interrupted = true;
-                    }
-                }
+                process.destroyForcibly();
+                process = null;
             }
-            if (stderrThread != null) {
-                while (true) {
-                    try {
-                        stderrThread.join();
-                        break;
-                    } catch (InterruptedException interruption) {
-                        interrupted = true;
-                    }
-                }
-            } else if (capture != null) {
-                capture.complete();
-            }
-            if (capture != null) {
-                capture.joined = true;
-            }
-            failure = stderrFailure;
-            if (stdoutReader != null) {
-                try {
-                    stdoutReader.close();
-                } catch (IOException cleanup) {
-                    failure = ProxyDiagnostics.append(failure, cleanup);
-                }
-            }
-        } finally {
-            process = null;
-            stderrThread = null;
-            stdoutReader = null;
-            capture = null;
             proxyUrl = null;
-            connectProxyUrl = null;
-            caFilePath = null;
-            descendants = List.of();
-            if (interrupted) {
-                Thread.currentThread().interrupt();
-            }
         }
-        return failure;
-    }
-
-    private static int processDepth(ProcessHandle process) {
-        int depth = 0;
-        var parent = process.parent();
-        while (parent.isPresent()) {
-            depth++;
-            parent = parent.get().parent();
-        }
-        return depth;
+        return start();
     }
 
     @Override

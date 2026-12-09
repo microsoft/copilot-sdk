@@ -278,7 +278,7 @@ class TestCanvasRpc:
             },
         )
         try:
-            await resumed_handler.opened_event.wait()
+            await asyncio.wait_for(resumed_handler.opened_event.wait(), timeout=10.0)
             action_result = await resumed.rpc.canvas.action.invoke(
                 CanvasActionInvokeRequest(
                     action_name="increment",

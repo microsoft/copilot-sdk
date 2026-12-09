@@ -268,10 +268,8 @@ class FfiRuntimeHostTest {
     }
 
     @Test
-    @com.microsoft.copilot.CaptureExpectedExceptions
     void callbackExceptionIsContainedAndDoesNotEscapeAcrossFfiBoundary() {
         AtomicBoolean callbackReturned = new AtomicBoolean(false);
-        var callbackFailure = new RuntimeException("boom");
         NativeBinding binding = new TestBinding() {
             @Override
             public int hostStart(byte[] argvJson, int argvJsonLen, byte[] envJson, int envJsonLen) {
@@ -307,15 +305,14 @@ class FfiRuntimeHostTest {
         QueueInputStream throwingStream = new QueueInputStream() {
             @Override
             void enqueue(byte[] bytes) {
-                throw callbackFailure;
+                throw new RuntimeException("boom");
             }
         };
 
         FfiRuntimeHost host = new FfiRuntimeHost(binding, "test-lib", throwingStream);
         assertDoesNotThrow(() -> host.start("/tmp/entrypoint", null,
                 new CopilotClientOptions().setMode(CopilotClientMode.CODING_AGENT)));
-        com.microsoft.copilot.ExpectedExceptionLogs.verify(callbackFailure,
-                () -> assertTrue(callbackReturned.get(), "callback should return normally even when enqueue throws"));
+        assertTrue(callbackReturned.get(), "callback should return normally even when enqueue throws");
     }
 
     @Test

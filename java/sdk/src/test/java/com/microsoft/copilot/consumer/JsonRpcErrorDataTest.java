@@ -4,9 +4,6 @@
 
 package com.microsoft.copilot.consumer;
 
-import com.microsoft.copilot.CaptureExpectedExceptions;
-import static com.microsoft.copilot.ExpectedExceptionLogs.assertThrows;
-
 import com.microsoft.copilot.rpc.CopilotClientMode;
 import com.microsoft.copilot.rpc.RuntimeConnection;
 import static org.junit.jupiter.api.Assertions.*;
@@ -42,7 +39,6 @@ import com.microsoft.copilot.rpc.CopilotClientOptions;
 import com.microsoft.copilot.rpc.RuntimeConnection;
 
 @Timeout(15)
-@CaptureExpectedExceptions
 class JsonRpcErrorDataTest {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();

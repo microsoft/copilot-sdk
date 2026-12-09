@@ -35,7 +35,7 @@ internal static class ScenarioTestingTestCli
         const behaviorIndex = process.argv.indexOf("--behavior");
         const captureFile = process.argv[captureIndex + 1];
         const behavior = process.argv[behaviorIndex + 1];
-        const requests = fs.existsSync(captureFile) ? JSON.parse(fs.readFileSync(captureFile, "utf8")).requests : [];
+        const requests = [];
         let resumeAttempts = 0;
         let nextQueueId = 1;
         let queueItems = [];
@@ -368,7 +368,8 @@ internal static class ScenarioTestingTestCli
           }
 
           if (message.method === "session.send" && behavior === "drop-after-send") {
-            process.exit(0);
+            process.stdout.end();
+            return;
           }
 
           if (message.method === "session.send") {

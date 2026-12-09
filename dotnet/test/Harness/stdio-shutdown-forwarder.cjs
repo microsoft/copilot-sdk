@@ -4,6 +4,7 @@
 
 const fs = require("node:fs");
 const { spawn } = require("node:child_process");
+const { dirname } = require("node:path");
 
 const [role, fixture, marker, mode, pidFile, generation] = process.argv.slice(2);
 if (role === "runtime") {
@@ -86,10 +87,13 @@ if (role === "runtime") {
         const release = `${marker}.release`;
         const forward = () => {
             if (!fs.existsSync(release)) return;
-            clearInterval(poll);
+            watcher.close();
             process.stdout.write(Buffer.concat(held), () => process.exit(0));
         };
-        const poll = setInterval(forward, 25);
+        const watcher = fs.watch(dirname(marker), forward);
+        watcher.on("error", (error) => {
+            throw error;
+        });
         fs.writeFileSync(`${marker}.held.tmp`, Buffer.concat(held));
         fs.renameSync(`${marker}.held.tmp`, `${marker}.held`);
         process.send("fixture-exited");

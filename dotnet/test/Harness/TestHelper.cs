@@ -8,6 +8,11 @@ namespace Microsoft.Copilot.Test.Harness;
 
 public static class TestHelper
 {
+    // Default tolerates CLI / replay-proxy cold start on Windows GitHub Actions
+    // runners, where the first test in a fixture can take ~60s before the first
+    // assistant message arrives. Subsequent tests in the same fixture typically
+    // complete in well under a second.
+    private static readonly TimeSpan DefaultEventTimeout = TimeSpan.FromSeconds(120);
     private static readonly TimeSpan DefaultPollInterval = TimeSpan.FromMilliseconds(100);
 
     public static EventObserver<T> ObserveEvent<T>(
@@ -49,7 +54,7 @@ public static class TestHelper
         TimeSpan? timeout = null)
     {
         // Subscribe before sending: session.idle is ephemeral and cannot be backfilled.
-        return await session.SendAndWaitAsync(options, timeout ?? Timeout.InfiniteTimeSpan)
+        return await session.SendAndWaitAsync(options, timeout ?? DefaultEventTimeout)
             ?? throw new InvalidOperationException("Session became idle without an assistant message.");
     }
 
@@ -64,16 +69,25 @@ public static class TestHelper
         TimeSpan? timeout = null,
         string? timeoutDescription = null) where T : SessionEvent
     {
-        using var observer = ObserveEvent(session, predicate);
-        if (timeout is null) return await observer.Task;
-        try
+        var tcs = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var cts = new CancellationTokenSource(timeout ?? DefaultEventTimeout);
+
+        using var subscription = session.On<SessionEvent>(evt =>
         {
-            return await observer.Task.WaitAsync(timeout.Value);
-        }
-        catch (TimeoutException error)
-        {
-            throw new TimeoutException($"Timeout waiting for {timeoutDescription ?? $"event of type '{typeof(T).Name}'"}", error);
-        }
+            if (evt is T matched && predicate(matched))
+            {
+                tcs.TrySetResult(matched);
+            }
+            else if (evt is SessionErrorEvent error)
+            {
+                tcs.TrySetException(new Exception(error.Data.Message ?? "session error"));
+            }
+        });
+
+        cts.Token.Register(() => tcs.TrySetException(
+            new TimeoutException($"Timeout waiting for {timeoutDescription ?? $"event of type '{typeof(T).Name}'"}")));
+
+        return await tcs.Task;
     }
 
     public static Task WaitForConditionAsync(
@@ -97,7 +111,7 @@ public static class TestHelper
         var observation = ObserveAsync();
         try
         {
-            return timeout is { } limit ? await observation.WaitAsync(limit) : await observation;
+            return await observation.WaitAsync(timeout ?? DefaultEventTimeout);
         }
         catch (TimeoutException exception)
         {
@@ -156,7 +170,7 @@ public static class TestHelper
         TimeSpan? pollInterval = null,
         Func<string>? timeoutMessageFactory = null)
     {
-        using var cts = new CancellationTokenSource(timeout ?? Timeout.InfiniteTimeSpan);
+        using var cts = new CancellationTokenSource(timeout ?? DefaultEventTimeout);
         Exception? lastTransientException = null;
 
         while (true)

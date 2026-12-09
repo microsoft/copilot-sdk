@@ -2,93 +2,14 @@
 
 #![allow(clippy::unwrap_used)]
 
+use copilot_sdk::AutoTier;
 use copilot_sdk::rpc::{
-    AcceptedEnqueueCommandResult, AccountGetQuotaOptions, AccountGetQuotaRequest, ClientRpcAccount,
-    ConnectorConnectResult, EnqueueCommandResult, ModelSwitchAutoTierRequest,
-    ProtocolExternalToolDefinition, ProviderModelConfig, SavedProviderConfigurationReadResult,
-    SessionAuthStatus, SessionAuthStatusDetails, SessionGitHubAuthGetStatusResult,
-    SessionRpcGitHubAuth, SessionsOpenCreate, SessionsOpenCreateKind, SessionsOpenResume,
-    SessionsOpenResumeKind, UnsupportedEnqueueCommandResult,
+    AcceptedEnqueueCommandResult, ConnectorConnectResult, EnqueueCommandResult,
+    ModelSwitchAutoTierRequest, ProtocolExternalToolDefinition, ProviderModelConfig,
+    SavedProviderConfigurationReadResult, SessionsOpenCreate, SessionsOpenCreateKind,
+    SessionsOpenResume, SessionsOpenResumeKind, UnsupportedEnqueueCommandResult,
 };
 use copilot_sdk::session_events::{AssistantTurnStartData, RecommendedAutoTier};
-use copilot_sdk::{AutoTier, Error};
-
-#[test]
-fn account_quota_preserves_the_published_request_literal() {
-    let request = AccountGetQuotaRequest {
-        git_hub_token: Some("token".into()),
-        selection_id: Some("credential".into()),
-    };
-    assert_eq!(
-        serde_json::to_value(request).unwrap(),
-        serde_json::json!({"gitHubToken": "token", "selectionId": "credential"}),
-    );
-    assert_eq!(
-        serde_json::to_value(AccountGetQuotaOptions::new().account_id("saved-account")).unwrap(),
-        serde_json::json!({"accountId": "saved-account"}),
-    );
-}
-
-async fn _account_quota_entry_points_compile(
-    account: ClientRpcAccount<'_>,
-    request: AccountGetQuotaRequest,
-    options: AccountGetQuotaOptions,
-) -> Result<(), Error> {
-    account.get_quota().await?;
-    account.get_quota_with_params(request).await?;
-    account.get_quota_with_options(options).await?;
-    Ok(())
-}
-
-#[test]
-fn session_auth_status_preserves_published_record_shapes() {
-    let status = SessionAuthStatus {
-        auth_type: None,
-        copilot_plan: None,
-        has_git_hub_token: Some(true),
-        host: None,
-        is_authenticated: true,
-        login: Some("octocat".into()),
-        status_message: None,
-    };
-    let expected = serde_json::json!({
-        "isAuthenticated": true, "hasGitHubToken": true, "login": "octocat"
-    });
-    assert_eq!(serde_json::to_value(status).unwrap(), expected);
-
-    let mut wire = expected;
-    let metadata = serde_json::json!({
-        "copilot_plan": "business",
-        "quota_snapshots": {"other": {"remaining": 7}},
-    });
-    wire["copilotUser"] = metadata.clone();
-    let SessionGitHubAuthGetStatusResult {
-        auth_type: _,
-        copilot_plan: _,
-        has_git_hub_token,
-        host: _,
-        is_authenticated,
-        login,
-        status_message: _,
-    } = serde_json::from_value(wire.clone()).unwrap();
-    assert!(is_authenticated);
-    assert_eq!(has_git_hub_token, Some(true));
-    assert_eq!(login.as_deref(), Some("octocat"));
-
-    let details: SessionAuthStatusDetails = serde_json::from_value(wire).unwrap();
-    assert_eq!(
-        serde_json::to_value(details).unwrap()["copilotUser"],
-        metadata,
-    );
-}
-
-async fn _session_auth_status_entry_points_compile(
-    auth: SessionRpcGitHubAuth<'_>,
-) -> Result<(), Error> {
-    let _: SessionAuthStatus = auth.get_status().await?;
-    let _: SessionAuthStatusDetails = auth.get_status_details().await?;
-    Ok(())
-}
 
 #[test]
 fn host_requests_preserve_public_struct_update_syntax() {
@@ -201,24 +122,9 @@ fn released_client_options_preserve_complete_struct_literals() {
 }
 
 #[test]
-fn released_github_options_preserve_complete_struct_literals() {
-    let _: copilot_sdk::ClientGitHubOptions = copilot_sdk::ClientGitHubOptions {
-        client_id: None,
-        client_secret: None,
-        token: None,
-        use_logged_in_user: None,
-        on_telemetry: None,
-    };
-}
-
-#[test]
 fn released_in_process_options_preserve_complete_struct_literals() {
     let _: copilot_sdk::InProcessRuntimeOptions = copilot_sdk::InProcessRuntimeOptions {
-        owned: copilot_sdk::OwnedRuntimeOptions {
-            base_directory: None,
-            session_idle_timeout_seconds: None,
-            bundled_cli_extract_directory: None,
-        },
+        owned: Default::default(),
         run_on_ui_thread: None,
         runtime_library_path: None,
         auth_owner: None,

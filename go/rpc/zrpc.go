@@ -28,32 +28,37 @@ type AbortResult struct {
 	Success bool `json:"success"`
 }
 
-// Credential-free metadata for a known account, including saved identities and accounts
-// that are not currently available.
+// One known account, including saved identities and accounts that are not currently
+// authenticated or selectable.
 // Experimental: Account is part of an experimental API and may change or be removed.
 type Account struct {
-	// Stable opaque account identifier, shared across credential sources for the same identity.
-	// Distinct from a credential selectionId.
+	// Stable opaque account id used for selection, logout, and forest lineage. Credential
+	// sources for the same identified account share one account entry.
 	AccountID string `json:"accountId"`
-	// Human-readable credential source, such as gh or GITHUB_TOKEN, when applicable.
+	// Whether this is the active account.
+	Active bool `json:"active"`
+	// Human-readable credential source used to authenticate this account, such as `gh` or
+	// `GITHUB_TOKEN`.
 	AuthSource *string `json:"authSource,omitempty"`
-	// Opaque accountId of the base identity, when applicable.
+	// Opaque accountId of the account this one was derived from; absent for a root account.
 	DerivedFrom *string `json:"derivedFrom,omitempty"`
-	// Account availability in the context of this read; not a guarantee of session switch
-	// eligibility.
+	// Canonical availability treatment for this account.
 	Health *AccountHealth `json:"health,omitempty"`
 	// Authentication host URL.
 	Host string `json:"host"`
 	// The provider kind of this account.
 	Kind AccountKind `json:"kind"`
-	// Human-readable identity and provider label.
+	// Human-readable identity and provider label owned by the runtime.
 	Label *string `json:"label,omitempty"`
-	// Account login or display identity.
+	// Authenticated login/username.
 	Login string `json:"login"`
 	// Human-readable availability or recovery reason.
 	StatusMessage *string `json:"statusMessage,omitempty"`
-	// Whether this is an inference account rather than a base sign-in identity.
+	// Whether this is an inference account, independently of its current health or
+	// selectability. False for base sign-in identities.
 	SupportsInference bool `json:"supportsInference"`
+	// Whether the account is currently a valid switch target.
+	Switchable *bool `json:"switchable,omitempty"`
 }
 
 // Authenticated account entry returned by `account.getAllUsers`.
@@ -65,27 +70,6 @@ type AccountAllUsers struct {
 	SelectionID *string `json:"selectionId,omitempty"`
 	// Associated token, if available
 	Token *string `json:"token,omitempty"`
-}
-
-// The runtime's new credential-free authentication state after its signed-in account
-// changed.
-// Experimental: AccountAuthChangedNotification is part of an experimental API and may
-// change or be removed.
-// Internal: AccountAuthChangedNotification is an internal SDK API and is not part of the
-// public surface.
-type AccountAuthChangedNotification struct {
-	// New authentication information. Absent when no account is signed in.
-	AuthInfo *AuthIdentity `json:"authInfo,omitempty"`
-	// Opaque credential selector for the signed-in account, as returned by
-	// `account.getAllUsers`. Absent when no account is signed in.
-	SelectionID *string `json:"selectionId,omitempty"`
-}
-
-// Experimental: AccountAuthChangedResult is part of an experimental API and may change or
-// be removed.
-// Internal: AccountAuthChangedResult is an internal SDK API and is not part of the public
-// surface.
-type AccountAuthChangedResult struct {
 }
 
 // The authentication identity whose shared wording should be rendered.
@@ -218,27 +202,14 @@ type AccountGetHostURLResult struct {
 	URL string `json:"url"`
 }
 
-// Use keyed literals for these extensible options.
-// Experimental: AccountGetQuotaOptions is part of an experimental API and may change or be
-// removed.
-type AccountGetQuotaOptions struct {
-	// Opaque account identifier from account.list. Do not combine with selectionId or
-	// gitHubToken.
-	AccountID *string `json:"accountId,omitempty"`
-	// GitHub token accepted for compatibility with existing SDK clients. When supported and
-	// provided, takes precedence over selectionId.
-	GitHubToken *string `json:"gitHubToken,omitempty"`
-	// Opaque credential selector returned by account.getAllUsers.
-	SelectionID *string `json:"selectionId,omitempty"`
-}
-
 // Experimental: AccountGetQuotaRequest is part of an experimental API and may change or be
 // removed.
 type AccountGetQuotaRequest struct {
-	// GitHub token accepted for compatibility with existing SDK clients. When supported and
-	// provided, takes precedence over selectionId.
+	// GitHub token accepted for compatibility with existing SDK clients. When provided,
+	// resolves this token instead of using the current account.
 	GitHubToken *string `json:"gitHubToken,omitempty"`
-	// Opaque credential selector returned by account.getAllUsers.
+	// Opaque account identifier returned by `account.getAllUsers`. When omitted, the current
+	// account is used.
 	SelectionID *string `json:"selectionId,omitempty"`
 }
 
@@ -286,10 +257,6 @@ type AccountGetWebURLResult struct {
 	// Absolute URL for the requested path.
 	URL string `json:"url"`
 }
-
-// Known shared accounts, one entry per canonical account identifier.
-// Experimental: AccountList is part of an experimental API and may change or be removed.
-type AccountList []Account
 
 // A pre-session login action. Every action after open retains the same credential and
 // persistence owner.
@@ -608,29 +575,13 @@ type AccountLoginResult struct {
 // be removed.
 type AccountLogoutCurrentResult bool
 
-// User to log out. Do not combine accountId with selectionId or authInfo. When both legacy
-// fields are present, selectionId takes precedence. Use keyed literals for these extensible
-// options.
-// Experimental: AccountLogoutOptions is part of an experimental API and may change or be
-// removed.
-type AccountLogoutOptions struct {
-	// Opaque account identifier from account.list. Removes saved accounts even when their
-	// credentials are unavailable.
-	AccountID *string `json:"accountId,omitempty"`
-	// Authentication information for the user to log out
-	AuthInfo AuthInfo `json:"authInfo,omitempty"`
-	// Opaque credential selector returned by `account.getAllUsers`
-	SelectionID *string `json:"selectionId,omitempty"`
-}
-
-// User to log out. Do not combine accountId with selectionId or authInfo. When both legacy
-// fields are present, selectionId takes precedence.
+// User to log out
 // Experimental: AccountLogoutRequest is part of an experimental API and may change or be
 // removed.
 type AccountLogoutRequest struct {
 	// Authentication information for the user to log out
 	AuthInfo AuthInfo `json:"authInfo,omitempty"`
-	// Opaque credential selector returned by `account.getAllUsers`
+	// Opaque account identifier returned by `account.getAllUsers`
 	SelectionID *string `json:"selectionId,omitempty"`
 }
 
@@ -677,18 +628,39 @@ type AccountRelayBootstrapConfig struct {
 	TokenUpgradeable bool `json:"tokenUpgradeable"`
 }
 
-// The selected account, or null when none is active.
+// The selected account and its credential-free identity metadata.
 // Experimental: AccountsGetActiveResult is part of an experimental API and may change or be
 // removed.
-type AccountsGetActiveResult = *Account
+type AccountsGetActiveResult struct {
+	// The selected account, or null when none is active.
+	Account *Account `json:"account"`
+	// Credential-free identity metadata for the active account, including resolved Copilot user
+	// information when available.
+	AuthInfo *AuthIdentity `json:"authInfo,omitempty"`
+}
 
-// Select a signed-in account for this session.
-// Experimental: AccountsSetActiveRequest is part of an experimental API and may change or
-// be removed.
-type AccountsSetActiveRequest struct {
-	// Opaque account identifier from account.list. The runtime resolves the credential and
-	// checks its eligibility for this session.
-	AccountID string `json:"accountId"`
+// Known accounts, including saved accounts when automatic authentication is disabled; empty
+// when no accounts are known.
+// Experimental: AccountsList is part of an experimental API and may change or be removed.
+type AccountsList []Account
+
+// Options for listing the canonical account inventory.
+// Experimental: AccountsListRequest is part of an experimental API and may change or be
+// removed.
+type AccountsListRequest struct {
+	// Whether to discard the cached inventory and re-run credential reads and availability
+	// checks for every account before returning the canonical account projection.
+	Refresh *bool `json:"refresh,omitempty"`
+}
+
+// Log out a signed-in account.
+// Experimental: AccountsLogoutRequest is part of an experimental API and may change or be
+// removed.
+type AccountsLogoutRequest struct {
+	// Account id returned by accounts.list, including accounts that are not switchable. When
+	// omitted, logs out the active account. Removes runtime-owned credentials; externally owned
+	// credentials are not deleted.
+	AccountID *string `json:"accountId,omitempty"`
 }
 
 // A GitHub credential to install and persist.
@@ -701,6 +673,14 @@ type AccountsSetCredentialsRequest struct {
 	Login string `json:"login"`
 	// GitHub authentication token to install.
 	Token string `json:"token"`
+}
+
+// Select a signed-in account for this session.
+// Experimental: AccountsSwitchActiveRequest is part of an experimental API and may change
+// or be removed.
+type AccountsSwitchActiveRequest struct {
+	// Account id returned by accounts.list. The runtime selects the account's credentials.
+	AccountID string `json:"accountId"`
 }
 
 // The authentication identity to enroll in Copilot Free.
@@ -3095,7 +3075,7 @@ type AuthLoginAdvanceRequest struct {
 // Experimental: AuthLoginBeginRequest is part of an experimental API and may change or be
 // removed.
 type AuthLoginBeginRequest struct {
-	// Opaque accountId of a saved base identity returned by account.list. Valid only with
+	// Opaque accountId of a saved base identity returned by accounts.list. Valid only with
 	// default mode; consumers must not parse it.
 	AccountID *string `json:"accountId,omitempty"`
 	// The provider kind to sign in with.
@@ -6442,27 +6422,6 @@ type CloudTasksPlanSessionLogsResult struct {
 	SessionName *string `json:"sessionName,omitempty"`
 }
 
-// A cloud task's recorded event timeline to replay.
-// Experimental: CloudTasksReplaySessionEventsParams is part of an experimental API and may
-// change or be removed.
-// Internal: CloudTasksReplaySessionEventsParams is an internal SDK API and is not part of
-// the public surface.
-type CloudTasksReplaySessionEventsParams struct {
-	// JSON event array, as cloudTasks.assembleSessionEvents returns in eventsJson or
-	// cloudTasks.getSessionReplay returns in replayEventsJson.
-	EventsJSON string `json:"eventsJson"`
-}
-
-// The event log a session resumed from the timeline holds.
-// Experimental: CloudTasksReplaySessionEventsResult is part of an experimental API and may
-// change or be removed.
-// Internal: CloudTasksReplaySessionEventsResult is an internal SDK API and is not part of
-// the public surface.
-type CloudTasksReplaySessionEventsResult struct {
-	// Every event, in order, as session.eventLog.read returns it for the resumed session.
-	Events []SessionEvent `json:"events"`
-}
-
 // Identifies one resume value to resolve to an openable session, the credential for its
 // Mission Control steps, and the candidates the caller has already rejected.
 // Experimental: CloudTasksResolveResumeTargetParams is part of an experimental API and may
@@ -7717,11 +7676,6 @@ type CurrentModel struct {
 	// `Session.getReasoningEffort()` synchronously after `getSelectedModel()` resolves so the
 	// two values are reported as a snapshot.
 	ReasoningEffort *string `json:"reasoningEffort,omitempty"`
-	// Service tier preference recorded on the session. Omitted when no preference was set. This
-	// is the preference, not the tier of any particular request: a request uses the standard
-	// tier when its resolved model does not advertise the preferred tier.
-	// Experimental: ServiceTier is part of an experimental API and may change or be removed.
-	ServiceTier *ServiceTierOptions `json:"serviceTier,omitempty"`
 }
 
 // Lightweight metadata for a currently initialized session tool
@@ -18218,10 +18172,10 @@ type MCPServerConfigHTTP struct {
 	OauthGrantType *MCPServerConfigHTTPOauthGrantType `json:"oauthGrantType,omitempty"`
 	// Whether the configured OAuth client is public and does not require a client secret.
 	OauthPublicClient *bool `json:"oauthPublicClient,omitempty"`
-	// Non-empty array of valid RFC 6749 scope-token strings to request for this remote MCP
-	// OAuth server when the server challenge omits scope or provides an empty scope. Works with
-	// both statically configured and dynamically registered OAuth clients, and takes precedence
-	// over protected-resource metadata.
+	// Non-empty array of valid RFC 6749 scope-token strings to request for the statically
+	// configured OAuth client when the server challenge omits scope or provides an empty scope.
+	// Requires a non-empty oauthClientId. These scopes take precedence over protected-resource
+	// metadata.
 	OauthScopes []string `json:"oauthScopes,omitzero"`
 	// Set to `true` to use defaults, or provide an object with additional auth or OIDC settings.
 	Oidc MCPServerAuthConfig `json:"oidc,omitempty"`
@@ -19648,9 +19602,6 @@ type MCPOauthAuthenticateRequest struct {
 	ClientIDMetadataURL *string `json:"clientIdMetadataUrl,omitempty"`
 	// Display name for new dynamic client registrations.
 	ClientName *string `json:"clientName,omitempty"`
-	// Space-delimited OAuth scopes configured for the server, used when the server challenge
-	// omits scope.
-	ConfiguredScope *string `json:"configuredScope,omitempty"`
 	// Delay before the runtime offers device authorization.
 	DeviceCodeOfferTimeoutMs *int64 `json:"deviceCodeOfferTimeoutMs,omitempty"`
 	// Override the device authorization poll interval in milliseconds.
@@ -22648,11 +22599,6 @@ type Model struct {
 	SupportedContextTiers []string `json:"supportedContextTiers,omitzero"`
 	// Supported reasoning effort levels (only present if model supports reasoning effort)
 	SupportedReasoningEfforts []string `json:"supportedReasoningEfforts,omitzero"`
-	// Service tiers this model accepts in addition to the standard tier, for example `flex`.
-	// Absent when the model advertises none.
-	// Experimental: SupportedServiceTiers is part of an experimental API and may change or be
-	// removed.
-	SupportedServiceTiers []string `json:"supportedServiceTiers,omitzero"`
 	// `true` for a utility model the runtime recognizes: a session on it sends every request as
 	// background work. Hosts can run background work, such as titles or summaries, in a session
 	// on a utility model. Present only when `models.list` was called with
@@ -22670,25 +22616,6 @@ type Model struct {
 	// Warning text the service requires hosts to surface for this model. Present only when the
 	// service published at least one warning.
 	WarningText *ModelWarningText `json:"warningText,omitempty"`
-}
-
-// Experimental: ModelApplyRequestedSessionLimitsRequest is part of an experimental API and
-// may change or be removed.
-// Internal: ModelApplyRequestedSessionLimitsRequest is an internal SDK API and is not part
-// of the public surface.
-type ModelApplyRequestedSessionLimitsRequest struct {
-	// AI-credit limit the host requested for this resume.
-	MaxAiCredits float64 `json:"maxAiCredits"`
-}
-
-// Experimental: ModelApplyRequestedSessionLimitsResult is part of an experimental API and
-// may change or be removed.
-// Internal: ModelApplyRequestedSessionLimitsResult is an internal SDK API and is not part
-// of the public surface.
-type ModelApplyRequestedSessionLimitsResult struct {
-	// Why the session keeps its recorded limit. Absent when the requested limit is the
-	// session's limit.
-	Rejection *string `json:"rejection,omitempty"`
 }
 
 // Managed, repository, and CLI model overrides to overlay onto the session at startup.
@@ -22943,18 +22870,6 @@ type ModelCapabilitiesSupports struct {
 	ToolCalls *bool `json:"toolCalls,omitempty"`
 	// Whether this model supports vision/image input
 	Vision *bool `json:"vision,omitempty"`
-}
-
-// Client-version deprecation warnings for the session's selected model, returned at most
-// once for each session.
-// Experimental: ModelClaimStartupDeprecationWarningsResult is part of an experimental API
-// and may change or be removed.
-// Internal: ModelClaimStartupDeprecationWarningsResult is an internal SDK API and is not
-// part of the public surface.
-type ModelClaimStartupDeprecationWarningsResult struct {
-	// Warning messages to show, in catalog order. Empty until the session has a model catalog
-	// and a selected model, and empty after an earlier call returned them.
-	Warnings []string `json:"warnings"`
 }
 
 // Experimental: ModelClearStartupSeedRequest is part of an experimental API and may change
@@ -23253,32 +23168,6 @@ type ModelGetSelectionPolicyRequest struct {
 type ModelHostAutoAvailabilityRequest struct {
 	// Session identifier in the controller's runtime.
 	SessionID string `json:"sessionId"`
-}
-
-// Host settings for the one-time cleanup of a redundant reasoning-summaries setting.
-// Experimental: ModelInitializeReasoningSummariesRequest is part of an experimental API and
-// may change or be removed.
-// Internal: ModelInitializeReasoningSummariesRequest is an internal SDK API and is not part
-// of the public surface.
-type ModelInitializeReasoningSummariesRequest struct {
-	// The host's persisted `showReasoning` user setting, omitted when unset.
-	PersistedShowReasoning *bool `json:"persistedShowReasoning,omitempty"`
-	// Settings paths and host environment that select the settings and global state documents.
-	SettingsContext ModelPickerSettingsContext `json:"settingsContext"`
-}
-
-// Outcome of the one-time reasoning-summaries settings cleanup.
-// Experimental: ModelInitializeReasoningSummariesResult is part of an experimental API and
-// may change or be removed.
-// Internal: ModelInitializeReasoningSummariesResult is an internal SDK API and is not part
-// of the public surface.
-type ModelInitializeReasoningSummariesResult struct {
-	// Whether this call deleted the redundant `showReasoning` setting from the settings
-	// document.
-	ConfigCleared bool `json:"configCleared"`
-	// False until the session has a model catalog and a selected model. While false, the
-	// runtime changes no file.
-	Ready bool `json:"ready"`
 }
 
 // List of Copilot models available to the resolved user, including capabilities and billing
@@ -23951,23 +23840,6 @@ type ModelSetReasoningEffortResult struct {
 	ReasoningEffort string `json:"reasoningEffort"`
 }
 
-// Service tier preference to apply to the session's model requests.
-// Experimental: ModelSetServiceTierRequest is part of an experimental API and may change or
-// be removed.
-type ModelSetServiceTierRequest struct {
-	// Service tier preference to record. Pass `{ tier: "default" }` to turn flex processing off.
-	ServiceTier ServiceTierOptions `json:"serviceTier"`
-}
-
-// The service tier preference recorded on the session. The runtime applies it from the next
-// model request, including tool continuations and retries in the current turn.
-// Experimental: ModelSetServiceTierResult is part of an experimental API and may change or
-// be removed.
-type ModelSetServiceTierResult struct {
-	// Service tier preference recorded on the session after the update.
-	ServiceTier ServiceTierOptions `json:"serviceTier"`
-}
-
 // A message the host shows before its first turn.
 // Experimental: ModelsHeadlessConfigurationMessage is part of an experimental API and may
 // change or be removed.
@@ -24257,12 +24129,6 @@ type ModelSwitchAutoTierResult struct {
 type ModelSwitchConfirmation struct {
 	// Current conversation token count before switching models.
 	CurrentTokens float64 `json:"currentTokens"`
-	// Display name of the model whose compacted form of the earlier conversation the target
-	// model cannot read, present only when switching first needs that model to rewrite it as a
-	// text summary, which takes one extra model request. Resubmit the switch with
-	// compactionDecision set to compact to rewrite it and switch, or to cancel to keep the
-	// current model and history.
-	HistoryConversionModelDisplayName *string `json:"historyConversionModelDisplayName,omitempty"`
 	// Effective prompt-token limit with the target model's long_context tier, present only when
 	// that tier can fit the conversation and managed policy permits it. Resubmit the switch
 	// with contextTier set to long_context to avoid compaction.
@@ -24299,17 +24165,8 @@ type ModelSwitchToRequest struct {
 	// `auto`. For Copilot Fusion, prefer `fusionTier`: the `balance`, `hydrafusion` and
 	// `hydrafusion-max` identifiers it replaces remain accepted but are deprecated.
 	AutoTier **AutoTier `json:"autoTier,omitempty"`
-	// Explicit response to a model-switch compaction preflight: `compact` compacts the
-	// conversation and then switches; `cancel` keeps the current model and conversation and
-	// reports status `cancelled`. Omit it to have a switch that needs compaction report status
-	// `confirmation_required` with a `confirmation` projection and change nothing; resubmit
-	// with a decision to proceed. One exception: when the conversation holds a native
-	// compaction item the target model cannot read and the session was not created with
-	// `interactiveUser: true`, omission counts as `compact`, so the model that produced the
-	// item rewrites it as a text summary, which takes one extra model request, and the switch
-	// is applied. Sessions created with `interactiveUser: true` get the `confirmation_required`
-	// result instead, with `historyConversionModelDisplayName` set. Send `cancel` to leave such
-	// a session unchanged without that request.
+	// Explicit response to a model-switch compaction preflight. Omit to request a confirmation
+	// projection when compaction is necessary.
 	CompactionDecision *string `json:"compactionDecision,omitempty"`
 	// Explicit context tier for the selected model. `"default"` / `"long_context"` apply the
 	// requested tier; omit this field to use normal model behavior with no explicit tier.
@@ -24684,100 +24541,6 @@ type NetworkSetProviderRequest struct {
 // Experimental: NetworkSetProviderResult is part of an experimental API and may change or
 // be removed.
 type NetworkSetProviderResult struct {
-}
-
-// Next Action Prediction session policy. Omitted or null fields keep their values on
-// update; use false to disable a switch.
-// Experimental: NextActionPredictionOptions is part of an experimental API and may change
-// or be removed.
-type NextActionPredictionOptions struct {
-	// In autopilot mode, answer the agent's `ask_user` questions with the suggested reply;
-	// defaults to false.
-	AnswerQuestions *bool `json:"answerQuestions,omitempty"`
-	// In autopilot mode, apply suggested steers to the running turn; defaults to false.
-	ApplySteers *bool `json:"applySteers,omitempty"`
-	// Turns suggestions on where policy and the rollout allow them; defaults to false.
-	Enabled *bool `json:"enabled,omitempty"`
-	// The user's consent to read their Work IQ mail, chats and meetings; defaults to false.
-	WorkIq *bool `json:"workIq,omitempty"`
-}
-
-// What the user did with a Next Action Prediction suggestion.
-// Experimental: NextActionPredictionReportInteractionRequest is part of an experimental API
-// and may change or be removed.
-type NextActionPredictionReportInteractionRequest struct {
-	// What the user did.
-	Action NextActionInteractionAction `json:"action"`
-	// For `applied` to a message, the ordinary send's message ID. Report after its
-	// `user.message` event.
-	MessageID *string `json:"messageId,omitempty"`
-	// Optional explanation for a dismissal, retained only in private learning.
-	Reason *string `json:"reason,omitempty"`
-	// For `applied` to a question or plan, its completed request ID. Mutually exclusive with
-	// `messageId`.
-	RequestID *string `json:"requestId,omitempty"`
-	// The suggestion's `id`.
-	SuggestionID string `json:"suggestionId"`
-}
-
-// The user's sessions the client lists that the runtime doesn't run. This session keeps
-// them in memory only.
-// Experimental: NextActionPredictionReportSessionsRequest is part of an experimental API
-// and may change or be removed.
-type NextActionPredictionReportSessionsRequest struct {
-	// Every such session active in the last 7 days, replacing the last list.
-	Sessions []NextActionReportedSession `json:"sessions"`
-}
-
-// The state of one of the client's inputs, keyed by connection and `inputId`; debounce
-// updates to about 0.4 s.
-// Experimental: NextActionPredictionUpdateInputRequest is part of an experimental API and
-// may change or be removed.
-type NextActionPredictionUpdateInputRequest struct {
-	// Whether the input has focus.
-	Focused bool `json:"focused"`
-	// The client's name for the input box.
-	InputID string `json:"inputId"`
-	// In characters; zero reports the input empty.
-	Length int64 `json:"length"`
-	// For a question's answer box, its form field or the request's only question.
-	QuestionID *string `json:"questionId,omitempty"`
-	// For a question's answer box, the pending request's ID; absent for the chat composer.
-	RequestID *string `json:"requestId,omitempty"`
-	// The input's text; omit it only for a secret field.
-	Text *string `json:"text,omitempty"`
-	// Bumped on every change; an older version never overwrites a newer one.
-	Version int64 `json:"version"`
-}
-
-// A session the client lists that the runtime doesn't run.
-// Experimental: NextActionReportedSession is part of an experimental API and may change or
-// be removed.
-type NextActionReportedSession struct {
-	// Its branch.
-	Branch *string `json:"branch,omitempty"`
-	// The client's ID for it.
-	ID string `json:"id"`
-	// Its repository, as `owner/name`.
-	Repository *string `json:"repository,omitempty"`
-	// Its title.
-	Title string `json:"title"`
-	// Its first turn and its latest ones, oldest first.
-	Turns []NextActionReportedTurn `json:"turns"`
-	// When it was last active, in milliseconds since the Unix epoch.
-	UpdatedAt float64 `json:"updatedAt"`
-}
-
-// A turn of a reported session: what the user sent and the agent's reply.
-// Experimental: NextActionReportedTurn is part of an experimental API and may change or be
-// removed.
-type NextActionReportedTurn struct {
-	// The agent's final reply, once it gave one.
-	AssistantResponse *string `json:"assistantResponse,omitempty"`
-	// When the user sent it, in milliseconds since the Unix epoch.
-	At float64 `json:"at"`
-	// What the user sent.
-	UserMessage string `json:"userMessage"`
 }
 
 // Open canvas instance snapshot.
@@ -25979,12 +25742,6 @@ type PermissionSandboxPathGrant struct {
 	// read-only entry for the same location would otherwise keep the path read-only. A host
 	// that persists the path must remove these entries from its stored readonlyPaths too.
 	RemovedReadonlyPaths []string `json:"removedReadonlyPaths,omitzero"`
-	// True when the blocked operation is a shell command that is not proven read-only, so
-	// re-running it after the grant could repeat steps it already completed. Hosts can then
-	// also offer to accept the grant without re-running, with
-	// session.sandbox.grantPathWithoutRerunForRequest. Absent when re-running is safe or the
-	// operation is not a shell command.
-	RerunMayRepeatSideEffects *bool `json:"rerunMayRepeatSideEffects,omitempty"`
 }
 
 // Available permission modes, derived from current session policy.
@@ -26627,35 +26384,6 @@ type PermissionsPathsUpdatePrimaryResult struct {
 // Experimental: PermissionsPendingRequestsRequest is part of an experimental API and may
 // change or be removed.
 type PermissionsPendingRequestsRequest struct {
-}
-
-// Permission decision that a host-side handler settled before the session's permission
-// service ran.
-// Experimental: PermissionsRecordPreServiceDecisionRequest is part of an experimental API
-// and may change or be removed.
-// Internal: PermissionsRecordPreServiceDecisionRequest is an internal SDK API and is not
-// part of the public surface.
-type PermissionsRecordPreServiceDecisionRequest struct {
-	// Agent mode in effect when the request was delegated.
-	// Internal: AgentMode is part of the SDK's internal API surface and is not intended for
-	// external use.
-	AgentMode *string `json:"agentMode,omitempty"`
-	// Source of the decision, such as `delegated_handler` or `managed_policy`.
-	// Internal: DecidedBy is part of the SDK's internal API surface and is not intended for
-	// external use.
-	DecidedBy string `json:"decidedBy"`
-	// Permission mode in effect when the request was delegated.
-	// Internal: PermissionMode is part of the SDK's internal API surface and is not intended
-	// for external use.
-	PermissionMode *string `json:"permissionMode,omitempty"`
-	// Permission request that the handler decided, including all request-specific fields.
-	// Internal: Request is part of the SDK's internal API surface and is not intended for
-	// external use.
-	Request any `json:"request"`
-	// Permission result that the handler settled.
-	// Internal: Result is part of the SDK's internal API surface and is not intended for
-	// external use.
-	Result any `json:"result"`
 }
 
 // Clears session-scoped tool approvals and optionally clears location-scoped approvals and
@@ -28104,60 +27832,6 @@ type PolicyHelperHelpLink struct {
 	URL string `json:"url"`
 }
 
-// Start or replace the runtime-owned pull request automation controller for the session.
-// Experimental: PrAutoStartRequest is part of an experimental API and may change or be
-// removed.
-type PrAutoStartRequest struct {
-	// Target goal for the pull request automation loop.
-	Goal PrAutoGoal `json:"goal"`
-	// Optional GitHub host name (defaults to github.com).
-	Host *string `json:"host,omitempty"`
-	// Optional additional user instructions carried into bounded action turns.
-	Instructions *string `json:"instructions,omitempty"`
-	// Pull request number.
-	Number int64 `json:"number"`
-	// GitHub repository owner (organization or user login).
-	Owner string `json:"owner"`
-	// GitHub repository name.
-	Repo string `json:"repo"`
-}
-
-// Current status of the session's runtime-owned pull request automation controller.
-// Experimental: PrAutoStatusResult is part of an experimental API and may change or be
-// removed.
-type PrAutoStatusResult struct {
-	// Whether a pull request automation controller is currently active.
-	Active bool `json:"active"`
-	// Reason the controller is blocked, when state is blocked.
-	BlockedReason *string `json:"blockedReason,omitempty"`
-	// Target goal for the watched pull request, when configured.
-	Goal *PrAutoGoal `json:"goal,omitempty"`
-	// Most recently observed pull request head commit SHA.
-	HeadSha *string `json:"headSha,omitempty"`
-	// Pull request number, when configured.
-	Number *int64 `json:"number,omitempty"`
-	// Repository owner for the watched pull request, when configured.
-	Owner *string `json:"owner,omitempty"`
-	// Repository name for the watched pull request, when configured.
-	Repo *string `json:"repo,omitempty"`
-	// Current lifecycle state of the controller.
-	State PrAutoState `json:"state"`
-	// Concise human-readable status summary.
-	Summary *string `json:"summary,omitempty"`
-	// Current wake transport mode.
-	TransportMode *PrAutoTransportMode `json:"transportMode,omitempty"`
-}
-
-// Result of stopping the session's runtime-owned pull request automation controller.
-// Experimental: PrAutoStopResult is part of an experimental API and may change or be
-// removed.
-type PrAutoStopResult struct {
-	// Controller status after stop.
-	Status PrAutoStatusResult `json:"status"`
-	// Whether an active controller was running and stopped by this call.
-	Stopped bool `json:"stopped"`
-}
-
 // An account offered by the original login persistence operation.
 // Experimental: ProcessLoginAccount is part of an experimental API and may change or be
 // removed.
@@ -28336,6 +28010,8 @@ func (ProtocolMarkerSectionOverrideTransform) Action() ProtocolMarkerSectionOver
 }
 
 // Opt into programmatic tool calling.
+// Experimental: ProtocolProgrammaticToolCallingOptions is part of an experimental API and
+// may change or be removed.
 type ProtocolProgrammaticToolCallingOptions struct {
 	// Opt in to programmatic tool calling, which exposes the `run_program` tool so the model
 	// can call tools from a short program. Disabled by default for SDK sessions. Re-supply
@@ -28458,8 +28134,7 @@ type ProviderContextResolveRequest struct {
 	CLIModel *string `json:"cliModel,omitempty"`
 	// Whether the host selected the path explicitly.
 	IsExplicitSource bool `json:"isExplicitSource"`
-	// Path to the host's provider configuration file. Native wire requests can omit this path
-	// for environment-only resolution.
+	// Path to the host's provider configuration file.
 	Path string `json:"path"`
 }
 
@@ -31015,13 +30690,6 @@ type RuntimeHostConfiguration struct {
 	EventsLogIncludesSubagents *bool `json:"eventsLogIncludesSubagents,omitempty"`
 	// Audience inputs used by the host's experiment assignment cache.
 	ExpAudience *RuntimeHostExpAudience `json:"expAudience,omitempty"`
-	// When true, arm the managed MCP policy gate for interactive sessions as this configuration
-	// is applied.
-	// Interactive sessions then wait for the managed policy before they start MCP servers.
-	// False or omitted changes nothing.
-	// Internal: ExpectManagedMCPPolicy is part of the SDK's internal API surface and is not
-	// intended for external use.
-	ExpectManagedMCPPolicy *bool `json:"expectManagedMcpPolicy,omitempty"`
 	// Resolved host experimental feature flags.
 	ExperimentalFeatureFlags any `json:"experimentalFeatureFlags,omitempty"`
 	// Default extension SDK override. An explicit session path takes precedence, even when
@@ -31387,42 +31055,10 @@ type SandboxConfigUserPolicyFilesystem struct {
 	// `filesystem_enumeration` capability; ignored elsewhere. An entry at or under a read-only,
 	// read-write, or denied path is ignored, so it never narrows a grant or reopens a denial.
 	EnumeratePaths []string `json:"enumeratePaths,omitzero"`
-	// Optional per-execution-OS filesystem path branches (`windows`, `linux`, `macos`) appended
-	// to the common lists on the matching execution host.
-	Platforms *SandboxConfigUserPolicyFilesystemPlatforms `json:"platforms,omitempty"`
 	// Paths granted read-only access.
 	ReadonlyPaths []string `json:"readonlyPaths,omitzero"`
 	// Paths granted read/write access.
 	ReadwritePaths []string `json:"readwritePaths,omitzero"`
-}
-
-// Platform-specific filesystem rules appended to the common filesystem lists when the
-// execution host matches that OS.
-// Experimental: SandboxConfigUserPolicyFilesystemPlatform is part of an experimental API
-// and may change or be removed.
-type SandboxConfigUserPolicyFilesystemPlatform struct {
-	// Paths explicitly denied on this execution OS.
-	DeniedPaths []string `json:"deniedPaths,omitzero"`
-	// Paths granted enumerate-only access on this execution OS. Honored only on Windows hosts
-	// with the `filesystem_enumeration` capability; ignored elsewhere.
-	EnumeratePaths []string `json:"enumeratePaths,omitzero"`
-	// Paths granted read-only access on this execution OS.
-	ReadonlyPaths []string `json:"readonlyPaths,omitzero"`
-	// Paths granted read/write access on this execution OS.
-	ReadwritePaths []string `json:"readwritePaths,omitzero"`
-}
-
-// Sparse per-execution-OS filesystem path branches merged after the common lists before
-// policy composition.
-// Experimental: SandboxConfigUserPolicyFilesystemPlatforms is part of an experimental API
-// and may change or be removed.
-type SandboxConfigUserPolicyFilesystemPlatforms struct {
-	// Filesystem rules applied when the execution host is Linux (including native WSL runtimes).
-	Linux *SandboxConfigUserPolicyFilesystemPlatform `json:"linux,omitempty"`
-	// Filesystem rules applied when the execution host is macOS.
-	Macos *SandboxConfigUserPolicyFilesystemPlatform `json:"macos,omitempty"`
-	// Filesystem rules applied when the execution host is Windows.
-	Windows *SandboxConfigUserPolicyFilesystemPlatform `json:"windows,omitempty"`
 }
 
 // Network rules to merge into the base policy.
@@ -33242,25 +32878,6 @@ type ServerSkillList struct {
 	Skills []ServerSkill `json:"skills"`
 }
 
-// Service tier preference for the session's model requests. The preference persists across
-// model switches and resume. `flex` applies only to requests whose resolved model
-// advertises it in `supportedServiceTiers`; other requests use the standard tier and the
-// session emits a `service_tier_unsupported` warning when the effective tier changes.
-// Auxiliary requests such as compaction and title generation always use the standard tier.
-// Experimental: ServiceTierOptions is part of an experimental API and may change or be
-// removed.
-type ServiceTierOptions struct {
-	// Requested service tier. `default` turns flex processing off.
-	Tier ServiceTier `json:"tier"`
-	// Maximum time, in seconds, a request may keep retrying while flex capacity is unavailable,
-	// measured from the first refusal and including the refused requests as well as the waits
-	// between them; it restarts after any other outcome. Defaults to 300 when omitted. Ignored
-	// for the standard tier. A flex turn can run far longer than the 60-second default
-	// `sendAndWait` timeout; that timeout only stops waiting and does not abort the turn, so
-	// pass a longer timeout or listen for `session.idle`.
-	TimeoutSeconds *int64 `json:"timeoutSeconds,omitempty"`
-}
-
 // Experimental: SessionAccountsLoginCancelResult is part of an experimental API and may
 // change or be removed.
 type SessionAccountsLoginCancelResult struct {
@@ -33272,14 +32889,14 @@ type SessionAccountsLoginCancelResult struct {
 // or be removed.
 type SessionAccountsLogoutResult bool
 
-// Experimental: SessionAccountsSetActiveResult is part of an experimental API and may
-// change or be removed.
-type SessionAccountsSetActiveResult struct {
-}
-
 // Experimental: SessionAccountsSetCredentialsResult is part of an experimental API and may
 // change or be removed.
 type SessionAccountsSetCredentialsResult struct {
+}
+
+// Experimental: SessionAccountsSwitchActiveResult is part of an experimental API and may
+// change or be removed.
+type SessionAccountsSwitchActiveResult struct {
 }
 
 // Current activity flags for the session.
@@ -33385,29 +33002,6 @@ type SessionAuthStatus struct {
 	AuthType *AuthInfoType `json:"authType,omitempty"`
 	// Copilot plan tier (e.g., individual_pro, business)
 	CopilotPlan *string `json:"copilotPlan,omitempty"`
-	// Whether the session can resolve a GitHub token. Returned by session.gitHubAuth.getStatus
-	// without exposing the credential.
-	HasGitHubToken *bool `json:"hasGitHubToken,omitempty"`
-	// Authentication host URL
-	Host *string `json:"host,omitempty"`
-	// Whether the session has resolved authentication
-	IsAuthenticated bool `json:"isAuthenticated"`
-	// Authenticated login/username, if available
-	Login *string `json:"login,omitempty"`
-	// Human-readable authentication status description
-	StatusMessage *string `json:"statusMessage,omitempty"`
-}
-
-// Authentication status and account metadata for the session.
-// Experimental: SessionAuthStatusDetails is part of an experimental API and may change or
-// be removed.
-type SessionAuthStatusDetails struct {
-	// Authentication type
-	AuthType *AuthInfoType `json:"authType,omitempty"`
-	// Copilot plan tier (e.g., individual_pro, business)
-	CopilotPlan *string `json:"copilotPlan,omitempty"`
-	// Credential-free Copilot user metadata for this authentication, if known.
-	CopilotUser json.RawMessage `json:"copilotUser,omitempty"`
 	// Whether the session can resolve a GitHub token. Returned by session.gitHubAuth.getStatus
 	// without exposing the credential.
 	HasGitHubToken *bool `json:"hasGitHubToken,omitempty"`
@@ -33737,11 +33331,6 @@ type SessionEnrichMetadataResult struct {
 	// Enriched records, with summary and context backfilled. Sessions confirmed empty and
 	// unnamed may be omitted.
 	Sessions []LocalSessionMetadataValue `json:"sessions"`
-}
-
-// Experimental: SessionEventLogEvictResult is part of an experimental API and may change or
-// be removed.
-type SessionEventLogEvictResult struct {
 }
 
 // Publishes a controller event through the runtime-owned session log.
@@ -34485,6 +34074,11 @@ type SessionFSWriteFileRequest struct {
 // Experimental: SessionGitHubAuthGetAllAuthAvailableResult is part of an experimental API
 // and may change or be removed.
 type SessionGitHubAuthGetAllAuthAvailableResult []SessionAuthStatus
+
+// Whether the current authentication was logged out.
+// Experimental: SessionGitHubAuthLogoutResult is part of an experimental API and may change
+// or be removed.
+type SessionGitHubAuthLogoutResult bool
 
 // Whether the requested authentication was logged out.
 // Experimental: SessionGitHubAuthLogoutUserResult is part of an experimental API and may
@@ -35568,9 +35162,6 @@ type SessionMCPOauthAuthenticateRequest struct {
 	ClientIDMetadataURL *string `json:"clientIdMetadataUrl,omitempty"`
 	// Display name for new dynamic client registrations.
 	ClientName *string `json:"clientName,omitempty"`
-	// Space-delimited OAuth scopes configured for the server, used when the server challenge
-	// omits scope.
-	ConfiguredScope *string `json:"configuredScope,omitempty"`
 	// Delay before the runtime offers device authorization.
 	DeviceCodeOfferTimeoutMs *int64 `json:"deviceCodeOfferTimeoutMs,omitempty"`
 	// Override the device authorization poll interval in milliseconds.
@@ -36193,25 +35784,6 @@ type SessionMetadataSnapshot struct {
 	WorkspacePath *string `json:"workspacePath"`
 }
 
-// Experimental: SessionModelApplyRequestedSessionLimitsRequest is part of an experimental
-// API and may change or be removed.
-// Internal: SessionModelApplyRequestedSessionLimitsRequest is an internal SDK API and is
-// not part of the public surface.
-type SessionModelApplyRequestedSessionLimitsRequest struct {
-	// AI-credit limit the host requested for this resume.
-	MaxAiCredits float64 `json:"maxAiCredits"`
-}
-
-// Experimental: SessionModelApplyRequestedSessionLimitsResult is part of an experimental
-// API and may change or be removed.
-// Internal: SessionModelApplyRequestedSessionLimitsResult is an internal SDK API and is not
-// part of the public surface.
-type SessionModelApplyRequestedSessionLimitsResult struct {
-	// Why the session keeps its recorded limit. Absent when the requested limit is the
-	// session's limit.
-	Rejection *string `json:"rejection,omitempty"`
-}
-
 // Experimental: SessionModelClearStartupSeedRequest is part of an experimental API and may
 // change or be removed.
 // Internal: SessionModelClearStartupSeedRequest is an internal SDK API and is not part of
@@ -36539,21 +36111,6 @@ type SessionNameMatch struct {
 // Experimental: SessionNameSetResult is part of an experimental API and may change or be
 // removed.
 type SessionNameSetResult struct {
-}
-
-// Experimental: SessionNextActionPredictionReportInteractionResult is part of an
-// experimental API and may change or be removed.
-type SessionNextActionPredictionReportInteractionResult struct {
-}
-
-// Experimental: SessionNextActionPredictionReportSessionsResult is part of an experimental
-// API and may change or be removed.
-type SessionNextActionPredictionReportSessionsResult struct {
-}
-
-// Experimental: SessionNextActionPredictionUpdateInputResult is part of an experimental API
-// and may change or be removed.
-type SessionNextActionPredictionUpdateInputResult struct {
 }
 
 // Agent definitions, selection, and source filters.
@@ -37320,42 +36877,6 @@ type SessionPermissionsManagedReviewRequiredResult bool
 // Experimental: SessionPermissionsNotifyPendingPromptShownRequest is part of an
 // experimental API and may change or be removed.
 type SessionPermissionsNotifyPendingPromptShownRequest = PermissionPendingPromptShownNotification
-
-// Permission decision that a host-side handler settled before the session's permission
-// service ran.
-// Experimental: SessionPermissionsRecordPreServiceDecisionRequest is part of an
-// experimental API and may change or be removed.
-// Internal: SessionPermissionsRecordPreServiceDecisionRequest is an internal SDK API and is
-// not part of the public surface.
-type SessionPermissionsRecordPreServiceDecisionRequest struct {
-	// Agent mode in effect when the request was delegated.
-	// Internal: AgentMode is part of the SDK's internal API surface and is not intended for
-	// external use.
-	AgentMode *string `json:"agentMode,omitempty"`
-	// Source of the decision, such as `delegated_handler` or `managed_policy`.
-	// Internal: DecidedBy is part of the SDK's internal API surface and is not intended for
-	// external use.
-	DecidedBy string `json:"decidedBy"`
-	// Permission mode in effect when the request was delegated.
-	// Internal: PermissionMode is part of the SDK's internal API surface and is not intended
-	// for external use.
-	PermissionMode *string `json:"permissionMode,omitempty"`
-	// Permission request that the handler decided, including all request-specific fields.
-	// Internal: Request is part of the SDK's internal API surface and is not intended for
-	// external use.
-	Request any `json:"request"`
-	// Permission result that the handler settled.
-	// Internal: Result is part of the SDK's internal API surface and is not intended for
-	// external use.
-	Result any `json:"result"`
-}
-
-// Experimental: SessionPermissionsRecordPreServiceDecisionResult is part of an experimental
-// API and may change or be removed.
-// Internal: SessionPermissionsRecordPreServiceDecisionResult is an internal SDK API and is
-// not part of the public surface.
-type SessionPermissionsRecordPreServiceDecisionResult struct {
-}
 
 // A typed request to the original host's retained persistence resources.
 // Experimental: SessionPersistenceBarrierRequest is part of an experimental API and may
@@ -39359,10 +38880,6 @@ type SessionUpdateExecutionOptions struct {
 	ContinueOnAutoMode *bool `json:"continueOnAutoMode,omitempty"`
 	// Optional session limits. Pass null to clear the session limits.
 	Limits *SessionLimitsConfig `json:"limits,omitempty"`
-	// Patches the Next Action Prediction policy; the last update wins across clients.
-	// Experimental: NextActionPrediction is part of an experimental API and may change or be
-	// removed.
-	NextActionPrediction *NextActionPredictionOptions `json:"nextActionPrediction,omitempty"`
 }
 
 // Feature experimentation and trusted assignments.
@@ -39439,10 +38956,6 @@ type SessionUpdateInferenceOptions struct {
 	ReasoningEffort *string `json:"reasoningEffort,omitempty"`
 	// Reasoning summary mode for supported model clients.
 	ReasoningSummary *OptionsUpdateReasoningSummary `json:"reasoningSummary,omitempty"`
-	// Service tier preference for model requests. Pass `{ tier: "default" }` to turn flex
-	// processing off.
-	// Experimental: ServiceTier is part of an experimental API and may change or be removed.
-	ServiceTier *ServiceTierOptions `json:"serviceTier,omitempty"`
 	// Output verbosity level for supported models.
 	Verbosity *Verbosity `json:"verbosity,omitempty"`
 }
@@ -44476,9 +43989,6 @@ type UserSettingsMergeManagedAndUserResult struct {
 // Internal: UserSettingsMergeRepoValueParams is an internal SDK API and is not part of the
 // public surface.
 type UserSettingsMergeRepoValueParams struct {
-	// Root of the repository the layer was read from. When present, the repository's relative
-	// `directory` marketplaces are resolved against it before the merge.
-	RepoRoot *string `json:"repoRoot,omitempty"`
 	// The repository's checked-in settings layer.
 	RepoSettings any `json:"repoSettings"`
 	// The user's settings, already resolved against any managed layer.
@@ -44872,25 +44382,6 @@ type UserSettingsValidationIssue struct {
 	Path []any `json:"path"`
 }
 
-// A whole-file settings replacement guarded by the exact original file text.
-// Experimental: UserSettingsWriteAllIfUnchangedRequest is part of an experimental API and
-// may change or be removed.
-type UserSettingsWriteAllIfUnchangedRequest struct {
-	// Optional trusted-host context that selects the settings file. Omit it to use the
-	// configured host profile.
-	Context *UserSettingsHostContext `json:"context,omitempty"`
-	// Exact original file text, including whitespace and comments. A missing file compares as
-	// "{}\n".
-	ExpectedFileText string `json:"expectedFileText"`
-	// Settings object that replaces the entire file when the precondition matches.
-	Settings any `json:"settings"`
-}
-
-// True when the replacement committed; false when the original file text no longer matches.
-// Experimental: UserSettingsWriteAllIfUnchangedResult is part of an experimental API and
-// may change or be removed.
-type UserSettingsWriteAllIfUnchangedResult bool
-
 // The whole content to store in the user settings file.
 // Experimental: UserSettingsWriteAllRequest is part of an experimental API and may change
 // or be removed.
@@ -45234,9 +44725,6 @@ type WorkflowAgentOptions struct {
 	ReasoningEffort *string `json:"reasoningEffort,omitempty"`
 	// Optional JSON Schema for structured agent output.
 	Schema any `json:"schema,omitempty"`
-	// Optional service-tier preference for the subagent. When omitted, the parent session's
-	// preference is inherited.
-	ServiceTier *ServiceTierOptions `json:"serviceTier,omitempty"`
 }
 
 // Requested and resolved reasoning-effort observations for a direct workflow agent.
@@ -51367,24 +50855,6 @@ const (
 	NetworkScopeRuntime NetworkScope = "runtime"
 )
 
-// What the user did with a Next Action Prediction suggestion.
-// Experimental: NextActionInteractionAction is part of an experimental API and may change
-// or be removed.
-type NextActionInteractionAction string
-
-const (
-	// The user copied it into their input; this does not claim it was sent.
-	NextActionInteractionActionAccepted NextActionInteractionAction = "accepted"
-	// The user sent or answered with it. Supply exactly one ordinary messageId or requestId;
-	// actual text is recovered from authoritative history, including for a recently ended
-	// suggestion.
-	NextActionInteractionActionApplied NextActionInteractionAction = "applied"
-	// The user dismissed it.
-	NextActionInteractionActionDismissed NextActionInteractionAction = "dismissed"
-	// The client showed it.
-	NextActionInteractionActionShown NextActionInteractionAction = "shown"
-)
-
 // Why the binary data is absent: it exceeded the inline size limit, its asset was
 // unavailable, or its image format was unsupported
 // Experimental: OmittedBinaryOmittedReason is part of an experimental API and may change or
@@ -52004,51 +51474,6 @@ const (
 	PluginInstallStagingModeDestinationSibling PluginInstallStagingMode = "destination_sibling"
 	// A sibling of the installed-plugins root, outside the recursively watched tree.
 	PluginInstallStagingModeExternal PluginInstallStagingMode = "external"
-)
-
-// Target completion goal for a runtime-owned pull request automation controller.
-// Experimental: PrAutoGoal is part of an experimental API and may change or be removed.
-type PrAutoGoal string
-
-const (
-	// Drive the pull request to green checks, resolved feedback, and no merge conflicts without
-	// merging.
-	PrAutoGoalGreen PrAutoGoal = "green"
-	// Drive the pull request to green and merge it once all requirements pass.
-	PrAutoGoalMerge PrAutoGoal = "merge"
-)
-
-// Lifecycle state of the session's runtime-owned pull request automation controller.
-// Experimental: PrAutoState is part of an experimental API and may change or be removed.
-type PrAutoState string
-
-const (
-	// The controller identified an actionable change for the current pull request head.
-	PrAutoStateActionPending PrAutoState = "actionPending"
-	// The controller stopped because human intervention or an external prerequisite is required.
-	PrAutoStateBlocked PrAutoState = "blocked"
-	// The pull request reached its requested goal.
-	PrAutoStateComplete PrAutoState = "complete"
-	// No pull request automation controller is active for this session.
-	PrAutoStateIdle PrAutoState = "idle"
-	// The controller is watching the pull request for state changes.
-	PrAutoStateObserving PrAutoState = "observing"
-	// The controller was explicitly stopped.
-	PrAutoStateStopped PrAutoState = "stopped"
-)
-
-// Current wake transport mode for the pull request automation controller.
-// Experimental: PrAutoTransportMode is part of an experimental API and may change or be
-// removed.
-type PrAutoTransportMode string
-
-const (
-	// No wake transport is currently running.
-	PrAutoTransportModeInactive PrAutoTransportMode = "inactive"
-	// Using paced polling because the event stream is unavailable or disabled.
-	PrAutoTransportModePollingFallback PrAutoTransportMode = "pollingFallback"
-	// Listening for real-time GitHub pull request events over server-sent events.
-	PrAutoTransportModeSSE PrAutoTransportMode = "sse"
 )
 
 // Experimental: ProtocolAppendMode is part of an experimental API and may change or be
@@ -52872,20 +52297,6 @@ const (
 	SendModeEnqueue SendMode = "enqueue"
 	// Interject the message during the in-progress turn.
 	SendModeImmediate SendMode = "immediate"
-)
-
-// Extensible model service tier. A tier the runtime does not recognize is kept as the
-// session preference, but requests use the standard tier and the session emits a
-// `service_tier_unsupported` warning.
-// Experimental: ServiceTier is part of an experimental API and may change or be removed.
-type ServiceTier string
-
-const (
-	// The standard service tier.
-	ServiceTierDefault ServiceTier = "default"
-	// Lower-priority processing that can take longer to start and complete. Used only when the
-	// resolved model advertises `flex` in `supportedServiceTiers`.
-	ServiceTierFlex ServiceTier = "flex"
 )
 
 // Session capability enabled for this session
@@ -54681,8 +54092,8 @@ func (a *ServerAccountAPI) GetCurrentAuth(ctx context.Context) (*AccountGetCurre
 //
 // RPC method: account.getQuota.
 //
-// Parameters: Account, credential selector, or GitHub token used to look up quota. When
-// omitted, the current account is used.
+// Parameters: Optional opaque account selection or compatibility GitHub token used to look
+// up quota.
 //
 // Returns: Quota usage snapshots for the resolved user, keyed by quota type.
 // Pass nil for params to use the default request options.
@@ -54695,50 +54106,6 @@ func (a *ServerAccountAPI) GetQuota(ctx context.Context, params *AccountGetQuota
 		return nil, err
 	}
 	var result AccountGetQuotaResult
-	if err := json.Unmarshal(raw, &result); err != nil {
-		return nil, err
-	}
-	return &result, nil
-}
-
-// GetQuotaWithOptions gets Copilot quota usage for the current or opaquely selected
-// authenticated user.
-//
-// RPC method: account.getQuota.
-//
-// Parameters: Account, credential selector, or GitHub token used to look up quota. When
-// omitted, the current account is used.
-//
-// Returns: Quota usage snapshots for the resolved user, keyed by quota type.
-// Pass nil for params to use the default request options.
-func (a *ServerAccountAPI) GetQuotaWithOptions(ctx context.Context, params *AccountGetQuotaOptions) (*AccountGetQuotaResult, error) {
-	if params == nil {
-		params = &AccountGetQuotaOptions{}
-	}
-	raw, err := a.client.Request(ctx, "account.getQuota", params)
-	if err != nil {
-		return nil, err
-	}
-	var result AccountGetQuotaResult
-	if err := json.Unmarshal(raw, &result); err != nil {
-		return nil, err
-	}
-	return &result, nil
-}
-
-// Lists the calling connection's shared accounts, including saved identities with
-// unavailable credentials. Returns one credential-free row per account, without
-// session-specific state.
-//
-// RPC method: account.list.
-//
-// Returns: Known shared accounts, one entry per canonical account identifier.
-func (a *ServerAccountAPI) List(ctx context.Context) (*AccountList, error) {
-	raw, err := a.client.Request(ctx, "account.list", nil)
-	if err != nil {
-		return nil, err
-	}
-	var result AccountList
 	if err := json.Unmarshal(raw, &result); err != nil {
 		return nil, err
 	}
@@ -54770,38 +54137,13 @@ func (a *ServerAccountAPI) Login(ctx context.Context, params *AccountLoginReques
 //
 // RPC method: account.logout.
 //
-// Parameters: User to log out. Do not combine accountId with selectionId or authInfo. When
-// both legacy fields are present, selectionId takes precedence.
+// Parameters: User to log out
 //
 // Returns: Logout result indicating if more users remain
 // Pass nil for params to use the default request options.
 func (a *ServerAccountAPI) Logout(ctx context.Context, params *AccountLogoutRequest) (*AccountLogoutResult, error) {
 	if params == nil {
 		params = &AccountLogoutRequest{}
-	}
-	raw, err := a.client.Request(ctx, "account.logout", params)
-	if err != nil {
-		return nil, err
-	}
-	var result AccountLogoutResult
-	if err := json.Unmarshal(raw, &result); err != nil {
-		return nil, err
-	}
-	return &result, nil
-}
-
-// LogoutWithOptions removes user authentication from keychain and persisted state.
-//
-// RPC method: account.logout.
-//
-// Parameters: User to log out. Do not combine accountId with selectionId or authInfo. When
-// both legacy fields are present, selectionId takes precedence.
-//
-// Returns: Logout result indicating if more users remain
-// Pass nil for params to use the default request options.
-func (a *ServerAccountAPI) LogoutWithOptions(ctx context.Context, params *AccountLogoutOptions) (*AccountLogoutResult, error) {
-	if params == nil {
-		params = &AccountLogoutOptions{}
 	}
 	raw, err := a.client.Request(ctx, "account.logout", params)
 	if err != nil {
@@ -54833,33 +54175,6 @@ func (a *ServerAccountAPI) LogoutCurrent(ctx context.Context) (*AccountLogoutCur
 		return nil, err
 	}
 	return &result, nil
-}
-
-// Experimental: ServerAccountAuthProviderAPI contains experimental APIs that may change or
-// be removed.
-type ServerAccountAuthProviderAPI serverAPI
-
-// Lists authentication providers and whether the calling connection supports signing in
-// with each. Unavailable providers remain in the list.
-//
-// RPC method: account.authProvider.list.
-//
-// Returns: Authentication providers offered for interactive login.
-func (a *ServerAccountAuthProviderAPI) List(ctx context.Context) (*AuthProvidersList, error) {
-	raw, err := a.client.Request(ctx, "account.authProvider.list", nil)
-	if err != nil {
-		return nil, err
-	}
-	var result AuthProvidersList
-	if err := json.Unmarshal(raw, &result); err != nil {
-		return nil, err
-	}
-	return &result, nil
-}
-
-// Experimental: AuthProvider returns experimental APIs that may change or be removed.
-func (s *ServerAccountAPI) AuthProvider() *ServerAccountAuthProviderAPI {
-	return (*ServerAccountAuthProviderAPI)(s)
 }
 
 // Experimental: ServerAgentRegistryAPI contains experimental APIs that may change or be
@@ -60758,29 +60073,6 @@ func (a *InternalServerAccountAPI) LoginProcess(ctx context.Context, params Acco
 	return result, nil
 }
 
-// ResolveCurrentState resolves the connection's current credential and returns its exact
-// credential-source selection identity and credential-free metadata together, or null when
-// no account is available. Only the CLI host connection may call it; it passes the
-// selection identity to session creation and resume so the session uses the credential that
-// it validated.
-//
-// RPC method: account.resolveCurrentState.
-//
-// Returns: The resolved credential-owner state, or null when no account is available.
-// Internal: ResolveCurrentState is part of the SDK's internal handshake/plumbing; external
-// callers should not use it.
-func (a *InternalServerAccountAPI) ResolveCurrentState(ctx context.Context) (*SessionAuthState, error) {
-	raw, err := a.client.Request(ctx, "account.resolveCurrentState", nil)
-	if err != nil {
-		return nil, err
-	}
-	var result *SessionAuthState
-	if err := json.Unmarshal(raw, &result); err != nil {
-		return nil, err
-	}
-	return result, nil
-}
-
 // SubscribeCopilotFree enrolls the supplied identity in Copilot Free. A host offers this
 // when a signed-in user has no Copilot subscription, so that signing up does not mean
 // leaving for a browser. The runtime resolves the identity's credential itself, so the
@@ -62074,34 +61366,6 @@ func (a *InternalServerCloudTasksAPI) PlanSessionLogs(ctx context.Context, param
 		return nil, err
 	}
 	var result CloudTasksPlanSessionLogsResult
-	if err := json.Unmarshal(raw, &result); err != nil {
-		return nil, err
-	}
-	return &result, nil
-}
-
-// ReplaySessionEvents replays a cloud task's recorded event timeline and returns the event
-// log a session resumed from it would hold. The runtime resumes the timeline into a
-// temporary session that no host owns, reads its whole log through the same filtering and
-// externalization as `session.eventLog.read`, and removes the session before it answers.
-// Replay can compact history and remove transient events, so the result can differ from the
-// input. An empty timeline is a task that has not started and returns no events. Use this
-// to inspect or export a remote task's history without a session handle. This operation
-// makes no network request and needs no credentials.
-//
-// RPC method: cloudTasks.replaySessionEvents.
-//
-// Parameters: A cloud task's recorded event timeline to replay.
-//
-// Returns: The event log a session resumed from the timeline holds.
-// Internal: ReplaySessionEvents is part of the SDK's internal handshake/plumbing; external
-// callers should not use it.
-func (a *InternalServerCloudTasksAPI) ReplaySessionEvents(ctx context.Context, params *CloudTasksReplaySessionEventsParams) (*CloudTasksReplaySessionEventsResult, error) {
-	raw, err := a.client.Request(ctx, "cloudTasks.replaySessionEvents", params)
-	if err != nil {
-		return nil, err
-	}
-	var result CloudTasksReplaySessionEventsResult
 	if err := json.Unmarshal(raw, &result); err != nil {
 		return nil, err
 	}
@@ -68382,35 +67646,6 @@ func (a *InternalServerUserSettingsAPI) WriteAll(ctx context.Context, params *Us
 	return &result, nil
 }
 
-// WriteAllIfUnchanged replaces the entire user settings object only when the file still
-// contains exactly expectedFileText, including whitespace and comments. The comparison and
-// replacement share the settings transaction and file locks. Returns false without writing
-// or recording mutations on a mismatch. A missing file compares as "{}\n"; other read
-// errors and write errors reject. Successful writes record changes to showReasoning and
-// logLevel for startup cleanup. An explicit context requires a trusted host or direct SDK
-// caller; otherwise the configured host profile applies. Settings editors can use this
-// operation to save raw edits without overwriting another writer.
-//
-// RPC method: user.settings.writeAllIfUnchanged.
-//
-// Parameters: A whole-file settings replacement guarded by the exact original file text.
-//
-// Returns: True when the replacement committed; false when the original file text no longer
-// matches.
-// Internal: WriteAllIfUnchanged is part of the SDK's internal handshake/plumbing; external
-// callers should not use it.
-func (a *InternalServerUserSettingsAPI) WriteAllIfUnchanged(ctx context.Context, params *UserSettingsWriteAllIfUnchangedRequest) (*UserSettingsWriteAllIfUnchangedResult, error) {
-	raw, err := a.client.Request(ctx, "user.settings.writeAllIfUnchanged", params)
-	if err != nil {
-		return nil, err
-	}
-	var result UserSettingsWriteAllIfUnchangedResult
-	if err := json.Unmarshal(raw, &result); err != nil {
-		return nil, err
-	}
-	return &result, nil
-}
-
 // WriteKey writes or removes one raw user setting under the settings transaction and file
 // locks. Preserves unrelated keys and legacy spellings, and records explicit mutations so
 // startup cleanup cannot delete the user's choice. Unlike applyTopKey, this operation does
@@ -68600,23 +67835,23 @@ type sessionAPI struct {
 // Experimental: AccountsAPI contains experimental APIs that may change or be removed.
 type AccountsAPI sessionAPI
 
-// GetActive reads the session's already-selected account, or null when none is resolved.
-// Does not discover or apply credentials.
+// GetActive gets the selected account and its credential-free identity metadata, including
+// resolved Copilot user information when available.
 //
 // RPC method: session.accounts.getActive.
 //
-// Returns: The selected account, or null when none is active.
-func (a *AccountsAPI) GetActive(ctx context.Context) (*Account, error) {
+// Returns: The selected account and its credential-free identity metadata.
+func (a *AccountsAPI) GetActive(ctx context.Context) (*AccountsGetActiveResult, error) {
 	req := map[string]any{"sessionId": a.sessionID}
 	raw, err := a.client.Request(ctx, "session.accounts.getActive", req)
 	if err != nil {
 		return nil, err
 	}
-	var result *Account
+	var result AccountsGetActiveResult
 	if err := json.Unmarshal(raw, &result); err != nil {
 		return nil, err
 	}
-	return result, nil
+	return &result, nil
 }
 
 // LastErrors gets validation errors from the most recent authentication attempt, not errors
@@ -68638,43 +67873,57 @@ func (a *AccountsAPI) LastErrors(ctx context.Context) (*AuthValidationErrors, er
 	return &result, nil
 }
 
-// Logout logs out the session's active account without selecting a fallback. Removes
-// runtime-owned credentials without deleting externally owned credentials. To remove
-// another saved account, use account.logout.
+// Lists known accounts, including saved identities and derived accounts even when automatic
+// authentication is disabled. Listing does not select or sign in an account. The active
+// entry identifies the session's selected account.
 //
-// RPC method: session.accounts.logout.
+// RPC method: session.accounts.list.
 //
-// Returns: Whether other signed-in accounts remain. Returns false when there is no active
-// account to log out.
-func (a *AccountsAPI) Logout(ctx context.Context) (*SessionAccountsLogoutResult, error) {
+// Parameters: Options for listing the canonical account inventory.
+//
+// Returns: Known accounts, including saved accounts when automatic authentication is
+// disabled; empty when no accounts are known.
+// Pass nil for params to use the default request options.
+func (a *AccountsAPI) List(ctx context.Context, params *AccountsListRequest) (*AccountsList, error) {
 	req := map[string]any{"sessionId": a.sessionID}
-	raw, err := a.client.Request(ctx, "session.accounts.logout", req)
+	if params != nil {
+		if params.Refresh != nil {
+			req["refresh"] = *params.Refresh
+		}
+	}
+	raw, err := a.client.Request(ctx, "session.accounts.list", req)
 	if err != nil {
 		return nil, err
 	}
-	var result SessionAccountsLogoutResult
+	var result AccountsList
 	if err := json.Unmarshal(raw, &result); err != nil {
 		return nil, err
 	}
 	return &result, nil
 }
 
-// SetActive switches to an available account by accountId. The runtime selects its
-// credentials.
+// Logout logs out the specified account, or the active account when accountId is omitted.
+// Removes runtime-owned credentials without deleting externally owned credentials.
 //
-// RPC method: session.accounts.setActive.
+// RPC method: session.accounts.logout.
 //
-// Parameters: Select a signed-in account for this session.
-func (a *AccountsAPI) SetActive(ctx context.Context, params *AccountsSetActiveRequest) (*SessionAccountsSetActiveResult, error) {
+// Parameters: Log out a signed-in account.
+//
+// Returns: Whether other signed-in accounts remain. Returns false when there is no active
+// account to log out.
+// Pass nil for params to use the default request options.
+func (a *AccountsAPI) Logout(ctx context.Context, params *AccountsLogoutRequest) (*SessionAccountsLogoutResult, error) {
 	req := map[string]any{"sessionId": a.sessionID}
 	if params != nil {
-		req["accountId"] = params.AccountID
+		if params.AccountID != nil {
+			req["accountId"] = *params.AccountID
+		}
 	}
-	raw, err := a.client.Request(ctx, "session.accounts.setActive", req)
+	raw, err := a.client.Request(ctx, "session.accounts.logout", req)
 	if err != nil {
 		return nil, err
 	}
-	var result SessionAccountsSetActiveResult
+	var result SessionAccountsLogoutResult
 	if err := json.Unmarshal(raw, &result); err != nil {
 		return nil, err
 	}
@@ -68700,6 +67949,28 @@ func (a *AccountsAPI) SetCredentials(ctx context.Context, params *AccountsSetCre
 		return nil, err
 	}
 	var result SessionAccountsSetCredentialsResult
+	if err := json.Unmarshal(raw, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+// SwitchActive switches to an available account by accountId. The runtime selects its
+// credentials.
+//
+// RPC method: session.accounts.switchActive.
+//
+// Parameters: Select a signed-in account for this session.
+func (a *AccountsAPI) SwitchActive(ctx context.Context, params *AccountsSwitchActiveRequest) (*SessionAccountsSwitchActiveResult, error) {
+	req := map[string]any{"sessionId": a.sessionID}
+	if params != nil {
+		req["accountId"] = params.AccountID
+	}
+	raw, err := a.client.Request(ctx, "session.accounts.switchActive", req)
+	if err != nil {
+		return nil, err
+	}
+	var result SessionAccountsSwitchActiveResult
 	if err := json.Unmarshal(raw, &result); err != nil {
 		return nil, err
 	}
@@ -68932,6 +68203,28 @@ func (a *AgentAPI) SetPrompt(ctx context.Context, params *AgentSetPromptRequest)
 		return nil, err
 	}
 	var result SessionAgentSetPromptResult
+	if err := json.Unmarshal(raw, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+// Experimental: AuthProvidersAPI contains experimental APIs that may change or be removed.
+type AuthProvidersAPI sessionAPI
+
+// Lists authentication providers and whether this transport supports signing in with each.
+// Availability is determined by the runtime; unavailable providers remain in the list.
+//
+// RPC method: session.authProviders.list.
+//
+// Returns: Authentication providers offered for interactive login.
+func (a *AuthProvidersAPI) List(ctx context.Context) (*AuthProvidersList, error) {
+	req := map[string]any{"sessionId": a.sessionID}
+	raw, err := a.client.Request(ctx, "session.authProviders.list", req)
+	if err != nil {
+		return nil, err
+	}
+	var result AuthProvidersList
 	if err := json.Unmarshal(raw, &result); err != nil {
 		return nil, err
 	}
@@ -69826,24 +69119,6 @@ func (a *DynamicContextAPI) SetConfig(ctx context.Context, params *SessionDynami
 // Experimental: EventLogAPI contains experimental APIs that may change or be removed.
 type EventLogAPI sessionAPI
 
-// Evict attempts to release in-memory copies of persisted events without removing history
-// or changing the model context. Subsequent history reads can return the same reduced
-// payloads as a resumed session.
-//
-// RPC method: session.eventLog.evict.
-func (a *EventLogAPI) Evict(ctx context.Context) (*SessionEventLogEvictResult, error) {
-	req := map[string]any{"sessionId": a.sessionID}
-	raw, err := a.client.Request(ctx, "session.eventLog.evict", req)
-	if err != nil {
-		return nil, err
-	}
-	var result SessionEventLogEvictResult
-	if err := json.Unmarshal(raw, &result); err != nil {
-		return nil, err
-	}
-	return &result, nil
-}
-
 // Reads a batch of session events from a cursor, optionally waiting for new events.
 // Supports tail-first reads via `direction: backward`.
 //
@@ -70340,26 +69615,6 @@ func (a *GitHubAuthAPI) GetStatus(ctx context.Context) (*SessionAuthStatus, erro
 		return nil, err
 	}
 	var result SessionAuthStatus
-	if err := json.Unmarshal(raw, &result); err != nil {
-		return nil, err
-	}
-	return &result, nil
-}
-
-// GetStatusWithDetails gets authentication status and account metadata for the session.
-//
-// Returns the complete result, including fields added after SessionAuthStatus.
-//
-// RPC method: session.gitHubAuth.getStatus.
-//
-// Returns: Authentication status and account metadata for the session.
-func (a *GitHubAuthAPI) GetStatusWithDetails(ctx context.Context) (*SessionAuthStatusDetails, error) {
-	req := map[string]any{"sessionId": a.sessionID}
-	raw, err := a.client.Request(ctx, "session.gitHubAuth.getStatus", req)
-	if err != nil {
-		return nil, err
-	}
-	var result SessionAuthStatusDetails
 	if err := json.Unmarshal(raw, &result); err != nil {
 		return nil, err
 	}
@@ -72878,31 +72133,6 @@ func (a *ModelAPI) SetReasoningEffort(ctx context.Context, params *ModelSetReaso
 	return &result, nil
 }
 
-// SetServiceTier updates the session's service tier preference without changing the
-// selected model or its other settings.
-//
-// RPC method: session.model.setServiceTier.
-//
-// Parameters: Service tier preference to apply to the session's model requests.
-//
-// Returns: The service tier preference recorded on the session. The runtime applies it from
-// the next model request, including tool continuations and retries in the current turn.
-func (a *ModelAPI) SetServiceTier(ctx context.Context, params *ModelSetServiceTierRequest) (*ModelSetServiceTierResult, error) {
-	req := map[string]any{"sessionId": a.sessionID}
-	if params != nil {
-		req["serviceTier"] = params.ServiceTier
-	}
-	raw, err := a.client.Request(ctx, "session.model.setServiceTier", req)
-	if err != nil {
-		return nil, err
-	}
-	var result ModelSetServiceTierResult
-	if err := json.Unmarshal(raw, &result); err != nil {
-		return nil, err
-	}
-	return &result, nil
-}
-
 // StartupAdmission reads the session's cached startup model state without fetching a
 // catalog or resolving credentials. An interactive host can claim the one-time enablement
 // prompt after applying its startup configuration. Claims remain shared with the owning
@@ -73134,104 +72364,6 @@ func (a *NameAPI) SetAuto(ctx context.Context, params *NameSetAutoRequest) (*Nam
 		return nil, err
 	}
 	var result NameSetAutoResult
-	if err := json.Unmarshal(raw, &result); err != nil {
-		return nil, err
-	}
-	return &result, nil
-}
-
-// Experimental: NextActionPredictionAPI contains experimental APIs that may change or be
-// removed.
-type NextActionPredictionAPI sessionAPI
-
-// ReportInteraction reports what the user did with a Next Action Prediction suggestion.
-//
-// RPC method: session.nextActionPrediction.reportInteraction.
-//
-// Parameters: What the user did with a Next Action Prediction suggestion.
-func (a *NextActionPredictionAPI) ReportInteraction(ctx context.Context, params *NextActionPredictionReportInteractionRequest) (*SessionNextActionPredictionReportInteractionResult, error) {
-	req := map[string]any{"sessionId": a.sessionID}
-	if params != nil {
-		req["action"] = params.Action
-		if params.MessageID != nil {
-			req["messageId"] = *params.MessageID
-		}
-		if params.Reason != nil {
-			req["reason"] = *params.Reason
-		}
-		if params.RequestID != nil {
-			req["requestId"] = *params.RequestID
-		}
-		req["suggestionId"] = params.SuggestionID
-	}
-	raw, err := a.client.Request(ctx, "session.nextActionPrediction.reportInteraction", req)
-	if err != nil {
-		return nil, err
-	}
-	var result SessionNextActionPredictionReportInteractionResult
-	if err := json.Unmarshal(raw, &result); err != nil {
-		return nil, err
-	}
-	return &result, nil
-}
-
-// ReportSessions replaces the host client's typed external-session context for this
-// session's Next Action Prediction. The data stays in memory until replaced or the session
-// ends.
-//
-// RPC method: session.nextActionPrediction.reportSessions.
-//
-// Parameters: The user's sessions the client lists that the runtime doesn't run. This
-// session keeps them in memory only.
-func (a *NextActionPredictionAPI) ReportSessions(ctx context.Context, params *NextActionPredictionReportSessionsRequest) (*SessionNextActionPredictionReportSessionsResult, error) {
-	req := map[string]any{"sessionId": a.sessionID}
-	if params != nil {
-		if params.Sessions == nil {
-			req["sessions"] = []NextActionReportedSession{}
-		} else {
-			req["sessions"] = withEmptyRequiredListsInSlice(params.Sessions, withEmptyRequiredListsNextActionReportedSession)
-		}
-	}
-	raw, err := a.client.Request(ctx, "session.nextActionPrediction.reportSessions", req)
-	if err != nil {
-		return nil, err
-	}
-	var result SessionNextActionPredictionReportSessionsResult
-	if err := json.Unmarshal(raw, &result); err != nil {
-		return nil, err
-	}
-	return &result, nil
-}
-
-// UpdateInput reports the state of this connection's chat composer or a question's answer
-// box, so the runtime doesn't steer over a user who is typing.
-//
-// RPC method: session.nextActionPrediction.updateInput.
-//
-// Parameters: The state of one of the client's inputs, keyed by connection and `inputId`;
-// debounce updates to about 0.4 s.
-func (a *NextActionPredictionAPI) UpdateInput(ctx context.Context, params *NextActionPredictionUpdateInputRequest) (*SessionNextActionPredictionUpdateInputResult, error) {
-	req := map[string]any{"sessionId": a.sessionID}
-	if params != nil {
-		req["focused"] = params.Focused
-		req["inputId"] = params.InputID
-		req["length"] = params.Length
-		if params.QuestionID != nil {
-			req["questionId"] = *params.QuestionID
-		}
-		if params.RequestID != nil {
-			req["requestId"] = *params.RequestID
-		}
-		if params.Text != nil {
-			req["text"] = *params.Text
-		}
-		req["version"] = params.Version
-	}
-	raw, err := a.client.Request(ctx, "session.nextActionPrediction.updateInput", req)
-	if err != nil {
-		return nil, err
-	}
-	var result SessionNextActionPredictionUpdateInputResult
 	if err := json.Unmarshal(raw, &result); err != nil {
 		return nil, err
 	}
@@ -75686,8 +74818,7 @@ func (a *SandboxAPI) GetState(ctx context.Context) (*SessionSandboxGetStateResul
 // the blocked operation re-runs inside the sandbox rather than outside it. The request is
 // rejected unless the exact request is still pending, carries a sandboxPathGrant, and the
 // grant still takes effect under the current managed policy. Does not persist the path;
-// hosts that store sandbox settings save it themselves. To accept the grant without
-// re-running a blocked shell command, use session.sandbox.grantPathWithoutRerunForRequest.
+// hosts that store sandbox settings save it themselves.
 //
 // RPC method: session.sandbox.grantPathForRequest.
 //
@@ -75704,43 +74835,6 @@ func (a *SandboxAPI) GrantPathForRequest(ctx context.Context, params *SandboxGra
 		req["requestId"] = params.RequestID
 	}
 	raw, err := a.client.Request(ctx, "session.sandbox.grantPathForRequest", req)
-	if err != nil {
-		return nil, err
-	}
-	var result SandboxGrantPathForRequestResult
-	if err := json.Unmarshal(raw, &result); err != nil {
-		return nil, err
-	}
-	return &result, nil
-}
-
-// GrantPathWithoutRerunForRequest like session.sandbox.grantPathForRequest, adds the path
-// offered by a pending sandbox escalation permission request's sandboxPathGrant to the
-// session's sandbox policy and approves the request, but does not re-run the blocked shell
-// command: the tool returns the blocked run's result to the agent with a note saying what
-// was granted, so steps that run already completed are not repeated. Offer it when the
-// request's sandboxPathGrant has rerunMayRepeatSideEffects. Only shell command requests are
-// accepted. Runtimes that predate this method reject it as method-not-found and leave the
-// request pending, so a host never gets a re-run it did not ask for. The request is
-// rejected unless the exact request is still pending, carries a sandboxPathGrant, and the
-// grant still takes effect under the current managed policy. Does not persist the path;
-// hosts that store sandbox settings save it themselves.
-//
-// RPC method: session.sandbox.grantPathWithoutRerunForRequest.
-//
-// Parameters: Request to accept the sandbox path grant offered on an active sandbox
-// escalation permission prompt.
-//
-// Returns: Result of accepting a sandbox path grant.
-func (a *SandboxAPI) GrantPathWithoutRerunForRequest(ctx context.Context, params *SandboxGrantPathForRequestRequest) (*SandboxGrantPathForRequestResult, error) {
-	req := map[string]any{"sessionId": a.sessionID}
-	if params != nil {
-		if params.DecisionContext != nil {
-			req["decisionContext"] = *params.DecisionContext
-		}
-		req["requestId"] = params.RequestID
-	}
-	raw, err := a.client.Request(ctx, "session.sandbox.grantPathWithoutRerunForRequest", req)
 	if err != nil {
 		return nil, err
 	}
@@ -78030,57 +77124,57 @@ type SessionRPC struct {
 	// Reuse a single struct instead of allocating one for each service on the heap.
 	common sessionAPI
 
-	Accounts             *AccountsAPI
-	Agent                *AgentAPI
-	AutopilotObjective   *AutopilotObjectiveAPI
-	Canvas               *CanvasAPI
-	Commands             *CommandsAPI
-	Completions          *CompletionsAPI
-	Connectors           *ConnectorsAPI
-	ContentExclusion     *ContentExclusionAPI
-	Customizations       *CustomizationsAPI
-	Debug                *DebugAPI
-	Diagnostics          *DiagnosticsAPI
-	DynamicContext       *DynamicContextAPI
-	EventLog             *EventLogAPI
-	Extensions           *ExtensionsAPI
-	FeatureFlags         *FeatureFlagsAPI
-	Fleet                *FleetAPI
-	GitHubAuth           *GitHubAuthAPI
-	History              *HistoryAPI
-	Instructions         *InstructionsAPI
-	LimitPrediction      *LimitPredictionAPI
-	Lsp                  *LspAPI
-	ManagedSettings      *ManagedSettingsAPI
-	Management           *ManagementAPI
-	MCP                  *MCPAPI
-	Memory               *MemoryAPI
-	Metadata             *MetadataAPI
-	Mode                 *ModeAPI
-	Model                *ModelAPI
-	Name                 *NameAPI
-	NextActionPrediction *NextActionPredictionAPI
-	Options              *OptionsAPI
-	Permissions          *PermissionsAPI
-	Plan                 *PlanAPI
-	Plugins              *PluginsAPI
-	Provider             *ProviderAPI
-	Providers            *ProvidersAPI
-	Queue                *QueueAPI
-	Quota                *QuotaAPI
-	Remote               *RemoteAPI
-	Sandbox              *SandboxAPI
-	Schedule             *ScheduleAPI
-	Shell                *ShellAPI
-	Skills               *SkillsAPI
-	Tasks                *TasksAPI
-	Telemetry            *TelemetryAPI
-	Tools                *ToolsAPI
-	UI                   *UIAPI
-	Usage                *UsageAPI
-	Visibility           *VisibilityAPI
-	Workflow             *WorkflowAPI
-	Workspaces           *WorkspacesAPI
+	Accounts           *AccountsAPI
+	Agent              *AgentAPI
+	AuthProviders      *AuthProvidersAPI
+	AutopilotObjective *AutopilotObjectiveAPI
+	Canvas             *CanvasAPI
+	Commands           *CommandsAPI
+	Completions        *CompletionsAPI
+	Connectors         *ConnectorsAPI
+	ContentExclusion   *ContentExclusionAPI
+	Customizations     *CustomizationsAPI
+	Debug              *DebugAPI
+	Diagnostics        *DiagnosticsAPI
+	DynamicContext     *DynamicContextAPI
+	EventLog           *EventLogAPI
+	Extensions         *ExtensionsAPI
+	FeatureFlags       *FeatureFlagsAPI
+	Fleet              *FleetAPI
+	GitHubAuth         *GitHubAuthAPI
+	History            *HistoryAPI
+	Instructions       *InstructionsAPI
+	LimitPrediction    *LimitPredictionAPI
+	Lsp                *LspAPI
+	ManagedSettings    *ManagedSettingsAPI
+	Management         *ManagementAPI
+	MCP                *MCPAPI
+	Memory             *MemoryAPI
+	Metadata           *MetadataAPI
+	Mode               *ModeAPI
+	Model              *ModelAPI
+	Name               *NameAPI
+	Options            *OptionsAPI
+	Permissions        *PermissionsAPI
+	Plan               *PlanAPI
+	Plugins            *PluginsAPI
+	Provider           *ProviderAPI
+	Providers          *ProvidersAPI
+	Queue              *QueueAPI
+	Quota              *QuotaAPI
+	Remote             *RemoteAPI
+	Sandbox            *SandboxAPI
+	Schedule           *ScheduleAPI
+	Shell              *ShellAPI
+	Skills             *SkillsAPI
+	Tasks              *TasksAPI
+	Telemetry          *TelemetryAPI
+	Tools              *ToolsAPI
+	UI                 *UIAPI
+	Usage              *UsageAPI
+	Visibility         *VisibilityAPI
+	Workflow           *WorkflowAPI
+	Workspaces         *WorkspacesAPI
 }
 
 // Aborts the current agent turn.
@@ -78403,6 +77497,7 @@ func NewSessionRPC(client *jsonrpc2.Client, sessionID string) *SessionRPC {
 	r.common = sessionAPI{client: client, sessionID: sessionID}
 	r.Accounts = (*AccountsAPI)(&r.common)
 	r.Agent = (*AgentAPI)(&r.common)
+	r.AuthProviders = (*AuthProvidersAPI)(&r.common)
 	r.AutopilotObjective = (*AutopilotObjectiveAPI)(&r.common)
 	r.Canvas = (*CanvasAPI)(&r.common)
 	r.Commands = (*CommandsAPI)(&r.common)
@@ -78430,7 +77525,6 @@ func NewSessionRPC(client *jsonrpc2.Client, sessionID string) *SessionRPC {
 	r.Mode = (*ModeAPI)(&r.common)
 	r.Model = (*ModelAPI)(&r.common)
 	r.Name = (*NameAPI)(&r.common)
-	r.NextActionPrediction = (*NextActionPredictionAPI)(&r.common)
 	r.Options = (*OptionsAPI)(&r.common)
 	r.Permissions = (*PermissionsAPI)(&r.common)
 	r.Plan = (*PlanAPI)(&r.common)
@@ -79361,6 +78455,26 @@ func (a *InternalGitHubAuthAPI) GetCurrentAuthInfo(ctx context.Context) (*AuthId
 	return result, nil
 }
 
+// LastAuthErrors gets validation errors from the most recent authentication attempt.
+//
+// RPC method: session.gitHubAuth.lastAuthErrors.
+//
+// Returns: Validation errors from the most recent authentication attempt.
+// Internal: LastAuthErrors is part of the SDK's internal handshake/plumbing; external
+// callers should not use it.
+func (a *InternalGitHubAuthAPI) LastAuthErrors(ctx context.Context) (*AuthValidationErrors, error) {
+	req := map[string]any{"sessionId": a.sessionID}
+	raw, err := a.client.Request(ctx, "session.gitHubAuth.lastAuthErrors", req)
+	if err != nil {
+		return nil, err
+	}
+	var result AuthValidationErrors
+	if err := json.Unmarshal(raw, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
 // Login logs in a GitHub user through the internal session host.
 //
 // RPC method: session.gitHubAuth.login.
@@ -79390,6 +78504,26 @@ func (a *InternalGitHubAuthAPI) Login(ctx context.Context, params *SessionAuthLo
 		return nil, err
 	}
 	return result, nil
+}
+
+// Logout logs out the session's current GitHub authentication.
+//
+// RPC method: session.gitHubAuth.logout.
+//
+// Returns: Whether the current authentication was logged out.
+// Internal: Logout is part of the SDK's internal handshake/plumbing; external callers
+// should not use it.
+func (a *InternalGitHubAuthAPI) Logout(ctx context.Context) (*SessionGitHubAuthLogoutResult, error) {
+	req := map[string]any{"sessionId": a.sessionID}
+	raw, err := a.client.Request(ctx, "session.gitHubAuth.logout", req)
+	if err != nil {
+		return nil, err
+	}
+	var result SessionGitHubAuthLogoutResult
+	if err := json.Unmarshal(raw, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
 }
 
 // LogoutUser logs out a specific GitHub authentication.
@@ -80030,9 +79164,6 @@ func (a *InternalMCPOauthAPI) Authenticate(ctx context.Context, params *SessionM
 		if params.ClientName != nil {
 			req["clientName"] = *params.ClientName
 		}
-		if params.ConfiguredScope != nil {
-			req["configuredScope"] = *params.ConfiguredScope
-		}
 		if params.DeviceCodeOfferTimeoutMs != nil {
 			req["deviceCodeOfferTimeoutMs"] = *params.DeviceCodeOfferTimeoutMs
 		}
@@ -80501,30 +79632,6 @@ func (a *InternalMetadataAPI) GetLiveMetadata(ctx context.Context) (*MetadataGet
 // Experimental: InternalModelAPI contains experimental APIs that may change or be removed.
 type InternalModelAPI internalSessionAPI
 
-// ApplyRequestedSessionLimits makes an AI-credit limit the host requested for a cold resume
-// the session's limit, replacing the one replay restored, without a limit-change event or
-// telemetry. A limit at or below the AI credits the session has already used is refused,
-// and the session keeps its recorded limit.
-//
-// RPC method: session.model.applyRequestedSessionLimits.
-// Internal: ApplyRequestedSessionLimits is part of the SDK's internal handshake/plumbing;
-// external callers should not use it.
-func (a *InternalModelAPI) ApplyRequestedSessionLimits(ctx context.Context, params *SessionModelApplyRequestedSessionLimitsRequest) (*SessionModelApplyRequestedSessionLimitsResult, error) {
-	req := map[string]any{"sessionId": a.sessionID}
-	if params != nil {
-		req["maxAiCredits"] = params.MaxAiCredits
-	}
-	raw, err := a.client.Request(ctx, "session.model.applyRequestedSessionLimits", req)
-	if err != nil {
-		return nil, err
-	}
-	var result SessionModelApplyRequestedSessionLimitsResult
-	if err := json.Unmarshal(raw, &result); err != nil {
-		return nil, err
-	}
-	return &result, nil
-}
-
 // ApplyStartupOverlay resolves and applies organization-managed and repository model
 // overlays.
 //
@@ -80585,32 +79692,6 @@ func (a *InternalModelAPI) ApplyStartupOverlay(ctx context.Context, params *Mode
 		return nil, err
 	}
 	var result ModelSwitchToResult
-	if err := json.Unmarshal(raw, &result); err != nil {
-		return nil, err
-	}
-	return &result, nil
-}
-
-// ClaimStartupDeprecationWarnings claims the `client_version_deprecated` warnings that the
-// service published for the session's selected model, so the host can show them once at
-// startup. The first call after the session has a model catalog and a selected model
-// returns the warnings and records the claim for the session in this runtime process; later
-// calls return no warnings. Calls before then return no warnings and do not record the
-// claim. Only the session's original host can call this method.
-//
-// RPC method: session.model.claimStartupDeprecationWarnings.
-//
-// Returns: Client-version deprecation warnings for the session's selected model, returned
-// at most once for each session.
-// Internal: ClaimStartupDeprecationWarnings is part of the SDK's internal
-// handshake/plumbing; external callers should not use it.
-func (a *InternalModelAPI) ClaimStartupDeprecationWarnings(ctx context.Context) (*ModelClaimStartupDeprecationWarningsResult, error) {
-	req := map[string]any{"sessionId": a.sessionID}
-	raw, err := a.client.Request(ctx, "session.model.claimStartupDeprecationWarnings", req)
-	if err != nil {
-		return nil, err
-	}
-	var result ModelClaimStartupDeprecationWarningsResult
 	if err := json.Unmarshal(raw, &result); err != nil {
 		return nil, err
 	}
@@ -80874,41 +79955,6 @@ func (a *InternalModelAPI) GetSelectionPolicy(ctx context.Context, params *Sessi
 	return &result, nil
 }
 
-// InitializeReasoningSummaries runs the one-time cleanup of a persisted `showReasoning`
-// setting that only restates the session model's default. The runtime deletes the setting
-// only when its value and in-process mutation revision are unchanged, then records the
-// `reasoningSummariesCleanupDone` global state marker. It runs at most once for each
-// session and does nothing when the marker exists or the global state document is
-// unreadable. Returns `ready: false` without changes until the session has a model catalog
-// and a selected model.
-//
-// RPC method: session.model.initializeReasoningSummaries.
-//
-// Parameters: Host settings for the one-time cleanup of a redundant reasoning-summaries
-// setting.
-//
-// Returns: Outcome of the one-time reasoning-summaries settings cleanup.
-// Internal: InitializeReasoningSummaries is part of the SDK's internal handshake/plumbing;
-// external callers should not use it.
-func (a *InternalModelAPI) InitializeReasoningSummaries(ctx context.Context, params *ModelInitializeReasoningSummariesRequest) (*ModelInitializeReasoningSummariesResult, error) {
-	req := map[string]any{"sessionId": a.sessionID}
-	if params != nil {
-		if params.PersistedShowReasoning != nil {
-			req["persistedShowReasoning"] = *params.PersistedShowReasoning
-		}
-		req["settingsContext"] = params.SettingsContext
-	}
-	raw, err := a.client.Request(ctx, "session.model.initializeReasoningSummaries", req)
-	if err != nil {
-		return nil, err
-	}
-	var result ModelInitializeReasoningSummariesResult
-	if err := json.Unmarshal(raw, &result); err != nil {
-		return nil, err
-	}
-	return &result, nil
-}
-
 // IsAutoAvailableForPicker reports Auto eligibility for a model picker without fetching a
 // catalog or resolving credentials. An unhydrated roster account is ineligible. Other
 // accounts use the runtime process COPILOT_API_URL or the account API endpoint. This
@@ -81119,40 +80165,6 @@ func (a *InternalPermissionsAPI) EvaluateManagedDenial(ctx context.Context, para
 	return &result, nil
 }
 
-// RecordPreServiceDecision records `permission_prompt` telemetry for a decision that a
-// host-side handler settled outside the session's permission service, so the request still
-// counts in the decision rates.
-//
-// RPC method: session.permissions.recordPreServiceDecision.
-//
-// Parameters: Permission decision that a host-side handler settled before the session's
-// permission service ran.
-// Internal: RecordPreServiceDecision is part of the SDK's internal handshake/plumbing;
-// external callers should not use it.
-func (a *InternalPermissionsAPI) RecordPreServiceDecision(ctx context.Context, params *SessionPermissionsRecordPreServiceDecisionRequest) (*SessionPermissionsRecordPreServiceDecisionResult, error) {
-	req := map[string]any{"sessionId": a.sessionID}
-	if params != nil {
-		if params.AgentMode != nil {
-			req["agentMode"] = *params.AgentMode
-		}
-		req["decidedBy"] = params.DecidedBy
-		if params.PermissionMode != nil {
-			req["permissionMode"] = *params.PermissionMode
-		}
-		req["request"] = params.Request
-		req["result"] = params.Result
-	}
-	raw, err := a.client.Request(ctx, "session.permissions.recordPreServiceDecision", req)
-	if err != nil {
-		return nil, err
-	}
-	var result SessionPermissionsRecordPreServiceDecisionResult
-	if err := json.Unmarshal(raw, &result); err != nil {
-		return nil, err
-	}
-	return &result, nil
-}
-
 // RepositoryDisabledNames reads advisory repository-owned resource disables using the bound
 // session's configuration and matching workspace trust.
 //
@@ -81324,86 +80336,6 @@ func (a *InternalPluginsAPI) ResolveActivation(ctx context.Context) (*SessionPlu
 		return nil, err
 	}
 	var result SessionPluginsResolveActivationResult
-	if err := json.Unmarshal(raw, &result); err != nil {
-		return nil, err
-	}
-	return &result, nil
-}
-
-// Experimental: InternalPrAutoAPI contains experimental APIs that may change or be removed.
-type InternalPrAutoAPI internalSessionAPI
-
-// Starts or replaces the runtime-owned pull request automation controller for the session.
-//
-// RPC method: session.prAuto.start.
-//
-// Parameters: Start or replace the runtime-owned pull request automation controller for the
-// session.
-//
-// Returns: Current status of the session's runtime-owned pull request automation controller.
-// Internal: Start is part of the SDK's internal handshake/plumbing; external callers should
-// not use it.
-func (a *InternalPrAutoAPI) Start(ctx context.Context, params *PrAutoStartRequest) (*PrAutoStatusResult, error) {
-	req := map[string]any{"sessionId": a.sessionID}
-	if params != nil {
-		req["goal"] = params.Goal
-		if params.Host != nil {
-			req["host"] = *params.Host
-		}
-		if params.Instructions != nil {
-			req["instructions"] = *params.Instructions
-		}
-		req["number"] = params.Number
-		req["owner"] = params.Owner
-		req["repo"] = params.Repo
-	}
-	raw, err := a.client.Request(ctx, "session.prAuto.start", req)
-	if err != nil {
-		return nil, err
-	}
-	var result PrAutoStatusResult
-	if err := json.Unmarshal(raw, &result); err != nil {
-		return nil, err
-	}
-	return &result, nil
-}
-
-// Status returns the current status of the session's runtime-owned pull request automation
-// controller.
-//
-// RPC method: session.prAuto.status.
-//
-// Returns: Current status of the session's runtime-owned pull request automation controller.
-// Internal: Status is part of the SDK's internal handshake/plumbing; external callers
-// should not use it.
-func (a *InternalPrAutoAPI) Status(ctx context.Context) (*PrAutoStatusResult, error) {
-	req := map[string]any{"sessionId": a.sessionID}
-	raw, err := a.client.Request(ctx, "session.prAuto.status", req)
-	if err != nil {
-		return nil, err
-	}
-	var result PrAutoStatusResult
-	if err := json.Unmarshal(raw, &result); err != nil {
-		return nil, err
-	}
-	return &result, nil
-}
-
-// Stops the session's runtime-owned pull request automation controller.
-//
-// RPC method: session.prAuto.stop.
-//
-// Returns: Result of stopping the session's runtime-owned pull request automation
-// controller.
-// Internal: Stop is part of the SDK's internal handshake/plumbing; external callers should
-// not use it.
-func (a *InternalPrAutoAPI) Stop(ctx context.Context) (*PrAutoStopResult, error) {
-	req := map[string]any{"sessionId": a.sessionID}
-	raw, err := a.client.Request(ctx, "session.prAuto.stop", req)
-	if err != nil {
-		return nil, err
-	}
-	var result PrAutoStopResult
 	if err := json.Unmarshal(raw, &result); err != nil {
 		return nil, err
 	}
@@ -82632,7 +81564,6 @@ type InternalSessionRPC struct {
 	Permissions     *InternalPermissionsAPI
 	Persistence     *InternalPersistenceAPI
 	Plugins         *InternalPluginsAPI
-	PrAuto          *InternalPrAutoAPI
 	Provider        *InternalProviderAPI
 	Queue           *InternalQueueAPI
 	Remote          *InternalRemoteAPI
@@ -82846,7 +81777,6 @@ func NewInternalSessionRPC(client *jsonrpc2.Client, sessionID string) *InternalS
 	r.Permissions = (*InternalPermissionsAPI)(&r.common)
 	r.Persistence = (*InternalPersistenceAPI)(&r.common)
 	r.Plugins = (*InternalPluginsAPI)(&r.common)
-	r.PrAuto = (*InternalPrAutoAPI)(&r.common)
 	r.Provider = (*InternalProviderAPI)(&r.common)
 	r.Queue = (*InternalQueueAPI)(&r.common)
 	r.Remote = (*InternalRemoteAPI)(&r.common)
@@ -82969,13 +81899,6 @@ func withEmptyRequiredListsModelCapabilitiesLimitsVision(value ModelCapabilities
 func withEmptyRequiredListsModelSelectionSnapshot(value ModelSelectionSnapshot) ModelSelectionSnapshot {
 	if value.Catalog == nil {
 		value.Catalog = []any{}
-	}
-	return value
-}
-
-func withEmptyRequiredListsNextActionReportedSession(value NextActionReportedSession) NextActionReportedSession {
-	if value.Turns == nil {
-		value.Turns = []NextActionReportedTurn{}
 	}
 	return value
 }
@@ -85309,26 +84232,6 @@ func RegisterSessionHandoffHandler(client *jsonrpc2.Client, handler SessionHando
 	})
 }
 
-// Experimental: InternalAccountHandler contains experimental APIs that may change or be
-// removed.
-// Internal: InternalAccountHandler is an internal SDK API and is not part of the public
-// surface.
-type InternalAccountHandler interface {
-	// AuthChanged reports the signed-in account of the auth manager that this connection's
-	// account methods use. Sent once after connect when the runtime has already loaded the
-	// account state, otherwise when it first loads (account.getCurrentAuth triggers that load),
-	// including a signed-out result; then after each login, logout, account switch,
-	// invalidation, or credential renewal that changes the payload. The payload carries the
-	// same credential-free state that account.getCurrentAuth returns plus its
-	// account.getAllUsers selection ID, and never contains a token.
-	//
-	// RPC method: account.authChanged.
-	//
-	// Parameters: The runtime's new credential-free authentication state after its signed-in
-	// account changed.
-	AuthChanged(request *AccountAuthChangedNotification) error
-}
-
 // Experimental: InternalRuntimeHostHandler contains experimental APIs that may change or be
 // removed.
 // Internal: InternalRuntimeHostHandler is an internal SDK API and is not part of the public
@@ -85424,26 +84327,6 @@ type InternalRuntimeHostHandler interface {
 	//
 	// Parameters: A request to release application references after canonical session shutdown.
 	SessionClosed(request *HostSessionClosedRequest) (*RuntimeHostSessionClosedResult, error)
-}
-
-// RegisterInternalAccountHandler registers handlers for server-to-client client-global API
-// calls.
-// Internal: RegisterInternalAccountHandler is an internal SDK API and is not part of the
-// public surface.
-func RegisterInternalAccountHandler(client *jsonrpc2.Client, handler InternalAccountHandler) {
-	client.SetRequestHandler("account.authChanged", func(params json.RawMessage) (json.RawMessage, *jsonrpc2.Error) {
-		var request AccountAuthChangedNotification
-		if err := json.Unmarshal(params, &request); err != nil {
-			return nil, &jsonrpc2.Error{Code: -32602, Message: fmt.Sprintf("Invalid params: %v", err)}
-		}
-		if handler == nil {
-			return nil, nil
-		}
-		if err := handler.AuthChanged(&request); err != nil {
-			return nil, clientGlobalHandlerError(err)
-		}
-		return nil, nil
-	})
 }
 
 // RegisterInternalRuntimeHostHandler registers handlers for server-to-client client-global

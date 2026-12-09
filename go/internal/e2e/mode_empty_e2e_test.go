@@ -5,11 +5,13 @@
 package e2e
 
 import (
+	"context"
 	"regexp"
 	"runtime"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	copilot "github.com/microsoft/copilot-sdk/go/v2"
 	"github.com/microsoft/copilot-sdk/go/v2/internal/e2e/testharness"
@@ -68,7 +70,8 @@ func TestModeEmptyE2E(t *testing.T) {
 		}
 		defer func() { _ = session.Disconnect() }()
 
-		sendCtx := testDeadlineContext(t)
+		sendCtx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+		defer cancel()
 		_, _ = session.SendAndWait(sendCtx, copilot.MessageOptions{Prompt: "Say hi."})
 
 		toolNames := getToolsExposedToLLM(t)
@@ -98,7 +101,8 @@ func TestModeEmptyE2E(t *testing.T) {
 		}
 		defer func() { _ = session.Disconnect() }()
 
-		sendCtx := testDeadlineContext(t)
+		sendCtx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+		defer cancel()
 		_, _ = session.SendAndWait(sendCtx, copilot.MessageOptions{Prompt: "Say hi."})
 
 		toolNames := getToolsExposedToLLM(t)
@@ -116,7 +120,8 @@ func TestModeEmptyE2E(t *testing.T) {
 		}
 		defer func() { _ = session.Disconnect() }()
 
-		sendCtx := testDeadlineContext(t)
+		sendCtx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+		defer cancel()
 		_, _ = session.SendAndWait(sendCtx, copilot.MessageOptions{Prompt: "Say hi."})
 
 		toolNames := getToolsExposedToLLM(t)
@@ -141,7 +146,8 @@ func TestModeEmptyE2E(t *testing.T) {
 		}
 		defer func() { _ = session.Disconnect() }()
 
-		sendCtx := testDeadlineContext(t)
+		sendCtx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+		defer cancel()
 		reply, err := session.SendAndWait(sendCtx, copilot.MessageOptions{Prompt: "Name an element."})
 		if err != nil {
 			t.Fatalf("SendAndWait failed: %v", err)

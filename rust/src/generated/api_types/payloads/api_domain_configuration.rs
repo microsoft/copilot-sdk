@@ -18,9 +18,9 @@ pub use session_events::{
     ModelProviderKind, ModelProviderRef, OmittedBinaryOmittedReason, PermissionDecisionSource,
     PermissionMode, PermissionPromptRequest, PermissionRule, PermissionSandboxPathGrant,
     PolicyHelperCapabilities, PolicyHelperDiagnostic, PolicyHelperFailure, ProviderQuotaState,
-    ReasoningSummary, RemediationAction, SensitivityLabel, ServiceTierOptions, SessionLimitsConfig,
-    SessionMode, ShutdownType, SkillSource, TaskBlocker, TaskCompletionOutcome,
-    UsageGetMetricsResult, UserInputImageAttachment, UserToolSessionApproval, Verbosity,
+    ReasoningSummary, RemediationAction, SensitivityLabel, SessionLimitsConfig, SessionMode,
+    ShutdownType, SkillSource, TaskBlocker, TaskCompletionOutcome, UsageGetMetricsResult,
+    UserInputImageAttachment, UserToolSessionApproval, Verbosity,
 };
 
 use super::api_domain_shared::*;
@@ -1819,14 +1819,15 @@ crate::record_serde::wire_record!(UserSettingsMergeManagedAndUserResult {
 /// </div>
 #[derive(Debug, Clone, Default)]
 pub(crate) struct UserSettingsMergeRepoValueParams {
-    /// Root of the repository the layer was read from. When present, the repository's relative `directory` marketplaces are resolved against it before the merge.
-    pub repo_root: Option<String>,
     /// The repository's checked-in settings layer.
     pub repo_settings: serde_json::Value,
     /// The user's settings, already resolved against any managed layer.
     pub user_settings: serde_json::Value,
 }
-crate::record_serde::wire_record!(UserSettingsMergeRepoValueParams { repo_root: "repoRoot" if is_none, repo_settings: "repoSettings", user_settings: "userSettings" });
+crate::record_serde::wire_record!(UserSettingsMergeRepoValueParams {
+    repo_settings: "repoSettings",
+    user_settings: "userSettings"
+});
 
 /// The repository layer folded into the user layer.
 ///
@@ -2389,25 +2390,6 @@ pub struct UserSettingsValidateResult {
 }
 crate::record_serde::wire_record!(UserSettingsValidateResult { issues: "issues" if is_none, ok: "ok" });
 
-/// A whole-file settings replacement guarded by the exact original file text.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct UserSettingsWriteAllIfUnchangedRequest {
-    /// Optional trusted-host context that selects the settings file. Omit it to use the configured host profile.
-    pub context: Option<UserSettingsHostContext>,
-    /// Exact original file text, including whitespace and comments. A missing file compares as "{}\n".
-    pub expected_file_text: String,
-    /// Settings object that replaces the entire file when the precondition matches.
-    pub settings: serde_json::Value,
-}
-crate::record_serde::wire_record!(UserSettingsWriteAllIfUnchangedRequest { context: "context" if is_none, expected_file_text: "expectedFileText", settings: "settings" });
-
 /// The whole content to store in the user settings file.
 ///
 /// <div class="warning">
@@ -2695,16 +2677,6 @@ pub type UserSettingsLoadForConfigDirResult = HashMap<String, serde_json::Value>
 ///
 /// </div>
 pub type UserSettingsBuildRuntimeResult = HashMap<String, serde_json::Value>;
-
-/// True when the replacement committed; false when the original file text no longer matches.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-pub type UserSettingsWriteAllIfUnchangedResult = bool;
 
 /// The normalized user document with trusted repository settings.
 ///

@@ -21,7 +21,6 @@ import type {
     PermissionRequestedData as GeneratedPermissionRequestedData,
     PermissionRequestedEvent as GeneratedPermissionRequestedEvent,
     ReasoningSummary,
-    ServiceTierOptions,
     SessionLimitsConfig,
     SessionEvent as GeneratedSessionEvent,
     UserInputImageAttachmentConstraints,
@@ -195,29 +194,15 @@ export type {
     ModelBillingTokenPricesLongContext,
 } from "./generated/rpc.js";
 export type SessionEvent =
-    Exclude<GeneratedSessionEvent, { type: "permission.requested" }> | PermissionRequestedEvent;
-export type {
-    AutoTier,
-    ReasoningSummary,
-    ServiceTier,
-    ServiceTierOptions,
-} from "./generated/session-events.js";
+    | Exclude<GeneratedSessionEvent, { type: "permission.requested" }>
+    | PermissionRequestedEvent;
+export type { AutoTier, ReasoningSummary } from "./generated/session-events.js";
 export type {
     CurrentModel,
     FusionTier,
-    ModelSetServiceTierResult,
     ModelSwitchAutoTierResult,
     ModelSwitchAutoTierStatus,
-    ModelSwitchConfirmation,
-    ModelSwitchToResult,
 } from "./generated/rpc.js";
-
-/**
- * Answer to a model-switch compaction confirmation: `"compact"` compacts the
- * conversation and switches, `"cancel"` keeps the current model and
- * conversation.
- */
-export type ModelSwitchCompactionDecision = "compact" | "cancel";
 export type { SessionFsProvider } from "./sessionFsProvider.js";
 export { createSessionFsAdapter } from "./sessionFsProvider.js";
 export type { SessionFsFileInfo } from "./sessionFsProvider.js";
@@ -782,7 +767,9 @@ type McpCallToolResultResourceContent = {
 };
 
 type McpCallToolResultContent =
-    McpCallToolResultTextContent | McpCallToolResultImageContent | McpCallToolResultResourceContent;
+    | McpCallToolResultTextContent
+    | McpCallToolResultImageContent
+    | McpCallToolResultResourceContent;
 
 /**
  * MCP-compatible CallToolResult type. Can be passed to
@@ -1457,7 +1444,12 @@ export type SectionTransformFn = (currentContent: string) => string | Promise<st
  * - `function`: Transform callback — receives current section content, returns new content
  */
 export type SectionOverrideAction =
-    "replace" | "remove" | "append" | "prepend" | "preserve" | SectionTransformFn;
+    | "replace"
+    | "remove"
+    | "append"
+    | "prepend"
+    | "preserve"
+    | SectionTransformFn;
 
 /**
  * Override operation for a single system message section.
@@ -1534,7 +1526,9 @@ export interface SystemMessageCustomizeConfig {
  * - Customize mode: Section-level overrides with graceful fallback
  */
 export type SystemMessageConfig =
-    SystemMessageAppendConfig | SystemMessageReplaceConfig | SystemMessageCustomizeConfig;
+    | SystemMessageAppendConfig
+    | SystemMessageReplaceConfig
+    | SystemMessageCustomizeConfig;
 
 import type { PermissionDecisionRequest, PermissionDecisionContext } from "./generated/rpc.js";
 
@@ -1672,7 +1666,10 @@ export interface PermissionHandlerInvocation {
     /** Identifier of the pending request that the handler will answer. */
     requestId?: string;
     managedSettingsEnabled?: boolean;
-    /** Program invocation owning this permission request; absent for ordinary requests. */
+    /**
+     * Program invocation owning this permission request; absent for ordinary requests.
+     * @experimental
+     */
     programToolCallId?: string;
     /**
      * Canonical runtime-owned Assisted Permissions assessment.
@@ -1809,7 +1806,8 @@ export interface ShellAuthenticationRequest {
  * `"yes"`, or cancel it to decline.
  */
 export type ShellAuthenticationResponse =
-    { action: "accept"; value: string } | { action: "cancel" };
+    | { action: "accept"; value: string }
+    | { action: "cancel" };
 
 /**
  * Handler for shell authentication requests. `signal` aborts when the answer is no
@@ -1965,11 +1963,6 @@ export type PreToolUseHandler = (
  * Input for pre-MCP-tool-call hook
  */
 export interface PreMcpToolCallHookInput extends BaseHookInput {
-    /**
-     * Tool call ID of the model tool call this MCP call serves. Absent for a call
-     * with none, such as `session.rpc.mcp.callTool`; older runtimes send `null`
-     * for such a call.
-     */
     toolCallId?: string;
     serverName: string;
     toolName: string;
@@ -1985,10 +1978,9 @@ export interface PreMcpToolCallHookOutput {
      * Hook-controlled metadata to use for the outgoing MCP request.
      * - undefined/absent: preserve the current request `_meta`
      * - object: use this object as request `_meta`
-     * - null: drop hook-controlled `_meta`; the runtime still sends its own keys
-     *   when the call has them: `com.github.copilot/toolCallId` when the call serves
-     *   a model tool call (not `session.rpc.mcp.callTool`), and
-     *   `com.github.copilot/turnId` when the turn was started with a `clientTurnId`
+     * - null: drop hook-controlled `_meta`; the runtime still sends its own keys,
+     *   `com.github.copilot/toolCallId` and `com.github.copilot/turnId` (present only
+     *   when the turn was started with a `clientTurnId`)
      */
     metaToUse?: Record<string, unknown> | null;
 }
@@ -2735,8 +2727,6 @@ export interface McpAuthRequest {
     resourceMetadata?: string;
     /** Static OAuth client configuration, if the server specifies one. */
     staticClientConfig?: McpAuthStaticClientConfig;
-    /** Space-delimited OAuth scopes configured for the server, used when the server challenge omits scope. */
-    configuredScope?: string;
 }
 
 /** Host-provided OAuth token data for a pending MCP OAuth request. */
@@ -2758,7 +2748,9 @@ export interface McpAuthToken {
  * request advertising `runtimeRefreshSupported`; acceptance is not reconnect completion.
  */
 export type McpAuthResult =
-    ({ kind: "token" } & McpAuthToken) | { kind: "cancelled" } | { kind: "runtimeRefresh" };
+    | ({ kind: "token" } & McpAuthToken)
+    | { kind: "cancelled" }
+    | { kind: "runtimeRefresh" };
 
 /** Callback invoked when an MCP server requires OAuth and the SDK host opted in. */
 export type McpAuthHandler = (
@@ -4012,19 +4004,6 @@ export interface SessionInferenceOptions {
      * the session to the long-context tier; omit or use "default" otherwise.
      */
     contextTier?: ContextTier;
-    /**
-     * Service tier preference for the session's model requests, such as
-     * `{ tier: "flex" }` for lower-priority, best-effort processing. Flex applies only
-     * to requests whose model lists `"flex"` in
-     * `ModelInfo.supportedServiceTiers`; other requests use the standard tier
-     * and the session emits a `service_tier_unsupported` warning when the
-     * effective tier changes. Omit on resume to keep the session's preference;
-     * pass `{ tier: "default" }` to turn flex off. Change it later with
-     * {@link CopilotSession.setServiceTier}.
-     *
-     * @experimental
-     */
-    serviceTier?: ServiceTierOptions;
     /** Per-property overrides for model capabilities, deep-merged over runtime defaults. */
     capabilities?: ModelCapabilitiesOverride;
     /**
@@ -4832,10 +4811,8 @@ export interface CreateSessionInstructionOptions extends SessionInstructionOptio
     /**
      * Invalidates the process-wide custom-instruction discovery cache before
      * creating this session. Use when instruction files changed in the same runtime.
-     * Sessions already running in this runtime keep the instructions they resolved
-     * from the shared discovery cache until they reload them, even when resumed
-     * while still running; instruction discovery may report the updated files.
-     * This does not watch files or enable disabled instruction loading.
+     * Other sessions in this runtime may observe updated instructions on later turns
+     * or discovery. This does not watch files or enable disabled instruction loading.
      * @default false
      */
     refreshCustomInstructions?: boolean;

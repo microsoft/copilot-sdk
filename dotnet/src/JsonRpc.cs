@@ -10,7 +10,6 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
-using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
@@ -123,8 +122,7 @@ internal sealed partial class JsonRpc : IDisposable
     /// response is parsed but before the awaiter resumes. Use this when you
     /// need to mutate client-side state (for example, register a server-assigned
     /// session id) before any subsequent notification on the same connection is
-    /// dispatched. The callback borrows the raw JSON-RPC <c>result</c> element
-    /// for the duration of the call; it must clone the element to retain it.
+    /// dispatched. The callback receives the raw JSON-RPC <c>result</c> element.
     /// If the callback throws, the exception is propagated to the awaiter.
     /// </param>
     public async Task<T> InvokeAsync<T>(string method, object?[]? args, CancellationToken cancellationToken, Action<JsonElement>? onResponseInline = null)
@@ -818,12 +816,13 @@ internal sealed partial class JsonRpc : IDisposable
         {
             if (pending.OnResultInline is { } inline)
             {
+                var cloned = resultProp.Clone();
                 // Run the inline callback synchronously in the read loop so any
                 // state it mutates (e.g. session registration) is visible before
                 // the read loop dispatches the next message.
                 try
                 {
-                    inline(resultProp);
+                    inline(cloned);
                 }
                 catch (Exception ex)
                 {
@@ -1015,7 +1014,7 @@ internal sealed partial class JsonRpc : IDisposable
                 }
                 else if (i == 0)
                 {
-                    invokeArgs[i] = DeserializeHandlerValue(paramsProp, parameters[i].ParameterType);
+                    invokeArgs[i] = paramsProp.Deserialize(_incomingSerializerOptions.GetTypeInfo(parameters[i].ParameterType));
                 }
             }
         }
@@ -1053,14 +1052,14 @@ internal sealed partial class JsonRpc : IDisposable
         {
             if (jsonIndex < paramsProp.GetArrayLength())
             {
-                return DeserializeHandlerValue(paramsProp[jsonIndex++], parameter.ParameterType);
+                return paramsProp[jsonIndex++].Deserialize(_incomingSerializerOptions.GetTypeInfo(parameter.ParameterType));
             }
         }
         else if (paramsProp.ValueKind == JsonValueKind.Object)
         {
             if (parameter.Name is { } name && TryGetPropertyCaseInsensitive(paramsProp, name, out var value))
             {
-                return DeserializeHandlerValue(value, parameter.ParameterType);
+                return value.Deserialize(_incomingSerializerOptions.GetTypeInfo(parameter.ParameterType));
             }
         }
         else
@@ -1070,17 +1069,6 @@ internal sealed partial class JsonRpc : IDisposable
         }
 
         return parameter.HasDefaultValue ? parameter.DefaultValue : null;
-    }
-
-    private object? DeserializeHandlerValue(JsonElement value, Type parameterType)
-    {
-        var typeInfo = _incomingSerializerOptions.GetTypeInfo(parameterType);
-        if (typeInfo.Converter is SessionEventJsonConverter)
-        {
-            // The read loop owns the document until argument materialization finishes.
-            return SessionEventJsonConverter.Deserialize(JsonMarshal.GetRawUtf8Value(value));
-        }
-        return value.Deserialize(typeInfo);
     }
 
     private ValueTask<object?> InvokeHandlerAsync(

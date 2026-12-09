@@ -4,8 +4,6 @@
 
 package com.microsoft.copilot;
 
-import static com.microsoft.copilot.ExpectedExceptionLogs.assertThrows;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
@@ -51,7 +49,6 @@ import com.microsoft.copilot.rpc.UserPromptTransformedHookOutput;
  * Tests package-private handler and hook dispatch logic that doesn't require a
  * live CLI connection.
  */
-@CaptureExpectedExceptions
 public class SessionHandlerTest {
 
     private static final ObjectMapper MAPPER = JsonRpcClient.getObjectMapper();
@@ -188,30 +185,29 @@ public class SessionHandlerTest {
 
     @Test
     void testHandlePermissionRequestHandlerExceptionReturnsDenied() throws Exception {
-        var failure = new RuntimeException("handler boom");
         session.registerPermissionHandler((request, invocation) -> {
-            throw failure;
+            throw new RuntimeException("handler boom");
         });
 
         JsonNode data = MAPPER.valueToTree(Map.of("tool", "read_file"));
 
         PermissionRequestResult result = session.handlePermissionRequest(data).get();
 
-        ExpectedExceptionLogs.verify(failure, () -> assertEquals("user-not-available", result.getKind()));
+        assertEquals("user-not-available", result.getKind());
     }
 
     // ===== handlePermissionRequest: handler future fails =====
 
     @Test
     void testHandlePermissionRequestHandlerFutureFailsReturnsDenied() throws Exception {
-        var failure = new RuntimeException("async handler boom");
-        session.registerPermissionHandler((request, invocation) -> CompletableFuture.failedFuture(failure));
+        session.registerPermissionHandler(
+                (request, invocation) -> CompletableFuture.failedFuture(new RuntimeException("async handler boom")));
 
         JsonNode data = MAPPER.valueToTree(Map.of("tool", "read_file"));
 
         PermissionRequestResult result = session.handlePermissionRequest(data).get();
 
-        ExpectedExceptionLogs.verify(failure, () -> assertEquals("user-not-available", result.getKind()));
+        assertEquals("user-not-available", result.getKind());
     }
 
     // ===== handlePermissionRequest: handler succeeds =====

@@ -289,11 +289,11 @@ async def test_custom_rejection_and_cancellation_do_not_materialize(boundary, fa
     try:
         await ahp.request({"op": "connect", "url": host.url, "token": host.token})
         task = asyncio.create_task(ahp.request({"op": "authenticate", "token": "decrypted-token"}))
-        await started.wait()
+        await asyncio.wait_for(started.wait(), 10)
         if failure == "cancel":
             await host.dispose()
         with pytest.raises(RuntimeError):
-            await task
+            await asyncio.wait_for(task, 20)
         assert requests[0].token == "decrypted-token"
         assert requests[0].cancellation_event.is_set()
         if failure != "cancel":

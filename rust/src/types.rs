@@ -125,8 +125,6 @@ pub use crate::generated::api_types::ExtensionSources;
 /// Copilot Fusion tier, matching the CLI's `--fusion-tier`. The runtime
 /// resolves each tier to the Auto routing preference it stands for.
 pub use crate::generated::api_types::FusionTier;
-/// Result of [`Session::set_service_tier`](crate::session::Session::set_service_tier).
-pub use crate::generated::api_types::ModelSetServiceTierResult;
 /// Outcome of an initial permission mode requested at create or resume.
 pub use crate::generated::api_types::PermissionsSetModeResult;
 pub use crate::generated::api_types::{
@@ -149,11 +147,6 @@ pub use crate::generated::session_events::PermissionMode;
 use crate::generated::session_events::ReasoningSummary;
 /// Context window tier for models that support tiered context windows.
 pub use crate::generated::session_events::{ContextTier, SessionLimitsConfig};
-/// Service tier preference for a session's model requests.
-///
-/// **Experimental.** Part of an experimental service tier surface and may
-/// change or be removed in a future release.
-pub use crate::generated::session_events::{ServiceTier, ServiceTierOptions};
 use crate::github_token::GitHubTokenProvider;
 use crate::handler::{
     AutoModeSwitchHandler, ElicitationHandler, ExitPlanModeHandler, McpAuthHandler,
@@ -473,29 +466,29 @@ pub struct Tool {
     /// When `true`, this tool replaces a built-in tool of the same name
     /// (e.g. supplying a custom `grep` that the agent uses in place of the
     /// CLI's built-in implementation).
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[serde(default, skip_serializing_if = "is_false")]
     pub overrides_built_in_tool: bool,
     /// Replace a same-named built-in for the executing model; otherwise ignore this tool.
     /// Takes precedence over [`Self::overrides_built_in_tool`].
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[serde(default, skip_serializing_if = "is_false")]
     pub only_overrides_built_in_tool: bool,
     /// When `true`, the CLI does not request permission before invoking
     /// this tool. Use with caution — the tool is responsible for any
     /// access control.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[serde(default, skip_serializing_if = "is_false")]
     pub skip_permission: bool,
     /// When `true`, a successful call to this tool ends the agent turn: the
     /// runtime's tool phase halts instead of feeding the result back to the
     /// model for another round. A failed call leaves the loop running so the
     /// model can read the error and retry.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[serde(default, skip_serializing_if = "is_false")]
     pub is_terminal: bool,
     /// When `true`, declares that repeating a call with the same arguments
     /// has no additional effect beyond the first call, as is true of any tool
     /// without side effects. The runtime may use this to decide that a call
     /// whose outcome was lost can be safely repeated. It does not affect
     /// permission checks.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[serde(default, skip_serializing_if = "is_false")]
     pub idempotent: bool,
     /// Controls whether the tool may be deferred (loaded lazily via tool
     /// search) rather than always pre-loaded. When [`DeferMode::Auto`], the
@@ -548,6 +541,11 @@ fn serialize_tool_handler<S: serde::Serializer>(
     serializer: S,
 ) -> Result<S::Ok, S::Error> {
     serializer.serialize_bool(handler.is_some())
+}
+
+#[inline]
+fn is_false(b: &bool) -> bool {
+    !*b
 }
 
 /// **Experimental.** Namespace grouping related [`Tool`]s for model tool
@@ -2637,12 +2635,6 @@ pub struct SessionInferenceOptions {
     /// Context window tier to apply after resuming the session. Use
     /// `"long_context"` to pin the session to the long-context tier.
     pub context_tier: Option<String>,
-    /// **Experimental.** Service tier preference for the session's model
-    /// requests. `None` omits the option, keeping the session's current
-    /// preference on resume. Flex applies only to requests whose resolved
-    /// model lists `"flex"` in `supported_service_tiers`; other requests use
-    /// the standard tier.
-    pub service_tier: Option<ServiceTierOptions>,
     /// Named connection for unqualified BYOK selections. Requires
     /// `github.capi.enabled=false`. `None` creates no default and preserves it on
     /// resume; `Some(None)` clears it. Does not select the initial model.
@@ -2694,7 +2686,6 @@ impl SessionInferenceOptions {
             reasoning_effort: self.reasoning_effort,
             reasoning_summary: self.reasoning_summary,
             context_tier: self.context_tier,
-            service_tier: self.service_tier,
             default_provider: self.default_provider,
             providers: self.providers,
             models: self.models,
@@ -2731,12 +2722,6 @@ impl SessionInferenceOptions {
     /// `"long_context"`).
     pub fn with_context_tier(mut self, tier: impl Into<String>) -> Self {
         self.context_tier = Some(tier.into());
-        self
-    }
-
-    /// **Experimental.** Set [`service_tier`](Self::service_tier).
-    pub fn with_service_tier(mut self, service_tier: ServiceTierOptions) -> Self {
-        self.service_tier = Some(service_tier);
         self
     }
 
@@ -2866,17 +2851,7 @@ pub struct SessionEventOptions {
     pub streaming: Option<bool>,
     /// Forward sub-agent streaming events to this connection on resume.
     pub include_sub_agent_streaming_events: Option<bool>,
-    /// Retained for compatibility; it no longer limits anything.
-    ///
-    /// The queues behind
-    /// [`Session::subscribe`](crate::session::Session::subscribe) and
-    /// [`PreparedSession::subscribe`](crate::session::PreparedSession::subscribe)
-    /// are unbounded: each subscriber receives every event in order, and one
-    /// that stops reading keeps its backlog in memory until it is dropped.
-    ///
-    /// Runtime-only — never sent on the wire. `Some(0)` is still rejected with
-    /// [`ErrorKind::InvalidConfig`](crate::ErrorKind::InvalidConfig) by
-    /// [`Client::prepare_session`](crate::Client::prepare_session).
+    /// Capacity of each subscriber's event buffer; omission uses the SDK default.
     pub buffer_capacity: Option<usize>,
 }
 impl std::fmt::Debug for SessionEventOptions {
@@ -3670,11 +3645,9 @@ pub struct CreateSessionInstructionOptions {
     /// Invalidate the runtime process-wide instruction discovery cache before
     /// constructing this new session. `None` or `Some(false)` retains cache reuse.
     ///
-    /// Available only on creation configs, not resume configs. Sessions already
-    /// running in this runtime keep the instructions they resolved from the
-    /// shared discovery cache until they reload them, even when resumed while
-    /// still running; instruction discovery may report the updated files. This
-    /// does not watch files or override instruction-loading policy.
+    /// Available only on creation configs, not resume configs. Other sessions in
+    /// this runtime may observe updated instructions on later turns or discovery.
+    /// This does not watch files or override instruction-loading policy.
     pub refresh_custom_instructions: Option<bool>,
     /// When true, enables on-demand instruction discovery for this session.
     pub on_demand_discovery: Option<bool>,
@@ -6710,7 +6683,7 @@ pub struct SessionEvent {
     pub data: Value,
 }
 
-/// An event payload with programmatic tool-call provenance.
+/// An event payload with experimental programmatic tool-call provenance.
 ///
 /// Deserialize [`SessionEvent::data`] into this wrapper around
 /// [`PermissionRequestedData`](crate::session_events::PermissionRequestedData),
@@ -6730,7 +6703,7 @@ pub struct ProgrammaticToolCallData<T> {
     pub program_tool_call_id: Option<String>,
 }
 
-/// A typed session event retaining programmatic tool-call provenance.
+/// An experimental typed session event retaining programmatic tool-call provenance.
 ///
 /// Deserialize the whole wire event into this projection before converting to
 /// [`TypedSessionEvent`](crate::session_events::TypedSessionEvent), whose legacy
@@ -7611,7 +7584,7 @@ pub struct PermissionRequestData {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub managed_approval_required: Option<bool>,
     /// Whether managed settings are enabled for this session.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[serde(default, skip_serializing_if = "is_false")]
     pub managed_settings_enabled: bool,
     /// The full permission event params from the CLI, including the request ID
     /// and nested permission request. The shape varies by permission type and
@@ -7681,13 +7654,6 @@ impl PermissionRequestData {
             .cloned()
             .map(serde_json::from_value)
             .transpose()
-    }
-
-    /// Returns the `run_program` invocation that owns this permission request.
-    ///
-    /// `None` for ordinary requests outside programmatic tool calling.
-    pub fn program_tool_call_id(&self) -> Option<&str> {
-        self.extra.get("programToolCallId").and_then(Value::as_str)
     }
 }
 

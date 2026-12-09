@@ -36,12 +36,12 @@ export type {
     Account,
     AccountHealth,
     AccountKind,
-    AccountList,
-    AccountLogoutRequest,
-    AccountLogoutResult,
     AccountsGetActiveResult,
+    AccountsList,
+    AccountsListRequest,
+    AccountsLogoutRequest,
     AccountsSetCredentialsRequest,
-    AccountsSetActiveRequest,
+    AccountsSwitchActiveRequest,
     AuthIdentity,
     AuthLoginAccount,
     AuthLoginAdvanceRequest,
@@ -88,15 +88,6 @@ export type {
     DecisionsAskResult,
     DecisionUsage,
     DecisionViolation,
-} from "./generated/rpc.js";
-export type {
-    NextActionInteractionAction,
-    NextActionPredictionOptions,
-    NextActionPredictionReportInteractionRequest,
-    NextActionPredictionReportSessionsRequest,
-    NextActionPredictionUpdateInputRequest,
-    NextActionReportedSession,
-    NextActionReportedTurn,
 } from "./generated/rpc.js";
 export type { McpConfigAddRequest, McpConfigRemoveRequest } from "./generated/rpc.js";
 export type {
@@ -325,11 +316,7 @@ export {
 } from "./host.js";
 export { DisableBypassPermissionsModes, RuntimeConnection } from "./types.js";
 export { BuiltInTools, ToolSet } from "./toolSet.js";
-export {
-    CopilotSession,
-    ModelSwitchConfirmationRequiredError,
-    type AssistantMessageEvent,
-} from "./session.js";
+export { CopilotSession, type AssistantMessageEvent } from "./session.js";
 export {
     defineWorkflow,
     WorkflowResumeError,
@@ -504,14 +491,8 @@ export type {
     CapiSessionOptions,
     CurrentModel,
     FusionTier,
-    ModelSetServiceTierResult,
     ModelSwitchAutoTierResult,
     ModelSwitchAutoTierStatus,
-    ModelSwitchCompactionDecision,
-    ModelSwitchConfirmation,
-    ModelSwitchToResult,
-    ServiceTier,
-    ServiceTierOptions,
     ModelCapabilities,
     AdaptiveThinkingSupport,
     ModelCapabilitiesSupports,

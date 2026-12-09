@@ -200,10 +200,10 @@ public sealed class RuntimeHostE2ETests(E2ETestFixture fixture, ITestOutputHelpe
         }
         else
         {
-            await app.Released.Task;
+            await app.Released.Task.WaitAsync(TimeSpan.FromSeconds(10));
             Assert.Same(app.Session, Assert.Single(app.Releases));
         }
-        await app.Exited.Task;
+        await app.Exited.Task.WaitAsync(TimeSpan.FromSeconds(10));
         Assert.Equal(1, app.ExitCount);
         Assert.NotEmpty(await app.Session!.GetEventsAsync());
         Assert.Equal("pong: still alive", (await owner.PingAsync("still alive")).Message);
@@ -241,7 +241,7 @@ public sealed class RuntimeHostE2ETests(E2ETestFixture fixture, ITestOutputHelpe
             Assert.Contains("4", answer.GetProperty("text").GetString());
             await host.DisposeAsync();
             await ahp.RequestAsync(new() { ["op"] = "stopped", ["clientId"] = clientId, ["url"] = host.Url });
-            await first.Released.Task;
+            await first.Released.Task.WaitAsync(TimeSpan.FromSeconds(10));
             Assert.Same(first.Session, Assert.Single(first.Releases));
         }
         await ahp.RequestAsync(new() { ["op"] = "close", ["clientId"] = clientId });
@@ -280,7 +280,7 @@ public sealed class RuntimeHostE2ETests(E2ETestFixture fixture, ITestOutputHelpe
         await AssertApplicationAsync(resumed, first.Session.SessionId);
         await replacement.DisposeAsync();
         await ahp.RequestAsync(new() { ["op"] = "stopped", ["clientId"] = clientId, ["url"] = replacement.Url });
-        await resumed.Released.Task;
+        await resumed.Released.Task.WaitAsync(TimeSpan.FromSeconds(10));
         Assert.Same(resumed.Session, Assert.Single(resumed.Releases));
         Assert.NotEmpty(await resumed.Session.GetEventsAsync());
     }

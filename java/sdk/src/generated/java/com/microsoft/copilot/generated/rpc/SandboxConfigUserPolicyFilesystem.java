@@ -29,9 +29,7 @@ public record SandboxConfigUserPolicyFilesystem(
     /** Paths explicitly denied. */
     @JsonProperty("deniedPaths") List<String> deniedPaths,
     /** Paths granted enumerate-only access: sandboxed commands can list these directories without reading the files in them. Honored only on Windows hosts with the `filesystem_enumeration` capability; ignored elsewhere. An entry at or under a read-only, read-write, or denied path is ignored, so it never narrows a grant or reopens a denial. */
-    @JsonProperty("enumeratePaths") List<String> enumeratePaths,
-    /** Optional per-execution-OS filesystem path branches (`windows`, `linux`, `macos`) appended to the common lists on the matching execution host. */
-    @JsonProperty("platforms") SandboxConfigUserPolicyFilesystemPlatforms platforms
+    @JsonProperty("enumeratePaths") List<String> enumeratePaths
 ) {
 
     /**
@@ -57,7 +55,6 @@ public record SandboxConfigUserPolicyFilesystem(
         private List<String> readonlyPaths;
         private List<String> deniedPaths;
         private List<String> enumeratePaths;
-        private SandboxConfigUserPolicyFilesystemPlatforms platforms;
 
         /**
          * Sets the {@code readwritePaths} property.
@@ -104,24 +101,13 @@ public record SandboxConfigUserPolicyFilesystem(
         }
 
         /**
-         * Sets the {@code platforms} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
-         */
-        public Builder platforms(SandboxConfigUserPolicyFilesystemPlatforms value) {
-            this.platforms = value;
-            return this;
-        }
-
-        /**
          * Builds a record after checking required property presence.
          * @return a new record
          * @throws IllegalStateException if a required property is missing
          * @since 2.0.0
          */
         public SandboxConfigUserPolicyFilesystem build() {
-            return new SandboxConfigUserPolicyFilesystem(readwritePaths, readonlyPaths, deniedPaths, enumeratePaths, platforms);
+            return new SandboxConfigUserPolicyFilesystem(readwritePaths, readonlyPaths, deniedPaths, enumeratePaths);
         }
     }
 }

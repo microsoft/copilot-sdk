@@ -32,8 +32,7 @@ class TestToolResults:
         try:
             answer = await session.send_and_wait(
                 "Check the status of the service using check_status."
-                " If it fails, say 'service is down'.",
-                timeout=float("inf"),
+                " If it fails, say 'service is down'."
             )
             assert answer is not None
             assert "service is down" in answer.data.content.lower()
@@ -64,7 +63,7 @@ class TestToolResults:
 
         try:
             assistant_message = await session.send_and_wait(
-                "Analyze the file main.ts for issues.", timeout=float("inf")
+                "Analyze the file main.ts for issues.", timeout=10.0
             )
             assert assistant_message is not None
             assert "no issues" in assistant_message.data.content.lower()
@@ -123,7 +122,7 @@ class TestToolResults:
                     " If it's rejected, tell me it was 'rejected by policy'."
                 )
             )
-            tool_evt = await tool_complete_future
+            tool_evt = await asyncio.wait_for(tool_complete_future, timeout=60.0)
 
             assert tool_handler_called, "Tool handler should have been called"
             assert not tool_evt.data.success
@@ -135,7 +134,7 @@ class TestToolResults:
             assert "Deployment rejected" in (error_msg or "")
 
             # Session should reach idle
-            await idle_future
+            await asyncio.wait_for(idle_future, timeout=30.0)
         finally:
             unsubscribe()
             await session.disconnect()

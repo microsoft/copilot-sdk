@@ -28,9 +28,7 @@ import type {
     WorkflowAgentOptions as WireWorkflowAgentOptions,
     WorkflowLogLine,
     WorkflowRunResult as WireWorkflowRunResult,
-    ModelSetServiceTierResult,
     ModelSwitchAutoTierResult,
-    ModelSwitchToResult,
     PermissionsSetModeResult,
     SendAndWaitResult,
     SessionManagementCreateHostRequest,
@@ -72,9 +70,7 @@ import type {
     ReasoningSummary,
     AutoTier,
     FusionTier,
-    ServiceTierOptions,
     ModelCapabilitiesOverride,
-    ModelSwitchCompactionDecision,
     SectionTransformFn,
     SessionCapabilities,
     CreateSessionOptions,
@@ -128,10 +124,8 @@ import {
 
 type PrivateWorkflowAgentTransportOptions = WireWorkflowAgentOptions & {
     role?: string;
-    serviceTier?: WorkflowAgentOptions["serviceTier"];
     timeoutSeconds?: number;
     workingDirectory?: string;
-    sandbox?: boolean;
 };
 
 function isWorkflowResumeErrorCode(value: unknown): value is WorkflowResumeErrorCode {
@@ -2092,9 +2086,12 @@ export class CopilotSession {
                 } catch (rpcError) {
                     const retryable = !claimed && attempt === 0 && !this.disconnected;
                     if (!retryable) {
-                        if (!(
-                            rpcError instanceof ConnectionError || rpcError instanceof ResponseError
-                        )) {
+                        if (
+                            !(
+                                rpcError instanceof ConnectionError ||
+                                rpcError instanceof ResponseError
+                            )
+                        ) {
                             throw rpcError;
                         }
                         return;
@@ -2337,41 +2334,27 @@ export class CopilotSession {
     ): CanvasCallbackSession {
         const session = this;
         const toJSON = () => (workingDirectory !== undefined ? { workingDirectory } : {});
-        // Fresh ordinary view object per callback inheriting from a forwarding
-        // Proxy (over CopilotSession's prototype for `instanceof`) with only the
-        // legacy `workingDirectory` own property, so spread (`{ ...ctx.session }`),
-        // `Object.assign`, `Object.keys`, `JSON.stringify`, `structuredClone`, and
-        // worker `postMessage` never expose live CopilotSession internals or throw
-        // DataCloneError, and mutations on one callback's view cannot affect others.
-        const sessionProto = new Proxy(
-            Object.create(Object.getPrototypeOf(session)) as Record<PropertyKey, unknown>,
-            {
-                get(_target, prop) {
-                    if (prop === "workingDirectory") return workingDirectory;
-                    if (prop === "toJSON") return toJSON;
-                    const value = Reflect.get(session, prop, session);
-                    if (
-                        typeof value !== "function" ||
-                        prop === "constructor" ||
-                        (Object.hasOwn(Object.prototype, prop) &&
-                            value === Object.prototype[prop as keyof typeof Object.prototype])
-                    ) {
-                        return value;
-                    }
-                    return value.bind(session);
-                },
-                has(_target, prop) {
-                    if (prop === "workingDirectory") return false;
-                    if (prop === "toJSON") return true;
-                    return Reflect.has(session, prop);
-                },
-            }
-        );
-        const view = Object.create(sessionProto) as Record<PropertyKey, unknown>;
+        // Fresh view target per callback carrying only the legacy `workingDirectory`
+        // own property (with CopilotSession's prototype for `instanceof`) so
+        // spread (`{ ...ctx.session }`), `Object.assign`, `Object.keys`, and
+        // `JSON.stringify` never expose or traverse live CopilotSession internals,
+        // and mutations on one callback's view cannot affect later callbacks.
+        const viewTarget = Object.create(Object.getPrototypeOf(session)) as Record<
+            PropertyKey,
+            unknown
+        >;
         if (workingDirectory !== undefined) {
-            view.workingDirectory = workingDirectory;
+            viewTarget.workingDirectory = workingDirectory;
         }
-        return view as unknown as CanvasCallbackSession;
+        return new Proxy(viewTarget, {
+            get(target, prop) {
+                if (prop === "workingDirectory") return workingDirectory;
+                if (prop === "toJSON") return toJSON;
+                if (Object.hasOwn(target, prop)) return Reflect.get(target, prop, target);
+                const value = Reflect.get(session, prop, session);
+                return typeof value === "function" ? value.bind(session) : value;
+            },
+        }) as unknown as CanvasCallbackSession;
     }
 
     /**
@@ -2404,7 +2387,7 @@ export class CopilotSession {
                 workingDirectory !== undefined ? { ...rest, workingDirectory } : { ...rest };
             return Object.defineProperty(ctx, "session", {
                 value: self.createCanvasCallbackSession(workingDirectory),
-                enumerable: wireSession != null,
+                enumerable: false,
                 configurable: false,
                 writable: false,
             }) as Omit<T, "session"> & {
@@ -2538,7 +2521,6 @@ export class CopilotSession {
                                 }
                             }
                             copyDefinedWorkflowAgentOption(options, opts, "workingDirectory");
-                            copyDefinedWorkflowAgentOption(options, opts, "sandbox");
                             const response = await awaitWorkflowOperation(
                                 () =>
                                     self.rpc.workflow.agent({
@@ -3502,43 +3484,11 @@ export class CopilotSession {
     }
 
     /**
-     * Change the model for this session without returning the switch outcome.
-     * @throws {ModelSwitchConfirmationRequiredError} The runtime requires a
-     * compaction decision. Use {@link switchModel} to answer it.
-     */
-    async setModel(
-        model: string,
-        options?: Omit<
-            NonNullable<Parameters<CopilotSession["switchModel"]>[1]>,
-            "compactionDecision"
-        >
-    ): Promise<void> {
-        const result = await this.switchModel(model, options);
-        if (result.status === "confirmation_required") {
-            throw new ModelSwitchConfirmationRequiredError(result);
-        }
-    }
-
-    /**
-     * Change the model for this session and return the switch outcome.
+     * Change the model for this session.
      * The new model takes effect for the next message. Conversation history is preserved.
-     *
-     * A switch can need the conversation compacted first, for example when it
-     * no longer fits the new model's context window. The switch is then not
-     * applied: the result reports status `confirmation_required` with a
-     * `confirmation` describing the compaction. Call `switchModel` again with
-     * `compactionDecision: "compact"` to compact and switch, or `"cancel"` to
-     * keep the current model, which reports status `cancelled`. A session
-     * created without `interactiveUser: true` whose earlier conversation is
-     * stored as a native compaction item the new model cannot read does not
-     * get a confirmation: the switch rewrites that item as a text summary,
-     * which takes one extra model request, and is applied.
      *
      * @param model - Model ID to switch to
      * @param options - Optional settings for the new model
-     * @returns The runtime's outcome for the switch: `status` is `applied`,
-     *   `unchanged`, `confirmation_required` or `cancelled`, and `deferred` is
-     *   true when the switch waits for the active turn to end
      *
      * @example
      * ```typescript
@@ -3548,15 +3498,9 @@ export class CopilotSession {
      * // Select Copilot Fusion and its tier in one call, like
      * // `copilot --model fusion --fusion-tier high`.
      * await session.setModel("fusion", { fusionTier: "high" });
-     *
-     * // Answer a compaction confirmation instead of leaving the model unchanged.
-     * const result = await session.switchModel("gpt-5.4-mini");
-     * if (result.status === "confirmation_required") {
-     *     await session.switchModel("gpt-5.4-mini", { compactionDecision: "compact" });
-     * }
      * ```
      */
-    async switchModel(
+    async setModel(
         model: string,
         options?: {
             reasoningEffort?: ReasoningEffort;
@@ -3592,22 +3536,9 @@ export class CopilotSession {
              * change or be removed in a future release.
              */
             fusionTier?: FusionTier;
-            /**
-             * Answer to a compaction confirmation: `"compact"` compacts the
-             * conversation and switches, `"cancel"` keeps the current model and
-             * conversation. When it is omitted, a switch that needs compaction
-             * returns a `confirmation_required` result and changes nothing, except
-             * in a session created without `interactiveUser: true` whose
-             * conversation holds a native compaction item the new model cannot
-             * read: there omission counts as `"compact"`, so the switch rewrites
-             * that item as a text summary, which takes one extra model request,
-             * and is applied. Pass `"cancel"` to leave such a session unchanged
-             * without that request.
-             */
-            compactionDecision?: ModelSwitchCompactionDecision;
         }
-    ): Promise<ModelSwitchToResult> {
-        return await this.rpc.model.switchTo({ modelId: model, ...options });
+    ): Promise<void> {
+        await this.rpc.model.switchTo({ modelId: model, ...options });
     }
 
     /**
@@ -3675,34 +3606,6 @@ export class CopilotSession {
      */
     async setFusionTier(fusionTier: FusionTier): Promise<ModelSwitchAutoTierResult> {
         return await this.rpc.model.switchFusionTier({ fusionTier });
-    }
-
-    /**
-     * Change the service tier preference without changing the selected model
-     * or any other model setting.
-     *
-     * The preference applies from the session's next model request, including
-     * tool continuations and retries in a turn already running. `flex` is used
-     * only while the resolved model lists `"flex"` in
-     * `ModelInfo.supportedServiceTiers`; otherwise requests use the standard
-     * tier and the session emits a `session.warning` with `warningType`
-     * `service_tier_unsupported` when the effective tier changes. Pass
-     * `{ tier: "default" }` to turn flex off.
-     *
-     * @param serviceTier - Service tier preference to record
-     * @returns The preference recorded on the session. This confirms the
-     *   preference, not the tier of any particular request.
-     *
-     * @experimental Part of an experimental service tier surface and may change
-     * or be removed in a future release.
-     *
-     * @example
-     * ```typescript
-     * await session.setServiceTier({ tier: "flex" });
-     * ```
-     */
-    async setServiceTier(serviceTier: ServiceTierOptions): Promise<ModelSetServiceTierResult> {
-        return await this.rpc.model.setServiceTier({ serviceTier });
     }
 
     /**
@@ -3864,12 +3767,4 @@ function assertWorkflowStepResult(value: unknown, key: string): asserts value is
         label: `Workflow step "${key}" result`,
         allowTopLevelUndefined: false,
     });
-}
-
-/** A model switch did not apply because the runtime needs a compaction decision. */
-export class ModelSwitchConfirmationRequiredError extends Error {
-    constructor(public readonly result: ModelSwitchToResult) {
-        super("Model switch requires a compaction decision");
-        this.name = "ModelSwitchConfirmationRequiredError";
-    }
 }

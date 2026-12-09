@@ -6,9 +6,6 @@
     <RootNamespace>Microsoft.Copilot.Test</RootNamespace>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <VSTestBlameHang>true</VSTestBlameHang>
-    <VSTestBlameHangTimeout>10m</VSTestBlameHangTimeout>
-    <VSTestBlameHangDumpType>none</VSTestBlameHangDumpType>
     <NoWarn>$(NoWarn);MCPSDK001</NoWarn>
   </PropertyGroup>
 

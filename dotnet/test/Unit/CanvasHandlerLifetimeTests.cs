@@ -42,7 +42,7 @@ public sealed partial class ClientSessionLifetimeTests
         var close = server.SendRequestAsync("canvas.close", CanvasCloseParams(session));
         try
         {
-            await started.Task;
+            await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
             // The ping response fences dispatch of the earlier canvas callback.
             await client.PingAsync().WaitAsync(TimeSpan.FromSeconds(5));
             Assert.False(close.IsCompleted);
@@ -100,7 +100,7 @@ public sealed partial class ClientSessionLifetimeTests
             TaskScheduler.Default);
         try
         {
-            var token = await started.Task;
+            var token = await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
             await client.PingAsync().WaitAsync(TimeSpan.FromSeconds(5));
             Assert.False(token.IsCancellationRequested);
 
@@ -113,7 +113,7 @@ public sealed partial class ClientSessionLifetimeTests
                 server.CloseConnection();
             }
 
-            await cancelled.Task;
+            await cancelled.Task.WaitAsync(TimeSpan.FromSeconds(5));
             Assert.True(token.IsCancellationRequested);
         }
         finally

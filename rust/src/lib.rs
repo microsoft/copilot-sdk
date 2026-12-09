@@ -35,12 +35,8 @@ pub mod discovery;
 pub(crate) mod embeddedcli;
 mod enum_serde;
 mod errors;
-/// Per-subscriber unbounded session event queues.
-pub(crate) mod event_queue;
 mod extension_host_state;
 pub use extension_host_state::ExtensionHostStateSubscription;
-#[doc(hidden)]
-pub use extension_host_state::{AuthChange, AuthChangeSubscription};
 /// Connection-level extension launch profile provider.
 pub mod extension_launch_provider;
 /// In-process FFI transport hosting the runtime cdylib (`Transport::InProcess`).
@@ -743,18 +739,6 @@ struct StartupOptions {
     /// native binder. The SDK retains it until its host closes. This cannot
     /// be combined with an attached server, a borrowed session, or [`Self::github_token`].
     pub in_process_auth_owner: Option<Arc<dyn InProcessAuthOwner>>,
-    /// The Copilot CLI hosts this runtime for its own terminal session.
-    ///
-    /// Without [`Self::in_process_auth_owner`], the runtime's own server
-    /// account then takes the CLI's startup auth configuration.
-    #[doc(hidden)]
-    pub in_process_cli_host: bool,
-    /// Name of the environment variable that holds the startup GitHub token.
-    ///
-    /// Only used with SDK-owned in-process startup. This cannot be combined
-    /// with [`Self::in_process_auth_owner`] or [`Self::github_token`].
-    #[doc(hidden)]
-    pub in_process_auth_token_env_var: Option<String>,
     /// Session defaults applied before an SDK-owned in-process host accepts connections.
     pub in_process_host_configuration: Option<serde_json::Value>,
     /// Process facts and memory samples for an original owned in-process host.
@@ -961,11 +945,6 @@ impl std::fmt::Debug for StartupOptions {
             .field(
                 "in_process_runtime_library_path",
                 &self.in_process_runtime_library_path,
-            )
-            .field("in_process_cli_host", &self.in_process_cli_host)
-            .field(
-                "in_process_auth_token_env_var",
-                &self.in_process_auth_token_env_var,
             )
             .field(
                 "bundled_cli_extract_directory",
@@ -1271,8 +1250,6 @@ impl Default for StartupOptions {
             in_process_session_binding: None,
             in_process_runtime_library_path: None,
             in_process_auth_owner: None,
-            in_process_cli_host: false,
-            in_process_auth_token_env_var: None,
             in_process_host_configuration: None,
             in_process_host_telemetry: None,
             bundled_cli_extract_directory: None,
@@ -1550,7 +1527,6 @@ struct ClientInner {
     child: Arc<parking_lot::Mutex<Option<process_tree::OwnedProcess>>>,
     owns_stdio: bool,
     force_stop_requested: tokio_util::sync::CancellationToken,
-    session_subscriptions: subscription::SubscriptionRegistry,
     /// Ends the exit watcher: cancelled when stop, force stop or drop takes
     /// over the child.
     stop_child_watch: tokio_util::sync::CancellationToken,
@@ -1567,8 +1543,7 @@ struct ClientInner {
     negotiated_protocol_version: OnceLock<u32>,
     state: parking_lot::Mutex<ConnectionState>,
     lifecycle_tx: broadcast::WeakSender<SessionLifecycleEvent>,
-    extension_host_state: Arc<extension_host_state::Notifications<SessionId>>,
-    auth_changes: Arc<extension_host_state::Notifications<extension_host_state::AuthChange>>,
+    extension_host_state: Arc<extension_host_state::Notifications>,
     on_list_models: Option<Arc<dyn ListModelsHandler>>,
     models_cache: parking_lot::Mutex<Arc<tokio::sync::OnceCell<Vec<Model>>>>,
     session_fs_configured: bool,
@@ -1952,7 +1927,6 @@ impl Client {
         native_session_id: &str,
         replay_plan_token: u32,
         clear_external_tool_definitions: bool,
-        auto_tier: Option<&str>,
     ) -> Result<()> {
         let library = self.in_process_library_path().ok_or_else(|| {
             Error::with_message(
@@ -1970,7 +1944,6 @@ impl Client {
             "nativeSessionId": native_session_id,
             "replayPlanToken": replay_plan_token,
             "clearExternalToolDefinitions": clear_external_tool_definitions,
-            "autoTier": auto_tier,
         })
         .to_string();
         let construction =
@@ -2060,24 +2033,6 @@ impl Client {
             return Err(Error::with_message(
                 ErrorKind::InvalidConfig,
                 "a live auth owner cannot be combined with github_token",
-            ));
-        }
-        if (options.in_process_cli_host || options.in_process_auth_token_env_var.is_some())
-            && (!matches!(options.transport, Transport::InProcess)
-                || options.in_process_server_id.is_some()
-                || options.in_process_session_binding.is_some())
-        {
-            return Err(Error::with_message(
-                ErrorKind::InvalidConfig,
-                "CLI startup auth requires SDK-owned in-process startup",
-            ));
-        }
-        if options.in_process_auth_token_env_var.is_some()
-            && (options.in_process_auth_owner.is_some() || options.github_token.is_some())
-        {
-            return Err(Error::with_message(
-                ErrorKind::InvalidConfig,
-                "a startup token environment variable cannot be combined with another credential",
             ));
         }
         if options.in_process_host_configuration.is_some()
@@ -2451,11 +2406,9 @@ impl Client {
                             "COPILOT_SDK_AUTH_TOKEN".to_string(),
                         ]);
                     }
-                    args.extend(Self::in_process_cli_auth_args(&options));
-                    let use_logged_in_user = options.use_logged_in_user.unwrap_or(
-                        options.github_token.is_none()
-                            && options.in_process_auth_token_env_var.is_none(),
-                    );
+                    let use_logged_in_user = options
+                        .use_logged_in_user
+                        .unwrap_or(options.github_token.is_none());
                     if !use_logged_in_user {
                         args.push("--no-auto-login".to_string());
                     }
@@ -2937,8 +2890,6 @@ impl Client {
         router.connect_dispatcher(&notification_tx);
         let extension_host_state = Arc::new(extension_host_state::Notifications::default());
         let extension_host_state_sink = extension_host_state.clone();
-        let auth_changes = Arc::new(extension_host_state::Notifications::default());
-        let auth_changes_sink = auth_changes.clone();
         let rpc = JsonRpcClient::new_with_host_notifications(
             writer,
             reader,
@@ -2950,21 +2901,6 @@ impl Client {
                         Ok(event) => extension_host_state_sink.publish(event.session_id),
                         Err(error) => {
                             warn!(%error, "failed to deserialize extension host state notification");
-                        }
-                    }
-                }
-                if notification.method == "account.authChanged"
-                    && let Some(params) = &notification.params
-                {
-                    match serde_json::from_value::<rpc::AccountAuthChangedNotification>(
-                        params.clone(),
-                    ) {
-                        Ok(event) => auth_changes_sink.publish(extension_host_state::AuthChange {
-                            auth_info: event.auth_info,
-                            selection_id: event.selection_id,
-                        }),
-                        Err(error) => {
-                            warn!(%error, "failed to deserialize account auth change notification");
                         }
                     }
                 }
@@ -3004,7 +2940,6 @@ impl Client {
                 child: Arc::new(parking_lot::Mutex::new(child)),
                 owns_stdio,
                 force_stop_requested: tokio_util::sync::CancellationToken::new(),
-                session_subscriptions: subscription::SubscriptionRegistry::default(),
                 stop_child_watch: tokio_util::sync::CancellationToken::new(),
                 #[cfg(feature = "in-process")]
                 ffi_host: parking_lot::Mutex::new(None),
@@ -3018,7 +2953,6 @@ impl Client {
                 state: parking_lot::Mutex::new(ConnectionState::Connected),
                 lifecycle_tx: lifecycle_tx.downgrade(),
                 extension_host_state,
-                auth_changes,
                 on_list_models,
                 models_cache: parking_lot::Mutex::new(Arc::new(tokio::sync::OnceCell::new())),
                 session_fs_configured,
@@ -3163,7 +3097,6 @@ impl Client {
     ) {
         let sessions = self.inner.router.event_sink();
         let extension_host_state = self.inner.extension_host_state.clone();
-        let auth_changes = self.inner.auth_changes.clone();
         let handoff_progress = self.inner.handoff_progress.clone();
         let notification_handlers = self.inner.notification_handlers.clone();
         let telemetry = self
@@ -3227,7 +3160,6 @@ impl Client {
             }
             sessions.close();
             extension_host_state.close();
-            auth_changes.close();
             notification_handlers.lock().clear();
         });
     }
@@ -3304,31 +3236,6 @@ impl Client {
             .into_iter()
             .flatten()
             .chain((!use_logged_in).then_some("--no-auto-login"))
-    }
-
-    /// Returns the startup auth flags for an SDK-owned in-process CLI host.
-    ///
-    /// The runtime applies the Entra flags only to a CLI host without a
-    /// process auth owner. The token flag names a variable, not its value.
-    #[cfg(all(feature = "runtime", any(feature = "in-process", test)))]
-    fn in_process_cli_auth_args(options: &StartupOptions) -> Vec<String> {
-        let mut args = Vec::new();
-        if options.in_process_cli_host {
-            args.push("--cli-sdk-server".to_owned());
-            if let Some(entra) = &options.entra {
-                args.push(format!("--entra-client-id={}", entra.client_id));
-                if let Some(name) = &entra.mats_app_name {
-                    args.push(format!("--entra-mats-app-name={name}"));
-                }
-                if let Some(id) = &entra.one_auth_application_id {
-                    args.push(format!("--entra-one-auth-application-id={id}"));
-                }
-            }
-        }
-        if let Some(name) = &options.in_process_auth_token_env_var {
-            args.extend(["--auth-token-env".to_owned(), name.clone()]);
-        }
-        args
     }
 
     /// Returns `--session-idle-timeout <secs>` when
@@ -4734,7 +4641,6 @@ impl Client {
             }
         }
         self.inner.force_stop_requested.cancel();
-        self.inner.session_subscriptions.clear();
         self.inner.rpc.force_close();
         #[cfg(feature = "in-process")]
         {
@@ -4774,17 +4680,7 @@ impl Client {
     pub fn subscribe_extension_host_state(&self) -> ExtensionHostStateSubscription {
         self.inner
             .extension_host_state
-            .subscribe_extension_host_state(self.inner.rpc.connection_closed_token())
-    }
-
-    /// Observes changes to this connection's signed-in account. Internal SDK host
-    /// plumbing; items never carry a token. The first item is the latest auth state
-    /// that this client received, if any.
-    #[doc(hidden)]
-    pub fn subscribe_auth_changes(&self) -> AuthChangeSubscription {
-        self.inner
-            .auth_changes
-            .subscribe_auth_changes(self.inner.rpc.connection_closed_token())
+            .subscribe(self.inner.rpc.connection_closed_token())
     }
 
     /// Enables or disables extension-state notifications on the original runtime controller.

@@ -143,10 +143,6 @@ pub const SESSION_METHOD_PATHS: &[(&str, &[&str])] = &[
         &["model", "clearStartupSeed"],
     ),
     (
-        "session.model.applyRequestedSessionLimits",
-        &["model", "applyRequestedSessionLimits"],
-    ),
-    (
         "session.model.setAllowedModels",
         &["model", "setAllowedModels"],
     ),
@@ -158,7 +154,6 @@ pub const SESSION_METHOD_PATHS: &[(&str, &[&str])] = &[
         "session.model.getSelectionPolicy",
         &["model", "getSelectionPolicy"],
     ),
-    ("session.model.setServiceTier", &["model", "setServiceTier"]),
     (
         "session.model.getRepositoryPolicy",
         &["model", "getRepositoryPolicy"],
@@ -170,14 +165,6 @@ pub const SESSION_METHOD_PATHS: &[(&str, &[&str])] = &[
     (
         "session.model.getReasoningSummaries",
         &["model", "getReasoningSummaries"],
-    ),
-    (
-        "session.model.initializeReasoningSummaries",
-        &["model", "initializeReasoningSummaries"],
-    ),
-    (
-        "session.model.claimStartupDeprecationWarnings",
-        &["model", "claimStartupDeprecationWarnings"],
     ),
     (
         "session.model.getComplementaryCritic",
@@ -333,7 +320,6 @@ pub const SESSION_METHOD_PATHS: &[(&str, &[&str])] = &[
     ("session.eventLog.publish", &["eventLog", "publish"]),
     ("session.eventLog.read", &["eventLog", "read"]),
     ("session.eventLog.tail", &["eventLog", "tail"]),
-    ("session.eventLog.evict", &["eventLog", "evict"]),
     (
         "session.eventLog.resolveBinaryReferences",
         &["eventLog", "resolveBinaryReferences"],
@@ -432,10 +418,6 @@ pub const SESSION_METHOD_PATHS: &[(&str, &[&str])] = &[
         &["sandbox", "grantPathForRequest"],
     ),
     (
-        "session.sandbox.grantPathWithoutRerunForRequest",
-        &["sandbox", "grantPathWithoutRerunForRequest"],
-    ),
-    (
         "session.sandbox.ensureEnforcementAvailable",
         &["sandbox", "ensureEnforcementAvailable"],
     ),
@@ -484,17 +466,26 @@ pub const SESSION_METHOD_PATHS: &[(&str, &[&str])] = &[
         "session.gitHubAuth.switchToAuth",
         &["gitHubAuth", "switchToAuth"],
     ),
+    ("session.gitHubAuth.logout", &["gitHubAuth", "logout"]),
     (
         "session.gitHubAuth.logoutUser",
         &["gitHubAuth", "logoutUser"],
     ),
     (
+        "session.gitHubAuth.lastAuthErrors",
+        &["gitHubAuth", "lastAuthErrors"],
+    ),
+    (
         "session.gitHubAuth.waitForStaffModeActivation",
         &["gitHubAuth", "waitForStaffModeActivation"],
     ),
+    ("session.accounts.list", &["accounts", "list"]),
     ("session.accounts.getActive", &["accounts", "getActive"]),
     ("session.accounts.lastErrors", &["accounts", "lastErrors"]),
-    ("session.accounts.setActive", &["accounts", "setActive"]),
+    (
+        "session.accounts.switchActive",
+        &["accounts", "switchActive"],
+    ),
     ("session.accounts.logout", &["accounts", "logout"]),
     (
         "session.accounts.setCredentials",
@@ -512,6 +503,7 @@ pub const SESSION_METHOD_PATHS: &[(&str, &[&str])] = &[
         "session.accounts.login.cancel",
         &["accounts", "login", "cancel"],
     ),
+    ("session.authProviders.list", &["authProviders", "list"]),
     ("session.debug.collectLogs", &["debug", "collectLogs"]),
     ("session.canvas.list", &["canvas", "list"]),
     ("session.canvas.listOpen", &["canvas", "listOpen"]),
@@ -1020,10 +1012,6 @@ pub const SESSION_METHOD_PATHS: &[(&str, &[&str])] = &[
         &["permissions", "evaluateManagedDenial"],
     ),
     (
-        "session.permissions.recordPreServiceDecision",
-        &["permissions", "recordPreServiceDecision"],
-    ),
-    (
         "session.permissions.getRequired",
         &["permissions", "getRequired"],
     ),
@@ -1268,18 +1256,6 @@ pub const SESSION_METHOD_PATHS: &[(&str, &[&str])] = &[
         "session.limitPrediction.predict",
         &["limitPrediction", "predict"],
     ),
-    (
-        "session.nextActionPrediction.reportInteraction",
-        &["nextActionPrediction", "reportInteraction"],
-    ),
-    (
-        "session.nextActionPrediction.updateInput",
-        &["nextActionPrediction", "updateInput"],
-    ),
-    (
-        "session.nextActionPrediction.reportSessions",
-        &["nextActionPrediction", "reportSessions"],
-    ),
     ("session.visibility.get", &["visibility", "get"]),
     ("session.visibility.set", &["visibility", "set"]),
     ("session.schedule.list", &["schedule", "list"]),
@@ -1300,9 +1276,6 @@ pub const SESSION_METHOD_PATHS: &[(&str, &[&str])] = &[
         &["schedule", "rearmSelfPaced"],
     ),
     ("session.schedule.stop", &["schedule", "stop"]),
-    ("session.prAuto.start", &["prAuto", "start"]),
-    ("session.prAuto.status", &["prAuto", "status"]),
-    ("session.prAuto.stop", &["prAuto", "stop"]),
     ("session.cafeMetrics.attach", &["cafeMetrics", "attach"]),
     ("session.cafeMetrics.detach", &["cafeMetrics", "detach"]),
     ("session.mcpSource.ideClient", &["mcpSource", "ideClient"]),
@@ -1802,13 +1775,6 @@ pub struct ClientRpcAccount<'a> {
 }
 
 impl<'a> ClientRpcAccount<'a> {
-    /// `account.authProvider.*` sub-namespace.
-    pub fn auth_provider(&self) -> ClientRpcAccountAuthProvider<'a> {
-        ClientRpcAccountAuthProvider {
-            client: self.client,
-        }
-    }
-
     /// `account.deviceCodeLogin.*` sub-namespace.
     pub(crate) fn device_code_login(&self) -> ClientRpcAccountDeviceCodeLogin<'a> {
         ClientRpcAccountDeviceCodeLogin {
@@ -1873,7 +1839,7 @@ impl<'a> ClientRpcAccount<'a> {
     ///
     /// # Parameters
     ///
-    /// * `params` - Account, credential selector, or GitHub token used to look up quota. When omitted, the current account is used.
+    /// * `params` - Optional opaque account selection or compatibility GitHub token used to look up quota.
     ///
     /// # Returns
     ///
@@ -1889,37 +1855,6 @@ impl<'a> ClientRpcAccount<'a> {
     pub async fn get_quota_with_params(
         &self,
         params: AccountGetQuotaRequest,
-    ) -> Result<AccountGetQuotaResult, Error> {
-        let wire_params = serde_json::to_value(params)?;
-        self.client
-            .call_typed(rpc_methods::ACCOUNT_GETQUOTA, Some(wire_params))
-            .await
-    }
-
-    /// Gets Copilot quota usage for the current or opaquely selected authenticated user.
-    ///
-    /// Wire method: `account.getQuota`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Account, credential selector, or GitHub token used to look up quota. When omitted, the current account is used.
-    ///
-    /// # Returns
-    ///
-    /// Quota usage snapshots for the resolved user, keyed by quota type.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    ///
-    /// Accepts [`AccountGetQuotaOptions`], including inputs added after [`AccountGetQuotaRequest`].
-    pub async fn get_quota_with_options(
-        &self,
-        params: AccountGetQuotaOptions,
     ) -> Result<AccountGetQuotaResult, Error> {
         let wire_params = serde_json::to_value(params)?;
         self.client
@@ -1949,28 +1884,6 @@ impl<'a> ClientRpcAccount<'a> {
             .await
     }
 
-    /// Resolves the connection's current credential and returns its exact credential-source selection identity and credential-free metadata together, or null when no account is available. Only the CLI host connection may call it; it passes the selection identity to session creation and resume so the session uses the credential that it validated.
-    ///
-    /// Wire method: `account.resolveCurrentState`.
-    ///
-    /// # Returns
-    ///
-    /// The resolved credential-owner state, or null when no account is available.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub(crate) async fn resolve_current_state(&self) -> Result<SessionAuthStateResult, Error> {
-        let wire_params = serde_json::json!({});
-        self.client
-            .call_typed(rpc_methods::ACCOUNT_RESOLVECURRENTSTATE, Some(wire_params))
-            .await
-    }
-
     /// Gets all authenticated users available for account switching.
     ///
     /// Wire method: `account.getAllUsers`.
@@ -1990,28 +1903,6 @@ impl<'a> ClientRpcAccount<'a> {
         let wire_params = serde_json::json!({});
         self.client
             .call_typed(rpc_methods::ACCOUNT_GETALLUSERS, Some(wire_params))
-            .await
-    }
-
-    /// Lists the calling connection's shared accounts, including saved identities with unavailable credentials. Returns one credential-free row per account, without session-specific state.
-    ///
-    /// Wire method: `account.list`.
-    ///
-    /// # Returns
-    ///
-    /// Known shared accounts, one entry per canonical account identifier.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub async fn list(&self) -> Result<AccountList, Error> {
-        let wire_params = serde_json::json!({});
-        self.client
-            .call_typed(rpc_methods::ACCOUNT_LIST, Some(wire_params))
             .await
     }
 
@@ -2047,7 +1938,7 @@ impl<'a> ClientRpcAccount<'a> {
     ///
     /// # Parameters
     ///
-    /// * `params` - User to log out. Do not combine accountId with selectionId or authInfo. When both legacy fields are present, selectionId takes precedence.
+    /// * `params` - User to log out
     ///
     /// # Returns
     ///
@@ -2061,37 +1952,6 @@ impl<'a> ClientRpcAccount<'a> {
     ///
     /// </div>
     pub async fn logout(&self, params: AccountLogoutRequest) -> Result<AccountLogoutResult, Error> {
-        let wire_params = serde_json::to_value(params)?;
-        self.client
-            .call_typed(rpc_methods::ACCOUNT_LOGOUT, Some(wire_params))
-            .await
-    }
-
-    /// Removes user authentication from keychain and persisted state.
-    ///
-    /// Wire method: `account.logout`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - User to log out. Do not combine accountId with selectionId or authInfo. When both legacy fields are present, selectionId takes precedence.
-    ///
-    /// # Returns
-    ///
-    /// Logout result indicating if more users remain
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    ///
-    /// Accepts [`AccountLogoutOptions`], including inputs added after [`AccountLogoutRequest`].
-    pub async fn logout_with_options(
-        &self,
-        params: AccountLogoutOptions,
-    ) -> Result<AccountLogoutResult, Error> {
         let wire_params = serde_json::to_value(params)?;
         self.client
             .call_typed(rpc_methods::ACCOUNT_LOGOUT, Some(wire_params))
@@ -2338,36 +2198,6 @@ impl<'a> ClientRpcAccount<'a> {
         let wire_params = serde_json::to_value(params)?;
         self.client
             .call_typed(rpc_methods::ACCOUNT_GETHOSTURL, Some(wire_params))
-            .await
-    }
-}
-
-/// `account.authProvider.*` RPCs.
-#[derive(Clone, Copy)]
-pub struct ClientRpcAccountAuthProvider<'a> {
-    pub(crate) client: &'a Client,
-}
-
-impl<'a> ClientRpcAccountAuthProvider<'a> {
-    /// Lists authentication providers and whether the calling connection supports signing in with each. Unavailable providers remain in the list.
-    ///
-    /// Wire method: `account.authProvider.list`.
-    ///
-    /// # Returns
-    ///
-    /// Authentication providers offered for interactive login.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub async fn list(&self) -> Result<AuthProvidersList, Error> {
-        let wire_params = serde_json::json!({});
-        self.client
-            .call_typed(rpc_methods::ACCOUNT_AUTHPROVIDER_LIST, Some(wire_params))
             .await
     }
 }
@@ -4563,38 +4393,6 @@ impl<'a> ClientRpcCloudTasks<'a> {
         self.client
             .call_typed(
                 rpc_methods::CLOUDTASKS_ASSEMBLESESSIONEVENTS,
-                Some(wire_params),
-            )
-            .await
-    }
-
-    /// Replays a cloud task's recorded event timeline and returns the event log a session resumed from it would hold. The runtime resumes the timeline into a temporary session that no host owns, reads its whole log through the same filtering and externalization as `session.eventLog.read`, and removes the session before it answers. Replay can compact history and remove transient events, so the result can differ from the input. An empty timeline is a task that has not started and returns no events. Use this to inspect or export a remote task's history without a session handle. This operation makes no network request and needs no credentials.
-    ///
-    /// Wire method: `cloudTasks.replaySessionEvents`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - A cloud task's recorded event timeline to replay.
-    ///
-    /// # Returns
-    ///
-    /// The event log a session resumed from the timeline holds.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub(crate) async fn replay_session_events(
-        &self,
-        params: CloudTasksReplaySessionEventsParams,
-    ) -> Result<CloudTasksReplaySessionEventsResult, Error> {
-        let wire_params = serde_json::to_value(params)?;
-        self.client
-            .call_typed(
-                rpc_methods::CLOUDTASKS_REPLAYSESSIONEVENTS,
                 Some(wire_params),
             )
             .await
@@ -18020,38 +17818,6 @@ impl<'a> ClientRpcUserSettings<'a> {
         Ok(())
     }
 
-    /// Replaces the entire user settings object only when the file still contains exactly expectedFileText, including whitespace and comments. The comparison and replacement share the settings transaction and file locks. Returns false without writing or recording mutations on a mismatch. A missing file compares as "{}\n"; other read errors and write errors reject. Successful writes record changes to showReasoning and logLevel for startup cleanup. An explicit context requires a trusted host or direct SDK caller; otherwise the configured host profile applies. Settings editors can use this operation to save raw edits without overwriting another writer.
-    ///
-    /// Wire method: `user.settings.writeAllIfUnchanged`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - A whole-file settings replacement guarded by the exact original file text.
-    ///
-    /// # Returns
-    ///
-    /// True when the replacement committed; false when the original file text no longer matches.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub(crate) async fn write_all_if_unchanged(
-        &self,
-        params: UserSettingsWriteAllIfUnchangedRequest,
-    ) -> Result<UserSettingsWriteAllIfUnchangedResult, Error> {
-        let wire_params = serde_json::to_value(params)?;
-        self.client
-            .call_typed(
-                rpc_methods::USER_SETTINGS_WRITEALLIFUNCHANGED,
-                Some(wire_params),
-            )
-            .await
-    }
-
     /// Merges a partial object into one top-level user setting under its cross-process transaction and local file lock. Unlike `user.settings.set`, this preserves unnamed sub-fields when the stored and supplied values are objects; otherwise the supplied value replaces the stored value. Optional `ifFieldsMatch` checks shallow fields of the stored object under those same locks, with missing fields equivalent to JSON null. A mismatch leaves the file unchanged and returns `applied: false`. A match returns `applied: true`. Without a precondition, the update remains unconditional and omits `applied`. Returns the current stored value in `value`.
     ///
     /// Wire method: `user.settings.update`.
@@ -18339,6 +18105,13 @@ impl<'a> SessionRpc<'a> {
         }
     }
 
+    /// `session.authProviders.*` sub-namespace.
+    pub fn auth_providers(&self) -> SessionRpcAuthProviders<'a> {
+        SessionRpcAuthProviders {
+            session: self.session,
+        }
+    }
+
     /// `session.autopilot.*` sub-namespace.
     pub(crate) fn autopilot(&self) -> SessionRpcAutopilot<'a> {
         SessionRpcAutopilot {
@@ -18584,13 +18357,6 @@ impl<'a> SessionRpc<'a> {
         }
     }
 
-    /// `session.nextActionPrediction.*` sub-namespace.
-    pub fn next_action_prediction(&self) -> SessionRpcNextActionPrediction<'a> {
-        SessionRpcNextActionPrediction {
-            session: self.session,
-        }
-    }
-
     /// `session.options.*` sub-namespace.
     pub fn options(&self) -> SessionRpcOptions<'a> {
         SessionRpcOptions {
@@ -18622,13 +18388,6 @@ impl<'a> SessionRpc<'a> {
     /// `session.plugins.*` sub-namespace.
     pub fn plugins(&self) -> SessionRpcPlugins<'a> {
         SessionRpcPlugins {
-            session: self.session,
-        }
-    }
-
-    /// `session.prAuto.*` sub-namespace.
-    pub(crate) fn pr_auto(&self) -> SessionRpcPrAuto<'a> {
-        SessionRpcPrAuto {
             session: self.session,
         }
     }
@@ -19229,13 +18988,67 @@ impl<'a> SessionRpcAccounts<'a> {
         }
     }
 
-    /// Reads the session's already-selected account, or null when none is resolved. Does not discover or apply credentials.
+    /// Lists known accounts, including saved identities and derived accounts even when automatic authentication is disabled. Listing does not select or sign in an account. The active entry identifies the session's selected account.
+    ///
+    /// Wire method: `session.accounts.list`.
+    ///
+    /// # Returns
+    ///
+    /// Known accounts, including saved accounts when automatic authentication is disabled; empty when no accounts are known.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This API is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases. Pin both the
+    /// SDK and CLI versions if your code depends on it.
+    ///
+    /// </div>
+    pub async fn list(&self) -> Result<AccountsList, Error> {
+        let wire_params = serde_json::json!({ "sessionId": self.session.id() });
+        self.session
+            .client()
+            .call_typed(rpc_methods::SESSION_ACCOUNTS_LIST, Some(wire_params))
+            .await
+    }
+
+    /// Lists known accounts, including saved identities and derived accounts even when automatic authentication is disabled. Listing does not select or sign in an account. The active entry identifies the session's selected account.
+    ///
+    /// Wire method: `session.accounts.list`.
+    ///
+    /// # Parameters
+    ///
+    /// * `params` - Options for listing the canonical account inventory.
+    ///
+    /// # Returns
+    ///
+    /// Known accounts, including saved accounts when automatic authentication is disabled; empty when no accounts are known.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This API is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases. Pin both the
+    /// SDK and CLI versions if your code depends on it.
+    ///
+    /// </div>
+    pub async fn list_with_params(
+        &self,
+        params: AccountsListRequest,
+    ) -> Result<AccountsList, Error> {
+        let mut wire_params = serde_json::to_value(params)?;
+        wire_params["sessionId"] = serde_json::Value::String(self.session.id().to_string());
+        self.session
+            .client()
+            .call_typed(rpc_methods::SESSION_ACCOUNTS_LIST, Some(wire_params))
+            .await
+    }
+
+    /// Gets the selected account and its credential-free identity metadata, including resolved Copilot user information when available.
     ///
     /// Wire method: `session.accounts.getActive`.
     ///
     /// # Returns
     ///
-    /// The selected account, or null when none is active.
+    /// The selected account and its credential-free identity metadata.
     ///
     /// <div class="warning">
     ///
@@ -19277,7 +19090,7 @@ impl<'a> SessionRpcAccounts<'a> {
 
     /// Switches to an available account by accountId. The runtime selects its credentials.
     ///
-    /// Wire method: `session.accounts.setActive`.
+    /// Wire method: `session.accounts.switchActive`.
     ///
     /// # Parameters
     ///
@@ -19290,20 +19103,27 @@ impl<'a> SessionRpcAccounts<'a> {
     /// SDK and CLI versions if your code depends on it.
     ///
     /// </div>
-    pub async fn set_active(&self, params: AccountsSetActiveRequest) -> Result<(), Error> {
+    pub async fn switch_active(&self, params: AccountsSwitchActiveRequest) -> Result<(), Error> {
         let mut wire_params = serde_json::to_value(params)?;
         wire_params["sessionId"] = serde_json::Value::String(self.session.id().to_string());
         let _: serde::de::IgnoredAny = self
             .session
             .client()
-            .call_typed(rpc_methods::SESSION_ACCOUNTS_SETACTIVE, Some(wire_params))
+            .call_typed(
+                rpc_methods::SESSION_ACCOUNTS_SWITCHACTIVE,
+                Some(wire_params),
+            )
             .await?;
         Ok(())
     }
 
-    /// Logs out the session's active account without selecting a fallback. Removes runtime-owned credentials without deleting externally owned credentials. To remove another saved account, use account.logout.
+    /// Logs out the specified account, or the active account when accountId is omitted. Removes runtime-owned credentials without deleting externally owned credentials.
     ///
     /// Wire method: `session.accounts.logout`.
+    ///
+    /// # Parameters
+    ///
+    /// * `params` - Log out a signed-in account.
     ///
     /// # Returns
     ///
@@ -19316,8 +19136,12 @@ impl<'a> SessionRpcAccounts<'a> {
     /// SDK and CLI versions if your code depends on it.
     ///
     /// </div>
-    pub async fn logout(&self) -> Result<SessionAccountsLogoutResult, Error> {
-        let wire_params = serde_json::json!({ "sessionId": self.session.id() });
+    pub async fn logout(
+        &self,
+        params: AccountsLogoutRequest,
+    ) -> Result<SessionAccountsLogoutResult, Error> {
+        let mut wire_params = serde_json::to_value(params)?;
+        wire_params["sessionId"] = serde_json::Value::String(self.session.id().to_string());
         self.session
             .client()
             .call_typed(rpc_methods::SESSION_ACCOUNTS_LOGOUT, Some(wire_params))
@@ -19792,6 +19616,37 @@ impl<'a> SessionRpcAgent<'a> {
             )
             .await?;
         Ok(())
+    }
+}
+
+/// `session.authProviders.*` RPCs.
+#[derive(Clone, Copy)]
+pub struct SessionRpcAuthProviders<'a> {
+    pub(crate) session: &'a dyn SessionRpcTarget,
+}
+
+impl<'a> SessionRpcAuthProviders<'a> {
+    /// Lists authentication providers and whether this transport supports signing in with each. Availability is determined by the runtime; unavailable providers remain in the list.
+    ///
+    /// Wire method: `session.authProviders.list`.
+    ///
+    /// # Returns
+    ///
+    /// Authentication providers offered for interactive login.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This API is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases. Pin both the
+    /// SDK and CLI versions if your code depends on it.
+    ///
+    /// </div>
+    pub async fn list(&self) -> Result<AuthProvidersList, Error> {
+        let wire_params = serde_json::json!({ "sessionId": self.session.id() });
+        self.session
+            .client()
+            .call_typed(rpc_methods::SESSION_AUTHPROVIDERS_LIST, Some(wire_params))
+            .await
     }
 }
 
@@ -21481,27 +21336,6 @@ impl<'a> SessionRpcEventLog<'a> {
             .await
     }
 
-    /// Attempts to release in-memory copies of persisted events without removing history or changing the model context. Subsequent history reads can return the same reduced payloads as a resumed session.
-    ///
-    /// Wire method: `session.eventLog.evict`.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub async fn evict(&self) -> Result<(), Error> {
-        let wire_params = serde_json::json!({ "sessionId": self.session.id() });
-        let _: serde::de::IgnoredAny = self
-            .session
-            .client()
-            .call_typed(rpc_methods::SESSION_EVENTLOG_EVICT, Some(wire_params))
-            .await?;
-        Ok(())
-    }
-
     /// Resolves the binary-asset references in one session event payload to inline data, from the session's asset registry. A user message's blob attachments regain their data, and its file attachments lose internal asset metadata. The result omits the payload when the event carries no reference.
     ///
     /// Wire method: `session.eventLog.resolveBinaryReferences`.
@@ -22154,31 +21988,6 @@ impl<'a> SessionRpcGitHubAuth<'a> {
             .await
     }
 
-    /// Gets authentication status and account metadata for the session.
-    ///
-    /// Wire method: `session.gitHubAuth.getStatus`.
-    ///
-    /// # Returns
-    ///
-    /// Authentication status and account metadata for the session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    ///
-    /// Retains additional response fields without changing [`Self::get_status`].
-    pub async fn get_status_details(&self) -> Result<SessionAuthStatusDetails, Error> {
-        let wire_params = serde_json::json!({ "sessionId": self.session.id() });
-        self.session
-            .client()
-            .call_typed(rpc_methods::SESSION_GITHUBAUTH_GETSTATUS, Some(wire_params))
-            .await
-    }
-
     /// Updates the session's auth credentials used for outbound model and API requests.
     ///
     /// Wire method: `session.gitHubAuth.setCredentials`.
@@ -22421,6 +22230,29 @@ impl<'a> SessionRpcGitHubAuth<'a> {
         Ok(())
     }
 
+    /// Logs out the session's current GitHub authentication.
+    ///
+    /// Wire method: `session.gitHubAuth.logout`.
+    ///
+    /// # Returns
+    ///
+    /// Whether the current authentication was logged out.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This API is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases. Pin both the
+    /// SDK and CLI versions if your code depends on it.
+    ///
+    /// </div>
+    pub(crate) async fn logout(&self) -> Result<SessionGitHubAuthLogoutResult, Error> {
+        let wire_params = serde_json::json!({ "sessionId": self.session.id() });
+        self.session
+            .client()
+            .call_typed(rpc_methods::SESSION_GITHUBAUTH_LOGOUT, Some(wire_params))
+            .await
+    }
+
     /// Logs out a specific GitHub authentication.
     ///
     /// Wire method: `session.gitHubAuth.logoutUser`.
@@ -22450,6 +22282,32 @@ impl<'a> SessionRpcGitHubAuth<'a> {
             .client()
             .call_typed(
                 rpc_methods::SESSION_GITHUBAUTH_LOGOUTUSER,
+                Some(wire_params),
+            )
+            .await
+    }
+
+    /// Gets validation errors from the most recent authentication attempt.
+    ///
+    /// Wire method: `session.gitHubAuth.lastAuthErrors`.
+    ///
+    /// # Returns
+    ///
+    /// Validation errors from the most recent authentication attempt.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This API is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases. Pin both the
+    /// SDK and CLI versions if your code depends on it.
+    ///
+    /// </div>
+    pub(crate) async fn last_auth_errors(&self) -> Result<AuthValidationErrors, Error> {
+        let wire_params = serde_json::json!({ "sessionId": self.session.id() });
+        self.session
+            .client()
+            .call_typed(
+                rpc_methods::SESSION_GITHUBAUTH_LASTAUTHERRORS,
                 Some(wire_params),
             )
             .await
@@ -26608,32 +26466,6 @@ impl<'a> SessionRpcModel<'a> {
             .await
     }
 
-    /// Makes an AI-credit limit the host requested for a cold resume the session's limit, replacing the one replay restored, without a limit-change event or telemetry. A limit at or below the AI credits the session has already used is refused, and the session keeps its recorded limit.
-    ///
-    /// Wire method: `session.model.applyRequestedSessionLimits`.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub(crate) async fn apply_requested_session_limits(
-        &self,
-        params: SessionModelApplyRequestedSessionLimitsParams,
-    ) -> Result<ModelApplyRequestedSessionLimitsResult, Error> {
-        let mut wire_params = serde_json::to_value(params)?;
-        wire_params["sessionId"] = serde_json::Value::String(self.session.id().to_string());
-        self.session
-            .client()
-            .call_typed(
-                rpc_methods::SESSION_MODEL_APPLYREQUESTEDSESSIONLIMITS,
-                Some(wire_params),
-            )
-            .await
-    }
-
     /// Replaces or clears the host-supplied model allowlist for a running session.
     ///
     /// Wire method: `session.model.setAllowedModels`.
@@ -26762,37 +26594,6 @@ impl<'a> SessionRpcModel<'a> {
             .await
     }
 
-    /// Updates the session's service tier preference without changing the selected model or its other settings.
-    ///
-    /// Wire method: `session.model.setServiceTier`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Service tier preference to apply to the session's model requests.
-    ///
-    /// # Returns
-    ///
-    /// The service tier preference recorded on the session. The runtime applies it from the next model request, including tool continuations and retries in the current turn.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub async fn set_service_tier(
-        &self,
-        params: ModelSetServiceTierRequest,
-    ) -> Result<ModelSetServiceTierResult, Error> {
-        let mut wire_params = serde_json::to_value(params)?;
-        wire_params["sessionId"] = serde_json::Value::String(self.session.id().to_string());
-        self.session
-            .client()
-            .call_typed(rpc_methods::SESSION_MODEL_SETSERVICETIER, Some(wire_params))
-            .await
-    }
-
     /// Reads canonical repository model restrictions and fallback choice for a directory supplied by the session's host. SDK applications use this to present repository restrictions separately from catalog pricing and host allowlists. The runtime inspects the supplied directory on this host, even for a relay session; it never substitutes the session directory. Missing or empty cwd returns a deny-all policy and a notice only once per runtime process. This read does not change model selection or host restrictions. Policy load errors reject the request.
     ///
     /// Wire method: `session.model.getRepositoryPolicy`.
@@ -26890,68 +26691,6 @@ impl<'a> SessionRpcModel<'a> {
             .client()
             .call_typed(
                 rpc_methods::SESSION_MODEL_GETREASONINGSUMMARIES,
-                Some(wire_params),
-            )
-            .await
-    }
-
-    /// Runs the one-time cleanup of a persisted `showReasoning` setting that only restates the session model's default. The runtime deletes the setting only when its value and in-process mutation revision are unchanged, then records the `reasoningSummariesCleanupDone` global state marker. It runs at most once for each session and does nothing when the marker exists or the global state document is unreadable. Returns `ready: false` without changes until the session has a model catalog and a selected model.
-    ///
-    /// Wire method: `session.model.initializeReasoningSummaries`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Host settings for the one-time cleanup of a redundant reasoning-summaries setting.
-    ///
-    /// # Returns
-    ///
-    /// Outcome of the one-time reasoning-summaries settings cleanup.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub(crate) async fn initialize_reasoning_summaries(
-        &self,
-        params: ModelInitializeReasoningSummariesRequest,
-    ) -> Result<ModelInitializeReasoningSummariesResult, Error> {
-        let mut wire_params = serde_json::to_value(params)?;
-        wire_params["sessionId"] = serde_json::Value::String(self.session.id().to_string());
-        self.session
-            .client()
-            .call_typed(
-                rpc_methods::SESSION_MODEL_INITIALIZEREASONINGSUMMARIES,
-                Some(wire_params),
-            )
-            .await
-    }
-
-    /// Claims the `client_version_deprecated` warnings that the service published for the session's selected model, so the host can show them once at startup. The first call after the session has a model catalog and a selected model returns the warnings and records the claim for the session in this runtime process; later calls return no warnings. Calls before then return no warnings and do not record the claim. Only the session's original host can call this method.
-    ///
-    /// Wire method: `session.model.claimStartupDeprecationWarnings`.
-    ///
-    /// # Returns
-    ///
-    /// Client-version deprecation warnings for the session's selected model, returned at most once for each session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub(crate) async fn claim_startup_deprecation_warnings(
-        &self,
-    ) -> Result<ModelClaimStartupDeprecationWarningsResult, Error> {
-        let wire_params = serde_json::json!({ "sessionId": self.session.id() });
-        self.session
-            .client()
-            .call_typed(
-                rpc_methods::SESSION_MODEL_CLAIMSTARTUPDEPRECATIONWARNINGS,
                 Some(wire_params),
             )
             .await
@@ -27188,110 +26927,6 @@ impl<'a> SessionRpcName<'a> {
             .client()
             .call_typed(rpc_methods::SESSION_NAME_SETAUTO, Some(wire_params))
             .await
-    }
-}
-
-/// `session.nextActionPrediction.*` RPCs.
-#[derive(Clone, Copy)]
-pub struct SessionRpcNextActionPrediction<'a> {
-    pub(crate) session: &'a dyn SessionRpcTarget,
-}
-
-impl<'a> SessionRpcNextActionPrediction<'a> {
-    /// Reports what the user did with a Next Action Prediction suggestion.
-    ///
-    /// Wire method: `session.nextActionPrediction.reportInteraction`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - What the user did with a Next Action Prediction suggestion.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub async fn report_interaction(
-        &self,
-        params: NextActionPredictionReportInteractionRequest,
-    ) -> Result<(), Error> {
-        let mut wire_params = serde_json::to_value(params)?;
-        wire_params["sessionId"] = serde_json::Value::String(self.session.id().to_string());
-        let _: serde::de::IgnoredAny = self
-            .session
-            .client()
-            .call_typed(
-                rpc_methods::SESSION_NEXTACTIONPREDICTION_REPORTINTERACTION,
-                Some(wire_params),
-            )
-            .await?;
-        Ok(())
-    }
-
-    /// Reports the state of this connection's chat composer or a question's answer box, so the runtime doesn't steer over a user who is typing.
-    ///
-    /// Wire method: `session.nextActionPrediction.updateInput`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - The state of one of the client's inputs, keyed by connection and `inputId`; debounce updates to about 0.4 s.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub async fn update_input(
-        &self,
-        params: NextActionPredictionUpdateInputRequest,
-    ) -> Result<(), Error> {
-        let mut wire_params = serde_json::to_value(params)?;
-        wire_params["sessionId"] = serde_json::Value::String(self.session.id().to_string());
-        let _: serde::de::IgnoredAny = self
-            .session
-            .client()
-            .call_typed(
-                rpc_methods::SESSION_NEXTACTIONPREDICTION_UPDATEINPUT,
-                Some(wire_params),
-            )
-            .await?;
-        Ok(())
-    }
-
-    /// Replaces the host client's typed external-session context for this session's Next Action Prediction. The data stays in memory until replaced or the session ends.
-    ///
-    /// Wire method: `session.nextActionPrediction.reportSessions`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - The user's sessions the client lists that the runtime doesn't run. This session keeps them in memory only.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub async fn report_sessions(
-        &self,
-        params: NextActionPredictionReportSessionsRequest,
-    ) -> Result<(), Error> {
-        let mut wire_params = serde_json::to_value(params)?;
-        wire_params["sessionId"] = serde_json::Value::String(self.session.id().to_string());
-        let _: serde::de::IgnoredAny = self
-            .session
-            .client()
-            .call_typed(
-                rpc_methods::SESSION_NEXTACTIONPREDICTION_REPORTSESSIONS,
-                Some(wire_params),
-            )
-            .await?;
-        Ok(())
     }
 }
 
@@ -27744,38 +27379,6 @@ impl<'a> SessionRpcPermissions<'a> {
                 Some(wire_params),
             )
             .await
-    }
-
-    /// Records `permission_prompt` telemetry for a decision that a host-side handler settled outside the session's permission service, so the request still counts in the decision rates.
-    ///
-    /// Wire method: `session.permissions.recordPreServiceDecision`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Permission decision that a host-side handler settled before the session's permission service ran.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub(crate) async fn record_pre_service_decision(
-        &self,
-        params: SessionPermissionsRecordPreServiceDecisionParams,
-    ) -> Result<(), Error> {
-        let mut wire_params = serde_json::to_value(params)?;
-        wire_params["sessionId"] = serde_json::Value::String(self.session.id().to_string());
-        let _: serde::de::IgnoredAny = self
-            .session
-            .client()
-            .call_typed(
-                rpc_methods::SESSION_PERMISSIONS_RECORDPRESERVICEDECISION,
-                Some(wire_params),
-            )
-            .await?;
-        Ok(())
     }
 
     /// Reads whether permission prompts must produce session events after pending original-host permission updates settle. Hosts use this authoritative state before a temporary permission provider takes ownership.
@@ -29342,91 +28945,6 @@ impl<'a> SessionRpcPluginsMarketplaces<'a> {
                 rpc_methods::SESSION_PLUGINS_MARKETPLACES_CHECKUPDATE,
                 Some(wire_params),
             )
-            .await
-    }
-}
-
-/// `session.prAuto.*` RPCs.
-#[derive(Clone, Copy)]
-pub(crate) struct SessionRpcPrAuto<'a> {
-    pub(crate) session: &'a dyn SessionRpcTarget,
-}
-
-impl<'a> SessionRpcPrAuto<'a> {
-    /// Starts or replaces the runtime-owned pull request automation controller for the session.
-    ///
-    /// Wire method: `session.prAuto.start`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Start or replace the runtime-owned pull request automation controller for the session.
-    ///
-    /// # Returns
-    ///
-    /// Current status of the session's runtime-owned pull request automation controller.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub(crate) async fn start(
-        &self,
-        params: PrAutoStartRequest,
-    ) -> Result<PrAutoStatusResult, Error> {
-        let mut wire_params = serde_json::to_value(params)?;
-        wire_params["sessionId"] = serde_json::Value::String(self.session.id().to_string());
-        self.session
-            .client()
-            .call_typed(rpc_methods::SESSION_PRAUTO_START, Some(wire_params))
-            .await
-    }
-
-    /// Returns the current status of the session's runtime-owned pull request automation controller.
-    ///
-    /// Wire method: `session.prAuto.status`.
-    ///
-    /// # Returns
-    ///
-    /// Current status of the session's runtime-owned pull request automation controller.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub(crate) async fn status(&self) -> Result<PrAutoStatusResult, Error> {
-        let wire_params = serde_json::json!({ "sessionId": self.session.id() });
-        self.session
-            .client()
-            .call_typed(rpc_methods::SESSION_PRAUTO_STATUS, Some(wire_params))
-            .await
-    }
-
-    /// Stops the session's runtime-owned pull request automation controller.
-    ///
-    /// Wire method: `session.prAuto.stop`.
-    ///
-    /// # Returns
-    ///
-    /// Result of stopping the session's runtime-owned pull request automation controller.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub(crate) async fn stop(&self) -> Result<PrAutoStopResult, Error> {
-        let wire_params = serde_json::json!({ "sessionId": self.session.id() });
-        self.session
-            .client()
-            .call_typed(rpc_methods::SESSION_PRAUTO_STOP, Some(wire_params))
             .await
     }
 }
@@ -31292,7 +30810,7 @@ impl<'a> SessionRpcSandbox<'a> {
             .await
     }
 
-    /// Adds the path offered by a pending sandbox escalation permission request's sandboxPathGrant to the session's sandbox policy and approves the request, so the blocked operation re-runs inside the sandbox rather than outside it. The request is rejected unless the exact request is still pending, carries a sandboxPathGrant, and the grant still takes effect under the current managed policy. Does not persist the path; hosts that store sandbox settings save it themselves. To accept the grant without re-running a blocked shell command, use session.sandbox.grantPathWithoutRerunForRequest.
+    /// Adds the path offered by a pending sandbox escalation permission request's sandboxPathGrant to the session's sandbox policy and approves the request, so the blocked operation re-runs inside the sandbox rather than outside it. The request is rejected unless the exact request is still pending, carries a sandboxPathGrant, and the grant still takes effect under the current managed policy. Does not persist the path; hosts that store sandbox settings save it themselves.
     ///
     /// Wire method: `session.sandbox.grantPathForRequest`.
     ///
@@ -31321,40 +30839,6 @@ impl<'a> SessionRpcSandbox<'a> {
             .client()
             .call_typed(
                 rpc_methods::SESSION_SANDBOX_GRANTPATHFORREQUEST,
-                Some(wire_params),
-            )
-            .await
-    }
-
-    /// Like session.sandbox.grantPathForRequest, adds the path offered by a pending sandbox escalation permission request's sandboxPathGrant to the session's sandbox policy and approves the request, but does not re-run the blocked shell command: the tool returns the blocked run's result to the agent with a note saying what was granted, so steps that run already completed are not repeated. Offer it when the request's sandboxPathGrant has rerunMayRepeatSideEffects. Only shell command requests are accepted. Runtimes that predate this method reject it as method-not-found and leave the request pending, so a host never gets a re-run it did not ask for. The request is rejected unless the exact request is still pending, carries a sandboxPathGrant, and the grant still takes effect under the current managed policy. Does not persist the path; hosts that store sandbox settings save it themselves.
-    ///
-    /// Wire method: `session.sandbox.grantPathWithoutRerunForRequest`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Request to accept the sandbox path grant offered on an active sandbox escalation permission prompt.
-    ///
-    /// # Returns
-    ///
-    /// Result of accepting a sandbox path grant.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub async fn grant_path_without_rerun_for_request(
-        &self,
-        params: SandboxGrantPathForRequestRequest,
-    ) -> Result<SandboxGrantPathForRequestResult, Error> {
-        let mut wire_params = serde_json::to_value(params)?;
-        wire_params["sessionId"] = serde_json::Value::String(self.session.id().to_string());
-        self.session
-            .client()
-            .call_typed(
-                rpc_methods::SESSION_SANDBOX_GRANTPATHWITHOUTRERUNFORREQUEST,
                 Some(wire_params),
             )
             .await

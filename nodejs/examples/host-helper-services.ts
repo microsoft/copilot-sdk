@@ -66,14 +66,6 @@ export async function assembleRecordedCloudEvents(
     return tasks.assembleSessionEvents({ sessions });
 }
 
-/** Read the event log a recorded cloud timeline resumes to, without a session handle. */
-export async function replayRecordedCloudEvents(
-    tasks: ReturnType<typeof createInternalServerRpc>["cloudTasks"],
-    eventsJson: string
-) {
-    return (await tasks.replaySessionEvents({ eventsJson })).events;
-}
-
 /** Wait for the cloud host without changing the caller's cleanup ownership. */
 export async function waitForCloudHost(session: CopilotSession, timeoutMs?: number) {
     return session["internalRpc"].remote.waitForStart({ timeoutMs });

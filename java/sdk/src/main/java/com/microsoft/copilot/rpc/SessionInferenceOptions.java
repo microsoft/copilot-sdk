@@ -7,7 +7,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.NullNode;
 import com.fasterxml.jackson.databind.node.TextNode;
 import com.microsoft.copilot.CopilotExperimental;
-import com.microsoft.copilot.generated.rpc.ServiceTierOptions;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -19,7 +18,6 @@ public class SessionInferenceOptions {
     private String reasoningSummary;
     private Boolean allowMultipleToolCalls;
     private String contextTier;
-    private ServiceTierOptions serviceTier;
     @JsonProperty("defaultProvider")
     private JsonNode defaultProvider;
     private List<NamedProviderConfig> providers;
@@ -118,32 +116,6 @@ public class SessionInferenceOptions {
      */
     public SessionInferenceOptions setContextTier(String contextTier) {
         this.contextTier = contextTier;
-        return this;
-    }
-
-    /**
-     * Gets the service tier preference.
-     *
-     * @return the service tier preference, or {@code null} when omitted
-     */
-    @CopilotExperimental
-    public ServiceTierOptions getServiceTier() {
-        return serviceTier;
-    }
-
-    /**
-     * Sets the service tier preference for the session's model requests. Leave
-     * unset to keep the session's current preference on resume. Flex applies only
-     * to requests whose resolved model lists {@code "flex"} in
-     * {@code supportedServiceTiers}; other requests use the standard tier.
-     *
-     * @param serviceTier
-     *            the service tier preference
-     * @return this config for method chaining
-     */
-    @CopilotExperimental
-    public SessionInferenceOptions setServiceTier(ServiceTierOptions serviceTier) {
-        this.serviceTier = serviceTier;
         return this;
     }
 
@@ -299,7 +271,6 @@ public class SessionInferenceOptions {
         copy.reasoningSummary = this.reasoningSummary;
         copy.allowMultipleToolCalls = this.allowMultipleToolCalls;
         copy.contextTier = this.contextTier;
-        copy.serviceTier = this.serviceTier;
         copy.capabilities = this.capabilities;
         return copy;
     }

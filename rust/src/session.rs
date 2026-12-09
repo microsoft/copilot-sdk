@@ -17,10 +17,10 @@ use tracing::{Instrument, error, warn};
 
 use crate::canvas::CanvasHandler;
 use crate::generated::api_types::{
-    LogRequest, ModelSetServiceTierRequest, ModelSetServiceTierResult, ModelSwitchAutoTierRequest,
-    ModelSwitchAutoTierResult, ModelSwitchFusionTierRequest, ModelSwitchToRequest,
-    ModelSwitchToResult, OpenCanvasInstance, PermissionDecisionRequest,
-    RegisterEventInterestParams, ToolsGetCurrentMetadataResult, rpc_methods,
+    LogRequest, ModelSwitchAutoTierRequest, ModelSwitchAutoTierResult,
+    ModelSwitchFusionTierRequest, ModelSwitchToRequest, OpenCanvasInstance,
+    PermissionDecisionRequest, RegisterEventInterestParams, ToolsGetCurrentMetadataResult,
+    rpc_methods,
 };
 use crate::generated::session_events::{
     CommandExecuteData, ElicitationRequestedData, ExternalToolRequestedData, McpOauthRequiredData,
@@ -73,22 +73,28 @@ struct SessionCapabilityState {
     auto_mode_recovery: Option<bool>,
 }
 
-/// Default value of
-/// [`SessionEventOptions::buffer_capacity`](crate::types::SessionEventOptions::buffer_capacity).
+/// Default capacity of the per-session event broadcast buffer backing
+/// [`Session::subscribe`] and [`PreparedSession::subscribe`].
 ///
-/// Session event queues are unbounded, so the capacity no longer limits what
-/// [`Session::subscribe`] and [`PreparedSession::subscribe`] retain.
+/// Override per session with
+/// [`SessionEventOptions::buffer_capacity`](crate::types::SessionEventOptions::buffer_capacity)
+/// or
+/// [`SessionEventOptions::buffer_capacity`](crate::types::SessionEventOptions::buffer_capacity).
 pub const DEFAULT_EVENT_BUFFER_CAPACITY: usize = 512;
 
-/// Reject an event buffer capacity of zero, as before the event queues became
-/// unbounded, so an existing caller bug still surfaces as the same error.
-fn validate_event_buffer_capacity(capacity: Option<usize>) -> Result<(), Error> {
+/// Validate a caller-supplied event buffer capacity and resolve the default.
+///
+/// Zero is rejected rather than clamped: a zero-capacity broadcast channel
+/// cannot exist, and silently substituting a different capacity would hide a
+/// caller bug.
+fn resolve_event_buffer_capacity(capacity: Option<usize>) -> Result<usize, Error> {
     match capacity {
         Some(0) => Err(Error::with_message(
             ErrorKind::InvalidConfig,
             "event_buffer_capacity must be greater than zero",
         )),
-        Some(_) | None => Ok(()),
+        Some(capacity) => Ok(capacity),
+        None => Ok(DEFAULT_EVENT_BUFFER_CAPACITY),
     }
 }
 
@@ -1175,9 +1181,9 @@ pub struct Session {
     open_canvases: Arc<parking_lot::RwLock<Vec<OpenCanvasInstance>>>,
     /// Only the event loop owns the producer, so retaining a retired session
     /// cannot keep its subscriptions open.
-    event_tx: crate::event_queue::WeakEventSender,
+    event_tx: tokio::sync::broadcast::WeakSender<SessionEvent>,
     /// Resume-only queue retained until the first post-resume subscriber
-    /// catches up and switches to live delivery.
+    /// catches up and switches to bounded live delivery.
     resume_bootstrap: Option<Arc<crate::subscription::ResumeBootstrap>>,
     github_token_registration:
         ParkingLotMutex<Option<crate::github_token::GitHubTokenRegistration>>,
@@ -1379,11 +1385,12 @@ impl Session {
     /// backlog. A claimed backlog can still be drained after ordinary shutdown,
     /// but client force-stop discards it.
     ///
-    /// After the atomic bootstrap handoff, each subscriber owns an unbounded
-    /// queue and receives every event, in wire order, without dropping any.
-    /// Slow consumers do not block the session's event loop or each other. A
-    /// subscriber that stops reading keeps its backlog in memory until it is
-    /// dropped, so sustained overload costs memory rather than events.
+    /// After the atomic bootstrap handoff, each subscriber maintains its own
+    /// finite queue. If a consumer cannot keep up, the oldest live events are
+    /// dropped and `recv` returns
+    /// [`RecvErrorKind::Lagged`](crate::subscription::RecvErrorKind::Lagged)
+    /// reporting the count of skipped events. Slow consumers do not block
+    /// the session's event loop.
     ///
     /// # Example
     ///
@@ -1409,10 +1416,7 @@ impl Session {
             Some(bootstrap) => bootstrap.subscribe(&event_tx),
             None => crate::subscription::EventSubscription::new(event_tx.subscribe()),
         }
-        .with_force_stop(
-            self.client.inner.force_stop_requested.clone(),
-            &self.client.inner.session_subscriptions,
-        )
+        .with_force_stop(self.client.inner.force_stop_requested.clone())
     }
 
     /// The underlying Client (for advanced use cases).
@@ -1903,10 +1907,8 @@ impl Session {
             .event_tx
             .upgrade()
             .map(|sender| {
-                crate::subscription::EventSubscription::new(sender.subscribe()).with_force_stop(
-                    self.client.inner.force_stop_requested.clone(),
-                    &self.client.inner.session_subscriptions,
-                )
+                crate::subscription::EventSubscription::new(sender.subscribe())
+                    .with_force_stop(self.client.inner.force_stop_requested.clone())
             })
             .ok_or_else(|| {
                 structured_output_error("session closed before structured output completed")
@@ -2011,50 +2013,7 @@ impl Session {
     /// Switch to a different model.
     ///
     /// Pass `None` for `opts` if no extra configuration is needed.
-    ///
-    /// When the runtime does not switch because the conversation needs a
-    /// compaction decision first, the model is unchanged and this returns an
-    /// error of kind
-    /// [`SessionErrorKind::ModelSwitchConfirmationRequired`],
-    /// whose [`Error::model_switch_result`] carries the runtime's result. Use
-    /// [`Self::switch_model`] with a compaction decision to answer it. Any other
-    /// outcome, including a switch deferred until the active turn ends,
-    /// returns `Ok(())`.
     pub async fn set_model(&self, model: &str, opts: Option<SetModelOptions>) -> Result<(), Error> {
-        let result = self.switch_model(model, opts, None).await?;
-        if result.status.as_deref() == Some("confirmation_required") {
-            return Err(Error::model_switch_confirmation_required(result));
-        }
-        Ok(())
-    }
-
-    /// Switch to a different model like [`Self::set_model`] and return the
-    /// runtime's outcome.
-    ///
-    /// The result's `status` is `applied`, `unchanged`,
-    /// `confirmation_required` or `cancelled`, and `deferred` is true when the
-    /// switch waits for the active turn to end.
-    ///
-    /// A switch can need the conversation compacted first, for example when
-    /// it no longer fits the new model's context window. The switch is then
-    /// not applied: the status is `confirmation_required` and `confirmation`
-    /// describes the compaction. Call this again with
-    /// `compaction_decision` set to `Some("compact")` to
-    /// compact and switch, or `"cancel"` to keep the current model. A session
-    /// created without [`SessionGitHubOptions::interactive_user`] set to `true`
-    /// whose earlier conversation is stored as a native compaction item the
-    /// new model cannot read does not get a confirmation: the switch rewrites
-    /// that item as a text summary, which takes one extra model request, and is
-    /// applied.
-    ///
-    /// **Experimental.** Returns an experimental RPC result type and may
-    /// change or be removed in future releases.
-    pub async fn switch_model(
-        &self,
-        model: &str,
-        opts: Option<SetModelOptions>,
-        compaction_decision: Option<&str>,
-    ) -> Result<ModelSwitchToResult, Error> {
         let opts = opts.unwrap_or_default();
         let mut auto_tier = None;
         let mut fusion_tier = None;
@@ -2073,7 +2032,6 @@ impl Session {
             reasoning_summary: opts.reasoning_summary,
             context_tier: opts.context_tier,
             model_capabilities: opts.model_capabilities,
-            compaction_decision: compaction_decision.map(str::to_owned),
             ..Default::default()
         };
 
@@ -2084,13 +2042,14 @@ impl Session {
             let mut wire_params = serde_json::to_value(request)?;
             wire_params["sessionId"] = serde_json::Value::String(self.id.to_string());
             wire_params["autoTier"] = serde_json::Value::Null;
-            return self
-                .client
-                .call_typed("session.model.switchTo", Some(wire_params))
-                .await;
+            self.client
+                .call("session.model.switchTo", Some(wire_params))
+                .await?;
+            return Ok(());
         }
 
-        self.rpc().model().switch_to(request).await
+        self.rpc().model().switch_to(request).await?;
+        Ok(())
     }
 
     /// Change the Auto routing preference without changing the selected model.
@@ -2165,37 +2124,6 @@ impl Session {
                 fusion_tier,
                 source: None,
             })
-            .await
-    }
-
-    /// Change the service tier preference without changing the selected
-    /// model or any other model setting.
-    ///
-    /// The preference applies from the session's next model request,
-    /// including tool continuations and retries in a turn already running.
-    /// Flex is used only while the resolved model lists `"flex"` in
-    /// `supported_service_tiers`; otherwise requests use the standard tier and
-    /// the session emits a `session.warning` with warning type
-    /// `service_tier_unsupported` when the effective tier changes. Pass
-    /// [`ServiceTier::Default`](crate::types::ServiceTier::Default) to turn
-    /// flex off. The result confirms the recorded preference, not the tier of
-    /// any particular request.
-    ///
-    /// **Experimental.** Part of an experimental service tier surface and may
-    /// change or be removed in a future release.
-    ///
-    /// # Cancel safety
-    ///
-    /// **Cancel-safe.** Single `session.model.setServiceTier` RPC; the
-    /// underlying [`Client::call`](crate::Client::call) is cancel-safe via the
-    /// writer-actor.
-    pub async fn set_service_tier(
-        &self,
-        service_tier: crate::types::ServiceTierOptions,
-    ) -> Result<ModelSetServiceTierResult, Error> {
-        self.rpc()
-            .model()
-            .set_service_tier(ModelSetServiceTierRequest { service_tier })
             .await
     }
 
@@ -2640,8 +2568,8 @@ macro_rules! apply_cli_preparation_options {
 impl Client {
     /// Prepare a new session without touching the transport.
     ///
-    /// Returns a [`PreparedSession`] that owns the session's event queue
-    /// sender, so callers can install an
+    /// Returns a [`PreparedSession`] that owns the session's event broadcast
+    /// channel, so callers can install an
     /// [`EventSubscription`](crate::subscription::EventSubscription) via
     /// [`PreparedSession::subscribe`] *before* any protocol activity starts.
     /// Call [`PreparedSession::start`] to actually create the session.
@@ -2666,7 +2594,7 @@ impl Client {
     /// `prepare_session` performs no router registration, spawns no task,
     /// and writes nothing to the wire. It only validates
     /// [`buffer_capacity`](crate::SessionEventOptions::buffer_capacity),
-    /// allocates a local event queue and cancellation token, and
+    /// allocates a local broadcast channel and cancellation token, and
     /// stores the config. Dropping the returned handle without starting it
     /// leaves no client-side or server-side state behind and closes every
     /// subscription taken from it.
@@ -2698,10 +2626,11 @@ impl Client {
     /// # }
     /// ```
     pub fn prepare_session(&self, config: CreateSessionOptions) -> Result<PreparedSession, Error> {
-        validate_event_buffer_capacity(config.events.buffer_capacity)?;
+        let capacity = resolve_event_buffer_capacity(config.events.buffer_capacity)?;
         Ok(PreparedSession::new(
             self.clone(),
             PreparedKind::Create(Box::new(config)),
+            capacity,
         ))
     }
 
@@ -2726,7 +2655,7 @@ impl Client {
             }
             config.session_id = Some(id);
         }
-        validate_event_buffer_capacity(config.events.buffer_capacity)?;
+        let capacity = resolve_event_buffer_capacity(config.events.buffer_capacity)?;
         Ok(PreparedSession::new(
             self.clone(),
             PreparedKind::CliCreate {
@@ -2738,6 +2667,7 @@ impl Client {
                 }),
                 handoff: None,
             },
+            capacity,
         ))
     }
 
@@ -2791,7 +2721,7 @@ impl Client {
             }
             .into());
         }
-        validate_event_buffer_capacity(config.events.buffer_capacity)?;
+        let capacity = resolve_event_buffer_capacity(config.events.buffer_capacity)?;
         Ok(PreparedSession::new(
             self.clone(),
             PreparedKind::CliResume {
@@ -2805,6 +2735,7 @@ impl Client {
                 }),
                 config: Box::new(config),
             },
+            capacity,
         ))
     }
 
@@ -2826,10 +2757,11 @@ impl Client {
         &self,
         config: ResumeSessionOptions,
     ) -> Result<PreparedSession, Error> {
-        validate_event_buffer_capacity(config.events.buffer_capacity)?;
+        let capacity = resolve_event_buffer_capacity(config.events.buffer_capacity)?;
         Ok(PreparedSession::new(
             self.clone(),
             PreparedKind::Resume(Box::new(config)),
+            capacity,
         ))
     }
 
@@ -2884,7 +2816,7 @@ impl Client {
     /// Equivalent to `prepare_resume_session(config)?.start().await`. With no
     /// active prepared subscriber at startup, routed events are retained in an
     /// ordered, unbounded bootstrap queue. The first [`Session::subscribe`]
-    /// call claims that complete prefix and switches atomically to unbounded
+    /// call claims that complete prefix and switches atomically to bounded
     /// live delivery once caught up. Later subscriptions are live-only.
     /// See [`Session::subscribe`] for ownership, cleanup, and router limits.
     ///
@@ -2901,7 +2833,7 @@ impl Client {
     fn start_prepared(
         &self,
         kind: PreparedKind,
-        event_tx: crate::event_queue::EventSender,
+        event_tx: tokio::sync::broadcast::Sender<SessionEvent>,
         shutdown: CancellationToken,
     ) -> BoxFuture<'_, Result<Session, Error>> {
         match kind {
@@ -2933,7 +2865,7 @@ impl Client {
     async fn start_prepared_create(
         &self,
         mut config: CreateSessionOptions,
-        event_tx: crate::event_queue::EventSender,
+        event_tx: tokio::sync::broadcast::Sender<SessionEvent>,
         shutdown: CancellationToken,
         cli_options: Option<Value>,
         handoff: Option<CliHandoffOpen>,
@@ -3364,7 +3296,7 @@ impl Client {
     async fn start_prepared_resume(
         &self,
         mut config: ResumeSessionOptions,
-        event_tx: crate::event_queue::EventSender,
+        event_tx: tokio::sync::broadcast::Sender<SessionEvent>,
         shutdown: CancellationToken,
         mut cli_options: Option<Value>,
     ) -> Result<Session, Error> {
@@ -3493,7 +3425,7 @@ impl Client {
 
         let capabilities = Arc::new(parking_lot::RwLock::new(SessionCapabilityState::default()));
         let setup_start = Instant::now();
-        // Active prepared subscribers already retain every startup event.
+        // Active prepared subscribers retain their existing bounded delivery.
         let resume_bootstrap = (event_tx.receiver_count() == 0)
             .then(|| crate::subscription::ResumeBootstrap::new(&event_tx));
         let initialization = Some(
@@ -3715,14 +3647,14 @@ impl Client {
 /// Returned by [`Client::prepare_session`] and
 /// [`Client::prepare_resume_session`]. Its purpose is to make the session's
 /// event stream observable *before* any protocol activity starts:
-/// [`subscribe`](Self::subscribe) installs a receiver on the same event queue
+/// [`subscribe`](Self::subscribe) installs a receiver on the same broadcast
 /// channel the eventual [`Session`] uses, so events the runtime emits while
 /// `session.create` / `session.resume` is still in flight are delivered
 /// rather than dropped for lack of a receiver.
 ///
 /// # Lifecycle
 ///
-/// A prepared handle is inert. It holds only an event queue sender, a
+/// A prepared handle is inert. It holds only a broadcast sender, a
 /// cancellation token, the client handle, and the config — it performs no
 /// router registration, spawns no task, and writes nothing to the wire
 /// until [`start`](Self::start) is first polled.
@@ -3748,11 +3680,14 @@ impl Client {
 ///
 /// # Buffering
 ///
-/// Each subscription taken from this prepared handle owns an unbounded queue
-/// and receives every routed event, so a large startup burst is delivered in
-/// full whether or not the consumer drains concurrently with
-/// [`start`](Self::start). A subscription that is never read keeps its backlog
-/// in memory until it is dropped.
+/// Subscriptions taken directly from this prepared handle use the finite
+/// broadcast buffer — [`DEFAULT_EVENT_BUFFER_CAPACITY`] unless
+/// [`crate::SessionEventOptions::buffer_capacity`] overrides it. Subscribers
+/// that fall behind observe
+/// [`Lagged`](crate::subscription::Lagged) instead of applying backpressure
+/// to the event loop. Consumers that need a lossless view of a large
+/// startup burst must either configure a capacity that covers it or drain
+/// the subscription concurrently with [`start`](Self::start).
 ///
 /// If a resume starts with no active prepared subscription, the eventual
 /// [`Session`] instead retains routed startup events in the unbounded,
@@ -3774,7 +3709,7 @@ impl Client {
 pub struct PreparedSession {
     client: Client,
     kind: PreparedKind,
-    event_tx: crate::event_queue::EventSender,
+    event_tx: tokio::sync::broadcast::Sender<SessionEvent>,
     shutdown: CancellationToken,
 }
 
@@ -3802,11 +3737,12 @@ struct CliHandoffOpen {
 }
 
 impl PreparedSession {
-    fn new(client: Client, kind: PreparedKind) -> Self {
+    fn new(client: Client, kind: PreparedKind, event_buffer_capacity: usize) -> Self {
+        let (event_tx, _) = tokio::sync::broadcast::channel(event_buffer_capacity);
         Self {
             client,
             kind,
-            event_tx: crate::event_queue::EventSender::new(),
+            event_tx,
             shutdown: CancellationToken::new(),
         }
     }
@@ -3814,7 +3750,7 @@ impl PreparedSession {
     /// Subscribe to this session's events before it starts.
     ///
     /// The returned [`EventSubscription`](crate::subscription::EventSubscription)
-    /// is backed by the same event queue
+    /// is backed by the same broadcast channel
     /// [`Session::subscribe`] returns after [`start`](Self::start)
     /// succeeds, so a subscription taken here observes the full event
     /// stream from the session's first routed event onward — including
@@ -3822,16 +3758,15 @@ impl PreparedSession {
     /// [`Session::get_events`] cannot recover.
     ///
     /// May be called any number of times, and each subscriber receives its
-    /// own copy of the stream in an unbounded queue. Slow subscribers retain
-    /// their backlog in memory instead of skipping events or stalling the
-    /// event loop; the compatibility capacity option does not limit delivery.
+    /// own copy of the stream — subject to the buffering contract above. A
+    /// subscriber that falls further behind than the configured capacity
+    /// observes [`Lagged`](crate::subscription::Lagged) and skips the
+    /// events it missed, rather than stalling the session's event loop.
     /// Subscriptions taken here close if the prepared session is dropped
     /// without starting, if startup fails, or immediately on client force-stop.
     pub fn subscribe(&self) -> crate::subscription::EventSubscription {
-        crate::subscription::EventSubscription::new(self.event_tx.subscribe()).with_force_stop(
-            self.client.inner.force_stop_requested.clone(),
-            &self.client.inner.session_subscriptions,
-        )
+        crate::subscription::EventSubscription::new(self.event_tx.subscribe())
+            .with_force_stop(self.client.inner.force_stop_requested.clone())
     }
 
     /// Create or resume the session on the CLI.
@@ -4055,54 +3990,22 @@ async fn finish_session_setup(
         .initializing_session
         .as_ref()
         .expect("setup owns its initializing session");
-    if let Some(patch) = patch {
-        let mut applied_config = session.ahp_creation_config.lock().take();
-        if let Some(config) = applied_config.as_mut() {
-            if let Some(value) = patch
-                .instructions
-                .as_ref()
-                .and_then(|options| options.skip_custom_instructions)
-            {
-                config["skipCustomInstructions"] = serde_json::json!(value);
-            }
-            if let Some(value) = patch
-                .git
-                .as_ref()
-                .and_then(|options| options.coauthor_enabled)
-            {
-                config["coauthorEnabled"] = serde_json::json!(value);
-            }
-            if let Some(value) = patch
-                .tools
-                .as_ref()
-                .and_then(|options| options.manage_schedule_enabled)
-            {
-                config["manageScheduleEnabled"] = serde_json::json!(value);
-            }
-            if let Some(value) = patch
-                .skills
-                .as_ref()
-                .and_then(|options| options.included_builtin_skills.as_ref())
-            {
-                config["includedBuiltinSkills"] = serde_json::json!(value);
-            }
+    if let Some(patch) = patch
+        && let Err(error) = session.rpc().options().update(patch).await
+    {
+        if registration.delete_cloud_session_on_rejection {
+            let event_loop = session
+                .event_loop
+                .lock()
+                .take()
+                .expect("initializing session has an event loop");
+            return Err(registration
+                .cleanup_failed_setup(Some(event_loop), initialization, error)
+                .await);
         }
-        if let Err(error) = session.rpc().options().update(patch).await {
-            if registration.delete_cloud_session_on_rejection {
-                let event_loop = session
-                    .event_loop
-                    .lock()
-                    .take()
-                    .expect("initializing session has an event loop");
-                return Err(registration
-                    .cleanup_failed_setup(Some(event_loop), initialization, error)
-                    .await);
-            }
-            registration.cancel();
-            let _ = session.disconnect().await;
-            return Err(error);
-        }
-        *session.ahp_creation_config.lock() = applied_config;
+        registration.cancel();
+        let _ = session.disconnect().await;
+        return Err(error);
     }
     if let Some(provider) = session.github_token_registration.lock().as_ref() {
         provider.claim(session.id.clone());
@@ -4241,7 +4144,7 @@ fn spawn_event_loop(
     completion_observers: CompletionObservers,
     capabilities: Arc<parking_lot::RwLock<SessionCapabilityState>>,
     open_canvases: Arc<parking_lot::RwLock<Vec<OpenCanvasInstance>>>,
-    event_tx: crate::event_queue::EventSender,
+    event_tx: tokio::sync::broadcast::Sender<SessionEvent>,
     resume_bootstrap: Option<Arc<crate::subscription::ResumeBootstrap>>,
     shutdown: CancellationToken,
     external_tools_shutdown: CancellationToken,
@@ -4494,7 +4397,7 @@ async fn handle_notification(
     completion_observers: &CompletionObservers,
     capabilities: &Arc<parking_lot::RwLock<SessionCapabilityState>>,
     open_canvases: &Arc<parking_lot::RwLock<Vec<OpenCanvasInstance>>>,
-    event_tx: &crate::event_queue::EventSender,
+    event_tx: &tokio::sync::broadcast::Sender<SessionEvent>,
     resume_bootstrap: Option<&Arc<crate::subscription::ResumeBootstrap>>,
     shutdown: &CancellationToken,
     external_tools_shutdown: &CancellationToken,
@@ -4576,18 +4479,12 @@ async fn handle_notification(
         }
     }
 
-    let shared;
-    let event = if resume_bootstrap.is_some() || event_tx.receiver_count() != 0 {
-        shared = Arc::new(notification.event);
-        if let Some(bootstrap) = resume_bootstrap {
-            bootstrap.publish(event_tx, &shared);
-        } else {
-            let _ = event_tx.send(&shared);
-        }
-        shared.as_ref()
-    } else {
-        event
-    };
+    if let Some(bootstrap) = resume_bootstrap {
+        bootstrap.publish(event_tx, event.clone());
+    } else if event_tx.receiver_count() != 0 {
+        // Avoid cloning the payload for an event with no live subscribers.
+        let _ = event_tx.send(event.clone());
+    }
     if is_root_agent_event(event)
         && matches!(
             event_type,
@@ -4612,7 +4509,7 @@ async fn handle_notification(
     tracing::debug!(
         elapsed_ms = dispatch_start.elapsed().as_millis(),
         session_id = %session_id,
-        event_type = %event.event_type,
+        event_type = %notification.event.event_type,
         "Session::handle_notification dispatch"
     );
 
@@ -4625,20 +4522,21 @@ async fn handle_notification(
     // separate RPC callback. Spawn concurrently since the CLI doesn't block.
     match event_type {
         SessionEventType::ExternalToolCompleted => {
-            if let Some(request_id) = extract_request_id(&event.data)
+            if let Some(request_id) = extract_request_id(&notification.event.data)
                 && let Some(token) = pending_external_tools.lock().remove(&request_id)
             {
                 token.cancel();
             }
         }
         SessionEventType::PermissionRequested => {
-            let Some(request_id) = extract_request_id(&event.data) else {
+            let Some(request_id) = extract_request_id(&notification.event.data) else {
                 return;
             };
             // Honor the runtime's `resolvedByHook` signal — when the
             // server has already resolved the permission via a hook,
             // clients must not send a second response.
-            if event
+            if notification
+                .event
                 .data
                 .get("resolvedByHook")
                 .and_then(|v| v.as_bool())
@@ -4655,7 +4553,10 @@ async fn handle_notification(
             let client = client.clone();
             let sid = session_id.clone();
             let shutdown = shutdown.clone();
-            let data = permission_request_data(&event.data, handlers.managed_settings_enabled);
+            let data = permission_request_data(
+                &notification.event.data,
+                handlers.managed_settings_enabled,
+            );
             let span = tracing::error_span!(
                 "permission_request_handler",
                 session_id = %sid,
@@ -4720,7 +4621,8 @@ async fn handle_notification(
             );
         }
         SessionEventType::ExternalToolRequested => {
-            if event
+            if notification
+                .event
                 .data
                 .get("hasHandler")
                 .and_then(serde_json::Value::as_bool)
@@ -4728,11 +4630,11 @@ async fn handle_notification(
             {
                 return;
             }
-            let Some(request_id) = extract_request_id(&event.data) else {
+            let Some(request_id) = extract_request_id(&notification.event.data) else {
                 return;
             };
             let data: ExternalToolRequestedData =
-                match ExternalToolRequestedData::deserialize(&event.data) {
+                match ExternalToolRequestedData::deserialize(&notification.event.data) {
                     Ok(d) => d,
                     Err(e) => {
                         warn!(error = %e, "failed to deserialize external_tool.requested");
@@ -4780,11 +4682,10 @@ async fn handle_notification(
             let Some(tool_handler) = tool_handler else {
                 return;
             };
-            let agent_id = event
+            let agent_id = notification
+                .event
                 .agent_id
-                .as_ref()
-                .filter(|agent_id| !agent_id.is_empty())
-                .cloned();
+                .filter(|agent_id| !agent_id.is_empty());
             let cancellation = Arc::new(external_tools_shutdown.child_token());
             {
                 let mut pending = pending_external_tools.lock();
@@ -5004,7 +4905,7 @@ async fn handle_notification(
             // and produce duplicate prompts on the consumer side.
         }
         SessionEventType::ElicitationRequested => {
-            let Some(request_id) = extract_request_id(&event.data) else {
+            let Some(request_id) = extract_request_id(&notification.event.data) else {
                 return;
             };
             // Multi-client safety: if this client has no elicitation
@@ -5014,7 +4915,7 @@ async fn handle_notification(
                 return;
             };
             let elicitation_data: ElicitationRequestedData =
-                match ElicitationRequestedData::deserialize(&event.data) {
+                match ElicitationRequestedData::deserialize(&notification.event.data) {
                     Ok(d) => d,
                     Err(e) => {
                         warn!(error = %e, "failed to deserialize elicitation request");
@@ -5028,7 +4929,7 @@ async fn handle_notification(
                 // the form's field order and drops keys it does not model.
                 requested_schema: elicitation_data
                     .requested_schema
-                    .and(event.data.get("requestedSchema").cloned()),
+                    .and(notification.event.data.get("requestedSchema").cloned()),
                 mode: elicitation_data.mode.map(|m| match m {
                     crate::generated::session_events::ElicitationRequestedMode::Form => {
                         crate::types::ElicitationMode::Form
@@ -5043,7 +4944,8 @@ async fn handle_notification(
             };
             let request = crate::types::ElicitationRequestWithMetadata {
                 request,
-                meta: event
+                meta: notification
+                    .event
                     .data
                     .get("_meta")
                     .and_then(serde_json::Value::as_object)
@@ -5150,7 +5052,7 @@ async fn handle_notification(
             );
         }
         SessionEventType::McpOauthRequired => {
-            let Some(request_id) = extract_request_id(&event.data) else {
+            let Some(request_id) = extract_request_id(&notification.event.data) else {
                 return;
             };
             let Some(mcp_auth_handler) = handlers.mcp_auth.clone() else {
@@ -5161,15 +5063,15 @@ async fn handle_notification(
                 );
                 return;
             };
-            let data: McpOauthRequiredData = match McpOauthRequiredData::deserialize(&event.data) {
-                Ok(d) => d,
-                Err(e) => {
-                    warn!(error = %e, "failed to deserialize MCP OAuth request");
-                    return;
-                }
-            };
+            let data: McpOauthRequiredData =
+                match McpOauthRequiredData::deserialize(&notification.event.data) {
+                    Ok(d) => d,
+                    Err(e) => {
+                        warn!(error = %e, "failed to deserialize MCP OAuth request");
+                        return;
+                    }
+                };
             let runtime_refresh_supported = data.runtime_refresh_supported.unwrap_or(false);
-            let configured_scope = data.configured_scope;
             let request = McpAuthRequest {
                 request_id: data.request_id,
                 server_name: data.server_name,
@@ -5202,12 +5104,11 @@ async fn handle_notification(
                             async move {
                                 let handler_start = Instant::now();
                                 let response = mcp_auth_handler
-                                    .handle_with_configured_scope(
+                                    .handle_with_runtime_refresh(
                                         sid.clone(),
                                         request_id.clone(),
                                         request,
                                         runtime_refresh_supported,
-                                        configured_scope,
                                     )
                                     .await;
                                 tracing::debug!(
@@ -5253,13 +5154,14 @@ async fn handle_notification(
             );
         }
         SessionEventType::CommandExecute => {
-            let data: CommandExecuteData = match CommandExecuteData::deserialize(&event.data) {
-                Ok(d) => d,
-                Err(e) => {
-                    warn!(error = %e, "failed to deserialize command.execute");
-                    return;
-                }
-            };
+            let data: CommandExecuteData =
+                match CommandExecuteData::deserialize(&notification.event.data) {
+                    Ok(d) => d,
+                    Err(e) => {
+                        warn!(error = %e, "failed to deserialize command.execute");
+                        return;
+                    }
+                };
             let client = client.clone();
             let command_handlers = command_handlers.clone();
             let sid = session_id.clone();

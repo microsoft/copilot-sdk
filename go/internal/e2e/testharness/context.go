@@ -290,16 +290,27 @@ func (c *TestContext) GetRequests() ([]CapturedRequest, error) {
 func (c *TestContext) WaitForExchanges(t *testing.T, minimumCount int) []ParsedHttpExchange {
 	t.Helper()
 
+	deadline := time.Now().Add(120 * time.Second)
+	var lastErr error
+	var exchanges []ParsedHttpExchange
 	for {
-		exchanges, err := c.GetExchanges()
-		if err != nil {
-			t.Fatalf("Waiting for %d chat completion request(s): %v", minimumCount, err)
-		}
-		if len(exchanges) >= minimumCount {
+		var err error
+		exchanges, err = c.GetExchanges()
+		if err == nil && len(exchanges) >= minimumCount {
 			return exchanges
+		}
+		lastErr = err
+		if !time.Now().Before(deadline) {
+			break
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
+
+	if lastErr != nil {
+		t.Fatalf("Timed out waiting for %d chat completion request(s): %v", minimumCount, lastErr)
+	}
+	t.Fatalf("Timed out waiting for %d chat completion request(s); captured %d", minimumCount, len(exchanges))
+	return nil
 }
 
 // SetCopilotUserByToken registers a per-token user configuration on the proxy.

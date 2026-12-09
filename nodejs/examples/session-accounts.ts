@@ -2,10 +2,10 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *--------------------------------------------------------------------------------------------*/
 
-import type { CopilotClient } from "../src/index.js";
+import type { CopilotSession } from "../src/index.js";
 
-export async function readSharedAccounts(client: CopilotClient) {
-    const accounts = await client.rpc.account.list();
-    console.log(`Available shared accounts: ${accounts.length}`);
+export async function readSessionAccounts(session: CopilotSession) {
+    const accounts = await session.rpc.accounts.list({ refresh: true });
+    console.log(`Available session accounts: ${accounts.length}`);
     return accounts;
 }

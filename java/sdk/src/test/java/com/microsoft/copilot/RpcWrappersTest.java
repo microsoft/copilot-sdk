@@ -9,7 +9,6 @@ import com.microsoft.copilot.rpc.CopilotClientOptions;
 import com.microsoft.copilot.rpc.CopilotClientMode;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static com.microsoft.copilot.ExpectedExceptionLogs.assertThrows;
 
 import java.lang.reflect.RecordComponent;
 import java.nio.charset.StandardCharsets;
@@ -63,7 +62,6 @@ import com.microsoft.copilot.generated.rpc.SessionModelSwitchToParams;
 import com.microsoft.copilot.generated.rpc.SessionOptionsUpdateParams;
 import com.microsoft.copilot.generated.rpc.SessionPermissionsManagedReviewRequiredParams;
 import com.microsoft.copilot.generated.rpc.SessionRpc;
-import com.microsoft.copilot.generated.rpc.SessionToolsExecuteParams;
 import com.microsoft.copilot.generated.rpc.SessionToolsUpdateSubagentSettingsParams;
 import com.microsoft.copilot.generated.rpc.SessionUpdateAgentOptions;
 import com.microsoft.copilot.generated.rpc.SessionUpdateExecutionOptions;
@@ -89,7 +87,6 @@ import com.microsoft.copilot.rpc.PermissionRequestResult;
  * ID.</li>
  * </ul>
  */
-@CaptureExpectedExceptions
 class RpcWrappersTest {
 
     @Test
@@ -157,31 +154,6 @@ class RpcWrappersTest {
 
         assertEquals(1, stub.calls.size());
         assertEquals("models.list", stub.calls.get(0).method());
-    }
-
-    @Test
-    void authChange_keeps_every_quota_snapshot_category() throws Exception {
-        var mapper = JsonRpcClient.getObjectMapper();
-        var params = mapper.readTree("""
-                {
-                  "authInfo": {
-                    "type": "user",
-                    "host": "https://github.com",
-                    "login": "octocat",
-                    "copilotUser": {
-                      "login": "octocat",
-                      "quota_snapshots": {
-                        "chat": { "remaining": 3, "unlimited": false },
-                        "other": { "remaining": 7 }
-                      }
-                    }
-                  }
-                }
-                """);
-
-        var notification = AuthChange.fromParams(params);
-
-        assertEquals(params.get("authInfo"), mapper.valueToTree(notification.authInfo()));
     }
 
     @Test
@@ -840,30 +812,6 @@ class RpcWrappersTest {
         }
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"\"ok\"",
-            "{\"resultType\":\"failure\",\"textResultForLlm\":\"Tool 'missing' is not available.\",\"error\":\"tool not available\"}"})
-    @AllowCopilotExperimental
-    void copilotSession_tools_execute_returns_the_tool_result(String wireResult) throws Exception {
-        var expected = JsonRpcClient.getObjectMapper().readTree(wireResult);
-        try (var sockets = new SocketPair()) {
-            var stub = sockets.stubServer();
-            var session = new CopilotSession("sess-tools", sockets.client());
-            try {
-                CompletableFuture<?> future = session.getRpc().tools
-                        .execute(SessionToolsExecuteParams.builder().name("missing").arguments(Map.of()).build());
-                var request = stub.readOneMessage();
-                assertEquals("session.tools.execute", request.get("method").asText());
-                assertEquals("sess-tools", request.get("params").get("sessionId").asText());
-                stub.respond(request, expected);
-
-                assertEquals(expected, future.get(3, TimeUnit.SECONDS));
-            } finally {
-                session.forceStopLocally();
-            }
-        }
-    }
-
     @Test
     void copilotSession_compact_invokes_session_history_compact() throws Exception {
         var mapper = JsonRpcClient.getObjectMapper();
@@ -908,12 +856,10 @@ class RpcWrappersTest {
             assertNotSame(before, after, "getRpc() must return a new instance after sessionId changes");
 
             // Confirm the new instance uses the new sessionId
-            var future = after.agent.list();
+            after.agent.list();
             var sent = stub.readOneMessage();
             assertEquals("session.agent.list", sent.get("method").asText());
             assertEquals("new-id", sent.get("params").get("sessionId").asText());
-            stub.respond(sent, JsonRpcClient.getObjectMapper().readTree("{\"agents\":[]}"));
-            future.get(3, TimeUnit.SECONDS);
         }
     }
 
