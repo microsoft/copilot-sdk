@@ -584,7 +584,6 @@ class TestClientOptions:
                 extensions={
                     "enabled": True,
                     "sdk_path": "custom-extension-sdk",
-                    "require_repository_trust": True,
                     "identity": ExtensionInfo(
                         source="python-sdk-tests",
                         name="advanced-create-extension",
@@ -623,7 +622,6 @@ class TestClientOptions:
                 assert params["canvases"]["requestRenderer"] is True
                 assert params["extensions"]["enabled"] is True
                 assert params["extensions"]["sdkPath"] == "custom-extension-sdk"
-                assert params["extensions"]["requireRepositoryTrust"] is True
                 assert params["extensions"]["identity"]["name"] == "advanced-create-extension"
                 assert params["canvases"]["definitions"][0]["id"] == "advanced-create-canvas"
                 assert params["inference"]["providers"][0]["name"] == "create-provider"
@@ -760,7 +758,6 @@ class TestClientOptions:
                         )
                     ]
                 },
-                extensions={"require_repository_trust": True},
                 permissions={"on_request": PermissionHandler.approve_all},
                 mcp={"oauth_token_storage": "persistent"},
             )
@@ -780,7 +777,6 @@ class TestClientOptions:
                 assert params["tools"]["largeOutput"]["maxSizeBytes"] == 2048
                 assert params["tools"]["largeOutput"]["outputDir"] == output_directory
                 assert params["state"]["memory"]["enabled"] is False
-                assert params["extensions"]["requireRepositoryTrust"] is True
                 assert "remoteSession" not in params
 
                 open_canvas = params["canvases"]["open"][0]

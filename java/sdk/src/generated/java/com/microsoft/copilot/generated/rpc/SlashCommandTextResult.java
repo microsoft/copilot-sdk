@@ -48,10 +48,6 @@ public final class SlashCommandTextResult extends SlashCommandInvocationResult {
     @JsonProperty("sandboxSessionChange")
     private SandboxSessionChange sandboxSessionChange;
 
-    /** Resolved directory granted by this invocation. Does not include grants made by other callers or confer repository-hook trust. */
-    @JsonProperty("directoryGranted")
-    private String directoryGranted;
-
     public String getText() { return text; }
     public void setText(String text) { this.text = text; }
 
@@ -66,9 +62,6 @@ public final class SlashCommandTextResult extends SlashCommandInvocationResult {
 
     public SandboxSessionChange getSandboxSessionChange() { return sandboxSessionChange; }
     public void setSandboxSessionChange(SandboxSessionChange sandboxSessionChange) { this.sandboxSessionChange = sandboxSessionChange; }
-
-    public String getDirectoryGranted() { return directoryGranted; }
-    public void setDirectoryGranted(String directoryGranted) { this.directoryGranted = directoryGranted; }
 
 
     /**
@@ -89,7 +82,6 @@ public final class SlashCommandTextResult extends SlashCommandInvocationResult {
         private Boolean preserveAnsi;
         private Boolean runtimeSettingsChanged;
         private SandboxSessionChange sandboxSessionChange;
-        private String directoryGranted;
 
         /**
          * Sets the {@code text} property.
@@ -147,17 +139,6 @@ public final class SlashCommandTextResult extends SlashCommandInvocationResult {
         }
 
         /**
-         * Sets the {@code directoryGranted} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
-         */
-        public Builder directoryGranted(String value) {
-            this.directoryGranted = value;
-            return this;
-        }
-
-        /**
          * Builds a variant after checking required property presence.
          * @return a new variant
          * @throws IllegalStateException if a required property is missing
@@ -171,7 +152,6 @@ public final class SlashCommandTextResult extends SlashCommandInvocationResult {
             instance.setPreserveAnsi(preserveAnsi);
             instance.setRuntimeSettingsChanged(runtimeSettingsChanged);
             instance.setSandboxSessionChange(sandboxSessionChange);
-            instance.setDirectoryGranted(directoryGranted);
             return instance;
         }
     }

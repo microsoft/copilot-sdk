@@ -602,11 +602,21 @@ fn corrupt_or_unmarked_install_is_rejected() {
         &marker,
         bytes.len() as u64
     ));
+}
 
-    // Full size with a matching marker, but not a valid executable image.
-    fs::write(&final_path, vec![0u8; bytes.len()]).expect("write garbage");
+#[test]
+fn invalid_image_header_is_rejected() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let final_path = dir.path().join("copilot-bin");
+    let marker = marker_path(dir.path());
+
+    // Right size, has a marker, but the bytes are not a valid image.
+    let garbage = vec![0u8; 4096];
+    fs::write(&final_path, &garbage).expect("write garbage");
+    write_marker(&marker, garbage.len() as u64).expect("marker");
+
     assert!(
-        !existing_install_is_valid(&final_path, &marker, bytes.len() as u64),
+        !existing_install_is_valid(&final_path, &marker, garbage.len() as u64),
         "a non-executable image must be rejected even with a matching marker"
     );
 }
@@ -793,13 +803,13 @@ fn runtime_cold_install_and_warm_reuse_preserve_bytes_and_modes() {
 
 #[cfg(has_bundled_cli)]
 #[test]
-fn runtime_repairs_truncation_and_extra_bytes() {
+fn runtime_repairs_same_size_corruption_truncation_and_extra_bytes() {
     let dir = tempfile::tempdir().unwrap();
     let archive = runtime_fixture(&[]);
     let runtime = dir.path().join(RUNTIME_NODE_NAME);
     install_runtime(dir.path(), &archive).unwrap();
 
-    for corrupt in [b"run".as_slice(), b"", b"runtime plus garbage"] {
+    for corrupt in [b"runtimX".as_slice(), b"run", b"", b"runtime plus garbage"] {
         fs::write(&runtime, corrupt).unwrap();
         install_runtime(dir.path(), &archive).unwrap();
         assert_eq!(fs::read(&runtime).unwrap(), b"runtime");

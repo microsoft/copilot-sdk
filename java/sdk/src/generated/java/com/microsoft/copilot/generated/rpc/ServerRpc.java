@@ -41,8 +41,6 @@ public final class ServerRpc {
     public final ServerMemoriesApi memories;
     /** API methods for the {@code secrets} namespace. */
     public final ServerSecretsApi secrets;
-    /** API methods for the {@code debug} namespace. */
-    final ServerDebugApi debug;
     /** API methods for the {@code git} namespace. */
     final ServerGitApi git;
     /** API methods for the {@code providers} namespace. */
@@ -157,7 +155,6 @@ public final class ServerRpc {
         this.sessions = new ServerSessionsApi(caller);
         this.memories = new ServerMemoriesApi(caller);
         this.secrets = new ServerSecretsApi(caller);
-        this.debug = new ServerDebugApi(caller);
         this.git = new ServerGitApi(caller);
         this.providers = new ServerProvidersApi(caller);
         this.localModels = new ServerLocalModelsApi(caller);

@@ -178,9 +178,6 @@ func (options *SessionInferenceOptions) UnmarshalJSON(data []byte) error {
 
 // SessionFilesystemOptions configures session filesystem.
 type SessionFilesystemOptions struct {
-	// TrustWorkingDirectory declares current host trust before resume loads workspace
-	// configuration. Resume accepts only "session"; re-supply it after runtime restart.
-	TrustWorkingDirectory ResumeWorkingDirectoryTrust
 	// AdditionalDirectories are directories the agent may access beyond WorkingDirectory.
 	// Relative paths are resolved against WorkingDirectory. Re-supply them when resuming.
 	AdditionalDirectories []string
@@ -456,10 +453,7 @@ type SessionMCPOptions struct {
 	// Servers configures MCP servers for the session
 	Servers map[string]MCPServerConfig
 	// OAuthTokenStorage controls how MCP OAuth tokens are stored for this session.
-	// When unset, [ModeEmpty] sends "in-memory". In other modes, resuming a
-	// session that is still loaded keeps its current storage. For new or cold-resumed
-	// CLI server sessions, grants are shared through the server's configuration home:
-	// --config-dir, then COPILOT_HOME, then ~/.copilot.
+	// When empty, the runtime default ("in-memory") is used.
 	OAuthTokenStorage string
 	// AuthClientIDMetadataURL identifies the host for MCP OAuth authorization.
 	// When empty, no host identity is supplied.
@@ -702,13 +696,6 @@ type SessionExtensionOptions struct {
 	// root), the host injects the override into every forked extension; invalid or
 	// missing paths fall back to the bundled SDK silently.
 	SDKPath *string
-	// RequireRepositoryTrust requires repository trust before loading extensions
-	// authorized by repository configuration. Omission uses legacy launch approval
-	// on create and cold resume, but preserves the loaded value on warm resume;
-	// re-supply it after a runtime restart. Grant trust on create with
-	// Filesystem.TrustWorkingDirectory, or mid-session through folder-trust RPCs
-	// followed by Extensions.Reconcile.
-	RequireRepositoryTrust *bool
 	// Identity identifies the stable extension providing this session's canvases.
 	Identity *ExtensionInfo
 }
@@ -1016,7 +1003,6 @@ func (options *CreateSessionOptions) normalize() *sessionOptions {
 		RequestCanvasRenderer:              options.Canvases.RequestRenderer,
 		RequestExtensions:                  options.Extensions.Enabled,
 		ExtensionSDKPath:                   options.Extensions.SDKPath,
-		RequireRepositoryTrust:             options.Extensions.RequireRepositoryTrust,
 		CanvasHandler:                      options.Canvases.Handler,
 		ExtensionInfo:                      options.Extensions.Identity,
 		CanvasProvider:                     options.Canvases.Provider,
@@ -1108,7 +1094,6 @@ func (options *ResumeSessionOptions) normalize() *resumeOptions {
 		return &resumeOptions{}
 	}
 	result := &resumeOptions{
-		TrustWorkingDirectory:              options.Filesystem.TrustWorkingDirectory,
 		OnPermissionRequestWithEnvelope:    options.Permissions.OnRequestWithEnvelope,
 		OnMCPAuthWithConfiguredScope:       options.MCP.OnAuthWithConfiguredScope,
 		OnMCPAuthRuntimeRefresh:            options.MCP.OnAuthRuntimeRefresh,
@@ -1212,7 +1197,6 @@ func (options *ResumeSessionOptions) normalize() *resumeOptions {
 		RequestCanvasRenderer:              options.Canvases.RequestRenderer,
 		RequestExtensions:                  options.Extensions.Enabled,
 		ExtensionSDKPath:                   options.Extensions.SDKPath,
-		RequireRepositoryTrust:             options.Extensions.RequireRepositoryTrust,
 		CanvasHandler:                      options.Canvases.Handler,
 		ExtensionInfo:                      options.Extensions.Identity,
 		CanvasProvider:                     options.Canvases.Provider,
@@ -1271,7 +1255,6 @@ var sessionWireGroups = map[string][]string{
 	"requestCanvasRenderer":              {"canvases", "requestRenderer"},
 	"requestExtensions":                  {"extensions", "enabled"},
 	"extensionSdkPath":                   {"extensions", "sdkPath"},
-	"requireRepositoryTrust":             {"extensions", "requireRepositoryTrust"},
 	"extensionInfo":                      {"extensions", "identity"},
 	"canvasProvider":                     {"canvases", "provider"},
 	"commands":                           {"interaction", "commands"},

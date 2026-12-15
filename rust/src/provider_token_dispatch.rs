@@ -108,7 +108,7 @@ async fn get_token(
                 client,
                 request.id,
                 error_codes::INTERNAL_ERROR,
-                error.as_str(),
+                &error.to_string(),
             )
             .await;
             return;

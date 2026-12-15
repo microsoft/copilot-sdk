@@ -3329,7 +3329,6 @@ func toolDefinitionsForWire(tools []Tool) []sdkToolDefinition {
 			}
 			definition.Namespace = &namespace
 		}
-		definition.TargetBinding = tool.TargetBinding
 		definitions = append(definitions, definition)
 	}
 	return definitions

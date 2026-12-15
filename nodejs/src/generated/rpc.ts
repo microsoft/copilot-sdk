@@ -98,202 +98,6 @@ export type AuthInfoType =
   /** Authentication from a Copilot API token. */
   | "copilot-api-token";
 /**
- * Provider and optional identity for a connection-owned authentication flow.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "AccountAuthenticateBeginRequest".
- */
-/** @experimental */
-export type AccountAuthenticateBeginRequest =
-  | {
-      /**
-       * Account provider to authenticate.
-       */
-      kind: "gitHub";
-      /**
-       * Authorization method; omitted means web.
-       */
-      method?: AuthenticateMethod;
-    }
-  | {
-      /**
-       * Account provider to authenticate.
-       */
-      kind: "gitHubEnterpriseCloud";
-      /**
-       * GitHub Enterprise Cloud hostname or URL.
-       */
-      host: string;
-      /**
-       * Authorization method; omitted means web.
-       */
-      method?: AuthenticateMethod;
-    }
-  | {
-      /**
-       * Account provider to authenticate.
-       */
-      kind: "entra";
-      /**
-       * Existing Entra account to authenticate, if one was selected.
-       */
-      accountId?: string;
-      /**
-       * When to prompt; omitted means silent then interactive.
-       */
-      interaction?: AuthenticateInteraction;
-    }
-  | {
-      /**
-       * Account provider to authenticate.
-       */
-      kind: "entraEmu";
-      /**
-       * The saved Entra base account to use.
-       */
-      baseAccountId: string;
-      /**
-       * When to prompt; omitted means silent then interactive.
-       */
-      interaction?: AuthenticateInteraction;
-    }
-  | {
-      /**
-       * Account provider to authenticate.
-       */
-      kind: "microsoft365Copilot";
-      /**
-       * The saved Entra base account to use.
-       */
-      baseAccountId: string;
-    };
-/**
- * How to authorize a GitHub account; defaults to web.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "AuthenticateMethod".
- */
-/** @experimental */
-export type AuthenticateMethod =
-  /** Browser authorization with a loopback callback. */
-  | "web"
-  /** Authorize a code at the GitHub device verification URL. */
-  | "device-code";
-/**
- * When Microsoft authentication can interact with the user; defaults to silentThenInteractive.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "AuthenticateInteraction".
- */
-/** @experimental */
-export type AuthenticateInteraction =
-  /** Do not prompt the user. */
-  | "silentOnly"
-  /** Use a cached credential if possible, otherwise prompt. */
-  | "silentThenInteractive"
-  /** Prompt even if the credential is available silently. */
-  | "forceInteractive";
-/**
- * The terminal authentication failure reason.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "AccountAuthenticateFailure".
- */
-/** @experimental */
-export type AccountAuthenticateFailure =
-  /** The provider needs user interaction. */
-  | "interaction-required"
-  /** The user or calling connection cancelled authentication. */
-  | "cancelled"
-  /** The user declined plaintext credential storage. */
-  | "storage-declined"
-  /** Tenant policy denies this provider. */
-  | "tenant-denied"
-  /** GitHub could not verify the account due to a temporary failure. */
-  | "github-verification-unavailable"
-  /** The requested account or provider is unavailable. */
-  | "unavailable"
-  /** Authentication failed for another reason. */
-  | "other";
-/**
- * The next action or terminal result of a connection-owned authentication flow.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "AccountAuthenticateStep".
- */
-/** @experimental */
-export type AccountAuthenticateStep =
-  | {
-      /**
-       * Authentication step variant discriminator.
-       */
-      kind: "open-url";
-      /**
-       * URL to open in a browser.
-       */
-      url: string;
-    }
-  | {
-      /**
-       * Authentication step variant discriminator.
-       */
-      kind: "device-code";
-      /**
-       * Short code the user enters in their browser.
-       */
-      userCode: string;
-      /**
-       * Verification URL for the code.
-       */
-      verificationUri: string;
-      /**
-       * Time until the code expires, in seconds.
-       */
-      expiresIn: number;
-      /**
-       * Minimum polling interval, in seconds.
-       */
-      interval: number;
-    }
-  | {
-      /**
-       * Authentication step variant discriminator.
-       */
-      kind: "plaintext-consent-required";
-    }
-  | {
-      /**
-       * Authentication step variant discriminator.
-       */
-      kind: "completed";
-      /**
-       * Credential-free metadata for the saved account.
-       */
-      account: Account;
-    }
-  | {
-      /**
-       * Authentication step variant discriminator.
-       */
-      kind: "failed";
-      /**
-       * Machine-readable failure reason.
-       */
-      reason: AccountAuthenticateFailure;
-      /**
-       * Human-readable explanation.
-       */
-      message: string;
-    };
-/**
- * The selected account, or null when none is active.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "AccountGetActiveResult".
- */
-/** @experimental */
-export type AccountGetActiveResult = Account | null;
-/**
  * Known shared accounts, one entry per canonical account identifier.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -477,6 +281,14 @@ export type AccountLogoutRequest = AccountLogoutRequest1 & AccountLogoutRequest2
 export type AccountLogoutRequest1 = {
   [k: string]: unknown | undefined;
 };
+/**
+ * The selected account, or null when none is active.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "AccountsGetActiveResult".
+ */
+/** @experimental */
+export type AccountsGetActiveResult = Account | null;
 /**
  * The transaction step requested from the embedding host.
  *
@@ -881,10 +693,6 @@ export type AhpConnectionTransport =
        * Target environment identifier.
        */
       environmentId: string;
-      /**
-       * Saved GitHub.com account to use for this connection's reauthorization retry.
-       */
-      gitHubAccountId?: string | null;
     };
 /**
  * An event from the runtime-owned protocol engine.
@@ -1089,6 +897,44 @@ export type AuthInfo =
   | GhCliAuthInfo
   | ApiKeyAuthInfo;
 /**
+ * A provider a consumer may interactively sign in with.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "LoginProviderKind".
+ */
+/** @experimental */
+export type LoginProviderKind =
+  /** OAuth github.com sign-in, in the browser (web loopback + PKCE) or by device code — see the login method. */
+  | "gitHub"
+  /** A GitHub Enterprise Cloud account on a non-github.com host, e.g. *.ghe.com; the host is supplied interactively through the input-required step. */
+  | "gitHubEnterpriseCloud"
+  /** Microsoft Entra sign-in that derives service accounts from a base identity. */
+  | "entra";
+/**
+ * How an interactive GitHub login is authorized.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "AuthLoginMethod".
+ */
+/** @experimental */
+export type AuthLoginMethod =
+  /** Browser authorization with a loopback callback; the flow surfaces an `open-url` step. */
+  | "web"
+  /** OAuth device authorization; the flow surfaces a `device-code` step with a one-time code, for terminals whose browser cannot reach a loopback callback. */
+  | "device-code";
+/**
+ * How an interactive provider login should choose its base identity.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "AuthLoginMode".
+ */
+/** @experimental */
+export type AuthLoginMode =
+  /** Use normal provider behavior, optionally pinned to accountId. */
+  | "default"
+  /** Explicitly ask the provider to present its account-selection UI instead of serving from a retained identity. */
+  | "selectAccount";
+/**
  * One step in an interactive login flow. The consumer acts on the step and calls advance to proceed. Browser-open is encoded as two distinct steps by design: `open-url` is CONSUMER-driven (the provider surfaces the authorize URL and the consumer opens it — github.com/GHEC web), while `needs-interaction` is PROVIDER-driven (the provider opens the browser or broker UI itself and does not surface a URL — Entra). A device-code flow surfaces its one-time code as `device-code`; the consumer shows the code, may open the verification URI, and calls advance, which resolves once the user has authorized the device.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -1186,20 +1032,6 @@ export type AuthLoginResultStatus =
   | "needs-account-selection"
   /** The user declined plaintext persistence. */
   | "declined";
-/**
- * A provider a consumer may interactively sign in with.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "LoginProviderKind".
- */
-/** @experimental */
-export type LoginProviderKind =
-  /** OAuth github.com sign-in, in the browser (web loopback + PKCE) or by device code — see the login method. */
-  | "gitHub"
-  /** A GitHub Enterprise Cloud account on a non-github.com host, e.g. *.ghe.com; the host is supplied interactively through the input-required step. */
-  | "gitHubEnterpriseCloud"
-  /** Microsoft Entra sign-in that derives service accounts from a base identity. */
-  | "entra";
 /**
  * Authentication providers offered for interactive login.
  *
@@ -1330,20 +1162,6 @@ export type ProviderConfigType =
  */
 /** @experimental */
 export type AzureMlStatusResult = AzureMlDownloadStatus | null;
-/**
- * The forge that hosts a target.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "TargetProvider".
- */
-/** @experimental */
-export type TargetProvider =
-  /** GitHub, including GitHub Enterprise Server and GitHub Enterprise Cloud with data residency. */
-  | "github"
-  /** Azure DevOps. */
-  | "azure_devops"
-  /** Another forge. */
-  | "other";
 /**
  * Root JSON Schema type for a built-in tool input.
  *
@@ -1978,8 +1796,6 @@ export type CatalogCapability =
   | "agent-plugin-confirmed-installation"
   /** Understands catalog.planInstallFromReference, which plans installing whatever resource an Agent Finder materialisation reference pins. It plans only kinds whose installation capability the caller also requires: skill-confirmed-installation for Skills, agent-plugin-confirmed-installation for Agent Plugins. Advertised only by runtimes with the Skill installation engine linked. */
   | "catalog-reference-installation"
-  /** Extends catalog-reference-installation so catalog.planInstallFromReference also plans a materialisation reference that pins an MCP server, returning an mcp-install-planned outcome that continues through mcp.prepareInstall and mcp.applyInstall. Requires catalog-reference-installation and mcp-confirmed-remote-installation, and is honoured only when the caller requires all three. Callers that omit it keep receiving unsupported-resource for an MCP reference. Advertised only when the MCP installation engine is linked. */
-  | "catalog-reference-mcp-installation"
   /** Understands catalog.getSavedFeed and catalog.getGeneratedFeed, which retrieve a saved or generated feed with entries projected exactly like catalog.search candidates. Requires catalog-search-credential-required; add catalog-search-session-bound to bind the retrieval to a selected session. */
   | "catalog-feeds"
   /** Understands the optional `categories` filter on catalog.search, which the runtime forwards to the catalog authority. Required to send the filter, so an older runtime refuses the request instead of silently returning unfiltered results. */
@@ -2286,12 +2102,6 @@ export type CatalogReferenceInstallationFailureReason =
   | "invalid-skill"
   /** The plugin manifest is not a valid plugin manifest, or the bundle has another manifest that would take precedence over the reviewed one. */
   | "invalid-plugin"
-  /** The MCP server entrypoint is not a valid MCP server description. Reported only to callers that require catalog-reference-mcp-installation. */
-  | "invalid-mcp-server"
-  /** The MCP server offers no remote choice this runtime can install, such as one that only advertises a local, package or stdio transport. Reported only to callers that require catalog-reference-mcp-installation. */
-  | "unsupported-choice"
-  /** MCP install choices could not be enumerated, so nothing was planned. Reported only to callers that require catalog-reference-mcp-installation. */
-  | "planning-unavailable"
   /** The entrypoint exceeds the bounded complete review size. */
   | "review-too-large"
   /** A resource with the same identity or install location already exists. */
@@ -2325,20 +2135,6 @@ export type CatalogReferenceInstallationOutcome =
        * Reference planning outcome discriminator naming the planned kind.
        */
       kind: "plugin-install-planned";
-    }
-  | {
-      /**
-       * Prepared MCP install plan, in the same shape mcp.planInstall returns.
-       */
-      plan: McpInstallPlan;
-      /**
-       * Pinned server description the plan was reviewed from. Pass it unchanged as the source of mcp.prepareInstall.
-       */
-      source: McpServerCardReference;
-      /**
-       * Reference planning outcome discriminator naming the planned kind.
-       */
-      kind: "mcp-install-planned";
     }
   | {
       /**
@@ -2544,186 +2340,6 @@ export type PluginInstallationMcpTransport =
   /** A command the plugin runs on this machine. */
   | "local";
 /**
- * One eligible way to run the server, represented as a tagged package or remote variant so package identity and endpoint states cannot contradict the install method.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpPlanTransportChoice".
- */
-/** @experimental */
-export type McpPlanTransportChoice = McpPlanTransportChoicePackage | McpPlanTransportChoiceRemote;
-/**
- * Transport exposed by a locally launched package
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpPlanPackageTransport".
- */
-/** @experimental */
-export type McpPlanPackageTransport =
-  /** A locally launched process spoken to over standard input and output. */
-  "stdio";
-/**
- * Discriminator for a package-backed transport choice
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpPlanPackageInstallMethod".
- */
-/** @experimental */
-export type McpPlanPackageInstallMethod = /** Install and run a local package. */ "package";
-/**
- * One non-secret value a transport choice needs, represented as a scalar or enumerated variant so enum values cannot be missing or attached to another type.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpPlanRequiredValue".
- */
-/** @experimental */
-export type McpPlanRequiredValue = McpPlanRequiredValueScalar | McpPlanRequiredValueEnum;
-/**
- * Discriminator for a scalar required value
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpPlanRequiredValueScalarKind".
- */
-/** @experimental */
-export type McpPlanRequiredValueScalarKind = /** The value uses one scalar type. */ "scalar";
-/**
- * Where a required value is applied when the planned server is launched
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpPlanValueCategory".
- */
-/** @experimental */
-export type McpPlanValueCategory =
-  /** Set as an environment variable on the launched process. */
-  | "environment-variable"
-  /** Passed to the runtime that launches the package. */
-  | "runtime-argument"
-  /** Passed to the packaged server itself. */
-  | "package-argument"
-  /** Sent as a request header to a remote endpoint. */
-  | "header"
-  /** Substituted into the remote endpoint URL. */
-  | "url-variable";
-/**
- * Scalar type a required value must conform to
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpPlanScalarValueType".
- */
-/** @experimental */
-export type McpPlanScalarValueType =
-  /** Free text. */
-  | "string"
-  /** A number. */
-  | "number"
-  /** A boolean. */
-  | "boolean"
-  /** A filesystem path. */
-  | "path";
-/**
- * Discriminator for an enumerated required value
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpPlanRequiredValueEnumKind".
- */
-/** @experimental */
-export type McpPlanRequiredValueEnumKind = /** The value uses a fixed non-empty enumeration. */ "enum";
-/**
- * Discriminator for an enumerated required value
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpPlanEnumValueType".
- */
-/** @experimental */
-export type McpPlanEnumValueType = /** One of a fixed, non-empty set of permitted values. */ "enum";
-/**
- * A runtime-assigned secret placeholder. The identifier is carried once, inside the placeholder, so it cannot contradict a separate secret-id field.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpPlanSecretReference".
- */
-/** @experimental */
-export type McpPlanSecretReference = string;
-/**
- * Transport exposed by a remote endpoint
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpPlanRemoteTransport".
- */
-/** @experimental */
-export type McpPlanRemoteTransport =
-  /** An HTTP endpoint. */
-  | "http"
-  /** A streamable HTTP endpoint. */
-  | "streamable-http"
-  /** A server-sent events endpoint. */
-  | "sse";
-/**
- * Discriminator for a remote-endpoint transport choice
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpPlanRemoteInstallMethod".
- */
-/** @experimental */
-export type McpPlanRemoteInstallMethod = /** Connect to a remote endpoint. */ "remote";
-/**
- * Configuration scope an MCP install plan targets
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpPlanScope".
- */
-/** @experimental */
-export type McpPlanScope = /** The user's own MCP configuration. */ "user";
-/**
- * What policy decided for a planned server
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpPlanPolicyDecision".
- */
-/** @experimental */
-export type McpPlanPolicyDecision =
-  /** Policy permits the server. */
-  | "allowed"
-  /** Policy forbids the server, so the plan cannot be applied. */
-  | "blocked"
-  /** Policy permits the server only after an explicit approval. */
-  | "requires-approval";
-/**
- * Whether a planned configuration change would create or modify an entry
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpPlanConfigurationOperation".
- */
-/** @experimental */
-export type McpPlanConfigurationOperation =
-  /** Creates a configuration entry that does not exist yet. */
-  | "add"
-  /** Modifies a configuration entry that already exists. */
-  | "update";
-/**
- * A card supplied directly by the caller. Exactly one of a URL or embedded data, encoded structurally so neither both nor neither can be expressed.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpServerCardReference".
- */
-/** @experimental */
-export type McpServerCardReference = McpServerCardUrl | McpServerCardEmbedded;
-/**
- * Discriminator for a URL-backed MCP server card
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpServerCardUrlKind".
- */
-/** @experimental */
-export type McpServerCardUrlKind = /** Retrieve the card from its URL. */ "url";
-/**
- * Discriminator for an embedded MCP server card
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpServerCardEmbeddedKind".
- */
-/** @experimental */
-export type McpServerCardEmbeddedKind = /** Use the embedded card document. */ "embedded";
-/**
  * Planning result for a materialisation reference with the honoured contract, or a typed refusal.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -2748,19 +2364,6 @@ export type CatalogReferenceInstallationResult =
   | CatalogNegotiationRefusedError
   | CatalogInvalidRequestError
   | CatalogNetworkFailureError;
-/**
- * Kind of unconsumed catalog handle to discard.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "CatalogReleasableHandleKind".
- */
-/** @experimental */
-/** @internal */
-export type CatalogReleasableHandleKind =
-  /** A search candidate handle. */
-  | "candidate"
-  /** An installation plan handle. */
-  | "plan";
 /**
  * Outcome of catalog.getGeneratedFeed: the feed with its entries, or one typed refusal. An entry that cannot be presented never fails the feed.
  *
@@ -3084,36 +2687,6 @@ export type ConnectorAvailability =
   | "disabled"
   /** The session has no eligible host-owned GitHub account or does not support local Connector projection. */
   | "unavailable";
-/**
- * Canonical upstream MCP HTTPS endpoints without userinfo, query, or fragment, normalized from catalog metadata. A one-entry region map remains regional. Informational only, never a connection routing setting.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ConnectorEndpoints".
- */
-/** @experimental */
-export type ConnectorEndpoints =
-  | {
-      /**
-       * Whether the catalog declares one upstream URL or a region/provider site map.
-       */
-      kind: "single";
-      /**
-       * Canonical upstream MCP HTTPS URL without userinfo, query, or fragment.
-       */
-      url: string;
-    }
-  | {
-      /**
-       * Whether the catalog declares one upstream URL or a region/provider site map.
-       */
-      kind: "regional";
-      /**
-       * Canonical upstream MCP HTTPS URLs without userinfo, query, or fragment, keyed by region/provider site code.
-       */
-      regions: {
-        [k: string]: string | undefined;
-      };
-    };
 /**
  * Authoritative service connection state for one Connector.
  *
@@ -4641,6 +4214,22 @@ export type FileLogOperation =
   /** Writes an END-GROUP record at informational severity or the supplied group level. */
   | "endGroup";
 /**
+ * Existing persisted file-change classification.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "ForgeProposalChangeType".
+ */
+/** @experimental */
+export type ForgeProposalChangeType =
+  /** The file was added. */
+  | "added"
+  /** The file was modified. */
+  | "modified"
+  /** The file was deleted. */
+  | "deleted"
+  /** The file was renamed. */
+  | "renamed";
+/**
  * Original proposal generation trigger.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -4674,22 +4263,6 @@ export type ForgeProposalStatus =
   | "superseded"
   /** The proposal generation failed. */
   | "failed";
-/**
- * Existing persisted file-change classification.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ForgeProposalChangeType".
- */
-/** @experimental */
-export type ForgeProposalChangeType =
-  /** The file was added. */
-  | "added"
-  /** The file was modified. */
-  | "modified"
-  /** The file was deleted. */
-  | "deleted"
-  /** The file was renamed. */
-  | "renamed";
 /**
  * The change made to a checkout file.
  *
@@ -5597,6 +5170,162 @@ export type McpInstallationReview =
        */
       action: "uninstall";
     };
+/**
+ * Configuration scope an MCP install plan targets
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpPlanScope".
+ */
+/** @experimental */
+export type McpPlanScope = /** The user's own MCP configuration. */ "user";
+/**
+ * What policy decided for a planned server
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpPlanPolicyDecision".
+ */
+/** @experimental */
+export type McpPlanPolicyDecision =
+  /** Policy permits the server. */
+  | "allowed"
+  /** Policy forbids the server, so the plan cannot be applied. */
+  | "blocked"
+  /** Policy permits the server only after an explicit approval. */
+  | "requires-approval";
+/**
+ * One eligible way to run the server, represented as a tagged package or remote variant so package identity and endpoint states cannot contradict the install method.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpPlanTransportChoice".
+ */
+/** @experimental */
+export type McpPlanTransportChoice = McpPlanTransportChoicePackage | McpPlanTransportChoiceRemote;
+/**
+ * Transport exposed by a locally launched package
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpPlanPackageTransport".
+ */
+/** @experimental */
+export type McpPlanPackageTransport =
+  /** A locally launched process spoken to over standard input and output. */
+  "stdio";
+/**
+ * Discriminator for a package-backed transport choice
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpPlanPackageInstallMethod".
+ */
+/** @experimental */
+export type McpPlanPackageInstallMethod = /** Install and run a local package. */ "package";
+/**
+ * One non-secret value a transport choice needs, represented as a scalar or enumerated variant so enum values cannot be missing or attached to another type.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpPlanRequiredValue".
+ */
+/** @experimental */
+export type McpPlanRequiredValue = McpPlanRequiredValueScalar | McpPlanRequiredValueEnum;
+/**
+ * Discriminator for a scalar required value
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpPlanRequiredValueScalarKind".
+ */
+/** @experimental */
+export type McpPlanRequiredValueScalarKind = /** The value uses one scalar type. */ "scalar";
+/**
+ * Where a required value is applied when the planned server is launched
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpPlanValueCategory".
+ */
+/** @experimental */
+export type McpPlanValueCategory =
+  /** Set as an environment variable on the launched process. */
+  | "environment-variable"
+  /** Passed to the runtime that launches the package. */
+  | "runtime-argument"
+  /** Passed to the packaged server itself. */
+  | "package-argument"
+  /** Sent as a request header to a remote endpoint. */
+  | "header"
+  /** Substituted into the remote endpoint URL. */
+  | "url-variable";
+/**
+ * Scalar type a required value must conform to
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpPlanScalarValueType".
+ */
+/** @experimental */
+export type McpPlanScalarValueType =
+  /** Free text. */
+  | "string"
+  /** A number. */
+  | "number"
+  /** A boolean. */
+  | "boolean"
+  /** A filesystem path. */
+  | "path";
+/**
+ * Discriminator for an enumerated required value
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpPlanRequiredValueEnumKind".
+ */
+/** @experimental */
+export type McpPlanRequiredValueEnumKind = /** The value uses a fixed non-empty enumeration. */ "enum";
+/**
+ * Discriminator for an enumerated required value
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpPlanEnumValueType".
+ */
+/** @experimental */
+export type McpPlanEnumValueType = /** One of a fixed, non-empty set of permitted values. */ "enum";
+/**
+ * A runtime-assigned secret placeholder. The identifier is carried once, inside the placeholder, so it cannot contradict a separate secret-id field.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpPlanSecretReference".
+ */
+/** @experimental */
+export type McpPlanSecretReference = string;
+/**
+ * Transport exposed by a remote endpoint
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpPlanRemoteTransport".
+ */
+/** @experimental */
+export type McpPlanRemoteTransport =
+  /** An HTTP endpoint. */
+  | "http"
+  /** A streamable HTTP endpoint. */
+  | "streamable-http"
+  /** A server-sent events endpoint. */
+  | "sse";
+/**
+ * Discriminator for a remote-endpoint transport choice
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpPlanRemoteInstallMethod".
+ */
+/** @experimental */
+export type McpPlanRemoteInstallMethod = /** Connect to a remote endpoint. */ "remote";
+/**
+ * Whether a planned configuration change would create or modify an entry
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpPlanConfigurationOperation".
+ */
+/** @experimental */
+export type McpPlanConfigurationOperation =
+  /** Creates a configuration entry that does not exist yet. */
+  | "add"
+  /** Modifies a configuration entry that already exists. */
+  | "update";
 /**
  * Explicit backend selection is part of the final review; failures never switch backends.
  *
@@ -7336,6 +7065,30 @@ export type McpPlanInstallSourceCandidateKind = /** Plan from a candidate return
 /** @experimental */
 export type McpPlanInstallSourceCardKind = /** Plan directly from a caller-supplied card. */ "card";
 /**
+ * A card supplied directly by the caller. Exactly one of a URL or embedded data, encoded structurally so neither both nor neither can be expressed.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpServerCardReference".
+ */
+/** @experimental */
+export type McpServerCardReference = McpServerCardUrl | McpServerCardEmbedded;
+/**
+ * Discriminator for a URL-backed MCP server card
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpServerCardUrlKind".
+ */
+/** @experimental */
+export type McpServerCardUrlKind = /** Retrieve the card from its URL. */ "url";
+/**
+ * Discriminator for an embedded MCP server card
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpServerCardEmbeddedKind".
+ */
+/** @experimental */
+export type McpServerCardEmbeddedKind = /** Use the embedded card document. */ "embedded";
+/**
  * Outcome of an mcp.planInstall call: either a normalised plan, or one typed refusal. Nothing is written in either case.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -7368,34 +7121,6 @@ export type McpPromptRole =
   | "user"
   /** A message from the assistant. */
   | "assistant";
-/**
- * How a resolved MCP registry policy filters servers.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpRegistryPolicyFilterKind".
- */
-/** @experimental */
-/** @internal */
-export type McpRegistryPolicyFilterKind =
-  /** The policy allows every server. */
-  | "noop"
-  /** The policy blocks every non-default server. */
-  | "block_all"
-  /** The policy allows only non-default servers that a configured registry lists. */
-  | "registry";
-/**
- * Severity of an MCP registry policy log message.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpRegistryPolicyLogLevel".
- */
-/** @experimental */
-/** @internal */
-export type McpRegistryPolicyLogLevel =
-  /** Diagnostic detail. */
-  | "debug"
-  /** A condition the user should see. */
-  | "warning";
 /**
  * Outcome of the sampling inference. 'success' produced a response; 'failure' encountered an error (including agent-side rejection by content filter or criteria); 'cancelled' the caller cancelled this execution via cancelSamplingExecution.
  *
@@ -7815,19 +7540,6 @@ export type ModelPickerPriceCategory =
   /** Highest relative token cost tier. */
   | "very_high";
 /**
- * The kind of a model policy enablement result.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ModelEnablePolicyResultType".
- */
-/** @experimental */
-/** @internal */
-export type ModelEnablePolicyResultType =
-  /** The policy is enabled. */
-  | "success"
-  /** The policy was not enabled. */
-  | "error";
-/**
  * Optional listing options.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -7844,34 +7556,6 @@ export type ModelListRequest =
        */
       skipCache?: boolean;
     };
-/**
- * The kind of a Copilot Free activation status.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ModelListWatchActivationStatusType".
- */
-/** @experimental */
-/** @internal */
-export type ModelListWatchActivationStatusType =
-  /** The account lists Copilot Free models. */
-  | "success"
-  /** The account did not list models after every attempt. */
-  | "timeout_warning";
-/**
- * The kind of a model-list outcome.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ModelListWatchOutcomeType".
- */
-/** @experimental */
-/** @internal */
-export type ModelListWatchOutcomeType =
-  /** The catalog was listed. */
-  | "success"
-  /** The session has no usable credentials. */
-  | "noauth"
-  /** The catalog request failed. */
-  | "error";
 /**
  * When the runtime may run an adapter without an explicit user action.
  *
@@ -8578,16 +8262,6 @@ export type PrAutoTransportMode =
   | "pollingFallback"
   /** No wake transport is currently running. */
   | "inactive";
-/**
- * A kind of host-bound session target a tool can act on.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ProtocolExternalToolBoundTarget".
- */
-/** @experimental */
-export type ProtocolExternalToolBoundTarget =
-  /** The pull request the session's host binds to the session (`boundTargets.pullRequest`). */
-  "pullRequest";
 /**
  * Controls whether the runtime may defer loading an external tool definition.
  *
@@ -11761,15 +11435,6 @@ export type ModelsHostAutoAvailabilityResult = boolean;
 /** @experimental */
 /** @internal */
 export type ExtensionsBeginProcessShutdownResult = number;
-/**
- * Whether each matching unconsumed handle was removed, in request order.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "CatalogReleaseHandlesResult".
- */
-/** @experimental */
-/** @internal */
-export type CatalogReleaseHandlesResult = boolean[];
 
 /** @experimental */
 export type SessionExtensionsSetManagementToolsEnabledResult = boolean;
@@ -11884,6 +11549,14 @@ export type SessionGitHubAuthLogoutUserResult = boolean;
  */
 /** @experimental */
 export type SessionGitHubAuthWaitForStaffModeActivationResult = boolean;
+/**
+ * Whether other signed-in accounts remain. Returns false when there is no active account to log out.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "SessionAccountsLogoutResult".
+ */
+/** @experimental */
+export type SessionAccountsLogoutResult = boolean;
 /**
  * True when the session's current managed policy requires review.
  *
@@ -12498,36 +12171,6 @@ export interface AccountAuthChangedNotification {
   selectionId?: string;
 }
 /**
- * Advance a flow, with a plaintext decision only when requested.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "AccountAuthenticateAdvanceRequest".
- */
-/** @experimental */
-export interface AccountAuthenticateAdvanceRequest {
-  /**
-   * Identifier returned by account.authenticate.begin.
-   */
-  flowId: string;
-  /**
-   * Explicit decision after a plaintext-consent-required result.
-   */
-  allowPlaintext?: boolean;
-}
-/**
- * An opaque authentication identifier owned by the SDK connection.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "AccountAuthenticateFlow".
- */
-/** @experimental */
-export interface AccountAuthenticateFlow {
-  /**
-   * Identifier returned by account.authenticate.begin.
-   */
-  flowId: string;
-}
-/**
  * An interactive account whose model provider owns its credentials. It carries no GitHub credential.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -12547,24 +12190,6 @@ export interface AccountAuthInfo {
    * Login identifying the provider-owned account.
    */
   login: string;
-}
-/**
- * Selects the credential an account read uses.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "AccountCredentialSessionRequest".
- */
-/** @experimental */
-/** @internal */
-export interface AccountCredentialSessionRequest {
-  /**
-   * A session this connection owns. Its account supplies the credential. Omission selects the connection's account.
-   *
-   * @internal
-   *
-   * @internal
-   */
-  sessionId?: string | null;
 }
 /**
  * The authentication identity whose shared wording should be rendered.
@@ -12597,6 +12222,49 @@ export interface AccountDescribeAuthInfoResult {
    * One-line description of the identity, suitable after a verb such as "Switched to".
    */
   description: string;
+}
+/**
+ * Advances a device authorization flow. A plaintext decision is accepted only after the runtime requests consent.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "AccountDeviceCodeLoginAdvanceRequest".
+ */
+/** @experimental */
+export interface AccountDeviceCodeLoginAdvanceRequest {
+  /**
+   * Identifier returned by deviceCodeLogin.begin.
+   */
+  flowId: string;
+  /**
+   * Explicit storage decision after a needs-plaintext-consent result.
+   */
+  allowPlaintext?: boolean;
+}
+/**
+ * The GitHub host to authorize through this connection's original account owner.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "AccountDeviceCodeLoginBeginRequest".
+ */
+/** @experimental */
+export interface AccountDeviceCodeLoginBeginRequest {
+  /**
+   * GitHub host for device authorization.
+   */
+  host: string;
+}
+/**
+ * An opaque device authorization identifier owned by this connection.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "AccountDeviceCodeLoginRequest".
+ */
+/** @experimental */
+export interface AccountDeviceCodeLoginRequest {
+  /**
+   * Identifier returned by deviceCodeLogin.begin.
+   */
+  flowId: string;
 }
 /**
  * Current authentication state
@@ -12996,6 +12664,19 @@ export interface AccountLogoutRequest2 {
   authInfo?: AuthIdentity;
 }
 /**
+ * Logout result indicating if more users remain
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "AccountLogoutResult".
+ */
+/** @experimental */
+export interface AccountLogoutResult {
+  /**
+   * Whether other authenticated users remain after logout
+   */
+  hasMoreUsers: boolean;
+}
+/**
  * Relay endpoints from the original account owner and its captured credential environment.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -13020,14 +12701,35 @@ export interface AccountRelayBootstrapConfig {
  * Select a signed-in account for this session.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "AccountSetActiveRequest".
+ * via the `definition` "AccountsSetActiveRequest".
  */
 /** @experimental */
-export interface AccountSetActiveRequest {
+export interface AccountsSetActiveRequest {
   /**
    * Opaque account identifier from account.list. The runtime resolves the credential and checks its eligibility for this session.
    */
   accountId: string;
+}
+/**
+ * A GitHub credential to install and persist.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "AccountsSetCredentialsRequest".
+ */
+/** @experimental */
+export interface AccountsSetCredentialsRequest {
+  /**
+   * GitHub authentication host URL.
+   */
+  host: string;
+  /**
+   * GitHub login/username for the credential.
+   */
+  login: string;
+  /**
+   * GitHub authentication token to install.
+   */
+  token: string;
 }
 /**
  * The authentication identity to enroll in Copilot Free.
@@ -13064,52 +12766,6 @@ export interface AccountSubscribeCopilotFreeResult {
    * Explanation to show the user. Present on `failed`, and optionally alongside a `subscribed` status.
    */
   message?: string;
-}
-/**
- * Advances a browser reauthorization flow. A plaintext decision is accepted only after the runtime requests consent.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "AccountWebReauthorizeAdvanceRequest".
- */
-/** @experimental */
-/** @internal */
-export interface AccountWebReauthorizeAdvanceRequest {
-  /**
-   * Identifier returned by webReauthorize.begin.
-   */
-  flowId: string;
-  /**
-   * Explicit storage decision after a needs-plaintext-consent result.
-   */
-  allowPlaintext?: boolean;
-}
-/**
- * The saved GitHub.com OAuth account to reauthorize through this connection's original account owner.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "AccountWebReauthorizeBeginRequest".
- */
-/** @experimental */
-/** @internal */
-export interface AccountWebReauthorizeBeginRequest {
-  /**
-   * Opaque credential selector returned by account.getAllUsers.
-   */
-  selectionId: string;
-}
-/**
- * An opaque browser reauthorization identifier owned by this connection.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "AccountWebReauthorizeRequest".
- */
-/** @experimental */
-/** @internal */
-export interface AccountWebReauthorizeRequest {
-  /**
-   * Identifier returned by webReauthorize.begin.
-   */
-  flowId: string;
 }
 /**
  * ACP transport configuration for an existing in-process SDK engine.
@@ -14545,7 +14201,7 @@ export interface AhpConnectionAuthenticateRequest {
   extraResources?: string[];
 }
 /**
- * Creates an inert outgoing connection under the named owned session's account, else the caller's original auth owner or server auth context.
+ * Creates an inert outgoing connection under the caller's existing runtime auth owner.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
  * via the `definition` "AhpConnectionCreateRequest".
@@ -14564,14 +14220,6 @@ export interface AhpConnectionCreateRequest {
    * Optional connection-owned diagnostic log created before authentication.
    */
   logId?: string | null;
-  /**
-   * A session this SDK connection owns. Its account supplies the GitHub credential. Omission selects the original owner or server auth context.
-   *
-   * @internal
-   *
-   * @internal
-   */
-  sessionId?: string | null;
 }
 /**
  * Creates a session at the remote source, not a local SDK attachment.
@@ -15697,6 +15345,48 @@ export interface AuthLoginAccount {
   kind: AccountKind;
 }
 /**
+ * Advance an in-flight login flow, optionally fulfilling an input-required step.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "AuthLoginAdvanceRequest".
+ */
+/** @experimental */
+export interface AuthLoginAdvanceRequest {
+  /**
+   * Opaque flow id from begin.
+   */
+  flowId: string;
+  /**
+   * Neutral input fulfilling a preceding input-required step (e.g. a GHEC host); ignored otherwise.
+   */
+  input?: string;
+}
+/**
+ * Begin an interactive login flow for a provider kind, optionally reusing a cached base identity or explicitly requesting provider account selection.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "AuthLoginBeginRequest".
+ */
+/** @experimental */
+export interface AuthLoginBeginRequest {
+  /**
+   * The provider kind to sign in with.
+   */
+  kind: LoginProviderKind;
+  /**
+   * How to authorize: `web` (default) or `device-code`. Device code is offered for `githubDotCom` and `proxima`; `proxima` still asks for its host through `input-required` first.
+   */
+  method?: AuthLoginMethod;
+  /**
+   * Neutral identity-selection intent. Omitted is equivalent to default.
+   */
+  mode?: AuthLoginMode;
+  /**
+   * Opaque accountId of a saved base identity returned by account.list. Valid only with default mode; consumers must not parse it.
+   */
+  accountId?: string;
+}
+/**
  * A started login flow: its opaque id and first step.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -15737,6 +15427,19 @@ export interface AuthLoginResultDto {
    * Available accounts when sign-in is awaiting account selection, ordered with Microsoft 365 first.
    */
   accounts?: AuthLoginAccount[];
+}
+/**
+ * Cancel an in-flight login flow.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "AuthLoginCancelRequest".
+ */
+/** @experimental */
+export interface AuthLoginCancelRequest {
+  /**
+   * Opaque flow id from begin.
+   */
+  flowId: string;
 }
 /**
  * An authentication provider offered for interactive login.
@@ -16622,78 +16325,6 @@ export interface AzureMlResolveResult {
    * Maximum supported local concurrency.
    */
   maxConcurrent: number;
-}
-/**
- * The targets the owning host binds to the session, resolved from its own state.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "BoundTargets".
- */
-/** @experimental */
-export interface BoundTargets {
-  /**
-   * The pull request a tool bound to `pullRequest` acts on. Omit when the session has none.
-   */
-  pullRequest?: PullRequestTarget;
-}
-/**
- * A pull request, identified independently of the forge that hosts it.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "PullRequestTarget".
- */
-/** @experimental */
-export interface PullRequestTarget {
-  /**
-   * The repository the pull request belongs to.
-   */
-  repository: RepositoryTarget;
-  /**
-   * Pull request number, from 1 through 2^53 - 1 so every SDK represents it exactly.
-   */
-  number: number;
-  /**
-   * Canonical HTTPS URL of the pull request on `repository.host`, without credentials, query, or fragment; at most 2,048 characters.
-   */
-  url?: string;
-}
-/**
- * A repository, identified independently of the forge that hosts it.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "RepositoryTarget".
- */
-/** @experimental */
-export interface RepositoryTarget {
-  /**
-   * The forge that hosts the repository.
-   */
-  provider: TargetProvider;
-  /**
-   * Lowercase hostname of the forge, such as `github.com`, a GitHub Enterprise Server host, or `dev.azure.com`, without scheme, port, or path.
-   */
-  host: string;
-  /**
-   * The repository's name on its forge, such as `owner/repo` on GitHub or `org/project/repo` on Azure DevOps; at most 256 characters without control characters or empty path segments.
-   */
-  fullName: string;
-  /**
-   * Canonical HTTPS URL of the repository on `host`, without credentials, query, or fragment; at most 2,048 characters.
-   */
-  url?: string;
-}
-/**
- * Replacement for the session's host-bound targets.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "BoundTargetsUpdate".
- */
-/** @experimental */
-export interface BoundTargetsUpdate {
-  /**
-   * The full set of targets the host binds to the session, replacing any earlier set, or null to clear them.
-   */
-  targets: BoundTargets | null;
 }
 /**
  * The running runtime's complete catalog of well-known built-in model IDs, including supported models and additional IDs with built-in metadata.
@@ -18578,7 +18209,7 @@ export interface CatalogNotInstallableError {
 /** @experimental */
 export interface CatalogPlanInstallFromReferenceRequest {
   /**
-   * Required authenticated bound catalogue and catalog-reference-installation capabilities, plus the installation capability of each kind the caller can apply. An MCP reference also needs mcp-confirmed-remote-installation and catalog-reference-mcp-installation.
+   * Required authenticated bound catalogue and catalog-reference-installation capabilities, plus the installation capability of each kind the caller can apply.
    */
   contract: CatalogClientContract;
   /**
@@ -18984,440 +18615,6 @@ export interface PluginInstallationMcpServerReview {
    * Host of a remote server's URL.
    */
   host?: string;
-}
-/**
- * A normalised, inert description of what installing an MCP server would involve. Carries no raw card, no install specification, and no secret value.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpInstallPlan".
- */
-/** @experimental */
-export interface McpInstallPlan {
-  /**
-   * Opaque, runtime-instance scoped, TTL-bound, single-use handle for this plan. Rejected when stale, replayed, or presented to a different runtime instance. Never logged.
-   */
-  planHandle: string;
-  /**
-   * ISO 8601 timestamp after which the plan handle is stale and will be rejected. Abandoning a plan needs no call: an unused handle simply expires, so cancellation before commit is side-effect free.
-   */
-  planHandleExpiresAt: string;
-  /**
-   * Normalised identity of the server the plan would install.
-   */
-  identity: McpPlanResourceIdentity;
-  /**
-   * Origin and semantic digest of the exact validated JSON MCP card content bound to this plan.
-   */
-  provenance: McpPlanProvenance;
-  /**
-   * Every eligible transport, so a host can present an explicit choice. A completed plan always has at least one; when none is eligible, planning returns `CatalogUnavailableTransportError` instead.
-   *
-   * @minItems 1
-   * @maxItems 50
-   */
-  transportChoices: [McpPlanTransportChoice, ...McpPlanTransportChoice[]];
-  /**
-   * Identifier of the choice the runtime would pick by default. Omitted when there is no eligible transport, or when the runtime expresses no preference.
-   */
-  recommendedTransportChoiceId?: string;
-  /**
-   * Configuration scope and key the plan would write to.
-   */
-  target: McpPlanTarget;
-  /**
-   * Outcome of evaluating the server against registry and enterprise policy.
-   */
-  policy: McpPlanPolicyResult;
-  /**
-   * Alternative configuration changes, with exactly one entry for each transportChoices entry in the same order. Only the entry for the subsequently selected transport applies; these are not cumulative writes. Payloads remain behind the runtime boundary.
-   */
-  configurationChanges: McpPlanConfigurationChange[];
-  /**
-   * Whether applying this plan would require an MCP reload to take effect. Planning itself never reloads.
-   */
-  reloadRequired: boolean;
-  /**
-   * True only when every eligible transport choice needs additional values or secrets. False means at least one choice needs no additional configuration, not that every choice is ready. A later apply operation must validate the selected choice's own inputs, secrets and policy after explicit confirmation.
-   */
-  requiresInteractiveConfiguration: boolean;
-}
-/**
- * Normalised identity of the MCP server a plan targets, independent of how the card spelled it.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpPlanResourceIdentity".
- */
-/** @experimental */
-export interface McpPlanResourceIdentity {
-  /**
-   * Canonical, normalised name of the server, for example `io.github.owner/server`.
-   */
-  canonicalName: string;
-  /**
-   * Local configuration key the server would be recorded under.
-   */
-  serverName: string;
-  /**
-   * Version advertised by the card, when it declares one.
-   */
-  version?: string;
-  /**
-   * Registry identifier of the server, when it came from a registry.
-   */
-  registryId?: string;
-}
-/**
- * Provenance of the exact validated JSON MCP card content bound privately to a completed plan and its opaque handle.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpPlanProvenance".
- */
-/** @experimental */
-export interface McpPlanProvenance {
-  /**
-   * Authority associated with the validated card, without path, query, or credentials. Inert untrusted data.
-   */
-  authority: string;
-  /**
-   * ISO 8601 timestamp at which the runtime completed strict parsing and schema validation of the card content.
-   */
-  validatedAt: string;
-  /**
-   * Semantic digest of the exact validated JSON content bound to the plan handle.
-   */
-  cardDigest: CardDigest;
-  /**
-   * JSON MCP media type the validated card was interpreted as.
-   */
-  mediaType: McpServerCardMediaType;
-}
-/**
- * An eligible local-package transport choice. Package identity is required and a remote endpoint cannot be represented.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpPlanTransportChoicePackage".
- */
-/** @experimental */
-export interface McpPlanTransportChoicePackage {
-  /**
-   * Stable identifier for this choice within the plan, used to select it when the plan is applied.
-   */
-  choiceId: string;
-  /**
-   * Local process transport this package choice would use.
-   */
-  transport: McpPlanPackageTransport;
-  /**
-   * Discriminator: this choice runs a local package
-   */
-  installMethod: McpPlanPackageInstallMethod;
-  /**
-   * Packaging ecosystem, for example `oci` or `npm`.
-   */
-  packageType: string;
-  /**
-   * Package identifier. Inert untrusted data.
-   */
-  packageIdentifier: string;
-  /**
-   * Typed values this choice requires, excluding secrets.
-   */
-  requiredValues: McpPlanRequiredValue[];
-  /**
-   * Secrets this choice requires, referenced by placeholder only.
-   */
-  secretPlaceholders: McpPlanSecretPlaceholder[];
-}
-/**
- * One non-secret scalar value a transport choice needs before it can be applied.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpPlanRequiredValueScalar".
- */
-/** @experimental */
-export interface McpPlanRequiredValueScalar {
-  /**
-   * Discriminator: this required value uses a scalar type.
-   */
-  kind: McpPlanRequiredValueScalarKind;
-  /**
-   * Key the value is supplied under. Inert untrusted data.
-   */
-  key: string;
-  /**
-   * Where the value is applied when the server is launched.
-   */
-  category: McpPlanValueCategory;
-  /**
-   * Scalar type the value must conform to.
-   */
-  valueType: McpPlanScalarValueType;
-  /**
-   * Whether the value must be present for the plan to be applicable.
-   */
-  required: boolean;
-  /**
-   * Default supplied by the card, when the value can be resolved without input. Presence is the authoritative indication that a default exists. Inert untrusted data.
-   */
-  defaultValue?: string;
-  /**
-   * Human-readable label from the card. Inert untrusted text.
-   */
-  title?: string;
-  /**
-   * Human-readable explanation from the card. Inert untrusted text.
-   */
-  description?: string;
-  /**
-   * Whether the value may be supplied more than once.
-   */
-  isRepeated: boolean;
-}
-/**
- * One enumerated non-secret value a transport choice needs before it can be applied. The permitted values are structurally required.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpPlanRequiredValueEnum".
- */
-/** @experimental */
-export interface McpPlanRequiredValueEnum {
-  /**
-   * Discriminator: this required value uses a fixed enumeration.
-   */
-  kind: McpPlanRequiredValueEnumKind;
-  /**
-   * Key the value is supplied under. Inert untrusted data.
-   */
-  key: string;
-  /**
-   * Where the value is applied when the server is launched.
-   */
-  category: McpPlanValueCategory;
-  /**
-   * Discriminator: the value must be one of `enumValues`.
-   */
-  valueType: McpPlanEnumValueType;
-  /**
-   * Whether the value must be present for the plan to be applicable.
-   */
-  required: boolean;
-  /**
-   * Default supplied by the card, when the value can be resolved without input. Presence is the authoritative indication that a default exists. Inert untrusted data.
-   */
-  defaultValue?: string;
-  /**
-   * Human-readable label from the card. Inert untrusted text.
-   */
-  title?: string;
-  /**
-   * Human-readable explanation from the card. Inert untrusted text.
-   */
-  description?: string;
-  /**
-   * Non-empty permitted value set. Inert untrusted data.
-   *
-   * @minItems 1
-   */
-  enumValues: [string, ...string[]];
-  /**
-   * Whether the value may be supplied more than once.
-   */
-  isRepeated: boolean;
-}
-/**
- * A secret a transport choice needs, referenced by placeholder. No secret value ever appears in a plan, and the placeholder resolves against the keychain only when a plan is applied.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpPlanSecretPlaceholder".
- */
-/** @experimental */
-export interface McpPlanSecretPlaceholder {
-  /**
-   * Key the secret is supplied under. Inert untrusted data.
-   */
-  key: string;
-  /**
-   * The runtime-assigned `${secret:<id>}` placeholder written into configuration in place of the value.
-   */
-  placeholder: McpPlanSecretReference;
-  /**
-   * Human-readable label from the card. Inert untrusted text.
-   */
-  title?: string;
-}
-/**
- * An eligible remote-endpoint transport choice. The endpoint is required and package identity cannot be represented.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpPlanTransportChoiceRemote".
- */
-/** @experimental */
-export interface McpPlanTransportChoiceRemote {
-  /**
-   * Stable identifier for this choice within the plan, used to select it when the plan is applied.
-   */
-  choiceId: string;
-  /**
-   * Endpoint transport this remote choice would use.
-   */
-  transport: McpPlanRemoteTransport;
-  /**
-   * Discriminator: this choice connects to a remote endpoint
-   */
-  installMethod: McpPlanRemoteInstallMethod;
-  /**
-   * Endpoint URL. Inert untrusted data.
-   */
-  endpoint: string;
-  /**
-   * Typed values this choice requires, excluding secrets.
-   */
-  requiredValues: McpPlanRequiredValue[];
-  /**
-   * Secrets this choice requires, referenced by placeholder only.
-   */
-  secretPlaceholders: McpPlanSecretPlaceholder[];
-}
-/**
- * Where a plan would be written.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpPlanTarget".
- */
-/** @experimental */
-export interface McpPlanTarget {
-  /**
-   * Configuration scope the plan targets.
-   */
-  scope: McpPlanScope;
-  /**
-   * Configuration key the server would be recorded under within that scope.
-   */
-  configKey: string;
-}
-/**
- * Outcome of evaluating the planned server against registry and enterprise policy. Evaluation is read-only.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpPlanPolicyResult".
- */
-/** @experimental */
-export interface McpPlanPolicyResult {
-  /**
-   * What policy decided for this server.
-   */
-  decision: McpPlanPolicyDecision;
-  /**
-   * Which authority produced the decision.
-   */
-  source: McpPlanPolicySource;
-  /**
-   * Human-readable explanation, safe to surface. Never contains a query, URL, handle, or secret.
-   */
-  reason?: string;
-}
-/**
- * The configuration-change alternative for the transportChoices entry at the same index. Only the selected alternative is applied; entries are not cumulative. The payload stays behind the runtime boundary.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpPlanConfigurationChange".
- */
-/** @experimental */
-export interface McpPlanConfigurationChange {
-  /**
-   * Whether the change would create a new entry or modify an existing one.
-   */
-  operation: McpPlanConfigurationOperation;
-  /**
-   * Scope the change would be written to.
-   */
-  scope: McpPlanScope;
-  /**
-   * Configuration key the change applies to.
-   */
-  configKey: string;
-  /**
-   * Names of the configuration fields the change would set, without their values.
-   */
-  changedFields: string[];
-  /**
-   * Secret placeholders the written configuration would reference. The constrained placeholder type cannot carry a literal secret value.
-   */
-  secretReferences: McpPlanSecretReference[];
-}
-/**
- * An MCP server card to be retrieved from a URL through the runtime's hardened fetch boundary.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpServerCardUrl".
- */
-/** @experimental */
-export interface McpServerCardUrl {
-  /**
-   * Discriminator: the card is URL-backed, and carries no embedded data
-   */
-  kind: McpServerCardUrlKind;
-  /**
-   * Media type the card is expected to conform to.
-   */
-  mediaType: McpServerCardMediaType;
-  /**
-   * Card URL. Retrieved only through the runtime's hardened boundary, with scheme, credential, address-range, redirect, timeout, and response-size controls applied. Never logged.
-   */
-  url: string;
-}
-/**
- * An MCP server card supplied inline as an inert document.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpServerCardEmbedded".
- */
-/** @experimental */
-export interface McpServerCardEmbedded {
-  /**
-   * Discriminator: the card is embedded, and carries no URL
-   */
-  kind: McpServerCardEmbeddedKind;
-  /**
-   * Media type the card is expected to conform to.
-   */
-  mediaType: McpServerCardMediaType;
-  /**
-   * The card document verbatim, treated as inert untrusted bytes. The runtime parses and validates it; the host is not expected to interpret it. Never logged.
-   */
-  data: string;
-}
-/**
- * One unconsumed search candidate or installation plan to discard.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "CatalogReleasableHandle".
- */
-/** @experimental */
-/** @internal */
-export interface CatalogReleasableHandle {
-  /**
-   * Kind of disposable handle. Selection references require catalog.select instead.
-   */
-  kind: CatalogReleasableHandleKind;
-  /**
-   * Opaque handle returned by a catalog search or installation plan. Never log this value.
-   */
-  handle: string;
-}
-/**
- * Discards unconsumed catalog handles in one collection without installing anything.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "CatalogReleaseHandlesRequest".
- */
-/** @experimental */
-/** @internal */
-export interface CatalogReleaseHandlesRequest {
-  /**
-   * Handles to discard. Results retain this order, including repeated handles.
-   */
-  handles: CatalogReleasableHandle[];
 }
 /**
  * Retrieval was refused by the runtime's hardened fetch boundary before any request left the process, or before a redirect was followed.
@@ -21747,14 +20944,6 @@ export interface ConnectorCatalogEntry {
    */
   releaseTag?: string;
   /**
-   * Provider documentation HTTPS URL without userinfo, query, or fragment.
-   */
-  documentation?: string;
-  /**
-   * Display-only canonical upstream MCP HTTPS endpoints without userinfo, query, or fragment; connections still use the GitHub proxy.
-   */
-  endpoints?: ConnectorEndpoints;
-  /**
    * Current authoritative service connection state.
    */
   status: ConnectorCatalogStatus;
@@ -22027,14 +21216,6 @@ export interface ConnectorDiscoveryCatalogEntry {
    */
   releaseTag?: string;
   /**
-   * Provider documentation HTTPS URL without userinfo, query, or fragment.
-   */
-  documentation?: string;
-  /**
-   * Display-only canonical upstream MCP HTTPS endpoints without userinfo, query, or fragment; connections still use the GitHub proxy.
-   */
-  endpoints?: ConnectorEndpoints;
-  /**
    * Status.
    */
   status: ConnectorCatalogStatus;
@@ -22063,58 +21244,6 @@ export interface ConnectorDiscoveryCatalogResult {
    * Entries.
    */
   connectors: ConnectorDiscoveryCatalogEntry[];
-}
-/**
- * Starts GitHub CLI scope expansion for the session's current GitHub CLI account.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ConnectorGitHubCliAuthorizationBeginRequest".
- */
-/** @experimental */
-export interface ConnectorGitHubCliAuthorizationBeginRequest {
-  /**
-   * Opaque selection ID of the session's current credential. The flow fails when the session uses another credential.
-   */
-  selectionId: string;
-}
-/**
- * A started GitHub CLI scope expansion.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ConnectorGitHubCliAuthorizationBegun".
- */
-/** @experimental */
-export interface ConnectorGitHubCliAuthorizationBegun {
-  /**
-   * Opaque flow ID, owned by the session and the connection that started it.
-   */
-  flowId: string;
-}
-/**
- * Transient GitHub CLI instructions.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ConnectorGitHubCliAuthorizationOutput".
- */
-/** @experimental */
-export interface ConnectorGitHubCliAuthorizationOutput {
-  /**
-   * Output gh has written so far. It can contain a one-time code; do not persist or log it.
-   */
-  output: string;
-}
-/**
- * Identifies one GitHub CLI scope expansion.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ConnectorGitHubCliAuthorizationRequest".
- */
-/** @experimental */
-export interface ConnectorGitHubCliAuthorizationRequest {
-  /**
-   * Flow ID returned by begin.
-   */
-  flowId: string;
 }
 /**
  * Requests authoritative Connector-to-MCP reconciliation for the pinned account.
@@ -22636,44 +21765,6 @@ export interface DebugCollectLogsEntry {
   required?: boolean;
 }
 /**
- * Collects host diagnostics without creating or looking up a live session.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "DebugCollectLogsForHostRequest".
- */
-/** @experimental */
-/** @internal */
-export interface DebugCollectLogsForHostRequest {
-  /**
-   * Archive metadata and process-log selection identity, not a live session reference.
-   */
-  sessionId: string;
-  /**
-   * Where the bundle should be written.
-   */
-  destination: DebugCollectLogsDestination;
-  /**
-   * Explicit diagnostic paths and selection. No session defaults are inferred.
-   */
-  include?: DebugCollectLogsInclude;
-  /**
-   * Caller-provided server-local files or directories to include.
-   */
-  additionalEntries?: DebugCollectLogsEntry[];
-  /**
-   * Caller environment snapshot. Only runtime-selected sensitive values affect this collection.
-   */
-  environment?: {
-    [k: string]: string | undefined;
-  };
-  /**
-   * Child environment snapshots whose selected secrets must also be redacted. Values are not registered globally.
-   */
-  additionalEnvironments?: {
-    [k: string]: string | undefined;
-  }[];
-}
-/**
  * Built-in session diagnostics to include in the bundle. Omitted fields default to true.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -23059,23 +22150,6 @@ export interface DecisionUsage {
    * Reasoning tokens, when reported.
    */
   reasoningTokens?: number;
-}
-/**
- * Replaces or clears quoted user messages from another session that the owning host authenticates as the user's own, verbatim and oldest first. At most 8 non-blank messages totaling at most 16,384 characters; an empty array clears active delegated user messages. The revision advances monotonically from 1 through 2^53 - 1.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "DelegatedUserMessagesUpdate".
- */
-/** @experimental */
-export interface DelegatedUserMessagesUpdate {
-  /**
-   * Monotonically increasing host-issued revision, from 1 to 2^53 - 1 so every SDK represents it exactly.
-   */
-  revision: number;
-  /**
-   * Verbatim user messages from a delegating session, oldest first (at most 8 non-blank messages, 16,384 characters total), or an empty array to clear active quotes. Never include text an agent, tool, or file wrote.
-   */
-  messages: string[];
 }
 /**
  * MCP-specific detail for a source-discriminated diagnostic entry.
@@ -25692,24 +24766,6 @@ export interface FeedbackUploadCancelResult {
   cancelRequested: boolean;
 }
 /**
- * Feedback upload destination resolved from the connection's credential environment. Exactly one field is present.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "FeedbackUploadConfigurationResult".
- */
-/** @experimental */
-/** @internal */
-export interface FeedbackUploadConfigurationResult {
-  /**
-   * Validated feedback upload service origin.
-   */
-  apiUrl?: string;
-  /**
-   * Fixed safe text that explains why the configured destination is invalid.
-   */
-  errorMessage?: string;
-}
-/**
  * Identifies the upload owned by this connection.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -25798,7 +24854,7 @@ export interface FeedbackUploadReadRequest {
   afterRevision?: number;
 }
 /**
- * Connection-owned upload state. A launch-bound upload is retained until host shutdown; an account upload until its connection closes.
+ * Connection-owned upload state retained until host shutdown.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
  * via the `definition` "FeedbackUploadSnapshot".
@@ -25807,7 +24863,7 @@ export interface FeedbackUploadReadRequest {
 /** @internal */
 export interface FeedbackUploadSnapshot {
   /**
-   * Opaque identifier scoped to the owning connection.
+   * Opaque identifier scoped to the launch-authorized owner.
    */
   operationId: string;
   /**
@@ -25822,28 +24878,6 @@ export interface FeedbackUploadSnapshot {
    * Present exactly when the operation is terminal.
    */
   outcome?: FeedbackUploadOutcome;
-}
-/**
- * Fresh consent to upload one saved CLI feedback archive with one saved GitHub.com account of this connection's original account owner.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "FeedbackUploadStartForAccountRequest".
- */
-/** @experimental */
-/** @internal */
-export interface FeedbackUploadStartForAccountRequest {
-  /**
-   * Path of the saved gzip-compressed tar archive to upload. The runtime never deletes it.
-   */
-  archivePath: string;
-  /**
-   * Opaque credential selector returned by account.getAllUsers.
-   */
-  selectionId: string;
-  /**
-   * True only after the user has reviewed and affirmatively accepted the upload disclosure.
-   */
-  affirmativeConsent: boolean;
 }
 /**
  * Fresh consent to upload the one archive and account authorized at host launch.
@@ -26132,20 +25166,6 @@ export interface FetchTransportErrorData {
   networkError: boolean;
 }
 /**
- * The AHP companion log of an owned process log.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "FileLogAhpPathResult".
- */
-/** @experimental */
-/** @internal */
-export interface FileLogAhpPathResult {
-  /**
-   * The companion file, once its writer has created it. Absent before then and after close.
-   */
-  path?: string;
-}
-/**
  * Opens the exact output target granted by the native host, never a request-selected path.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -26319,34 +25339,21 @@ export interface FolderTrustIsTrustedParams {
   configDir?: string;
 }
 /**
- * Starts an on-demand or automatic Forge proposal generation.
+ * Fails stale generations in one canonical proposal scope.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ForgeProposalBeginRequest".
+ * via the `definition` "ForgeProposalFailStaleRequest".
  */
 /** @experimental */
-/** @internal */
-export interface ForgeProposalBeginRequest {
+export interface ForgeProposalFailStaleRequest {
   /**
-   * Repository and branch that own the new generation.
+   * Repository and branch to inspect.
    */
   scope: ForgeProposalScope;
   /**
-   * Generation trigger.
+   * Generation age in milliseconds. Defaults to fifteen minutes.
    */
-  triggerMode: ForgeProposalTriggerMode;
-  /**
-   * Original path-to-content workspace capture.
-   */
-  workspaceBeforeByPath?: {
-    [k: string]: string | undefined;
-  };
-  /**
-   * Exact path-to-base64 workspace capture. An empty map still marks an exact capture.
-   */
-  workspaceBinaryBeforeByPath?: {
-    [k: string]: string | undefined;
-  };
+  timeoutMs?: number;
 }
 /**
  * Repository and branch that own a canonical Forge proposal.
@@ -26374,18 +25381,131 @@ export interface ForgeProposalScope {
   branch_name: string;
 }
 /**
- * Generating proposal created by the runtime.
+ * Number of generations that the canonical store marked failed.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ForgeProposalBeginResult".
+ * via the `definition` "ForgeProposalFailStaleResult".
  */
 /** @experimental */
-/** @internal */
-export interface ForgeProposalBeginResult {
+export interface ForgeProposalFailStaleResult {
   /**
-   * New proposal in the generating state, with its runtime-assigned identifier.
+   * Number of changed proposal rows.
    */
-  proposal: ForgeProposalRecord;
+  count: number;
+}
+/**
+ * Existing persisted restoration metadata for one proposal file.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "ForgeProposalManifestEntry".
+ */
+/** @experimental */
+export interface ForgeProposalManifestEntry {
+  /**
+   * Path in the proposal's working tree.
+   */
+  path: string;
+  /**
+   * Original path of a renamed file.
+   */
+  old_path?: string;
+  /**
+   * File-change classification.
+   */
+  change_type: ForgeProposalChangeType;
+  /**
+   * Content hash before generation; null means that no file existed.
+   */
+  before_hash?: string | null;
+  /**
+   * Expected content hash after generation; null means deletion.
+   */
+  after_hash?: string | null;
+  /**
+   * Captured content before generation. Absence remains distinct from explicit null.
+   */
+  before_content?: string | null;
+}
+/**
+ * Reconciles a generated artifact with the configured canonical store.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "ForgeProposalReconcileRequest".
+ */
+/** @experimental */
+export interface ForgeProposalReconcileRequest {
+  /**
+   * Repository and branch that own the proposal.
+   */
+  scope: ForgeProposalScope;
+  /**
+   * Existing generation identifier, when generation started earlier.
+   */
+  proposalId?: string;
+  /**
+   * Whether a new generation may start when no existing generation completes.
+   */
+  triggerMode: ForgeProposalTriggerMode;
+  /**
+   * Content-addressed artifact identity.
+   */
+  fingerprint: string;
+  /**
+   * Ordered restoration metadata.
+   */
+  manifest: ForgeProposalManifestEntry[];
+  /**
+   * File-change counts.
+   */
+  summary: ForgeProposalSummary;
+  /**
+   * Original workspace capture for an on-demand generation.
+   */
+  workspaceBeforeByPath?: {
+    [k: string]: string | undefined;
+  };
+}
+/**
+ * Existing persisted counts for a proposal.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "ForgeProposalSummary".
+ */
+/** @experimental */
+export interface ForgeProposalSummary {
+  /**
+   * Total changed files.
+   */
+  file_count: number;
+  /**
+   * Added files.
+   */
+  added_count: number;
+  /**
+   * Modified files.
+   */
+  modified_count: number;
+  /**
+   * Deleted files.
+   */
+  deleted_count: number;
+  /**
+   * Renamed files.
+   */
+  renamed_count: number;
+}
+/**
+ * Existing ready proposal or completed generation; null for an ineligible automatic generation.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "ForgeProposalReconcileResult".
+ */
+/** @experimental */
+export interface ForgeProposalReconcileResult {
+  /**
+   * Canonical proposal selected or completed by reconciliation.
+   */
+  proposal: ForgeProposalRecord | null;
 }
 /**
  * Canonical Forge proposal with the unchanged persisted field names.
@@ -26451,253 +25571,6 @@ export interface ForgeProposalRecord {
    * Last transition time in ISO 8601 format.
    */
   updated_at: string;
-}
-/**
- * Existing persisted restoration metadata for one proposal file.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ForgeProposalManifestEntry".
- */
-/** @experimental */
-export interface ForgeProposalManifestEntry {
-  /**
-   * Path in the proposal's working tree.
-   */
-  path: string;
-  /**
-   * Original path of a renamed file.
-   */
-  old_path?: string;
-  /**
-   * File-change classification.
-   */
-  change_type: ForgeProposalChangeType;
-  /**
-   * Content hash before generation; null means that no file existed.
-   */
-  before_hash?: string | null;
-  /**
-   * Expected content hash after generation; null means deletion.
-   */
-  after_hash?: string | null;
-  /**
-   * Captured content before generation. Absence remains distinct from explicit null.
-   */
-  before_content?: string | null;
-}
-/**
- * Existing persisted counts for a proposal.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ForgeProposalSummary".
- */
-/** @experimental */
-export interface ForgeProposalSummary {
-  /**
-   * Total changed files.
-   */
-  file_count: number;
-  /**
-   * Added files.
-   */
-  added_count: number;
-  /**
-   * Modified files.
-   */
-  modified_count: number;
-  /**
-   * Deleted files.
-   */
-  deleted_count: number;
-  /**
-   * Renamed files.
-   */
-  renamed_count: number;
-}
-/**
- * Proposal identifier whose exact binary before-generation capture is requested.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ForgeProposalBinaryBeforeRequest".
- */
-/** @experimental */
-/** @internal */
-export interface ForgeProposalBinaryBeforeRequest {
-  /**
-   * Canonical proposal identifier.
-   */
-  id: string;
-}
-/**
- * Exact binary before-generation capture of one proposal.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ForgeProposalBinaryBeforeResult".
- */
-/** @experimental */
-/** @internal */
-export interface ForgeProposalBinaryBeforeResult {
-  /**
-   * Path-to-base64 capture. Absent when the proposal has no exact capture; an empty map still
-   * marks an exact capture.
-   */
-  contents?: {
-    [k: string]: string | undefined;
-  };
-}
-/**
- * Fails stale generations in one canonical proposal scope.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ForgeProposalFailStaleRequest".
- */
-/** @experimental */
-export interface ForgeProposalFailStaleRequest {
-  /**
-   * Repository and branch to inspect.
-   */
-  scope: ForgeProposalScope;
-  /**
-   * Generation age in milliseconds. Defaults to fifteen minutes.
-   */
-  timeoutMs?: number;
-}
-/**
- * Number of generations that the canonical store marked failed.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ForgeProposalFailStaleResult".
- */
-/** @experimental */
-export interface ForgeProposalFailStaleResult {
-  /**
-   * Number of changed proposal rows.
-   */
-  count: number;
-}
-/**
- * Lists canonical Forge proposals in one scope.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ForgeProposalListRequest".
- */
-/** @experimental */
-/** @internal */
-export interface ForgeProposalListRequest {
-  /**
-   * Repository and branch to list.
-   */
-  scope: ForgeProposalScope;
-  /**
-   * Statuses to include. Absent or empty includes every status.
-   */
-  statuses?: ForgeProposalStatus[];
-}
-/**
- * Canonical Forge proposals in one scope.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ForgeProposalListResult".
- */
-/** @experimental */
-/** @internal */
-export interface ForgeProposalListResult {
-  /**
-   * Matching proposals, most recently updated first.
-   */
-  proposals: ForgeProposalRecord[];
-}
-/**
- * Reconciles a generated artifact with the configured canonical store.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ForgeProposalReconcileRequest".
- */
-/** @experimental */
-export interface ForgeProposalReconcileRequest {
-  /**
-   * Repository and branch that own the proposal.
-   */
-  scope: ForgeProposalScope;
-  /**
-   * Existing generation identifier, when generation started earlier.
-   */
-  proposalId?: string;
-  /**
-   * Whether a new generation may start when no existing generation completes.
-   */
-  triggerMode: ForgeProposalTriggerMode;
-  /**
-   * Content-addressed artifact identity.
-   */
-  fingerprint: string;
-  /**
-   * Ordered restoration metadata.
-   */
-  manifest: ForgeProposalManifestEntry[];
-  /**
-   * File-change counts.
-   */
-  summary: ForgeProposalSummary;
-  /**
-   * Original workspace capture for an on-demand generation.
-   */
-  workspaceBeforeByPath?: {
-    [k: string]: string | undefined;
-  };
-}
-/**
- * Existing ready proposal or completed generation; null for an ineligible automatic generation.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ForgeProposalReconcileResult".
- */
-/** @experimental */
-export interface ForgeProposalReconcileResult {
-  /**
-   * Canonical proposal selected or completed by reconciliation.
-   */
-  proposal: ForgeProposalRecord | null;
-}
-/**
- * Moves one canonical Forge proposal to another status.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ForgeProposalTransitionRequest".
- */
-/** @experimental */
-/** @internal */
-export interface ForgeProposalTransitionRequest {
-  /**
-   * Canonical proposal identifier.
-   */
-  id: string;
-  /**
-   * New status.
-   */
-  status: ForgeProposalStatus;
-  /**
-   * Current statuses that permit the transition. Absent or empty permits any status.
-   */
-  expectedStatuses?: ForgeProposalStatus[];
-  /**
-   * Failure classification to store with the new status.
-   */
-  failureReason?: string;
-}
-/**
- * Whether the canonical store changed the proposal.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ForgeProposalTransitionResult".
- */
-/** @experimental */
-/** @internal */
-export interface ForgeProposalTransitionResult {
-  /**
-   * False when the proposal does not exist or its status was not expected.
-   */
-  transitioned: boolean;
 }
 /**
  * Proposal identifier whose before-generation capture is requested.
@@ -31110,10 +29983,6 @@ export interface HostStartRequest {
    * Exact absolute directories on the runtime host to serve through AHP, in default-directory order. Must be nonempty and cannot be combined with workspace.
    */
   workspaces?: string[];
-  /**
-   * Existing absolute directories strictly inside the runtime data directory (for example its repository clones and worktrees) that AHP may serve even though that data directory is otherwise excluded. Each must not equal, contain or sit inside the host catalog, policy configuration or runtime state such as session-state or config.json. Does not add workspace roots.
-   */
-  homeWorkingRoots?: string[];
 }
 /**
  * Listener readiness, returned only after binding and the supervised participant's SDK handshake.
@@ -31490,6 +30359,310 @@ export interface InstallationConfirmationRequest {
    * Resource-specific review to present before collecting the user's decision.
    */
   review: InstallationReview;
+}
+/**
+ * Normalised identity of the MCP server a plan targets, independent of how the card spelled it.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpPlanResourceIdentity".
+ */
+/** @experimental */
+export interface McpPlanResourceIdentity {
+  /**
+   * Canonical, normalised name of the server, for example `io.github.owner/server`.
+   */
+  canonicalName: string;
+  /**
+   * Local configuration key the server would be recorded under.
+   */
+  serverName: string;
+  /**
+   * Version advertised by the card, when it declares one.
+   */
+  version?: string;
+  /**
+   * Registry identifier of the server, when it came from a registry.
+   */
+  registryId?: string;
+}
+/**
+ * Provenance of the exact validated JSON MCP card content bound privately to a completed plan and its opaque handle.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpPlanProvenance".
+ */
+/** @experimental */
+export interface McpPlanProvenance {
+  /**
+   * Authority associated with the validated card, without path, query, or credentials. Inert untrusted data.
+   */
+  authority: string;
+  /**
+   * ISO 8601 timestamp at which the runtime completed strict parsing and schema validation of the card content.
+   */
+  validatedAt: string;
+  /**
+   * Semantic digest of the exact validated JSON content bound to the plan handle.
+   */
+  cardDigest: CardDigest;
+  /**
+   * JSON MCP media type the validated card was interpreted as.
+   */
+  mediaType: McpServerCardMediaType;
+}
+/**
+ * Where a plan would be written.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpPlanTarget".
+ */
+/** @experimental */
+export interface McpPlanTarget {
+  /**
+   * Configuration scope the plan targets.
+   */
+  scope: McpPlanScope;
+  /**
+   * Configuration key the server would be recorded under within that scope.
+   */
+  configKey: string;
+}
+/**
+ * Outcome of evaluating the planned server against registry and enterprise policy. Evaluation is read-only.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpPlanPolicyResult".
+ */
+/** @experimental */
+export interface McpPlanPolicyResult {
+  /**
+   * What policy decided for this server.
+   */
+  decision: McpPlanPolicyDecision;
+  /**
+   * Which authority produced the decision.
+   */
+  source: McpPlanPolicySource;
+  /**
+   * Human-readable explanation, safe to surface. Never contains a query, URL, handle, or secret.
+   */
+  reason?: string;
+}
+/**
+ * An eligible local-package transport choice. Package identity is required and a remote endpoint cannot be represented.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpPlanTransportChoicePackage".
+ */
+/** @experimental */
+export interface McpPlanTransportChoicePackage {
+  /**
+   * Stable identifier for this choice within the plan, used to select it when the plan is applied.
+   */
+  choiceId: string;
+  /**
+   * Local process transport this package choice would use.
+   */
+  transport: McpPlanPackageTransport;
+  /**
+   * Discriminator: this choice runs a local package
+   */
+  installMethod: McpPlanPackageInstallMethod;
+  /**
+   * Packaging ecosystem, for example `oci` or `npm`.
+   */
+  packageType: string;
+  /**
+   * Package identifier. Inert untrusted data.
+   */
+  packageIdentifier: string;
+  /**
+   * Typed values this choice requires, excluding secrets.
+   */
+  requiredValues: McpPlanRequiredValue[];
+  /**
+   * Secrets this choice requires, referenced by placeholder only.
+   */
+  secretPlaceholders: McpPlanSecretPlaceholder[];
+}
+/**
+ * One non-secret scalar value a transport choice needs before it can be applied.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpPlanRequiredValueScalar".
+ */
+/** @experimental */
+export interface McpPlanRequiredValueScalar {
+  /**
+   * Discriminator: this required value uses a scalar type.
+   */
+  kind: McpPlanRequiredValueScalarKind;
+  /**
+   * Key the value is supplied under. Inert untrusted data.
+   */
+  key: string;
+  /**
+   * Where the value is applied when the server is launched.
+   */
+  category: McpPlanValueCategory;
+  /**
+   * Scalar type the value must conform to.
+   */
+  valueType: McpPlanScalarValueType;
+  /**
+   * Whether the value must be present for the plan to be applicable.
+   */
+  required: boolean;
+  /**
+   * Default supplied by the card, when the value can be resolved without input. Presence is the authoritative indication that a default exists. Inert untrusted data.
+   */
+  defaultValue?: string;
+  /**
+   * Human-readable label from the card. Inert untrusted text.
+   */
+  title?: string;
+  /**
+   * Human-readable explanation from the card. Inert untrusted text.
+   */
+  description?: string;
+  /**
+   * Whether the value may be supplied more than once.
+   */
+  isRepeated: boolean;
+}
+/**
+ * One enumerated non-secret value a transport choice needs before it can be applied. The permitted values are structurally required.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpPlanRequiredValueEnum".
+ */
+/** @experimental */
+export interface McpPlanRequiredValueEnum {
+  /**
+   * Discriminator: this required value uses a fixed enumeration.
+   */
+  kind: McpPlanRequiredValueEnumKind;
+  /**
+   * Key the value is supplied under. Inert untrusted data.
+   */
+  key: string;
+  /**
+   * Where the value is applied when the server is launched.
+   */
+  category: McpPlanValueCategory;
+  /**
+   * Discriminator: the value must be one of `enumValues`.
+   */
+  valueType: McpPlanEnumValueType;
+  /**
+   * Whether the value must be present for the plan to be applicable.
+   */
+  required: boolean;
+  /**
+   * Default supplied by the card, when the value can be resolved without input. Presence is the authoritative indication that a default exists. Inert untrusted data.
+   */
+  defaultValue?: string;
+  /**
+   * Human-readable label from the card. Inert untrusted text.
+   */
+  title?: string;
+  /**
+   * Human-readable explanation from the card. Inert untrusted text.
+   */
+  description?: string;
+  /**
+   * Non-empty permitted value set. Inert untrusted data.
+   *
+   * @minItems 1
+   */
+  enumValues: [string, ...string[]];
+  /**
+   * Whether the value may be supplied more than once.
+   */
+  isRepeated: boolean;
+}
+/**
+ * A secret a transport choice needs, referenced by placeholder. No secret value ever appears in a plan, and the placeholder resolves against the keychain only when a plan is applied.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpPlanSecretPlaceholder".
+ */
+/** @experimental */
+export interface McpPlanSecretPlaceholder {
+  /**
+   * Key the secret is supplied under. Inert untrusted data.
+   */
+  key: string;
+  /**
+   * The runtime-assigned `${secret:<id>}` placeholder written into configuration in place of the value.
+   */
+  placeholder: McpPlanSecretReference;
+  /**
+   * Human-readable label from the card. Inert untrusted text.
+   */
+  title?: string;
+}
+/**
+ * An eligible remote-endpoint transport choice. The endpoint is required and package identity cannot be represented.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpPlanTransportChoiceRemote".
+ */
+/** @experimental */
+export interface McpPlanTransportChoiceRemote {
+  /**
+   * Stable identifier for this choice within the plan, used to select it when the plan is applied.
+   */
+  choiceId: string;
+  /**
+   * Endpoint transport this remote choice would use.
+   */
+  transport: McpPlanRemoteTransport;
+  /**
+   * Discriminator: this choice connects to a remote endpoint
+   */
+  installMethod: McpPlanRemoteInstallMethod;
+  /**
+   * Endpoint URL. Inert untrusted data.
+   */
+  endpoint: string;
+  /**
+   * Typed values this choice requires, excluding secrets.
+   */
+  requiredValues: McpPlanRequiredValue[];
+  /**
+   * Secrets this choice requires, referenced by placeholder only.
+   */
+  secretPlaceholders: McpPlanSecretPlaceholder[];
+}
+/**
+ * The configuration-change alternative for the transportChoices entry at the same index. Only the selected alternative is applied; entries are not cumulative. The payload stays behind the runtime boundary.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpPlanConfigurationChange".
+ */
+/** @experimental */
+export interface McpPlanConfigurationChange {
+  /**
+   * Whether the change would create a new entry or modify an existing one.
+   */
+  operation: McpPlanConfigurationOperation;
+  /**
+   * Scope the change would be written to.
+   */
+  scope: McpPlanScope;
+  /**
+   * Configuration key the change applies to.
+   */
+  configKey: string;
+  /**
+   * Names of the configuration fields the change would set, without their values.
+   */
+  changedFields: string[];
+  /**
+   * Secret placeholders the written configuration would reference. The constrained placeholder type cannot carry a literal secret value.
+   */
+  secretReferences: McpPlanSecretReference[];
 }
 /**
  * One Registry string-valued configuration entry for the selected transport.
@@ -36540,6 +35713,62 @@ export interface McpInstallationsRequest {
   policySessionId: string;
 }
 /**
+ * A normalised, inert description of what installing an MCP server would involve. Carries no raw card, no install specification, and no secret value.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpInstallPlan".
+ */
+/** @experimental */
+export interface McpInstallPlan {
+  /**
+   * Opaque, runtime-instance scoped, TTL-bound, single-use handle for this plan. Rejected when stale, replayed, or presented to a different runtime instance. Never logged.
+   */
+  planHandle: string;
+  /**
+   * ISO 8601 timestamp after which the plan handle is stale and will be rejected. Abandoning a plan needs no call: an unused handle simply expires, so cancellation before commit is side-effect free.
+   */
+  planHandleExpiresAt: string;
+  /**
+   * Normalised identity of the server the plan would install.
+   */
+  identity: McpPlanResourceIdentity;
+  /**
+   * Origin and semantic digest of the exact validated JSON MCP card content bound to this plan.
+   */
+  provenance: McpPlanProvenance;
+  /**
+   * Every eligible transport, so a host can present an explicit choice. A completed plan always has at least one; when none is eligible, planning returns `CatalogUnavailableTransportError` instead.
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  transportChoices: [McpPlanTransportChoice, ...McpPlanTransportChoice[]];
+  /**
+   * Identifier of the choice the runtime would pick by default. Omitted when there is no eligible transport, or when the runtime expresses no preference.
+   */
+  recommendedTransportChoiceId?: string;
+  /**
+   * Configuration scope and key the plan would write to.
+   */
+  target: McpPlanTarget;
+  /**
+   * Outcome of evaluating the server against registry and enterprise policy.
+   */
+  policy: McpPlanPolicyResult;
+  /**
+   * Alternative configuration changes, with exactly one entry for each transportChoices entry in the same order. Only the entry for the subsequently selected transport applies; these are not cumulative writes. Payloads remain behind the runtime boundary.
+   */
+  configurationChanges: McpPlanConfigurationChange[];
+  /**
+   * Whether applying this plan would require an MCP reload to take effect. Planning itself never reloads.
+   */
+  reloadRequired: boolean;
+  /**
+   * True only when every eligible transport choice needs additional values or secrets. False means at least one choice needs no additional configuration, not that every choice is ready. A later apply operation must validate the selected choice's own inputs, secrets and policy after explicit confirmation.
+   */
+  requiresInteractiveConfiguration: boolean;
+}
+/**
  * Server name to check running status for.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -37597,6 +36826,48 @@ export interface McpPlanInstallSourceCard {
   card: McpServerCardReference;
 }
 /**
+ * An MCP server card to be retrieved from a URL through the runtime's hardened fetch boundary.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpServerCardUrl".
+ */
+/** @experimental */
+export interface McpServerCardUrl {
+  /**
+   * Discriminator: the card is URL-backed, and carries no embedded data
+   */
+  kind: McpServerCardUrlKind;
+  /**
+   * Media type the card is expected to conform to.
+   */
+  mediaType: McpServerCardMediaType;
+  /**
+   * Card URL. Retrieved only through the runtime's hardened boundary, with scheme, credential, address-range, redirect, timeout, and response-size controls applied. Never logged.
+   */
+  url: string;
+}
+/**
+ * An MCP server card supplied inline as an inert document.
+ *
+ * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
+ * via the `definition` "McpServerCardEmbedded".
+ */
+/** @experimental */
+export interface McpServerCardEmbedded {
+  /**
+   * Discriminator: the card is embedded, and carries no URL
+   */
+  kind: McpServerCardEmbeddedKind;
+  /**
+   * Media type the card is expected to conform to.
+   */
+  mediaType: McpServerCardMediaType;
+  /**
+   * The card document verbatim, treated as inert untrusted bytes. The runtime parses and validates it; the host is not expected to interpret it. Never logged.
+   */
+  data: string;
+}
+/**
  * Read-only preparation of one owned removal under fresh selected-session authority.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -37953,90 +37224,6 @@ export interface McpRegistryCancelResult {
   canceled: boolean;
 }
 /**
- * An MCP server configuration to filter through a resolved registry policy.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpRegistryFilterConfigRequest".
- */
-/** @experimental */
-/** @internal */
-export interface McpRegistryFilterConfigRequest {
-  /**
-   * The policy from `mcp.registry.resolvePolicy`.
-   */
-  policy: McpRegistryPolicy;
-  /**
-   * The configuration to filter, with `mcpServers` keyed by server name. An in-process server carries `serverInstance` as a boolean marker.
-   */
-  config: JsonValue;
-}
-/**
- * A resolved MCP registry policy. Send it back unchanged to `mcp.registry.filterConfig`.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpRegistryPolicy".
- */
-/** @experimental */
-/** @internal */
-export interface McpRegistryPolicy {
-  /**
-   * How the policy filters servers.
-   */
-  filterKind: McpRegistryPolicyFilterKind;
-  /**
-   * The policy outcome for telemetry, such as `registry`, `no_org_plan`, or `policy_fetch_error`.
-   */
-  outcome: string;
-  /**
-   * Registries that decide which non-default servers are allowed.
-   */
-  registryUrls: string[];
-}
-/**
- * The configuration with blocked servers removed, and the policy decision for each non-default server.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpRegistryFilterConfigResult".
- */
-/** @experimental */
-/** @internal */
-export interface McpRegistryFilterConfigResult {
-  /**
-   * The request configuration without the blocked servers. Other servers and fields are unchanged.
-   */
-  config: JsonValue;
-  /**
-   * Servers that the policy blocked.
-   */
-  filteredServers: McpFilteredServer[];
-  /**
-   * Non-default servers that the policy allowed.
-   */
-  allowedServers: McpAllowedServer[];
-  /**
-   * Log messages from the filter, in order.
-   */
-  logs: McpRegistryPolicyLog[];
-}
-/**
- * A log message the host writes to its own log.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpRegistryPolicyLog".
- */
-/** @experimental */
-/** @internal */
-export interface McpRegistryPolicyLog {
-  /**
-   * Message severity.
-   */
-  level: McpRegistryPolicyLogLevel;
-  /**
-   * Message text.
-   */
-  message: string;
-}
-/**
  * Request id naming a cancellable registry search.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -38049,82 +37236,6 @@ export interface McpRegistryRequestIdResult {
    * Request ID for `mcp.registry.search` and `mcp.registry.cancel`. It serves one search. Allocation can reclaim unused IDs at the 1,024-ID reservation limit.
    */
   requestId: number;
-}
-/**
- * The account and workspace whose MCP registry policy a host applies to servers it starts itself.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpRegistryResolvePolicyRequest".
- */
-/** @experimental */
-/** @internal */
-export interface McpRegistryResolvePolicyRequest {
-  /**
-   * The account whose policy applies, carried opaquely as the host's `AuthInfo`. The runtime resolves its credential and never returns it. Omitted resolves the policy without a credential.
-   */
-  authInfo?: JsonValue;
-  /**
-   * A runtime session whose current credential is preferred when it matches `authInfo`. Omitted, unknown, or mismatched sessions resolve the credential from `authInfo` alone.
-   */
-  sessionId?: string;
-  /**
-   * The session's third-party MCP policy, as `session.mcp.getThirdPartyPolicy` reports it.
-   */
-  mcp3pEnabled?: boolean;
-  /**
-   * Working directory whose repository selects the organization policy. A missing or relative path uses the runtime process directory.
-   */
-  cwd?: string;
-  /**
-   * User agent for the policy request. Omitted uses the runtime default.
-   */
-  userAgent?: string;
-}
-/**
- * The resolved MCP registry policy, its telemetry metadata, and its log messages.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "McpRegistryResolvePolicyResult".
- */
-/** @experimental */
-/** @internal */
-export interface McpRegistryResolvePolicyResult {
-  /**
-   * The policy to pass to `mcp.registry.filterConfig`.
-   */
-  policy: McpRegistryPolicy;
-  /**
-   * True when `authInfo` resolved a non-empty GitHub credential. The credential stays in the runtime.
-   */
-  hasGitHubToken: boolean;
-  /**
-   * Number of configured registries, when the policy was fetched.
-   */
-  registryCount?: number;
-  /**
-   * Number of organizations in the policy, when the policy was fetched.
-   */
-  orgCount?: number;
-  /**
-   * Milliseconds the policy resolution took.
-   */
-  durationMs: number;
-  /**
-   * Error category when the policy fetch failed.
-   */
-  errorType?: string;
-  /**
-   * HTTP status of a failed policy fetch.
-   */
-  statusCode?: number;
-  /**
-   * Error text when the policy fetch failed.
-   */
-  errorMessage?: string;
-  /**
-   * Log messages from the policy resolution, in order.
-   */
-  logs: McpRegistryPolicyLog[];
 }
 /**
  * Registry search terms, the credential to search under, and the request id that makes the search cancellable.
@@ -40604,42 +39715,6 @@ export interface ModelDescribeClientCatalogResult {
   models: JsonValue[];
 }
 /**
- * A model whose organization policy the user asks to enable.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ModelEnablePolicyRequest".
- */
-/** @experimental */
-/** @internal */
-export interface ModelEnablePolicyRequest {
-  /**
-   * Catalog model identifier.
-   */
-  modelId: string;
-}
-/**
- * The result of a model policy enablement.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ModelEnablePolicyResult".
- */
-/** @experimental */
-/** @internal */
-export interface ModelEnablePolicyResult {
-  /**
-   * Result kind.
-   */
-  type: ModelEnablePolicyResultType;
-  /**
-   * Failure message. Present on error.
-   */
-  error?: string;
-  /**
-   * Whether the user can enable the policy, when the service reported it.
-   */
-  canBeEnabled?: boolean;
-}
-/**
  * Conversation and changes for a utility-model branch slug.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -41025,256 +40100,6 @@ export interface ModelList {
    * @experimental
    */
   decisionModels?: DecisionModelInfo[];
-}
-/**
- * The final status of one Copilot Free activation.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ModelListWatchActivationStatus".
- */
-/** @experimental */
-/** @internal */
-export interface ModelListWatchActivationStatus {
-  /**
-   * Status kind.
-   */
-  type: ModelListWatchActivationStatusType;
-  /**
-   * Milliseconds since the activation started.
-   */
-  durationMs: number;
-  /**
-   * Catalog attempts that the activation made.
-   */
-  attempts: number;
-  /**
-   * First listed model on success.
-   */
-  modelId?: string;
-  /**
-   * Copilot feature settings page on timeout.
-   */
-  settingsUrl?: string;
-}
-/**
- * A failed catalog request, as the runtime presents it.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ModelListWatchError".
- */
-/** @experimental */
-/** @internal */
-export interface ModelListWatchError {
-  /**
-   * Sanitized message for display.
-   */
-  message: string;
-  /**
-   * Structured provider error, when the runtime recognized one.
-   */
-  wireErrorJson?: string;
-}
-/**
- * The next Copilot Free activation status.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ModelListWatchNextActivationStatusResult".
- */
-/** @experimental */
-/** @internal */
-export interface ModelListWatchNextActivationStatusResult {
-  /**
-   * Next status. Omitted when the watch closed.
-   */
-  status?: ModelListWatchActivationStatus;
-}
-/**
- * The next published model-list outcome.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ModelListWatchNextOutcomeResult".
- */
-/** @experimental */
-/** @internal */
-export interface ModelListWatchNextOutcomeResult {
-  /**
-   * Next publication. Omitted when the watch closed.
-   */
-  publication?: ModelListWatchPublication;
-}
-/**
- * A model-list outcome that the runtime published for the watch's current generation.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ModelListWatchPublication".
- */
-/** @experimental */
-/** @internal */
-export interface ModelListWatchPublication {
-  /**
-   * Decimal watch generation of the outcome.
-   */
-  generation: string;
-  /**
-   * Published outcome.
-   */
-  outcome: ModelListWatchOutcome;
-}
-/**
- * One model-list result for a watch.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ModelListWatchOutcome".
- */
-/** @experimental */
-/** @internal */
-export interface ModelListWatchOutcome {
-  /**
-   * Outcome kind.
-   */
-  type: ModelListWatchOutcomeType;
-  /**
-   * Available models, with the same entries as `session.model.list`. Present on success.
-   */
-  list?: JsonValue[];
-  /**
-   * Cost categories for the full catalog, as `id` and `priceCategory` pairs.
-   */
-  modelPriceCategories?: JsonValue[];
-  /**
-   * Quota snapshots keyed by quota type.
-   */
-  quotaSnapshots?: JsonValue;
-  /**
-   * Auto routing metadata for the account.
-   */
-  auto?: JsonValue;
-  /**
-   * Whether dynamic Auto tiers are enabled for the session.
-   */
-  dynamicAutoTiers?: boolean;
-  /**
-   * Login of the account whose credentials listed the catalog.
-   */
-  resolvedAuthLogin?: string;
-  /**
-   * True on a list that predates the session's Copilot credentials and has no owner yet.
-   */
-  awaitingCopilotAuth?: boolean;
-  /**
-   * Failure details. Present on error.
-   */
-  error?: ModelListWatchError;
-}
-/**
- * A new model-list watch.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ModelListWatchOpenResult".
- */
-/** @experimental */
-/** @internal */
-export interface ModelListWatchOpenResult {
-  /**
-   * Identifier for later `session.model.listWatch.*` calls from this connection.
-   */
-  watchId: string;
-}
-/**
- * Options for one model-list refresh.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ModelListWatchRefreshRequest".
- */
-/** @experimental */
-/** @internal */
-export interface ModelListWatchRefreshRequest {
-  /**
-   * Identifier that `session.model.listWatch.open` returned to this connection.
-   */
-  watchId: string;
-  /**
-   * Bypass the session's model-list cache.
-   */
-  skipCache: boolean;
-  /**
-   * Opaque account selection that must own the catalog. The runtime waits for that
-   * account's credentials and retries a catalog that belongs to another account.
-   */
-  expectedSelectionId?: string;
-  /**
-   * Keep the last successful catalog when this refresh fails. The default is false.
-   */
-  preserveExistingOnFailure?: boolean;
-}
-/**
- * The generation that a refresh started and the outcome it committed.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ModelListWatchRefreshResult".
- */
-/** @experimental */
-/** @internal */
-export interface ModelListWatchRefreshResult {
-  /**
-   * Decimal watch generation. A larger generation supersedes a smaller one.
-   */
-  generation: string;
-  /**
-   * Committed outcome. Omitted when a newer refresh superseded this one or the runtime
-   * ignored a catalog for another account.
-   */
-  outcome?: ModelListWatchOutcome;
-}
-/**
- * A model-list watch that the calling connection opened on the session.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ModelListWatchRequest".
- */
-/** @experimental */
-/** @internal */
-export interface ModelListWatchRequest {
-  /**
-   * Identifier that `session.model.listWatch.open` returned to this connection.
-   */
-  watchId: string;
-}
-/**
- * Whether a Copilot Free activation started.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ModelListWatchStartCopilotFreeActivationResult".
- */
-/** @experimental */
-/** @internal */
-export interface ModelListWatchStartCopilotFreeActivationResult {
-  /**
-   * False when an activation for this watch is already running.
-   */
-  started: boolean;
-}
-/**
- * Provider and model inputs that select the catalog a watch lists.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ModelListWatchUpdateContextRequest".
- */
-/** @experimental */
-/** @internal */
-export interface ModelListWatchUpdateContextRequest {
-  /**
-   * Identifier that `session.model.listWatch.open` returned to this connection.
-   */
-  watchId: string;
-  /**
-   * Provider configuration context. The runtime rejects an unresolvable context.
-   */
-  providerContextId?: string;
-  /**
-   * Model named on the command line, used to describe a provider model.
-   */
-  cliModel?: string;
 }
 /**
  * The runtime's classification and explanation of a model authorization failure.
@@ -43052,7 +41877,7 @@ export interface NetworkSetProviderRequest {
   authenticateBasic?: NetworkAuthenticateBasicOptions;
 }
 /**
- * Next Action Prediction session policy. Omitted or null fields keep their values on update; use false to disable a switch. The `suggest*` switches turn off only automatic suggestions, never a `suggest` request.
+ * Next Action Prediction session policy. Omitted or null fields keep their values on update; use false to disable a switch.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
  * via the `definition` "NextActionPredictionOptions".
@@ -43075,26 +41900,6 @@ export interface NextActionPredictionOptions {
    * In autopilot mode, apply suggested steers to the running turn; defaults to false.
    */
   applySteers?: boolean;
-  /**
-   * Suggest a reply when the agent hands back; defaults to true.
-   */
-  suggestReplies?: boolean;
-  /**
-   * Suggest steers while the agent works; defaults to true.
-   */
-  suggestSteers?: boolean;
-  /**
-   * Redraft the suggested reply when the user pauses typing; defaults to true.
-   */
-  suggestRedrafts?: boolean;
-  /**
-   * Suggest answers to the agent's `ask_user` questions; defaults to true.
-   */
-  suggestAnswers?: boolean;
-  /**
-   * Suggest a response to the agent's plan review; defaults to true.
-   */
-  suggestPlanReviews?: boolean;
 }
 /**
  * What the user did with a Next Action Prediction suggestion.
@@ -43124,10 +41929,6 @@ export interface NextActionPredictionReportInteractionRequest {
    * Optional explanation for a dismissal, retained only in private learning.
    */
   reason?: string;
-  /**
-   * For `applied`, the suggestion's `text`, so the edits are measured even once the runtime no longer has the suggestion.
-   */
-  suggestedText?: string;
 }
 /**
  * The user's sessions the client lists that the runtime doesn't run. This session keeps them in memory only.
@@ -43195,23 +41996,6 @@ export interface NextActionReportedTurn {
    * The agent's final reply, once it gave one.
    */
   assistantResponse?: string;
-}
-/**
- * What came of a `suggest` request: a suggestion's `id`, or why there is none. The suggestion is also in `next_action_prediction.changed`.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "NextActionPredictionSuggestResult".
- */
-/** @experimental */
-export interface NextActionPredictionSuggestResult {
-  /**
-   * The suggestion's `id`: the open suggestion that already fits, or the one a prediction made. Absent exactly when `reason` is set.
-   */
-  suggestionId?: string;
-  /**
-   * Why there is no suggestion, set exactly when `suggestionId` is absent: `disabled` (suggestions are off), `ineligible` (none can be made now), `declined` (the prediction offered nothing that still fits), `failed` or `cancelled` (newer context replaced it).
-   */
-  reason?: string;
 }
 /**
  * The state of one of the client's inputs, keyed by connection and `inputId`; debounce updates to about 0.4 s.
@@ -44687,17 +43471,6 @@ export interface PermissionsCapabilities {
    * `hostPolicy.preCheck` capability.
    */
   hostPolicyPreCheck?: boolean;
-  /**
-   * Whether this local session accepts `boundTargets` in
-   * `session.permissions.configure` and honors tool `targetBinding`
-   * declarations.
-   */
-  boundTargets?: boolean;
-  /**
-   * Whether this local session accepts `delegatedUserMessages` in
-   * `session.permissions.configure`.
-   */
-  delegatedUserMessages?: boolean;
 }
 /**
  * MCP server whose standing sampling approval should be checked.
@@ -44856,7 +43629,7 @@ export interface PermissionsConfigureParams {
    */
   approveAllToolPermissionRequests?: boolean;
   /**
-   * If specified, sets whether path/URL read permission requests are auto-approved; also serves as the fallback for read-only shell commands unless approveReadOnlyShellPermissionRequests is set. Omit to leave the current value unchanged.
+   * If specified, sets whether path/URL read permission requests are auto-approved. Omit to leave the current value unchanged.
    */
   approveAllReadPermissionRequests?: boolean;
   /**
@@ -44895,18 +43668,6 @@ export interface PermissionsConfigureParams {
    * Declares a non-prompting host-policy callback that the runtime may call before the Assisted Permissions judge for eligible path, read, and custom-tool requests. Only the owning non-extension connection may set it. False disables the declaration. Hosts must reapply after resume. Remote sessions are not supported.
    */
   hostPolicyPreCheck?: PermissionsConfigureHostPolicyPreCheck;
-  /**
-   * Replaces the session's host-bound targets: what a tool this connection registered with a `targetBinding` acts on when its call names no target. The runtime tells the Assisted Permissions judge which target such a call acts on; the binding authorizes nothing. Only the owning non-extension connection, bound to the current session generation, may set it, and only tools that connection registered use it. Omit to leave unchanged; null is invalid. Session-scoped only; hosts must reapply after resume. Requires `session.permissions.getCapabilities()` to report `boundTargets`. Remote sessions are not supported.
-   */
-  boundTargets?: BoundTargetsUpdate;
-  /**
-   * If specified, sets whether read-only shell commands run without delegating to the permission handler in manual mode. Omit to leave unchanged (falls back to approveAllReadPermissionRequests when never explicitly set).
-   */
-  approveReadOnlyShellPermissionRequests?: boolean;
-  /**
-   * Replaces or clears quoted user messages from a delegating session that the owning host authenticates as the user's own, verbatim and oldest first. The Assisted Permissions judge renders them as the user's own messages ordered ahead of this session's local human messages. Only the owning non-extension connection, bound to the current session generation, may set it. Non-empty updates are rejected once this session has any human messages of its own, or while an active `authenticatedAuthority` grant also quotes `userMessages`; an empty `messages` array clears active quotes. May not be combined with permission-service keys (`approveAllToolPermissionRequests`, `approveAllReadPermissionRequests`, `approveReadOnlyShellPermissionRequests`, `rules`, `paths`, `urls`, `additionalContentExclusionPolicies`) in the same configure call. Omit to leave unchanged; null is invalid. Session-scoped only; hosts must reapply after resume. Requires `session.permissions.getCapabilities()` to report `delegatedUserMessages`. Remote sessions are not supported.
-   */
-  delegatedUserMessages?: DelegatedUserMessagesUpdate;
 }
 /**
  * If specified, replaces the session's URL-permission policy. The runtime constructs a fresh DefaultUrlManager based on these inputs. Omit to leave the current URL policy unchanged.
@@ -45315,10 +44076,6 @@ export interface PermissionsPathsAddResult {
    * Whether the operation succeeded
    */
   success: boolean;
-  /**
-   * Request-local resolved directory accepted by the permission mutation, before catalog refresh.
-   */
-  directoryGranted?: string;
 }
 /**
  * No parameters; returns the session's recursive directory grants and exact session-approved paths.
@@ -47162,19 +45919,6 @@ export interface ProtocolExternalToolDefinition {
    * tool's `name` remains its unique invocation name either way.
    */
   namespace?: ProtocolExternalToolNamespace;
-  /**
-   * Declares that the host executes this tool on one of the session's
-   * host-bound targets, which the owning connection sets with
-   * `session.permissions.configure({ boundTargets })`, unless the call's
-   * arguments name another target. The runtime then tells the Assisted
-   * Permissions judge which target the call acts on. Declaring it commits
-   * the host to act only on that target when the arguments name no other:
-   * the host must reject any identifier in the arguments, such as a review
-   * thread or comment ID, that belongs to a different target. Honored only
-   * for tools the session's owning non-extension connection registered, and
-   * only when `session.permissions.getCapabilities()` reports `boundTargets`.
-   */
-  targetBinding?: ProtocolExternalToolTargetBinding;
 }
 /**
  * Namespace that groups related caller-implemented tools for model tool discovery.
@@ -47192,42 +45936,6 @@ export interface ProtocolExternalToolNamespace {
    * Optional model-visible explanation of the tools in this namespace.
    */
   description?: string;
-}
-/**
- * How a caller-implemented tool binds its target to one of the session's host-bound targets.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ProtocolExternalToolTargetBinding".
- */
-/** @experimental */
-export interface ProtocolExternalToolTargetBinding {
-  /**
-   * The session's host-bound target the tool acts on when its call names none.
-   */
-  target: ProtocolExternalToolBoundTarget;
-  /**
-   * The tool's own input parameters that name a target explicitly. A call
-   * that passes one acts on what it names. Each must be a property of the
-   * tool's input schema. Omit when no argument can name a target.
-   */
-  arguments?: ProtocolExternalToolTargetArguments;
-}
-/**
- * Names of the tool's input parameters that name a pull request explicitly.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "ProtocolExternalToolTargetArguments".
- */
-/** @experimental */
-export interface ProtocolExternalToolTargetArguments {
-  /**
-   * Parameter holding the repository, in the form the bound target's `repository` uses.
-   */
-  repository?: string;
-  /**
-   * Parameter holding the pull request number.
-   */
-  number?: string;
 }
 /**
  * Opt into native CAPI image generation.
@@ -49899,20 +48607,6 @@ export interface RuntimeHostExpAudience {
   firstLaunchAtMillis?: number;
 }
 /**
- * Forwards the runtime's own `tracing` records to the calling host.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "RuntimeLogForwardRequest".
- */
-/** @experimental */
-/** @internal */
-export interface RuntimeLogForwardRequest {
-  /**
-   * The most verbose record level to forward when forwarding starts.
-   */
-  maxLevel: FileLogLevel;
-}
-/**
  * An authorization URL for the host browser.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -50251,13 +48945,9 @@ export interface SandboxConfigUserPolicySeatbelt {
    */
   keychainAccess?: boolean;
   /**
-   * Additional macOS Mach service names or dot-terminated prefixes ending in .* that sandboxed processes may look up.
+   * Exact macOS Mach service names that sandboxed processes may look up. Patterns are not supported.
    */
   extraMachLookups?: string[];
-  /**
-   * Additional macOS Mach service names or dot-terminated prefixes ending in .* that sandboxed processes may register globally.
-   */
-  extraMachRegisters?: string[];
 }
 /**
  * Credential-injection capability flags applied while the sandbox is enabled. For the same capability independent of sandboxing, and matched to the credential's GitHub host, see `shell.credentials`; the two are additive.
@@ -51410,10 +50100,6 @@ export interface SandboxSettingsUpdateRequest {
    * Optional sparse entry-level deltas for authored filesystem path lists.
    */
   filesystemEdits?: SandboxPathListEdit[];
-  /**
-   * Optional local session ID used to validate newly introduced Windows Enumerate overlaps against the session's effective policy before saving.
-   */
-  validationSessionId?: string;
 }
 /**
  * The managed sandbox policy in force, which selects which remedy the notice offers.
@@ -52328,36 +51014,6 @@ export interface SessionActivity {
    * Compute demand for idle detection, separate from cancellability. Absent on older runtimes; callers must fall back to hasActiveWork or abortable. Idle-safe human waits require durable prompt suspension and restoration.
    */
   needsCompute?: boolean;
-}
-/**
- * An account selection to apply to the session's credentials.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionAuthApplySelectionRequest".
- */
-/** @experimental */
-export interface SessionAuthApplySelectionRequest {
-  /**
-   * Opaque credential-source identity from `account.getAllUsers` or a resolved auth state.
-   */
-  selectionId: string;
-  /**
-   * Session whose credential manager resolves the selection, usually the session that reported it.
-   */
-  sourceSessionId: string;
-}
-/**
- * Whether the session accepted the selected account.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionAuthApplySelectionResult".
- */
-/** @experimental */
-export interface SessionAuthApplySelectionResult {
-  /**
-   * False when the session did not accept the credential, for example because it is no longer registered.
-   */
-  applied: boolean;
 }
 /**
  * Internal GitHub login parameters.
@@ -57390,34 +56046,6 @@ export interface SessionsReloadPluginHooksRequest {
 /** @experimental */
 export interface SessionsReloadPluginHooksResult {}
 /**
- * Caller-supplied session ID to reserve for a new local session.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionsReserveNewRequest".
- */
-/** @experimental */
-/** @internal */
-export interface SessionsReserveNewRequest {
-  /**
-   * Session ID to reserve
-   */
-  sessionId: string;
-}
-/**
- * Outcome of reserving a caller-supplied session ID.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionsReserveNewResult".
- */
-/** @experimental */
-/** @internal */
-export interface SessionsReserveNewResult {
-  /**
-   * True when this process now holds the in-use lock for the unused session ID. False when the ID already has persisted history or a live owner.
-   */
-  reserved: boolean;
-}
-/**
  * Session ID whose pending events should be flushed to disk.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -57551,19 +56179,6 @@ export interface SessionsUpdateWorkspaceFieldsRequest {
  */
 /** @experimental */
 export interface SessionsUpdateWorkspaceFieldsResult {}
-/**
- * Options for suspending a session.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionSuspendRequest".
- */
-/** @experimental */
-export interface SessionSuspendRequest {
-  /**
-   * When true, pending permission requests stay pending instead of being recorded as cancelled, so a later resume can surface them again. Defaults to false.
-   */
-  preservePendingPermissions?: boolean;
-}
 /**
  * A friendly name to validate before a session mutation.
  *
@@ -59660,10 +58275,6 @@ export interface SlashCommandTextResult {
    * Present when the invocation changed the sandbox for this session only. Nothing was persisted, so consumers must mirror the change onto the live session rather than reloading settings, and must not treat it as a settings change.
    */
   sandboxSessionChange?: SandboxSessionChange;
-  /**
-   * Resolved directory granted by this invocation. Does not include grants made by other callers or confer repository-hook trust.
-   */
-  directoryGranted?: string;
 }
 /**
  * Slash-command invocation result asking the client to present subcommand options for a parent command.
@@ -66717,153 +65328,6 @@ export interface SessionsForgeProposalsFailStaleRequest {
   timeoutMs?: number;
 }
 /**
- * Exact binary before-generation capture of one proposal.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionsForgeProposalsBinaryBeforeResult".
- */
-/** @experimental */
-/** @internal */
-export interface SessionsForgeProposalsBinaryBeforeResult {
-  /**
-   * Path-to-base64 capture. Absent when the proposal has no exact capture; an empty map still
-   * marks an exact capture.
-   */
-  contents?: {
-    [k: string]: string | undefined;
-  };
-}
-/**
- * Proposal identifier whose exact binary before-generation capture is requested.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionsForgeProposalsBinaryBeforeRequest".
- */
-/** @experimental */
-/** @internal */
-export interface SessionsForgeProposalsBinaryBeforeRequest {
-  /**
-   * Canonical proposal identifier.
-   */
-  id: string;
-}
-/**
- * Canonical Forge proposals in one scope.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionsForgeProposalsListResult".
- */
-/** @experimental */
-/** @internal */
-export interface SessionsForgeProposalsListResult {
-  /**
-   * Matching proposals, most recently updated first.
-   */
-  proposals: ForgeProposalRecord[];
-}
-/**
- * Lists canonical Forge proposals in one scope.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionsForgeProposalsListRequest".
- */
-/** @experimental */
-/** @internal */
-export interface SessionsForgeProposalsListRequest {
-  /**
-   * Repository and branch to list.
-   */
-  scope: ForgeProposalScope;
-  /**
-   * Statuses to include. Absent or empty includes every status.
-   */
-  statuses?: ForgeProposalStatus[];
-}
-/**
- * Generating proposal created by the runtime.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionsForgeProposalsBeginResult".
- */
-/** @experimental */
-/** @internal */
-export interface SessionsForgeProposalsBeginResult {
-  /**
-   * New proposal in the generating state, with its runtime-assigned identifier.
-   */
-  proposal: ForgeProposalRecord;
-}
-/**
- * Starts an on-demand or automatic Forge proposal generation.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionsForgeProposalsBeginRequest".
- */
-/** @experimental */
-/** @internal */
-export interface SessionsForgeProposalsBeginRequest {
-  /**
-   * Repository and branch that own the new generation.
-   */
-  scope: ForgeProposalScope;
-  /**
-   * Generation trigger.
-   */
-  triggerMode: ForgeProposalTriggerMode;
-  /**
-   * Original path-to-content workspace capture.
-   */
-  workspaceBeforeByPath?: {
-    [k: string]: string | undefined;
-  };
-  /**
-   * Exact path-to-base64 workspace capture. An empty map still marks an exact capture.
-   */
-  workspaceBinaryBeforeByPath?: {
-    [k: string]: string | undefined;
-  };
-}
-/**
- * Whether the canonical store changed the proposal.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionsForgeProposalsTransitionResult".
- */
-/** @experimental */
-/** @internal */
-export interface SessionsForgeProposalsTransitionResult {
-  /**
-   * False when the proposal does not exist or its status was not expected.
-   */
-  transitioned: boolean;
-}
-/**
- * Moves one canonical Forge proposal to another status.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionsForgeProposalsTransitionRequest".
- */
-/** @experimental */
-/** @internal */
-export interface SessionsForgeProposalsTransitionRequest {
-  /**
-   * Canonical proposal identifier.
-   */
-  id: string;
-  /**
-   * New status.
-   */
-  status: ForgeProposalStatus;
-  /**
-   * Current statuses that permit the transition. Absent or empty permits any status.
-   */
-  expectedStatuses?: ForgeProposalStatus[];
-  /**
-   * Failure classification to store with the new status.
-   */
-  failureReason?: string;
-}
-/**
  * Result of a semantic memory import.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -67509,47 +65973,6 @@ export interface LoggingFileCloseRequest {
   logId: string;
 }
 /**
- * The AHP companion log of an owned process log.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "LoggingFileAhpPathResult".
- */
-/** @experimental */
-/** @internal */
-export interface LoggingFileAhpPathResult {
-  /**
-   * The companion file, once its writer has created it. Absent before then and after close.
-   */
-  path?: string;
-}
-/**
- * Identifies a file logger owned by the originating SDK connection generation.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "LoggingFileAhpPathRequest".
- */
-/** @experimental */
-export interface LoggingFileAhpPathRequest {
-  /**
-   * Opaque identifier returned by logging.file.open.
-   */
-  logId: string;
-}
-/**
- * Forwards the runtime's own `tracing` records to the calling host.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "LoggingRuntimeForwardRequest".
- */
-/** @experimental */
-/** @internal */
-export interface LoggingRuntimeForwardRequest {
-  /**
-   * The most verbose record level to forward when forwarding starts.
-   */
-  maxLevel: FileLogLevel;
-}
-/**
  * A session created at the remote source and its refreshed connection snapshot.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
@@ -67656,7 +66079,7 @@ export interface AhpConnectionsCreateResult {
   clientId: string;
 }
 /**
- * Creates an inert outgoing connection under the named owned session's account, else the caller's original auth owner or server auth context.
+ * Creates an inert outgoing connection under the caller's existing runtime auth owner.
  *
  * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
  * via the `definition` "AhpConnectionsCreateRequest".
@@ -67675,14 +66098,6 @@ export interface AhpConnectionsCreateRequest {
    * Optional connection-owned diagnostic log created before authentication.
    */
   logId?: string | null;
-  /**
-   * A session this SDK connection owns. Its account supplies the GitHub credential. Omission selects the original owner or server auth context.
-   *
-   * @internal
-   *
-   * @internal
-   */
-  sessionId?: string | null;
 }
 /**
  * A registered runtime session and its independent attachment lease.
@@ -69571,222 +67986,6 @@ export interface SessionModelDescribeClientCatalogRequest {
    */
   skipCache?: boolean;
 }
-/**
- * A new model-list watch.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionModelListWatchOpenResult".
- */
-/** @experimental */
-/** @internal */
-export interface SessionModelListWatchOpenResult {
-  /**
-   * Identifier for later `session.model.listWatch.*` calls from this connection.
-   */
-  watchId: string;
-}
-/**
- * Provider and model inputs that select the catalog a watch lists.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionModelListWatchUpdateContextRequest".
- */
-/** @experimental */
-/** @internal */
-export interface SessionModelListWatchUpdateContextRequest {
-  /**
-   * Identifier that `session.model.listWatch.open` returned to this connection.
-   */
-  watchId: string;
-  /**
-   * Provider configuration context. The runtime rejects an unresolvable context.
-   */
-  providerContextId?: string;
-  /**
-   * Model named on the command line, used to describe a provider model.
-   */
-  cliModel?: string;
-}
-/**
- * The generation that a refresh started and the outcome it committed.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionModelListWatchRefreshResult".
- */
-/** @experimental */
-/** @internal */
-export interface SessionModelListWatchRefreshResult {
-  /**
-   * Decimal watch generation. A larger generation supersedes a smaller one.
-   */
-  generation: string;
-  /**
-   * Committed outcome. Omitted when a newer refresh superseded this one or the runtime
-   * ignored a catalog for another account.
-   */
-  outcome?: ModelListWatchOutcome;
-}
-/**
- * Options for one model-list refresh.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionModelListWatchRefreshRequest".
- */
-/** @experimental */
-/** @internal */
-export interface SessionModelListWatchRefreshRequest {
-  /**
-   * Identifier that `session.model.listWatch.open` returned to this connection.
-   */
-  watchId: string;
-  /**
-   * Bypass the session's model-list cache.
-   */
-  skipCache: boolean;
-  /**
-   * Opaque account selection that must own the catalog. The runtime waits for that
-   * account's credentials and retries a catalog that belongs to another account.
-   */
-  expectedSelectionId?: string;
-  /**
-   * Keep the last successful catalog when this refresh fails. The default is false.
-   */
-  preserveExistingOnFailure?: boolean;
-}
-/**
- * The next published model-list outcome.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionModelListWatchNextOutcomeResult".
- */
-/** @experimental */
-/** @internal */
-export interface SessionModelListWatchNextOutcomeResult {
-  /**
-   * Next publication. Omitted when the watch closed.
-   */
-  publication?: ModelListWatchPublication;
-}
-/**
- * A model-list watch that the calling connection opened on the session.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionModelListWatchNextOutcomeRequest".
- */
-/** @experimental */
-/** @internal */
-export interface SessionModelListWatchNextOutcomeRequest {
-  /**
-   * Identifier that `session.model.listWatch.open` returned to this connection.
-   */
-  watchId: string;
-}
-/**
- * Whether a Copilot Free activation started.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionModelListWatchStartCopilotFreeActivationResult".
- */
-/** @experimental */
-/** @internal */
-export interface SessionModelListWatchStartCopilotFreeActivationResult {
-  /**
-   * False when an activation for this watch is already running.
-   */
-  started: boolean;
-}
-/**
- * A model-list watch that the calling connection opened on the session.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionModelListWatchStartCopilotFreeActivationRequest".
- */
-/** @experimental */
-/** @internal */
-export interface SessionModelListWatchStartCopilotFreeActivationRequest {
-  /**
-   * Identifier that `session.model.listWatch.open` returned to this connection.
-   */
-  watchId: string;
-}
-/**
- * The next Copilot Free activation status.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionModelListWatchNextActivationStatusResult".
- */
-/** @experimental */
-/** @internal */
-export interface SessionModelListWatchNextActivationStatusResult {
-  /**
-   * Next status. Omitted when the watch closed.
-   */
-  status?: ModelListWatchActivationStatus;
-}
-/**
- * A model-list watch that the calling connection opened on the session.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionModelListWatchNextActivationStatusRequest".
- */
-/** @experimental */
-/** @internal */
-export interface SessionModelListWatchNextActivationStatusRequest {
-  /**
-   * Identifier that `session.model.listWatch.open` returned to this connection.
-   */
-  watchId: string;
-}
-/**
- * A model-list watch that the calling connection opened on the session.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionModelListWatchCloseRequest".
- */
-/** @experimental */
-/** @internal */
-export interface SessionModelListWatchCloseRequest {
-  /**
-   * Identifier that `session.model.listWatch.open` returned to this connection.
-   */
-  watchId: string;
-}
-/**
- * The result of a model policy enablement.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionModelEnablePolicyResult".
- */
-/** @experimental */
-/** @internal */
-export interface SessionModelEnablePolicyResult {
-  /**
-   * Result kind.
-   */
-  type: ModelEnablePolicyResultType;
-  /**
-   * Failure message. Present on error.
-   */
-  error?: string;
-  /**
-   * Whether the user can enable the policy, when the service reported it.
-   */
-  canBeEnabled?: boolean;
-}
-/**
- * A model whose organization policy the user asks to enable.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionModelEnablePolicyRequest".
- */
-/** @experimental */
-/** @internal */
-export interface SessionModelEnablePolicyRequest {
-  /**
-   * Catalog model identifier.
-   */
-  modelId: string;
-}
 
 /** @experimental */
 export interface SessionModelListRequest {
@@ -70646,36 +68845,6 @@ export interface SessionGitHubAuthResolveCurrentStateRequest {
    */
   timeoutMs?: number | null;
 }
-/**
- * Whether the session accepted the selected account.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionGitHubAuthApplySelectionResult".
- */
-/** @experimental */
-export interface SessionGitHubAuthApplySelectionResult {
-  /**
-   * False when the session did not accept the credential, for example because it is no longer registered.
-   */
-  applied: boolean;
-}
-/**
- * An account selection to apply to the session's credentials.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionGitHubAuthApplySelectionRequest".
- */
-/** @experimental */
-export interface SessionGitHubAuthApplySelectionRequest {
-  /**
-   * Opaque credential-source identity from `account.getAllUsers` or a resolved auth state.
-   */
-  selectionId: string;
-  /**
-   * Session whose credential manager resolves the selection, usually the session that reported it.
-   */
-  sourceSessionId: string;
-}
 
 /** @experimental */
 export interface SessionWorkflowPauseAtCheckpointResult {
@@ -71021,23 +69190,6 @@ export interface SessionSkillsSourceGetDiagnosticsRequest {
    * Identity of the active local attachment to the owning session.
    */
   attachId: number;
-}
-/**
- * One resolved credential owner's selection and credential-free identity.
- *
- * This interface was referenced by `_RpcSchemaRoot`'s JSON-Schema
- * via the `definition` "SessionConnectorsGitHubCliAuthorizationCompleteResult".
- */
-/** @experimental */
-export interface SessionConnectorsGitHubCliAuthorizationCompleteResult {
-  /**
-   * Opaque credential-source identity, independent of Copilot user metadata.
-   */
-  selectionId: string;
-  /**
-   * Public identity from the same resolved account. Contains no credential.
-   */
-  authInfo: AuthIdentity;
 }
 
 /** @experimental */
@@ -73246,7 +71398,7 @@ export function createServerRpc(connection: MessageConnection) {
             getAllUsers: async (): Promise<AccountGetAllUsersResult> =>
                 connection.sendRequest("account.getAllUsers", {}),
             /**
-             * Lists the calling connection's saved accounts, including identities with unavailable credentials. Does not include external credentials or session-specific state.
+             * Lists the calling connection's shared accounts, including saved identities with unavailable credentials. Returns one credential-free row per account, without session-specific state.
              *
              * @returns Known shared accounts, one entry per canonical account identifier.
              */
@@ -73275,8 +71427,10 @@ export function createServerRpc(connection: MessageConnection) {
              * Removes user authentication from keychain and persisted state.
              *
              * @param params User to log out. Do not combine accountId with selectionId or authInfo. When both legacy fields are present, selectionId takes precedence.
+             *
+             * @returns Logout result indicating if more users remain
              */
-            logout: async (params: AccountLogoutRequest): Promise<void> =>
+            logout: async (params: AccountLogoutRequest): Promise<AccountLogoutResult> =>
                 connection.sendRequest("account.logout", params),
             /**
              * Signs out the original connection's active Copilot-managed GitHub identity and clears its active authentication publication. Returns false when no identity exists. Refuses credentials owned by an environment variable, GitHub CLI, or an external host before changing authentication. Unlike account.logout, this does not immediately select a different saved account.
@@ -73285,34 +71439,6 @@ export function createServerRpc(connection: MessageConnection) {
              */
             logoutCurrent: async (): Promise<AccountLogoutCurrentResult> =>
                 connection.sendRequest("account.logoutCurrent", {}),
-            /** @experimental */
-            authenticate: {
-                /**
-                 * Creates a connection-owned flow to authenticate and save one provider account. Does not contact the provider or select an account.
-                 *
-                 * @param params Provider and optional identity for a connection-owned authentication flow.
-                 *
-                 * @returns An opaque authentication identifier owned by the SDK connection.
-                 */
-                begin: async (params: AccountAuthenticateBeginRequest): Promise<AccountAuthenticateFlow> =>
-                    connection.sendRequest("account.authenticate.begin", params),
-                /**
-                 * Advances authentication through the original owner. A completed flow saves the account without activating it or setting a default.
-                 *
-                 * @param params Advance a flow, with a plaintext decision only when requested.
-                 *
-                 * @returns The next action or terminal result of a connection-owned authentication flow.
-                 */
-                advance: async (params: AccountAuthenticateAdvanceRequest): Promise<AccountAuthenticateStep> =>
-                    connection.sendRequest("account.authenticate.advance", params),
-                /**
-                 * Cancels a flow owned by this connection. Does not undo an already saved account.
-                 *
-                 * @param params An opaque authentication identifier owned by the SDK connection.
-                 */
-                cancel: async (params: AccountAuthenticateFlow): Promise<void> =>
-                    connection.sendRequest("account.authenticate.cancel", params),
-            },
         },
         /** @experimental */
         sessions: {
@@ -74935,14 +73061,6 @@ export function createInternalServerRpc(connection: MessageConnection) {
                 registerApplication: async (params: HostCallbacksRegisterApplicationRequest): Promise<void> =>
                     connection.sendRequest("host.callbacks.registerApplication", params),
             },
-            /** @experimental */
-            events: {
-                /**
-                 * Resolves after the runtime sends this connection every host.event notification emitted before the request, so a client that reads notifications in order has received them first. Session-scoped events held behind a pending create or resume response stay held. Marked internal because it exists to carry the CLI host-event barrier off the napi boundary.
-                 */
-                flush: async (): Promise<void> =>
-                    connection.sendRequest("host.events.flush", {}),
-            },
             /**
              * Validates explicit GitHub-account MCP server approvals and retains the native grants on this canonical host. Only the original runtime controller may call this method, before sessions use the policy. Returns the remaining explicit MCP configuration without exporting approval handles.
              *
@@ -75262,57 +73380,53 @@ export function createInternalServerRpc(connection: MessageConnection) {
             resolveCurrentState: async (): Promise<SessionAuthState | null> =>
                 connection.sendRequest("account.resolveCurrentState", {}),
             /**
-             * Resolves relay endpoints through the original account owner, or through the account of an owned session given by sessionId. Requires a usable GitHub credential and preserves the owner's captured environment.
-             *
-             * @param params Selects the credential an account read uses.
+             * Resolves relay endpoints through the original account owner before any session exists. Requires a usable GitHub credential and preserves the owner's captured environment.
              *
              * @returns Relay endpoints from the original account owner and its captured credential environment.
              */
-            getRelayBootstrapConfig: async (params: AccountCredentialSessionRequest): Promise<AccountRelayBootstrapConfig> =>
-                connection.sendRequest("account.getRelayBootstrapConfig", params),
+            getRelayBootstrapConfig: async (): Promise<AccountRelayBootstrapConfig> =>
+                connection.sendRequest("account.getRelayBootstrapConfig", {}),
             /**
-             * Returns the active account's GitHub API URL when its current credential is usable, or null when no authenticated credential exists. Resolves credentials through the original account owner, or through the account of an owned session given by sessionId.
-             *
-             * @param params Selects the credential an account read uses.
+             * Returns the active account's GitHub API URL when its current credential is usable, or null when no authenticated credential exists. Resolves credentials through the original account owner.
              *
              * @returns The authenticated account's GitHub API URL, or null when no usable credential exists.
              */
-            getGitHubApiUrlIfAuthenticated: async (params: AccountCredentialSessionRequest): Promise<AccountGetGitHubApiUrlIfAuthenticatedResult> =>
-                connection.sendRequest("account.getGitHubApiUrlIfAuthenticated", params),
+            getGitHubApiUrlIfAuthenticated: async (): Promise<AccountGetGitHubApiUrlIfAuthenticatedResult> =>
+                connection.sendRequest("account.getGitHubApiUrlIfAuthenticated", {}),
             /** @experimental */
-            webReauthorize: {
+            deviceCodeLogin: {
                 /**
-                 * Starts a browser reauthorization of one saved GitHub.com OAuth account through the original account owner, without creating a session. Returns the authorize URL with the account login as a hint; the runtime rejects a credential for another account before persistence. The calling connection owns the flow; connection teardown cancels it.
+                 * Starts device authorization through the original account owner without creating a session. The calling connection owns the flow; connection teardown cancels polling and pending persistence.
                  *
-                 * @param params The saved GitHub.com OAuth account to reauthorize through this connection's original account owner.
+                 * @param params The GitHub host to authorize through this connection's original account owner.
                  *
                  * @returns A started login flow: its opaque id and first step.
                  */
-                begin: async (params: AccountWebReauthorizeBeginRequest): Promise<AuthLoginBegun> =>
-                    connection.sendRequest("account.webReauthorize.begin", params),
+                begin: async (params: AccountDeviceCodeLoginBeginRequest): Promise<AuthLoginBegun> =>
+                    connection.sendRequest("account.deviceCodeLogin.begin", params),
                 /**
-                 * Awaits the browser callback and token exchange, or answers a previous plaintext-storage request. Never saves plaintext without a later explicit decision. Rejects another connection's flow, a flow created by account.authenticate, and a changed original account owner.
+                 * Awaits device authorization or answers a previous plaintext-storage request. Never saves plaintext without a later explicit decision. Rejects another connection's flow and a changed original account owner.
                  *
-                 * @param params Advances a browser reauthorization flow. A plaintext decision is accepted only after the runtime requests consent.
+                 * @param params Advances a device authorization flow. A plaintext decision is accepted only after the runtime requests consent.
                  *
                  * @returns One step in an interactive login flow. The consumer acts on the step and calls advance to proceed. Browser-open is encoded as two distinct steps by design: `open-url` is CONSUMER-driven (the provider surfaces the authorize URL and the consumer opens it — github.com/GHEC web), while `needs-interaction` is PROVIDER-driven (the provider opens the browser or broker UI itself and does not surface a URL — Entra). A device-code flow surfaces its one-time code as `device-code`; the consumer shows the code, may open the verification URI, and calls advance, which resolves once the user has authorized the device.
                  */
-                advance: async (params: AccountWebReauthorizeAdvanceRequest): Promise<AuthLoginStep> =>
-                    connection.sendRequest("account.webReauthorize.advance", params),
+                advance: async (params: AccountDeviceCodeLoginAdvanceRequest): Promise<AuthLoginStep> =>
+                    connection.sendRequest("account.deviceCodeLogin.advance", params),
                 /**
-                 * Opens the authorize URL for a browser reauthorization flow owned by this connection.
+                 * Opens the verification URL for a device authorization flow owned by this connection.
                  *
-                 * @param params An opaque browser reauthorization identifier owned by this connection.
+                 * @param params An opaque device authorization identifier owned by this connection.
                  */
-                openBrowser: async (params: AccountWebReauthorizeRequest): Promise<void> =>
-                    connection.sendRequest("account.webReauthorize.openBrowser", params),
+                openBrowser: async (params: AccountDeviceCodeLoginRequest): Promise<void> =>
+                    connection.sendRequest("account.deviceCodeLogin.openBrowser", params),
                 /**
-                 * Cancels this connection's browser reauthorization flow, stops its loopback listener, and discards any pending plaintext-storage decision.
+                 * Cancels this connection's device authorization flow and discards any pending plaintext-storage decision.
                  *
-                 * @param params An opaque browser reauthorization identifier owned by this connection.
+                 * @param params An opaque device authorization identifier owned by this connection.
                  */
-                cancel: async (params: AccountWebReauthorizeRequest): Promise<void> =>
-                    connection.sendRequest("account.webReauthorize.cancel", params),
+                cancel: async (params: AccountDeviceCodeLoginRequest): Promise<void> =>
+                    connection.sendRequest("account.deviceCodeLogin.cancel", params),
             },
             /**
              * Renders the sign-in banner and the one-line account description the runtime uses for an authentication identity. The runtime words these in several places for its own callers, so a host that announces a sign-in or an account switch should render them from here rather than composing its own, which would let the two spellings drift apart.
@@ -75463,15 +73577,6 @@ export function createInternalServerRpc(connection: MessageConnection) {
             delete: async (params: SessionsDeleteRequest): Promise<void> =>
                 connection.sendRequest("sessions.delete", params),
             /**
-             * Atomically claims the in-use lock for an unused local session ID before the session is created. Internal: backs the CLI's `--new-session-id` collision check. A later create with the same ID takes over the claim, and `sessions.releaseLock` releases it.
-             *
-             * @param params Caller-supplied session ID to reserve for a new local session.
-             *
-             * @returns Outcome of reserving a caller-supplied session ID.
-             */
-            reserveNew: async (params: SessionsReserveNewRequest): Promise<SessionsReserveNewResult> =>
-                connection.sendRequest("sessions.reserveNew", params),
-            /**
              * Creates the workspace record for a session that has not been opened yet. A host that hands a session off to another application — writing the record and then launching that application against the session ID — needs the record on disk before any session exists to carry it, which the session-scoped workspace methods cannot do. Replaces any existing record and resets the checkpoint index. When writing to the local filesystem, a stored `fork_count` survives on disk. Returns the record it built, so a surviving stored `fork_count` can differ from the answer.
              *
              * @param params Identity, state location and starting context for a workspace record.
@@ -75543,42 +73648,6 @@ export function createInternalServerRpc(connection: MessageConnection) {
                  */
                 failStale: async (params: SessionsForgeProposalsFailStaleRequest): Promise<SessionsForgeProposalsFailStaleResult> =>
                     connection.sendRequest("sessions.forgeProposals.failStale", params),
-                /**
-                 * Reads a Forge proposal's exact binary before-generation capture from the canonical store owned by the configured runtime host. The request cannot select a database.
-                 *
-                 * @param params Proposal identifier whose exact binary before-generation capture is requested.
-                 *
-                 * @returns Exact binary before-generation capture of one proposal.
-                 */
-                binaryBefore: async (params: SessionsForgeProposalsBinaryBeforeRequest): Promise<SessionsForgeProposalsBinaryBeforeResult> =>
-                    connection.sendRequest("sessions.forgeProposals.binaryBefore", params),
-                /**
-                 * Lists Forge proposals in one repository and branch scope from the configured canonical store, most recently updated first. The request cannot select a database.
-                 *
-                 * @param params Lists canonical Forge proposals in one scope.
-                 *
-                 * @returns Canonical Forge proposals in one scope.
-                 */
-                list: async (params: SessionsForgeProposalsListRequest): Promise<SessionsForgeProposalsListResult> =>
-                    connection.sendRequest("sessions.forgeProposals.list", params),
-                /**
-                 * Starts a Forge proposal generation in the configured canonical store. The runtime assigns the identifier and creation time, and supersedes generating, ready and reviewing proposals in the same scope in one transaction.
-                 *
-                 * @param params Starts an on-demand or automatic Forge proposal generation.
-                 *
-                 * @returns Generating proposal created by the runtime.
-                 */
-                begin: async (params: SessionsForgeProposalsBeginRequest): Promise<SessionsForgeProposalsBeginResult> =>
-                    connection.sendRequest("sessions.forgeProposals.begin", params),
-                /**
-                 * Moves a Forge proposal to another status in the configured canonical store when its current status is expected. The runtime clock sets the update time, and a terminal status clears the exact binary capture.
-                 *
-                 * @param params Moves one canonical Forge proposal to another status.
-                 *
-                 * @returns Whether the canonical store changed the proposal.
-                 */
-                transition: async (params: SessionsForgeProposalsTransitionRequest): Promise<SessionsForgeProposalsTransitionResult> =>
-                    connection.sendRequest("sessions.forgeProposals.transition", params),
             },
         },
         /** @experimental */
@@ -75604,18 +73673,6 @@ export function createInternalServerRpc(connection: MessageConnection) {
              */
             filterForHost: async (params: SecretsFilterForHostRequest): Promise<SecretsFilterForHostResult> =>
                 connection.sendRequest("secrets.filterForHost", params),
-        },
-        /** @experimental */
-        debug: {
-            /**
-             * Collects explicitly selected host diagnostics without a live session. Session identity is archive metadata only. Redacts against live process registrations and sensitive values selected from caller and child environment snapshots for this collection only. Extensions cannot call this method. IDE and SDK hosts can archive pre-collected diagnostics before session startup.
-             *
-             * @param params Collects host diagnostics without creating or looking up a live session.
-             *
-             * @returns Result of collecting a session debug bundle.
-             */
-            collectLogsForHost: async (params: DebugCollectLogsForHostRequest): Promise<DebugCollectLogsResult> =>
-                connection.sendRequest("debug.collectLogsForHost", params),
         },
         /** @experimental */
         git: {
@@ -75897,31 +73954,6 @@ export function createInternalServerRpc(connection: MessageConnection) {
                 connection.sendRequest("providers.resolveContext", params),
         },
         /** @experimental */
-        logging: {
-            /** @experimental */
-            file: {
-                /**
-                 * Returns the AHP companion file of an owned process log once its writer has created it, and fails with a recorded write failure. Marked internal because it exists to carry the CLI's incoming-connections log display off the napi boundary.
-                 *
-                 * @param params Identifies a file logger owned by the originating SDK connection generation.
-                 *
-                 * @returns The AHP companion log of an owned process log.
-                 */
-                ahpPath: async (params: LoggingFileAhpPathRequest): Promise<LoggingFileAhpPathResult> =>
-                    connection.sendRequest("logging.file.ahpPath", params),
-            },
-            /** @experimental */
-            runtime: {
-                /**
-                 * Starts forwarding the runtime's own tracing records to the trusted CLI host as log host events, for a host that has no runtime-written process log. The first call sets the level; later calls do nothing. Marked internal because it exists to carry the CLI's runtime log sink off the napi boundary.
-                 *
-                 * @param params Forwards the runtime's own `tracing` records to the calling host.
-                 */
-                forward: async (params: LoggingRuntimeForwardRequest): Promise<void> =>
-                    connection.sendRequest("logging.runtime.forward", params),
-            },
-        },
-        /** @experimental */
         ahp: {
             /** @experimental */
             connections: {
@@ -75951,9 +73983,9 @@ export function createInternalServerRpc(connection: MessageConnection) {
                 disposeSession: async (params: AhpConnectionsDisposeSessionRequest): Promise<void> =>
                     connection.sendRequest("ahp.connections.disposeSession", params),
                 /**
-                 * Creates an inert outgoing AHP connection owned by this admitted SDK connection. Uses the account of the named session that this connection owns, else the connection's original auth owner or server auth context. Never accepts a setup bearer.
+                 * Creates an inert outgoing AHP connection owned by this admitted SDK connection. Uses its existing original auth owner and never accepts a setup bearer.
                  *
-                 * @param params Creates an inert outgoing connection under the named owned session's account, else the caller's original auth owner or server auth context.
+                 * @param params Creates an inert outgoing connection under the caller's existing runtime auth owner.
                  *
                  * @returns The connection's current protocol snapshot and negotiated client identity.
                  */
@@ -76336,37 +74368,21 @@ export function createInternalServerRpc(connection: MessageConnection) {
                  *
                  * @param params Fresh consent to upload the one archive and account authorized at host launch.
                  *
-                 * @returns Connection-owned upload state. A launch-bound upload is retained until host shutdown; an account upload until its connection closes.
+                 * @returns Connection-owned upload state retained until host shutdown.
                  */
                 start: async (params: FeedbackUploadStartRequest): Promise<FeedbackUploadSnapshot> =>
                     connection.sendRequest("feedback.upload.start", params),
                 /**
-                 * Resolves the feedback upload destination from this connection's credential environment without a network request. Returns the validated service origin, or fixed safe text when the configured destination is invalid.
-                 *
-                 * @returns Feedback upload destination resolved from the connection's credential environment. Exactly one field is present.
-                 */
-                getConfiguration: async (): Promise<FeedbackUploadConfigurationResult> =>
-                    connection.sendRequest("feedback.upload.getConfiguration", {}),
-                /**
-                 * Starts uploading one saved CLI feedback archive after fresh affirmative consent. Resolves the selected GitHub.com account through this connection's original account owner once, before the first request; the token never crosses the wire. The calling connection owns the upload; connection teardown cancels it. Read and cancel it with feedback.upload.read and feedback.upload.cancel.
-                 *
-                 * @param params Fresh consent to upload one saved CLI feedback archive with one saved GitHub.com account of this connection's original account owner.
-                 *
-                 * @returns Connection-owned upload state. A launch-bound upload is retained until host shutdown; an account upload until its connection closes.
-                 */
-                startForAccount: async (params: FeedbackUploadStartForAccountRequest): Promise<FeedbackUploadSnapshot> =>
-                    connection.sendRequest("feedback.upload.startForAccount", params),
-                /**
-                 * Reads local progress of a launch-bound or account upload owned by this connection, optionally waiting for a changed revision. Terminal outcomes return immediately. Canceling a read does not cancel the upload.
+                 * Reads connection-owned local upload progress, optionally waiting for a changed revision. Terminal outcomes return immediately. Canceling a read does not cancel the upload.
                  *
                  * @param params Read local progress, optionally waiting for a changed revision or terminal outcome. Does not poll the service.
                  *
-                 * @returns Connection-owned upload state. A launch-bound upload is retained until host shutdown; an account upload until its connection closes.
+                 * @returns Connection-owned upload state retained until host shutdown.
                  */
                 read: async (params: FeedbackUploadReadRequest, options?: { signal?: AbortSignal }): Promise<FeedbackUploadSnapshot> =>
                     sendCancellableRequest(connection, "feedback.upload.read", params, options?.signal),
                 /**
-                 * Requests cancellation of a launch-bound or account upload owned by this connection. Local archive remains available; remote cancellation is best effort, not erasure.
+                 * Requests cancellation of the owner-bound upload. Local archive remains available; remote cancellation is best effort, not erasure.
                  *
                  * @param params Identifies the upload owned by this connection.
                  *
@@ -77085,24 +75101,6 @@ export function createInternalServerRpc(connection: MessageConnection) {
                  */
                 cancel: async (params: McpRegistryCancelRequest): Promise<McpRegistryCancelResult> =>
                     connection.sendRequest("mcp.registry.cancel", params),
-                /**
-                 * Resolves the enterprise MCP registry policy for a host that starts MCP servers outside a runtime session. The runtime resolves the account's credential, fetches the policy for the repository at `cwd`, and keeps each credential it resolves redacted from runtime output until the calling connection closes. The credential never crosses the boundary. A policy fetch failure resolves a policy that blocks every non-default server.
-                 *
-                 * @param params The account and workspace whose MCP registry policy a host applies to servers it starts itself.
-                 *
-                 * @returns The resolved MCP registry policy, its telemetry metadata, and its log messages.
-                 */
-                resolvePolicy: async (params: McpRegistryResolvePolicyRequest): Promise<McpRegistryResolvePolicyResult> =>
-                    connection.sendRequest("mcp.registry.resolvePolicy", params),
-                /**
-                 * Removes the non-default MCP servers that a resolved registry policy blocks from a configuration. A registry policy asks each configured registry about each non-default server. Default servers always pass. The call keeps no state, so a host may filter several configurations with one policy.
-                 *
-                 * @param params An MCP server configuration to filter through a resolved registry policy.
-                 *
-                 * @returns The configuration with blocked servers removed, and the policy decision for each non-default server.
-                 */
-                filterConfig: async (params: McpRegistryFilterConfigRequest): Promise<McpRegistryFilterConfigResult> =>
-                    connection.sendRequest("mcp.registry.filterConfig", params),
             },
             /**
              * Lists the MCP servers the runtime supplies itself, so a host that disables the built-ins wholesale suppresses exactly the set the runtime would otherwise add. The names are fixed for a build and depend on no configuration, session or account.
@@ -77226,18 +75224,6 @@ export function createInternalServerRpc(connection: MessageConnection) {
              */
             clearCache: async (): Promise<void> =>
                 connection.sendRequest("instructions.clearCache", {}),
-        },
-        /** @experimental */
-        catalog: {
-            /**
-             * Discards a collection of unconsumed candidate or installation-plan handles in one operation. Returns one boolean per input in the same order: true only when that handle was removed; absent, consumed, foreign or wrong-kind handles return false. Repeated handles return true at most once. Does not install anything, cancel an installation, or release selection references. Server-scoped because catalog handles also exist before a session is created.
-             *
-             * @param params Discards unconsumed catalog handles in one collection without installing anything.
-             *
-             * @returns Whether each matching unconsumed handle was removed, in request order.
-             */
-            releaseHandles: async (params: CatalogReleaseHandlesRequest): Promise<CatalogReleaseHandlesResult> =>
-                connection.sendRequest("catalog.releaseHandles", params),
         },
         /** @experimental */
         agents: {
@@ -78656,12 +76642,10 @@ export function createSessionRpc(connection: MessageConnection, sessionId: strin
         /**
          * Suspends the session while preserving persisted state for later resume.
          *
-         * @param params Options for suspending a session.
-         *
          * @experimental
          */
-        suspend: async (params?: SessionSuspendRequest): Promise<void> =>
-            connection.sendRequest("session.suspend", { ...params, sessionId }),
+        suspend: async (): Promise<void> =>
+            connection.sendRequest("session.suspend", { sessionId }),
         /**
          * Sends a user message to the session and returns its message ID.
          *
@@ -78822,33 +76806,70 @@ export function createSessionRpc(connection: MessageConnection, sessionId: strin
                 connection.sendRequest("session.gitHubAuth.setCredentials", { ...params, sessionId }),
         },
         /** @experimental */
-        account: {
+        accounts: {
             /**
              * Reads the session's already-selected account, or null when none is resolved. Does not discover or apply credentials.
              *
              * @returns The selected account, or null when none is active.
              */
-            getActive: async (): Promise<AccountGetActiveResult> =>
-                connection.sendRequest("session.account.getActive", { sessionId }),
+            getActive: async (): Promise<AccountsGetActiveResult> =>
+                connection.sendRequest("session.accounts.getActive", { sessionId }),
             /**
              * Gets validation errors from the most recent authentication attempt, not errors for a specific account.
              *
              * @returns Validation errors from the most recent authentication attempt.
              */
             lastErrors: async (): Promise<AuthValidationErrors> =>
-                connection.sendRequest("session.account.lastErrors", { sessionId }),
+                connection.sendRequest("session.accounts.lastErrors", { sessionId }),
             /**
-             * Switches to an available saved account by accountId using its saved credentials. Does not select external credentials.
+             * Switches to an available account by accountId. The runtime selects its credentials.
              *
              * @param params Select a signed-in account for this session.
              */
-            setActive: async (params: AccountSetActiveRequest): Promise<void> =>
-                connection.sendRequest("session.account.setActive", { ...params, sessionId }),
+            setActive: async (params: AccountsSetActiveRequest): Promise<void> =>
+                connection.sendRequest("session.accounts.setActive", { ...params, sessionId }),
             /**
              * Logs out the session's active account without selecting a fallback. Removes runtime-owned credentials without deleting externally owned credentials. To remove another saved account, use account.logout.
+             *
+             * @returns Whether other signed-in accounts remain. Returns false when there is no active account to log out.
              */
-            logout: async (): Promise<void> =>
-                connection.sendRequest("session.account.logout", { sessionId }),
+            logout: async (): Promise<SessionAccountsLogoutResult> =>
+                connection.sendRequest("session.accounts.logout", { sessionId }),
+            /**
+             * Installs and persists a GitHub authentication token for the given host and login. This credential shape is specific to GitHub, not a general token setter for every authentication provider.
+             *
+             * @param params A GitHub credential to install and persist.
+             */
+            setCredentials: async (params: AccountsSetCredentialsRequest): Promise<void> =>
+                connection.sendRequest("session.accounts.setCredentials", { ...params, sessionId }),
+            /** @experimental */
+            login: {
+                /**
+                 * Begin an interactive login flow for a provider kind, optionally selecting how to authorize (`method`: `web` by default, or `device-code`), and return its opaque flow id and first step.
+                 *
+                 * @param params Begin an interactive login flow for a provider kind, optionally reusing a cached base identity or explicitly requesting provider account selection.
+                 *
+                 * @returns A started login flow: its opaque id and first step.
+                 */
+                begin: async (params: AuthLoginBeginRequest): Promise<AuthLoginBegun> =>
+                    connection.sendRequest("session.accounts.login.begin", { ...params, sessionId }),
+                /**
+                 * Advance an in-flight login flow, optionally fulfilling an input-required step, and return the next step.
+                 *
+                 * @param params Advance an in-flight login flow, optionally fulfilling an input-required step.
+                 *
+                 * @returns One step in an interactive login flow. The consumer acts on the step and calls advance to proceed. Browser-open is encoded as two distinct steps by design: `open-url` is CONSUMER-driven (the provider surfaces the authorize URL and the consumer opens it — github.com/GHEC web), while `needs-interaction` is PROVIDER-driven (the provider opens the browser or broker UI itself and does not surface a URL — Entra). A device-code flow surfaces its one-time code as `device-code`; the consumer shows the code, may open the verification URI, and calls advance, which resolves once the user has authorized the device.
+                 */
+                advance: async (params: AuthLoginAdvanceRequest): Promise<AuthLoginStep> =>
+                    connection.sendRequest("session.accounts.login.advance", { ...params, sessionId }),
+                /**
+                 * Cancel an in-flight login flow and release its resources.
+                 *
+                 * @param params Cancel an in-flight login flow.
+                 */
+                cancel: async (params: AuthLoginCancelRequest): Promise<void> =>
+                    connection.sendRequest("session.accounts.login.cancel", { ...params, sessionId }),
+            },
         },
         /** @experimental */
         debug: {
@@ -80140,7 +78161,7 @@ export function createSessionRpc(connection: MessageConnection, sessionId: strin
         /** @experimental */
         permissions: {
             /**
-             * Replaces selected session permission fields, including rules, paths, URLs, exclusions, allow-all flags, user-authored judge instructions, bounded host-supplied advisory judge context, owner-authenticated session authority, host-bound targets, delegated user messages, and the owner's host-policy declaration for its own tools.
+             * Replaces selected session permission fields, including rules, paths, URLs, exclusions, allow-all flags, user-authored judge instructions, bounded host-supplied advisory judge context, owner-authenticated session authority, and the owner's host-policy declaration for its own tools.
              *
              * @param params Patch of permission policy fields to apply (omit a field to leave it unchanged).
              *
@@ -80826,13 +78847,6 @@ export function createSessionRpc(connection: MessageConnection, sessionId: strin
             updateInput: async (params: NextActionPredictionUpdateInputRequest): Promise<void> =>
                 connection.sendRequest("session.nextActionPrediction.updateInput", { ...params, sessionId }),
             /**
-             * Asks for a Next Action Prediction suggestion now: a reply while the agent waits, a steer while it works, or the rest of what the user is typing. Report the input with `updateInput` first. Waits for the prediction, whose suggestion is also published in `next_action_prediction.changed`.
-             *
-             * @returns What came of a `suggest` request: a suggestion's `id`, or why there is none. The suggestion is also in `next_action_prediction.changed`.
-             */
-            suggest: async (): Promise<NextActionPredictionSuggestResult> =>
-                connection.sendRequest("session.nextActionPrediction.suggest", { sessionId }),
-            /**
              * Replaces the host client's typed external-session context for this session's Next Action Prediction. The data stays in memory until replaced or the session ends.
              *
              * @param params The user's sessions the client lists that the runtime doesn't run. This session keeps them in memory only.
@@ -81130,75 +79144,6 @@ export function createInternalSessionRpc(connection: MessageConnection, sessionI
              */
             describeClientCatalog: async (params: SessionModelDescribeClientCatalogRequest): Promise<SessionModelDescribeClientCatalogResult> =>
                 connection.sendRequest("session.model.describeClientCatalog", { ...params, sessionId }),
-            /** @experimental */
-            listWatch: {
-                /**
-                 * Opens a model-list watch for the calling connection. The runtime keeps the watch's refresh generation, account ownership, retries, and Copilot Free activation, and refreshes the catalog when the session's credentials, providers, or settings change. Only the connection that opened a watch can use it, and the watch ends when that connection closes. Extensions cannot open a watch.
-                 *
-                 * @returns A new model-list watch.
-                 */
-                open: async (): Promise<SessionModelListWatchOpenResult> =>
-                    connection.sendRequest("session.model.listWatch.open", { sessionId }),
-                /**
-                 * Sets the provider context and command-line model that select the watch's catalog. A changed provider context or model starts a new generation, so earlier outcomes are not published. An unresolvable provider context rejects the request and leaves the context unchanged.
-                 *
-                 * @param params Provider and model inputs that select the catalog a watch lists.
-                 */
-                updateContext: async (params: SessionModelListWatchUpdateContextRequest): Promise<void> =>
-                    connection.sendRequest("session.model.listWatch.updateContext", { ...params, sessionId }),
-                /**
-                 * Refreshes the watch's catalog and returns the generation and the outcome it committed. With expectedSelectionId, the runtime waits for that account's credentials and retries a catalog that another account listed. Other refreshes retry such a catalog in the background and publish the result through nextOutcome.
-                 *
-                 * @param params Options for one model-list refresh.
-                 *
-                 * @returns The generation that a refresh started and the outcome it committed.
-                 */
-                refresh: async (params: SessionModelListWatchRefreshRequest): Promise<SessionModelListWatchRefreshResult> =>
-                    connection.sendRequest("session.model.listWatch.refresh", { ...params, sessionId }),
-                /**
-                 * Waits for the next outcome that the runtime publishes for the watch's current generation, including refreshes that credential, provider, or settings changes start. Returns no publication when the watch closes.
-                 *
-                 * @param params A model-list watch that the calling connection opened on the session.
-                 *
-                 * @returns The next published model-list outcome.
-                 */
-                nextOutcome: async (params: SessionModelListWatchNextOutcomeRequest): Promise<SessionModelListWatchNextOutcomeResult> =>
-                    connection.sendRequest("session.model.listWatch.nextOutcome", { ...params, sessionId }),
-                /**
-                 * Starts polling the catalog until the account lists Copilot Free models, for at most three attempts. Statuses arrive through nextActivationStatus. Returns started false when an activation for the watch is already running.
-                 *
-                 * @param params A model-list watch that the calling connection opened on the session.
-                 *
-                 * @returns Whether a Copilot Free activation started.
-                 */
-                startCopilotFreeActivation: async (params: SessionModelListWatchStartCopilotFreeActivationRequest): Promise<SessionModelListWatchStartCopilotFreeActivationResult> =>
-                    connection.sendRequest("session.model.listWatch.startCopilotFreeActivation", { ...params, sessionId }),
-                /**
-                 * Waits for the next Copilot Free activation status of the watch. Returns no status when the watch closes.
-                 *
-                 * @param params A model-list watch that the calling connection opened on the session.
-                 *
-                 * @returns The next Copilot Free activation status.
-                 */
-                nextActivationStatus: async (params: SessionModelListWatchNextActivationStatusRequest): Promise<SessionModelListWatchNextActivationStatusResult> =>
-                    connection.sendRequest("session.model.listWatch.nextActivationStatus", { ...params, sessionId }),
-                /**
-                 * Closes the watch, stops its background retries and activation, and releases its pending waits. Rejects a watch that is unknown, closed, or opened by another session or connection.
-                 *
-                 * @param params A model-list watch that the calling connection opened on the session.
-                 */
-                close: async (params: SessionModelListWatchCloseRequest): Promise<void> =>
-                    connection.sendRequest("session.model.listWatch.close", { ...params, sessionId }),
-            },
-            /**
-             * Enables the organization policy for a catalog model with the session's credentials. A failure returns type error and its message, not a rejected request.
-             *
-             * @param params A model whose organization policy the user asks to enable.
-             *
-             * @returns The result of a model policy enablement.
-             */
-            enablePolicy: async (params: SessionModelEnablePolicyRequest): Promise<SessionModelEnablePolicyResult> =>
-                connection.sendRequest("session.model.enablePolicy", { ...params, sessionId }),
         },
         /** @experimental */
         mcp: {
@@ -81534,27 +79479,6 @@ export function createInternalSessionRpc(connection: MessageConnection, sessionI
             resolveCurrentState: async (params: SessionGitHubAuthResolveCurrentStateRequest): Promise<SessionAuthState | null> =>
                 connection.sendRequest("session.gitHubAuth.resolveCurrentState", { ...params, sessionId }),
             /**
-             * Resolves the account of the session's credential manager and applies it to the session's credentials, without changing the manager's selection. Returns its credential-source selection identity and credential-free metadata, or null when no account is available. A credential that the session does not accept is not reported as an error.
-             *
-             * @returns The resolved credential-owner state, or null when no account is available.
-             */
-            applyCurrentState: async (): Promise<SessionAuthState | null> =>
-                connection.sendRequest("session.gitHubAuth.applyCurrentState", { sessionId }),
-            /**
-             * Applies one account, resolved by the source session's credential manager, to this session's credentials, without changing any manager's selection. Fails when the source session cannot resolve the selection. Returns whether the session accepted the credential.
-             *
-             * @param params An account selection to apply to the session's credentials.
-             *
-             * @returns Whether the session accepted the selected account.
-             */
-            applySelection: async (params: SessionGitHubAuthApplySelectionRequest): Promise<SessionGitHubAuthApplySelectionResult> =>
-                connection.sendRequest("session.gitHubAuth.applySelection", { ...params, sessionId }),
-            /**
-             * Removes the credentials of a session that could not accept its selected account, so stale credentials cannot authorize later turns, and clears the credential manager's cache so a later lookup retries. Does not sign out the account.
-             */
-            clearCredentials: async (): Promise<void> =>
-                connection.sendRequest("session.gitHubAuth.clearCredentials", { sessionId }),
-            /**
              * Gets all authentication accounts available to the internal session host.
              *
              * @returns Authentication accounts available to the internal session host.
@@ -81808,59 +79732,6 @@ export function createInternalSessionRpc(connection: MessageConnection, sessionI
              */
             withdrawProjection: async (): Promise<ConnectorStatus> =>
                 connection.sendRequest("session.connectors.withdrawProjection", { sessionId }),
-            /** @experimental */
-            gitHubCliAuthorization: {
-                /**
-                 * Starts `gh auth refresh` to add the Connector scopes to the session's current GitHub CLI account. The selection ID must match the session's current credential. The flow belongs to this connection, and closing the connection abandons it.
-                 *
-                 * @param params Starts GitHub CLI scope expansion for the session's current GitHub CLI account.
-                 *
-                 * @returns A started GitHub CLI scope expansion.
-                 */
-                begin: async (params: ConnectorGitHubCliAuthorizationBeginRequest): Promise<ConnectorGitHubCliAuthorizationBegun> =>
-                    connection.sendRequest("session.connectors.gitHubCliAuthorization.begin", { ...params, sessionId }),
-                /**
-                 * Reads the GitHub CLI instructions written so far. The output can contain a one-time code.
-                 *
-                 * @param params Identifies one GitHub CLI scope expansion.
-                 *
-                 * @returns Transient GitHub CLI instructions.
-                 */
-                readOutput: async (params: ConnectorGitHubCliAuthorizationRequest): Promise<ConnectorGitHubCliAuthorizationOutput> =>
-                    connection.sendRequest("session.connectors.gitHubCliAuthorization.readOutput", { ...params, sessionId }),
-                /**
-                 * Waits for GitHub CLI authorization to finish and verifies that gh still uses the original account. Returns the refreshed credential-source selection and credential-free identity. It does not change the session credential.
-                 *
-                 * @param params Identifies one GitHub CLI scope expansion.
-                 *
-                 * @returns One resolved credential owner's selection and credential-free identity.
-                 */
-                complete: async (params: ConnectorGitHubCliAuthorizationRequest): Promise<SessionConnectorsGitHubCliAuthorizationCompleteResult> =>
-                    connection.sendRequest("session.connectors.gitHubCliAuthorization.complete", { ...params, sessionId }),
-                /**
-                 * Applies the verified GitHub CLI credential to the session. The flow ends when this succeeds.
-                 *
-                 * @param params Identifies one GitHub CLI scope expansion.
-                 */
-                apply: async (params: ConnectorGitHubCliAuthorizationRequest): Promise<void> =>
-                    connection.sendRequest("session.connectors.gitHubCliAuthorization.apply", { ...params, sessionId }),
-                /**
-                 * Requests cancellation of a running GitHub CLI authorization. Call abandon to end the flow.
-                 *
-                 * @param params Identifies one GitHub CLI scope expansion.
-                 */
-                cancel: async (params: ConnectorGitHubCliAuthorizationRequest): Promise<void> =>
-                    connection.sendRequest("session.connectors.gitHubCliAuthorization.cancel", { ...params, sessionId }),
-                /**
-                 * Ends the flow without applying it. When gh already rotated the credential, restores the session's previous credential if possible. Returns the credential the session was left on after an abandoned or failed apply, or null.
-                 *
-                 * @param params Identifies one GitHub CLI scope expansion.
-                 *
-                 * @returns The resolved credential-owner state, or null when no account is available.
-                 */
-                abandon: async (params: ConnectorGitHubCliAuthorizationRequest): Promise<SessionAuthState | null> =>
-                    connection.sendRequest("session.connectors.gitHubCliAuthorization.abandon", { ...params, sessionId }),
-            },
         },
         /** @experimental */
         managedSettings: {

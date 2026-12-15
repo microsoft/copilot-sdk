@@ -24,17 +24,14 @@ public final class ServerAccountApi {
 
     /** API methods for the {@code account.authProvider} sub-namespace. */
     public final ServerAccountAuthProviderApi authProvider;
-    /** API methods for the {@code account.authenticate} sub-namespace. */
-    public final ServerAccountAuthenticateApi authenticate;
-    /** API methods for the {@code account.webReauthorize} sub-namespace. */
-    final ServerAccountWebReauthorizeApi webReauthorize;
+    /** API methods for the {@code account.deviceCodeLogin} sub-namespace. */
+    final ServerAccountDeviceCodeLoginApi deviceCodeLogin;
 
     /** @param caller the RPC transport function */
     ServerAccountApi(RpcCaller caller) {
         this.caller = caller;
         this.authProvider = new ServerAccountAuthProviderApi(caller);
-        this.authenticate = new ServerAccountAuthenticateApi(caller);
-        this.webReauthorize = new ServerAccountWebReauthorizeApi(caller);
+        this.deviceCodeLogin = new ServerAccountDeviceCodeLoginApi(caller);
     }
 
     /**
@@ -110,7 +107,7 @@ public final class ServerAccountApi {
     }
 
     /**
-     * Lists the calling connection's saved accounts, including identities with unavailable credentials. Does not include external credentials or session-specific state.
+     * Lists the calling connection's shared accounts, including saved identities with unavailable credentials. Returns one credential-free row per account, without session-specific state.
      *
      * @apiNote This method is experimental and may change in a future version.
      * @since 1.0.0
@@ -138,8 +135,8 @@ public final class ServerAccountApi {
      * @since 1.0.0
      */
     @CopilotExperimental
-    public CompletableFuture<Void> logout(AccountLogoutParams params) {
-        return caller.invoke("account.logout", params, Void.class);
+    public CompletableFuture<AccountLogoutResult> logout(AccountLogoutParams params) {
+        return caller.invoke("account.logout", params, AccountLogoutResult.class);
     }
 
     /**
@@ -154,25 +151,25 @@ public final class ServerAccountApi {
     }
 
     /**
-     * Resolves relay endpoints through the original account owner, or through the account of an owned session given by sessionId. Requires a usable GitHub credential and preserves the owner's captured environment.
+     * Resolves relay endpoints through the original account owner before any session exists. Requires a usable GitHub credential and preserves the owner's captured environment.
      *
      * @apiNote This method is experimental and may change in a future version.
      * @since 1.0.0
      */
     @CopilotExperimental
-    CompletableFuture<AccountRelayBootstrapConfig> getRelayBootstrapConfig(AccountGetRelayBootstrapConfigParams params) {
-        return caller.invoke("account.getRelayBootstrapConfig", params, AccountRelayBootstrapConfig.class);
+    CompletableFuture<AccountRelayBootstrapConfig> getRelayBootstrapConfig() {
+        return caller.invoke("account.getRelayBootstrapConfig", java.util.Map.of(), AccountRelayBootstrapConfig.class);
     }
 
     /**
-     * Returns the active account's GitHub API URL when its current credential is usable, or null when no authenticated credential exists. Resolves credentials through the original account owner, or through the account of an owned session given by sessionId.
+     * Returns the active account's GitHub API URL when its current credential is usable, or null when no authenticated credential exists. Resolves credentials through the original account owner.
      *
      * @apiNote This method is experimental and may change in a future version.
      * @since 1.0.0
      */
     @CopilotExperimental
-    CompletableFuture<String> getGitHubApiUrlIfAuthenticated(AccountGetGitHubApiUrlIfAuthenticatedParams params) {
-        return caller.invoke("account.getGitHubApiUrlIfAuthenticated", params, String.class);
+    CompletableFuture<String> getGitHubApiUrlIfAuthenticated() {
+        return caller.invoke("account.getGitHubApiUrlIfAuthenticated", java.util.Map.of(), String.class);
     }
 
     /**

@@ -7,25 +7,27 @@
 use super::*;
 
 #[test]
-fn sensitive_requests_do_not_echo_remote_errors_in_logs() {
-    for (methods, message, redacted) in [
-        (
-            ["host.getConfiguration", "host.ready"],
-            "request rejected: token=listener-secret-sentinel",
-            "listener negotiation request rejected",
-        ),
-        (
-            ["sessions.import", "memories.import"],
-            "Unsupported session record type 'private-import-content'.",
-            "import request rejected",
-        ),
-    ] {
-        for method in methods {
-            let actual = remote_error_log_message(method, message);
-            assert_eq!(actual, redacted, "{method}");
-        }
-        assert_eq!(remote_error_log_message("ping", message), message);
+fn listener_negotiation_logs_do_not_echo_remote_errors() {
+    let message = "request rejected: token=listener-secret-sentinel";
+    for method in ["host.getConfiguration", "host.ready"] {
+        assert_eq!(
+            remote_error_log_message(method, message),
+            "listener negotiation request rejected"
+        );
     }
+    assert_eq!(remote_error_log_message("ping", message), message);
+}
+
+#[test]
+fn import_logs_do_not_echo_remote_errors() {
+    let message = "Unsupported session record type 'private-import-content'.";
+    for method in ["sessions.import", "memories.import"] {
+        assert_eq!(
+            remote_error_log_message(method, message),
+            "import request rejected"
+        );
+    }
+    assert_eq!(remote_error_log_message("ping", message), message);
 }
 
 #[test]
@@ -59,6 +61,25 @@ fn deserialize_classifies_messages_by_id_and_method() {
 }
 
 #[test]
+fn deserialize_error_response() {
+    let json = r#"{"jsonrpc":"2.0","id":7,"error":{"code":-32600,"message":"Invalid Request","data":{"nested":[1,{"reason":"invalid"}]}}}"#;
+    let msg: JsonRpcMessage = serde_json::from_str(json).unwrap();
+    match msg {
+        JsonRpcMessage::Response(r) => {
+            assert!(r.is_error());
+            let err = r.error.unwrap();
+            assert_eq!(err.code, -32600);
+            assert_eq!(err.message, "Invalid Request");
+            assert_eq!(
+                err.data,
+                Some(serde_json::json!({"nested": [1, {"reason": "invalid"}]}))
+            );
+        }
+        other => panic!("expected Response, got {other:?}"),
+    }
+}
+
+#[test]
 fn null_id_error_decodes_as_an_uncorrelated_error() {
     let json = r#"{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"recursion limit exceeded at line 1 column 513"}}"#;
     match serde_json::from_str::<JsonRpcMessage>(json).unwrap() {
@@ -71,22 +92,14 @@ fn null_id_error_decodes_as_an_uncorrelated_error() {
         }
         other => panic!("expected UncorrelatedError, got {other:?}"),
     }
-    // A numeric id is still a response.
-    let json = r#"{"jsonrpc":"2.0","id":7,"error":{"code":-32600,"message":"Invalid Request","data":{"nested":[1,{"reason":"invalid"}]}}}"#;
-    match serde_json::from_str::<JsonRpcMessage>(json).unwrap() {
-        JsonRpcMessage::Response(response) => {
-            assert_eq!(response.id, 7);
-            assert!(response.is_error());
-            let error = response.error.unwrap();
-            assert_eq!(error.code, -32600);
-            assert_eq!(error.message, "Invalid Request");
-            assert_eq!(
-                error.data,
-                Some(serde_json::json!({"nested": [1, {"reason": "invalid"}]}))
-            );
-        }
-        other => panic!("expected Response, got {other:?}"),
-    }
+    // A numeric id is still a response, and a null id must carry an error.
+    let json = r#"{"jsonrpc":"2.0","id":3,"error":{"code":-32700,"message":"m"}}"#;
+    assert!(matches!(
+        serde_json::from_str::<JsonRpcMessage>(json).unwrap(),
+        JsonRpcMessage::Response(response) if response.id == 3
+    ));
+    let json = r#"{"jsonrpc":"2.0","id":null,"result":{}}"#;
+    assert!(serde_json::from_str::<JsonRpcMessage>(json).is_err());
 }
 
 #[test]
@@ -344,11 +357,12 @@ fn encode_frame_writes_the_published_frame() {
     for body_len in [9, 10, 99, 100, 999, 1000, 9999, 10000] {
         let message = "x".repeat(body_len - 2);
         let frame = encode_frame(&message).unwrap();
-        assert_eq!(
-            frame.as_bytes(),
-            published_frame(&message),
-            "{body_len} bytes"
+        assert!(
+            frame
+                .as_bytes()
+                .starts_with(format!("Content-Length: {body_len}\r\n\r\n").as_bytes())
         );
+        assert_eq!(frame.as_bytes(), published_frame(&message));
     }
 }
 

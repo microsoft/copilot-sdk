@@ -53,20 +53,6 @@ impl<'a> ClientRpc<'a> {
         }
     }
 
-    /// `catalog.*` sub-namespace.
-    pub fn catalog(&self) -> ClientRpcCatalog<'a> {
-        ClientRpcCatalog {
-            client: self.client,
-        }
-    }
-
-    /// `logging.*` sub-namespace.
-    pub fn logging(&self) -> ClientRpcLogging<'a> {
-        ClientRpcLogging {
-            client: self.client,
-        }
-    }
-
     /// `mcpSource.*` sub-namespace.
     pub fn mcp_source(&self) -> ClientRpcMcpSource<'a> {
         ClientRpcMcpSource {
@@ -527,13 +513,13 @@ impl<'a> ClientRpcAhpConnections<'a> {
         Ok(())
     }
 
-    /// Creates an inert outgoing AHP connection owned by this admitted SDK connection. Uses the account of the named session that this connection owns, else the connection's original auth owner or server auth context. Never accepts a setup bearer.
+    /// Creates an inert outgoing AHP connection owned by this admitted SDK connection. Uses its existing original auth owner and never accepts a setup bearer.
     ///
     /// Wire method: `ahp.connections.create`.
     ///
     /// # Parameters
     ///
-    /// * `params` - Creates an inert outgoing connection under the named owned session's account, else the caller's original auth owner or server auth context.
+    /// * `params` - Creates an inert outgoing connection under the caller's existing runtime auth owner.
     ///
     /// # Returns
     ///
@@ -549,37 +535,6 @@ impl<'a> ClientRpcAhpConnections<'a> {
     pub async fn create(
         &self,
         params: AhpConnectionCreateRequest,
-    ) -> Result<AhpConnectionStateResult, Error> {
-        let wire_params = serde_json::to_value(params)?;
-        self.client
-            .call_typed(rpc_methods::AHP_CONNECTIONS_CREATE, Some(wire_params))
-            .await
-    }
-
-    /// Creates an inert outgoing AHP connection owned by this admitted SDK connection. Uses the account of the named session that this connection owns, else the connection's original auth owner or server auth context. Never accepts a setup bearer.
-    ///
-    /// Wire method: `ahp.connections.create`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Creates an inert outgoing connection under the named owned session's account, else the caller's original auth owner or server auth context.
-    ///
-    /// # Returns
-    ///
-    /// The connection's current protocol snapshot and negotiated client identity.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    ///
-    /// Accepts [`AhpConnectionCreateOptions`], including inputs added after [`AhpConnectionCreateRequest`].
-    pub async fn create_with_options(
-        &self,
-        params: AhpConnectionCreateOptions,
     ) -> Result<AhpConnectionStateResult, Error> {
         let wire_params = serde_json::to_value(params)?;
         self.client
@@ -984,90 +939,6 @@ impl<'a> ClientRpcCafeMetrics<'a> {
         let _: serde::de::IgnoredAny = self
             .client
             .call_typed(rpc_methods::CAFEMETRICS_SHUTDOWN, Some(wire_params))
-            .await?;
-        Ok(())
-    }
-}
-
-/// `catalog.*` RPCs.
-#[derive(Clone, Copy)]
-pub struct ClientRpcCatalog<'a> {
-    pub(crate) client: &'a Client,
-}
-
-impl<'a> ClientRpcCatalog<'a> {
-    /// Discards a collection of unconsumed candidate or installation-plan handles in one operation. Returns one boolean per input in the same order: true only when that handle was removed; absent, consumed, foreign or wrong-kind handles return false. Repeated handles return true at most once. Does not install anything, cancel an installation, or release selection references. Server-scoped because catalog handles also exist before a session is created.
-    ///
-    /// Wire method: `catalog.releaseHandles`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Discards unconsumed catalog handles in one collection without installing anything.
-    ///
-    /// # Returns
-    ///
-    /// Whether each matching unconsumed handle was removed, in request order.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub async fn release_handles(
-        &self,
-        params: CatalogReleaseHandlesRequest,
-    ) -> Result<CatalogReleaseHandlesResult, Error> {
-        let wire_params = serde_json::to_value(params)?;
-        self.client
-            .call_typed(rpc_methods::CATALOG_RELEASEHANDLES, Some(wire_params))
-            .await
-    }
-}
-
-/// `logging.*` RPCs.
-#[derive(Clone, Copy)]
-pub struct ClientRpcLogging<'a> {
-    pub(crate) client: &'a Client,
-}
-
-impl<'a> ClientRpcLogging<'a> {
-    /// `logging.runtime.*` sub-namespace.
-    pub fn runtime(&self) -> ClientRpcLoggingRuntime<'a> {
-        ClientRpcLoggingRuntime {
-            client: self.client,
-        }
-    }
-}
-
-/// `logging.runtime.*` RPCs.
-#[derive(Clone, Copy)]
-pub struct ClientRpcLoggingRuntime<'a> {
-    pub(crate) client: &'a Client,
-}
-
-impl<'a> ClientRpcLoggingRuntime<'a> {
-    /// Starts forwarding the runtime's own tracing records to the trusted CLI host as log host events, for a host that has no runtime-written process log. The first call sets the level; later calls do nothing. Marked internal because it exists to carry the CLI's runtime log sink off the napi boundary.
-    ///
-    /// Wire method: `logging.runtime.forward`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Forwards the runtime's own `tracing` records to the calling host.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub async fn forward(&self, params: RuntimeLogForwardRequest) -> Result<(), Error> {
-        let wire_params = serde_json::to_value(params)?;
-        let _: serde::de::IgnoredAny = self
-            .client
-            .call_typed(rpc_methods::LOGGING_RUNTIME_FORWARD, Some(wire_params))
             .await?;
         Ok(())
     }

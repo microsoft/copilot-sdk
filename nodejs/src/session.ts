@@ -26,7 +26,6 @@ import type {
     Model,
     ProtocolExternalToolDefinition,
     WorkflowAgentOptions as WireWorkflowAgentOptions,
-    WorkflowAgentResult as WireWorkflowAgentResult,
     WorkflowLogLine,
     WorkflowRunResult as WireWorkflowRunResult,
     ModelSetServiceTierResult,
@@ -105,10 +104,6 @@ import type {
     UserInputResponse,
     MemoryConfiguration,
     StoredMemory,
-    InternalExecArgvExit,
-    InternalExecArgvRequest,
-    InternalExecArgvResult,
-    InternalShellContext,
     HostPolicyPreCheckOptions,
     HostPolicyPreCheckRequest,
     HostPolicyPreCheckResult,
@@ -131,24 +126,12 @@ import {
     type WorkflowStepOptions,
 } from "./workflow.js";
 
-import { sendCancellableRequest } from "./rpcCancellation.js";
-
 type PrivateWorkflowAgentTransportOptions = WireWorkflowAgentOptions & {
     role?: string;
     serviceTier?: WorkflowAgentOptions["serviceTier"];
     timeoutSeconds?: number;
     workingDirectory?: string;
     sandbox?: WorkflowAgentOptions["sandbox"];
-};
-
-type PrivateWorkflowAgentResult = WireWorkflowAgentResult & {
-    model?: string | null;
-    usage?: {
-        inputTokens: number;
-        outputTokens: number;
-        cacheReadTokens?: number;
-        cacheWriteTokens?: number;
-    } | null;
 };
 
 function isWorkflowResumeErrorCode(value: unknown): value is WorkflowResumeErrorCode {
@@ -166,9 +149,11 @@ function isWorkflowResumeErrorCode(value: unknown): value is WorkflowResumeError
     );
 }
 
-function copyDefinedWorkflowAgentOption<
-    TKey extends Exclude<keyof WorkflowAgentOptions, "agent" | "signal" | "includeUsage">,
->(source: WorkflowAgentOptions, target: PrivateWorkflowAgentTransportOptions, key: TKey): void {
+function copyDefinedWorkflowAgentOption<TKey extends Exclude<keyof WorkflowAgentOptions, "agent">>(
+    source: WorkflowAgentOptions,
+    target: PrivateWorkflowAgentTransportOptions,
+    key: TKey
+): void {
     const value = source[key];
     if (value !== undefined) {
         target[key] = value as PrivateWorkflowAgentTransportOptions[TKey];
@@ -211,7 +196,6 @@ function toToolDefinition(tool: Tool): ProtocolExternalToolDefinition {
         isTerminal: tool.isTerminal,
         idempotent: tool.idempotent,
         namespace: tool.namespace,
-        targetBinding: tool.targetBinding,
     };
 }
 
@@ -222,43 +206,60 @@ type WorkflowExecutionContext = {
 
 const workflowExecutionStore = new AsyncLocalStorage<WorkflowExecutionContext>();
 
-const EXTENSION_EXEC_ARGV_TOKEN_ENV = "COPILOT_EXTENSION_EXEC_ARGV_TOKEN";
+/** @internal */
+export type AutoImproveEvaluatorExit =
+    | { readonly kind: "exited"; readonly code: number }
+    | { readonly kind: "failedToStart"; readonly message: string }
+    | { readonly kind: "timedOut" }
+    | { readonly kind: "cancelled" }
+    | { readonly kind: "outputLimit" };
 
-type InternalExecArgvWireResult = {
-    readonly exit: InternalExecArgvExit;
+/** @internal */
+export interface AutoImproveEvaluatorRequest {
+    readonly runRoot: string;
+    readonly executable: string;
+    readonly args: readonly string[];
+    readonly cwd: string;
+    readonly writableRoots: readonly string[];
+    readonly timeoutMs: number;
+    readonly maxStdoutBytes: number;
+    readonly maxStderrBytes: number;
+    readonly signal: AbortSignal;
+}
+
+/** @internal */
+export interface AutoImproveEvaluatorResult {
+    readonly exit: AutoImproveEvaluatorExit;
+    readonly stdout: Uint8Array;
+    readonly stderr: string;
+}
+
+type AutoImproveEvaluatorWireResult = {
+    readonly exit: AutoImproveEvaluatorExit;
     readonly stdoutBase64: string;
     readonly stderr: string;
 };
 
-function protectInternalShell<T extends { readonly shell: InternalShellContext }>(context: T): T {
-    // Internal authority must not change the public context's enumerable shape.
-    Object.defineProperty(context, "shell", {
-        value: context.shell,
-        enumerable: false,
-        configurable: false,
-        writable: false,
-    });
-    return context;
-}
+const AUTOIMPROVE_EXECUTION_TOKEN_ENV = "COPILOT_AUTOIMPROVE_EXECUTION_TOKEN";
 
-function decodeExecArgvStdout(value: unknown): Uint8Array {
+function decodeAutoImproveEvaluatorStdout(value: unknown): Uint8Array {
     if (
         typeof value !== "string" ||
         value.length % 4 !== 0 ||
         !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)
     ) {
-        throw new Error("context.shell.execArgv returned malformed base64 stdout");
+        throw new Error("The AutoImprove evaluator returned malformed base64 stdout");
     }
     const decoded = Buffer.from(value, "base64");
     if (decoded.toString("base64") !== value) {
-        throw new Error("context.shell.execArgv returned non-canonical base64 stdout");
+        throw new Error("The AutoImprove evaluator returned non-canonical base64 stdout");
     }
     return new Uint8Array(decoded);
 }
 
-function validateExecArgvExit(value: unknown): InternalExecArgvExit {
+function validateAutoImproveEvaluatorExit(value: unknown): AutoImproveEvaluatorExit {
     if (!value || typeof value !== "object") {
-        throw new Error("context.shell.execArgv returned a malformed exit outcome");
+        throw new Error("The AutoImprove evaluator returned a malformed exit outcome");
     }
     const exit = value as {
         readonly kind?: unknown;
@@ -281,7 +282,7 @@ function validateExecArgvExit(value: unknown): InternalExecArgvExit {
         case "outputLimit":
             return { kind: exit.kind };
     }
-    throw new Error("context.shell.execArgv returned a malformed exit outcome");
+    throw new Error("The AutoImprove evaluator returned a malformed exit outcome");
 }
 
 function throwIfWorkflowExecutionIsActive(): void {
@@ -551,12 +552,6 @@ function throwIfWorkflowAborted(signal: AbortSignal): void {
     }
 }
 
-class WorkflowAgentAbortError extends DOMException {
-    constructor(readonly reason: unknown) {
-        super("Workflow agent invocation was cancelled", "AbortError");
-    }
-}
-
 /**
  * Whether an error represents workflow run cancellation (an `AbortError`-shaped
  * rejection from {@link awaitWorkflowOperation}). Cancellation must bubble out of
@@ -564,7 +559,6 @@ class WorkflowAgentAbortError extends DOMException {
  */
 function isWorkflowAbortError(error: unknown): boolean {
     return (
-        !(error instanceof WorkflowAgentAbortError) &&
         typeof error === "object" &&
         error !== null &&
         "name" in error &&
@@ -929,23 +923,19 @@ export class CopilotSession {
         return this._internalRpc;
     }
 
-    /** @internal */
-    private get contextShell(): InternalShellContext {
-        return Object.freeze({
-            execArgv: (request: InternalExecArgvRequest) => this.executeContextExecArgv(request),
-        });
-    }
-
-    /** @internal */
-    private async executeContextExecArgv(
-        request: InternalExecArgvRequest
-    ): Promise<InternalExecArgvResult> {
-        const hostCapability = process.env[EXTENSION_EXEC_ARGV_TOKEN_ENV];
+    /**
+     * Runs one AutoImprove evaluator through the runtime-owned private execution route.
+     * @internal
+     */
+    async _executeAutoImproveEvaluator(
+        request: AutoImproveEvaluatorRequest
+    ): Promise<AutoImproveEvaluatorResult> {
+        const hostCapability = process.env[AUTOIMPROVE_EXECUTION_TOKEN_ENV];
         if (!hostCapability || !/^[0-9a-f]{32}$/.test(hostCapability)) {
-            throw new Error("context.shell.execArgv is not authorized by this host");
+            throw new Error("AutoImprove evaluator execution is not authorized by this host");
         }
         if (!(request.signal instanceof AbortSignal)) {
-            throw new TypeError("context.shell.execArgv requires an AbortSignal");
+            throw new TypeError("AutoImprove evaluator execution requires an AbortSignal");
         }
 
         const cancellation = new CancellationTokenSource();
@@ -955,35 +945,34 @@ export class CopilotSession {
             cancellation.cancel();
         }
         try {
-            const wire = await this.connection.sendRequest<InternalExecArgvWireResult>(
-                "session.shell.execArgv",
+            const wire = await this.connection.sendRequest<AutoImproveEvaluatorWireResult>(
+                "session.autoImprove.executeEvaluator",
                 {
                     sessionId: this.sessionId,
                     hostCapability,
+                    runRoot: request.runRoot,
                     executable: request.executable,
                     args: [...request.args],
                     cwd: request.cwd,
-                    readonlyPaths: [...request.readonlyPaths],
-                    limits: {
-                        timeoutMs: request.limits.timeoutMs,
-                        stdoutBytes: request.limits.stdoutBytes,
-                        stderrBytes: request.limits.stderrBytes,
-                    },
+                    writableRoots: [...request.writableRoots],
+                    timeoutMs: request.timeoutMs,
+                    maxStdoutBytes: request.maxStdoutBytes,
+                    maxStderrBytes: request.maxStderrBytes,
                 },
                 cancellation.token
             );
-            const stdout = decodeExecArgvStdout(wire?.stdoutBase64);
+            const stdout = decodeAutoImproveEvaluatorStdout(wire?.stdoutBase64);
             if (
-                stdout.byteLength > request.limits.stdoutBytes ||
+                stdout.byteLength > request.maxStdoutBytes ||
                 typeof wire?.stderr !== "string" ||
-                Buffer.byteLength(wire.stderr) > request.limits.stderrBytes
+                Buffer.byteLength(wire.stderr) > request.maxStderrBytes
             ) {
                 throw new Error(
-                    "context.shell.execArgv returned output beyond the requested bounds"
+                    "The AutoImprove evaluator returned output beyond the requested bounds"
                 );
             }
             return {
-                exit: validateExecArgvExit(wire.exit),
+                exit: validateAutoImproveEvaluatorExit(wire.exit),
                 stdout,
                 stderr: wire.stderr,
             };
@@ -2267,15 +2256,7 @@ export class CopilotSession {
         }
 
         try {
-            await handler(
-                protectInternalShell({
-                    sessionId: this.sessionId,
-                    command,
-                    commandName,
-                    args,
-                    shell: this.contextShell,
-                })
-            );
+            await handler({ sessionId: this.sessionId, command, commandName, args });
             if (this.disconnected) {
                 return;
             }
@@ -2525,13 +2506,12 @@ export class CopilotSession {
                     });
                 });
                 try {
-                    const context: WorkflowContext = protectInternalShell({
+                    const context: WorkflowContext = {
                         runId: params.runId,
                         agents: definition.agents,
                         args: params.args,
                         session: self,
                         signal: controller.signal,
-                        shell: self.contextShell,
                         phase: (title: string) => {
                             throwIfWorkflowAborted(controller.signal);
                             progress.enqueue("phase", title);
@@ -2541,12 +2521,7 @@ export class CopilotSession {
                             progress.enqueue("log", message);
                         },
                         agent: async (prompt, options = {}) => {
-                            const includeUsage = options.includeUsage === true;
                             await progress.flush();
-                            throwIfWorkflowAborted(controller.signal);
-                            if (options.signal?.aborted) {
-                                throw new WorkflowAgentAbortError(options.signal.reason);
-                            }
                             const opts: PrivateWorkflowAgentTransportOptions = {};
                             for (const key of WORKFLOW_AGENT_OPTION_KEYS) {
                                 if (key === "agent") {
@@ -2564,45 +2539,17 @@ export class CopilotSession {
                             }
                             copyDefinedWorkflowAgentOption(options, opts, "workingDirectory");
                             copyDefinedWorkflowAgentOption(options, opts, "sandbox");
-                            try {
-                                const response =
-                                    await sendCancellableRequest<PrivateWorkflowAgentResult>(
-                                        self.connection,
-                                        "session.workflow.agent",
-                                        {
-                                            sessionId: self.sessionId,
-                                            workflowRunId: params.runId,
-                                            executionToken: params.executionToken,
-                                            prompt,
-                                            opts,
-                                            ...(includeUsage && { includeUsage: true }),
-                                        },
-                                        options.signal
-                                    );
-                                throwIfWorkflowAborted(controller.signal);
-                                return includeUsage
-                                    ? {
-                                          result: response.result ?? null,
-                                          model: response.model ?? null,
-                                          usage: response.usage ?? null,
-                                      }
-                                    : (response.result ?? null);
-                            } catch (error) {
-                                if (
-                                    error instanceof ResponseError &&
-                                    error.data?.code === "workflow_run_stopped"
-                                ) {
-                                    throwIfWorkflowAborted(controller.signal);
-                                }
-                                if (
-                                    !controller.signal.aborted &&
-                                    error instanceof ResponseError &&
-                                    error.data?.code === "workflow_agent_cancelled"
-                                ) {
-                                    throw new WorkflowAgentAbortError(options.signal?.reason);
-                                }
-                                throw error;
-                            }
+                            const response = await awaitWorkflowOperation(
+                                () =>
+                                    self.rpc.workflow.agent({
+                                        workflowRunId: params.runId,
+                                        executionToken: params.executionToken,
+                                        prompt,
+                                        opts,
+                                    }),
+                                controller.signal
+                            );
+                            return response.result ?? null;
                         },
                         step: async (
                             key: string,
@@ -2689,7 +2636,7 @@ export class CopilotSession {
                         workflow: async () => {
                             throw new Error("nested workflows are not supported");
                         },
-                    });
+                    };
                     const execution = { active: true };
                     const result = await workflowExecutionStore.run(execution, async () => {
                         try {

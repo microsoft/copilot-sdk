@@ -4978,12 +4978,6 @@ public sealed partial class SessionFusionResolvedData
     [JsonPropertyName("repairModel")]
     public string? RepairModel { get; set; }
 
-    /// <summary>Router A/B/C arm CAPI reported routing the plan with: control (CAPI prod routing), decisions (the Decisions router) or rl (the RL router). Absent when CAPI did not report a known arm, for a route not planned by CAPI, and in older events.</summary>
-    [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("routerArm")]
-    public string? RouterArm { get; set; }
-
     /// <summary>Router implementation that supplied the plan.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     [JsonPropertyName("routeSource")]
@@ -6887,16 +6881,6 @@ public sealed partial class ModelCallFailureData
     [JsonPropertyName("transportNetworkErrorCode")]
     public string? TransportNetworkErrorCode { get; set; }
 
-    /// <summary>Recovery action taken for this failed physical WebSocket attempt, such as stale_reconnect, lost_turn_retry, http_fallback, or returned. Absent for non-WebSocket calls, HTTP fallbacks, attempts without a WebSocket attempt record, and older runtimes. New disposition labels can be added.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("websocketAttemptDisposition")]
-    public string? WebsocketAttemptDisposition { get; set; }
-
-    /// <summary>Whether this failed physical WebSocket attempt reused an existing connection. Absent for non-WebSocket calls, HTTP fallbacks, attempts without a WebSocket attempt record, and older runtimes.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("websocketConnectionReused")]
-    public bool? WebsocketConnectionReused { get; set; }
-
     /// <summary>Milliseconds spent on the WebSocket attempt before falling back to HTTP.</summary>
     [JsonConverter(typeof(MillisecondsTimeSpanConverter))]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -6932,16 +6916,6 @@ public sealed partial class ModelCallFailureData
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     [JsonPropertyName("websocketFallbackStatusCode")]
     public int? WebsocketFallbackStatusCode { get; set; }
-
-    /// <summary>Whether the provider sent a response.created frame before this physical WebSocket attempt failed. Absent for non-WebSocket calls, HTTP fallbacks, attempts without a WebSocket attempt record, and older runtimes.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("websocketSawResponseCreated")]
-    public bool? WebsocketSawResponseCreated { get; set; }
-
-    /// <summary>Whether any response chunk had already been forwarded to the consumer before this physical WebSocket attempt failed. Absent for non-WebSocket calls, HTTP fallbacks, attempts without a WebSocket attempt record, and older runtimes.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("websocketStreamedToConsumer")]
-    public bool? WebsocketStreamedToConsumer { get; set; }
 }
 
 /// <summary>Internal telemetry result for one logical model operation after all orchestrator-owned retries settle.</summary>
@@ -14245,7 +14219,7 @@ public sealed partial class AssistedApprovalAssessmentExcluded : AssistedApprova
     [JsonIgnore]
     public override string Status => "excluded";
 
-    /// <summary>Machine-readable exclusion reason. Current runtimes emit `managed-approval-required`, `sandbox-bypass`, `extension-permission-access`, `action-too-long`, `credential-minting`, `credential-exposure`, `authorization-history-incomplete`, `path-not-authorized`, `content-excluded`, or `unrepresentable-path`; consumers must tolerate future strings.</summary>
+    /// <summary>Machine-readable exclusion reason. Current runtimes emit `managed-approval-required`, `sandbox-bypass`, `extension-permission-access`, `action-too-long`, `credential-minting`, `credential-exposure`, `authorization-history-incomplete`, `path-not-authorized`, or `content-excluded`; consumers must tolerate future strings.</summary>
     [JsonPropertyName("reason")]
     public required string Reason { get; set; }
 }

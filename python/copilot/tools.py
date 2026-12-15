@@ -30,7 +30,6 @@ from ._generated.rpc import (
     ExternalToolTextResultForLlmBinaryResultsForLlm,
     ExternalToolTextResultForLlmBinaryResultsForLlmType,
     ProtocolExternalToolNamespace,
-    ProtocolExternalToolTargetBinding,
 )
 
 ToolResultType = Literal["success", "failure", "rejected", "denied", "timeout"]
@@ -148,14 +147,6 @@ share a namespace are presented to the model as one group; elsewhere the tools
 stay flat. Tool names must still be unique across the session.
 """
 
-ToolTargetBinding = ProtocolExternalToolTargetBinding
-"""**Experimental.** Declares that a tool acts on a target the host binds to the session.
-
-The tool acts on the session's bound pull request unless the call's arguments name
-another one through the input-schema parameters listed in ``arguments``. The session
-owner binds the target with ``session.rpc.permissions.configure`` ``bound_targets``.
-"""
-
 
 @dataclass
 class Tool:
@@ -188,12 +179,6 @@ class Tool:
     exposure: ToolExposure | None = None
     #: Replace a same-named built-in for the executing model; otherwise ignore this tool.
     only_overrides_built_in_tool: bool = False
-    #: **Experimental.** Declares that this tool acts on a target the host binds
-    #: to the session unless the call's arguments name another one. Declaring it
-    #: commits the handler to act only on that target when the arguments name no
-    #: other, and to reject any identifier in the arguments, such as a review
-    #: thread ID, that belongs to a different target.
-    target_binding: ToolTargetBinding | None = None
 
 
 T = TypeVar("T", bound=BaseModel)
@@ -214,7 +199,6 @@ def define_tool(
     is_terminal: bool = False,
     namespace: ToolNamespace | None = None,
     idempotent: bool = False,
-    target_binding: ToolTargetBinding | None = None,
 ) -> Callable[[Callable[..., Any]], Tool]:
     pass
 
@@ -235,7 +219,6 @@ def define_tool(
     is_terminal: bool = False,
     namespace: ToolNamespace | None = None,
     idempotent: bool = False,
-    target_binding: ToolTargetBinding | None = None,
 ) -> Tool:
     pass
 
@@ -256,7 +239,6 @@ def define_tool(
     is_terminal: bool = False,
     namespace: ToolNamespace | None = None,
     idempotent: bool = False,
-    target_binding: ToolTargetBinding | None = None,
 ) -> Tool:
     pass
 
@@ -276,7 +258,6 @@ def define_tool(
     is_terminal: bool = False,
     namespace: ToolNamespace | None = None,
     idempotent: bool = False,
-    target_binding: ToolTargetBinding | None = None,
 ) -> Tool | Callable[[Callable[[Any, ToolInvocation], Any]], Tool]:
     """
     Define a tool with automatic JSON schema generation from Pydantic models.
@@ -344,12 +325,6 @@ def define_tool(
                     true of any tool without side effects. The runtime may use this
                     to decide that a call whose outcome was lost can be safely
                     repeated. It does not affect permission checks.
-        target_binding: **Experimental.** Declares that the tool acts on a target the
-                    host binds to the session, such as its pull request, unless the
-                    call's arguments name another one through the parameters it lists.
-                    The handler must then act only on that target when the arguments
-                    name no other, rejecting any identifier in the arguments, such as
-                    a review thread ID, that belongs to a different target.
 
     Returns:
         A Tool instance
@@ -450,7 +425,6 @@ def define_tool(
             is_terminal=is_terminal,
             namespace=namespace,
             idempotent=idempotent,
-            target_binding=target_binding,
         )
 
     # If handler is provided, call decorator immediately
@@ -476,7 +450,6 @@ def define_tool(
             is_terminal=is_terminal,
             namespace=namespace,
             idempotent=idempotent,
-            target_binding=target_binding,
         )
 
     # Otherwise return decorator for @define_tool(...) usage

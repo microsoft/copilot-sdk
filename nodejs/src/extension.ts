@@ -36,7 +36,7 @@ export type JoinSessionOptions = Omit<
     ResumeSessionOptions,
     "extensions" | "extensionSources" | "extensionPaths" | "skills" | "tools" | "permissions"
 > & {
-    extensions?: Omit<SessionExtensionOptions, "sdkPath" | "requireRepositoryTrust">;
+    extensions?: Omit<SessionExtensionOptions, "sdkPath">;
     skills?: Omit<SessionSkillOptions, "provider">;
     tools?: Omit<SessionToolOptions, "imageGeneration" | "programmaticToolCalling">;
     permissions?: Omit<SessionPermissionOptions, "hostPolicyPreCheck">;
@@ -162,11 +162,8 @@ export async function joinSession(config: JoinSessionOptions = {}): Promise<Join
     const { workflows, requestedEnvironmentVariables, ...rest } = config;
     const resumeOptions: ResumeSessionOptions = rest;
     delete resumeOptions.extensionPaths;
-    const {
-        sdkPath: _stripped,
-        requireRepositoryTrust: _strippedRepositoryTrustPolicy,
-        ...extensions
-    } = (config.extensions ?? {}) as SessionExtensionOptions;
+    const { sdkPath: _stripped, ...extensions } = (config.extensions ??
+        {}) as SessionExtensionOptions;
     const { provider: _strippedSkillProvider, ...skills } = (config.skills ??
         {}) as SessionSkillOptions;
     const {
@@ -177,7 +174,6 @@ export async function joinSession(config: JoinSessionOptions = {}): Promise<Join
     const { hostPolicyPreCheck: _strippedHostPolicyPreCheck, ...permissions } =
         (config.permissions ?? {}) as SessionPermissionOptions;
     void _stripped;
-    void _strippedRepositoryTrustPolicy;
     void _strippedSkillProvider;
     // Image generation consent belongs to the session owner, not joining extensions.
     void _strippedImageGeneration;

@@ -24,10 +24,8 @@ import javax.annotation.processing.Generated;
 public record SandboxConfigUserPolicySeatbelt(
     /** Whether the macOS seatbelt profile may access the keychain. */
     @JsonProperty("keychainAccess") Boolean keychainAccess,
-    /** Additional macOS Mach service names or dot-terminated prefixes ending in .* that sandboxed processes may look up. */
-    @JsonProperty("extraMachLookups") List<String> extraMachLookups,
-    /** Additional macOS Mach service names or dot-terminated prefixes ending in .* that sandboxed processes may register globally. */
-    @JsonProperty("extraMachRegisters") List<String> extraMachRegisters
+    /** Exact macOS Mach service names that sandboxed processes may look up. Patterns are not supported. */
+    @JsonProperty("extraMachLookups") List<String> extraMachLookups
 ) {
 
     /**
@@ -51,7 +49,6 @@ public record SandboxConfigUserPolicySeatbelt(
         private Builder() {}
         private Boolean keychainAccess;
         private List<String> extraMachLookups;
-        private List<String> extraMachRegisters;
 
         /**
          * Sets the {@code keychainAccess} property.
@@ -76,24 +73,13 @@ public record SandboxConfigUserPolicySeatbelt(
         }
 
         /**
-         * Sets the {@code extraMachRegisters} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
-         */
-        public Builder extraMachRegisters(List<String> value) {
-            this.extraMachRegisters = value;
-            return this;
-        }
-
-        /**
          * Builds a record after checking required property presence.
          * @return a new record
          * @throws IllegalStateException if a required property is missing
          * @since 2.0.0
          */
         public SandboxConfigUserPolicySeatbelt build() {
-            return new SandboxConfigUserPolicySeatbelt(keychainAccess, extraMachLookups, extraMachRegisters);
+            return new SandboxConfigUserPolicySeatbelt(keychainAccess, extraMachLookups);
         }
     }
 }

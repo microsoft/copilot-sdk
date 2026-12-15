@@ -40,9 +40,6 @@ from copilot._generated.rpc import (
     UserSettingsWriteKeyRequest,
     _AgentGeneratedMetadata,
     _AgentMetadataGenerationRequest,
-    _CatalogReleasableHandle,
-    _CatalogReleasableHandleKind,
-    _CatalogReleaseHandlesRequest,
     _InternalServerRpc,
     _InternalSessionRpc,
     _SettingsRedactValueForDisplayRequest,
@@ -263,17 +260,6 @@ def test_rpc_additions_preserve_positional_arguments(field, value):
     assert parameters[field].kind == Parameter.KEYWORD_ONLY
 
 
-def test_internal_logging_types_stay_outside_rpc_aggregate():
-    # A required aggregate field would break RPC(...) and RPC.from_dict calls written before it.
-    parameters = signature(RPC).parameters
-    assert "file_log_ahp_path_result" not in parameters
-    assert "runtime_log_forward_request" not in parameters
-    assert generated_rpc._FileLogAhpPathResult.from_dict({"path": "ahp.log"}).path == "ahp.log"
-    for name in ("FileLogAhpPathResult", "RuntimeLogForwardRequest"):
-        assert name not in generated_rpc.__all__
-        assert not hasattr(generated_rpc, name)
-
-
 @pytest.mark.parametrize(
     ("field", "wire_name", "value"),
     [
@@ -312,29 +298,6 @@ def test_rpc_optional_additions_serialization(monkeypatch, field, wire_name, val
     assert getattr(omitted, field) is None
     assert wire_name not in omitted.to_dict()
     assert present.to_dict()[wire_name] == value
-
-
-def test_rpc_internal_model_list_types_stay_out_of_public_surface():
-    prefixes = (
-        "model_enable_policy_",
-        "model_list_watch_",
-        "session_model_enable_policy_",
-        "session_model_list_watch_",
-    )
-    assert not [name for name in signature(RPC).parameters if name.startswith(prefixes)]
-    assert not [
-        name
-        for name in vars(generated_rpc)
-        if name.startswith(
-            (
-                "ModelEnablePolicy",
-                "ModelListWatch",
-                "SessionModelEnablePolicy",
-                "SessionModelListWatch",
-            )
-        )
-    ]
-    assert generated_rpc._ModelListWatchOutcome is not None
 
 
 def test_extension_sources_preserve_existing_positional_arguments():
@@ -969,18 +932,6 @@ def test_shared_permission_union_rejects_an_unrelated_dataclass():
         request.to_dict()
 
 
-def test_slash_command_text_result_preserves_positional_rendering_flags():
-    result = SlashCommandTextResult("hello", True, False, directory_granted="/accepted")
-
-    assert result.to_dict() == {
-        "kind": "text",
-        "text": "hello",
-        "markdown": True,
-        "preserveAnsi": False,
-        "directoryGranted": "/accepted",
-    }
-
-
 @pytest.mark.asyncio
 async def test_raw_setting_write_keeps_required_null():
     client = Mock()
@@ -990,25 +941,6 @@ async def test_raw_setting_write_keeps_required_null():
     )
     client.request.assert_awaited_once_with(
         "user.settings.writeKey", {"key": "showReasoning", "value": None}
-    )
-
-
-@pytest.mark.asyncio
-async def test_catalog_release_handle_preserves_typed_request_wire():
-    client = Mock(request=AsyncMock(return_value=[True]))
-    handle = _CatalogReleasableHandle(
-        kind=_CatalogReleasableHandleKind.CANDIDATE,
-        handle="candidate-to-release",
-    )
-    request = _CatalogReleaseHandlesRequest(handles=[handle])
-    assert handle.handle not in repr(request)
-
-    released = await _InternalServerRpc(client).catalog._release_handles(request)
-
-    assert released == [True]
-    client.request.assert_awaited_once_with(
-        "catalog.releaseHandles",
-        {"handles": [{"kind": "candidate", "handle": "candidate-to-release"}]},
     )
 
 
@@ -1461,14 +1393,14 @@ async def test_get_active_account_decodes_flat_account_or_null():
     }
     client = Mock()
     client.request = AsyncMock(side_effect=[payload, None])
-    accounts = SessionRpc(client, "account-session").account
+    accounts = SessionRpc(client, "account-session").accounts
 
     account = await accounts.get_active()
     assert isinstance(account, Account)
     assert account.to_dict() == payload
     assert await accounts.get_active() is None
     client.request.assert_awaited_with(
-        "session.account.getActive", {"sessionId": "account-session"}
+        "session.accounts.getActive", {"sessionId": "account-session"}
     )
 
 

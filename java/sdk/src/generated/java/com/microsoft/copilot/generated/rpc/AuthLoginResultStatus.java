@@ -19,7 +19,7 @@ import javax.annotation.processing.Generated;
  */
 @CopilotExperimental
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
-enum AuthLoginResultStatus {
+public enum AuthLoginResultStatus {
     /** The {@code completed} variant. */
     COMPLETED("completed"),
     /** The {@code needs-plaintext-consent} variant. */

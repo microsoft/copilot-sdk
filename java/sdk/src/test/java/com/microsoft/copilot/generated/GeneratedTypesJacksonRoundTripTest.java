@@ -32,13 +32,11 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.microsoft.copilot.generated.rpc.ConnectorCatalogEntry;
-import com.microsoft.copilot.generated.rpc.ConnectorDiscoveryCatalogEntry;
-import com.microsoft.copilot.generated.rpc.ConnectorEndpointsRegional;
-import com.microsoft.copilot.generated.rpc.ConnectorEndpointsSingle;
+import com.microsoft.copilot.generated.rpc.AuthLoginStepAwaiting;
 import com.microsoft.copilot.generated.rpc.SandboxConfig;
 import com.microsoft.copilot.generated.rpc.SandboxConfigUserPolicyFilesystem;
-import com.microsoft.copilot.generated.rpc.SessionAccountSetActiveParams;
+import com.microsoft.copilot.generated.rpc.SessionAccountsLoginBeginResult;
+import com.microsoft.copilot.generated.rpc.SessionAccountsSetActiveParams;
 import com.microsoft.copilot.generated.rpc.SessionAuthStatus;
 import com.microsoft.copilot.generated.rpc.SessionGitHubAuthGetStatusResult;
 
@@ -73,25 +71,19 @@ class GeneratedTypesJacksonRoundTripTest {
     }
 
     @Test
-    void activeAccountSelectionUsesTheCanonicalAccountId() throws IOException {
+    void accountUnionsKeepTheirBuilderTypesAndTypedWireValues() throws IOException {
+        String loginJson = "{\"flowId\":\"flow\",\"step\":{\"kind\":\"awaiting\"}}";
+        var login = MAPPER.readValue(loginJson, SessionAccountsLoginBeginResult.class);
+        assertInstanceOf(AuthLoginStepAwaiting.class, login.step());
+        Object step = Map.of("kind", "awaiting");
+        var builtLogin = SessionAccountsLoginBeginResult.builder().flowId("flow").step(step).build();
+        assertEquals(MAPPER.readTree(loginJson), MAPPER.valueToTree(builtLogin));
+
         String accountJson = "{\"sessionId\":\"session\",\"accountId\":\"selected\"}";
-        var account = MAPPER.readValue(accountJson, SessionAccountSetActiveParams.class);
+        var account = MAPPER.readValue(accountJson, SessionAccountsSetActiveParams.class);
         assertEquals("selected", account.accountId());
-        var builtAccount = SessionAccountSetActiveParams.builder().sessionId("session").accountId("selected").build();
+        var builtAccount = SessionAccountsSetActiveParams.builder().sessionId("session").accountId("selected").build();
         assertEquals(MAPPER.readTree(accountJson), MAPPER.valueToTree(builtAccount));
-    }
-
-    @Test
-    void connectorCatalogEndpointsDeserializeToTypedVariants() throws IOException {
-        var catalogEntry = MAPPER.readValue("""
-                {"endpoints":{"kind":"regional","regions":{"eu":"https://eu.example/mcp"}}}
-                """, ConnectorCatalogEntry.class);
-        assertInstanceOf(ConnectorEndpointsRegional.class, catalogEntry.endpoints());
-
-        var discoveryEntry = MAPPER.readValue("""
-                {"endpoints":{"kind":"single","url":"https://official.example/mcp"}}
-                """, ConnectorDiscoveryCatalogEntry.class);
-        assertInstanceOf(ConnectorEndpointsSingle.class, discoveryEntry.endpoints());
     }
 
     @Test

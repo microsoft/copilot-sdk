@@ -1971,12 +1971,6 @@ const (
 	WorkingDirectoryTrustUser WorkingDirectoryTrust = "user"
 )
 
-// ResumeWorkingDirectoryTrust selects the trust scope available on resume.
-type ResumeWorkingDirectoryTrust string
-
-// ResumeWorkingDirectoryTrustSession trusts the directory for this live session only.
-const ResumeWorkingDirectoryTrustSession ResumeWorkingDirectoryTrust = "session"
-
 // SkillProvider supplies session-scoped skills from the SDK host.
 //
 // Experimental: this API may change or be removed in future SDK or CLI
@@ -2449,9 +2443,6 @@ type sessionOptions struct {
 	// root), the host injects the override into every forked extension; invalid or
 	// missing paths fall back to the bundled SDK silently.
 	ExtensionSDKPath *string
-	// RequireRepositoryTrust requires repository trust before loading extensions
-	// authorized by repository configuration.
-	RequireRepositoryTrust *bool
 	// CanvasHandler receives inbound canvas.open / canvas.close / canvas.action.invoke
 	// requests for this session. The SDK does not maintain a per-canvas registry;
 	// the handler must dispatch on CanvasProviderOpenRequest.CanvasID itself.
@@ -2722,26 +2713,10 @@ type Tool struct {
 	//
 	// Experimental: this field may change or be removed.
 	Namespace *ToolNamespace `json:"namespace,omitempty"`
-	// TargetBinding declares that the tool acts on a target the host binds to
-	// the session, such as its pull request, unless the call's arguments name
-	// another one through the input parameters it lists. The session owner
-	// binds the target with the permissions.configure boundTargets option.
-	// Declaring it commits the handler to act only on that target when the
-	// arguments name no other, and to reject any identifier in the arguments,
-	// such as a review thread ID, that belongs to a different target.
-	//
-	// Experimental: this field may change or be removed.
-	TargetBinding *ToolTargetBinding `json:"targetBinding,omitempty"`
 	// Handler is optional. When nil, the SDK exposes the tool declaration but does
 	// not automatically invoke it.
 	Handler ToolHandler `json:"-"`
 }
-
-// ToolTargetBinding declares the host-bound target a tool acts on when its
-// call names none, and which input parameters name another target.
-//
-// Experimental: this type may change or be removed.
-type ToolTargetBinding = rpc.ProtocolExternalToolTargetBinding
 
 // ToolNamespace groups related tools for model tool discovery.
 //
@@ -3016,7 +2991,6 @@ type SessionUI struct {
 
 // ResumeSessionOptions configures options when resuming a session
 type resumeOptions struct {
-	TrustWorkingDirectory ResumeWorkingDirectoryTrust
 	// OnPermissionRequestWithEnvelope overrides the other permission decision
 	// handlers when non-nil, preserving the complete permission envelope.
 	OnPermissionRequestWithEnvelope PermissionHandlerWithEnvelopeFunc
@@ -3436,9 +3410,6 @@ type resumeOptions struct {
 	// ExtensionSDKPath optionally overrides the bundled `@microsoft/copilot-sdk` drop
 	// injected into extension subprocesses. See CreateSessionOptions.Extensions.SDKPath.
 	ExtensionSDKPath *string
-	// RequireRepositoryTrust requires repository trust before loading extensions
-	// authorized by repository configuration.
-	RequireRepositoryTrust *bool
 	// CanvasHandler receives inbound canvas.* requests for this session. See CreateSessionOptions.Canvases.Handler.
 	CanvasHandler CanvasHandler `json:"-"`
 	// ExtensionInfo identifies the stable extension providing this session's canvases.
@@ -4071,7 +4042,6 @@ type createSessionRequest struct {
 	RequestCanvasRenderer              *bool                          `json:"requestCanvasRenderer,omitempty"`
 	RequestExtensions                  *bool                          `json:"requestExtensions,omitempty"`
 	ExtensionSDKPath                   *string                        `json:"extensionSdkPath,omitempty"`
-	RequireRepositoryTrust             *bool                          `json:"requireRepositoryTrust,omitempty"`
 	ExtensionInfo                      *ExtensionInfo                 `json:"extensionInfo,omitempty"`
 	CanvasProvider                     *CanvasProviderIdentity        `json:"canvasProvider,omitempty"`
 	ExpAssignments                     *CopilotExpAssignmentResponse  `json:"expAssignments,omitempty"`
@@ -4102,7 +4072,6 @@ type createSessionResponse struct {
 
 // resumeSessionRequest is the request for session.resume
 type resumeSessionRequest struct {
-	TrustWorkingDirectory              string                         `json:"trustWorkingDirectory,omitempty"`
 	AllowMultipleToolCalls             *bool                          `json:"allowMultipleToolCalls,omitempty"`
 	SessionID                          string                         `json:"sessionId"`
 	ClientName                         string                         `json:"clientName,omitempty"`
@@ -4199,7 +4168,6 @@ type resumeSessionRequest struct {
 	RequestCanvasRenderer              *bool                          `json:"requestCanvasRenderer,omitempty"`
 	RequestExtensions                  *bool                          `json:"requestExtensions,omitempty"`
 	ExtensionSDKPath                   *string                        `json:"extensionSdkPath,omitempty"`
-	RequireRepositoryTrust             *bool                          `json:"requireRepositoryTrust,omitempty"`
 	ExtensionInfo                      *ExtensionInfo                 `json:"extensionInfo,omitempty"`
 	CanvasProvider                     *CanvasProviderIdentity        `json:"canvasProvider,omitempty"`
 	ExpAssignments                     *CopilotExpAssignmentResponse  `json:"expAssignments,omitempty"`

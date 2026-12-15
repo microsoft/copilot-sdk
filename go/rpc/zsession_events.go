@@ -1600,9 +1600,6 @@ type SessionFusionResolvedData struct {
 	// Concrete model selected for Cascade repair, when required.
 	// Experimental: RepairModel is part of an experimental API and may change or be removed.
 	RepairModel *string `json:"repairModel,omitempty"`
-	// Router A/B/C arm CAPI reported routing the plan with: control (CAPI prod routing), decisions (the Decisions router) or rl (the RL router). Absent when CAPI did not report a known arm, for a route not planned by CAPI, and in older events.
-	// Experimental: RouterArm is part of an experimental API and may change or be removed.
-	RouterArm *string `json:"routerArm,omitempty"`
 	// Router implementation that supplied the plan.
 	RouteSource *string `json:"routeSource,omitempty"`
 	// Elapsed time in milliseconds required to resolve and validate the route.
@@ -1839,10 +1836,6 @@ type ModelCallFailureData struct {
 	TransportFailureClass *string `json:"transportFailureClass,omitempty"`
 	// Allowlisted network error code recognized on this attempt. Absent when no code is recognized or for older runtimes.
 	TransportNetworkErrorCode *string `json:"transportNetworkErrorCode,omitempty"`
-	// Recovery action taken for this failed physical WebSocket attempt, such as stale_reconnect, lost_turn_retry, http_fallback, or returned. Absent for non-WebSocket calls, HTTP fallbacks, attempts without a WebSocket attempt record, and older runtimes. New disposition labels can be added.
-	WebsocketAttemptDisposition *string `json:"websocketAttemptDisposition,omitempty"`
-	// Whether this failed physical WebSocket attempt reused an existing connection. Absent for non-WebSocket calls, HTTP fallbacks, attempts without a WebSocket attempt record, and older runtimes.
-	WebsocketConnectionReused *bool `json:"websocketConnectionReused,omitempty"`
 	// Milliseconds spent on the WebSocket attempt before falling back to HTTP
 	WebsocketFallbackAfterMs *int64 `json:"websocketFallbackAfterMs,omitempty"`
 	// WebSocket close code received before the HTTP fallback
@@ -1857,10 +1850,6 @@ type ModelCallFailureData struct {
 	WebsocketFallbackStartedThisCall *bool `json:"websocketFallbackStartedThisCall,omitempty"`
 	// HTTP status of the WebSocket upgrade rejection or WebSocket API error that triggered the HTTP fallback
 	WebsocketFallbackStatusCode *int32 `json:"websocketFallbackStatusCode,omitempty"`
-	// Whether the provider sent a response.created frame before this physical WebSocket attempt failed. Absent for non-WebSocket calls, HTTP fallbacks, attempts without a WebSocket attempt record, and older runtimes.
-	WebsocketSawResponseCreated *bool `json:"websocketSawResponseCreated,omitempty"`
-	// Whether any response chunk had already been forwarded to the consumer before this physical WebSocket attempt failed. Absent for non-WebSocket calls, HTTP fallbacks, attempts without a WebSocket attempt record, and older runtimes.
-	WebsocketStreamedToConsumer *bool `json:"websocketStreamedToConsumer,omitempty"`
 }
 
 func (*ModelCallFailureData) sessionEventData()      {}
@@ -4401,7 +4390,7 @@ func (AssistedApprovalAssessmentCompleted) Status() AssistedApprovalAssessmentSt
 
 // A deterministic runtime or policy gate prevented automatic approval without consulting the judge.
 type AssistedApprovalAssessmentExcluded struct {
-	// Machine-readable exclusion reason. Current runtimes emit `managed-approval-required`, `sandbox-bypass`, `extension-permission-access`, `action-too-long`, `credential-minting`, `credential-exposure`, `authorization-history-incomplete`, `path-not-authorized`, `content-excluded`, or `unrepresentable-path`; consumers must tolerate future strings.
+	// Machine-readable exclusion reason. Current runtimes emit `managed-approval-required`, `sandbox-bypass`, `extension-permission-access`, `action-too-long`, `credential-minting`, `credential-exposure`, `authorization-history-incomplete`, `path-not-authorized`, or `content-excluded`; consumers must tolerate future strings.
 	Reason string `json:"reason"`
 }
 

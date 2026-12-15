@@ -777,11 +777,6 @@ public sealed class HostStartRequest
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public HostGitHubEnvironmentOptions? GitHubEnvironment { get; set; }
 
-    /// <summary>Existing absolute directories strictly inside the runtime data directory (for example its repository clones and worktrees) that AHP may serve even though that data directory is otherwise excluded. Each must not equal, contain or sit inside the host catalog, policy configuration or runtime state such as session-state or config.json. Does not add workspace roots.</summary>
-    [JsonPropertyName("homeWorkingRoots")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public IList<string>? HomeWorkingRoots { get; set; }
-
     /// <summary>Caller-generated UUID identifying this connection-owned listener.</summary>
     [JsonPropertyName("hostId")]
     public required string HostId { get; set; }
@@ -7571,6 +7566,15 @@ internal sealed class AccountLoginRequest
     public string Token { get; set; } = string.Empty;
 }
 
+/// <summary>Logout result indicating if more users remain.</summary>
+[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+public sealed class AccountLogoutResult
+{
+    /// <summary>Whether other authenticated users remain after logout.</summary>
+    [JsonPropertyName("hasMoreUsers")]
+    public bool HasMoreUsers { get; set; }
+}
+
 /// <summary>User to log out. Do not combine accountId with selectionId or authInfo. When both legacy fields are present, selectionId takes precedence.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 public sealed class AccountLogoutRequest
@@ -7606,17 +7610,6 @@ internal sealed class AccountRelayBootstrapConfig
     /// <summary>Whether an interactive flow can upgrade the active credential.</summary>
     [JsonPropertyName("tokenUpgradeable")]
     public bool TokenUpgradeable { get; set; }
-}
-
-/// <summary>Selects the credential an account read uses.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class AccountCredentialSessionRequest
-{
-    /// <summary>A session this connection owns. Its account supplies the credential. Omission selects the connection's account.</summary>
-    [JsonInclude]
-    [JsonPropertyName("sessionId")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    internal string? SessionId { get; set; }
 }
 
 /// <summary>The wording the runtime uses for an authentication identity.</summary>
@@ -7776,236 +7769,6 @@ public sealed class AuthProviderDescriptor
     /// <summary>Human-readable menu label, owned by the runtime so every consumer renders identical text.</summary>
     [JsonPropertyName("label")]
     public string Label { get; set; } = string.Empty;
-}
-
-/// <summary>An opaque authentication identifier owned by the SDK connection.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed class AccountAuthenticateFlow
-{
-    /// <summary>Identifier returned by account.authenticate.begin.</summary>
-    [JsonPropertyName("flowId")]
-    public string FlowId { get; set; } = string.Empty;
-}
-
-/// <summary>Provider and optional identity for a connection-owned authentication flow.</summary>
-/// <remarks>Polymorphic base type discriminated by <c>kind</c>.</remarks>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-[JsonPolymorphic(
-    TypeDiscriminatorPropertyName = "kind",
-    UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FallBackToBaseType)]
-[JsonDerivedType(typeof(AccountAuthenticateBeginRequestGitHub), "gitHub")]
-[JsonDerivedType(typeof(AccountAuthenticateBeginRequestGitHubEnterpriseCloud), "gitHubEnterpriseCloud")]
-[JsonDerivedType(typeof(AccountAuthenticateBeginRequestEntra), "entra")]
-[JsonDerivedType(typeof(AccountAuthenticateBeginRequestEntraEmu), "entraEmu")]
-[JsonDerivedType(typeof(AccountAuthenticateBeginRequestMicrosoft365Copilot), "microsoft365Copilot")]
-public partial class AccountAuthenticateBeginRequest
-{
-    /// <summary>The type discriminator.</summary>
-    [JsonPropertyName("kind")]
-    public virtual string Kind { get; set; } = string.Empty;
-}
-
-
-/// <summary>Authenticate to github.com.</summary>
-/// <remarks>The <c>gitHub</c> variant of <see cref="AccountAuthenticateBeginRequest"/>.</remarks>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public partial class AccountAuthenticateBeginRequestGitHub : AccountAuthenticateBeginRequest
-{
-    /// <inheritdoc />
-    [JsonIgnore]
-    public override string Kind => "gitHub";
-
-    /// <summary>Authorization method; omitted means web.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("method")]
-    public AuthenticateMethod? Method { get; set; }
-}
-
-/// <summary>Authenticate to a GitHub Enterprise Cloud host.</summary>
-/// <remarks>The <c>gitHubEnterpriseCloud</c> variant of <see cref="AccountAuthenticateBeginRequest"/>.</remarks>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public partial class AccountAuthenticateBeginRequestGitHubEnterpriseCloud : AccountAuthenticateBeginRequest
-{
-    /// <inheritdoc />
-    [JsonIgnore]
-    public override string Kind => "gitHubEnterpriseCloud";
-
-    /// <summary>GitHub Enterprise Cloud hostname or URL.</summary>
-    [JsonPropertyName("host")]
-    public required string Host { get; set; }
-
-    /// <summary>Authorization method; omitted means web.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("method")]
-    public AuthenticateMethod? Method { get; set; }
-}
-
-/// <summary>Establish a Microsoft Entra base identity.</summary>
-/// <remarks>The <c>entra</c> variant of <see cref="AccountAuthenticateBeginRequest"/>.</remarks>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public partial class AccountAuthenticateBeginRequestEntra : AccountAuthenticateBeginRequest
-{
-    /// <inheritdoc />
-    [JsonIgnore]
-    public override string Kind => "entra";
-
-    /// <summary>Existing Entra account to authenticate, if one was selected.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("accountId")]
-    public string? AccountId { get; set; }
-
-    /// <summary>When to prompt; omitted means silent then interactive.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("interaction")]
-    public AuthenticateInteraction? Interaction { get; set; }
-}
-
-/// <summary>Authenticate a GitHub Enterprise Managed User linked to an Entra identity.</summary>
-/// <remarks>The <c>entraEmu</c> variant of <see cref="AccountAuthenticateBeginRequest"/>.</remarks>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public partial class AccountAuthenticateBeginRequestEntraEmu : AccountAuthenticateBeginRequest
-{
-    /// <inheritdoc />
-    [JsonIgnore]
-    public override string Kind => "entraEmu";
-
-    /// <summary>The saved Entra base account to use.</summary>
-    [JsonPropertyName("baseAccountId")]
-    public required string BaseAccountId { get; set; }
-
-    /// <summary>When to prompt; omitted means silent then interactive.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("interaction")]
-    public AuthenticateInteraction? Interaction { get; set; }
-}
-
-/// <summary>Silently authenticate Microsoft 365 Copilot with a saved Entra identity.</summary>
-/// <remarks>The <c>microsoft365Copilot</c> variant of <see cref="AccountAuthenticateBeginRequest"/>.</remarks>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public partial class AccountAuthenticateBeginRequestMicrosoft365Copilot : AccountAuthenticateBeginRequest
-{
-    /// <inheritdoc />
-    [JsonIgnore]
-    public override string Kind => "microsoft365Copilot";
-
-    /// <summary>The saved Entra base account to use.</summary>
-    [JsonPropertyName("baseAccountId")]
-    public required string BaseAccountId { get; set; }
-}
-
-/// <summary>The next action or terminal result of a connection-owned authentication flow.</summary>
-/// <remarks>Polymorphic base type discriminated by <c>kind</c>.</remarks>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-[JsonPolymorphic(
-    TypeDiscriminatorPropertyName = "kind",
-    UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FallBackToBaseType)]
-[JsonDerivedType(typeof(AccountAuthenticateStepOpenUrl), "open-url")]
-[JsonDerivedType(typeof(AccountAuthenticateStepDeviceCode), "device-code")]
-[JsonDerivedType(typeof(AccountAuthenticateStepPlaintextConsentRequired), "plaintext-consent-required")]
-[JsonDerivedType(typeof(AccountAuthenticateStepCompleted), "completed")]
-[JsonDerivedType(typeof(AccountAuthenticateStepFailed), "failed")]
-public partial class AccountAuthenticateStep
-{
-    /// <summary>The type discriminator.</summary>
-    [JsonPropertyName("kind")]
-    public virtual string Kind { get; set; } = string.Empty;
-}
-
-
-/// <summary>Open the GitHub authorization URL.</summary>
-/// <remarks>The <c>open-url</c> variant of <see cref="AccountAuthenticateStep"/>.</remarks>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public partial class AccountAuthenticateStepOpenUrl : AccountAuthenticateStep
-{
-    /// <inheritdoc />
-    [JsonIgnore]
-    public override string Kind => "open-url";
-
-    /// <summary>URL to open in a browser.</summary>
-    [JsonPropertyName("url")]
-    public required string Url { get; set; }
-}
-
-/// <summary>Show the authorization code and verification URL.</summary>
-/// <remarks>The <c>device-code</c> variant of <see cref="AccountAuthenticateStep"/>.</remarks>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public partial class AccountAuthenticateStepDeviceCode : AccountAuthenticateStep
-{
-    /// <inheritdoc />
-    [JsonIgnore]
-    public override string Kind => "device-code";
-
-    /// <summary>Time until the code expires, in seconds.</summary>
-    [JsonPropertyName("expiresIn")]
-    public required long ExpiresIn { get; set; }
-
-    /// <summary>Minimum polling interval, in seconds.</summary>
-    [JsonPropertyName("interval")]
-    public required long Interval { get; set; }
-
-    /// <summary>Short code the user enters in their browser.</summary>
-    [JsonPropertyName("userCode")]
-    public required string UserCode { get; set; }
-
-    /// <summary>Verification URL for the code.</summary>
-    [JsonPropertyName("verificationUri")]
-    public required string VerificationUri { get; set; }
-}
-
-/// <summary>Secure storage is unavailable; ask before saving plaintext.</summary>
-/// <remarks>The <c>plaintext-consent-required</c> variant of <see cref="AccountAuthenticateStep"/>.</remarks>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public partial class AccountAuthenticateStepPlaintextConsentRequired : AccountAuthenticateStep
-{
-    /// <inheritdoc />
-    [JsonIgnore]
-    public override string Kind => "plaintext-consent-required";
-}
-
-/// <summary>The account was saved but was not activated.</summary>
-/// <remarks>The <c>completed</c> variant of <see cref="AccountAuthenticateStep"/>.</remarks>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public partial class AccountAuthenticateStepCompleted : AccountAuthenticateStep
-{
-    /// <inheritdoc />
-    [JsonIgnore]
-    public override string Kind => "completed";
-
-    /// <summary>Credential-free metadata for the saved account.</summary>
-    [JsonPropertyName("account")]
-    public required Account Account { get; set; }
-}
-
-/// <summary>Authentication ended without completing.</summary>
-/// <remarks>The <c>failed</c> variant of <see cref="AccountAuthenticateStep"/>.</remarks>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public partial class AccountAuthenticateStepFailed : AccountAuthenticateStep
-{
-    /// <inheritdoc />
-    [JsonIgnore]
-    public override string Kind => "failed";
-
-    /// <summary>Human-readable explanation.</summary>
-    [JsonPropertyName("message")]
-    public required string Message { get; set; }
-
-    /// <summary>Machine-readable failure reason.</summary>
-    [JsonPropertyName("reason")]
-    public required AccountAuthenticateFailure Reason { get; set; }
-}
-
-/// <summary>Advance a flow, with a plaintext decision only when requested.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class AccountAuthenticateAdvanceRequest
-{
-    /// <summary>Explicit decision after a plaintext-consent-required result.</summary>
-    [JsonPropertyName("allowPlaintext")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? AllowPlaintext { get; set; }
-
-    /// <summary>Identifier returned by account.authenticate.begin.</summary>
-    [JsonPropertyName("flowId")]
-    public string FlowId { get; set; } = string.Empty;
 }
 
 /// <summary>One step in an interactive login flow. The consumer acts on the step and calls advance to proceed. Browser-open is encoded as two distinct steps by design: `open-url` is CONSUMER-driven (the provider surfaces the authorize URL and the consumer opens it — github.com/GHEC web), while `needs-interaction` is PROVIDER-driven (the provider opens the browser or broker UI itself and does not surface a URL — Entra). A device-code flow surfaces its one-time code as `device-code`; the consumer shows the code, may open the verification URI, and calls advance, which resolves once the user has authorized the device.</summary>
@@ -8175,7 +7938,7 @@ public partial class AuthLoginStepDeviceCode : AuthLoginStep
 
 /// <summary>A started login flow: its opaque id and first step.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class AuthLoginBegun
+public sealed class AuthLoginBegun
 {
     /// <summary>Opaque flow id used to advance or cancel this login.</summary>
     [JsonPropertyName("flowId")]
@@ -8186,34 +7949,34 @@ internal sealed class AuthLoginBegun
     public AuthLoginStep Step { get => field ??= new(); set; }
 }
 
-/// <summary>The saved GitHub.com OAuth account to reauthorize through this connection's original account owner.</summary>
+/// <summary>The GitHub host to authorize through this connection's original account owner.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class AccountWebReauthorizeBeginRequest
+internal sealed class AccountDeviceCodeLoginBeginRequest
 {
-    /// <summary>Opaque credential selector returned by account.getAllUsers.</summary>
-    [JsonPropertyName("selectionId")]
-    public string SelectionId { get; set; } = string.Empty;
+    /// <summary>GitHub host for device authorization.</summary>
+    [JsonPropertyName("host")]
+    public string Host { get; set; } = string.Empty;
 }
 
-/// <summary>Advances a browser reauthorization flow. A plaintext decision is accepted only after the runtime requests consent.</summary>
+/// <summary>Advances a device authorization flow. A plaintext decision is accepted only after the runtime requests consent.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class AccountWebReauthorizeAdvanceRequest
+internal sealed class AccountDeviceCodeLoginAdvanceRequest
 {
     /// <summary>Explicit storage decision after a needs-plaintext-consent result.</summary>
     [JsonPropertyName("allowPlaintext")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? AllowPlaintext { get; set; }
 
-    /// <summary>Identifier returned by webReauthorize.begin.</summary>
+    /// <summary>Identifier returned by deviceCodeLogin.begin.</summary>
     [JsonPropertyName("flowId")]
     public string FlowId { get; set; } = string.Empty;
 }
 
-/// <summary>An opaque browser reauthorization identifier owned by this connection.</summary>
+/// <summary>An opaque device authorization identifier owned by this connection.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class AccountWebReauthorizeRequest
+internal sealed class AccountDeviceCodeLoginRequest
 {
-    /// <summary>Identifier returned by webReauthorize.begin.</summary>
+    /// <summary>Identifier returned by deviceCodeLogin.begin.</summary>
     [JsonPropertyName("flowId")]
     public string FlowId { get; set; } = string.Empty;
 }
@@ -10052,15 +9815,10 @@ public sealed class SandboxConfigUserPolicyNetwork
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 public sealed class SandboxConfigUserPolicySeatbelt
 {
-    /// <summary>Additional macOS Mach service names or dot-terminated prefixes ending in .* that sandboxed processes may look up.</summary>
+    /// <summary>Exact macOS Mach service names that sandboxed processes may look up. Patterns are not supported.</summary>
     [JsonPropertyName("extraMachLookups")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IList<string>? ExtraMachLookups { get; set; }
-
-    /// <summary>Additional macOS Mach service names or dot-terminated prefixes ending in .* that sandboxed processes may register globally.</summary>
-    [JsonPropertyName("extraMachRegisters")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public IList<string>? ExtraMachRegisters { get; set; }
 
     /// <summary>Whether the macOS seatbelt profile may access the keychain.</summary>
     [JsonPropertyName("keychainAccess")]
@@ -12040,24 +11798,6 @@ internal sealed class SessionsReleaseLockRequest
     public string SessionId { get; set; } = string.Empty;
 }
 
-/// <summary>Outcome of reserving a caller-supplied session ID.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionsReserveNewResult
-{
-    /// <summary>True when this process now holds the in-use lock for the unused session ID. False when the ID already has persisted history or a live owner.</summary>
-    [JsonPropertyName("reserved")]
-    public bool Reserved { get; set; }
-}
-
-/// <summary>Caller-supplied session ID to reserve for a new local session.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionsReserveNewRequest
-{
-    /// <summary>Session ID to reserve.</summary>
-    [JsonPropertyName("sessionId")]
-    public string SessionId { get; set; } = string.Empty;
-}
-
 /// <summary>The enriched metadata records, with summary and context fields backfilled where available. Sessions confirmed empty and unnamed are omitted.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 public sealed class SessionEnrichMetadataResult
@@ -12787,115 +12527,6 @@ internal sealed class SessionsForgeProposalsFailStaleRequest
     public double? TimeoutMs { get; set; }
 }
 
-/// <summary>Exact binary before-generation capture of one proposal.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionsForgeProposalsBinaryBeforeResult
-{
-    /// <summary>
-    /// Path-to-base64 capture. Absent when the proposal has no exact capture; an empty map still
-    /// marks an exact capture.
-    /// </summary>
-    [JsonPropertyName("contents")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public IDictionary<string, string>? Contents { get; set; }
-}
-
-/// <summary>Proposal identifier whose exact binary before-generation capture is requested.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionsForgeProposalsBinaryBeforeRequest
-{
-    /// <summary>Canonical proposal identifier.</summary>
-    [JsonPropertyName("id")]
-    public string Id { get; set; } = string.Empty;
-}
-
-/// <summary>Canonical Forge proposals in one scope.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionsForgeProposalsListResult
-{
-    /// <summary>Matching proposals, most recently updated first.</summary>
-    [JsonPropertyName("proposals")]
-    public IList<ForgeProposalRecord> Proposals { get => field ??= []; set; }
-}
-
-/// <summary>Lists canonical Forge proposals in one scope.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionsForgeProposalsListRequest
-{
-    /// <summary>Repository and branch to list.</summary>
-    [JsonPropertyName("scope")]
-    public ForgeProposalScope Scope { get => field ??= new(); set; }
-
-    /// <summary>Statuses to include. Absent or empty includes every status.</summary>
-    [JsonPropertyName("statuses")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public IList<ForgeProposalStatus>? Statuses { get; set; }
-}
-
-/// <summary>Generating proposal created by the runtime.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionsForgeProposalsBeginResult
-{
-    /// <summary>New proposal in the generating state, with its runtime-assigned identifier.</summary>
-    [JsonPropertyName("proposal")]
-    public ForgeProposalRecord Proposal { get => field ??= new(); set; }
-}
-
-/// <summary>Starts an on-demand or automatic Forge proposal generation.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionsForgeProposalsBeginRequest
-{
-    /// <summary>Repository and branch that own the new generation.</summary>
-    [JsonPropertyName("scope")]
-    public ForgeProposalScope Scope { get => field ??= new(); set; }
-
-    /// <summary>Generation trigger.</summary>
-    [JsonPropertyName("triggerMode")]
-    public ForgeProposalTriggerMode TriggerMode { get; set; }
-
-    /// <summary>Original path-to-content workspace capture.</summary>
-    [JsonPropertyName("workspaceBeforeByPath")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public IDictionary<string, string>? WorkspaceBeforeByPath { get; set; }
-
-    /// <summary>Exact path-to-base64 workspace capture. An empty map still marks an exact capture.</summary>
-    [JsonPropertyName("workspaceBinaryBeforeByPath")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public IDictionary<string, string>? WorkspaceBinaryBeforeByPath { get; set; }
-}
-
-/// <summary>Whether the canonical store changed the proposal.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionsForgeProposalsTransitionResult
-{
-    /// <summary>False when the proposal does not exist or its status was not expected.</summary>
-    [JsonPropertyName("transitioned")]
-    public bool Transitioned { get; set; }
-}
-
-/// <summary>Moves one canonical Forge proposal to another status.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionsForgeProposalsTransitionRequest
-{
-    /// <summary>Current statuses that permit the transition. Absent or empty permits any status.</summary>
-    [JsonPropertyName("expectedStatuses")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public IList<ForgeProposalStatus>? ExpectedStatuses { get; set; }
-
-    /// <summary>Failure classification to store with the new status.</summary>
-    [JsonPropertyName("failureReason")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? FailureReason { get; set; }
-
-    /// <summary>Canonical proposal identifier.</summary>
-    [JsonPropertyName("id")]
-    public string Id { get; set; } = string.Empty;
-
-    /// <summary>New status.</summary>
-    [JsonPropertyName("status")]
-    public ForgeProposalStatus Status { get; set; }
-}
-
 /// <summary>Number of submitted memories and their outcomes.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 public sealed class SemanticMemoryImportCounts
@@ -13195,210 +12826,6 @@ internal sealed class SecretsFilterRequest
     /// <summary>Content to redact. The runtime never returns its registered secret values.</summary>
     [JsonPropertyName("text")]
     public string Text { get; set; } = string.Empty;
-}
-
-/// <summary>A file included in the session debug bundle.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed class DebugCollectLogsCollectedEntry
-{
-    /// <summary>Relative path of the file in the staged bundle/archive.</summary>
-    [JsonPropertyName("bundlePath")]
-    public string BundlePath { get; set; } = string.Empty;
-
-    /// <summary>Redacted output size in bytes.</summary>
-    [JsonPropertyName("sizeBytes")]
-    public long SizeBytes { get; set; }
-
-    /// <summary>Source category for this entry.</summary>
-    [JsonPropertyName("source")]
-    public DebugCollectLogsSource Source { get; set; }
-}
-
-/// <summary>An optional debug bundle entry that could not be included.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed class DebugCollectLogsSkippedEntry
-{
-    /// <summary>Relative path requested for this bundle entry.</summary>
-    [JsonPropertyName("bundlePath")]
-    public string BundlePath { get; set; } = string.Empty;
-
-    /// <summary>Server-local source path that could not be read.</summary>
-    [JsonPropertyName("path")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? Path { get; set; }
-
-    /// <summary>Reason the entry was skipped.</summary>
-    [JsonPropertyName("reason")]
-    public string Reason { get; set; } = string.Empty;
-}
-
-/// <summary>Result of collecting a session debug bundle.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed class DebugCollectLogsResult
-{
-    /// <summary>Files included in the bundle.</summary>
-    [JsonPropertyName("entries")]
-    public IList<DebugCollectLogsCollectedEntry> Entries { get => field ??= []; set; }
-
-    /// <summary>Destination kind that was written.</summary>
-    [JsonPropertyName("kind")]
-    public DebugCollectLogsResultKind Kind { get; set; }
-
-    /// <summary>Actual archive path or staging directory path written. This may differ from the requested path when no-overwrite suffixing or fallback-to-temp-directory was needed.</summary>
-    [JsonPropertyName("path")]
-    public string Path { get; set; } = string.Empty;
-
-    /// <summary>Optional files or directories that could not be included.</summary>
-    [JsonPropertyName("skippedEntries")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public IList<DebugCollectLogsSkippedEntry>? SkippedEntries { get; set; }
-}
-
-/// <summary>A caller-provided server-local file or directory to include in the debug bundle.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed class DebugCollectLogsEntry
-{
-    /// <summary>Relative path to use inside the staged bundle/archive.</summary>
-    [JsonPropertyName("bundlePath")]
-    public string BundlePath { get; set; } = string.Empty;
-
-    /// <summary>Kind of source path to include.</summary>
-    [JsonPropertyName("kind")]
-    public DebugCollectLogsEntryKind Kind { get; set; }
-
-    /// <summary>Server-local source path to read.</summary>
-    [JsonPropertyName("path")]
-    public string Path { get; set; } = string.Empty;
-
-    /// <summary>How text content from this entry should be redacted. Defaults to plain-text. With none, no redaction is applied; the caller must ensure any necessary redaction is performed before this call.</summary>
-    [JsonPropertyName("redaction")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public DebugCollectLogsRedaction? Redaction { get; set; }
-
-    /// <summary>When true, collection fails if this entry cannot be read. Defaults to false, which records the entry in `skippedEntries`.</summary>
-    [JsonPropertyName("required")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? Required { get; set; }
-}
-
-/// <summary>Destination for the session debug bundle.</summary>
-/// <remarks>Polymorphic base type discriminated by <c>kind</c>.</remarks>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-[JsonPolymorphic(
-    TypeDiscriminatorPropertyName = "kind",
-    UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FallBackToBaseType)]
-[JsonDerivedType(typeof(DebugCollectLogsDestinationArchive), "archive")]
-[JsonDerivedType(typeof(DebugCollectLogsDestinationDirectory), "directory")]
-public partial class DebugCollectLogsDestination
-{
-    /// <summary>The type discriminator.</summary>
-    [JsonPropertyName("kind")]
-    public virtual string Kind { get; set; } = string.Empty;
-}
-
-
-/// <summary>The <c>archive</c> variant of <see cref="DebugCollectLogsDestination"/>.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public partial class DebugCollectLogsDestinationArchive : DebugCollectLogsDestination
-{
-    /// <inheritdoc />
-    [JsonIgnore]
-    public override string Kind => "archive";
-
-    /// <summary>When true, create the archive atomically without overwriting an existing file by appending ` (N)` before the extension as needed. Defaults to false.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("noOverwrite")]
-    public bool? NoOverwrite { get; set; }
-
-    /// <summary>Absolute or server-relative path for the .tgz archive to create.</summary>
-    [JsonPropertyName("outputPath")]
-    public required string OutputPath { get; set; }
-}
-
-/// <summary>The <c>directory</c> variant of <see cref="DebugCollectLogsDestination"/>.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public partial class DebugCollectLogsDestinationDirectory : DebugCollectLogsDestination
-{
-    /// <inheritdoc />
-    [JsonIgnore]
-    public override string Kind => "directory";
-
-    /// <summary>Directory where files should be staged. The directory is created if needed.</summary>
-    [JsonPropertyName("outputDirectory")]
-    public required string OutputDirectory { get; set; }
-}
-
-/// <summary>Built-in session diagnostics to include in the bundle. Omitted fields default to true.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed class DebugCollectLogsInclude
-{
-    /// <summary>Server-local path to the current process log. When set, it is included as `process.log` and its directory is searched for prior logs from the same session.</summary>
-    [JsonPropertyName("currentProcessLogPath")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? CurrentProcessLogPath { get; set; }
-
-    /// <summary>Include the session event log (`events.jsonl`). Defaults to true.</summary>
-    [JsonPropertyName("events")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? Events { get; set; }
-
-    /// <summary>Server-local path to the session's events.jsonl file. Internal callers normally omit this and let the runtime derive it from the session.</summary>
-    [JsonPropertyName("eventsPath")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? EventsPath { get; set; }
-
-    /// <summary>Maximum number of previous process logs to include. Defaults to 5.</summary>
-    [JsonPropertyName("previousProcessLogLimit")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public long? PreviousProcessLogLimit { get; set; }
-
-    /// <summary>Server-local process log directory to search when `currentProcessLogPath` is unavailable, useful for collecting logs for inactive sessions.</summary>
-    [JsonPropertyName("processLogDirectory")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? ProcessLogDirectory { get; set; }
-
-    /// <summary>Include process logs for the session. Defaults to true.</summary>
-    [JsonPropertyName("processLogs")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? ProcessLogs { get; set; }
-
-    /// <summary>Include interactive shell logs written under the session's `shell-logs` directory. Defaults to true.</summary>
-    [JsonPropertyName("shellLogs")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? ShellLogs { get; set; }
-}
-
-/// <summary>Collects host diagnostics without creating or looking up a live session.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class DebugCollectLogsForHostRequest
-{
-    /// <summary>Caller-provided server-local files or directories to include.</summary>
-    [JsonPropertyName("additionalEntries")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public IList<DebugCollectLogsEntry>? AdditionalEntries { get; set; }
-
-    /// <summary>Child environment snapshots whose selected secrets must also be redacted. Values are not registered globally.</summary>
-    [JsonPropertyName("additionalEnvironments")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public IList<IDictionary<string, string>>? AdditionalEnvironments { get; set; }
-
-    /// <summary>Where the bundle should be written.</summary>
-    [JsonPropertyName("destination")]
-    public DebugCollectLogsDestination Destination { get => field ??= new(); set; }
-
-    /// <summary>Caller environment snapshot. Only runtime-selected sensitive values affect this collection.</summary>
-    [JsonPropertyName("environment")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public IDictionary<string, string>? Environment { get; set; }
-
-    /// <summary>Explicit diagnostic paths and selection. No session defaults are inferred.</summary>
-    [JsonPropertyName("include")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public DebugCollectLogsInclude? Include { get; set; }
-
-    /// <summary>Archive metadata and process-log selection identity, not a live session reference.</summary>
-    [JsonPropertyName("sessionId")]
-    public string SessionId { get; set; } = string.Empty;
 }
 
 /// <summary>A textual result of a Git operation.</summary>
@@ -15204,34 +14631,6 @@ internal sealed class LoggingFileCloseRequest
     public string LogId { get; set; } = string.Empty;
 }
 
-/// <summary>The AHP companion log of an owned process log.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class LoggingFileAhpPathResult
-{
-    /// <summary>The companion file, once its writer has created it. Absent before then and after close.</summary>
-    [JsonPropertyName("path")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? Path { get; set; }
-}
-
-/// <summary>Identifies a file logger owned by the originating SDK connection generation.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class LoggingFileAhpPathRequest
-{
-    /// <summary>Opaque identifier returned by logging.file.open.</summary>
-    [JsonPropertyName("logId")]
-    public string LogId { get; set; } = string.Empty;
-}
-
-/// <summary>Forwards the runtime's own `tracing` records to the calling host.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class LoggingRuntimeForwardRequest
-{
-    /// <summary>The most verbose record level to forward when forwarding starts.</summary>
-    [JsonPropertyName("maxLevel")]
-    public FileLogLevel MaxLevel { get; set; }
-}
-
 /// <summary>A session created at the remote source and its refreshed connection snapshot.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 internal sealed class AhpConnectionsCreateSessionResult
@@ -15428,14 +14827,9 @@ public partial class AhpConnectionTransportMissionControl : AhpConnectionTranspo
     /// <summary>Target environment identifier.</summary>
     [JsonPropertyName("environmentId")]
     public required string EnvironmentId { get; set; }
-
-    /// <summary>Saved GitHub.com account to use for this connection's reauthorization retry.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("gitHubAccountId")]
-    public string? GitHubAccountId { get; set; }
 }
 
-/// <summary>Creates an inert outgoing connection under the named owned session's account, else the caller's original auth owner or server auth context.</summary>
+/// <summary>Creates an inert outgoing connection under the caller's existing runtime auth owner.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 internal sealed class AhpConnectionsCreateRequest
 {
@@ -15449,15 +14843,9 @@ internal sealed class AhpConnectionsCreateRequest
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? LogId { get; set; }
 
-    /// <summary>A session this SDK connection owns. Its account supplies the GitHub credential. Omission selects the original owner or server auth context.</summary>
-    [JsonInclude]
-    [JsonPropertyName("sessionId")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    internal string? SessionId { get; set; }
-
     /// <summary>The one transport this connection uses.</summary>
     [JsonPropertyName("transport")]
-    public required AhpConnectionTransport Transport { get; set; }
+    public AhpConnectionTransport Transport { get => field ??= new(); set; }
 }
 
 /// <summary>Host timestamps and title for the attached session.</summary>
@@ -16549,11 +15937,6 @@ internal sealed class SandboxSettingsUpdateRequest
     /// <summary>Sandbox settings changes. Filesystem, network, and seatbelt fields merge into userPolicy; other supported fields merge at the sandbox root.</summary>
     [JsonPropertyName("patch")]
     public JsonElement Patch { get; set; } = JsonElement.Parse("null");
-
-    /// <summary>Optional local session ID used to validate newly introduced Windows Enumerate overlaps against the session's effective policy before saving.</summary>
-    [JsonPropertyName("validationSessionId")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? ValidationSessionId { get; set; }
 }
 
 /// <summary>A literal sandbox path grant to save in the user's settings.</summary>
@@ -16813,11 +16196,11 @@ internal sealed class FeedbackUploadProgress
     public long UploadedBytes { get; set; }
 }
 
-/// <summary>Connection-owned upload state. A launch-bound upload is retained until host shutdown; an account upload until its connection closes.</summary>
+/// <summary>Connection-owned upload state retained until host shutdown.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 internal sealed class FeedbackUploadSnapshot
 {
-    /// <summary>Opaque identifier scoped to the owning connection.</summary>
+    /// <summary>Opaque identifier scoped to the launch-authorized owner.</summary>
     [JsonPropertyName("operationId")]
     public string OperationId { get; set; } = string.Empty;
 
@@ -16842,38 +16225,6 @@ internal sealed class FeedbackUploadStartRequest
     /// <summary>True only after the user has reviewed and affirmatively accepted the upload disclosure.</summary>
     [JsonPropertyName("affirmativeConsent")]
     public bool AffirmativeConsent { get; set; }
-}
-
-/// <summary>Feedback upload destination resolved from the connection's credential environment. Exactly one field is present.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class FeedbackUploadConfigurationResult
-{
-    /// <summary>Validated feedback upload service origin.</summary>
-    [JsonPropertyName("apiUrl")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? ApiUrl { get; set; }
-
-    /// <summary>Fixed safe text that explains why the configured destination is invalid.</summary>
-    [JsonPropertyName("errorMessage")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? ErrorMessage { get; set; }
-}
-
-/// <summary>Fresh consent to upload one saved CLI feedback archive with one saved GitHub.com account of this connection's original account owner.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class FeedbackUploadStartForAccountRequest
-{
-    /// <summary>True only after the user has reviewed and affirmatively accepted the upload disclosure.</summary>
-    [JsonPropertyName("affirmativeConsent")]
-    public bool AffirmativeConsent { get; set; }
-
-    /// <summary>Path of the saved gzip-compressed tar archive to upload. The runtime never deletes it.</summary>
-    [JsonPropertyName("archivePath")]
-    public string ArchivePath { get; set; } = string.Empty;
-
-    /// <summary>Opaque credential selector returned by account.getAllUsers.</summary>
-    [JsonPropertyName("selectionId")]
-    public string SelectionId { get; set; } = string.Empty;
 }
 
 /// <summary>Read local progress, optionally waiting for a changed revision or terminal outcome. Does not poll the service.</summary>
@@ -24501,178 +23852,6 @@ internal sealed class McpRegistryCancelRequest
     public long RequestId { get; set; }
 }
 
-/// <summary>A log message the host writes to its own log.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class McpRegistryPolicyLog
-{
-    /// <summary>Message severity.</summary>
-    [JsonPropertyName("level")]
-    public McpRegistryPolicyLogLevel Level { get; set; }
-
-    /// <summary>Message text.</summary>
-    [JsonPropertyName("message")]
-    public string Message { get; set; } = string.Empty;
-}
-
-/// <summary>A resolved MCP registry policy. Send it back unchanged to `mcp.registry.filterConfig`.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class McpRegistryPolicy
-{
-    /// <summary>How the policy filters servers.</summary>
-    [JsonPropertyName("filterKind")]
-    public McpRegistryPolicyFilterKind FilterKind { get; set; }
-
-    /// <summary>The policy outcome for telemetry, such as `registry`, `no_org_plan`, or `policy_fetch_error`.</summary>
-    [JsonPropertyName("outcome")]
-    public string Outcome { get; set; } = string.Empty;
-
-    /// <summary>Registries that decide which non-default servers are allowed.</summary>
-    [JsonPropertyName("registryUrls")]
-    public IList<string> RegistryUrls { get => field ??= []; set; }
-}
-
-/// <summary>The resolved MCP registry policy, its telemetry metadata, and its log messages.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class McpRegistryResolvePolicyResult
-{
-    /// <summary>Milliseconds the policy resolution took.</summary>
-    [JsonPropertyName("durationMs")]
-    public long DurationMs { get; set; }
-
-    /// <summary>Error text when the policy fetch failed.</summary>
-    [JsonPropertyName("errorMessage")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? ErrorMessage { get; set; }
-
-    /// <summary>Error category when the policy fetch failed.</summary>
-    [JsonPropertyName("errorType")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? ErrorType { get; set; }
-
-    /// <summary>True when `authInfo` resolved a non-empty GitHub credential. The credential stays in the runtime.</summary>
-    [JsonPropertyName("hasGitHubToken")]
-    public bool HasGitHubToken { get; set; }
-
-    /// <summary>Log messages from the policy resolution, in order.</summary>
-    [JsonPropertyName("logs")]
-    public IList<McpRegistryPolicyLog> Logs { get => field ??= []; set; }
-
-    /// <summary>Number of organizations in the policy, when the policy was fetched.</summary>
-    [JsonPropertyName("orgCount")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public long? OrgCount { get; set; }
-
-    /// <summary>The policy to pass to `mcp.registry.filterConfig`.</summary>
-    [JsonPropertyName("policy")]
-    public McpRegistryPolicy Policy { get => field ??= new(); set; }
-
-    /// <summary>Number of configured registries, when the policy was fetched.</summary>
-    [JsonPropertyName("registryCount")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public long? RegistryCount { get; set; }
-
-    /// <summary>HTTP status of a failed policy fetch.</summary>
-    [JsonPropertyName("statusCode")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public long? StatusCode { get; set; }
-}
-
-/// <summary>The account and workspace whose MCP registry policy a host applies to servers it starts itself.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class McpRegistryResolvePolicyRequest
-{
-    /// <summary>The account whose policy applies, carried opaquely as the host's `AuthInfo`. The runtime resolves its credential and never returns it. Omitted resolves the policy without a credential.</summary>
-    [JsonPropertyName("authInfo")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public JsonElement? AuthInfo { get; set; }
-
-    /// <summary>Working directory whose repository selects the organization policy. A missing or relative path uses the runtime process directory.</summary>
-    [JsonPropertyName("cwd")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? Cwd { get; set; }
-
-    /// <summary>The session's third-party MCP policy, as `session.mcp.getThirdPartyPolicy` reports it.</summary>
-    [JsonPropertyName("mcp3pEnabled")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? Mcp3pEnabled { get; set; }
-
-    /// <summary>A runtime session whose current credential is preferred when it matches `authInfo`. Omitted, unknown, or mismatched sessions resolve the credential from `authInfo` alone.</summary>
-    [JsonPropertyName("sessionId")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? SessionId { get; set; }
-
-    /// <summary>User agent for the policy request. Omitted uses the runtime default.</summary>
-    [JsonPropertyName("userAgent")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? UserAgent { get; set; }
-}
-
-/// <summary>MCP server allowed by policy, with server name and optional PII-free explanatory note.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed class McpAllowedServer
-{
-    /// <summary>Allowed server name.</summary>
-    [JsonPropertyName("name")]
-    public string Name { get; set; } = string.Empty;
-
-    /// <summary>PII-free note explaining why the server was allowed.</summary>
-    [JsonPropertyName("redactedNote")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? RedactedNote { get; set; }
-}
-
-/// <summary>MCP server filtered by policy, with name, reason, and optional redacted reason.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed class McpFilteredServer
-{
-    /// <summary>Filtered server name.</summary>
-    [JsonPropertyName("name")]
-    public string Name { get; set; } = string.Empty;
-
-    /// <summary>Human-readable filter reason.</summary>
-    [JsonPropertyName("reason")]
-    public string Reason { get; set; } = string.Empty;
-
-    /// <summary>PII-free filter reason.</summary>
-    [JsonPropertyName("redactedReason")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? RedactedReason { get; set; }
-}
-
-/// <summary>The configuration with blocked servers removed, and the policy decision for each non-default server.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class McpRegistryFilterConfigResult
-{
-    /// <summary>Non-default servers that the policy allowed.</summary>
-    [JsonPropertyName("allowedServers")]
-    public IList<McpAllowedServer> AllowedServers { get => field ??= []; set; }
-
-    /// <summary>The request configuration without the blocked servers. Other servers and fields are unchanged.</summary>
-    [JsonPropertyName("config")]
-    public JsonElement Config { get; set; } = JsonElement.Parse("null");
-
-    /// <summary>Servers that the policy blocked.</summary>
-    [JsonPropertyName("filteredServers")]
-    public IList<McpFilteredServer> FilteredServers { get => field ??= []; set; }
-
-    /// <summary>Log messages from the filter, in order.</summary>
-    [JsonPropertyName("logs")]
-    public IList<McpRegistryPolicyLog> Logs { get => field ??= []; set; }
-}
-
-/// <summary>An MCP server configuration to filter through a resolved registry policy.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class McpRegistryFilterConfigRequest
-{
-    /// <summary>The configuration to filter, with `mcpServers` keyed by server name. An in-process server carries `serverInstance` as a boolean marker.</summary>
-    [JsonPropertyName("config")]
-    public JsonElement Config { get; set; } = JsonElement.Parse("null");
-
-    /// <summary>The policy from `mcp.registry.resolvePolicy`.</summary>
-    [JsonPropertyName("policy")]
-    public McpRegistryPolicy Policy { get => field ??= new(); set; }
-}
-
 /// <summary>An OAuth client a server configuration pins, without its secret.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 internal sealed class McpOauthStaticClientConfig
@@ -25281,28 +24460,6 @@ internal sealed class InstructionsGetDiscoveryPathsRequest
     [JsonPropertyName("projectPaths")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IList<string>? ProjectPaths { get; set; }
-}
-
-/// <summary>One unconsumed search candidate or installation plan to discard.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class CatalogReleasableHandle
-{
-    /// <summary>Opaque handle returned by a catalog search or installation plan. Never log this value.</summary>
-    [JsonPropertyName("handle")]
-    public string Handle { get; set; } = string.Empty;
-
-    /// <summary>Kind of disposable handle. Selection references require catalog.select instead.</summary>
-    [JsonPropertyName("kind")]
-    public CatalogReleasableHandleKind Kind { get; set; }
-}
-
-/// <summary>Discards unconsumed catalog handles in one collection without installing anything.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class CatalogReleaseHandlesRequest
-{
-    /// <summary>Handles to discard. Results retain this order, including repeated handles.</summary>
-    [JsonPropertyName("handles")]
-    public IList<CatalogReleasableHandle> Handles { get => field ??= []; set; }
 }
 
 /// <summary>Outcome of catalog.search or catalog.recommend: either bounded inert candidates, or one typed refusal. Never a partial success.</summary>
@@ -27272,7 +26429,6 @@ public partial class CatalogReferenceInstallationResult
     UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FallBackToBaseType)]
 [JsonDerivedType(typeof(CatalogReferenceInstallationOutcomeSkillInstallPlanned), "skill-install-planned")]
 [JsonDerivedType(typeof(CatalogReferenceInstallationOutcomePluginInstallPlanned), "plugin-install-planned")]
-[JsonDerivedType(typeof(CatalogReferenceInstallationOutcomeMcpInstallPlanned), "mcp-install-planned")]
 [JsonDerivedType(typeof(CatalogReferenceInstallationOutcomeRefused), "refused")]
 public partial class CatalogReferenceInstallationOutcome
 {
@@ -27308,24 +26464,6 @@ public partial class CatalogReferenceInstallationOutcomePluginInstallPlanned : C
     /// <summary>Prepared Agent Plugin install plan.</summary>
     [JsonPropertyName("plan")]
     public required PluginInstallPlan Plan { get; set; }
-}
-
-/// <summary>The reference pins a remote MCP server. Present only to callers that require catalog-reference-mcp-installation. Continue with mcp.prepareInstall, passing the plan handle, one of its transport choices and the pinned source, then mcp.applyInstall.</summary>
-/// <remarks>The <c>mcp-install-planned</c> variant of <see cref="CatalogReferenceInstallationOutcome"/>.</remarks>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public partial class CatalogReferenceInstallationOutcomeMcpInstallPlanned : CatalogReferenceInstallationOutcome
-{
-    /// <inheritdoc />
-    [JsonIgnore]
-    public override string Kind => "mcp-install-planned";
-
-    /// <summary>Prepared MCP install plan, in the same shape mcp.planInstall returns.</summary>
-    [JsonPropertyName("plan")]
-    public required McpInstallPlan Plan { get; set; }
-
-    /// <summary>Pinned server description the plan was reviewed from. Pass it unchanged as the source of mcp.prepareInstall.</summary>
-    [JsonPropertyName("source")]
-    public required McpServerCardReference Source { get; set; }
 }
 
 /// <summary>Nothing was planned.</summary>
@@ -27485,7 +26623,7 @@ public sealed class CatalogMaterializationReference
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 internal sealed class CatalogPlanInstallFromReferenceRequest
 {
-    /// <summary>Required authenticated bound catalogue and catalog-reference-installation capabilities, plus the installation capability of each kind the caller can apply. An MCP reference also needs mcp-confirmed-remote-installation and catalog-reference-mcp-installation.</summary>
+    /// <summary>Required authenticated bound catalogue and catalog-reference-installation capabilities, plus the installation capability of each kind the caller can apply.</summary>
     [JsonPropertyName("contract")]
     public CatalogClientContract Contract { get => field ??= new(); set; }
 
@@ -29852,48 +28990,6 @@ public sealed class ConnectorDiscoveryAccountList
     public ConnectorDiscoveryAvailability Availability { get; set; }
 }
 
-/// <summary>Canonical upstream MCP HTTPS endpoints without userinfo, query, or fragment, normalized from catalog metadata. A one-entry region map remains regional. Informational only, never a connection routing setting.</summary>
-/// <remarks>Polymorphic base type discriminated by <c>kind</c>.</remarks>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-[JsonPolymorphic(
-    TypeDiscriminatorPropertyName = "kind",
-    UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FallBackToBaseType)]
-[JsonDerivedType(typeof(ConnectorEndpointsSingle), "single")]
-[JsonDerivedType(typeof(ConnectorEndpointsRegional), "regional")]
-public partial class ConnectorEndpoints
-{
-    /// <summary>The type discriminator.</summary>
-    [JsonPropertyName("kind")]
-    public virtual string Kind { get; set; } = string.Empty;
-}
-
-
-/// <summary>The <c>single</c> variant of <see cref="ConnectorEndpoints"/>.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public partial class ConnectorEndpointsSingle : ConnectorEndpoints
-{
-    /// <inheritdoc />
-    [JsonIgnore]
-    public override string Kind => "single";
-
-    /// <summary>Canonical upstream MCP HTTPS URL without userinfo, query, or fragment.</summary>
-    [JsonPropertyName("url")]
-    public required string Url { get; set; }
-}
-
-/// <summary>The <c>regional</c> variant of <see cref="ConnectorEndpoints"/>.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public partial class ConnectorEndpointsRegional : ConnectorEndpoints
-{
-    /// <inheritdoc />
-    [JsonIgnore]
-    public override string Kind => "regional";
-
-    /// <summary>Canonical upstream MCP HTTPS URLs without userinfo, query, or fragment, keyed by region/provider site code.</summary>
-    [JsonPropertyName("regions")]
-    public required IDictionary<string, string> Regions { get; set; }
-}
-
 /// <summary>Entry.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 public sealed class ConnectorDiscoveryCatalogEntry
@@ -29906,16 +29002,6 @@ public sealed class ConnectorDiscoveryCatalogEntry
     /// <summary>Display name.</summary>
     [JsonPropertyName("displayName")]
     public string DisplayName { get; set; } = string.Empty;
-
-    /// <summary>Provider documentation HTTPS URL without userinfo, query, or fragment.</summary>
-    [JsonPropertyName("documentation")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? Documentation { get; set; }
-
-    /// <summary>Display-only canonical upstream MCP HTTPS endpoints without userinfo, query, or fragment; connections still use the GitHub proxy.</summary>
-    [JsonPropertyName("endpoints")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public ConnectorEndpoints? Endpoints { get; set; }
 
     /// <summary>Logo.</summary>
     [JsonPropertyName("logo")]
@@ -32246,25 +31332,10 @@ internal sealed class McpGitHubAuthPrepareRequest
     public IList<string> Specifications { get => field ??= []; set; }
 }
 
-/// <summary>Options for suspending a session.</summary>
+/// <summary>Identifies the target session.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed class SessionSuspendRequest
+internal sealed class SessionSuspendRequest
 {
-    /// <summary>When true, pending permission requests stay pending instead of being recorded as cancelled, so a later resume can surface them again. Defaults to false.</summary>
-    [JsonPropertyName("preservePendingPermissions")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? PreservePendingPermissions { get; set; }
-}
-
-/// <summary>Options for suspending a session.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionSuspendRequestWithSession
-{
-    /// <summary>When true, pending permission requests stay pending instead of being recorded as cancelled, so a later resume can surface them again. Defaults to false.</summary>
-    [JsonPropertyName("preservePendingPermissions")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? PreservePendingPermissions { get; set; }
-
     /// <summary>Target session identifier.</summary>
     [JsonPropertyName("sessionId")]
     public string SessionId { get; set; } = string.Empty;
@@ -36210,38 +35281,6 @@ internal sealed class SessionModelDescribeClientCatalogRequest
     public bool? SkipCache { get; set; }
 }
 
-/// <summary>The result of a model policy enablement.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionModelEnablePolicyResult
-{
-    /// <summary>Whether the user can enable the policy, when the service reported it.</summary>
-    [JsonPropertyName("canBeEnabled")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? CanBeEnabled { get; set; }
-
-    /// <summary>Failure message. Present on error.</summary>
-    [JsonPropertyName("error")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? Error { get; set; }
-
-    /// <summary>Result kind.</summary>
-    [JsonPropertyName("type")]
-    public ModelEnablePolicyResultType Type { get; set; }
-}
-
-/// <summary>A model whose organization policy the user asks to enable.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionModelEnablePolicyRequest
-{
-    /// <summary>Catalog model identifier.</summary>
-    [JsonPropertyName("modelId")]
-    public string ModelId { get; set; } = string.Empty;
-
-    /// <summary>Target session identifier.</summary>
-    [JsonPropertyName("sessionId")]
-    public string SessionId { get; set; } = string.Empty;
-}
-
 /// <summary>Cost-category metadata for a CAPI model.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 public sealed class SessionModelPriceCategory
@@ -36327,278 +35366,6 @@ internal sealed class SessionModelListRequestWithSession
     [JsonPropertyName("skipCache")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? SkipCache { get; set; }
-}
-
-/// <summary>A new model-list watch.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionModelListWatchOpenResult
-{
-    /// <summary>Identifier for later `session.model.listWatch.*` calls from this connection.</summary>
-    [JsonPropertyName("watchId")]
-    public string WatchId { get; set; } = string.Empty;
-}
-
-/// <summary>Identifies the target session.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionModelListWatchOpenRequest
-{
-    /// <summary>Target session identifier.</summary>
-    [JsonPropertyName("sessionId")]
-    public string SessionId { get; set; } = string.Empty;
-}
-
-/// <summary>Provider and model inputs that select the catalog a watch lists.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionModelListWatchUpdateContextRequest
-{
-    /// <summary>Model named on the command line, used to describe a provider model.</summary>
-    [JsonPropertyName("cliModel")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? CliModel { get; set; }
-
-    /// <summary>Provider configuration context. The runtime rejects an unresolvable context.</summary>
-    [JsonPropertyName("providerContextId")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? ProviderContextId { get; set; }
-
-    /// <summary>Target session identifier.</summary>
-    [JsonPropertyName("sessionId")]
-    public string SessionId { get; set; } = string.Empty;
-
-    /// <summary>Identifier that `session.model.listWatch.open` returned to this connection.</summary>
-    [JsonPropertyName("watchId")]
-    public string WatchId { get; set; } = string.Empty;
-}
-
-/// <summary>A failed catalog request, as the runtime presents it.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class ModelListWatchError
-{
-    /// <summary>Sanitized message for display.</summary>
-    [JsonPropertyName("message")]
-    public string Message { get; set; } = string.Empty;
-
-    /// <summary>Structured provider error, when the runtime recognized one.</summary>
-    [JsonPropertyName("wireErrorJson")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? WireErrorJson { get; set; }
-}
-
-/// <summary>One model-list result for a watch.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class ModelListWatchOutcome
-{
-    /// <summary>Auto routing metadata for the account.</summary>
-    [JsonPropertyName("auto")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public JsonElement? Auto { get; set; }
-
-    /// <summary>True on a list that predates the session's Copilot credentials and has no owner yet.</summary>
-    [JsonPropertyName("awaitingCopilotAuth")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? AwaitingCopilotAuth { get; set; }
-
-    /// <summary>Whether dynamic Auto tiers are enabled for the session.</summary>
-    [JsonPropertyName("dynamicAutoTiers")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? DynamicAutoTiers { get; set; }
-
-    /// <summary>Failure details. Present on error.</summary>
-    [JsonPropertyName("error")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public ModelListWatchError? Error { get; set; }
-
-    /// <summary>Available models, with the same entries as `session.model.list`. Present on success.</summary>
-    [JsonPropertyName("list")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public IList<JsonElement>? List { get; set; }
-
-    /// <summary>Cost categories for the full catalog, as `id` and `priceCategory` pairs.</summary>
-    [JsonPropertyName("modelPriceCategories")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public IList<JsonElement>? ModelPriceCategories { get; set; }
-
-    /// <summary>Quota snapshots keyed by quota type.</summary>
-    [JsonPropertyName("quotaSnapshots")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public JsonElement? QuotaSnapshots { get; set; }
-
-    /// <summary>Login of the account whose credentials listed the catalog.</summary>
-    [JsonPropertyName("resolvedAuthLogin")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? ResolvedAuthLogin { get; set; }
-
-    /// <summary>Outcome kind.</summary>
-    [JsonPropertyName("type")]
-    public ModelListWatchOutcomeType Type { get; set; }
-}
-
-/// <summary>The generation that a refresh started and the outcome it committed.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionModelListWatchRefreshResult
-{
-    /// <summary>Decimal watch generation. A larger generation supersedes a smaller one.</summary>
-    [JsonPropertyName("generation")]
-    public string Generation { get; set; } = string.Empty;
-
-    /// <summary>
-    /// Committed outcome. Omitted when a newer refresh superseded this one or the runtime
-    /// ignored a catalog for another account.
-    /// </summary>
-    [JsonPropertyName("outcome")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public ModelListWatchOutcome? Outcome { get; set; }
-}
-
-/// <summary>Options for one model-list refresh.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionModelListWatchRefreshRequest
-{
-    /// <summary>
-    /// Opaque account selection that must own the catalog. The runtime waits for that
-    /// account's credentials and retries a catalog that belongs to another account.
-    /// </summary>
-    [JsonPropertyName("expectedSelectionId")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? ExpectedSelectionId { get; set; }
-
-    /// <summary>Keep the last successful catalog when this refresh fails. The default is false.</summary>
-    [JsonPropertyName("preserveExistingOnFailure")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? PreserveExistingOnFailure { get; set; }
-
-    /// <summary>Target session identifier.</summary>
-    [JsonPropertyName("sessionId")]
-    public string SessionId { get; set; } = string.Empty;
-
-    /// <summary>Bypass the session's model-list cache.</summary>
-    [JsonPropertyName("skipCache")]
-    public bool SkipCache { get; set; }
-
-    /// <summary>Identifier that `session.model.listWatch.open` returned to this connection.</summary>
-    [JsonPropertyName("watchId")]
-    public string WatchId { get; set; } = string.Empty;
-}
-
-/// <summary>A model-list outcome that the runtime published for the watch's current generation.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class ModelListWatchPublication
-{
-    /// <summary>Decimal watch generation of the outcome.</summary>
-    [JsonPropertyName("generation")]
-    public string Generation { get; set; } = string.Empty;
-
-    /// <summary>Published outcome.</summary>
-    [JsonPropertyName("outcome")]
-    public ModelListWatchOutcome Outcome { get => field ??= new(); set; }
-}
-
-/// <summary>The next published model-list outcome.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionModelListWatchNextOutcomeResult
-{
-    /// <summary>Next publication. Omitted when the watch closed.</summary>
-    [JsonPropertyName("publication")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public ModelListWatchPublication? Publication { get; set; }
-}
-
-/// <summary>A model-list watch that the calling connection opened on the session.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionModelListWatchNextOutcomeRequest
-{
-    /// <summary>Target session identifier.</summary>
-    [JsonPropertyName("sessionId")]
-    public string SessionId { get; set; } = string.Empty;
-
-    /// <summary>Identifier that `session.model.listWatch.open` returned to this connection.</summary>
-    [JsonPropertyName("watchId")]
-    public string WatchId { get; set; } = string.Empty;
-}
-
-/// <summary>Whether a Copilot Free activation started.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionModelListWatchStartCopilotFreeActivationResult
-{
-    /// <summary>False when an activation for this watch is already running.</summary>
-    [JsonPropertyName("started")]
-    public bool Started { get; set; }
-}
-
-/// <summary>A model-list watch that the calling connection opened on the session.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionModelListWatchStartCopilotFreeActivationRequest
-{
-    /// <summary>Target session identifier.</summary>
-    [JsonPropertyName("sessionId")]
-    public string SessionId { get; set; } = string.Empty;
-
-    /// <summary>Identifier that `session.model.listWatch.open` returned to this connection.</summary>
-    [JsonPropertyName("watchId")]
-    public string WatchId { get; set; } = string.Empty;
-}
-
-/// <summary>The final status of one Copilot Free activation.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class ModelListWatchActivationStatus
-{
-    /// <summary>Catalog attempts that the activation made.</summary>
-    [JsonPropertyName("attempts")]
-    public long Attempts { get; set; }
-
-    /// <summary>Milliseconds since the activation started.</summary>
-    [JsonPropertyName("durationMs")]
-    public long DurationMs { get; set; }
-
-    /// <summary>First listed model on success.</summary>
-    [JsonPropertyName("modelId")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? ModelId { get; set; }
-
-    /// <summary>Copilot feature settings page on timeout.</summary>
-    [JsonPropertyName("settingsUrl")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? SettingsUrl { get; set; }
-
-    /// <summary>Status kind.</summary>
-    [JsonPropertyName("type")]
-    public ModelListWatchActivationStatusType Type { get; set; }
-}
-
-/// <summary>The next Copilot Free activation status.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionModelListWatchNextActivationStatusResult
-{
-    /// <summary>Next status. Omitted when the watch closed.</summary>
-    [JsonPropertyName("status")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public ModelListWatchActivationStatus? Status { get; set; }
-}
-
-/// <summary>A model-list watch that the calling connection opened on the session.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionModelListWatchNextActivationStatusRequest
-{
-    /// <summary>Target session identifier.</summary>
-    [JsonPropertyName("sessionId")]
-    public string SessionId { get; set; } = string.Empty;
-
-    /// <summary>Identifier that `session.model.listWatch.open` returned to this connection.</summary>
-    [JsonPropertyName("watchId")]
-    public string WatchId { get; set; } = string.Empty;
-}
-
-/// <summary>A model-list watch that the calling connection opened on the session.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionModelListWatchCloseRequest
-{
-    /// <summary>Target session identifier.</summary>
-    [JsonPropertyName("sessionId")]
-    public string SessionId { get; set; } = string.Empty;
-
-    /// <summary>Identifier that `session.model.listWatch.open` returned to this connection.</summary>
-    [JsonPropertyName("watchId")]
-    public string WatchId { get; set; } = string.Empty;
 }
 
 /// <summary>Invokes a tool on a session MCP server through the server's permission policy.</summary>
@@ -37099,6 +35866,20 @@ internal sealed class SessionMcpMoveLoadingToBackgroundRequest
     public string SessionId { get; set; } = string.Empty;
 }
 
+/// <summary>MCP server allowed by policy, with server name and optional PII-free explanatory note.</summary>
+[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+public sealed class McpAllowedServer
+{
+    /// <summary>Allowed server name.</summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>PII-free note explaining why the server was allowed.</summary>
+    [JsonPropertyName("redactedNote")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? RedactedNote { get; set; }
+}
+
 /// <summary>MCP server whose connection attempt failed.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 public sealed class McpFailedServer
@@ -37111,6 +35892,24 @@ public sealed class McpFailedServer
     /// <summary>The config key of the server that failed to connect.</summary>
     [JsonPropertyName("name")]
     public string Name { get; set; } = string.Empty;
+}
+
+/// <summary>MCP server filtered by policy, with name, reason, and optional redacted reason.</summary>
+[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+public sealed class McpFilteredServer
+{
+    /// <summary>Filtered server name.</summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>Human-readable filter reason.</summary>
+    [JsonPropertyName("reason")]
+    public string Reason { get; set; } = string.Empty;
+
+    /// <summary>PII-free filter reason.</summary>
+    [JsonPropertyName("redactedReason")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? RedactedReason { get; set; }
 }
 
 /// <summary>MCP server startup filtering result.</summary>
@@ -41831,50 +40630,6 @@ internal sealed class SessionGitHubAuthResolveCurrentStateRequest
 
 /// <summary>Identifies the target session.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionGitHubAuthApplyCurrentStateRequest
-{
-    /// <summary>Target session identifier.</summary>
-    [JsonPropertyName("sessionId")]
-    public string SessionId { get; set; } = string.Empty;
-}
-
-/// <summary>Whether the session accepted the selected account.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionGitHubAuthApplySelectionResult
-{
-    /// <summary>False when the session did not accept the credential, for example because it is no longer registered.</summary>
-    [JsonPropertyName("applied")]
-    public bool Applied { get; set; }
-}
-
-/// <summary>An account selection to apply to the session's credentials.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionGitHubAuthApplySelectionRequest
-{
-    /// <summary>Opaque credential-source identity from `account.getAllUsers` or a resolved auth state.</summary>
-    [JsonPropertyName("selectionId")]
-    public string SelectionId { get; set; } = string.Empty;
-
-    /// <summary>Target session identifier.</summary>
-    [JsonPropertyName("sessionId")]
-    public string SessionId { get; set; } = string.Empty;
-
-    /// <summary>Session whose credential manager resolves the selection, usually the session that reported it.</summary>
-    [JsonPropertyName("sourceSessionId")]
-    public string SourceSessionId { get; set; } = string.Empty;
-}
-
-/// <summary>Identifies the target session.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionGitHubAuthClearCredentialsRequest
-{
-    /// <summary>Target session identifier.</summary>
-    [JsonPropertyName("sessionId")]
-    public string SessionId { get; set; } = string.Empty;
-}
-
-/// <summary>Identifies the target session.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 internal sealed class SessionGitHubAuthGetAllAuthAvailableRequest
 {
     /// <summary>Target session identifier.</summary>
@@ -42025,7 +40780,7 @@ internal sealed class SessionGitHubAuthWaitForStaffModeActivationRequest
 
 /// <summary>Identifies the target session.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionAccountGetActiveRequest
+internal sealed class SessionAccountsGetActiveRequest
 {
     /// <summary>Target session identifier.</summary>
     [JsonPropertyName("sessionId")]
@@ -42048,7 +40803,7 @@ public sealed class AuthValidationError
 
 /// <summary>Identifies the target session.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionAccountLastErrorsRequest
+internal sealed class SessionAccountsLastErrorsRequest
 {
     /// <summary>Target session identifier.</summary>
     [JsonPropertyName("sessionId")]
@@ -42057,7 +40812,7 @@ internal sealed class SessionAccountLastErrorsRequest
 
 /// <summary>Select a signed-in account for this session.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class AccountSetActiveRequest
+internal sealed class AccountsSetActiveRequest
 {
     /// <summary>Opaque account identifier from account.list. The runtime resolves the credential and checks its eligibility for this session.</summary>
     [JsonPropertyName("accountId")]
@@ -42070,11 +40825,264 @@ internal sealed class AccountSetActiveRequest
 
 /// <summary>Identifies the target session.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionAccountLogoutRequest
+internal sealed class SessionAccountsLogoutRequest
 {
     /// <summary>Target session identifier.</summary>
     [JsonPropertyName("sessionId")]
     public string SessionId { get; set; } = string.Empty;
+}
+
+/// <summary>A GitHub credential to install and persist.</summary>
+[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+internal sealed class AccountsSetCredentialsRequest
+{
+    /// <summary>GitHub authentication host URL.</summary>
+    [Url]
+    [StringSyntax(StringSyntaxAttribute.Uri)]
+    [JsonPropertyName("host")]
+    public string Host { get; set; } = string.Empty;
+
+    /// <summary>GitHub login/username for the credential.</summary>
+    [JsonPropertyName("login")]
+    public string Login { get; set; } = string.Empty;
+
+    /// <summary>Target session identifier.</summary>
+    [JsonPropertyName("sessionId")]
+    public string SessionId { get; set; } = string.Empty;
+
+    /// <summary>GitHub authentication token to install.</summary>
+    [JsonPropertyName("token")]
+    public string Token { get; set; } = string.Empty;
+}
+
+/// <summary>Begin an interactive login flow for a provider kind, optionally reusing a cached base identity or explicitly requesting provider account selection.</summary>
+[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+internal sealed class AuthLoginBeginRequest
+{
+    /// <summary>Opaque accountId of a saved base identity returned by account.list. Valid only with default mode; consumers must not parse it.</summary>
+    [JsonPropertyName("accountId")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? AccountId { get; set; }
+
+    /// <summary>The provider kind to sign in with.</summary>
+    [JsonPropertyName("kind")]
+    public LoginProviderKind Kind { get; set; }
+
+    /// <summary>How to authorize: `web` (default) or `device-code`. Device code is offered for `githubDotCom` and `proxima`; `proxima` still asks for its host through `input-required` first.</summary>
+    [JsonPropertyName("method")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AuthLoginMethod? Method { get; set; }
+
+    /// <summary>Neutral identity-selection intent. Omitted is equivalent to default.</summary>
+    [JsonPropertyName("mode")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AuthLoginMode? Mode { get; set; }
+
+    /// <summary>Target session identifier.</summary>
+    [JsonPropertyName("sessionId")]
+    public string SessionId { get; set; } = string.Empty;
+}
+
+/// <summary>Advance an in-flight login flow, optionally fulfilling an input-required step.</summary>
+[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+internal sealed class AuthLoginAdvanceRequest
+{
+    /// <summary>Opaque flow id from begin.</summary>
+    [JsonPropertyName("flowId")]
+    public string FlowId { get; set; } = string.Empty;
+
+    /// <summary>Neutral input fulfilling a preceding input-required step (e.g. a GHEC host); ignored otherwise.</summary>
+    [JsonPropertyName("input")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Input { get; set; }
+
+    /// <summary>Target session identifier.</summary>
+    [JsonPropertyName("sessionId")]
+    public string SessionId { get; set; } = string.Empty;
+}
+
+/// <summary>Cancel an in-flight login flow.</summary>
+[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+internal sealed class AuthLoginCancelRequest
+{
+    /// <summary>Opaque flow id from begin.</summary>
+    [JsonPropertyName("flowId")]
+    public string FlowId { get; set; } = string.Empty;
+
+    /// <summary>Target session identifier.</summary>
+    [JsonPropertyName("sessionId")]
+    public string SessionId { get; set; } = string.Empty;
+}
+
+/// <summary>A file included in the session debug bundle.</summary>
+[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+public sealed class DebugCollectLogsCollectedEntry
+{
+    /// <summary>Relative path of the file in the staged bundle/archive.</summary>
+    [JsonPropertyName("bundlePath")]
+    public string BundlePath { get; set; } = string.Empty;
+
+    /// <summary>Redacted output size in bytes.</summary>
+    [JsonPropertyName("sizeBytes")]
+    public long SizeBytes { get; set; }
+
+    /// <summary>Source category for this entry.</summary>
+    [JsonPropertyName("source")]
+    public DebugCollectLogsSource Source { get; set; }
+}
+
+/// <summary>An optional debug bundle entry that could not be included.</summary>
+[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+public sealed class DebugCollectLogsSkippedEntry
+{
+    /// <summary>Relative path requested for this bundle entry.</summary>
+    [JsonPropertyName("bundlePath")]
+    public string BundlePath { get; set; } = string.Empty;
+
+    /// <summary>Server-local source path that could not be read.</summary>
+    [JsonPropertyName("path")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Path { get; set; }
+
+    /// <summary>Reason the entry was skipped.</summary>
+    [JsonPropertyName("reason")]
+    public string Reason { get; set; } = string.Empty;
+}
+
+/// <summary>Result of collecting a session debug bundle.</summary>
+[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+public sealed class DebugCollectLogsResult
+{
+    /// <summary>Files included in the bundle.</summary>
+    [JsonPropertyName("entries")]
+    public IList<DebugCollectLogsCollectedEntry> Entries { get => field ??= []; set; }
+
+    /// <summary>Destination kind that was written.</summary>
+    [JsonPropertyName("kind")]
+    public DebugCollectLogsResultKind Kind { get; set; }
+
+    /// <summary>Actual archive path or staging directory path written. This may differ from the requested path when no-overwrite suffixing or fallback-to-temp-directory was needed.</summary>
+    [JsonPropertyName("path")]
+    public string Path { get; set; } = string.Empty;
+
+    /// <summary>Optional files or directories that could not be included.</summary>
+    [JsonPropertyName("skippedEntries")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IList<DebugCollectLogsSkippedEntry>? SkippedEntries { get; set; }
+}
+
+/// <summary>A caller-provided server-local file or directory to include in the debug bundle.</summary>
+[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+public sealed class DebugCollectLogsEntry
+{
+    /// <summary>Relative path to use inside the staged bundle/archive.</summary>
+    [JsonPropertyName("bundlePath")]
+    public string BundlePath { get; set; } = string.Empty;
+
+    /// <summary>Kind of source path to include.</summary>
+    [JsonPropertyName("kind")]
+    public DebugCollectLogsEntryKind Kind { get; set; }
+
+    /// <summary>Server-local source path to read.</summary>
+    [JsonPropertyName("path")]
+    public string Path { get; set; } = string.Empty;
+
+    /// <summary>How text content from this entry should be redacted. Defaults to plain-text. With none, no redaction is applied; the caller must ensure any necessary redaction is performed before this call.</summary>
+    [JsonPropertyName("redaction")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DebugCollectLogsRedaction? Redaction { get; set; }
+
+    /// <summary>When true, collection fails if this entry cannot be read. Defaults to false, which records the entry in `skippedEntries`.</summary>
+    [JsonPropertyName("required")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Required { get; set; }
+}
+
+/// <summary>Destination for the session debug bundle.</summary>
+/// <remarks>Polymorphic base type discriminated by <c>kind</c>.</remarks>
+[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+[JsonPolymorphic(
+    TypeDiscriminatorPropertyName = "kind",
+    UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FallBackToBaseType)]
+[JsonDerivedType(typeof(DebugCollectLogsDestinationArchive), "archive")]
+[JsonDerivedType(typeof(DebugCollectLogsDestinationDirectory), "directory")]
+public partial class DebugCollectLogsDestination
+{
+    /// <summary>The type discriminator.</summary>
+    [JsonPropertyName("kind")]
+    public virtual string Kind { get; set; } = string.Empty;
+}
+
+
+/// <summary>The <c>archive</c> variant of <see cref="DebugCollectLogsDestination"/>.</summary>
+[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+public partial class DebugCollectLogsDestinationArchive : DebugCollectLogsDestination
+{
+    /// <inheritdoc />
+    [JsonIgnore]
+    public override string Kind => "archive";
+
+    /// <summary>When true, create the archive atomically without overwriting an existing file by appending ` (N)` before the extension as needed. Defaults to false.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("noOverwrite")]
+    public bool? NoOverwrite { get; set; }
+
+    /// <summary>Absolute or server-relative path for the .tgz archive to create.</summary>
+    [JsonPropertyName("outputPath")]
+    public required string OutputPath { get; set; }
+}
+
+/// <summary>The <c>directory</c> variant of <see cref="DebugCollectLogsDestination"/>.</summary>
+[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+public partial class DebugCollectLogsDestinationDirectory : DebugCollectLogsDestination
+{
+    /// <inheritdoc />
+    [JsonIgnore]
+    public override string Kind => "directory";
+
+    /// <summary>Directory where files should be staged. The directory is created if needed.</summary>
+    [JsonPropertyName("outputDirectory")]
+    public required string OutputDirectory { get; set; }
+}
+
+/// <summary>Built-in session diagnostics to include in the bundle. Omitted fields default to true.</summary>
+[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+public sealed class DebugCollectLogsInclude
+{
+    /// <summary>Server-local path to the current process log. When set, it is included as `process.log` and its directory is searched for prior logs from the same session.</summary>
+    [JsonPropertyName("currentProcessLogPath")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? CurrentProcessLogPath { get; set; }
+
+    /// <summary>Include the session event log (`events.jsonl`). Defaults to true.</summary>
+    [JsonPropertyName("events")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Events { get; set; }
+
+    /// <summary>Server-local path to the session's events.jsonl file. Internal callers normally omit this and let the runtime derive it from the session.</summary>
+    [JsonPropertyName("eventsPath")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? EventsPath { get; set; }
+
+    /// <summary>Maximum number of previous process logs to include. Defaults to 5.</summary>
+    [JsonPropertyName("previousProcessLogLimit")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? PreviousProcessLogLimit { get; set; }
+
+    /// <summary>Server-local process log directory to search when `currentProcessLogPath` is unavailable, useful for collecting logs for inactive sessions.</summary>
+    [JsonPropertyName("processLogDirectory")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ProcessLogDirectory { get; set; }
+
+    /// <summary>Include process logs for the session. Defaults to true.</summary>
+    [JsonPropertyName("processLogs")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? ProcessLogs { get; set; }
+
+    /// <summary>Include interactive shell logs written under the session's `shell-logs` directory. Defaults to true.</summary>
+    [JsonPropertyName("shellLogs")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? ShellLogs { get; set; }
 }
 
 /// <summary>Options for collecting a session debug bundle with configurable redaction.</summary>
@@ -47453,16 +46461,6 @@ public sealed class ConnectorCatalogEntry
     [JsonPropertyName("displayName")]
     public string DisplayName { get; set; } = string.Empty;
 
-    /// <summary>Provider documentation HTTPS URL without userinfo, query, or fragment.</summary>
-    [JsonPropertyName("documentation")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? Documentation { get; set; }
-
-    /// <summary>Display-only canonical upstream MCP HTTPS endpoints without userinfo, query, or fragment; connections still use the GitHub proxy.</summary>
-    [JsonPropertyName("endpoints")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public ConnectorEndpoints? Endpoints { get; set; }
-
     /// <summary>Optional catalog logo.</summary>
     [JsonPropertyName("logo")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -47731,63 +46729,6 @@ internal sealed class SessionConnectorsWithdrawProjectionRequest
     /// <summary>Target session identifier.</summary>
     [JsonPropertyName("sessionId")]
     public string SessionId { get; set; } = string.Empty;
-}
-
-/// <summary>A started GitHub CLI scope expansion.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class ConnectorGitHubCliAuthorizationBegun
-{
-    /// <summary>Opaque flow ID, owned by the session and the connection that started it.</summary>
-    [JsonPropertyName("flowId")]
-    public string FlowId { get; set; } = string.Empty;
-}
-
-/// <summary>Starts GitHub CLI scope expansion for the session's current GitHub CLI account.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class ConnectorGitHubCliAuthorizationBeginRequest
-{
-    /// <summary>Opaque selection ID of the session's current credential. The flow fails when the session uses another credential.</summary>
-    [JsonPropertyName("selectionId")]
-    public string SelectionId { get; set; } = string.Empty;
-
-    /// <summary>Target session identifier.</summary>
-    [JsonPropertyName("sessionId")]
-    public string SessionId { get; set; } = string.Empty;
-}
-
-/// <summary>Transient GitHub CLI instructions.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class ConnectorGitHubCliAuthorizationOutput
-{
-    /// <summary>Output gh has written so far. It can contain a one-time code; do not persist or log it.</summary>
-    [JsonPropertyName("output")]
-    public string Output { get; set; } = string.Empty;
-}
-
-/// <summary>Identifies one GitHub CLI scope expansion.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class ConnectorGitHubCliAuthorizationRequest
-{
-    /// <summary>Flow ID returned by begin.</summary>
-    [JsonPropertyName("flowId")]
-    public string FlowId { get; set; } = string.Empty;
-
-    /// <summary>Target session identifier.</summary>
-    [JsonPropertyName("sessionId")]
-    public string SessionId { get; set; } = string.Empty;
-}
-
-/// <summary>One resolved credential owner's selection and credential-free identity.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionConnectorsGitHubCliAuthorizationCompleteResult
-{
-    /// <summary>Public identity from the same resolved account. Contains no credential.</summary>
-    [JsonPropertyName("authInfo")]
-    public AuthIdentity AuthInfo { get => field ??= new(); set; }
-
-    /// <summary>Opaque credential-source identity, independent of Copilot user metadata.</summary>
-    [JsonPropertyName("selectionId")]
-    public string SelectionId { get; set; } = string.Empty;
 }
 
 /// <summary>Identifies the target session.</summary>
@@ -48147,7 +47088,7 @@ public sealed class SessionUpdateEventOptions
     public bool? Streaming { get; set; }
 }
 
-/// <summary>Next Action Prediction session policy. Omitted or null fields keep their values on update; use false to disable a switch. The `suggest*` switches turn off only automatic suggestions, never a `suggest` request.</summary>
+/// <summary>Next Action Prediction session policy. Omitted or null fields keep their values on update; use false to disable a switch.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 public sealed class NextActionPredictionOptions
 {
@@ -48165,31 +47106,6 @@ public sealed class NextActionPredictionOptions
     [JsonPropertyName("enabled")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Enabled { get; set; }
-
-    /// <summary>Suggest answers to the agent's `ask_user` questions; defaults to true.</summary>
-    [JsonPropertyName("suggestAnswers")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? SuggestAnswers { get; set; }
-
-    /// <summary>Suggest a response to the agent's plan review; defaults to true.</summary>
-    [JsonPropertyName("suggestPlanReviews")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? SuggestPlanReviews { get; set; }
-
-    /// <summary>Redraft the suggested reply when the user pauses typing; defaults to true.</summary>
-    [JsonPropertyName("suggestRedrafts")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? SuggestRedrafts { get; set; }
-
-    /// <summary>Suggest a reply when the agent hands back; defaults to true.</summary>
-    [JsonPropertyName("suggestReplies")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? SuggestReplies { get; set; }
-
-    /// <summary>Suggest steers while the agent works; defaults to true.</summary>
-    [JsonPropertyName("suggestSteers")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? SuggestSteers { get; set; }
 
     /// <summary>The user's consent to read their Work IQ mail, chats and meetings; defaults to false.</summary>
     [JsonPropertyName("workIq")]
@@ -49969,39 +48885,6 @@ public sealed class ProtocolExternalToolNamespace
     public string Name { get; set; } = string.Empty;
 }
 
-/// <summary>Names of the tool's input parameters that name a pull request explicitly.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed class ProtocolExternalToolTargetArguments
-{
-    /// <summary>Parameter holding the pull request number.</summary>
-    [JsonPropertyName("number")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? Number { get; set; }
-
-    /// <summary>Parameter holding the repository, in the form the bound target's `repository` uses.</summary>
-    [JsonPropertyName("repository")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? Repository { get; set; }
-}
-
-/// <summary>How a caller-implemented tool binds its target to one of the session's host-bound targets.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed class ProtocolExternalToolTargetBinding
-{
-    /// <summary>
-    /// The tool's own input parameters that name a target explicitly. A call
-    /// that passes one acts on what it names. Each must be a property of the
-    /// tool's input schema. Omit when no argument can name a target.
-    /// </summary>
-    [JsonPropertyName("arguments")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public ProtocolExternalToolTargetArguments? Arguments { get; set; }
-
-    /// <summary>The session's host-bound target the tool acts on when its call names none.</summary>
-    [JsonPropertyName("target")]
-    public ProtocolExternalToolBoundTarget Target { get; set; }
-}
-
 /// <summary>Serializable definition of a caller-implemented tool whose execution is handled over the SDK connection.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 public sealed class ProtocolExternalToolDefinition
@@ -50091,22 +48974,6 @@ public sealed class ProtocolExternalToolDefinition
     [JsonPropertyName("skipPermission")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? SkipPermission { get; set; }
-
-    /// <summary>
-    /// Declares that the host executes this tool on one of the session's
-    /// host-bound targets, which the owning connection sets with
-    /// `session.permissions.configure({ boundTargets })`, unless the call's
-    /// arguments name another target. The runtime then tells the Assisted
-    /// Permissions judge which target the call acts on. Declaring it commits
-    /// the host to act only on that target when the arguments name no other:
-    /// the host must reject any identifier in the arguments, such as a review
-    /// thread or comment ID, that belongs to a different target. Honored only
-    /// for tools the session's owning non-extension connection registered, and
-    /// only when `session.permissions.getCapabilities()` reports `boundTargets`.
-    /// </summary>
-    [JsonPropertyName("targetBinding")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public ProtocolExternalToolTargetBinding? TargetBinding { get; set; }
 
     /// <summary>Optional human-readable display title.</summary>
     [JsonPropertyName("title")]
@@ -50355,11 +49222,6 @@ public partial class SlashCommandInvocationResultText : SlashCommandInvocationRe
     /// <inheritdoc />
     [JsonIgnore]
     public override string Kind => "text";
-
-    /// <summary>Resolved directory granted by this invocation. Does not include grants made by other callers or confer repository-hook trust.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("directoryGranted")]
-    public string? DirectoryGranted { get; set; }
 
     /// <summary>Whether text contains Markdown.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -52174,79 +51036,6 @@ public sealed class AuthenticatedAuthorityUpdate
     public string Source { get; set; } = string.Empty;
 }
 
-/// <summary>A repository, identified independently of the forge that hosts it.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed class RepositoryTarget
-{
-    /// <summary>The repository's name on its forge, such as `owner/repo` on GitHub or `org/project/repo` on Azure DevOps; at most 256 characters without control characters or empty path segments.</summary>
-    [JsonPropertyName("fullName")]
-    public string FullName { get; set; } = string.Empty;
-
-    /// <summary>Lowercase hostname of the forge, such as `github.com`, a GitHub Enterprise Server host, or `dev.azure.com`, without scheme, port, or path.</summary>
-    [JsonPropertyName("host")]
-    public string Host { get; set; } = string.Empty;
-
-    /// <summary>The forge that hosts the repository.</summary>
-    [JsonPropertyName("provider")]
-    public TargetProvider Provider { get; set; }
-
-    /// <summary>Canonical HTTPS URL of the repository on `host`, without credentials, query, or fragment; at most 2,048 characters.</summary>
-    [JsonPropertyName("url")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? Url { get; set; }
-}
-
-/// <summary>A pull request, identified independently of the forge that hosts it.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed class PullRequestTarget
-{
-    /// <summary>Pull request number, from 1 through 2^53 - 1 so every SDK represents it exactly.</summary>
-    [JsonPropertyName("number")]
-    public long Number { get; set; }
-
-    /// <summary>The repository the pull request belongs to.</summary>
-    [JsonPropertyName("repository")]
-    public RepositoryTarget Repository { get => field ??= new(); set; }
-
-    /// <summary>Canonical HTTPS URL of the pull request on `repository.host`, without credentials, query, or fragment; at most 2,048 characters.</summary>
-    [JsonPropertyName("url")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? Url { get; set; }
-}
-
-/// <summary>The targets the owning host binds to the session, resolved from its own state.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed class BoundTargets
-{
-    /// <summary>The pull request a tool bound to `pullRequest` acts on. Omit when the session has none.</summary>
-    [JsonPropertyName("pullRequest")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public PullRequestTarget? PullRequest { get; set; }
-}
-
-/// <summary>Replacement for the session's host-bound targets.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed class BoundTargetsUpdate
-{
-    /// <summary>The full set of targets the host binds to the session, replacing any earlier set, or null to clear them.</summary>
-    [JsonPropertyName("targets")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public BoundTargets? Targets { get; set; }
-}
-
-/// <summary>Replaces or clears quoted user messages from another session that the owning host authenticates as the user's own, verbatim and oldest first. At most 8 non-blank messages totaling at most 16,384 characters; an empty array clears active delegated user messages. The revision advances monotonically from 1 through 2^53 - 1.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed class DelegatedUserMessagesUpdate
-{
-    /// <summary>Verbatim user messages from a delegating session, oldest first (at most 8 non-blank messages, 16,384 characters total), or an empty array to clear active quotes. Never include text an agent, tool, or file wrote.</summary>
-    [JsonPropertyName("messages")]
-    public IList<string> Messages { get => field ??= []; set; }
-
-    /// <summary>Monotonically increasing host-issued revision, from 1 to 2^53 - 1 so every SDK represents it exactly.</summary>
-    [JsonPropertyName("revision")]
-    public long Revision { get; set; }
-}
-
 /// <summary>Owner-authenticated declaration for the non-prompting host-policy pre-check. The runtime accepts a decision only for the declared revision, which every SDK represents exactly.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 public sealed class PermissionsConfigureHostPolicyPreCheck
@@ -52322,7 +51111,7 @@ internal sealed class PermissionsConfigureParams
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IList<PermissionsConfigureAdditionalContentExclusionPolicy>? AdditionalContentExclusionPolicies { get; set; }
 
-    /// <summary>If specified, sets whether path/URL read permission requests are auto-approved; also serves as the fallback for read-only shell commands unless approveReadOnlyShellPermissionRequests is set. Omit to leave the current value unchanged.</summary>
+    /// <summary>If specified, sets whether path/URL read permission requests are auto-approved. Omit to leave the current value unchanged.</summary>
     [JsonPropertyName("approveAllReadPermissionRequests")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? ApproveAllReadPermissionRequests { get; set; }
@@ -52331,11 +51120,6 @@ internal sealed class PermissionsConfigureParams
     [JsonPropertyName("approveAllToolPermissionRequests")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? ApproveAllToolPermissionRequests { get; set; }
-
-    /// <summary>If specified, sets whether read-only shell commands run without delegating to the permission handler in manual mode. Omit to leave unchanged (falls back to approveAllReadPermissionRequests when never explicitly set).</summary>
-    [JsonPropertyName("approveReadOnlyShellPermissionRequests")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? ApproveReadOnlyShellPermissionRequests { get; set; }
 
     /// <summary>SDK-host advisory JSON for future Assisted Permissions judge requests. The value replaces only its named source; null clears that source. Omit to leave all sources unchanged. The runtime applies strict structural and size limits, renders the source in a runtime-controlled advisory frame, and never treats the value as instructions or authorization. Session-scoped only; hosts must reapply after resume.</summary>
     [JsonPropertyName("assistedApprovalContext")]
@@ -52351,16 +51135,6 @@ internal sealed class PermissionsConfigureParams
     [JsonPropertyName("authenticatedAuthority")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AuthenticatedAuthorityUpdate? AuthenticatedAuthority { get; set; }
-
-    /// <summary>Replaces the session's host-bound targets: what a tool this connection registered with a `targetBinding` acts on when its call names no target. The runtime tells the Assisted Permissions judge which target such a call acts on; the binding authorizes nothing. Only the owning non-extension connection, bound to the current session generation, may set it, and only tools that connection registered use it. Omit to leave unchanged; null is invalid. Session-scoped only; hosts must reapply after resume. Requires `session.permissions.getCapabilities()` to report `boundTargets`. Remote sessions are not supported.</summary>
-    [JsonPropertyName("boundTargets")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public BoundTargetsUpdate? BoundTargets { get; set; }
-
-    /// <summary>Replaces or clears quoted user messages from a delegating session that the owning host authenticates as the user's own, verbatim and oldest first. The Assisted Permissions judge renders them as the user's own messages ordered ahead of this session's local human messages. Only the owning non-extension connection, bound to the current session generation, may set it. Non-empty updates are rejected once this session has any human messages of its own, or while an active `authenticatedAuthority` grant also quotes `userMessages`; an empty `messages` array clears active quotes. May not be combined with permission-service keys (`approveAllToolPermissionRequests`, `approveAllReadPermissionRequests`, `approveReadOnlyShellPermissionRequests`, `rules`, `paths`, `urls`, `additionalContentExclusionPolicies`) in the same configure call. Omit to leave unchanged; null is invalid. Session-scoped only; hosts must reapply after resume. Requires `session.permissions.getCapabilities()` to report `delegatedUserMessages`. Remote sessions are not supported.</summary>
-    [JsonPropertyName("delegatedUserMessages")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public DelegatedUserMessagesUpdate? DelegatedUserMessages { get; set; }
 
     /// <summary>Declares whether this connection's registered permission handler applies non-human host policy to the tools and canvases this connection registered, and to extension launches a remembered consent covers. When true, unattended Assisted Autopilot sends permission requests for those tools, `open_canvas` and `invoke_canvas_action` requests whose target canvas this connection registered, and extension launches whose remembered consent the runtime verified but did not apply because the session is unattended, to the handler before runtime Assisted Approval or unattended fallback can settle them. All other requests, including shell commands, file access, URLs, tools or canvases registered by other connections or extensions, and extension launches without a remembered consent, keep runtime settlement. Managed policy and other runtime enforcement still take precedence. Only the session's owning non-extension connection may set this field. The declaration ends when that connection detaches or the session is resumed, so hosts must reapply it after resume. Omit to leave unchanged; false clears it. Without a declaration, registered handlers are not consulted during unattended Assisted Autopilot. Remote sessions are not supported.</summary>
     [JsonPropertyName("hostPolicyPermissionHandler")]
@@ -53216,28 +51990,11 @@ public sealed class PermissionsCapabilities
     public bool AssistedApproval { get; set; }
 
     /// <summary>
-    /// Whether this local session accepts `boundTargets` in
-    /// `session.permissions.configure` and honors tool `targetBinding`
-    /// declarations.
-    /// </summary>
-    [JsonPropertyName("boundTargets")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? BoundTargets { get; set; }
-
-    /// <summary>
     /// Whether managed policy currently permits unconditional approval.
     /// Stays true while managed policy is still resolving.
     /// </summary>
     [JsonPropertyName("bypassPermissions")]
     public bool BypassPermissions { get; set; }
-
-    /// <summary>
-    /// Whether this local session accepts `delegatedUserMessages` in
-    /// `session.permissions.configure`.
-    /// </summary>
-    [JsonPropertyName("delegatedUserMessages")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? DelegatedUserMessages { get; set; }
 
     /// <summary>
     /// Whether this local session supports the owner-authenticated
@@ -53638,11 +52395,6 @@ internal sealed class PermissionsPathsListRequest
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 public sealed class PermissionsPathsAddResult
 {
-    /// <summary>Request-local resolved directory accepted by the permission mutation, before catalog refresh.</summary>
-    [JsonPropertyName("directoryGranted")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? DirectoryGranted { get; set; }
-
     /// <summary>Whether the operation succeeded.</summary>
     [JsonPropertyName("success")]
     public bool Success { get; set; }
@@ -56909,11 +55661,6 @@ internal sealed class NextActionPredictionReportInteractionRequest
     [JsonPropertyName("sessionId")]
     public string SessionId { get; set; } = string.Empty;
 
-    /// <summary>For `applied`, the suggestion's `text`, so the edits are measured even once the runtime no longer has the suggestion.</summary>
-    [JsonPropertyName("suggestedText")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? SuggestedText { get; set; }
-
     /// <summary>The suggestion's `id`.</summary>
     [JsonPropertyName("suggestionId")]
     public string SuggestionId { get; set; } = string.Empty;
@@ -56957,30 +55704,6 @@ internal sealed class NextActionPredictionUpdateInputRequest
     /// <summary>Bumped on every change; an older version never overwrites a newer one.</summary>
     [JsonPropertyName("version")]
     public long Version { get; set; }
-}
-
-/// <summary>What came of a `suggest` request: a suggestion's `id`, or why there is none. The suggestion is also in `next_action_prediction.changed`.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed class NextActionPredictionSuggestResult
-{
-    /// <summary>Why there is no suggestion, set exactly when `suggestionId` is absent: `disabled` (suggestions are off), `ineligible` (none can be made now), `declined` (the prediction offered nothing that still fits), `failed` or `cancelled` (newer context replaced it).</summary>
-    [JsonPropertyName("reason")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? Reason { get; set; }
-
-    /// <summary>The suggestion's `id`: the open suggestion that already fits, or the one a prediction made. Absent exactly when `reason` is set.</summary>
-    [JsonPropertyName("suggestionId")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? SuggestionId { get; set; }
-}
-
-/// <summary>Identifies the target session.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionNextActionPredictionSuggestRequest
-{
-    /// <summary>Target session identifier.</summary>
-    [JsonPropertyName("sessionId")]
-    public string SessionId { get; set; } = string.Empty;
 }
 
 /// <summary>A turn of a reported session: what the user sent and the agent's reply.</summary>
@@ -60584,9 +59307,6 @@ public readonly struct CatalogCapability : IEquatable<CatalogCapability>
     /// <summary>Understands catalog.planInstallFromReference, which plans installing whatever resource an Agent Finder materialisation reference pins. It plans only kinds whose installation capability the caller also requires: skill-confirmed-installation for Skills, agent-plugin-confirmed-installation for Agent Plugins. Advertised only by runtimes with the Skill installation engine linked.</summary>
     public static CatalogCapability CatalogReferenceInstallation { get; } = new("catalog-reference-installation");
 
-    /// <summary>Extends catalog-reference-installation so catalog.planInstallFromReference also plans a materialisation reference that pins an MCP server, returning an mcp-install-planned outcome that continues through mcp.prepareInstall and mcp.applyInstall. Requires catalog-reference-installation and mcp-confirmed-remote-installation, and is honoured only when the caller requires all three. Callers that omit it keep receiving unsupported-resource for an MCP reference. Advertised only when the MCP installation engine is linked.</summary>
-    public static CatalogCapability CatalogReferenceMcpInstallation { get; } = new("catalog-reference-mcp-installation");
-
     /// <summary>Understands catalog.getSavedFeed and catalog.getGeneratedFeed, which retrieve a saved or generated feed with entries projected exactly like catalog.search candidates. Requires catalog-search-credential-required; add catalog-search-session-bound to bind the retrieval to a selected session.</summary>
     public static CatalogCapability CatalogFeeds { get; } = new("catalog-feeds");
 
@@ -62737,213 +61457,6 @@ public readonly struct LoginProviderKind : IEquatable<LoginProviderKind>
         public override void Write(Utf8JsonWriter writer, LoginProviderKind value, JsonSerializerOptions options)
         {
             GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(LoginProviderKind));
-        }
-    }
-}
-
-
-/// <summary>How to authorize a GitHub account; defaults to web.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-public readonly struct AuthenticateMethod : IEquatable<AuthenticateMethod>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="AuthenticateMethod"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="AuthenticateMethod"/>.</param>
-    [JsonConstructor]
-    public AuthenticateMethod(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="AuthenticateMethod"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>Browser authorization with a loopback callback.</summary>
-    public static AuthenticateMethod Web { get; } = new("web");
-
-    /// <summary>Authorize a code at the GitHub device verification URL.</summary>
-    public static AuthenticateMethod DeviceCode { get; } = new("device-code");
-
-    /// <summary>Returns a value indicating whether two <see cref="AuthenticateMethod"/> instances are equivalent.</summary>
-    public static bool operator ==(AuthenticateMethod left, AuthenticateMethod right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="AuthenticateMethod"/> instances are not equivalent.</summary>
-    public static bool operator !=(AuthenticateMethod left, AuthenticateMethod right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is AuthenticateMethod other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(AuthenticateMethod other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{AuthenticateMethod}"/> for serializing <see cref="AuthenticateMethod"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<AuthenticateMethod>
-    {
-        /// <inheritdoc />
-        public override AuthenticateMethod Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, AuthenticateMethod value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(AuthenticateMethod));
-        }
-    }
-}
-
-
-/// <summary>When Microsoft authentication can interact with the user; defaults to silentThenInteractive.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-public readonly struct AuthenticateInteraction : IEquatable<AuthenticateInteraction>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="AuthenticateInteraction"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="AuthenticateInteraction"/>.</param>
-    [JsonConstructor]
-    public AuthenticateInteraction(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="AuthenticateInteraction"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>Do not prompt the user.</summary>
-    public static AuthenticateInteraction SilentOnly { get; } = new("silentOnly");
-
-    /// <summary>Use a cached credential if possible, otherwise prompt.</summary>
-    public static AuthenticateInteraction SilentThenInteractive { get; } = new("silentThenInteractive");
-
-    /// <summary>Prompt even if the credential is available silently.</summary>
-    public static AuthenticateInteraction ForceInteractive { get; } = new("forceInteractive");
-
-    /// <summary>Returns a value indicating whether two <see cref="AuthenticateInteraction"/> instances are equivalent.</summary>
-    public static bool operator ==(AuthenticateInteraction left, AuthenticateInteraction right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="AuthenticateInteraction"/> instances are not equivalent.</summary>
-    public static bool operator !=(AuthenticateInteraction left, AuthenticateInteraction right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is AuthenticateInteraction other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(AuthenticateInteraction other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{AuthenticateInteraction}"/> for serializing <see cref="AuthenticateInteraction"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<AuthenticateInteraction>
-    {
-        /// <inheritdoc />
-        public override AuthenticateInteraction Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, AuthenticateInteraction value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(AuthenticateInteraction));
-        }
-    }
-}
-
-
-/// <summary>The terminal authentication failure reason.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-public readonly struct AccountAuthenticateFailure : IEquatable<AccountAuthenticateFailure>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="AccountAuthenticateFailure"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="AccountAuthenticateFailure"/>.</param>
-    [JsonConstructor]
-    public AccountAuthenticateFailure(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="AccountAuthenticateFailure"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>The provider needs user interaction.</summary>
-    public static AccountAuthenticateFailure InteractionRequired { get; } = new("interaction-required");
-
-    /// <summary>The user or calling connection cancelled authentication.</summary>
-    public static AccountAuthenticateFailure Cancelled { get; } = new("cancelled");
-
-    /// <summary>The user declined plaintext credential storage.</summary>
-    public static AccountAuthenticateFailure StorageDeclined { get; } = new("storage-declined");
-
-    /// <summary>Tenant policy denies this provider.</summary>
-    public static AccountAuthenticateFailure TenantDenied { get; } = new("tenant-denied");
-
-    /// <summary>GitHub could not verify the account due to a temporary failure.</summary>
-    public static AccountAuthenticateFailure GitHubVerificationUnavailable { get; } = new("github-verification-unavailable");
-
-    /// <summary>The requested account or provider is unavailable.</summary>
-    public static AccountAuthenticateFailure Unavailable { get; } = new("unavailable");
-
-    /// <summary>Authentication failed for another reason.</summary>
-    public static AccountAuthenticateFailure Other { get; } = new("other");
-
-    /// <summary>Returns a value indicating whether two <see cref="AccountAuthenticateFailure"/> instances are equivalent.</summary>
-    public static bool operator ==(AccountAuthenticateFailure left, AccountAuthenticateFailure right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="AccountAuthenticateFailure"/> instances are not equivalent.</summary>
-    public static bool operator !=(AccountAuthenticateFailure left, AccountAuthenticateFailure right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is AccountAuthenticateFailure other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(AccountAuthenticateFailure other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{AccountAuthenticateFailure}"/> for serializing <see cref="AccountAuthenticateFailure"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<AccountAuthenticateFailure>
-    {
-        /// <inheritdoc />
-        public override AccountAuthenticateFailure Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, AccountAuthenticateFailure value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(AccountAuthenticateFailure));
         }
     }
 }
@@ -65349,267 +63862,6 @@ public readonly struct SecretFilterFormat : IEquatable<SecretFilterFormat>
         public override void Write(Utf8JsonWriter writer, SecretFilterFormat value, JsonSerializerOptions options)
         {
             GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(SecretFilterFormat));
-        }
-    }
-}
-
-
-/// <summary>Source category for a collected debug bundle entry.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-public readonly struct DebugCollectLogsSource : IEquatable<DebugCollectLogsSource>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="DebugCollectLogsSource"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="DebugCollectLogsSource"/>.</param>
-    [JsonConstructor]
-    public DebugCollectLogsSource(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="DebugCollectLogsSource"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>Session event log.</summary>
-    public static DebugCollectLogsSource Events { get; } = new("events");
-
-    /// <summary>Process log for the session.</summary>
-    public static DebugCollectLogsSource ProcessLog { get; } = new("process-log");
-
-    /// <summary>Interactive shell log for the session.</summary>
-    public static DebugCollectLogsSource ShellLog { get; } = new("shell-log");
-
-    /// <summary>Caller-provided diagnostic entry.</summary>
-    public static DebugCollectLogsSource Additional { get; } = new("additional");
-
-    /// <summary>Returns a value indicating whether two <see cref="DebugCollectLogsSource"/> instances are equivalent.</summary>
-    public static bool operator ==(DebugCollectLogsSource left, DebugCollectLogsSource right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="DebugCollectLogsSource"/> instances are not equivalent.</summary>
-    public static bool operator !=(DebugCollectLogsSource left, DebugCollectLogsSource right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is DebugCollectLogsSource other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(DebugCollectLogsSource other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{DebugCollectLogsSource}"/> for serializing <see cref="DebugCollectLogsSource"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<DebugCollectLogsSource>
-    {
-        /// <inheritdoc />
-        public override DebugCollectLogsSource Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, DebugCollectLogsSource value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(DebugCollectLogsSource));
-        }
-    }
-}
-
-
-/// <summary>Destination kind that was written.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-public readonly struct DebugCollectLogsResultKind : IEquatable<DebugCollectLogsResultKind>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="DebugCollectLogsResultKind"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="DebugCollectLogsResultKind"/>.</param>
-    [JsonConstructor]
-    public DebugCollectLogsResultKind(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="DebugCollectLogsResultKind"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>A .tgz archive was written.</summary>
-    public static DebugCollectLogsResultKind Archive { get; } = new("archive");
-
-    /// <summary>A directory containing the collected files was written.</summary>
-    public static DebugCollectLogsResultKind Directory { get; } = new("directory");
-
-    /// <summary>Returns a value indicating whether two <see cref="DebugCollectLogsResultKind"/> instances are equivalent.</summary>
-    public static bool operator ==(DebugCollectLogsResultKind left, DebugCollectLogsResultKind right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="DebugCollectLogsResultKind"/> instances are not equivalent.</summary>
-    public static bool operator !=(DebugCollectLogsResultKind left, DebugCollectLogsResultKind right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is DebugCollectLogsResultKind other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(DebugCollectLogsResultKind other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{DebugCollectLogsResultKind}"/> for serializing <see cref="DebugCollectLogsResultKind"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<DebugCollectLogsResultKind>
-    {
-        /// <inheritdoc />
-        public override DebugCollectLogsResultKind Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, DebugCollectLogsResultKind value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(DebugCollectLogsResultKind));
-        }
-    }
-}
-
-
-/// <summary>Kind of caller-provided debug log entry.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-public readonly struct DebugCollectLogsEntryKind : IEquatable<DebugCollectLogsEntryKind>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="DebugCollectLogsEntryKind"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="DebugCollectLogsEntryKind"/>.</param>
-    [JsonConstructor]
-    public DebugCollectLogsEntryKind(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="DebugCollectLogsEntryKind"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>Include a single server-local file.</summary>
-    public static DebugCollectLogsEntryKind File { get; } = new("file");
-
-    /// <summary>Include files from a server-local directory recursively.</summary>
-    public static DebugCollectLogsEntryKind Directory { get; } = new("directory");
-
-    /// <summary>Returns a value indicating whether two <see cref="DebugCollectLogsEntryKind"/> instances are equivalent.</summary>
-    public static bool operator ==(DebugCollectLogsEntryKind left, DebugCollectLogsEntryKind right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="DebugCollectLogsEntryKind"/> instances are not equivalent.</summary>
-    public static bool operator !=(DebugCollectLogsEntryKind left, DebugCollectLogsEntryKind right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is DebugCollectLogsEntryKind other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(DebugCollectLogsEntryKind other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{DebugCollectLogsEntryKind}"/> for serializing <see cref="DebugCollectLogsEntryKind"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<DebugCollectLogsEntryKind>
-    {
-        /// <inheritdoc />
-        public override DebugCollectLogsEntryKind Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, DebugCollectLogsEntryKind value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(DebugCollectLogsEntryKind));
-        }
-    }
-}
-
-
-/// <summary>How a collected debug entry should be redacted before being staged.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-public readonly struct DebugCollectLogsRedaction : IEquatable<DebugCollectLogsRedaction>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="DebugCollectLogsRedaction"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="DebugCollectLogsRedaction"/>.</param>
-    [JsonConstructor]
-    public DebugCollectLogsRedaction(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="DebugCollectLogsRedaction"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>Redact the file as plain UTF-8 log text.</summary>
-    public static DebugCollectLogsRedaction PlainText { get; } = new("plain-text");
-
-    /// <summary>Redact each non-empty line as a session event JSON object, falling back to plain-text redaction for malformed lines.</summary>
-    public static DebugCollectLogsRedaction EventsJsonl { get; } = new("events-jsonl");
-
-    /// <summary>No redaction is applied. The caller must ensure any necessary redaction is performed before this call.</summary>
-    public static DebugCollectLogsRedaction None { get; } = new("none");
-
-    /// <summary>Returns a value indicating whether two <see cref="DebugCollectLogsRedaction"/> instances are equivalent.</summary>
-    public static bool operator ==(DebugCollectLogsRedaction left, DebugCollectLogsRedaction right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="DebugCollectLogsRedaction"/> instances are not equivalent.</summary>
-    public static bool operator !=(DebugCollectLogsRedaction left, DebugCollectLogsRedaction right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is DebugCollectLogsRedaction other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(DebugCollectLogsRedaction other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{DebugCollectLogsRedaction}"/> for serializing <see cref="DebugCollectLogsRedaction"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<DebugCollectLogsRedaction>
-    {
-        /// <inheritdoc />
-        public override DebugCollectLogsRedaction Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, DebugCollectLogsRedaction value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(DebugCollectLogsRedaction));
         }
     }
 }
@@ -71261,135 +69513,6 @@ internal readonly struct McpConfigReadView : IEquatable<McpConfigReadView>
 }
 
 
-/// <summary>Severity of an MCP registry policy log message.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-internal readonly struct McpRegistryPolicyLogLevel : IEquatable<McpRegistryPolicyLogLevel>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="McpRegistryPolicyLogLevel"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="McpRegistryPolicyLogLevel"/>.</param>
-    [JsonConstructor]
-    public McpRegistryPolicyLogLevel(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="McpRegistryPolicyLogLevel"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>Diagnostic detail.</summary>
-    public static McpRegistryPolicyLogLevel Debug { get; } = new("debug");
-
-    /// <summary>A condition the user should see.</summary>
-    public static McpRegistryPolicyLogLevel Warning { get; } = new("warning");
-
-    /// <summary>Returns a value indicating whether two <see cref="McpRegistryPolicyLogLevel"/> instances are equivalent.</summary>
-    public static bool operator ==(McpRegistryPolicyLogLevel left, McpRegistryPolicyLogLevel right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="McpRegistryPolicyLogLevel"/> instances are not equivalent.</summary>
-    public static bool operator !=(McpRegistryPolicyLogLevel left, McpRegistryPolicyLogLevel right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is McpRegistryPolicyLogLevel other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(McpRegistryPolicyLogLevel other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{McpRegistryPolicyLogLevel}"/> for serializing <see cref="McpRegistryPolicyLogLevel"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<McpRegistryPolicyLogLevel>
-    {
-        /// <inheritdoc />
-        public override McpRegistryPolicyLogLevel Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, McpRegistryPolicyLogLevel value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(McpRegistryPolicyLogLevel));
-        }
-    }
-}
-
-
-/// <summary>How a resolved MCP registry policy filters servers.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-internal readonly struct McpRegistryPolicyFilterKind : IEquatable<McpRegistryPolicyFilterKind>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="McpRegistryPolicyFilterKind"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="McpRegistryPolicyFilterKind"/>.</param>
-    [JsonConstructor]
-    public McpRegistryPolicyFilterKind(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="McpRegistryPolicyFilterKind"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>The policy allows every server.</summary>
-    public static McpRegistryPolicyFilterKind Noop { get; } = new("noop");
-
-    /// <summary>The policy blocks every non-default server.</summary>
-    public static McpRegistryPolicyFilterKind BlockAll { get; } = new("block_all");
-
-    /// <summary>The policy allows only non-default servers that a configured registry lists.</summary>
-    public static McpRegistryPolicyFilterKind Registry { get; } = new("registry");
-
-    /// <summary>Returns a value indicating whether two <see cref="McpRegistryPolicyFilterKind"/> instances are equivalent.</summary>
-    public static bool operator ==(McpRegistryPolicyFilterKind left, McpRegistryPolicyFilterKind right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="McpRegistryPolicyFilterKind"/> instances are not equivalent.</summary>
-    public static bool operator !=(McpRegistryPolicyFilterKind left, McpRegistryPolicyFilterKind right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is McpRegistryPolicyFilterKind other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(McpRegistryPolicyFilterKind other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{McpRegistryPolicyFilterKind}"/> for serializing <see cref="McpRegistryPolicyFilterKind"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<McpRegistryPolicyFilterKind>
-    {
-        /// <inheritdoc />
-        public override McpRegistryPolicyFilterKind Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, McpRegistryPolicyFilterKind value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(McpRegistryPolicyFilterKind));
-        }
-    }
-}
-
-
 /// <summary>OAuth grant type to use when authenticating to the remote MCP server.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 [JsonConverter(typeof(Converter))]
@@ -71856,69 +69979,6 @@ public readonly struct InstructionDiscoveryPathLocation : IEquatable<Instruction
         public override void Write(Utf8JsonWriter writer, InstructionDiscoveryPathLocation value, JsonSerializerOptions options)
         {
             GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(InstructionDiscoveryPathLocation));
-        }
-    }
-}
-
-
-/// <summary>Kind of unconsumed catalog handle to discard.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-internal readonly struct CatalogReleasableHandleKind : IEquatable<CatalogReleasableHandleKind>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="CatalogReleasableHandleKind"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="CatalogReleasableHandleKind"/>.</param>
-    [JsonConstructor]
-    public CatalogReleasableHandleKind(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="CatalogReleasableHandleKind"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>A search candidate handle.</summary>
-    public static CatalogReleasableHandleKind Candidate { get; } = new("candidate");
-
-    /// <summary>An installation plan handle.</summary>
-    public static CatalogReleasableHandleKind Plan { get; } = new("plan");
-
-    /// <summary>Returns a value indicating whether two <see cref="CatalogReleasableHandleKind"/> instances are equivalent.</summary>
-    public static bool operator ==(CatalogReleasableHandleKind left, CatalogReleasableHandleKind right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="CatalogReleasableHandleKind"/> instances are not equivalent.</summary>
-    public static bool operator !=(CatalogReleasableHandleKind left, CatalogReleasableHandleKind right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is CatalogReleasableHandleKind other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(CatalogReleasableHandleKind other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{CatalogReleasableHandleKind}"/> for serializing <see cref="CatalogReleasableHandleKind"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<CatalogReleasableHandleKind>
-    {
-        /// <inheritdoc />
-        public override CatalogReleasableHandleKind Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, CatalogReleasableHandleKind value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(CatalogReleasableHandleKind));
         }
     }
 }
@@ -72741,15 +70801,6 @@ public readonly struct CatalogReferenceInstallationFailureReason : IEquatable<Ca
 
     /// <summary>The plugin manifest is not a valid plugin manifest, or the bundle has another manifest that would take precedence over the reviewed one.</summary>
     public static CatalogReferenceInstallationFailureReason InvalidPlugin { get; } = new("invalid-plugin");
-
-    /// <summary>The MCP server entrypoint is not a valid MCP server description. Reported only to callers that require catalog-reference-mcp-installation.</summary>
-    public static CatalogReferenceInstallationFailureReason InvalidMcpServer { get; } = new("invalid-mcp-server");
-
-    /// <summary>The MCP server offers no remote choice this runtime can install, such as one that only advertises a local, package or stdio transport. Reported only to callers that require catalog-reference-mcp-installation.</summary>
-    public static CatalogReferenceInstallationFailureReason UnsupportedChoice { get; } = new("unsupported-choice");
-
-    /// <summary>MCP install choices could not be enumerated, so nothing was planned. Reported only to callers that require catalog-reference-mcp-installation.</summary>
-    public static CatalogReferenceInstallationFailureReason PlanningUnavailable { get; } = new("planning-unavailable");
 
     /// <summary>The entrypoint exceeds the bounded complete review size.</summary>
     public static CatalogReferenceInstallationFailureReason ReviewTooLarge { get; } = new("review-too-large");
@@ -76133,198 +74184,6 @@ public readonly struct ModelSwitchAutoTierStatus : IEquatable<ModelSwitchAutoTie
 }
 
 
-/// <summary>The kind of a model policy enablement result.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-internal readonly struct ModelEnablePolicyResultType : IEquatable<ModelEnablePolicyResultType>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="ModelEnablePolicyResultType"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="ModelEnablePolicyResultType"/>.</param>
-    [JsonConstructor]
-    public ModelEnablePolicyResultType(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="ModelEnablePolicyResultType"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>The policy is enabled.</summary>
-    public static ModelEnablePolicyResultType Success { get; } = new("success");
-
-    /// <summary>The policy was not enabled.</summary>
-    public static ModelEnablePolicyResultType Error { get; } = new("error");
-
-    /// <summary>Returns a value indicating whether two <see cref="ModelEnablePolicyResultType"/> instances are equivalent.</summary>
-    public static bool operator ==(ModelEnablePolicyResultType left, ModelEnablePolicyResultType right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="ModelEnablePolicyResultType"/> instances are not equivalent.</summary>
-    public static bool operator !=(ModelEnablePolicyResultType left, ModelEnablePolicyResultType right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is ModelEnablePolicyResultType other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(ModelEnablePolicyResultType other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{ModelEnablePolicyResultType}"/> for serializing <see cref="ModelEnablePolicyResultType"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<ModelEnablePolicyResultType>
-    {
-        /// <inheritdoc />
-        public override ModelEnablePolicyResultType Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, ModelEnablePolicyResultType value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(ModelEnablePolicyResultType));
-        }
-    }
-}
-
-
-/// <summary>The kind of a model-list outcome.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-internal readonly struct ModelListWatchOutcomeType : IEquatable<ModelListWatchOutcomeType>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="ModelListWatchOutcomeType"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="ModelListWatchOutcomeType"/>.</param>
-    [JsonConstructor]
-    public ModelListWatchOutcomeType(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="ModelListWatchOutcomeType"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>The catalog was listed.</summary>
-    public static ModelListWatchOutcomeType Success { get; } = new("success");
-
-    /// <summary>The session has no usable credentials.</summary>
-    public static ModelListWatchOutcomeType Noauth { get; } = new("noauth");
-
-    /// <summary>The catalog request failed.</summary>
-    public static ModelListWatchOutcomeType Error { get; } = new("error");
-
-    /// <summary>Returns a value indicating whether two <see cref="ModelListWatchOutcomeType"/> instances are equivalent.</summary>
-    public static bool operator ==(ModelListWatchOutcomeType left, ModelListWatchOutcomeType right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="ModelListWatchOutcomeType"/> instances are not equivalent.</summary>
-    public static bool operator !=(ModelListWatchOutcomeType left, ModelListWatchOutcomeType right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is ModelListWatchOutcomeType other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(ModelListWatchOutcomeType other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{ModelListWatchOutcomeType}"/> for serializing <see cref="ModelListWatchOutcomeType"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<ModelListWatchOutcomeType>
-    {
-        /// <inheritdoc />
-        public override ModelListWatchOutcomeType Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, ModelListWatchOutcomeType value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(ModelListWatchOutcomeType));
-        }
-    }
-}
-
-
-/// <summary>The kind of a Copilot Free activation status.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-internal readonly struct ModelListWatchActivationStatusType : IEquatable<ModelListWatchActivationStatusType>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="ModelListWatchActivationStatusType"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="ModelListWatchActivationStatusType"/>.</param>
-    [JsonConstructor]
-    public ModelListWatchActivationStatusType(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="ModelListWatchActivationStatusType"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>The account lists Copilot Free models.</summary>
-    public static ModelListWatchActivationStatusType Success { get; } = new("success");
-
-    /// <summary>The account did not list models after every attempt.</summary>
-    public static ModelListWatchActivationStatusType TimeoutWarning { get; } = new("timeout_warning");
-
-    /// <summary>Returns a value indicating whether two <see cref="ModelListWatchActivationStatusType"/> instances are equivalent.</summary>
-    public static bool operator ==(ModelListWatchActivationStatusType left, ModelListWatchActivationStatusType right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="ModelListWatchActivationStatusType"/> instances are not equivalent.</summary>
-    public static bool operator !=(ModelListWatchActivationStatusType left, ModelListWatchActivationStatusType right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is ModelListWatchActivationStatusType other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(ModelListWatchActivationStatusType other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{ModelListWatchActivationStatusType}"/> for serializing <see cref="ModelListWatchActivationStatusType"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<ModelListWatchActivationStatusType>
-    {
-        /// <inheritdoc />
-        public override ModelListWatchActivationStatusType Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, ModelListWatchActivationStatusType value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(ModelListWatchActivationStatusType));
-        }
-    }
-}
-
-
 /// <summary>Theme an MCP icon is designed for.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 [JsonConverter(typeof(Converter))]
@@ -78471,6 +76330,393 @@ public readonly struct PermissionDecisionSurface : IEquatable<PermissionDecision
         public override void Write(Utf8JsonWriter writer, PermissionDecisionSurface value, JsonSerializerOptions options)
         {
             GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(PermissionDecisionSurface));
+        }
+    }
+}
+
+
+/// <summary>How an interactive GitHub login is authorized.</summary>
+[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+[JsonConverter(typeof(Converter))]
+[DebuggerDisplay("{Value,nq}")]
+public readonly struct AuthLoginMethod : IEquatable<AuthLoginMethod>
+{
+    private readonly string? _value;
+
+    /// <summary>Initializes a new instance of the <see cref="AuthLoginMethod"/> struct.</summary>
+    /// <param name="value">The value to associate with this <see cref="AuthLoginMethod"/>.</param>
+    [JsonConstructor]
+    public AuthLoginMethod(string value)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(value);
+        _value = value;
+    }
+
+    /// <summary>Gets the value associated with this <see cref="AuthLoginMethod"/>.</summary>
+    public string Value => _value ?? string.Empty;
+
+    /// <summary>Browser authorization with a loopback callback; the flow surfaces an `open-url` step.</summary>
+    public static AuthLoginMethod Web { get; } = new("web");
+
+    /// <summary>OAuth device authorization; the flow surfaces a `device-code` step with a one-time code, for terminals whose browser cannot reach a loopback callback.</summary>
+    public static AuthLoginMethod DeviceCode { get; } = new("device-code");
+
+    /// <summary>Returns a value indicating whether two <see cref="AuthLoginMethod"/> instances are equivalent.</summary>
+    public static bool operator ==(AuthLoginMethod left, AuthLoginMethod right) => left.Equals(right);
+
+    /// <summary>Returns a value indicating whether two <see cref="AuthLoginMethod"/> instances are not equivalent.</summary>
+    public static bool operator !=(AuthLoginMethod left, AuthLoginMethod right) => !(left == right);
+
+    /// <inheritdoc />
+    public override bool Equals(object? obj) => obj is AuthLoginMethod other && Equals(other);
+
+    /// <inheritdoc />
+    public bool Equals(AuthLoginMethod other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
+
+    /// <inheritdoc />
+    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
+
+    /// <inheritdoc />
+    public override string ToString() => Value;
+
+    /// <summary>Provides a <see cref="JsonConverter{AuthLoginMethod}"/> for serializing <see cref="AuthLoginMethod"/> instances.</summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public sealed class Converter : JsonConverter<AuthLoginMethod>
+    {
+        /// <inheritdoc />
+        public override AuthLoginMethod Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
+        }
+
+        /// <inheritdoc />
+        public override void Write(Utf8JsonWriter writer, AuthLoginMethod value, JsonSerializerOptions options)
+        {
+            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(AuthLoginMethod));
+        }
+    }
+}
+
+
+/// <summary>How an interactive provider login should choose its base identity.</summary>
+[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+[JsonConverter(typeof(Converter))]
+[DebuggerDisplay("{Value,nq}")]
+public readonly struct AuthLoginMode : IEquatable<AuthLoginMode>
+{
+    private readonly string? _value;
+
+    /// <summary>Initializes a new instance of the <see cref="AuthLoginMode"/> struct.</summary>
+    /// <param name="value">The value to associate with this <see cref="AuthLoginMode"/>.</param>
+    [JsonConstructor]
+    public AuthLoginMode(string value)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(value);
+        _value = value;
+    }
+
+    /// <summary>Gets the value associated with this <see cref="AuthLoginMode"/>.</summary>
+    public string Value => _value ?? string.Empty;
+
+    /// <summary>Use normal provider behavior, optionally pinned to accountId.</summary>
+    public static AuthLoginMode Default { get; } = new("default");
+
+    /// <summary>Explicitly ask the provider to present its account-selection UI instead of serving from a retained identity.</summary>
+    public static AuthLoginMode SelectAccount { get; } = new("selectAccount");
+
+    /// <summary>Returns a value indicating whether two <see cref="AuthLoginMode"/> instances are equivalent.</summary>
+    public static bool operator ==(AuthLoginMode left, AuthLoginMode right) => left.Equals(right);
+
+    /// <summary>Returns a value indicating whether two <see cref="AuthLoginMode"/> instances are not equivalent.</summary>
+    public static bool operator !=(AuthLoginMode left, AuthLoginMode right) => !(left == right);
+
+    /// <inheritdoc />
+    public override bool Equals(object? obj) => obj is AuthLoginMode other && Equals(other);
+
+    /// <inheritdoc />
+    public bool Equals(AuthLoginMode other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
+
+    /// <inheritdoc />
+    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
+
+    /// <inheritdoc />
+    public override string ToString() => Value;
+
+    /// <summary>Provides a <see cref="JsonConverter{AuthLoginMode}"/> for serializing <see cref="AuthLoginMode"/> instances.</summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public sealed class Converter : JsonConverter<AuthLoginMode>
+    {
+        /// <inheritdoc />
+        public override AuthLoginMode Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
+        }
+
+        /// <inheritdoc />
+        public override void Write(Utf8JsonWriter writer, AuthLoginMode value, JsonSerializerOptions options)
+        {
+            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(AuthLoginMode));
+        }
+    }
+}
+
+
+/// <summary>Source category for a collected debug bundle entry.</summary>
+[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+[JsonConverter(typeof(Converter))]
+[DebuggerDisplay("{Value,nq}")]
+public readonly struct DebugCollectLogsSource : IEquatable<DebugCollectLogsSource>
+{
+    private readonly string? _value;
+
+    /// <summary>Initializes a new instance of the <see cref="DebugCollectLogsSource"/> struct.</summary>
+    /// <param name="value">The value to associate with this <see cref="DebugCollectLogsSource"/>.</param>
+    [JsonConstructor]
+    public DebugCollectLogsSource(string value)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(value);
+        _value = value;
+    }
+
+    /// <summary>Gets the value associated with this <see cref="DebugCollectLogsSource"/>.</summary>
+    public string Value => _value ?? string.Empty;
+
+    /// <summary>Session event log.</summary>
+    public static DebugCollectLogsSource Events { get; } = new("events");
+
+    /// <summary>Process log for the session.</summary>
+    public static DebugCollectLogsSource ProcessLog { get; } = new("process-log");
+
+    /// <summary>Interactive shell log for the session.</summary>
+    public static DebugCollectLogsSource ShellLog { get; } = new("shell-log");
+
+    /// <summary>Caller-provided diagnostic entry.</summary>
+    public static DebugCollectLogsSource Additional { get; } = new("additional");
+
+    /// <summary>Returns a value indicating whether two <see cref="DebugCollectLogsSource"/> instances are equivalent.</summary>
+    public static bool operator ==(DebugCollectLogsSource left, DebugCollectLogsSource right) => left.Equals(right);
+
+    /// <summary>Returns a value indicating whether two <see cref="DebugCollectLogsSource"/> instances are not equivalent.</summary>
+    public static bool operator !=(DebugCollectLogsSource left, DebugCollectLogsSource right) => !(left == right);
+
+    /// <inheritdoc />
+    public override bool Equals(object? obj) => obj is DebugCollectLogsSource other && Equals(other);
+
+    /// <inheritdoc />
+    public bool Equals(DebugCollectLogsSource other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
+
+    /// <inheritdoc />
+    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
+
+    /// <inheritdoc />
+    public override string ToString() => Value;
+
+    /// <summary>Provides a <see cref="JsonConverter{DebugCollectLogsSource}"/> for serializing <see cref="DebugCollectLogsSource"/> instances.</summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public sealed class Converter : JsonConverter<DebugCollectLogsSource>
+    {
+        /// <inheritdoc />
+        public override DebugCollectLogsSource Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
+        }
+
+        /// <inheritdoc />
+        public override void Write(Utf8JsonWriter writer, DebugCollectLogsSource value, JsonSerializerOptions options)
+        {
+            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(DebugCollectLogsSource));
+        }
+    }
+}
+
+
+/// <summary>Destination kind that was written.</summary>
+[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+[JsonConverter(typeof(Converter))]
+[DebuggerDisplay("{Value,nq}")]
+public readonly struct DebugCollectLogsResultKind : IEquatable<DebugCollectLogsResultKind>
+{
+    private readonly string? _value;
+
+    /// <summary>Initializes a new instance of the <see cref="DebugCollectLogsResultKind"/> struct.</summary>
+    /// <param name="value">The value to associate with this <see cref="DebugCollectLogsResultKind"/>.</param>
+    [JsonConstructor]
+    public DebugCollectLogsResultKind(string value)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(value);
+        _value = value;
+    }
+
+    /// <summary>Gets the value associated with this <see cref="DebugCollectLogsResultKind"/>.</summary>
+    public string Value => _value ?? string.Empty;
+
+    /// <summary>A .tgz archive was written.</summary>
+    public static DebugCollectLogsResultKind Archive { get; } = new("archive");
+
+    /// <summary>A directory containing the collected files was written.</summary>
+    public static DebugCollectLogsResultKind Directory { get; } = new("directory");
+
+    /// <summary>Returns a value indicating whether two <see cref="DebugCollectLogsResultKind"/> instances are equivalent.</summary>
+    public static bool operator ==(DebugCollectLogsResultKind left, DebugCollectLogsResultKind right) => left.Equals(right);
+
+    /// <summary>Returns a value indicating whether two <see cref="DebugCollectLogsResultKind"/> instances are not equivalent.</summary>
+    public static bool operator !=(DebugCollectLogsResultKind left, DebugCollectLogsResultKind right) => !(left == right);
+
+    /// <inheritdoc />
+    public override bool Equals(object? obj) => obj is DebugCollectLogsResultKind other && Equals(other);
+
+    /// <inheritdoc />
+    public bool Equals(DebugCollectLogsResultKind other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
+
+    /// <inheritdoc />
+    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
+
+    /// <inheritdoc />
+    public override string ToString() => Value;
+
+    /// <summary>Provides a <see cref="JsonConverter{DebugCollectLogsResultKind}"/> for serializing <see cref="DebugCollectLogsResultKind"/> instances.</summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public sealed class Converter : JsonConverter<DebugCollectLogsResultKind>
+    {
+        /// <inheritdoc />
+        public override DebugCollectLogsResultKind Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
+        }
+
+        /// <inheritdoc />
+        public override void Write(Utf8JsonWriter writer, DebugCollectLogsResultKind value, JsonSerializerOptions options)
+        {
+            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(DebugCollectLogsResultKind));
+        }
+    }
+}
+
+
+/// <summary>Kind of caller-provided debug log entry.</summary>
+[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+[JsonConverter(typeof(Converter))]
+[DebuggerDisplay("{Value,nq}")]
+public readonly struct DebugCollectLogsEntryKind : IEquatable<DebugCollectLogsEntryKind>
+{
+    private readonly string? _value;
+
+    /// <summary>Initializes a new instance of the <see cref="DebugCollectLogsEntryKind"/> struct.</summary>
+    /// <param name="value">The value to associate with this <see cref="DebugCollectLogsEntryKind"/>.</param>
+    [JsonConstructor]
+    public DebugCollectLogsEntryKind(string value)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(value);
+        _value = value;
+    }
+
+    /// <summary>Gets the value associated with this <see cref="DebugCollectLogsEntryKind"/>.</summary>
+    public string Value => _value ?? string.Empty;
+
+    /// <summary>Include a single server-local file.</summary>
+    public static DebugCollectLogsEntryKind File { get; } = new("file");
+
+    /// <summary>Include files from a server-local directory recursively.</summary>
+    public static DebugCollectLogsEntryKind Directory { get; } = new("directory");
+
+    /// <summary>Returns a value indicating whether two <see cref="DebugCollectLogsEntryKind"/> instances are equivalent.</summary>
+    public static bool operator ==(DebugCollectLogsEntryKind left, DebugCollectLogsEntryKind right) => left.Equals(right);
+
+    /// <summary>Returns a value indicating whether two <see cref="DebugCollectLogsEntryKind"/> instances are not equivalent.</summary>
+    public static bool operator !=(DebugCollectLogsEntryKind left, DebugCollectLogsEntryKind right) => !(left == right);
+
+    /// <inheritdoc />
+    public override bool Equals(object? obj) => obj is DebugCollectLogsEntryKind other && Equals(other);
+
+    /// <inheritdoc />
+    public bool Equals(DebugCollectLogsEntryKind other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
+
+    /// <inheritdoc />
+    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
+
+    /// <inheritdoc />
+    public override string ToString() => Value;
+
+    /// <summary>Provides a <see cref="JsonConverter{DebugCollectLogsEntryKind}"/> for serializing <see cref="DebugCollectLogsEntryKind"/> instances.</summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public sealed class Converter : JsonConverter<DebugCollectLogsEntryKind>
+    {
+        /// <inheritdoc />
+        public override DebugCollectLogsEntryKind Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
+        }
+
+        /// <inheritdoc />
+        public override void Write(Utf8JsonWriter writer, DebugCollectLogsEntryKind value, JsonSerializerOptions options)
+        {
+            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(DebugCollectLogsEntryKind));
+        }
+    }
+}
+
+
+/// <summary>How a collected debug entry should be redacted before being staged.</summary>
+[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+[JsonConverter(typeof(Converter))]
+[DebuggerDisplay("{Value,nq}")]
+public readonly struct DebugCollectLogsRedaction : IEquatable<DebugCollectLogsRedaction>
+{
+    private readonly string? _value;
+
+    /// <summary>Initializes a new instance of the <see cref="DebugCollectLogsRedaction"/> struct.</summary>
+    /// <param name="value">The value to associate with this <see cref="DebugCollectLogsRedaction"/>.</param>
+    [JsonConstructor]
+    public DebugCollectLogsRedaction(string value)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(value);
+        _value = value;
+    }
+
+    /// <summary>Gets the value associated with this <see cref="DebugCollectLogsRedaction"/>.</summary>
+    public string Value => _value ?? string.Empty;
+
+    /// <summary>Redact the file as plain UTF-8 log text.</summary>
+    public static DebugCollectLogsRedaction PlainText { get; } = new("plain-text");
+
+    /// <summary>Redact each non-empty line as a session event JSON object, falling back to plain-text redaction for malformed lines.</summary>
+    public static DebugCollectLogsRedaction EventsJsonl { get; } = new("events-jsonl");
+
+    /// <summary>No redaction is applied. The caller must ensure any necessary redaction is performed before this call.</summary>
+    public static DebugCollectLogsRedaction None { get; } = new("none");
+
+    /// <summary>Returns a value indicating whether two <see cref="DebugCollectLogsRedaction"/> instances are equivalent.</summary>
+    public static bool operator ==(DebugCollectLogsRedaction left, DebugCollectLogsRedaction right) => left.Equals(right);
+
+    /// <summary>Returns a value indicating whether two <see cref="DebugCollectLogsRedaction"/> instances are not equivalent.</summary>
+    public static bool operator !=(DebugCollectLogsRedaction left, DebugCollectLogsRedaction right) => !(left == right);
+
+    /// <inheritdoc />
+    public override bool Equals(object? obj) => obj is DebugCollectLogsRedaction other && Equals(other);
+
+    /// <inheritdoc />
+    public bool Equals(DebugCollectLogsRedaction other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
+
+    /// <inheritdoc />
+    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
+
+    /// <inheritdoc />
+    public override string ToString() => Value;
+
+    /// <summary>Provides a <see cref="JsonConverter{DebugCollectLogsRedaction}"/> for serializing <see cref="DebugCollectLogsRedaction"/> instances.</summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public sealed class Converter : JsonConverter<DebugCollectLogsRedaction>
+    {
+        /// <inheritdoc />
+        public override DebugCollectLogsRedaction Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
+        }
+
+        /// <inheritdoc />
+        public override void Write(Utf8JsonWriter writer, DebugCollectLogsRedaction value, JsonSerializerOptions options)
+        {
+            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(DebugCollectLogsRedaction));
         }
     }
 }
@@ -81134,66 +79380,6 @@ public readonly struct ProtocolExternalToolExposure : IEquatable<ProtocolExterna
 }
 
 
-/// <summary>A kind of host-bound session target a tool can act on.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-public readonly struct ProtocolExternalToolBoundTarget : IEquatable<ProtocolExternalToolBoundTarget>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="ProtocolExternalToolBoundTarget"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="ProtocolExternalToolBoundTarget"/>.</param>
-    [JsonConstructor]
-    public ProtocolExternalToolBoundTarget(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="ProtocolExternalToolBoundTarget"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>The pull request the session's host binds to the session (`boundTargets.pullRequest`).</summary>
-    public static ProtocolExternalToolBoundTarget PullRequest { get; } = new("pullRequest");
-
-    /// <summary>Returns a value indicating whether two <see cref="ProtocolExternalToolBoundTarget"/> instances are equivalent.</summary>
-    public static bool operator ==(ProtocolExternalToolBoundTarget left, ProtocolExternalToolBoundTarget right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="ProtocolExternalToolBoundTarget"/> instances are not equivalent.</summary>
-    public static bool operator !=(ProtocolExternalToolBoundTarget left, ProtocolExternalToolBoundTarget right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is ProtocolExternalToolBoundTarget other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(ProtocolExternalToolBoundTarget other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{ProtocolExternalToolBoundTarget}"/> for serializing <see cref="ProtocolExternalToolBoundTarget"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<ProtocolExternalToolBoundTarget>
-    {
-        /// <inheritdoc />
-        public override ProtocolExternalToolBoundTarget Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, ProtocolExternalToolBoundTarget value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(ProtocolExternalToolBoundTarget));
-        }
-    }
-}
-
-
 /// <summary>Context tier override for matching subagents.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 [JsonConverter(typeof(Converter))]
@@ -82221,72 +80407,6 @@ public readonly struct PermissionsConfigureAdditionalContentExclusionPolicyScope
         public override void Write(Utf8JsonWriter writer, PermissionsConfigureAdditionalContentExclusionPolicyScope value, JsonSerializerOptions options)
         {
             GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(PermissionsConfigureAdditionalContentExclusionPolicyScope));
-        }
-    }
-}
-
-
-/// <summary>The forge that hosts a target.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-public readonly struct TargetProvider : IEquatable<TargetProvider>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="TargetProvider"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="TargetProvider"/>.</param>
-    [JsonConstructor]
-    public TargetProvider(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="TargetProvider"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>GitHub, including GitHub Enterprise Server and GitHub Enterprise Cloud with data residency.</summary>
-    public static TargetProvider GitHub { get; } = new("github");
-
-    /// <summary>Azure DevOps.</summary>
-    public static TargetProvider AzureDevops { get; } = new("azure_devops");
-
-    /// <summary>Another forge.</summary>
-    public static TargetProvider Other { get; } = new("other");
-
-    /// <summary>Returns a value indicating whether two <see cref="TargetProvider"/> instances are equivalent.</summary>
-    public static bool operator ==(TargetProvider left, TargetProvider right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="TargetProvider"/> instances are not equivalent.</summary>
-    public static bool operator !=(TargetProvider left, TargetProvider right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is TargetProvider other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(TargetProvider other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{TargetProvider}"/> for serializing <see cref="TargetProvider"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<TargetProvider>
-    {
-        /// <inheritdoc />
-        public override TargetProvider Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, TargetProvider value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(TargetProvider));
         }
     }
 }
@@ -84966,12 +83086,6 @@ public sealed class ServerRpc
         Interlocked.CompareExchange(ref field, new(_rpc), null) ??
         field;
 
-    /// <summary>Debug APIs.</summary>
-    internal ServerDebugApi Debug =>
-        field ??
-        Interlocked.CompareExchange(ref field, new(_rpc), null) ??
-        field;
-
     /// <summary>Git APIs.</summary>
     public ServerGitApi Git =>
         field ??
@@ -85629,12 +83743,6 @@ public sealed class ServerHostApi
         field ??
         Interlocked.CompareExchange(ref field, new(_rpc), null) ??
         field;
-
-    /// <summary>Events APIs.</summary>
-    internal ServerHostEventsApi Events =>
-        field ??
-        Interlocked.CompareExchange(ref field, new(_rpc), null) ??
-        field;
 }
 
 /// <summary>Provides server-scoped HostTransports APIs.</summary>
@@ -85735,25 +83843,6 @@ public sealed class ServerHostCallbacksApi
     {
         var request = new HostCallbacksRegisterApplicationRequest { McpOauth = mcpOauth, SessionDisposal = sessionDisposal, MemorySnapshots = memorySnapshots, Shutdown = shutdown, ExtensionHostStateChanged = extensionHostStateChanged, CliDocumentationHelp = cliDocumentationHelp };
         await CopilotClient.InvokeRpcAsync(_rpc, "host.callbacks.registerApplication", [request], cancellationToken);
-    }
-}
-
-/// <summary>Provides server-scoped HostEvents APIs.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class ServerHostEventsApi
-{
-    private readonly JsonRpc _rpc;
-
-    internal ServerHostEventsApi(JsonRpc rpc)
-    {
-        _rpc = rpc;
-    }
-
-    /// <summary>Resolves after the runtime sends this connection every host.event notification emitted before the request, so a client that reads notifications in order has received them first. Session-scoped events held behind a pending create or resume response stay held. Marked internal because it exists to carry the CLI host-event barrier off the napi boundary.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task FlushAsync(CancellationToken cancellationToken = default)
-    {
-        await CopilotClient.InvokeRpcAsync(_rpc, "host.events.flush", [], cancellationToken);
     }
 }
 
@@ -86858,7 +84947,7 @@ public sealed class ServerAccountApi
         return await CopilotClient.InvokeRpcAsync<IList<AccountAllUsers>>(_rpc, "account.getAllUsers", [], cancellationToken);
     }
 
-    /// <summary>Lists the calling connection's saved accounts, including identities with unavailable credentials. Does not include external credentials or session-specific state.</summary>
+    /// <summary>Lists the calling connection's shared accounts, including saved identities with unavailable credentials. Returns one credential-free row per account, without session-specific state.</summary>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
     /// <returns>Known shared accounts, one entry per canonical account identifier.</returns>
     public async Task<IList<Account>> ListAsync(CancellationToken cancellationToken = default)
@@ -86885,19 +84974,21 @@ public sealed class ServerAccountApi
     /// <param name="selectionId">Opaque credential selector returned by `account.getAllUsers`.</param>
     /// <param name="authInfo">Authentication identity accepted for compatibility with existing SDK clients.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    public async Task LogoutAsync(string? selectionId = null, AuthIdentity? authInfo = null, CancellationToken cancellationToken = default)
+    /// <returns>Logout result indicating if more users remain.</returns>
+    public async Task<AccountLogoutResult> LogoutAsync(string? selectionId = null, AuthIdentity? authInfo = null, CancellationToken cancellationToken = default)
     {
         var request = new AccountLogoutRequest { SelectionId = selectionId, AuthInfo = authInfo };
-        await CopilotClient.InvokeRpcAsync(_rpc, "account.logout", [request], cancellationToken);
+        return await CopilotClient.InvokeRpcAsync<AccountLogoutResult>(_rpc, "account.logout", [request], cancellationToken);
     }
 
     /// <summary>Removes user authentication from keychain and persisted state.</summary>
     /// <param name="request">User to log out. Do not combine accountId with selectionId or authInfo. When both legacy fields are present, selectionId takes precedence.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    public async Task LogoutWithOptionsAsync(AccountLogoutRequest request, CancellationToken cancellationToken = default)
+    /// <returns>Logout result indicating if more users remain.</returns>
+    public async Task<AccountLogoutResult> LogoutWithOptionsAsync(AccountLogoutRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
-        await CopilotClient.InvokeRpcAsync(_rpc, "account.logout", [request], cancellationToken);
+        return await CopilotClient.InvokeRpcAsync<AccountLogoutResult>(_rpc, "account.logout", [request], cancellationToken);
     }
 
     /// <summary>Signs out the original connection's active Copilot-managed GitHub identity and clears its active authentication publication. Returns false when no identity exists. Refuses credentials owned by an environment variable, GitHub CLI, or an external host before changing authentication. Unlike account.logout, this does not immediately select a different saved account.</summary>
@@ -86908,24 +84999,20 @@ public sealed class ServerAccountApi
         return await CopilotClient.InvokeRpcAsync<bool>(_rpc, "account.logoutCurrent", [], cancellationToken);
     }
 
-    /// <summary>Resolves relay endpoints through the original account owner, or through the account of an owned session given by sessionId. Requires a usable GitHub credential and preserves the owner's captured environment.</summary>
-    /// <param name="sessionId">A session this connection owns. Its account supplies the credential. Omission selects the connection's account.</param>
+    /// <summary>Resolves relay endpoints through the original account owner before any session exists. Requires a usable GitHub credential and preserves the owner's captured environment.</summary>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
     /// <returns>Relay endpoints from the original account owner and its captured credential environment.</returns>
-    internal async Task<AccountRelayBootstrapConfig> GetRelayBootstrapConfigAsync(string? sessionId = null, CancellationToken cancellationToken = default)
+    internal async Task<AccountRelayBootstrapConfig> GetRelayBootstrapConfigAsync(CancellationToken cancellationToken = default)
     {
-        var request = new AccountCredentialSessionRequest { SessionId = sessionId };
-        return await CopilotClient.InvokeRpcAsync<AccountRelayBootstrapConfig>(_rpc, "account.getRelayBootstrapConfig", [request], cancellationToken);
+        return await CopilotClient.InvokeRpcAsync<AccountRelayBootstrapConfig>(_rpc, "account.getRelayBootstrapConfig", [], cancellationToken);
     }
 
-    /// <summary>Returns the active account's GitHub API URL when its current credential is usable, or null when no authenticated credential exists. Resolves credentials through the original account owner, or through the account of an owned session given by sessionId.</summary>
-    /// <param name="sessionId">A session this connection owns. Its account supplies the credential. Omission selects the connection's account.</param>
+    /// <summary>Returns the active account's GitHub API URL when its current credential is usable, or null when no authenticated credential exists. Resolves credentials through the original account owner.</summary>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
     /// <returns>The authenticated account's GitHub API URL, or null when no usable credential exists.</returns>
-    internal async Task<string?> GetGitHubApiUrlIfAuthenticatedAsync(string? sessionId = null, CancellationToken cancellationToken = default)
+    internal async Task<string?> GetGitHubApiUrlIfAuthenticatedAsync(CancellationToken cancellationToken = default)
     {
-        var request = new AccountCredentialSessionRequest { SessionId = sessionId };
-        return await CopilotClient.InvokeRpcAsync<string?>(_rpc, "account.getGitHubApiUrlIfAuthenticated", [request], cancellationToken);
+        return await CopilotClient.InvokeRpcAsync<string?>(_rpc, "account.getGitHubApiUrlIfAuthenticated", [], cancellationToken);
     }
 
     /// <summary>Renders the sign-in banner and the one-line account description the runtime uses for an authentication identity. The runtime words these in several places for its own callers, so a host that announces a sign-in or an account switch should render them from here rather than composing its own, which would let the two spellings drift apart.</summary>
@@ -87003,14 +85090,8 @@ public sealed class ServerAccountApi
         Interlocked.CompareExchange(ref field, new(_rpc), null) ??
         field;
 
-    /// <summary>Authenticate APIs.</summary>
-    public ServerAccountAuthenticateApi Authenticate =>
-        field ??
-        Interlocked.CompareExchange(ref field, new(_rpc), null) ??
-        field;
-
-    /// <summary>WebReauthorize APIs.</summary>
-    public ServerAccountWebReauthorizeApi WebReauthorize =>
+    /// <summary>DeviceCodeLogin APIs.</summary>
+    public ServerAccountDeviceCodeLoginApi DeviceCodeLogin =>
         field ??
         Interlocked.CompareExchange(ref field, new(_rpc), null) ??
         field;
@@ -87036,78 +85117,31 @@ public sealed class ServerAccountAuthProviderApi
     }
 }
 
-/// <summary>Provides server-scoped AccountAuthenticate APIs.</summary>
+/// <summary>Provides server-scoped AccountDeviceCodeLogin APIs.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed class ServerAccountAuthenticateApi
+public sealed class ServerAccountDeviceCodeLoginApi
 {
     private readonly JsonRpc _rpc;
 
-    internal ServerAccountAuthenticateApi(JsonRpc rpc)
+    internal ServerAccountDeviceCodeLoginApi(JsonRpc rpc)
     {
         _rpc = rpc;
     }
 
-    /// <summary>Creates a connection-owned flow to authenticate and save one provider account. Does not contact the provider or select an account.</summary>
-    /// <param name="request">Provider and optional identity for a connection-owned authentication flow.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>An opaque authentication identifier owned by the SDK connection.</returns>
-    public async Task<AccountAuthenticateFlow> BeginAsync(AccountAuthenticateBeginRequest request, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        var payload = JsonSerializer.SerializeToNode(request, RpcJsonContext.Default.AccountAuthenticateBeginRequest);
-        return await CopilotClient.InvokeRpcAsync<AccountAuthenticateFlow>(_rpc, "account.authenticate.begin", [payload], cancellationToken);
-    }
-
-    /// <summary>Advances authentication through the original owner. A completed flow saves the account without activating it or setting a default.</summary>
-    /// <param name="flowId">Identifier returned by account.authenticate.begin.</param>
-    /// <param name="allowPlaintext">Explicit decision after a plaintext-consent-required result.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The next action or terminal result of a connection-owned authentication flow.</returns>
-    public async Task<AccountAuthenticateStep> AdvanceAsync(string flowId, bool? allowPlaintext = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(flowId);
-
-        var request = new AccountAuthenticateAdvanceRequest { FlowId = flowId, AllowPlaintext = allowPlaintext };
-        return await CopilotClient.InvokeRpcAsync<AccountAuthenticateStep>(_rpc, "account.authenticate.advance", [request], cancellationToken);
-    }
-
-    /// <summary>Cancels a flow owned by this connection. Does not undo an already saved account.</summary>
-    /// <param name="flowId">Identifier returned by account.authenticate.begin.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    public async Task CancelAsync(string flowId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(flowId);
-
-        var request = new AccountAuthenticateFlow { FlowId = flowId };
-        await CopilotClient.InvokeRpcAsync(_rpc, "account.authenticate.cancel", [request], cancellationToken);
-    }
-}
-
-/// <summary>Provides server-scoped AccountWebReauthorize APIs.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed class ServerAccountWebReauthorizeApi
-{
-    private readonly JsonRpc _rpc;
-
-    internal ServerAccountWebReauthorizeApi(JsonRpc rpc)
-    {
-        _rpc = rpc;
-    }
-
-    /// <summary>Starts a browser reauthorization of one saved GitHub.com OAuth account through the original account owner, without creating a session. Returns the authorize URL with the account login as a hint; the runtime rejects a credential for another account before persistence. The calling connection owns the flow; connection teardown cancels it.</summary>
-    /// <param name="selectionId">Opaque credential selector returned by account.getAllUsers.</param>
+    /// <summary>Starts device authorization through the original account owner without creating a session. The calling connection owns the flow; connection teardown cancels polling and pending persistence.</summary>
+    /// <param name="host">GitHub host for device authorization.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
     /// <returns>A started login flow: its opaque id and first step.</returns>
-    internal async Task<AuthLoginBegun> BeginAsync(string selectionId, CancellationToken cancellationToken = default)
+    internal async Task<AuthLoginBegun> BeginAsync(string host, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(selectionId);
+        ArgumentNullException.ThrowIfNull(host);
 
-        var request = new AccountWebReauthorizeBeginRequest { SelectionId = selectionId };
-        return await CopilotClient.InvokeRpcAsync<AuthLoginBegun>(_rpc, "account.webReauthorize.begin", [request], cancellationToken);
+        var request = new AccountDeviceCodeLoginBeginRequest { Host = host };
+        return await CopilotClient.InvokeRpcAsync<AuthLoginBegun>(_rpc, "account.deviceCodeLogin.begin", [request], cancellationToken);
     }
 
-    /// <summary>Awaits the browser callback and token exchange, or answers a previous plaintext-storage request. Never saves plaintext without a later explicit decision. Rejects another connection's flow, a flow created by account.authenticate, and a changed original account owner.</summary>
-    /// <param name="flowId">Identifier returned by webReauthorize.begin.</param>
+    /// <summary>Awaits device authorization or answers a previous plaintext-storage request. Never saves plaintext without a later explicit decision. Rejects another connection's flow and a changed original account owner.</summary>
+    /// <param name="flowId">Identifier returned by deviceCodeLogin.begin.</param>
     /// <param name="allowPlaintext">Explicit storage decision after a needs-plaintext-consent result.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
     /// <returns>One step in an interactive login flow. The consumer acts on the step and calls advance to proceed. Browser-open is encoded as two distinct steps by design: `open-url` is CONSUMER-driven (the provider surfaces the authorize URL and the consumer opens it — github.com/GHEC web), while `needs-interaction` is PROVIDER-driven (the provider opens the browser or broker UI itself and does not surface a URL — Entra). A device-code flow surfaces its one-time code as `device-code`; the consumer shows the code, may open the verification URI, and calls advance, which resolves once the user has authorized the device.</returns>
@@ -87115,30 +85149,30 @@ public sealed class ServerAccountWebReauthorizeApi
     {
         ArgumentNullException.ThrowIfNull(flowId);
 
-        var request = new AccountWebReauthorizeAdvanceRequest { FlowId = flowId, AllowPlaintext = allowPlaintext };
-        return await CopilotClient.InvokeRpcAsync<AuthLoginStep>(_rpc, "account.webReauthorize.advance", [request], cancellationToken);
+        var request = new AccountDeviceCodeLoginAdvanceRequest { FlowId = flowId, AllowPlaintext = allowPlaintext };
+        return await CopilotClient.InvokeRpcAsync<AuthLoginStep>(_rpc, "account.deviceCodeLogin.advance", [request], cancellationToken);
     }
 
-    /// <summary>Opens the authorize URL for a browser reauthorization flow owned by this connection.</summary>
-    /// <param name="flowId">Identifier returned by webReauthorize.begin.</param>
+    /// <summary>Opens the verification URL for a device authorization flow owned by this connection.</summary>
+    /// <param name="flowId">Identifier returned by deviceCodeLogin.begin.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
     internal async Task OpenBrowserAsync(string flowId, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(flowId);
 
-        var request = new AccountWebReauthorizeRequest { FlowId = flowId };
-        await CopilotClient.InvokeRpcAsync(_rpc, "account.webReauthorize.openBrowser", [request], cancellationToken);
+        var request = new AccountDeviceCodeLoginRequest { FlowId = flowId };
+        await CopilotClient.InvokeRpcAsync(_rpc, "account.deviceCodeLogin.openBrowser", [request], cancellationToken);
     }
 
-    /// <summary>Cancels this connection's browser reauthorization flow, stops its loopback listener, and discards any pending plaintext-storage decision.</summary>
-    /// <param name="flowId">Identifier returned by webReauthorize.begin.</param>
+    /// <summary>Cancels this connection's device authorization flow and discards any pending plaintext-storage decision.</summary>
+    /// <param name="flowId">Identifier returned by deviceCodeLogin.begin.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
     internal async Task CancelAsync(string flowId, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(flowId);
 
-        var request = new AccountWebReauthorizeRequest { FlowId = flowId };
-        await CopilotClient.InvokeRpcAsync(_rpc, "account.webReauthorize.cancel", [request], cancellationToken);
+        var request = new AccountDeviceCodeLoginRequest { FlowId = flowId };
+        await CopilotClient.InvokeRpcAsync(_rpc, "account.deviceCodeLogin.cancel", [request], cancellationToken);
     }
 }
 
@@ -87577,18 +85611,6 @@ public sealed class ServerSessionsApi
         return await CopilotClient.InvokeRpcAsync<SessionsReleaseLockResult>(_rpc, "sessions.releaseLock", [request], cancellationToken);
     }
 
-    /// <summary>Atomically claims the in-use lock for an unused local session ID before the session is created. Internal: backs the CLI's `--new-session-id` collision check. A later create with the same ID takes over the claim, and `sessions.releaseLock` releases it.</summary>
-    /// <param name="sessionId">Session ID to reserve.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Outcome of reserving a caller-supplied session ID.</returns>
-    internal async Task<SessionsReserveNewResult> ReserveNewAsync(string sessionId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(sessionId);
-
-        var request = new SessionsReserveNewRequest { SessionId = sessionId };
-        return await CopilotClient.InvokeRpcAsync<SessionsReserveNewResult>(_rpc, "sessions.reserveNew", [request], cancellationToken);
-    }
-
     /// <summary>Backfills missing summary and context fields on the supplied session metadata records.</summary>
     /// <param name="sessions">Session metadata records to enrich. Records that already have summary and context are returned unchanged.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
@@ -87851,61 +85873,6 @@ public sealed class ServerSessionsForgeProposalsApi
         var request = new SessionsForgeProposalsFailStaleRequest { Scope = scope, TimeoutMs = timeoutMs };
         return await CopilotClient.InvokeRpcAsync<SessionsForgeProposalsFailStaleResult>(_rpc, "sessions.forgeProposals.failStale", [request], cancellationToken);
     }
-
-    /// <summary>Reads a Forge proposal's exact binary before-generation capture from the canonical store owned by the configured runtime host. The request cannot select a database.</summary>
-    /// <param name="id">Canonical proposal identifier.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Exact binary before-generation capture of one proposal.</returns>
-    internal async Task<SessionsForgeProposalsBinaryBeforeResult> BinaryBeforeAsync(string id, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(id);
-
-        var request = new SessionsForgeProposalsBinaryBeforeRequest { Id = id };
-        return await CopilotClient.InvokeRpcAsync<SessionsForgeProposalsBinaryBeforeResult>(_rpc, "sessions.forgeProposals.binaryBefore", [request], cancellationToken);
-    }
-
-    /// <summary>Lists Forge proposals in one repository and branch scope from the configured canonical store, most recently updated first. The request cannot select a database.</summary>
-    /// <param name="scope">Repository and branch to list.</param>
-    /// <param name="statuses">Statuses to include. Absent or empty includes every status.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Canonical Forge proposals in one scope.</returns>
-    internal async Task<SessionsForgeProposalsListResult> ListAsync(ForgeProposalScope scope, IList<ForgeProposalStatus>? statuses = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(scope);
-
-        var request = new SessionsForgeProposalsListRequest { Scope = scope, Statuses = statuses };
-        return await CopilotClient.InvokeRpcAsync<SessionsForgeProposalsListResult>(_rpc, "sessions.forgeProposals.list", [request], cancellationToken);
-    }
-
-    /// <summary>Starts a Forge proposal generation in the configured canonical store. The runtime assigns the identifier and creation time, and supersedes generating, ready and reviewing proposals in the same scope in one transaction.</summary>
-    /// <param name="scope">Repository and branch that own the new generation.</param>
-    /// <param name="triggerMode">Generation trigger.</param>
-    /// <param name="workspaceBeforeByPath">Original path-to-content workspace capture.</param>
-    /// <param name="workspaceBinaryBeforeByPath">Exact path-to-base64 workspace capture. An empty map still marks an exact capture.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Generating proposal created by the runtime.</returns>
-    internal async Task<SessionsForgeProposalsBeginResult> BeginAsync(ForgeProposalScope scope, ForgeProposalTriggerMode triggerMode, IDictionary<string, string>? workspaceBeforeByPath = null, IDictionary<string, string>? workspaceBinaryBeforeByPath = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(scope);
-
-        var request = new SessionsForgeProposalsBeginRequest { Scope = scope, TriggerMode = triggerMode, WorkspaceBeforeByPath = workspaceBeforeByPath, WorkspaceBinaryBeforeByPath = workspaceBinaryBeforeByPath };
-        return await CopilotClient.InvokeRpcAsync<SessionsForgeProposalsBeginResult>(_rpc, "sessions.forgeProposals.begin", [request], cancellationToken);
-    }
-
-    /// <summary>Moves a Forge proposal to another status in the configured canonical store when its current status is expected. The runtime clock sets the update time, and a terminal status clears the exact binary capture.</summary>
-    /// <param name="id">Canonical proposal identifier.</param>
-    /// <param name="status">New status.</param>
-    /// <param name="expectedStatuses">Current statuses that permit the transition. Absent or empty permits any status.</param>
-    /// <param name="failureReason">Failure classification to store with the new status.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether the canonical store changed the proposal.</returns>
-    internal async Task<SessionsForgeProposalsTransitionResult> TransitionAsync(string id, ForgeProposalStatus status, IList<ForgeProposalStatus>? expectedStatuses = null, string? failureReason = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(id);
-
-        var request = new SessionsForgeProposalsTransitionRequest { Id = id, Status = status, ExpectedStatuses = expectedStatuses, FailureReason = failureReason };
-        return await CopilotClient.InvokeRpcAsync<SessionsForgeProposalsTransitionResult>(_rpc, "sessions.forgeProposals.transition", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped Memories APIs.</summary>
@@ -88012,36 +85979,6 @@ public sealed class ServerSecretsApi
 
         var request = new SecretsFilterRequest { Text = text, Format = format };
         return await CopilotClient.InvokeRpcAsync<SecretsFilterResult>(_rpc, "secrets.filter", [request], cancellationToken);
-    }
-}
-
-/// <summary>Provides server-scoped Debug APIs.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class ServerDebugApi
-{
-    private readonly JsonRpc _rpc;
-
-    internal ServerDebugApi(JsonRpc rpc)
-    {
-        _rpc = rpc;
-    }
-
-    /// <summary>Collects explicitly selected host diagnostics without a live session. Session identity is archive metadata only. Redacts against live process registrations and sensitive values selected from caller and child environment snapshots for this collection only. Extensions cannot call this method. IDE and SDK hosts can archive pre-collected diagnostics before session startup.</summary>
-    /// <param name="sessionId">Archive metadata and process-log selection identity, not a live session reference.</param>
-    /// <param name="destination">Where the bundle should be written.</param>
-    /// <param name="include">Explicit diagnostic paths and selection. No session defaults are inferred.</param>
-    /// <param name="additionalEntries">Caller-provided server-local files or directories to include.</param>
-    /// <param name="environment">Caller environment snapshot. Only runtime-selected sensitive values affect this collection.</param>
-    /// <param name="additionalEnvironments">Child environment snapshots whose selected secrets must also be redacted. Values are not registered globally.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Result of collecting a session debug bundle.</returns>
-    internal async Task<DebugCollectLogsResult> CollectLogsForHostAsync(string sessionId, DebugCollectLogsDestination destination, DebugCollectLogsInclude? include = null, IList<DebugCollectLogsEntry>? additionalEntries = null, IDictionary<string, string>? environment = null, IList<IDictionary<string, string>>? additionalEnvironments = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(sessionId);
-        ArgumentNullException.ThrowIfNull(destination);
-
-        var request = new DebugCollectLogsForHostRequest { SessionId = sessionId, Destination = destination, Include = include, AdditionalEntries = additionalEntries, Environment = environment, AdditionalEnvironments = additionalEnvironments };
-        return await CopilotClient.InvokeRpcAsync<DebugCollectLogsResult>(_rpc, "debug.collectLogsForHost", [request], cancellationToken);
     }
 }
 
@@ -88714,12 +86651,6 @@ public sealed class ServerLoggingApi
         field ??
         Interlocked.CompareExchange(ref field, new(_rpc), null) ??
         field;
-
-    /// <summary>Runtime APIs.</summary>
-    internal ServerLoggingRuntimeApi Runtime =>
-        field ??
-        Interlocked.CompareExchange(ref field, new(_rpc), null) ??
-        field;
 }
 
 /// <summary>Provides server-scoped LoggingFile APIs.</summary>
@@ -88780,39 +86711,6 @@ public sealed class ServerLoggingFileApi
 
         var request = new LoggingFileCloseRequest { LogId = logId };
         await CopilotClient.InvokeRpcAsync(_rpc, "logging.file.close", [request], cancellationToken);
-    }
-
-    /// <summary>Returns the AHP companion file of an owned process log once its writer has created it, and fails with a recorded write failure. Marked internal because it exists to carry the CLI's incoming-connections log display off the napi boundary.</summary>
-    /// <param name="logId">Opaque identifier returned by logging.file.open.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The AHP companion log of an owned process log.</returns>
-    internal async Task<LoggingFileAhpPathResult> AhpPathAsync(string logId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(logId);
-
-        var request = new LoggingFileAhpPathRequest { LogId = logId };
-        return await CopilotClient.InvokeRpcAsync<LoggingFileAhpPathResult>(_rpc, "logging.file.ahpPath", [request], cancellationToken);
-    }
-}
-
-/// <summary>Provides server-scoped LoggingRuntime APIs.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class ServerLoggingRuntimeApi
-{
-    private readonly JsonRpc _rpc;
-
-    internal ServerLoggingRuntimeApi(JsonRpc rpc)
-    {
-        _rpc = rpc;
-    }
-
-    /// <summary>Starts forwarding the runtime's own tracing records to the trusted CLI host as log host events, for a host that has no runtime-written process log. The first call sets the level; later calls do nothing. Marked internal because it exists to carry the CLI's runtime log sink off the napi boundary.</summary>
-    /// <param name="maxLevel">The most verbose record level to forward when forwarding starts.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task ForwardAsync(FileLogLevel maxLevel, CancellationToken cancellationToken = default)
-    {
-        var request = new LoggingRuntimeForwardRequest { MaxLevel = maxLevel };
-        await CopilotClient.InvokeRpcAsync(_rpc, "logging.runtime.forward", [request], cancellationToken);
     }
 }
 
@@ -88891,7 +86789,7 @@ public sealed class ServerAhpConnectionsApi
         await CopilotClient.InvokeRpcAsync(_rpc, "ahp.connections.disposeSession", [request], cancellationToken);
     }
 
-    /// <summary>Creates an inert outgoing AHP connection owned by this admitted SDK connection. Uses the account of the named session that this connection owns, else the connection's original auth owner or server auth context. Never accepts a setup bearer.</summary>
+    /// <summary>Creates an inert outgoing AHP connection owned by this admitted SDK connection. Uses its existing original auth owner and never accepts a setup bearer.</summary>
     /// <param name="transport">The one transport this connection uses.</param>
     /// <param name="clientId">Optional stable client identity. Omission uses Mission Control's assigned identity or the engine default.</param>
     /// <param name="logId">Optional connection-owned diagnostic log created before authentication.</param>
@@ -88902,17 +86800,6 @@ public sealed class ServerAhpConnectionsApi
         ArgumentNullException.ThrowIfNull(transport);
 
         var request = new AhpConnectionsCreateRequest { Transport = transport, ClientId = clientId, LogId = logId };
-        return await CopilotClient.InvokeRpcAsync<AhpConnectionsCreateResult>(_rpc, "ahp.connections.create", [request], cancellationToken);
-    }
-
-    /// <summary>Creates an inert outgoing AHP connection owned by this admitted SDK connection. Uses the account of the named session that this connection owns, else the connection's original auth owner or server auth context. Never accepts a setup bearer.</summary>
-    /// <param name="request">Creates an inert outgoing connection under the named owned session's account, else the caller's original auth owner or server auth context.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The connection's current protocol snapshot and negotiated client identity.</returns>
-    internal async Task<AhpConnectionsCreateResult> CreateAsync(AhpConnectionsCreateRequest request, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        ArgumentNullException.ThrowIfNull(request.Transport);
         return await CopilotClient.InvokeRpcAsync<AhpConnectionsCreateResult>(_rpc, "ahp.connections.create", [request], cancellationToken);
     }
 
@@ -89635,13 +87522,12 @@ public sealed class ServerSandboxSettingsApi
     /// <param name="context">The configuration directory, home directory, and environment used to resolve settings.json.</param>
     /// <param name="patch">Sandbox settings changes. Filesystem, network, and seatbelt fields merge into userPolicy; other supported fields merge at the sandbox root.</param>
     /// <param name="filesystemEdits">Optional sparse entry-level deltas for authored filesystem path lists.</param>
-    /// <param name="validationSessionId">Optional local session ID used to validate newly introduced Windows Enumerate overlaps against the session's effective policy before saving.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task UpdateAsync(UserSettingsHostContext context, object? patch, IList<SandboxPathListEdit>? filesystemEdits = null, string? validationSessionId = null, CancellationToken cancellationToken = default)
+    internal async Task UpdateAsync(UserSettingsHostContext context, object? patch, IList<SandboxPathListEdit>? filesystemEdits = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var request = new SandboxSettingsUpdateRequest { Context = context, Patch = CopilotClient.ToJsonElementForWire(patch) ?? JsonElement.Parse("null"), FilesystemEdits = filesystemEdits, ValidationSessionId = validationSessionId };
+        var request = new SandboxSettingsUpdateRequest { Context = context, Patch = CopilotClient.ToJsonElementForWire(patch) ?? JsonElement.Parse("null"), FilesystemEdits = filesystemEdits };
         await CopilotClient.InvokeRpcAsync(_rpc, "sandbox.settings.update", [request], cancellationToken);
     }
 
@@ -89841,41 +87727,18 @@ internal sealed class ServerFeedbackUploadApi
     /// <summary>Starts the single saved desktop archive upload authorized at native host launch after fresh affirmative consent. Only its launch-bound owner may call this method; no file path, token, or destination is accepted over RPC.</summary>
     /// <param name="affirmativeConsent">True only after the user has reviewed and affirmatively accepted the upload disclosure.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Connection-owned upload state. A launch-bound upload is retained until host shutdown; an account upload until its connection closes.</returns>
+    /// <returns>Connection-owned upload state retained until host shutdown.</returns>
     internal async Task<FeedbackUploadSnapshot> StartAsync(bool affirmativeConsent, CancellationToken cancellationToken = default)
     {
         var request = new FeedbackUploadStartRequest { AffirmativeConsent = affirmativeConsent };
         return await CopilotClient.InvokeRpcAsync<FeedbackUploadSnapshot>(_rpc, "feedback.upload.start", [request], cancellationToken);
     }
 
-    /// <summary>Resolves the feedback upload destination from this connection's credential environment without a network request. Returns the validated service origin, or fixed safe text when the configured destination is invalid.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Feedback upload destination resolved from the connection's credential environment. Exactly one field is present.</returns>
-    internal async Task<FeedbackUploadConfigurationResult> GetConfigurationAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<FeedbackUploadConfigurationResult>(_rpc, "feedback.upload.getConfiguration", [], cancellationToken);
-    }
-
-    /// <summary>Starts uploading one saved CLI feedback archive after fresh affirmative consent. Resolves the selected GitHub.com account through this connection's original account owner once, before the first request; the token never crosses the wire. The calling connection owns the upload; connection teardown cancels it. Read and cancel it with feedback.upload.read and feedback.upload.cancel.</summary>
-    /// <param name="archivePath">Path of the saved gzip-compressed tar archive to upload. The runtime never deletes it.</param>
-    /// <param name="selectionId">Opaque credential selector returned by account.getAllUsers.</param>
-    /// <param name="affirmativeConsent">True only after the user has reviewed and affirmatively accepted the upload disclosure.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Connection-owned upload state. A launch-bound upload is retained until host shutdown; an account upload until its connection closes.</returns>
-    internal async Task<FeedbackUploadSnapshot> StartForAccountAsync(string archivePath, string selectionId, bool affirmativeConsent, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(archivePath);
-        ArgumentNullException.ThrowIfNull(selectionId);
-
-        var request = new FeedbackUploadStartForAccountRequest { ArchivePath = archivePath, SelectionId = selectionId, AffirmativeConsent = affirmativeConsent };
-        return await CopilotClient.InvokeRpcAsync<FeedbackUploadSnapshot>(_rpc, "feedback.upload.startForAccount", [request], cancellationToken);
-    }
-
-    /// <summary>Reads local progress of a launch-bound or account upload owned by this connection, optionally waiting for a changed revision. Terminal outcomes return immediately. Canceling a read does not cancel the upload.</summary>
+    /// <summary>Reads connection-owned local upload progress, optionally waiting for a changed revision. Terminal outcomes return immediately. Canceling a read does not cancel the upload.</summary>
     /// <param name="operationId">Opaque operation identifier returned by start.</param>
     /// <param name="afterRevision">When supplied, wait until this revision changes or the operation settles.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Connection-owned upload state. A launch-bound upload is retained until host shutdown; an account upload until its connection closes.</returns>
+    /// <returns>Connection-owned upload state retained until host shutdown.</returns>
     internal async Task<FeedbackUploadSnapshot> ReadAsync(string operationId, long? afterRevision = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(operationId);
@@ -89884,7 +87747,7 @@ internal sealed class ServerFeedbackUploadApi
         return await CopilotClient.InvokeRpcAsync<FeedbackUploadSnapshot>(_rpc, "feedback.upload.read", [request], cancellationToken);
     }
 
-    /// <summary>Requests cancellation of a launch-bound or account upload owned by this connection. Local archive remains available; remote cancellation is best effort, not erasure.</summary>
+    /// <summary>Requests cancellation of the owner-bound upload. Local archive remains available; remote cancellation is best effort, not erasure.</summary>
     /// <param name="operationId">Opaque operation identifier returned by start; never grants ownership itself.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
     /// <returns>Acknowledges a local cancellation request, not remote erasure.</returns>
@@ -92011,33 +89874,6 @@ public sealed class ServerMcpRegistryApi
         var request = new McpRegistryCancelRequest { RequestId = requestId };
         return await CopilotClient.InvokeRpcAsync<McpRegistryCancelResult>(_rpc, "mcp.registry.cancel", [request], cancellationToken);
     }
-
-    /// <summary>Resolves the enterprise MCP registry policy for a host that starts MCP servers outside a runtime session. The runtime resolves the account's credential, fetches the policy for the repository at `cwd`, and keeps each credential it resolves redacted from runtime output until the calling connection closes. The credential never crosses the boundary. A policy fetch failure resolves a policy that blocks every non-default server.</summary>
-    /// <param name="authInfo">The account whose policy applies, carried opaquely as the host's `AuthInfo`. The runtime resolves its credential and never returns it. Omitted resolves the policy without a credential.</param>
-    /// <param name="sessionId">A runtime session whose current credential is preferred when it matches `authInfo`. Omitted, unknown, or mismatched sessions resolve the credential from `authInfo` alone.</param>
-    /// <param name="mcp3pEnabled">The session's third-party MCP policy, as `session.mcp.getThirdPartyPolicy` reports it.</param>
-    /// <param name="cwd">Working directory whose repository selects the organization policy. A missing or relative path uses the runtime process directory.</param>
-    /// <param name="userAgent">User agent for the policy request. Omitted uses the runtime default.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The resolved MCP registry policy, its telemetry metadata, and its log messages.</returns>
-    internal async Task<McpRegistryResolvePolicyResult> ResolvePolicyAsync(object? authInfo = null, string? sessionId = null, bool? mcp3pEnabled = null, string? cwd = null, string? userAgent = null, CancellationToken cancellationToken = default)
-    {
-        var request = new McpRegistryResolvePolicyRequest { AuthInfo = CopilotClient.ToJsonElementForWire(authInfo), SessionId = sessionId, Mcp3pEnabled = mcp3pEnabled, Cwd = cwd, UserAgent = userAgent };
-        return await CopilotClient.InvokeRpcAsync<McpRegistryResolvePolicyResult>(_rpc, "mcp.registry.resolvePolicy", [request], cancellationToken);
-    }
-
-    /// <summary>Removes the non-default MCP servers that a resolved registry policy blocks from a configuration. A registry policy asks each configured registry about each non-default server. Default servers always pass. The call keeps no state, so a host may filter several configurations with one policy.</summary>
-    /// <param name="policy">The policy from `mcp.registry.resolvePolicy`.</param>
-    /// <param name="config">The configuration to filter, with `mcpServers` keyed by server name. An in-process server carries `serverInstance` as a boolean marker.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The configuration with blocked servers removed, and the policy decision for each non-default server.</returns>
-    internal async Task<McpRegistryFilterConfigResult> FilterConfigAsync(McpRegistryPolicy policy, object? config, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(policy);
-
-        var request = new McpRegistryFilterConfigRequest { Policy = policy, Config = CopilotClient.ToJsonElementForWire(config) ?? JsonElement.Parse("null") };
-        return await CopilotClient.InvokeRpcAsync<McpRegistryFilterConfigResult>(_rpc, "mcp.registry.filterConfig", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped McpOauth APIs.</summary>
@@ -92364,18 +90200,6 @@ public sealed class ServerCatalogApi
         _rpc = rpc;
     }
 
-    /// <summary>Discards a collection of unconsumed candidate or installation-plan handles in one operation. Returns one boolean per input in the same order: true only when that handle was removed; absent, consumed, foreign or wrong-kind handles return false. Repeated handles return true at most once. Does not install anything, cancel an installation, or release selection references. Server-scoped because catalog handles also exist before a session is created.</summary>
-    /// <param name="handles">Handles to discard. Results retain this order, including repeated handles.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether each matching unconsumed handle was removed, in request order.</returns>
-    internal async Task<IList<bool>> ReleaseHandlesAsync(IList<CatalogReleasableHandle> handles, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(handles);
-
-        var request = new CatalogReleaseHandlesRequest { Handles = handles };
-        return await CopilotClient.InvokeRpcAsync<IList<bool>>(_rpc, "catalog.releaseHandles", [request], cancellationToken);
-    }
-
     /// <summary>Requests a bounded catalog search. This host-implemented server method is available through SDK/TUI hosts; standalone and C-ABI runtimes whose host does not implement server-method dispatch return JSON-RPC MethodNotFound. A runtime with search available returns inert candidate summaries, each with an opaque single-use handle scoped to this runtime instance; a runtime without it returns the typed search-unavailable result. Public authorities may be searched anonymously, while an authority that requires credentials yields the typed authentication-required result. All returned text, URLs, and package metadata are untrusted external data and can never trigger instructions, tools, or installation. Read-only: nothing is installed, configured, or persisted.</summary>
     /// <param name="contract">Protocol version and capabilities the caller requires.</param>
     /// <param name="query">Free-text search query. Persisted as tool input for session continuity, but omitted from telemetry.</param>
@@ -92474,7 +90298,7 @@ public sealed class ServerCatalogApi
     }
 
     /// <summary>Plans installing the resource an Agent Finder materialisation reference pins, without writing files and whatever its kind. The runtime retrieves the descriptor once, only from its fixed Agent Finder authority, verifies it, and plans by its resolution policy: a Skill (`agent-skill@1.0.0`) when the caller requires skill-confirmed-installation, an Agent Plugin (`plugin@1.0.0`) when it requires agent-plugin-confirmed-installation. Any other kind is refused as unsupported-resource. The outcome names the kind; apply a Skill plan with skills.applyInstall and an Agent Plugin plan with plugins.applyInstall. The review shows only verified data.</summary>
-    /// <param name="contract">Required authenticated bound catalogue and catalog-reference-installation capabilities, plus the installation capability of each kind the caller can apply. An MCP reference also needs mcp-confirmed-remote-installation and catalog-reference-mcp-installation.</param>
+    /// <param name="contract">Required authenticated bound catalogue and catalog-reference-installation capabilities, plus the installation capability of each kind the caller can apply.</param>
     /// <param name="reference">Materialisation reference to verify and plan.</param>
     /// <param name="policySessionId">Existing local session attached to this connection.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
@@ -94107,8 +91931,8 @@ public sealed class SessionRpc
         Interlocked.CompareExchange(ref field, new(_session), null) ??
         field;
 
-    /// <summary>Account APIs.</summary>
-    public AccountApi Account =>
+    /// <summary>Accounts APIs.</summary>
+    public AccountsApi Accounts =>
         field ??
         Interlocked.CompareExchange(ref field, new(_session), null) ??
         field;
@@ -94426,15 +92250,14 @@ public sealed class SessionRpc
         field;
 
     /// <summary>Suspends the session while preserving persisted state for later resume.</summary>
-    /// <param name="request">Options for suspending a session.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
     [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-    public async Task SuspendAsync(SessionSuspendRequest? request = null, CancellationToken cancellationToken = default)
+    public async Task SuspendAsync(CancellationToken cancellationToken = default)
     {
         _session.ThrowIfDisposed();
 
-        var rpcRequest = new SessionSuspendRequestWithSession { SessionId = _session.SessionId, PreservePendingPermissions = request?.PreservePendingPermissions };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.suspend", [rpcRequest], cancellationToken);
+        var request = new SessionSuspendRequest { SessionId = _session.SessionId };
+        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.suspend", [request], cancellationToken);
     }
 
     /// <summary>Retains the active session for a subscribed view without creating, resuming, or copying it. Editors and other SDK clients use this while a view outlives its original connection owner. The token belongs to this connection and session generation. Connection teardown releases it automatically.</summary>
@@ -95656,19 +93479,6 @@ public sealed class ModelApi
         return await CopilotClient.InvokeRpcAsync<SessionModelDescribeClientCatalogResult>(_session.Rpc, "session.model.describeClientCatalog", [request], cancellationToken);
     }
 
-    /// <summary>Enables the organization policy for a catalog model with the session's credentials. A failure returns type error and its message, not a rejected request.</summary>
-    /// <param name="modelId">Catalog model identifier.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The result of a model policy enablement.</returns>
-    internal async Task<SessionModelEnablePolicyResult> EnablePolicyAsync(string modelId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(modelId);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelEnablePolicyRequest { SessionId = _session.SessionId, ModelId = modelId };
-        return await CopilotClient.InvokeRpcAsync<SessionModelEnablePolicyResult>(_session.Rpc, "session.model.enablePolicy", [request], cancellationToken);
-    }
-
     /// <summary>Lists models available to this session using its own auth and integration context. Connected hosts (CLI TUI, GitHub App) should call this through the session client so remote sessions return the remote CLI's available models rather than the caller's.</summary>
     /// <param name="request">Optional listing options.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
@@ -95679,119 +93489,6 @@ public sealed class ModelApi
 
         var rpcRequest = new SessionModelListRequestWithSession { SessionId = _session.SessionId, SkipCache = request?.SkipCache };
         return await CopilotClient.InvokeRpcAsync<SessionModelList>(_session.Rpc, "session.model.list", [rpcRequest], cancellationToken);
-    }
-
-    /// <summary>ListWatch APIs.</summary>
-    internal ModelListWatchApi ListWatch =>
-        field ??
-        Interlocked.CompareExchange(ref field, new(_session), null) ??
-        field;
-}
-
-/// <summary>Provides session-scoped ModelListWatch APIs.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class ModelListWatchApi
-{
-    private readonly CopilotSession _session;
-
-    internal ModelListWatchApi(CopilotSession session)
-    {
-        _session = session;
-    }
-
-    /// <summary>Opens a model-list watch for the calling connection. The runtime keeps the watch's refresh generation, account ownership, retries, and Copilot Free activation, and refreshes the catalog when the session's credentials, providers, or settings change. Only the connection that opened a watch can use it, and the watch ends when that connection closes. Extensions cannot open a watch.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A new model-list watch.</returns>
-    internal async Task<SessionModelListWatchOpenResult> OpenAsync(CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelListWatchOpenRequest { SessionId = _session.SessionId };
-        return await CopilotClient.InvokeRpcAsync<SessionModelListWatchOpenResult>(_session.Rpc, "session.model.listWatch.open", [request], cancellationToken);
-    }
-
-    /// <summary>Sets the provider context and command-line model that select the watch's catalog. A changed provider context or model starts a new generation, so earlier outcomes are not published. An unresolvable provider context rejects the request and leaves the context unchanged.</summary>
-    /// <param name="watchId">Identifier that `session.model.listWatch.open` returned to this connection.</param>
-    /// <param name="providerContextId">Provider configuration context. The runtime rejects an unresolvable context.</param>
-    /// <param name="cliModel">Model named on the command line, used to describe a provider model.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task UpdateContextAsync(string watchId, string? providerContextId = null, string? cliModel = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(watchId);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelListWatchUpdateContextRequest { SessionId = _session.SessionId, WatchId = watchId, ProviderContextId = providerContextId, CliModel = cliModel };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.model.listWatch.updateContext", [request], cancellationToken);
-    }
-
-    /// <summary>Refreshes the watch's catalog and returns the generation and the outcome it committed. With expectedSelectionId, the runtime waits for that account's credentials and retries a catalog that another account listed. Other refreshes retry such a catalog in the background and publish the result through nextOutcome.</summary>
-    /// <param name="watchId">Identifier that `session.model.listWatch.open` returned to this connection.</param>
-    /// <param name="skipCache">Bypass the session's model-list cache.</param>
-    /// <param name="expectedSelectionId">
-    /// Opaque account selection that must own the catalog. The runtime waits for that
-    /// account's credentials and retries a catalog that belongs to another account.
-    /// </param>
-    /// <param name="preserveExistingOnFailure">Keep the last successful catalog when this refresh fails. The default is false.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The generation that a refresh started and the outcome it committed.</returns>
-    internal async Task<SessionModelListWatchRefreshResult> RefreshAsync(string watchId, bool skipCache, string? expectedSelectionId = null, bool? preserveExistingOnFailure = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(watchId);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelListWatchRefreshRequest { SessionId = _session.SessionId, WatchId = watchId, SkipCache = skipCache, ExpectedSelectionId = expectedSelectionId, PreserveExistingOnFailure = preserveExistingOnFailure };
-        return await CopilotClient.InvokeRpcAsync<SessionModelListWatchRefreshResult>(_session.Rpc, "session.model.listWatch.refresh", [request], cancellationToken);
-    }
-
-    /// <summary>Waits for the next outcome that the runtime publishes for the watch's current generation, including refreshes that credential, provider, or settings changes start. Returns no publication when the watch closes.</summary>
-    /// <param name="watchId">Identifier that `session.model.listWatch.open` returned to this connection.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The next published model-list outcome.</returns>
-    internal async Task<SessionModelListWatchNextOutcomeResult> NextOutcomeAsync(string watchId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(watchId);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelListWatchNextOutcomeRequest { SessionId = _session.SessionId, WatchId = watchId };
-        return await CopilotClient.InvokeRpcAsync<SessionModelListWatchNextOutcomeResult>(_session.Rpc, "session.model.listWatch.nextOutcome", [request], cancellationToken);
-    }
-
-    /// <summary>Starts polling the catalog until the account lists Copilot Free models, for at most three attempts. Statuses arrive through nextActivationStatus. Returns started false when an activation for the watch is already running.</summary>
-    /// <param name="watchId">Identifier that `session.model.listWatch.open` returned to this connection.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether a Copilot Free activation started.</returns>
-    internal async Task<SessionModelListWatchStartCopilotFreeActivationResult> StartCopilotFreeActivationAsync(string watchId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(watchId);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelListWatchStartCopilotFreeActivationRequest { SessionId = _session.SessionId, WatchId = watchId };
-        return await CopilotClient.InvokeRpcAsync<SessionModelListWatchStartCopilotFreeActivationResult>(_session.Rpc, "session.model.listWatch.startCopilotFreeActivation", [request], cancellationToken);
-    }
-
-    /// <summary>Waits for the next Copilot Free activation status of the watch. Returns no status when the watch closes.</summary>
-    /// <param name="watchId">Identifier that `session.model.listWatch.open` returned to this connection.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The next Copilot Free activation status.</returns>
-    internal async Task<SessionModelListWatchNextActivationStatusResult> NextActivationStatusAsync(string watchId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(watchId);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelListWatchNextActivationStatusRequest { SessionId = _session.SessionId, WatchId = watchId };
-        return await CopilotClient.InvokeRpcAsync<SessionModelListWatchNextActivationStatusResult>(_session.Rpc, "session.model.listWatch.nextActivationStatus", [request], cancellationToken);
-    }
-
-    /// <summary>Closes the watch, stops its background retries and activation, and releases its pending waits. Rejects a watch that is unknown, closed, or opened by another session or connection.</summary>
-    /// <param name="watchId">Identifier that `session.model.listWatch.open` returned to this connection.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task CloseAsync(string watchId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(watchId);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelListWatchCloseRequest { SessionId = _session.SessionId, WatchId = watchId };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.model.listWatch.close", [request], cancellationToken);
     }
 }
 
@@ -97443,42 +95140,6 @@ public sealed class GitHubAuthApi
         return await CopilotClient.InvokeRpcAsync<SessionAuthState?>(_session.Rpc, "session.gitHubAuth.resolveCurrentState", [request], cancellationToken);
     }
 
-    /// <summary>Resolves the account of the session's credential manager and applies it to the session's credentials, without changing the manager's selection. Returns its credential-source selection identity and credential-free metadata, or null when no account is available. A credential that the session does not accept is not reported as an error.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The resolved credential-owner state, or null when no account is available.</returns>
-    internal async Task<SessionAuthState?> ApplyCurrentStateAsync(CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new SessionGitHubAuthApplyCurrentStateRequest { SessionId = _session.SessionId };
-        return await CopilotClient.InvokeRpcAsync<SessionAuthState?>(_session.Rpc, "session.gitHubAuth.applyCurrentState", [request], cancellationToken);
-    }
-
-    /// <summary>Applies one account, resolved by the source session's credential manager, to this session's credentials, without changing any manager's selection. Fails when the source session cannot resolve the selection. Returns whether the session accepted the credential.</summary>
-    /// <param name="selectionId">Opaque credential-source identity from `account.getAllUsers` or a resolved auth state.</param>
-    /// <param name="sourceSessionId">Session whose credential manager resolves the selection, usually the session that reported it.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether the session accepted the selected account.</returns>
-    internal async Task<SessionGitHubAuthApplySelectionResult> ApplySelectionAsync(string selectionId, string sourceSessionId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(selectionId);
-        ArgumentNullException.ThrowIfNull(sourceSessionId);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionGitHubAuthApplySelectionRequest { SessionId = _session.SessionId, SelectionId = selectionId, SourceSessionId = sourceSessionId };
-        return await CopilotClient.InvokeRpcAsync<SessionGitHubAuthApplySelectionResult>(_session.Rpc, "session.gitHubAuth.applySelection", [request], cancellationToken);
-    }
-
-    /// <summary>Removes the credentials of a session that could not accept its selected account, so stale credentials cannot authorize later turns, and clears the credential manager's cache so a later lookup retries. Does not sign out the account.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task ClearCredentialsAsync(CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new SessionGitHubAuthClearCredentialsRequest { SessionId = _session.SessionId };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.gitHubAuth.clearCredentials", [request], cancellationToken);
-    }
-
     /// <summary>Gets all authentication accounts available to the internal session host.</summary>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
     /// <returns>Authentication accounts available to the internal session host.</returns>
@@ -97560,13 +95221,13 @@ public sealed class GitHubAuthApi
     }
 }
 
-/// <summary>Provides session-scoped Account APIs.</summary>
+/// <summary>Provides session-scoped Accounts APIs.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed class AccountApi
+public sealed class AccountsApi
 {
     private readonly CopilotSession _session;
 
-    internal AccountApi(CopilotSession session)
+    internal AccountsApi(CopilotSession session)
     {
         _session = session;
     }
@@ -97578,8 +95239,8 @@ public sealed class AccountApi
     {
         _session.ThrowIfDisposed();
 
-        var request = new SessionAccountGetActiveRequest { SessionId = _session.SessionId };
-        return await CopilotClient.InvokeRpcAsync<Account?>(_session.Rpc, "session.account.getActive", [request], cancellationToken);
+        var request = new SessionAccountsGetActiveRequest { SessionId = _session.SessionId };
+        return await CopilotClient.InvokeRpcAsync<Account?>(_session.Rpc, "session.accounts.getActive", [request], cancellationToken);
     }
 
     /// <summary>Gets validation errors from the most recent authentication attempt, not errors for a specific account.</summary>
@@ -97589,11 +95250,11 @@ public sealed class AccountApi
     {
         _session.ThrowIfDisposed();
 
-        var request = new SessionAccountLastErrorsRequest { SessionId = _session.SessionId };
-        return await CopilotClient.InvokeRpcAsync<IList<AuthValidationError>>(_session.Rpc, "session.account.lastErrors", [request], cancellationToken);
+        var request = new SessionAccountsLastErrorsRequest { SessionId = _session.SessionId };
+        return await CopilotClient.InvokeRpcAsync<IList<AuthValidationError>>(_session.Rpc, "session.accounts.lastErrors", [request], cancellationToken);
     }
 
-    /// <summary>Switches to an available saved account by accountId using its saved credentials. Does not select external credentials.</summary>
+    /// <summary>Switches to an available account by accountId. The runtime selects its credentials.</summary>
     /// <param name="accountId">Opaque account identifier from account.list. The runtime resolves the credential and checks its eligibility for this session.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
     public async Task SetActiveAsync(string accountId, CancellationToken cancellationToken = default)
@@ -97601,18 +95262,94 @@ public sealed class AccountApi
         ArgumentNullException.ThrowIfNull(accountId);
         _session.ThrowIfDisposed();
 
-        var request = new AccountSetActiveRequest { SessionId = _session.SessionId, AccountId = accountId };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.account.setActive", [request], cancellationToken);
+        var request = new AccountsSetActiveRequest { SessionId = _session.SessionId, AccountId = accountId };
+        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.accounts.setActive", [request], cancellationToken);
     }
 
     /// <summary>Logs out the session's active account without selecting a fallback. Removes runtime-owned credentials without deleting externally owned credentials. To remove another saved account, use account.logout.</summary>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    public async Task LogoutAsync(CancellationToken cancellationToken = default)
+    /// <returns>Whether other signed-in accounts remain. Returns false when there is no active account to log out.</returns>
+    public async Task<bool> LogoutAsync(CancellationToken cancellationToken = default)
     {
         _session.ThrowIfDisposed();
 
-        var request = new SessionAccountLogoutRequest { SessionId = _session.SessionId };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.account.logout", [request], cancellationToken);
+        var request = new SessionAccountsLogoutRequest { SessionId = _session.SessionId };
+        return await CopilotClient.InvokeRpcAsync<bool>(_session.Rpc, "session.accounts.logout", [request], cancellationToken);
+    }
+
+    /// <summary>Installs and persists a GitHub authentication token for the given host and login. This credential shape is specific to GitHub, not a general token setter for every authentication provider.</summary>
+    /// <param name="host">GitHub authentication host URL.</param>
+    /// <param name="login">GitHub login/username for the credential.</param>
+    /// <param name="token">GitHub authentication token to install.</param>
+    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
+    public async Task SetCredentialsAsync(string host, string login, string token, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        ArgumentNullException.ThrowIfNull(login);
+        ArgumentNullException.ThrowIfNull(token);
+        _session.ThrowIfDisposed();
+
+        var request = new AccountsSetCredentialsRequest { SessionId = _session.SessionId, Host = host, Login = login, Token = token };
+        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.accounts.setCredentials", [request], cancellationToken);
+    }
+
+    /// <summary>Login APIs.</summary>
+    public AccountsLoginApi Login =>
+        field ??
+        Interlocked.CompareExchange(ref field, new(_session), null) ??
+        field;
+}
+
+/// <summary>Provides session-scoped AccountsLogin APIs.</summary>
+[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
+public sealed class AccountsLoginApi
+{
+    private readonly CopilotSession _session;
+
+    internal AccountsLoginApi(CopilotSession session)
+    {
+        _session = session;
+    }
+
+    /// <summary>Begin an interactive login flow for a provider kind, optionally selecting how to authorize (`method`: `web` by default, or `device-code`), and return its opaque flow id and first step.</summary>
+    /// <param name="kind">The provider kind to sign in with.</param>
+    /// <param name="method">How to authorize: `web` (default) or `device-code`. Device code is offered for `githubDotCom` and `proxima`; `proxima` still asks for its host through `input-required` first.</param>
+    /// <param name="mode">Neutral identity-selection intent. Omitted is equivalent to default.</param>
+    /// <param name="accountId">Opaque accountId of a saved base identity returned by account.list. Valid only with default mode; consumers must not parse it.</param>
+    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
+    /// <returns>A started login flow: its opaque id and first step.</returns>
+    public async Task<AuthLoginBegun> BeginAsync(LoginProviderKind kind, AuthLoginMethod? method = null, AuthLoginMode? mode = null, string? accountId = null, CancellationToken cancellationToken = default)
+    {
+        _session.ThrowIfDisposed();
+
+        var request = new AuthLoginBeginRequest { SessionId = _session.SessionId, Kind = kind, Method = method, Mode = mode, AccountId = accountId };
+        return await CopilotClient.InvokeRpcAsync<AuthLoginBegun>(_session.Rpc, "session.accounts.login.begin", [request], cancellationToken);
+    }
+
+    /// <summary>Advance an in-flight login flow, optionally fulfilling an input-required step, and return the next step.</summary>
+    /// <param name="flowId">Opaque flow id from begin.</param>
+    /// <param name="input">Neutral input fulfilling a preceding input-required step (e.g. a GHEC host); ignored otherwise.</param>
+    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
+    /// <returns>One step in an interactive login flow. The consumer acts on the step and calls advance to proceed. Browser-open is encoded as two distinct steps by design: `open-url` is CONSUMER-driven (the provider surfaces the authorize URL and the consumer opens it — github.com/GHEC web), while `needs-interaction` is PROVIDER-driven (the provider opens the browser or broker UI itself and does not surface a URL — Entra). A device-code flow surfaces its one-time code as `device-code`; the consumer shows the code, may open the verification URI, and calls advance, which resolves once the user has authorized the device.</returns>
+    public async Task<AuthLoginStep> AdvanceAsync(string flowId, string? input = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(flowId);
+        _session.ThrowIfDisposed();
+
+        var request = new AuthLoginAdvanceRequest { SessionId = _session.SessionId, FlowId = flowId, Input = input };
+        return await CopilotClient.InvokeRpcAsync<AuthLoginStep>(_session.Rpc, "session.accounts.login.advance", [request], cancellationToken);
+    }
+
+    /// <summary>Cancel an in-flight login flow and release its resources.</summary>
+    /// <param name="flowId">Opaque flow id from begin.</param>
+    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
+    public async Task CancelAsync(string flowId, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(flowId);
+        _session.ThrowIfDisposed();
+
+        var request = new AuthLoginCancelRequest { SessionId = _session.SessionId, FlowId = flowId };
+        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.accounts.login.cancel", [request], cancellationToken);
     }
 }
 
@@ -99534,100 +97271,6 @@ public sealed class ConnectorsApi
         var request = new SessionConnectorsWithdrawProjectionRequest { SessionId = _session.SessionId };
         return await CopilotClient.InvokeRpcAsync<ConnectorStatus>(_session.Rpc, "session.connectors.withdrawProjection", [request], cancellationToken);
     }
-
-    /// <summary>GitHubCliAuthorization APIs.</summary>
-    internal ConnectorsGitHubCliAuthorizationApi GitHubCliAuthorization =>
-        field ??
-        Interlocked.CompareExchange(ref field, new(_session), null) ??
-        field;
-}
-
-/// <summary>Provides session-scoped ConnectorsGitHubCliAuthorization APIs.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class ConnectorsGitHubCliAuthorizationApi
-{
-    private readonly CopilotSession _session;
-
-    internal ConnectorsGitHubCliAuthorizationApi(CopilotSession session)
-    {
-        _session = session;
-    }
-
-    /// <summary>Starts `gh auth refresh` to add the Connector scopes to the session's current GitHub CLI account. The selection ID must match the session's current credential. The flow belongs to this connection, and closing the connection abandons it.</summary>
-    /// <param name="selectionId">Opaque selection ID of the session's current credential. The flow fails when the session uses another credential.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A started GitHub CLI scope expansion.</returns>
-    internal async Task<ConnectorGitHubCliAuthorizationBegun> BeginAsync(string selectionId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(selectionId);
-        _session.ThrowIfDisposed();
-
-        var request = new ConnectorGitHubCliAuthorizationBeginRequest { SessionId = _session.SessionId, SelectionId = selectionId };
-        return await CopilotClient.InvokeRpcAsync<ConnectorGitHubCliAuthorizationBegun>(_session.Rpc, "session.connectors.gitHubCliAuthorization.begin", [request], cancellationToken);
-    }
-
-    /// <summary>Reads the GitHub CLI instructions written so far. The output can contain a one-time code.</summary>
-    /// <param name="flowId">Flow ID returned by begin.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Transient GitHub CLI instructions.</returns>
-    internal async Task<ConnectorGitHubCliAuthorizationOutput> ReadOutputAsync(string flowId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(flowId);
-        _session.ThrowIfDisposed();
-
-        var request = new ConnectorGitHubCliAuthorizationRequest { SessionId = _session.SessionId, FlowId = flowId };
-        return await CopilotClient.InvokeRpcAsync<ConnectorGitHubCliAuthorizationOutput>(_session.Rpc, "session.connectors.gitHubCliAuthorization.readOutput", [request], cancellationToken);
-    }
-
-    /// <summary>Waits for GitHub CLI authorization to finish and verifies that gh still uses the original account. Returns the refreshed credential-source selection and credential-free identity. It does not change the session credential.</summary>
-    /// <param name="flowId">Flow ID returned by begin.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>One resolved credential owner's selection and credential-free identity.</returns>
-    internal async Task<SessionConnectorsGitHubCliAuthorizationCompleteResult> CompleteAsync(string flowId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(flowId);
-        _session.ThrowIfDisposed();
-
-        var request = new ConnectorGitHubCliAuthorizationRequest { SessionId = _session.SessionId, FlowId = flowId };
-        return await CopilotClient.InvokeRpcAsync<SessionConnectorsGitHubCliAuthorizationCompleteResult>(_session.Rpc, "session.connectors.gitHubCliAuthorization.complete", [request], cancellationToken);
-    }
-
-    /// <summary>Applies the verified GitHub CLI credential to the session. The flow ends when this succeeds.</summary>
-    /// <param name="flowId">Flow ID returned by begin.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task ApplyAsync(string flowId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(flowId);
-        _session.ThrowIfDisposed();
-
-        var request = new ConnectorGitHubCliAuthorizationRequest { SessionId = _session.SessionId, FlowId = flowId };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.connectors.gitHubCliAuthorization.apply", [request], cancellationToken);
-    }
-
-    /// <summary>Requests cancellation of a running GitHub CLI authorization. Call abandon to end the flow.</summary>
-    /// <param name="flowId">Flow ID returned by begin.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task CancelAsync(string flowId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(flowId);
-        _session.ThrowIfDisposed();
-
-        var request = new ConnectorGitHubCliAuthorizationRequest { SessionId = _session.SessionId, FlowId = flowId };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.connectors.gitHubCliAuthorization.cancel", [request], cancellationToken);
-    }
-
-    /// <summary>Ends the flow without applying it. When gh already rotated the credential, restores the session's previous credential if possible. Returns the credential the session was left on after an abandoned or failed apply, or null.</summary>
-    /// <param name="flowId">Flow ID returned by begin.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The resolved credential-owner state, or null when no account is available.</returns>
-    internal async Task<SessionAuthState?> AbandonAsync(string flowId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(flowId);
-        _session.ThrowIfDisposed();
-
-        var request = new ConnectorGitHubCliAuthorizationRequest { SessionId = _session.SessionId, FlowId = flowId };
-        return await CopilotClient.InvokeRpcAsync<SessionAuthState?>(_session.Rpc, "session.connectors.gitHubCliAuthorization.abandon", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides session-scoped ManagedSettings APIs.</summary>
@@ -100644,9 +98287,9 @@ public sealed class PermissionsApi
         _session = session;
     }
 
-    /// <summary>Replaces selected session permission fields, including rules, paths, URLs, exclusions, allow-all flags, user-authored judge instructions, bounded host-supplied advisory judge context, owner-authenticated session authority, host-bound targets, delegated user messages, and the owner's host-policy declaration for its own tools.</summary>
+    /// <summary>Replaces selected session permission fields, including rules, paths, URLs, exclusions, allow-all flags, user-authored judge instructions, bounded host-supplied advisory judge context, owner-authenticated session authority, and the owner's host-policy declaration for its own tools.</summary>
     /// <param name="approveAllToolPermissionRequests">If specified, sets whether tool permission requests are auto-approved without prompting. Omit to leave the current value unchanged.</param>
-    /// <param name="approveAllReadPermissionRequests">If specified, sets whether path/URL read permission requests are auto-approved; also serves as the fallback for read-only shell commands unless approveReadOnlyShellPermissionRequests is set. Omit to leave the current value unchanged.</param>
+    /// <param name="approveAllReadPermissionRequests">If specified, sets whether path/URL read permission requests are auto-approved. Omit to leave the current value unchanged.</param>
     /// <param name="rules">If specified, replaces the session's approved/denied permission rules. Omit to leave the current rules unchanged.</param>
     /// <param name="paths">If specified, replaces the session's path-permission policy. The runtime constructs the appropriate PathManager based on these inputs (rooted at the session's working directory). Omit to leave the current path policy unchanged.</param>
     /// <param name="urls">If specified, replaces the session's URL-permission policy. The runtime constructs a fresh DefaultUrlManager based on these inputs. Omit to leave the current URL policy unchanged.</param>
@@ -100656,16 +98299,13 @@ public sealed class PermissionsApi
     /// <param name="authenticatedAuthority">Optional owner-authenticated per-source update to lifecycle-fenced session authority. Active grants from all sources are rendered together, in source order, to the Assisted Permissions judge, which alone interprets their statements and scope. Only the owning non-extension session connection, bound to the current session generation, may replace or revoke authority. Omit to leave unchanged. Hard runtime controls, mandatory policy, and later human restrictions still take precedence. Session-scoped only; hosts must reapply after resume.</param>
     /// <param name="hostPolicyPermissionHandler">Declares whether this connection's registered permission handler applies non-human host policy to the tools and canvases this connection registered, and to extension launches a remembered consent covers. When true, unattended Assisted Autopilot sends permission requests for those tools, `open_canvas` and `invoke_canvas_action` requests whose target canvas this connection registered, and extension launches whose remembered consent the runtime verified but did not apply because the session is unattended, to the handler before runtime Assisted Approval or unattended fallback can settle them. All other requests, including shell commands, file access, URLs, tools or canvases registered by other connections or extensions, and extension launches without a remembered consent, keep runtime settlement. Managed policy and other runtime enforcement still take precedence. Only the session's owning non-extension connection may set this field. The declaration ends when that connection detaches or the session is resumed, so hosts must reapply it after resume. Omit to leave unchanged; false clears it. Without a declaration, registered handlers are not consulted during unattended Assisted Autopilot. Remote sessions are not supported.</param>
     /// <param name="hostPolicyPreCheck">Declares a non-prompting host-policy callback that the runtime may call before the Assisted Permissions judge for eligible path, read, and custom-tool requests. Only the owning non-extension connection may set it. False disables the declaration. Hosts must reapply after resume. Remote sessions are not supported.</param>
-    /// <param name="boundTargets">Replaces the session's host-bound targets: what a tool this connection registered with a `targetBinding` acts on when its call names no target. The runtime tells the Assisted Permissions judge which target such a call acts on; the binding authorizes nothing. Only the owning non-extension connection, bound to the current session generation, may set it, and only tools that connection registered use it. Omit to leave unchanged; null is invalid. Session-scoped only; hosts must reapply after resume. Requires `session.permissions.getCapabilities()` to report `boundTargets`. Remote sessions are not supported.</param>
-    /// <param name="approveReadOnlyShellPermissionRequests">If specified, sets whether read-only shell commands run without delegating to the permission handler in manual mode. Omit to leave unchanged (falls back to approveAllReadPermissionRequests when never explicitly set).</param>
-    /// <param name="delegatedUserMessages">Replaces or clears quoted user messages from a delegating session that the owning host authenticates as the user's own, verbatim and oldest first. The Assisted Permissions judge renders them as the user's own messages ordered ahead of this session's local human messages. Only the owning non-extension connection, bound to the current session generation, may set it. Non-empty updates are rejected once this session has any human messages of its own, or while an active `authenticatedAuthority` grant also quotes `userMessages`; an empty `messages` array clears active quotes. May not be combined with permission-service keys (`approveAllToolPermissionRequests`, `approveAllReadPermissionRequests`, `approveReadOnlyShellPermissionRequests`, `rules`, `paths`, `urls`, `additionalContentExclusionPolicies`) in the same configure call. Omit to leave unchanged; null is invalid. Session-scoped only; hosts must reapply after resume. Requires `session.permissions.getCapabilities()` to report `delegatedUserMessages`. Remote sessions are not supported.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
     /// <returns>Indicates whether the operation succeeded.</returns>
-    public async Task<PermissionsConfigureResult> ConfigureAsync(bool? approveAllToolPermissionRequests = null, bool? approveAllReadPermissionRequests = null, PermissionRulesSet? rules = null, PermissionPathsConfig? paths = null, PermissionUrlsConfig? urls = null, IList<PermissionsConfigureAdditionalContentExclusionPolicy>? additionalContentExclusionPolicies = null, string? assistedApprovalInstructions = null, PermissionsConfigureAssistedApprovalContext? assistedApprovalContext = null, AuthenticatedAuthorityUpdate? authenticatedAuthority = null, bool? hostPolicyPermissionHandler = null, PermissionsConfigureHostPolicyPreCheck? hostPolicyPreCheck = null, BoundTargetsUpdate? boundTargets = null, bool? approveReadOnlyShellPermissionRequests = null, DelegatedUserMessagesUpdate? delegatedUserMessages = null, CancellationToken cancellationToken = default)
+    public async Task<PermissionsConfigureResult> ConfigureAsync(bool? approveAllToolPermissionRequests = null, bool? approveAllReadPermissionRequests = null, PermissionRulesSet? rules = null, PermissionPathsConfig? paths = null, PermissionUrlsConfig? urls = null, IList<PermissionsConfigureAdditionalContentExclusionPolicy>? additionalContentExclusionPolicies = null, string? assistedApprovalInstructions = null, PermissionsConfigureAssistedApprovalContext? assistedApprovalContext = null, AuthenticatedAuthorityUpdate? authenticatedAuthority = null, bool? hostPolicyPermissionHandler = null, PermissionsConfigureHostPolicyPreCheck? hostPolicyPreCheck = null, CancellationToken cancellationToken = default)
     {
         _session.ThrowIfDisposed();
 
-        var request = new PermissionsConfigureParams { SessionId = _session.SessionId, ApproveAllToolPermissionRequests = approveAllToolPermissionRequests, ApproveAllReadPermissionRequests = approveAllReadPermissionRequests, Rules = rules, Paths = paths, Urls = urls, AdditionalContentExclusionPolicies = additionalContentExclusionPolicies, AssistedApprovalInstructions = assistedApprovalInstructions, AssistedApprovalContext = assistedApprovalContext, AuthenticatedAuthority = authenticatedAuthority, HostPolicyPermissionHandler = hostPolicyPermissionHandler, HostPolicyPreCheck = hostPolicyPreCheck, BoundTargets = boundTargets, ApproveReadOnlyShellPermissionRequests = approveReadOnlyShellPermissionRequests, DelegatedUserMessages = delegatedUserMessages };
+        var request = new PermissionsConfigureParams { SessionId = _session.SessionId, ApproveAllToolPermissionRequests = approveAllToolPermissionRequests, ApproveAllReadPermissionRequests = approveAllReadPermissionRequests, Rules = rules, Paths = paths, Urls = urls, AdditionalContentExclusionPolicies = additionalContentExclusionPolicies, AssistedApprovalInstructions = assistedApprovalInstructions, AssistedApprovalContext = assistedApprovalContext, AuthenticatedAuthority = authenticatedAuthority, HostPolicyPermissionHandler = hostPolicyPermissionHandler, HostPolicyPreCheck = hostPolicyPreCheck };
         return await CopilotClient.InvokeRpcAsync<PermissionsConfigureResult>(_session.Rpc, "session.permissions.configure", [request], cancellationToken);
     }
 
@@ -102148,14 +99788,13 @@ public sealed class NextActionPredictionApi
     /// <param name="requestId">For `applied` to a question or plan, its completed request ID. Mutually exclusive with `messageId`.</param>
     /// <param name="messageId">For `applied` to a message, the ordinary send's message ID. Report after its `user.message` event.</param>
     /// <param name="reason">Optional explanation for a dismissal, retained only in private learning.</param>
-    /// <param name="suggestedText">For `applied`, the suggestion's `text`, so the edits are measured even once the runtime no longer has the suggestion.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    public async Task ReportInteractionAsync(string suggestionId, NextActionInteractionAction action, string? requestId = null, string? messageId = null, string? reason = null, string? suggestedText = null, CancellationToken cancellationToken = default)
+    public async Task ReportInteractionAsync(string suggestionId, NextActionInteractionAction action, string? requestId = null, string? messageId = null, string? reason = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(suggestionId);
         _session.ThrowIfDisposed();
 
-        var request = new NextActionPredictionReportInteractionRequest { SessionId = _session.SessionId, SuggestionId = suggestionId, Action = action, RequestId = requestId, MessageId = messageId, Reason = reason, SuggestedText = suggestedText };
+        var request = new NextActionPredictionReportInteractionRequest { SessionId = _session.SessionId, SuggestionId = suggestionId, Action = action, RequestId = requestId, MessageId = messageId, Reason = reason };
         await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.nextActionPrediction.reportInteraction", [request], cancellationToken);
     }
 
@@ -102175,17 +99814,6 @@ public sealed class NextActionPredictionApi
 
         var request = new NextActionPredictionUpdateInputRequest { SessionId = _session.SessionId, InputId = inputId, Version = version, Length = length, Focused = focused, RequestId = requestId, QuestionId = questionId, Text = text };
         await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.nextActionPrediction.updateInput", [request], cancellationToken);
-    }
-
-    /// <summary>Asks for a Next Action Prediction suggestion now: a reply while the agent waits, a steer while it works, or the rest of what the user is typing. Report the input with `updateInput` first. Waits for the prediction, whose suggestion is also published in `next_action_prediction.changed`.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>What came of a `suggest` request: a suggestion's `id`, or why there is none. The suggestion is also in `next_action_prediction.changed`.</returns>
-    public async Task<NextActionPredictionSuggestResult> SuggestAsync(CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new SessionNextActionPredictionSuggestRequest { SessionId = _session.SessionId };
-        return await CopilotClient.InvokeRpcAsync<NextActionPredictionSuggestResult>(_session.Rpc, "session.nextActionPrediction.suggest", [request], cancellationToken);
     }
 
     /// <summary>Replaces the host client's typed external-session context for this session's Next Action Prediction. The data stays in memory until replaced or the session ends.</summary>
@@ -103725,13 +101353,11 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(AbortResult))]
 [JsonSerializable(typeof(Account))]
 [JsonSerializable(typeof(AccountAllUsers))]
-[JsonSerializable(typeof(AccountAuthenticateAdvanceRequest))]
-[JsonSerializable(typeof(AccountAuthenticateBeginRequest))]
-[JsonSerializable(typeof(AccountAuthenticateFlow))]
-[JsonSerializable(typeof(AccountAuthenticateStep))]
-[JsonSerializable(typeof(AccountCredentialSessionRequest))]
 [JsonSerializable(typeof(AccountDescribeAuthInfoRequest))]
 [JsonSerializable(typeof(AccountDescribeAuthInfoResult))]
+[JsonSerializable(typeof(AccountDeviceCodeLoginAdvanceRequest))]
+[JsonSerializable(typeof(AccountDeviceCodeLoginBeginRequest))]
+[JsonSerializable(typeof(AccountDeviceCodeLoginRequest))]
 [JsonSerializable(typeof(AccountGetCurrentAuthResult))]
 [JsonSerializable(typeof(AccountGetGistSupportRequest))]
 [JsonSerializable(typeof(AccountGetGistSupportResult))]
@@ -103747,14 +101373,13 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(AccountLoginRequest))]
 [JsonSerializable(typeof(AccountLoginResult))]
 [JsonSerializable(typeof(AccountLogoutRequest))]
+[JsonSerializable(typeof(AccountLogoutResult))]
 [JsonSerializable(typeof(AccountQuotaSnapshot))]
 [JsonSerializable(typeof(AccountRelayBootstrapConfig))]
-[JsonSerializable(typeof(AccountSetActiveRequest))]
 [JsonSerializable(typeof(AccountSubscribeCopilotFreeRequest))]
 [JsonSerializable(typeof(AccountSubscribeCopilotFreeResult))]
-[JsonSerializable(typeof(AccountWebReauthorizeAdvanceRequest))]
-[JsonSerializable(typeof(AccountWebReauthorizeBeginRequest))]
-[JsonSerializable(typeof(AccountWebReauthorizeRequest))]
+[JsonSerializable(typeof(AccountsSetActiveRequest))]
+[JsonSerializable(typeof(AccountsSetCredentialsRequest))]
 [JsonSerializable(typeof(AcpServeRequest))]
 [JsonSerializable(typeof(AgentAvailableSnapshotResult))]
 [JsonSerializable(typeof(AgentDiscoveryPath))]
@@ -103849,7 +101474,10 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(AuthIdentityMetadata))]
 [JsonSerializable(typeof(AuthInfo))]
 [JsonSerializable(typeof(AuthLoginAccount))]
+[JsonSerializable(typeof(AuthLoginAdvanceRequest))]
+[JsonSerializable(typeof(AuthLoginBeginRequest))]
 [JsonSerializable(typeof(AuthLoginBegun))]
+[JsonSerializable(typeof(AuthLoginCancelRequest))]
 [JsonSerializable(typeof(AuthLoginResultDto))]
 [JsonSerializable(typeof(AuthLoginStep))]
 [JsonSerializable(typeof(AuthProviderDescriptor))]
@@ -103892,8 +101520,6 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(AzureMlResolveRequest))]
 [JsonSerializable(typeof(AzureMlResolveResult))]
 [JsonSerializable(typeof(AzureMlStatusRequest))]
-[JsonSerializable(typeof(BoundTargets))]
-[JsonSerializable(typeof(BoundTargetsUpdate))]
 [JsonSerializable(typeof(BuiltInModelCatalog))]
 [JsonSerializable(typeof(BuiltInModelCatalogEntry))]
 [JsonSerializable(typeof(BuiltinAgentSummary))]
@@ -103947,8 +101573,6 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(CatalogRecommendRequest))]
 [JsonSerializable(typeof(CatalogReferenceInstallationOutcome))]
 [JsonSerializable(typeof(CatalogReferenceInstallationResult))]
-[JsonSerializable(typeof(CatalogReleasableHandle))]
-[JsonSerializable(typeof(CatalogReleaseHandlesRequest))]
 [JsonSerializable(typeof(CatalogResourceGeneratedFeedResult))]
 [JsonSerializable(typeof(CatalogResourceSavedFeedResult))]
 [JsonSerializable(typeof(CatalogSavedFeedDescription))]
@@ -104033,11 +101657,6 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(ConnectorDiscoveryCapabilities))]
 [JsonSerializable(typeof(ConnectorDiscoveryCatalogEntry))]
 [JsonSerializable(typeof(ConnectorDiscoveryCatalogResult))]
-[JsonSerializable(typeof(ConnectorEndpoints))]
-[JsonSerializable(typeof(ConnectorGitHubCliAuthorizationBeginRequest))]
-[JsonSerializable(typeof(ConnectorGitHubCliAuthorizationBegun))]
-[JsonSerializable(typeof(ConnectorGitHubCliAuthorizationOutput))]
-[JsonSerializable(typeof(ConnectorGitHubCliAuthorizationRequest))]
 [JsonSerializable(typeof(ConnectorReconcileRequest))]
 [JsonSerializable(typeof(ConnectorRuntimeStatus))]
 [JsonSerializable(typeof(ConnectorSessionAccount))]
@@ -104066,7 +101685,6 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(DebugCollectLogsCollectedEntry))]
 [JsonSerializable(typeof(DebugCollectLogsDestination))]
 [JsonSerializable(typeof(DebugCollectLogsEntry))]
-[JsonSerializable(typeof(DebugCollectLogsForHostRequest))]
 [JsonSerializable(typeof(DebugCollectLogsInclude))]
 [JsonSerializable(typeof(DebugCollectLogsRequest))]
 [JsonSerializable(typeof(DebugCollectLogsResult))]
@@ -104085,7 +101703,6 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(DecisionViolation))]
 [JsonSerializable(typeof(DecisionsAskRequest))]
 [JsonSerializable(typeof(DecisionsAskResult))]
-[JsonSerializable(typeof(DelegatedUserMessagesUpdate))]
 [JsonSerializable(typeof(DiagnosticEntry))]
 [JsonSerializable(typeof(DiagnosticSourcesConfiguration))]
 [JsonSerializable(typeof(DiagnosticsConfiguration))]
@@ -104151,13 +101768,11 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(FeatureFlagsResolveRequest))]
 [JsonSerializable(typeof(FeatureFlagsResolveStartupGatesRequest))]
 [JsonSerializable(typeof(FeedbackUploadCancelResult))]
-[JsonSerializable(typeof(FeedbackUploadConfigurationResult))]
 [JsonSerializable(typeof(FeedbackUploadOperationRequest))]
 [JsonSerializable(typeof(FeedbackUploadOutcome))]
 [JsonSerializable(typeof(FeedbackUploadProgress))]
 [JsonSerializable(typeof(FeedbackUploadReadRequest))]
 [JsonSerializable(typeof(FeedbackUploadSnapshot))]
-[JsonSerializable(typeof(FeedbackUploadStartForAccountRequest))]
 [JsonSerializable(typeof(FeedbackUploadStartRequest))]
 [JsonSerializable(typeof(FetchCancelRequest))]
 [JsonSerializable(typeof(FetchCancelResult))]
@@ -104390,7 +102005,6 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(IList<QuotaWarningProjection>))]
 [JsonSerializable(typeof(IList<SessionAuthStatus>))]
 [JsonSerializable(typeof(IList<SessionsClientMetadataEntry>))]
-[JsonSerializable(typeof(IList<bool>))]
 [JsonSerializable(typeof(ImageToolModel))]
 [JsonSerializable(typeof(ImageToolModelPricing))]
 [JsonSerializable(typeof(ImportDiagnostic))]
@@ -104457,14 +102071,11 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(LogRequest))]
 [JsonSerializable(typeof(LogResult))]
 [JsonSerializable(typeof(LoggedInUser))]
-[JsonSerializable(typeof(LoggingFileAhpPathRequest))]
-[JsonSerializable(typeof(LoggingFileAhpPathResult))]
 [JsonSerializable(typeof(LoggingFileCloseRequest))]
 [JsonSerializable(typeof(LoggingFileFlushRequest))]
 [JsonSerializable(typeof(LoggingFileOpenRequest))]
 [JsonSerializable(typeof(LoggingFileOpenResult))]
 [JsonSerializable(typeof(LoggingFileWriteRequest))]
-[JsonSerializable(typeof(LoggingRuntimeForwardRequest))]
 [JsonSerializable(typeof(LspConfigurationProblem))]
 [JsonSerializable(typeof(LspInitializeRequest))]
 [JsonSerializable(typeof(LspListRequest))]
@@ -104667,13 +102278,7 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(McpRegisterExternalClientRequest))]
 [JsonSerializable(typeof(McpRegistryCancelRequest))]
 [JsonSerializable(typeof(McpRegistryCancelResult))]
-[JsonSerializable(typeof(McpRegistryFilterConfigRequest))]
-[JsonSerializable(typeof(McpRegistryFilterConfigResult))]
-[JsonSerializable(typeof(McpRegistryPolicy))]
-[JsonSerializable(typeof(McpRegistryPolicyLog))]
 [JsonSerializable(typeof(McpRegistryRequestIdResult))]
-[JsonSerializable(typeof(McpRegistryResolvePolicyRequest))]
-[JsonSerializable(typeof(McpRegistryResolvePolicyResult))]
 [JsonSerializable(typeof(McpRegistrySearchRequest))]
 [JsonSerializable(typeof(McpRegistrySearchResult))]
 [JsonSerializable(typeof(McpReleaseSessionDisableRequest))]
@@ -104785,10 +102390,6 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(ModelInitializeReasoningSummariesRequest))]
 [JsonSerializable(typeof(ModelInitializeReasoningSummariesResult))]
 [JsonSerializable(typeof(ModelList))]
-[JsonSerializable(typeof(ModelListWatchActivationStatus))]
-[JsonSerializable(typeof(ModelListWatchError))]
-[JsonSerializable(typeof(ModelListWatchOutcome))]
-[JsonSerializable(typeof(ModelListWatchPublication))]
 [JsonSerializable(typeof(ModelLoadAuthorizationError))]
 [JsonSerializable(typeof(ModelMessage))]
 [JsonSerializable(typeof(ModelPickerPersistenceRequest))]
@@ -104866,7 +102467,6 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(NextActionPredictionOptions))]
 [JsonSerializable(typeof(NextActionPredictionReportInteractionRequest))]
 [JsonSerializable(typeof(NextActionPredictionReportSessionsRequest))]
-[JsonSerializable(typeof(NextActionPredictionSuggestResult))]
 [JsonSerializable(typeof(NextActionPredictionUpdateInputRequest))]
 [JsonSerializable(typeof(NextActionReportedSession))]
 [JsonSerializable(typeof(NextActionReportedTurn))]
@@ -105029,8 +102629,6 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(ProcessLoginPolicyContext))]
 [JsonSerializable(typeof(ProtocolExternalToolDefinition))]
 [JsonSerializable(typeof(ProtocolExternalToolNamespace))]
-[JsonSerializable(typeof(ProtocolExternalToolTargetArguments))]
-[JsonSerializable(typeof(ProtocolExternalToolTargetBinding))]
 [JsonSerializable(typeof(ProtocolImageGenerationOptions))]
 [JsonSerializable(typeof(ProtocolMarkerSectionOverride))]
 [JsonSerializable(typeof(ProtocolProgrammaticToolCallingOptions))]
@@ -105067,7 +102665,6 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(ProvidersResolveContextResult))]
 [JsonSerializable(typeof(ProvidersSourceAddModelRequest))]
 [JsonSerializable(typeof(ProvidersSourceAddModelResult))]
-[JsonSerializable(typeof(PullRequestTarget))]
 [JsonSerializable(typeof(PushAttachment))]
 [JsonSerializable(typeof(PushAttachmentFileLineRange))]
 [JsonSerializable(typeof(PushAttachmentGitHubFileDiffSide))]
@@ -105168,7 +102765,6 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(RepositoryAllowedModelPolicy))]
 [JsonSerializable(typeof(RepositoryDisabledNamesRequest))]
 [JsonSerializable(typeof(RepositoryDisabledNamesResult))]
-[JsonSerializable(typeof(RepositoryTarget))]
 [JsonSerializable(typeof(ResearchListReportsResult))]
 [JsonSerializable(typeof(ResearchStoredReport))]
 [JsonSerializable(typeof(ResponseFormat))]
@@ -105290,9 +102886,9 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(ServerInstructionSourceList))]
 [JsonSerializable(typeof(ServerSkill))]
 [JsonSerializable(typeof(ServerSkillList))]
-[JsonSerializable(typeof(SessionAccountGetActiveRequest))]
-[JsonSerializable(typeof(SessionAccountLastErrorsRequest))]
-[JsonSerializable(typeof(SessionAccountLogoutRequest))]
+[JsonSerializable(typeof(SessionAccountsGetActiveRequest))]
+[JsonSerializable(typeof(SessionAccountsLastErrorsRequest))]
+[JsonSerializable(typeof(SessionAccountsLogoutRequest))]
 [JsonSerializable(typeof(SessionActivity))]
 [JsonSerializable(typeof(SessionAgentDeselectRequest))]
 [JsonSerializable(typeof(SessionAgentGetAvailableSnapshotRequest))]
@@ -105323,7 +102919,6 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(SessionConnectorsGetAccountRequest))]
 [JsonSerializable(typeof(SessionConnectorsGetCapabilitiesRequest))]
 [JsonSerializable(typeof(SessionConnectorsGetStatusRequest))]
-[JsonSerializable(typeof(SessionConnectorsGitHubCliAuthorizationCompleteResult))]
 [JsonSerializable(typeof(SessionConnectorsWithdrawProjectionRequest))]
 [JsonSerializable(typeof(SessionContext))]
 [JsonSerializable(typeof(SessionCustomizationsGetPolicyRequest))]
@@ -105388,10 +102983,6 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(SessionFsStatResult))]
 [JsonSerializable(typeof(SessionFsWriteFileBytesRequest))]
 [JsonSerializable(typeof(SessionFsWriteFileRequest))]
-[JsonSerializable(typeof(SessionGitHubAuthApplyCurrentStateRequest))]
-[JsonSerializable(typeof(SessionGitHubAuthApplySelectionRequest))]
-[JsonSerializable(typeof(SessionGitHubAuthApplySelectionResult))]
-[JsonSerializable(typeof(SessionGitHubAuthClearCredentialsRequest))]
 [JsonSerializable(typeof(SessionGitHubAuthGetAllAuthAvailableRequest))]
 [JsonSerializable(typeof(SessionGitHubAuthGetCurrentAuthInfoRequest))]
 [JsonSerializable(typeof(SessionGitHubAuthGetStatusRequest))]
@@ -105521,8 +103112,6 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(SessionModelDescribeClientCatalogResult))]
 [JsonSerializable(typeof(SessionModelDescribeLoadErrorRequest))]
 [JsonSerializable(typeof(SessionModelDescribeLoadErrorResult))]
-[JsonSerializable(typeof(SessionModelEnablePolicyRequest))]
-[JsonSerializable(typeof(SessionModelEnablePolicyResult))]
 [JsonSerializable(typeof(SessionModelGenerateBranchSlugRequest))]
 [JsonSerializable(typeof(SessionModelGenerateBranchSlugResult))]
 [JsonSerializable(typeof(SessionModelGetComplementaryCriticRequest))]
@@ -105538,18 +103127,6 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(SessionModelList))]
 [JsonSerializable(typeof(SessionModelListRequest))]
 [JsonSerializable(typeof(SessionModelListRequestWithSession))]
-[JsonSerializable(typeof(SessionModelListWatchCloseRequest))]
-[JsonSerializable(typeof(SessionModelListWatchNextActivationStatusRequest))]
-[JsonSerializable(typeof(SessionModelListWatchNextActivationStatusResult))]
-[JsonSerializable(typeof(SessionModelListWatchNextOutcomeRequest))]
-[JsonSerializable(typeof(SessionModelListWatchNextOutcomeResult))]
-[JsonSerializable(typeof(SessionModelListWatchOpenRequest))]
-[JsonSerializable(typeof(SessionModelListWatchOpenResult))]
-[JsonSerializable(typeof(SessionModelListWatchRefreshRequest))]
-[JsonSerializable(typeof(SessionModelListWatchRefreshResult))]
-[JsonSerializable(typeof(SessionModelListWatchStartCopilotFreeActivationRequest))]
-[JsonSerializable(typeof(SessionModelListWatchStartCopilotFreeActivationResult))]
-[JsonSerializable(typeof(SessionModelListWatchUpdateContextRequest))]
 [JsonSerializable(typeof(SessionModelPriceCategory))]
 [JsonSerializable(typeof(SessionModelRefinePromptRequest))]
 [JsonSerializable(typeof(SessionModelRefinePromptResult))]
@@ -105561,7 +103138,6 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(SessionNameGenerateResult))]
 [JsonSerializable(typeof(SessionNameGetRequest))]
 [JsonSerializable(typeof(SessionNameMatch))]
-[JsonSerializable(typeof(SessionNextActionPredictionSuggestRequest))]
 [JsonSerializable(typeof(SessionOpenAgentOptions))]
 [JsonSerializable(typeof(SessionOpenEventOptions))]
 [JsonSerializable(typeof(SessionOpenExecutionOptions))]
@@ -105711,7 +103287,6 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(SessionSkillsReloadRequest))]
 [JsonSerializable(typeof(SessionSkillsSourceGetDiagnosticsRequest))]
 [JsonSerializable(typeof(SessionSuspendRequest))]
-[JsonSerializable(typeof(SessionSuspendRequestWithSession))]
 [JsonSerializable(typeof(SessionTaskAnalyticsFlushBeforeExitRequest))]
 [JsonSerializable(typeof(SessionTasksGetCurrentPromotableRequest))]
 [JsonSerializable(typeof(SessionTasksListRequest))]
@@ -105774,18 +103349,10 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(SessionsFindByPrefixResult))]
 [JsonSerializable(typeof(SessionsFindByTaskIDRequest))]
 [JsonSerializable(typeof(SessionsFindByTaskIDResult))]
-[JsonSerializable(typeof(SessionsForgeProposalsBeginRequest))]
-[JsonSerializable(typeof(SessionsForgeProposalsBeginResult))]
-[JsonSerializable(typeof(SessionsForgeProposalsBinaryBeforeRequest))]
-[JsonSerializable(typeof(SessionsForgeProposalsBinaryBeforeResult))]
 [JsonSerializable(typeof(SessionsForgeProposalsFailStaleRequest))]
 [JsonSerializable(typeof(SessionsForgeProposalsFailStaleResult))]
-[JsonSerializable(typeof(SessionsForgeProposalsListRequest))]
-[JsonSerializable(typeof(SessionsForgeProposalsListResult))]
 [JsonSerializable(typeof(SessionsForgeProposalsReconcileRequest))]
 [JsonSerializable(typeof(SessionsForgeProposalsReconcileResult))]
-[JsonSerializable(typeof(SessionsForgeProposalsTransitionRequest))]
-[JsonSerializable(typeof(SessionsForgeProposalsTransitionResult))]
 [JsonSerializable(typeof(SessionsForgeProposalsWorkspaceBeforeRequest))]
 [JsonSerializable(typeof(SessionsForgeProposalsWorkspaceBeforeResult))]
 [JsonSerializable(typeof(SessionsForkRequest))]
@@ -105825,8 +103392,6 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(SessionsReleaseLockResult))]
 [JsonSerializable(typeof(SessionsReloadPluginHooksRequest))]
 [JsonSerializable(typeof(SessionsReloadPluginHooksResult))]
-[JsonSerializable(typeof(SessionsReserveNewRequest))]
-[JsonSerializable(typeof(SessionsReserveNewResult))]
 [JsonSerializable(typeof(SessionsSaveRequest))]
 [JsonSerializable(typeof(SessionsSaveResult))]
 [JsonSerializable(typeof(SessionsSetAdditionalPluginsRequest))]

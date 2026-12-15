@@ -167,17 +167,17 @@ class GeneratedBuilderEvolutionTest {
                 Path.of(com.microsoft.copilot.generated.rpc.TaskBlocker.class.getProtectionDomain().getCodeSource()
                         .getLocation().toURI()))
                 .strip().split("\\R");
-        assertEquals(13, output.length);
-        assertEquals(JSON.readTree("{\"answer\":\"yes\",\"wasFreeform\":true}"), JSON.readTree(output[7]));
+        assertEquals(14, output.length);
+        assertEquals(JSON.readTree("{\"answer\":\"yes\",\"wasFreeform\":true}"), JSON.readTree(output[8]));
         assertEquals(JSON.readTree("{\"requestId\":\"input\",\"answer\":\"yes\",\"wasFreeform\":true}"),
-                JSON.readTree(output[8]));
+                JSON.readTree(output[9]));
         assertEquals(JSON.readTree(
                 "{\"requestId\":\"input\",\"question\":\"Question?\",\"choices\":[\"yes\"],\"allowFreeform\":true,\"toolCallId\":\"tool\"}"),
-                JSON.readTree(output[9]));
-        assertEquals(JSON.readTree("{\"requestId\":\"input\",\"action\":\"accept\",\"content\":{\"screenshot\":\"\"}}"),
                 JSON.readTree(output[10]));
-        assertEquals(JSON.readTree("{\"requestId\":\"input\",\"toolCallId\":\"tool\",\"message\":\"Question?\"}"),
+        assertEquals(JSON.readTree("{\"requestId\":\"input\",\"action\":\"accept\",\"content\":{\"screenshot\":\"\"}}"),
                 JSON.readTree(output[11]));
+        assertEquals(JSON.readTree("{\"requestId\":\"input\",\"toolCallId\":\"tool\",\"message\":\"Question?\"}"),
+                JSON.readTree(output[12]));
         JsonNode skill = JSON.readTree(output[0]);
         assertEquals("example", skill.path("name").asText());
         assertEquals("content", skill.path("content").asText());
@@ -213,6 +213,9 @@ class GeneratedBuilderEvolutionTest {
         assertTrue(marketplace.path("managed").asBoolean());
         assertEquals(JSON.readTree("false"), marketplace.get("available"));
         assertFalse(marketplace.has("team"));
+        JsonNode login = JSON.readTree(output[6]);
+        assertEquals("legacy-flow", login.path("flowId").asText());
+        assertEquals("awaiting", login.path("step").path("kind").asText());
         assertEquals(JSON.readTree("""
                 {
                   "sessionId": "snapshot-session",
@@ -230,7 +233,7 @@ class GeneratedBuilderEvolutionTest {
                   "sessionLimits": null,
                   "workspace": null
                 }
-                """), JSON.readTree(output[6]));
+                """), JSON.readTree(output[7]));
         assertEquals(JSON.readTree("""
                 {
                   "name": "legacy-command",
@@ -242,7 +245,7 @@ class GeneratedBuilderEvolutionTest {
                   "experimental": false,
                   "schedulable": true
                 }
-                """), JSON.readTree(output[12]));
+                """), JSON.readTree(output[13]));
         assertEquals(before, sha256(bytecode));
     }
 

@@ -3011,8 +3011,6 @@ class SessionFusionResolvedData:
     scores: FusionScores | None = None
     # Experimental: this field is part of an experimental API and may change or be removed.
     selected_rule_id: str | None = None
-    # Experimental: this field is part of an experimental API and may change or be removed.
-    router_arm: str | None = None
 
     @staticmethod
     def from_dict(obj: Any) -> "SessionFusionResolvedData":
@@ -3044,7 +3042,6 @@ class SessionFusionResolvedData:
         rule_name = from_union([from_none, from_str], obj.get("ruleName"))
         scores = from_union([from_none, FusionScores.from_dict], obj.get("scores"))
         selected_rule_id = from_union([from_none, from_str], obj.get("selectedRuleId"))
-        router_arm = from_union([from_none, from_str], obj.get("routerArm"))
         return SessionFusionResolvedData(
             contract_version=contract_version,
             fallback_model=fallback_model,
@@ -3073,7 +3070,6 @@ class SessionFusionResolvedData:
             rule_name=rule_name,
             scores=scores,
             selected_rule_id=selected_rule_id,
-            router_arm=router_arm,
         )
 
     def to_dict(self) -> dict:
@@ -3122,8 +3118,6 @@ class SessionFusionResolvedData:
             result["scores"] = from_union([from_none, lambda x: to_class(FusionScores, x)], self.scores)
         if self.selected_rule_id is not None:
             result["selectedRuleId"] = from_union([from_none, from_str], self.selected_rule_id)
-        if self.router_arm is not None:
-            result["routerArm"] = from_union([from_none, from_str], self.router_arm)
         return result
 
 
@@ -8389,8 +8383,6 @@ class ModelCallFailureData:
     transport_error_phase: str | None = field(default=None, kw_only=True)
     transport_failure_class: str | None = field(default=None, kw_only=True)
     transport_network_error_code: str | None = field(default=None, kw_only=True)
-    websocket_attempt_disposition: str | None = field(default=None, kw_only=True)
-    websocket_connection_reused: bool | None = field(default=None, kw_only=True)
     websocket_fallback_after: timedelta | None = None
     websocket_fallback_close_code: int | None = None
     websocket_fallback_error_kind: ModelCallWebSocketFallbackErrorKind | None = None
@@ -8398,8 +8390,6 @@ class ModelCallFailureData:
     websocket_fallback_reconnect_attempted: bool | None = None
     websocket_fallback_started_this_call: bool | None = None
     websocket_fallback_status_code: int | None = None
-    websocket_saw_response_created: bool | None = field(default=None, kw_only=True)
-    websocket_streamed_to_consumer: bool | None = field(default=None, kw_only=True)
 
     @staticmethod
     def from_dict(obj: Any) -> "ModelCallFailureData":
@@ -8453,8 +8443,6 @@ class ModelCallFailureData:
         transport_error_phase = from_union([from_none, from_str], obj.get("transportErrorPhase"))
         transport_failure_class = from_union([from_none, from_str], obj.get("transportFailureClass"))
         transport_network_error_code = from_union([from_none, from_str], obj.get("transportNetworkErrorCode"))
-        websocket_attempt_disposition = from_union([from_none, from_str], obj.get("websocketAttemptDisposition"))
-        websocket_connection_reused = from_union([from_none, from_bool], obj.get("websocketConnectionReused"))
         websocket_fallback_after = from_union([from_none, from_timedelta], obj.get("websocketFallbackAfterMs"))
         websocket_fallback_close_code = from_union([from_none, from_int], obj.get("websocketFallbackCloseCode"))
         websocket_fallback_error_kind = from_union([from_none, lambda x: parse_enum(ModelCallWebSocketFallbackErrorKind, x)], obj.get("websocketFallbackErrorKind"))
@@ -8462,8 +8450,6 @@ class ModelCallFailureData:
         websocket_fallback_reconnect_attempted = from_union([from_none, from_bool], obj.get("websocketFallbackReconnectAttempted"))
         websocket_fallback_started_this_call = from_union([from_none, from_bool], obj.get("websocketFallbackStartedThisCall"))
         websocket_fallback_status_code = from_union([from_none, from_int], obj.get("websocketFallbackStatusCode"))
-        websocket_saw_response_created = from_union([from_none, from_bool], obj.get("websocketSawResponseCreated"))
-        websocket_streamed_to_consumer = from_union([from_none, from_bool], obj.get("websocketStreamedToConsumer"))
         return ModelCallFailureData(
             source=source,
             api_call_id=api_call_id,
@@ -8514,8 +8500,6 @@ class ModelCallFailureData:
             transport_error_phase=transport_error_phase,
             transport_failure_class=transport_failure_class,
             transport_network_error_code=transport_network_error_code,
-            websocket_attempt_disposition=websocket_attempt_disposition,
-            websocket_connection_reused=websocket_connection_reused,
             websocket_fallback_after=websocket_fallback_after,
             websocket_fallback_close_code=websocket_fallback_close_code,
             websocket_fallback_error_kind=websocket_fallback_error_kind,
@@ -8523,8 +8507,6 @@ class ModelCallFailureData:
             websocket_fallback_reconnect_attempted=websocket_fallback_reconnect_attempted,
             websocket_fallback_started_this_call=websocket_fallback_started_this_call,
             websocket_fallback_status_code=websocket_fallback_status_code,
-            websocket_saw_response_created=websocket_saw_response_created,
-            websocket_streamed_to_consumer=websocket_streamed_to_consumer,
         )
 
     def to_dict(self) -> dict:
@@ -8626,10 +8608,6 @@ class ModelCallFailureData:
             result["transportFailureClass"] = from_union([from_none, from_str], self.transport_failure_class)
         if self.transport_network_error_code is not None:
             result["transportNetworkErrorCode"] = from_union([from_none, from_str], self.transport_network_error_code)
-        if self.websocket_attempt_disposition is not None:
-            result["websocketAttemptDisposition"] = from_union([from_none, from_str], self.websocket_attempt_disposition)
-        if self.websocket_connection_reused is not None:
-            result["websocketConnectionReused"] = from_union([from_none, from_bool], self.websocket_connection_reused)
         if self.websocket_fallback_after is not None:
             result["websocketFallbackAfterMs"] = from_union([from_none, to_timedelta_int], self.websocket_fallback_after)
         if self.websocket_fallback_close_code is not None:
@@ -8644,10 +8622,6 @@ class ModelCallFailureData:
             result["websocketFallbackStartedThisCall"] = from_union([from_none, from_bool], self.websocket_fallback_started_this_call)
         if self.websocket_fallback_status_code is not None:
             result["websocketFallbackStatusCode"] = from_union([from_none, to_int], self.websocket_fallback_status_code)
-        if self.websocket_saw_response_created is not None:
-            result["websocketSawResponseCreated"] = from_union([from_none, from_bool], self.websocket_saw_response_created)
-        if self.websocket_streamed_to_consumer is not None:
-            result["websocketStreamedToConsumer"] = from_union([from_none, from_bool], self.websocket_streamed_to_consumer)
         return result
 
 

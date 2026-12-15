@@ -24,14 +24,10 @@ public final class SessionConnectorsApi {
     private final RpcCaller caller;
     private final String sessionId;
 
-    /** API methods for the {@code connectors.gitHubCliAuthorization} sub-namespace. */
-    final SessionConnectorsGitHubCliAuthorizationApi gitHubCliAuthorization;
-
     /** @param caller the RPC transport function */
     SessionConnectorsApi(RpcCaller caller, String sessionId) {
         this.caller = caller;
         this.sessionId = sessionId;
-        this.gitHubCliAuthorization = new SessionConnectorsGitHubCliAuthorizationApi(caller, sessionId);
     }
 
     /**

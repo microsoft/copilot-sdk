@@ -1,14 +1,17 @@
 //! Repository-private construction for the native CLI, not a published SDK mode.
 
 use std::collections::{HashMap, HashSet};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::{Arc, Weak};
 
 use parking_lot::Mutex;
 use serde_json::Value;
 use tokio::sync::mpsc;
+use tracing::Instrument;
 
-use crate::{Client, ClientOptions, Error, ErrorKind, RuntimeConnection};
+use crate::{
+    Client, ClientOptions, Error, ErrorKind, InProcessProtocolConnection, RuntimeConnection,
+};
 
 /// A runtime notification from the CLI's existing SDK connection.
 pub struct Notification {
@@ -32,11 +35,6 @@ impl NotificationSubscription {
     /// consume a frame or remove the subscription.
     pub async fn next(&mut self) -> Option<Notification> {
         self.receiver.recv().await
-    }
-
-    /// The number of frames already queued, which `next` returns without waiting.
-    pub fn queued_len(&self) -> usize {
-        self.receiver.len()
     }
 }
 
@@ -317,32 +315,6 @@ pub async fn shutdown_otel(client: &Client) -> Result<(), Error> {
     client.call("host.telemetry.shutdown", None).await.map(drop)
 }
 
-/// The saved proxy settings the CLI applies to its own process at startup.
-#[derive(Debug, Default, serde::Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SavedProxySettings {
-    /// The effective saved `proxyUrl`.
-    pub proxy_url: Option<String>,
-    /// The effective saved `proxyKerberosServicePrincipal`.
-    pub proxy_kerberos_service_principal: Option<String>,
-}
-
-/// Resolve the saved user proxy settings, merged with device policy, before
-/// any runtime host starts. `context` names the user settings file as the
-/// runtime's settings reads do (`configDir`, `homeDirectory`, `environment`).
-/// The process environment is not changed. This reads files and device
-/// policy, so call it off async worker threads.
-pub fn saved_proxy_settings(
-    runtime_image: &Path,
-    context: &Value,
-) -> Result<SavedProxySettings, Error> {
-    let context = serde_json::to_vec(context)
-        .map_err(|error| Error::with_message(ErrorKind::InvalidConfig, error.to_string()))?;
-    let result = crate::ffi::cli_saved_proxy_settings(runtime_image, &context)?;
-    serde_json::from_slice(&result)
-        .map_err(|error| Error::with_message(ErrorKind::InvalidConfig, error.to_string()))
-}
-
 /// Grant an attached CLI logger its process log and rotation sidecars.
 pub fn admit_process_log(client: &Client, path: &Path) -> Result<(), Error> {
     let host = client.inner.ffi_host.lock().clone().ok_or_else(|| {
@@ -443,17 +415,6 @@ pub struct StartupConfig {
     pub token_env_unset: bool,
     /// Resolved CLI cache directory, independent of its state directory.
     pub cache_directory: Option<String>,
-    /// Resolved directory of the CLI's account state when it differs from its
-    /// state directory.
-    pub auth_directory: Option<String>,
-    /// Root of the CLI's bundled binaries and assets (process-wide).
-    pub bundle_root: Option<PathBuf>,
-    /// Opt the process into the allocator release of a long-running host.
-    pub allocator_release: bool,
-    /// Host version in the process user agent, such as Node's `process.version`.
-    pub process_version: Option<String>,
-    /// Debug Entra broker URL for this process.
-    pub debug_entra_broker_url: Option<String>,
 }
 
 /// Start the native CLI with its host defaults and startup settings before admission.
@@ -531,16 +492,35 @@ pub(crate) fn startup_options(
     options.in_process_auth_token_env_var = startup.token_env_var;
     options.in_process_auth_token_env_unset = startup.token_env_unset;
     options.in_process_cache_directory = startup.cache_directory;
-    options.in_process_auth_directory = startup.auth_directory;
-    options.in_process_cli_bundle_root = startup.bundle_root;
-    options.in_process_cli_allocator_release = startup.allocator_release;
-    options.in_process_cli_process_version = startup.process_version;
-    options.in_process_cli_debug_entra_broker_url = startup.debug_entra_broker_url;
     // The runtime's own account uses the CLI's Entra app.
     options.in_process_startup_entra = true;
     // The CLI reads its token only from its own flags and variables.
     options.in_process_ignore_inherited_sdk_token = true;
     Ok(options)
+}
+
+/// Open the original CLI stdio stream with its live process principal.
+///
+/// Attached clients and ordinary SDK peers cannot use this constructor.
+/// The returned stream owns only its connection, not its engine or CLI host.
+///
+/// ```no_run
+/// # async fn example(client: &copilot_sdk::Client) -> Result<(), copilot_sdk::Error> {
+/// let stdio = copilot_sdk::native_cli::open_stdio_connection(client).await?;
+/// stdio.close().await?;
+/// # Ok(())
+/// # }
+/// ```
+pub async fn open_stdio_connection(client: &Client) -> Result<InProcessProtocolConnection, Error> {
+    let host = client.inner.ffi_host.lock().clone().ok_or_else(|| {
+        Error::with_message(
+            ErrorKind::InvalidConfig,
+            "original stdio requires an active in-process CLI client",
+        )
+    })?;
+    crate::ffi::open_original_stdio_connection(host)
+        .instrument(tracing::debug_span!("session.timing.cli_stdio_admission"))
+        .await
 }
 
 fn finish_start<E>(

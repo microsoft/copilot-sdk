@@ -194,6 +194,13 @@ impl FakeServer {
             .await;
     }
 
+    /// Answer the best-effort `session.skills.reload` that follows a resume.
+    async fn answer_skills_reload(&mut self) {
+        let request = self.read_request().await;
+        assert_eq!(request["method"], "session.skills.reload");
+        self.respond(&request, json!({})).await;
+    }
+
     /// The permission callback runs after publication on the session loop,
     /// proving preceding events were dispatched without claiming a subscription.
     async fn await_publication(&mut self, session_id: &str, published: &tokio::sync::Notify) {
@@ -741,6 +748,35 @@ async fn prepared_create_delivers_pre_response_burst_to_concurrent_drain() {
     drop(session);
 }
 
+/// A large configured buffer retains the whole burst even when the consumer
+/// does not read anything until `start()` has returned.
+#[tokio::test]
+async fn prepared_create_retains_burst_for_deferred_consumer() {
+    let (client, mut server) = make_client();
+    let session_id = SessionId::new("prepared-create-deferred");
+
+    let prepared = client
+        .prepare_session(
+            CreateSessionOptions::default()
+                .with_session_id(session_id.clone())
+                .with_events(|group| group.with_buffer_capacity(2048)),
+        )
+        .unwrap();
+    let mut events = prepared.subscribe();
+    let start = tokio::spawn(prepared.start());
+
+    let create_req = server.read_request().await;
+    server.send_startup_burst(session_id.as_str()).await;
+    server
+        .respond(&create_req, create_result(session_id.as_str()))
+        .await;
+
+    let session = timeout(TIMEOUT, start).await.unwrap().unwrap().unwrap();
+    // Only now does the consumer start reading.
+    expect_startup_burst(&mut events).await;
+    drop(session);
+}
+
 #[cfg(feature = "local-runtime")]
 #[tokio::test]
 async fn cli_prepared_create_preserves_cli_policy_and_sdk_callback_delivery() {
@@ -840,6 +876,7 @@ async fn cli_prepared_resume_preserves_cli_policy_and_early_events() {
     server
         .respond(&request, json!({ "sessionId": session_id.as_str() }))
         .await;
+    server.answer_skills_reload().await;
     let update = server.read_request().await;
     assert_eq!(update["method"], "session.options.update");
     assert_eq!(update["params"]["git"]["coauthorEnabled"], true);
@@ -876,6 +913,8 @@ async fn prepared_resume_delivers_pre_response_burst() {
     server
         .respond(&resume_req, json!({ "sessionId": session_id.as_str() }))
         .await;
+    server.answer_skills_reload().await;
+
     let session = timeout(TIMEOUT, start).await.unwrap().unwrap().unwrap();
     expect_startup_burst(&mut events).await;
     let mut late = session.subscribe();
@@ -926,7 +965,10 @@ async fn undersized_buffer_still_delivers_the_whole_burst_in_order() {
         .await;
     let session = timeout(TIMEOUT, start).await.unwrap().unwrap().unwrap();
 
-    expect_startup_burst(&mut events).await;
+    for index in 0..BURST {
+        expect_event_id(&mut events, &format!("evt-{index}")).await;
+    }
+    expect_event_id(&mut events, "evt-idle").await;
     expect_event_id(&mut events, "publication-fence").await;
 
     // Live delivery continues after the burst.
@@ -1079,6 +1121,7 @@ async fn cancelled_prepared_resume_cleans_up_and_allows_retry() {
     server
         .respond(&retry_req, json!({ "sessionId": session_id.as_str() }))
         .await;
+    server.answer_skills_reload().await;
     let session = timeout(TIMEOUT, retry).await.unwrap().unwrap().unwrap();
     assert_eq!(session.id(), &session_id);
     drop(session);
@@ -1288,7 +1331,9 @@ async fn create_mcp_auth_interest_error_preserves_kind_and_cleans_up() {
     await_no_registrations(&client).await;
 }
 
-/// A failed MCP interest registration also aborts resume setup.
+/// The resume counterpart. Interest registration runs before the
+/// best-effort `session.skills.reload`, so a failure must abort the
+/// startup without issuing the reload.
 #[tokio::test(start_paused = true)]
 async fn resume_mcp_auth_interest_error_preserves_kind_and_cleans_up() {
     let (client, mut server) = make_client();
@@ -1453,8 +1498,7 @@ async fn resume_bootstrap_retains_all_startup_phases_and_keeps_later_subscribers
                         })
                         .with_mcp(|group| {
                             group.with_on_auth_request(Arc::new(CancelMcpAuthHandler))
-                        })
-                        .with_git(|group| group.with_coauthor_enabled(false)),
+                        }),
                 )
                 .await
         }
@@ -1488,20 +1532,15 @@ async fn resume_bootstrap_retains_all_startup_phases_and_keeps_later_subscribers
         .await;
     server.respond(&interest, json!({})).await;
 
-    let patch = server.read_request().await;
-    assert_eq!(patch["method"], "session.options.update");
+    let reload = server.read_request().await;
+    assert_eq!(reload["method"], "session.skills.reload");
     server
-        .send_event(
-            session_id.as_str(),
-            "during-mode-patch",
-            "session.idle",
-            true,
-        )
+        .send_event(session_id.as_str(), "during-reload", "session.idle", true)
         .await;
     server
         .await_publication(session_id.as_str(), &published)
         .await;
-    server.respond(&patch, json!({ "success": true })).await;
+    server.respond(&reload, json!({})).await;
     let session = timeout(TIMEOUT, start).await.unwrap().unwrap().unwrap();
 
     server
@@ -1534,7 +1573,7 @@ async fn resume_bootstrap_retains_all_startup_phases_and_keeps_later_subscribers
     expect_startup_burst(&mut first).await;
     for id in [
         "publication-fence",
-        "during-mode-patch",
+        "during-reload",
         "publication-fence",
         "post-setup",
         "publication-fence",
@@ -1595,6 +1634,7 @@ async fn check_structured_output_preserves_bootstrap(cancel: bool) {
     server
         .respond(&resume, json!({ "sessionId": session_id.as_str() }))
         .await;
+    server.answer_skills_reload().await;
     let session = Arc::new(timeout(TIMEOUT, start).await.unwrap().unwrap().unwrap());
     let waiting = tokio::spawn({
         let session = session.clone();
@@ -1732,6 +1772,7 @@ async fn check_populated_resume_cleanup(cancel: bool) {
     server
         .respond(&request, json!({ "sessionId": session_id.as_str() }))
         .await;
+    server.answer_skills_reload().await;
     let session = timeout(TIMEOUT, retry).await.unwrap().unwrap().unwrap();
     let mut events = session.subscribe();
     server
@@ -1785,6 +1826,7 @@ async fn check_stopping_resume_bootstrap(claim: bool) {
     server
         .respond(&resume, json!({ "sessionId": session_id.as_str() }))
         .await;
+    server.answer_skills_reload().await;
     let session = timeout(TIMEOUT, start).await.unwrap().unwrap().unwrap();
     // The startup burst, its idle and the fence wait for a first subscriber.
     assert_eq!(
@@ -1848,6 +1890,7 @@ async fn active_prepared_resume_subscription_keeps_every_event() {
     server
         .respond(&resume, json!({ "sessionId": session_id.as_str() }))
         .await;
+    server.answer_skills_reload().await;
     let session = timeout(TIMEOUT, start).await.unwrap().unwrap().unwrap();
     for index in 0..BURST {
         expect_event_id(&mut events, &format!("evt-{index}")).await;
@@ -1978,10 +2021,7 @@ async fn stale_resume_guard_does_not_unregister_same_id_retry() {
 
     let mut first = Box::pin(
         client
-            .prepare_resume_session(
-                ResumeSessionOptions::new(session_id.clone())
-                    .with_mcp(|group| group.with_on_auth_request(Arc::new(CancelMcpAuthHandler))),
-            )
+            .prepare_resume_session(ResumeSessionOptions::new(session_id.clone()))
             .unwrap()
             .start(),
     );
@@ -1989,17 +2029,14 @@ async fn stale_resume_guard_does_not_unregister_same_id_retry() {
     let first_req = server.read_request().await;
     assert_eq!(first_req["method"], "session.resume");
 
-    // Keep the first startup guard pending on MCP interest registration so
-    // the retry can replace it before the first caller is cancelled.
+    // Keep the first startup guard pending on skills reload so the ordinary
+    // retry can replace it before the first caller is cancelled.
     server
         .respond(&first_req, json!({ "sessionId": session_id.as_str() }))
         .await;
     let _ = timeout(DRIVE, &mut first).await;
-    let first_interest = server.read_request().await;
-    assert_eq!(
-        first_interest["method"],
-        "session.eventLog.registerInterest"
-    );
+    let first_reload = server.read_request().await;
+    assert_eq!(first_reload["method"], "session.skills.reload");
 
     let prepared = client
         .prepare_resume_session(
@@ -2020,10 +2057,14 @@ async fn stale_resume_guard_does_not_unregister_same_id_retry() {
         "a stale startup guard unregistered the live retry",
     );
 
+    // Hand the surviving startup to a task: resume issues a follow-up
+    // `session.skills.reload` that only makes progress while it is polled.
+    let second = tokio::spawn(second);
     server
         .respond(&second_req, json!({ "sessionId": session_id.as_str() }))
         .await;
-    let session = timeout(TIMEOUT, second).await.unwrap().unwrap();
+    server.answer_skills_reload().await;
+    let session = timeout(TIMEOUT, second).await.unwrap().unwrap().unwrap();
 
     server
         .send_event(

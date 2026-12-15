@@ -272,76 +272,6 @@ pub struct GhCliAuthInfo {
 }
 crate::record_serde::wire_record!(GhCliAuthInfo { copilot_user: "copilotUser" if is_none, host: "host", login: "login", token: "token", r#type: "type" });
 
-/// A repository, identified independently of the forge that hosts it.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct RepositoryTarget {
-    /// The repository's name on its forge, such as `owner/repo` on GitHub or `org/project/repo` on Azure DevOps; at most 256 characters without control characters or empty path segments.
-    pub full_name: String,
-    /// Lowercase hostname of the forge, such as `github.com`, a GitHub Enterprise Server host, or `dev.azure.com`, without scheme, port, or path.
-    pub host: String,
-    /// The forge that hosts the repository.
-    pub provider: TargetProvider,
-    /// Canonical HTTPS URL of the repository on `host`, without credentials, query, or fragment; at most 2,048 characters.
-    pub url: Option<String>,
-}
-crate::record_serde::wire_record!(RepositoryTarget { full_name: "fullName", host: "host", provider: "provider", url: "url" if is_none });
-
-/// A pull request, identified independently of the forge that hosts it.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct PullRequestTarget {
-    /// Pull request number, from 1 through 2^53 - 1 so every SDK represents it exactly.
-    pub number: i64,
-    /// The repository the pull request belongs to.
-    pub repository: RepositoryTarget,
-    /// Canonical HTTPS URL of the pull request on `repository.host`, without credentials, query, or fragment; at most 2,048 characters.
-    pub url: Option<String>,
-}
-crate::record_serde::wire_record!(PullRequestTarget { number: "number", repository: "repository", url: "url" if is_none });
-
-/// The targets the owning host binds to the session, resolved from its own state.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct BoundTargets {
-    /// The pull request a tool bound to `pullRequest` acts on. Omit when the session has none.
-    pub pull_request: Option<PullRequestTarget>,
-}
-crate::record_serde::wire_record!(BoundTargets { pull_request: "pullRequest" if is_none });
-
-/// Replacement for the session's host-bound targets.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct BoundTargetsUpdate {
-    /// The full set of targets the host binds to the session, replacing any earlier set, or null to clear them.
-    pub targets: Option<BoundTargets>,
-}
-crate::record_serde::wire_record!(BoundTargetsUpdate { targets: "targets" });
-
 /// Custom grammar input format accepted by a built-in tool.
 ///
 /// <div class="warning">
@@ -467,26 +397,6 @@ pub struct CurrentToolMetadata {
     pub namespaced_name: Option<String>,
 }
 crate::record_serde::wire_record!(CurrentToolMetadata { defer_loading: "deferLoading" if is_none, description: "description", input_schema: "input_schema" if is_none, mcp_server_display_name: "mcpServerDisplayName" if is_none, mcp_server_name: "mcpServerName" if is_none, mcp_tool_name: "mcpToolName" if is_none, name: "name", namespaced_name: "namespacedName" if is_none });
-
-/// Replaces or clears quoted user messages from another session that the owning host authenticates as the user's own, verbatim and oldest first. At most 8 non-blank messages totaling at most 16,384 characters; an empty array clears active delegated user messages. The revision advances monotonically from 1 through 2^53 - 1.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct DelegatedUserMessagesUpdate {
-    /// Verbatim user messages from a delegating session, oldest first (at most 8 non-blank messages, 16,384 characters total), or an empty array to clear active quotes. Never include text an agent, tool, or file wrote.
-    pub messages: Vec<String>,
-    /// Monotonically increasing host-issued revision, from 1 to 2^53 - 1 so every SDK represents it exactly.
-    pub revision: i64,
-}
-crate::record_serde::wire_record!(DelegatedUserMessagesUpdate {
-    messages: "messages",
-    revision: "revision"
-});
 
 /// Extensions discovered for the session, with their current status.
 ///
@@ -2209,21 +2119,14 @@ crate::record_serde::wire_record!(PermissionsAllowAllBaseline {
 pub struct PermissionsCapabilities {
     /// Whether LLM-assisted approval is enabled for this session.
     pub assisted_approval: bool,
-    /// Whether this local session accepts `boundTargets` in
-    /// `session.permissions.configure` and honors tool `targetBinding`
-    /// declarations.
-    pub bound_targets: Option<bool>,
     /// Whether managed policy currently permits unconditional approval.
     /// Stays true while managed policy is still resolving.
     pub bypass_permissions: bool,
-    /// Whether this local session accepts `delegatedUserMessages` in
-    /// `session.permissions.configure`.
-    pub delegated_user_messages: Option<bool>,
     /// Whether this local session supports the owner-authenticated
     /// `hostPolicy.preCheck` capability.
     pub host_policy_pre_check: Option<bool>,
 }
-crate::record_serde::wire_record!(PermissionsCapabilities { assisted_approval: "assistedApproval", bound_targets: "boundTargets" if is_none, bypass_permissions: "bypassPermissions", delegated_user_messages: "delegatedUserMessages" if is_none, host_policy_pre_check: "hostPolicyPreCheck" if is_none });
+crate::record_serde::wire_record!(PermissionsCapabilities { assisted_approval: "assistedApproval", bypass_permissions: "bypassPermissions", host_policy_pre_check: "hostPolicyPreCheck" if is_none });
 
 /// MCP server whose standing sampling approval should be checked.
 ///
@@ -2422,22 +2325,16 @@ pub struct PermissionsConfigureParams {
     /// If specified, replaces the host-supplied GitHub Content Exclusion policies on the session (combined with natively-discovered policies when evaluating tool/file access). Omit to leave the current policies unchanged.
     pub additional_content_exclusion_policies:
         Option<Vec<PermissionsConfigureAdditionalContentExclusionPolicy>>,
-    /// If specified, sets whether path/URL read permission requests are auto-approved; also serves as the fallback for read-only shell commands unless approveReadOnlyShellPermissionRequests is set. Omit to leave the current value unchanged.
+    /// If specified, sets whether path/URL read permission requests are auto-approved. Omit to leave the current value unchanged.
     pub approve_all_read_permission_requests: Option<bool>,
     /// If specified, sets whether tool permission requests are auto-approved without prompting. Omit to leave the current value unchanged.
     pub approve_all_tool_permission_requests: Option<bool>,
-    /// If specified, sets whether read-only shell commands run without delegating to the permission handler in manual mode. Omit to leave unchanged (falls back to approveAllReadPermissionRequests when never explicitly set).
-    pub approve_read_only_shell_permission_requests: Option<bool>,
     /// SDK-host advisory JSON for future Assisted Permissions judge requests. The value replaces only its named source; null clears that source. Omit to leave all sources unchanged. The runtime applies strict structural and size limits, renders the source in a runtime-controlled advisory frame, and never treats the value as instructions or authorization. Session-scoped only; hosts must reapply after resume.
     pub assisted_approval_context: Option<PermissionsConfigureAssistedApprovalContext>,
     /// User-authored instructions appended verbatim to the assisted-approval judge's system prompt. Applies to subsequent judge requests in this local session without changing permission mode, pre-judge gates, or the coding agent's prompt. Omit to leave unchanged; an empty or whitespace-only string clears the instructions. Hosts must reapply their configuration after resuming a session. Remote sessions are not supported.
     pub assisted_approval_instructions: Option<String>,
     /// Optional owner-authenticated per-source update to lifecycle-fenced session authority. Active grants from all sources are rendered together, in source order, to the Assisted Permissions judge, which alone interprets their statements and scope. Only the owning non-extension session connection, bound to the current session generation, may replace or revoke authority. Omit to leave unchanged. Hard runtime controls, mandatory policy, and later human restrictions still take precedence. Session-scoped only; hosts must reapply after resume.
     pub authenticated_authority: Option<AuthenticatedAuthorityUpdate>,
-    /// Replaces the session's host-bound targets: what a tool this connection registered with a `targetBinding` acts on when its call names no target. The runtime tells the Assisted Permissions judge which target such a call acts on; the binding authorizes nothing. Only the owning non-extension connection, bound to the current session generation, may set it, and only tools that connection registered use it. Omit to leave unchanged; null is invalid. Session-scoped only; hosts must reapply after resume. Requires `session.permissions.getCapabilities()` to report `boundTargets`. Remote sessions are not supported.
-    pub bound_targets: Option<BoundTargetsUpdate>,
-    /// Replaces or clears quoted user messages from a delegating session that the owning host authenticates as the user's own, verbatim and oldest first. The Assisted Permissions judge renders them as the user's own messages ordered ahead of this session's local human messages. Only the owning non-extension connection, bound to the current session generation, may set it. Non-empty updates are rejected once this session has any human messages of its own, or while an active `authenticatedAuthority` grant also quotes `userMessages`; an empty `messages` array clears active quotes. May not be combined with permission-service keys (`approveAllToolPermissionRequests`, `approveAllReadPermissionRequests`, `approveReadOnlyShellPermissionRequests`, `rules`, `paths`, `urls`, `additionalContentExclusionPolicies`) in the same configure call. Omit to leave unchanged; null is invalid. Session-scoped only; hosts must reapply after resume. Requires `session.permissions.getCapabilities()` to report `delegatedUserMessages`. Remote sessions are not supported.
-    pub delegated_user_messages: Option<DelegatedUserMessagesUpdate>,
     /// Declares whether this connection's registered permission handler applies non-human host policy to the tools and canvases this connection registered, and to extension launches a remembered consent covers. When true, unattended Assisted Autopilot sends permission requests for those tools, `open_canvas` and `invoke_canvas_action` requests whose target canvas this connection registered, and extension launches whose remembered consent the runtime verified but did not apply because the session is unattended, to the handler before runtime Assisted Approval or unattended fallback can settle them. All other requests, including shell commands, file access, URLs, tools or canvases registered by other connections or extensions, and extension launches without a remembered consent, keep runtime settlement. Managed policy and other runtime enforcement still take precedence. Only the session's owning non-extension connection may set this field. The declaration ends when that connection detaches or the session is resumed, so hosts must reapply it after resume. Omit to leave unchanged; false clears it. Without a declaration, registered handlers are not consulted during unattended Assisted Autopilot. Remote sessions are not supported.
     pub host_policy_permission_handler: Option<bool>,
     /// Declares a non-prompting host-policy callback that the runtime may call before the Assisted Permissions judge for eligible path, read, and custom-tool requests. Only the owning non-extension connection may set it. False disables the declaration. Hosts must reapply after resume. Remote sessions are not supported.
@@ -2449,7 +2346,7 @@ pub struct PermissionsConfigureParams {
     /// If specified, replaces the session's URL-permission policy. The runtime constructs a fresh DefaultUrlManager based on these inputs. Omit to leave the current URL policy unchanged.
     pub urls: Option<PermissionUrlsConfig>,
 }
-crate::record_serde::wire_record!(PermissionsConfigureParams { additional_content_exclusion_policies: "additionalContentExclusionPolicies" if is_none, approve_all_read_permission_requests: "approveAllReadPermissionRequests" if is_none, approve_all_tool_permission_requests: "approveAllToolPermissionRequests" if is_none, approve_read_only_shell_permission_requests: "approveReadOnlyShellPermissionRequests" if is_none, assisted_approval_context: "assistedApprovalContext" if is_none, assisted_approval_instructions: "assistedApprovalInstructions" if is_none, authenticated_authority: "authenticatedAuthority" if is_none, bound_targets: "boundTargets" if is_none, delegated_user_messages: "delegatedUserMessages" if is_none, host_policy_permission_handler: "hostPolicyPermissionHandler" if is_none, host_policy_pre_check: "hostPolicyPreCheck" if is_none, paths: "paths" if is_none, rules: "rules" if is_none, urls: "urls" if is_none });
+crate::record_serde::wire_record!(PermissionsConfigureParams { additional_content_exclusion_policies: "additionalContentExclusionPolicies" if is_none, approve_all_read_permission_requests: "approveAllReadPermissionRequests" if is_none, approve_all_tool_permission_requests: "approveAllToolPermissionRequests" if is_none, assisted_approval_context: "assistedApprovalContext" if is_none, assisted_approval_instructions: "assistedApprovalInstructions" if is_none, authenticated_authority: "authenticatedAuthority" if is_none, host_policy_permission_handler: "hostPolicyPermissionHandler" if is_none, host_policy_pre_check: "hostPolicyPreCheck" if is_none, paths: "paths" if is_none, rules: "rules" if is_none, urls: "urls" if is_none });
 
 /// Indicates whether the operation succeeded.
 ///
@@ -2863,12 +2760,10 @@ crate::record_serde::wire_record!(PermissionsNotifyPromptShownResult { success: 
 /// </div>
 #[derive(Debug, Clone, Default)]
 pub struct PermissionsPathsAddResult {
-    /// Request-local resolved directory accepted by the permission mutation, before catalog refresh.
-    pub directory_granted: Option<String>,
     /// Whether the operation succeeded
     pub success: bool,
 }
-crate::record_serde::wire_record!(PermissionsPathsAddResult { directory_granted: "directoryGranted" if is_none, success: "success" });
+crate::record_serde::wire_record!(PermissionsPathsAddResult { success: "success" });
 
 /// No parameters; returns the session's recursive directory grants and exact session-approved paths.
 ///
@@ -3134,42 +3029,6 @@ pub struct ProtocolExternalToolNamespace {
 }
 crate::record_serde::wire_record!(ProtocolExternalToolNamespace { description: "description" if is_none, name: "name" });
 
-/// Names of the tool's input parameters that name a pull request explicitly.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct ProtocolExternalToolTargetArguments {
-    /// Parameter holding the pull request number.
-    pub number: Option<String>,
-    /// Parameter holding the repository, in the form the bound target's `repository` uses.
-    pub repository: Option<String>,
-}
-crate::record_serde::wire_record!(ProtocolExternalToolTargetArguments { number: "number" if is_none, repository: "repository" if is_none });
-
-/// How a caller-implemented tool binds its target to one of the session's host-bound targets.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct ProtocolExternalToolTargetBinding {
-    /// The tool's own input parameters that name a target explicitly. A call
-    /// that passes one acts on what it names. Each must be a property of the
-    /// tool's input schema. Omit when no argument can name a target.
-    pub arguments: Option<ProtocolExternalToolTargetArguments>,
-    /// The session's host-bound target the tool acts on when its call names none.
-    pub target: ProtocolExternalToolBoundTarget,
-}
-crate::record_serde::wire_record!(ProtocolExternalToolTargetBinding { arguments: "arguments" if is_none, target: "target" });
-
 /// Serializable definition of a caller-implemented tool whose execution is handled over the SDK connection.
 ///
 /// <div class="warning">
@@ -3214,21 +3073,10 @@ pub struct ProtocolExternalToolDefinition {
     pub parameters: Option<HashMap<String, serde_json::Value>>,
     /// Whether execution bypasses the normal tool permission prompt.
     pub skip_permission: Option<bool>,
-    /// Declares that the host executes this tool on one of the session's
-    /// host-bound targets, which the owning connection sets with
-    /// `session.permissions.configure({ boundTargets })`, unless the call's
-    /// arguments name another target. The runtime then tells the Assisted
-    /// Permissions judge which target the call acts on. Declaring it commits
-    /// the host to act only on that target when the arguments name no other:
-    /// the host must reject any identifier in the arguments, such as a review
-    /// thread or comment ID, that belongs to a different target. Honored only
-    /// for tools the session's owning non-extension connection registered, and
-    /// only when `session.permissions.getCapabilities()` reports `boundTargets`.
-    pub target_binding: Option<ProtocolExternalToolTargetBinding>,
     /// Optional human-readable display title.
     pub title: Option<String>,
 }
-crate::record_serde::wire_record!(ProtocolExternalToolDefinition { defer: "defer" if is_none, description: "description", exposure: "exposure" if is_none, idempotent: "idempotent" if is_none, is_terminal: "isTerminal" if is_none, metadata: "metadata" if is_none, name: "name", namespace: "namespace" if is_none, only_overrides_built_in_tool: "onlyOverridesBuiltInTool" if is_none, overrides_built_in_tool: "overridesBuiltInTool" if is_none, parameters: "parameters" if is_none, skip_permission: "skipPermission" if is_none, target_binding: "targetBinding" if is_none, title: "title" if is_none });
+crate::record_serde::wire_record!(ProtocolExternalToolDefinition { defer: "defer" if is_none, description: "description", exposure: "exposure" if is_none, idempotent: "idempotent" if is_none, is_terminal: "isTerminal" if is_none, metadata: "metadata" if is_none, name: "name", namespace: "namespace" if is_none, only_overrides_built_in_tool: "onlyOverridesBuiltInTool" if is_none, overrides_built_in_tool: "overridesBuiltInTool" if is_none, parameters: "parameters" if is_none, skip_permission: "skipPermission" if is_none, title: "title" if is_none });
 
 /// Reattach to an existing MC session without creating a new one.
 ///
@@ -3368,41 +3216,6 @@ pub struct SessionActivity {
     pub needs_compute: Option<bool>,
 }
 crate::record_serde::wire_record!(SessionActivity { abortable: "abortable", has_active_work: "hasActiveWork", needs_compute: "needsCompute" if is_none });
-
-/// An account selection to apply to the session's credentials.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct SessionAuthApplySelectionRequest {
-    /// Opaque credential-source identity from `account.getAllUsers` or a resolved auth state.
-    pub selection_id: String,
-    /// Session whose credential manager resolves the selection, usually the session that reported it.
-    pub source_session_id: String,
-}
-crate::record_serde::wire_record!(SessionAuthApplySelectionRequest {
-    selection_id: "selectionId",
-    source_session_id: "sourceSessionId"
-});
-
-/// Whether the session accepted the selected account.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct SessionAuthApplySelectionResult {
-    /// False when the session did not accept the credential, for example because it is no longer registered.
-    pub applied: bool,
-}
-crate::record_serde::wire_record!(SessionAuthApplySelectionResult { applied: "applied" });
 
 /// Internal GitHub login parameters.
 ///
@@ -8374,40 +8187,6 @@ impl SessionsReloadPluginHooksOptions {
 #[serde(rename_all = "camelCase")]
 pub struct SessionsReloadPluginHooksResult {}
 
-/// Caller-supplied session ID to reserve for a new local session.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct SessionsReserveNewRequest {
-    /// Session ID to reserve
-    pub session_id: SessionId,
-}
-crate::record_serde::wire_record!(SessionsReserveNewRequest {
-    session_id: "sessionId"
-});
-
-/// Outcome of reserving a caller-supplied session ID.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct SessionsReserveNewResult {
-    /// True when this process now holds the in-use lock for the unused session ID. False when the ID already has persisted history or a live owner.
-    pub reserved: bool,
-}
-crate::record_serde::wire_record!(SessionsReserveNewResult {
-    reserved: "reserved"
-});
-
 /// Session ID whose pending events should be flushed to disk.
 ///
 /// <div class="warning">
@@ -8602,21 +8381,6 @@ crate::record_serde::wire_record!(SessionsUpdateWorkspaceFieldsRequest {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionsUpdateWorkspaceFieldsResult {}
-
-/// Options for suspending a session.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct SessionSuspendRequest {
-    /// When true, pending permission requests stay pending instead of being recorded as cancelled, so a later resume can surface them again. Defaults to false.
-    pub preserve_pending_permissions: Option<bool>,
-}
-crate::record_serde::wire_record!(SessionSuspendRequest { preserve_pending_permissions: "preservePendingPermissions" if is_none });
 
 /// A friendly name to validate before a session mutation.
 ///
@@ -10955,73 +10719,6 @@ pub struct SessionsForgeProposalsFailStaleResult {
 }
 crate::record_serde::wire_record!(SessionsForgeProposalsFailStaleResult { count: "count" });
 
-/// Exact binary before-generation capture of one proposal.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct SessionsForgeProposalsBinaryBeforeResult {
-    /// Path-to-base64 capture. Absent when the proposal has no exact capture; an empty map still
-    /// marks an exact capture.
-    pub contents: Option<HashMap<String, String>>,
-}
-crate::record_serde::wire_record!(SessionsForgeProposalsBinaryBeforeResult { contents: "contents" if is_none });
-
-/// Canonical Forge proposals in one scope.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct SessionsForgeProposalsListResult {
-    /// Matching proposals, most recently updated first.
-    pub proposals: Vec<ForgeProposalRecord>,
-}
-crate::record_serde::wire_record!(SessionsForgeProposalsListResult {
-    proposals: "proposals"
-});
-
-/// Generating proposal created by the runtime.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct SessionsForgeProposalsBeginResult {
-    /// New proposal in the generating state, with its runtime-assigned identifier.
-    pub proposal: ForgeProposalRecord,
-}
-crate::record_serde::wire_record!(SessionsForgeProposalsBeginResult {
-    proposal: "proposal"
-});
-
-/// Whether the canonical store changed the proposal.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct SessionsForgeProposalsTransitionResult {
-    /// False when the proposal does not exist or its status was not expected.
-    pub transitioned: bool,
-}
-crate::record_serde::wire_record!(SessionsForgeProposalsTransitionResult {
-    transitioned: "transitioned"
-});
-
 /// Which stored location permissions were dropped because their directory is gone.
 ///
 /// <div class="warning">
@@ -12567,254 +12264,6 @@ pub struct SessionModelDescribeClientCatalogResult {
     pub models: Vec<serde_json::Value>,
 }
 crate::record_serde::wire_record!(SessionModelDescribeClientCatalogResult { models: "models" });
-
-/// Identifies the target session.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct SessionModelListWatchOpenParams {
-    /// Target session identifier
-    pub session_id: SessionId,
-}
-crate::record_serde::wire_record!(SessionModelListWatchOpenParams {
-    session_id: "sessionId"
-});
-
-/// A new model-list watch.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct SessionModelListWatchOpenResult {
-    /// Identifier for later `session.model.listWatch.*` calls from this connection.
-    pub watch_id: String,
-}
-crate::record_serde::wire_record!(SessionModelListWatchOpenResult {
-    watch_id: "watchId"
-});
-
-/// Provider and model inputs that select the catalog a watch lists.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct SessionModelListWatchUpdateContextParams {
-    /// Identifier that `session.model.listWatch.open` returned to this connection.
-    pub watch_id: String,
-    /// Provider configuration context. The runtime rejects an unresolvable context.
-    pub provider_context_id: Option<String>,
-    /// Model named on the command line, used to describe a provider model.
-    pub cli_model: Option<String>,
-}
-crate::record_serde::wire_record!(SessionModelListWatchUpdateContextParams { watch_id: "watchId", provider_context_id: "providerContextId" if is_none, cli_model: "cliModel" if is_none });
-
-/// Options for one model-list refresh.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct SessionModelListWatchRefreshParams {
-    /// Identifier that `session.model.listWatch.open` returned to this connection.
-    pub watch_id: String,
-    /// Bypass the session's model-list cache.
-    pub skip_cache: bool,
-    /// Opaque account selection that must own the catalog. The runtime waits for that
-    /// account's credentials and retries a catalog that belongs to another account.
-    pub expected_selection_id: Option<String>,
-    /// Keep the last successful catalog when this refresh fails. The default is false.
-    pub preserve_existing_on_failure: Option<bool>,
-}
-crate::record_serde::wire_record!(SessionModelListWatchRefreshParams { watch_id: "watchId", skip_cache: "skipCache", expected_selection_id: "expectedSelectionId" if is_none, preserve_existing_on_failure: "preserveExistingOnFailure" if is_none });
-
-/// The generation that a refresh started and the outcome it committed.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct SessionModelListWatchRefreshResult {
-    /// Decimal watch generation. A larger generation supersedes a smaller one.
-    pub generation: String,
-    /// Committed outcome. Omitted when a newer refresh superseded this one or the runtime
-    /// ignored a catalog for another account.
-    #[doc(hidden)]
-    pub(crate) outcome: Option<ModelListWatchOutcome>,
-}
-crate::record_serde::wire_record!(SessionModelListWatchRefreshResult { generation: "generation", outcome: "outcome" if is_none });
-
-/// A model-list watch that the calling connection opened on the session.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct SessionModelListWatchNextOutcomeParams {
-    /// Identifier that `session.model.listWatch.open` returned to this connection.
-    pub watch_id: String,
-}
-crate::record_serde::wire_record!(SessionModelListWatchNextOutcomeParams {
-    watch_id: "watchId"
-});
-
-/// The next published model-list outcome.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct SessionModelListWatchNextOutcomeResult {
-    /// Next publication. Omitted when the watch closed.
-    #[doc(hidden)]
-    pub(crate) publication: Option<ModelListWatchPublication>,
-}
-crate::record_serde::wire_record!(SessionModelListWatchNextOutcomeResult { publication: "publication" if is_none });
-
-/// A model-list watch that the calling connection opened on the session.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct SessionModelListWatchStartCopilotFreeActivationParams {
-    /// Identifier that `session.model.listWatch.open` returned to this connection.
-    pub watch_id: String,
-}
-crate::record_serde::wire_record!(SessionModelListWatchStartCopilotFreeActivationParams {
-    watch_id: "watchId"
-});
-
-/// Whether a Copilot Free activation started.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct SessionModelListWatchStartCopilotFreeActivationResult {
-    /// False when an activation for this watch is already running.
-    pub started: bool,
-}
-crate::record_serde::wire_record!(SessionModelListWatchStartCopilotFreeActivationResult {
-    started: "started"
-});
-
-/// A model-list watch that the calling connection opened on the session.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct SessionModelListWatchNextActivationStatusParams {
-    /// Identifier that `session.model.listWatch.open` returned to this connection.
-    pub watch_id: String,
-}
-crate::record_serde::wire_record!(SessionModelListWatchNextActivationStatusParams {
-    watch_id: "watchId"
-});
-
-/// The next Copilot Free activation status.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct SessionModelListWatchNextActivationStatusResult {
-    /// Next status. Omitted when the watch closed.
-    #[doc(hidden)]
-    pub(crate) status: Option<ModelListWatchActivationStatus>,
-}
-crate::record_serde::wire_record!(SessionModelListWatchNextActivationStatusResult { status: "status" if is_none });
-
-/// A model-list watch that the calling connection opened on the session.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct SessionModelListWatchCloseParams {
-    /// Identifier that `session.model.listWatch.open` returned to this connection.
-    pub watch_id: String,
-}
-crate::record_serde::wire_record!(SessionModelListWatchCloseParams {
-    watch_id: "watchId"
-});
-
-/// A model whose organization policy the user asks to enable.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct SessionModelEnablePolicyParams {
-    /// Catalog model identifier.
-    pub model_id: String,
-}
-crate::record_serde::wire_record!(SessionModelEnablePolicyParams {
-    model_id: "modelId"
-});
-
-/// The result of a model policy enablement.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct SessionModelEnablePolicyResult {
-    /// Whether the user can enable the policy, when the service reported it.
-    pub can_be_enabled: Option<bool>,
-    /// Failure message. Present on error.
-    pub error: Option<String>,
-    /// Result kind.
-    #[doc(hidden)]
-    pub(crate) r#type: ModelEnablePolicyResultType,
-}
-crate::record_serde::wire_record!(SessionModelEnablePolicyResult { can_be_enabled: "canBeEnabled" if is_none, error: "error" if is_none, r#type: "type" });
 
 /// The list of models available to this session.
 ///
@@ -14523,6 +13972,23 @@ crate::record_serde::wire_record!(SessionProvidersModelsDiagnoseResult { availab
 ///
 /// </div>
 #[derive(Debug, Clone, Default)]
+pub struct SessionSuspendParams {
+    /// Target session identifier
+    pub session_id: SessionId,
+}
+crate::record_serde::wire_record!(SessionSuspendParams {
+    session_id: "sessionId"
+});
+
+/// Identifies the target session.
+///
+/// <div class="warning">
+///
+/// **Experimental.** This type is part of an experimental wire-protocol surface
+/// and may change or be removed in future SDK or CLI releases.
+///
+/// </div>
+#[derive(Debug, Clone, Default)]
 pub struct SessionRetainViewParams {
     /// Target session identifier
     pub session_id: SessionId,
@@ -15274,75 +14740,6 @@ crate::record_serde::wire_record!(SessionGitHubAuthResolveCurrentStateParams { t
 ///
 /// </div>
 #[derive(Debug, Clone, Default)]
-pub struct SessionGitHubAuthApplyCurrentStateParams {
-    /// Target session identifier
-    pub session_id: SessionId,
-}
-crate::record_serde::wire_record!(SessionGitHubAuthApplyCurrentStateParams {
-    session_id: "sessionId"
-});
-
-/// An account selection to apply to the session's credentials.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct SessionGitHubAuthApplySelectionParams {
-    /// Opaque credential-source identity from `account.getAllUsers` or a resolved auth state.
-    pub selection_id: String,
-    /// Session whose credential manager resolves the selection, usually the session that reported it.
-    pub source_session_id: String,
-}
-crate::record_serde::wire_record!(SessionGitHubAuthApplySelectionParams {
-    selection_id: "selectionId",
-    source_session_id: "sourceSessionId"
-});
-
-/// Whether the session accepted the selected account.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct SessionGitHubAuthApplySelectionResult {
-    /// False when the session did not accept the credential, for example because it is no longer registered.
-    pub applied: bool,
-}
-crate::record_serde::wire_record!(SessionGitHubAuthApplySelectionResult { applied: "applied" });
-
-/// Identifies the target session.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct SessionGitHubAuthClearCredentialsParams {
-    /// Target session identifier
-    pub session_id: SessionId,
-}
-crate::record_serde::wire_record!(SessionGitHubAuthClearCredentialsParams {
-    session_id: "sessionId"
-});
-
-/// Identifies the target session.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
 pub struct SessionGitHubAuthGetAllAuthAvailableParams {
     /// Target session identifier
     pub session_id: SessionId,
@@ -15377,11 +14774,11 @@ crate::record_serde::wire_record!(SessionGitHubAuthWaitForStaffModeActivationPar
 ///
 /// </div>
 #[derive(Debug, Clone, Default)]
-pub struct SessionAccountGetActiveParams {
+pub struct SessionAccountsGetActiveParams {
     /// Target session identifier
     pub session_id: SessionId,
 }
-crate::record_serde::wire_record!(SessionAccountGetActiveParams {
+crate::record_serde::wire_record!(SessionAccountsGetActiveParams {
     session_id: "sessionId"
 });
 
@@ -15394,11 +14791,11 @@ crate::record_serde::wire_record!(SessionAccountGetActiveParams {
 ///
 /// </div>
 #[derive(Debug, Clone, Default)]
-pub struct SessionAccountLastErrorsParams {
+pub struct SessionAccountsLastErrorsParams {
     /// Target session identifier
     pub session_id: SessionId,
 }
-crate::record_serde::wire_record!(SessionAccountLastErrorsParams {
+crate::record_serde::wire_record!(SessionAccountsLastErrorsParams {
     session_id: "sessionId"
 });
 
@@ -15411,13 +14808,30 @@ crate::record_serde::wire_record!(SessionAccountLastErrorsParams {
 ///
 /// </div>
 #[derive(Debug, Clone, Default)]
-pub struct SessionAccountLogoutParams {
+pub struct SessionAccountsLogoutParams {
     /// Target session identifier
     pub session_id: SessionId,
 }
-crate::record_serde::wire_record!(SessionAccountLogoutParams {
+crate::record_serde::wire_record!(SessionAccountsLogoutParams {
     session_id: "sessionId"
 });
+
+/// A started login flow: its opaque id and first step.
+///
+/// <div class="warning">
+///
+/// **Experimental.** This type is part of an experimental wire-protocol surface
+/// and may change or be removed in future SDK or CLI releases.
+///
+/// </div>
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SessionAccountsLoginBeginResult {
+    /// Opaque flow id used to advance or cancel this login.
+    pub flow_id: String,
+    /// The first step of the flow.
+    pub step: AuthLoginStep,
+}
 
 /// Result of collecting a session debug bundle.
 ///
@@ -18334,60 +17748,6 @@ pub struct SessionConnectorsWithdrawProjectionResult {
 }
 crate::record_serde::wire_record!(SessionConnectorsWithdrawProjectionResult { account_id: "accountId" if is_none, api_version: "apiVersion", authorization_requirement: "authorizationRequirement" if is_none, availability: "availability", catalog: "catalog" if is_none, pending_connections: "pendingConnections", runtime_servers: "runtimeServers" });
 
-/// A started GitHub CLI scope expansion.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct SessionConnectorsGitHubCliAuthorizationBeginResult {
-    /// Opaque flow ID, owned by the session and the connection that started it.
-    pub flow_id: String,
-}
-crate::record_serde::wire_record!(SessionConnectorsGitHubCliAuthorizationBeginResult {
-    flow_id: "flowId"
-});
-
-/// Transient GitHub CLI instructions.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct SessionConnectorsGitHubCliAuthorizationReadOutputResult {
-    /// Output gh has written so far. It can contain a one-time code; do not persist or log it.
-    pub output: String,
-}
-crate::record_serde::wire_record!(SessionConnectorsGitHubCliAuthorizationReadOutputResult {
-    output: "output"
-});
-
-/// One resolved credential owner's selection and credential-free identity.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct SessionConnectorsGitHubCliAuthorizationCompleteResult {
-    /// Public identity from the same resolved account. Contains no credential.
-    pub auth_info: AuthIdentity,
-    /// Opaque credential-source identity, independent of Copilot user metadata.
-    pub selection_id: String,
-}
-crate::record_serde::wire_record!(SessionConnectorsGitHubCliAuthorizationCompleteResult {
-    auth_info: "authInfo",
-    selection_id: "selectionId"
-});
-
 /// Identifies the target session.
 ///
 /// <div class="warning">
@@ -19856,21 +19216,14 @@ crate::record_serde::wire_record!(SessionPermissionsGetCapabilitiesParams {
 pub struct SessionPermissionsGetCapabilitiesResult {
     /// Whether LLM-assisted approval is enabled for this session.
     pub assisted_approval: bool,
-    /// Whether this local session accepts `boundTargets` in
-    /// `session.permissions.configure` and honors tool `targetBinding`
-    /// declarations.
-    pub bound_targets: Option<bool>,
     /// Whether managed policy currently permits unconditional approval.
     /// Stays true while managed policy is still resolving.
     pub bypass_permissions: bool,
-    /// Whether this local session accepts `delegatedUserMessages` in
-    /// `session.permissions.configure`.
-    pub delegated_user_messages: Option<bool>,
     /// Whether this local session supports the owner-authenticated
     /// `hostPolicy.preCheck` capability.
     pub host_policy_pre_check: Option<bool>,
 }
-crate::record_serde::wire_record!(SessionPermissionsGetCapabilitiesResult { assisted_approval: "assistedApproval", bound_targets: "boundTargets" if is_none, bypass_permissions: "bypassPermissions", delegated_user_messages: "delegatedUserMessages" if is_none, host_policy_pre_check: "hostPolicyPreCheck" if is_none });
+crate::record_serde::wire_record!(SessionPermissionsGetCapabilitiesResult { assisted_approval: "assistedApproval", bypass_permissions: "bypassPermissions", host_policy_pre_check: "hostPolicyPreCheck" if is_none });
 
 /// Indicates whether the operation succeeded.
 ///
@@ -20186,12 +19539,10 @@ crate::record_serde::wire_record!(SessionPermissionsPathsListResult { directorie
 /// </div>
 #[derive(Debug, Clone, Default)]
 pub struct SessionPermissionsPathsAddResult {
-    /// Request-local resolved directory accepted by the permission mutation, before catalog refresh.
-    pub directory_granted: Option<String>,
     /// Whether the operation succeeded
     pub success: bool,
 }
-crate::record_serde::wire_record!(SessionPermissionsPathsAddResult { directory_granted: "directoryGranted" if is_none, success: "success" });
+crate::record_serde::wire_record!(SessionPermissionsPathsAddResult { success: "success" });
 
 /// Indicates whether the operation succeeded.
 ///
@@ -22143,40 +21494,6 @@ crate::record_serde::wire_record!(SessionQuotaTakeWarningsParams {
 ///
 /// </div>
 #[derive(Debug, Clone, Default)]
-pub struct SessionNextActionPredictionSuggestParams {
-    /// Target session identifier
-    pub session_id: SessionId,
-}
-crate::record_serde::wire_record!(SessionNextActionPredictionSuggestParams {
-    session_id: "sessionId"
-});
-
-/// What came of a `suggest` request: a suggestion's `id`, or why there is none. The suggestion is also in `next_action_prediction.changed`.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct SessionNextActionPredictionSuggestResult {
-    /// Why there is no suggestion, set exactly when `suggestionId` is absent: `disabled` (suggestions are off), `ineligible` (none can be made now), `declined` (the prediction offered nothing that still fits), `failed` or `cancelled` (newer context replaced it).
-    pub reason: Option<String>,
-    /// The suggestion's `id`: the open suggestion that already fits, or the one a prediction made. Absent exactly when `reason` is set.
-    pub suggestion_id: Option<String>,
-}
-crate::record_serde::wire_record!(SessionNextActionPredictionSuggestResult { reason: "reason" if is_none, suggestion_id: "suggestionId" if is_none });
-
-/// Identifies the target session.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
 pub struct SessionVisibilityGetParams {
     /// Target session identifier
     pub session_id: SessionId,
@@ -22835,16 +22152,6 @@ pub(crate) type SessionGitHubAuthResolveCurrentAuthInfoResult = Option<AuthIdent
 /// </div>
 pub(crate) type SessionGitHubAuthResolveCurrentStateResult = Option<SessionAuthState>;
 
-/// The resolved credential-owner state, or null when no account is available.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-pub(crate) type SessionGitHubAuthApplyCurrentStateResult = Option<SessionAuthState>;
-
 /// Authentication accounts available to the internal session host.
 ///
 /// <div class="warning">
@@ -22883,7 +22190,7 @@ pub type SessionGitHubAuthWaitForStaffModeActivationResult = bool;
 /// and may change or be removed in future SDK or CLI releases.
 ///
 /// </div>
-pub type SessionAccountGetActiveResult = Option<Account>;
+pub type SessionAccountsGetActiveResult = Option<Account>;
 
 /// Validation errors from the most recent authentication attempt.
 ///
@@ -22893,7 +22200,17 @@ pub type SessionAccountGetActiveResult = Option<Account>;
 /// and may change or be removed in future SDK or CLI releases.
 ///
 /// </div>
-pub type SessionAccountLastErrorsResult = Vec<AuthValidationError>;
+pub type SessionAccountsLastErrorsResult = Vec<AuthValidationError>;
+
+/// Whether other signed-in accounts remain. Returns false when there is no active account to log out.
+///
+/// <div class="warning">
+///
+/// **Experimental.** This type is part of an experimental wire-protocol surface
+/// and may change or be removed in future SDK or CLI releases.
+///
+/// </div>
+pub type SessionAccountsLogoutResult = bool;
 
 /// Session account selection, or null.
 ///
@@ -22904,16 +22221,6 @@ pub type SessionAccountLastErrorsResult = Vec<AuthValidationError>;
 ///
 /// </div>
 pub type SessionConnectorsGetAccountResult = Option<ConnectorSessionAccount>;
-
-/// The resolved credential-owner state, or null when no account is available.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-pub(crate) type SessionConnectorsGitHubCliAuthorizationAbandonResult = Option<SessionAuthState>;
 
 /// Current retained policy event payload, or null before policy resolution.
 ///
@@ -23280,47 +22587,6 @@ pub enum AuthInfo {
     Account(AccountAuthInfo),
     GhCli(GhCliAuthInfo),
     ApiKey(ApiKeyAuthInfo),
-}
-
-/// The forge that hosts a target.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum TargetProvider {
-    /// GitHub, including GitHub Enterprise Server and GitHub Enterprise Cloud with data residency.
-    #[serde(rename = "github")]
-    GitHub,
-    /// Azure DevOps.
-    #[serde(rename = "azure_devops")]
-    AzureDevops,
-    /// Another forge.
-    #[serde(rename = "other")]
-    Other,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for TargetProvider {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "TargetProvider",
-            &["github", "azure_devops", "other", "Unknown"],
-            Some(3),
-        )?;
-        Ok(match index {
-            0 => Self::GitHub,
-            1 => Self::AzureDevops,
-            2 => Self::Other,
-            _ => Self::Unknown,
-        })
-    }
 }
 
 /// Custom input-format kind.
@@ -24961,39 +24227,6 @@ impl<'de> Deserialize<'de> for PermissionsSetApproveAllSource {
             2 => Self::AutopilotConfirmation,
             3 => Self::UserSetting,
             4 => Self::Rpc,
-            _ => Self::Unknown,
-        })
-    }
-}
-
-/// A kind of host-bound session target a tool can act on.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum ProtocolExternalToolBoundTarget {
-    /// The pull request the session's host binds to the session (`boundTargets.pullRequest`).
-    #[serde(rename = "pullRequest")]
-    PullRequest,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for ProtocolExternalToolBoundTarget {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "ProtocolExternalToolBoundTarget",
-            &["pullRequest", "Unknown"],
-            Some(1),
-        )?;
-        Ok(match index {
-            0 => Self::PullRequest,
             _ => Self::Unknown,
         })
     }

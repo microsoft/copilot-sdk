@@ -168,10 +168,7 @@ public class CapiProxy implements AutoCloseable {
 
             String line = stdoutReader.readLine();
             if (line == null) {
-                var state = process.isAlive()
-                        ? "launcher still alive"
-                        : "launcher exited with code " + process.exitValue();
-                throw new IOException("Failed to read proxy URL - server may have crashed (" + state + ")");
+                throw new IOException("Failed to read proxy URL - server may have crashed");
             }
 
             Matcher matcher = LISTENING_PATTERN.matcher(line);
@@ -535,8 +532,7 @@ public class CapiProxy implements AutoCloseable {
                     }
                 }
                 if (process.isAlive()) {
-                    // Use the handle: Process.destroyForcibly closes unread pipes on Unix.
-                    process.toHandle().destroyForcibly();
+                    process.destroyForcibly();
                 }
                 while (true) {
                     try {

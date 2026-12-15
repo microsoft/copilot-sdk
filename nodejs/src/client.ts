@@ -1132,6 +1132,7 @@ export class CopilotClient {
     private processExitPromise: Promise<never> | null = null; // Rejects when CLI process exits
     private processClosePromise: Promise<Error> | null = null;
     private processTransportError: Error | null = null;
+    private negotiatedProtocolVersion: number | null = null;
     /** Connection-level session filesystem config, set via constructor option. */
     private sessionFsConfig: SessionFsConfig | null = null;
     private readonly resolveSessionFsProvider?: CopilotClientOptions["resolveSessionFsProvider"];
@@ -2875,7 +2876,6 @@ export class CopilotClient {
                         isTerminal: tool.isTerminal,
                         idempotent: tool.idempotent,
                         namespace: tool.namespace,
-                        targetBinding: tool.targetBinding,
                     })),
                     search: config.tools?.search,
                     imageGeneration: config.tools?.imageGeneration,
@@ -2892,7 +2892,6 @@ export class CopilotClient {
                 extensions: {
                     enabled: config.extensions?.enabled,
                     sdkPath: config.extensions?.sdkPath,
-                    requireRepositoryTrust: config.extensions?.requireRepositoryTrust,
                     identity: config.extensions?.identity,
                 },
                 extensionSources: config.extensionSources,
@@ -3417,7 +3416,6 @@ export class CopilotClient {
                         isTerminal: tool.isTerminal,
                         idempotent: tool.idempotent,
                         namespace: tool.namespace,
-                        targetBinding: tool.targetBinding,
                     })),
                     search: config.tools?.search,
                     imageGeneration: config.tools?.imageGeneration,
@@ -3454,7 +3452,6 @@ export class CopilotClient {
                 filesystem: {
                     trackFileChanges: config.filesystem?.trackFileChanges,
                     additionalDirectories: config.filesystem?.additionalDirectories,
-                    trustWorkingDirectory: config.filesystem?.trustWorkingDirectory,
                 },
                 execution: {
                     limits: config.execution?.limits,
@@ -3471,7 +3468,6 @@ export class CopilotClient {
                 extensions: {
                     enabled: config.extensions?.enabled,
                     sdkPath: config.extensions?.sdkPath,
-                    requireRepositoryTrust: config.extensions?.requireRepositoryTrust,
                     identity: config.extensions?.identity,
                 },
                 extensionSources: config.extensionSources,
@@ -3800,9 +3796,6 @@ export class CopilotClient {
             throw new Error("At least one of localServer or githubEnvironment is required");
         }
         const workspaces = options.workspaces ? [...options.workspaces] : undefined;
-        const homeWorkingRoots = options.homeWorkingRoots
-            ? [...options.homeWorkingRoots]
-            : undefined;
         await this.getStartedConnection();
         const rpc = this.rpc;
         const hostId = randomUUID();
@@ -3847,7 +3840,6 @@ export class CopilotClient {
                 computeId,
                 workspace,
                 workspaces,
-                homeWorkingRoots,
                 localServer,
                 githubEnvironment,
                 sessionFactory: createSession ? true : undefined,
@@ -4014,23 +4006,12 @@ export class CopilotClient {
         const materialized = Promise.resolve()
             .then(() => {
                 if (params.resume) {
-                    const { sessionId, filesystem, ...resumeConfig } = config;
+                    const { sessionId, ...resumeConfig } = config;
                     if (!sessionId) throw new Error("AHP resume requires sessionId");
-                    if (filesystem?.trustWorkingDirectory === "user") {
-                        throw new Error("trustWorkingDirectory only supports 'session' on resume.");
-                    }
                     return options!.resumeSession!({
                         authentication,
                         sessionId,
-                        config: {
-                            ...resumeConfig,
-                            ...(filesystem && {
-                                filesystem: {
-                                    ...filesystem,
-                                    trustWorkingDirectory: filesystem.trustWorkingDirectory,
-                                },
-                            }),
-                        },
+                        config: resumeConfig,
                         signal: entry.controller.signal,
                     });
                 }
@@ -4370,6 +4351,8 @@ export class CopilotClient {
                     `Please update your SDK or server to ensure compatibility.`
             );
         }
+
+        this.negotiatedProtocolVersion = serverVersion;
     }
 
     /**

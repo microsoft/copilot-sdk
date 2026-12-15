@@ -641,6 +641,185 @@ crate::record_serde::wire_record!(AuthIdentityMetadata {
     r#type: "type"
 });
 
+/// A credential-free account choice after sign-in.
+///
+/// <div class="warning">
+///
+/// **Experimental.** This type is part of an experimental wire-protocol surface
+/// and may change or be removed in future SDK or CLI releases.
+///
+/// </div>
+#[derive(Debug, Clone, Default)]
+pub struct AuthLoginAccount {
+    /// Opaque identifier supplied to the next login step to select this account.
+    pub account_id: String,
+    /// Host coordinate owned by the selected account's provider.
+    pub host: String,
+    /// Provider kind that owns this account choice.
+    pub kind: AccountKind,
+    /// Human-readable login for the account choice.
+    pub login: String,
+}
+crate::record_serde::wire_record!(AuthLoginAccount {
+    account_id: "accountId",
+    host: "host",
+    kind: "kind",
+    login: "login"
+});
+
+///
+/// <div class="warning">
+///
+/// **Experimental.** This type is part of an experimental wire-protocol surface
+/// and may change or be removed in future SDK or CLI releases.
+///
+/// </div>
+#[derive(Debug, Clone, Default)]
+pub struct AuthLoginStepOpenUrl {
+    /// Login flow step variant discriminator.
+    pub kind: AuthLoginStepOpenUrlKind,
+    /// Authorize URL the consumer should open in a browser (consumer-driven browser-open).
+    pub url: String,
+}
+crate::record_serde::wire_record!(AuthLoginStepOpenUrl {
+    kind: "kind",
+    url: "url"
+});
+
+///
+/// <div class="warning">
+///
+/// **Experimental.** This type is part of an experimental wire-protocol surface
+/// and may change or be removed in future SDK or CLI releases.
+///
+/// </div>
+#[derive(Debug, Clone, Default)]
+pub struct AuthLoginStepInputRequired {
+    /// Login flow step variant discriminator.
+    pub kind: AuthLoginStepInputRequiredKind,
+    /// Prompt for the value the provider needs; the consumer supplies it as advance input (e.g. a GitHub Enterprise Cloud host, *.ghe.com).
+    pub prompt: String,
+}
+crate::record_serde::wire_record!(AuthLoginStepInputRequired {
+    kind: "kind",
+    prompt: "prompt"
+});
+
+///
+/// <div class="warning">
+///
+/// **Experimental.** This type is part of an experimental wire-protocol surface
+/// and may change or be removed in future SDK or CLI releases.
+///
+/// </div>
+#[derive(Debug, Clone, Default)]
+pub struct AuthLoginStepAwaiting {
+    /// Login flow step variant discriminator.
+    pub kind: AuthLoginStepAwaitingKind,
+}
+crate::record_serde::wire_record!(AuthLoginStepAwaiting { kind: "kind" });
+
+///
+/// <div class="warning">
+///
+/// **Experimental.** This type is part of an experimental wire-protocol surface
+/// and may change or be removed in future SDK or CLI releases.
+///
+/// </div>
+#[derive(Debug, Clone, Default)]
+pub struct AuthLoginStepNeedsInteraction {
+    /// Login flow step variant discriminator.
+    pub kind: AuthLoginStepNeedsInteractionKind,
+}
+crate::record_serde::wire_record!(AuthLoginStepNeedsInteraction { kind: "kind" });
+
+/// Result of an interactive login flow. Pending consent or account selection is not terminal.
+///
+/// <div class="warning">
+///
+/// **Experimental.** This type is part of an experimental wire-protocol surface
+/// and may change or be removed in future SDK or CLI releases.
+///
+/// </div>
+#[derive(Debug, Clone, Default)]
+pub struct AuthLoginResultDto {
+    /// Available accounts when sign-in is awaiting account selection, ordered with Microsoft 365 first.
+    pub accounts: Option<Vec<AuthLoginAccount>>,
+    /// Host that was signed in, when completed.
+    pub host: Option<String>,
+    /// Login that was signed in, when completed.
+    pub login: Option<String>,
+    /// Current disposition of the login, including pending user decisions.
+    pub status: AuthLoginResultStatus,
+}
+crate::record_serde::wire_record!(AuthLoginResultDto { accounts: "accounts" if is_none, host: "host" if is_none, login: "login" if is_none, status: "status" });
+
+///
+/// <div class="warning">
+///
+/// **Experimental.** This type is part of an experimental wire-protocol surface
+/// and may change or be removed in future SDK or CLI releases.
+///
+/// </div>
+#[derive(Debug, Clone, Default)]
+pub struct AuthLoginStepCompleted {
+    /// Login flow step variant discriminator.
+    pub kind: AuthLoginStepCompletedKind,
+    /// Login result. When status is needs-plaintext-consent or needs-account-selection, advance with the user's decision to continue.
+    pub result: AuthLoginResultDto,
+}
+crate::record_serde::wire_record!(AuthLoginStepCompleted {
+    kind: "kind",
+    result: "result"
+});
+
+///
+/// <div class="warning">
+///
+/// **Experimental.** This type is part of an experimental wire-protocol surface
+/// and may change or be removed in future SDK or CLI releases.
+///
+/// </div>
+#[derive(Debug, Clone, Default)]
+pub struct AuthLoginStepError {
+    /// Login flow step variant discriminator.
+    pub kind: AuthLoginStepErrorKind,
+    /// Human-readable failure message.
+    pub message: String,
+}
+crate::record_serde::wire_record!(AuthLoginStepError {
+    kind: "kind",
+    message: "message"
+});
+
+///
+/// <div class="warning">
+///
+/// **Experimental.** This type is part of an experimental wire-protocol surface
+/// and may change or be removed in future SDK or CLI releases.
+///
+/// </div>
+#[derive(Debug, Clone, Default)]
+pub struct AuthLoginStepDeviceCode {
+    /// Seconds until the one-time code expires, measured from when this step was produced. Consumers can show a countdown or pick their own timeout instead of blocking until the provider rejects the code.
+    pub expires_in: i64,
+    /// Minimum seconds between authorization polls required by the provider. The runtime performs the polling itself for the duration of the single `advance` call, so this is informational (for example to drive a progress indicator); repeating `advance` is rejected as already advancing.
+    pub interval: i64,
+    /// Login flow step variant discriminator.
+    pub kind: AuthLoginStepDeviceCodeKind,
+    /// One-time code the user enters at the verification URI.
+    pub user_code: String,
+    /// Page where the user enters the one-time code (consumer-driven browser-open).
+    pub verification_uri: String,
+}
+crate::record_serde::wire_record!(AuthLoginStepDeviceCode {
+    expires_in: "expiresIn",
+    interval: "interval",
+    kind: "kind",
+    user_code: "userCode",
+    verification_uri: "verificationUri"
+});
+
 /// Validation error from an authentication attempt.
 ///
 /// <div class="warning">
@@ -1009,42 +1188,6 @@ pub struct CapiSessionOptions {
     pub fusion_tier: Option<FusionTier>,
 }
 crate::record_serde::wire_record!(CapiSessionOptions { auto_tier: "autoTier" if is_none, enabled: "enabled" if is_none, enable_web_socket_responses: "enableWebSocketResponses" if is_none, fusion_tier: "fusionTier" if is_none });
-
-/// Semantic digest of a strictly parsed and schema-validated JSON MCP card. Both URL-backed and embedded cards are canonicalised with RFC 8785 JSON Canonicalization Scheme, encoded as UTF-8, and hashed with SHA-256.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct CardDigest {
-    /// Digest algorithm and canonical representation
-    #[serde(deserialize_with = "CardDigest::deserialize_algorithm")]
-    pub algorithm: CardDigestAlgorithm,
-    /// SHA-256 digest of the RFC 8785 canonical UTF-8 bytes, encoded as exactly 64 lowercase hexadecimal characters.
-    pub value: String,
-}
-
-impl CardDigest {
-    fn deserialize_algorithm<'de, D>(deserializer: D) -> Result<CardDigestAlgorithm, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        let value = String::deserialize(deserializer)?;
-        if value != "sha256-rfc8785" {
-            return Err(serde::de::Error::unknown_variant(
-                &value,
-                &["sha256-rfc8785"],
-            ));
-        }
-        <CardDigestAlgorithm>::deserialize(serde::de::value::StringDeserializer::<D::Error>::new(
-            value,
-        ))
-    }
-}
 
 /// An optional catalog authentication exchange did not establish the caller's identity. Anonymous search remains supported; this refusal is reserved for an operation that cannot continue after the attempted exchange. It is distinct from `policy-rejected` and from a network failure, and the reason identifies the recovery action.
 ///
@@ -1663,449 +1806,6 @@ crate::record_serde::wire_record!(PluginInstallPlan {
     review: "review"
 });
 
-/// The configuration-change alternative for the transportChoices entry at the same index. Only the selected alternative is applied; entries are not cumulative. The payload stays behind the runtime boundary.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct McpPlanConfigurationChange {
-    /// Names of the configuration fields the change would set, without their values.
-    pub changed_fields: Vec<String>,
-    /// Configuration key the change applies to.
-    pub config_key: String,
-    /// Whether the change would create a new entry or modify an existing one.
-    pub operation: McpPlanConfigurationOperation,
-    /// Scope the change would be written to.
-    pub scope: McpPlanScope,
-    /// Secret placeholders the written configuration would reference. The constrained placeholder type cannot carry a literal secret value.
-    pub secret_references: Vec<String>,
-}
-crate::record_serde::wire_record!(McpPlanConfigurationChange {
-    changed_fields: "changedFields",
-    config_key: "configKey",
-    operation: "operation",
-    scope: "scope",
-    secret_references: "secretReferences"
-});
-
-/// Normalised identity of the MCP server a plan targets, independent of how the card spelled it.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct McpPlanResourceIdentity {
-    /// Canonical, normalised name of the server, for example `io.github.owner/server`.
-    pub canonical_name: String,
-    /// Registry identifier of the server, when it came from a registry.
-    pub registry_id: Option<String>,
-    /// Local configuration key the server would be recorded under.
-    pub server_name: String,
-    /// Version advertised by the card, when it declares one.
-    pub version: Option<String>,
-}
-crate::record_serde::wire_record!(McpPlanResourceIdentity { canonical_name: "canonicalName", registry_id: "registryId" if is_none, server_name: "serverName", version: "version" if is_none });
-
-/// Outcome of evaluating the planned server against registry and enterprise policy. Evaluation is read-only.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct McpPlanPolicyResult {
-    /// What policy decided for this server.
-    pub decision: McpPlanPolicyDecision,
-    /// Human-readable explanation, safe to surface. Never contains a query, URL, handle, or secret.
-    pub reason: Option<String>,
-    /// Which authority produced the decision.
-    pub source: McpPlanPolicySource,
-}
-crate::record_serde::wire_record!(McpPlanPolicyResult { decision: "decision", reason: "reason" if is_none, source: "source" });
-
-/// Provenance of the exact validated JSON MCP card content bound privately to a completed plan and its opaque handle.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct McpPlanProvenance {
-    /// Authority associated with the validated card, without path, query, or credentials. Inert untrusted data.
-    pub authority: String,
-    /// Semantic digest of the exact validated JSON content bound to the plan handle.
-    pub card_digest: CardDigest,
-    /// JSON MCP media type the validated card was interpreted as.
-    pub media_type: McpServerCardMediaType,
-    /// ISO 8601 timestamp at which the runtime completed strict parsing and schema validation of the card content.
-    pub validated_at: String,
-}
-crate::record_serde::wire_record!(McpPlanProvenance {
-    authority: "authority",
-    card_digest: "cardDigest",
-    media_type: "mediaType",
-    validated_at: "validatedAt"
-});
-
-/// Where a plan would be written.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct McpPlanTarget {
-    /// Configuration key the server would be recorded under within that scope.
-    pub config_key: String,
-    /// Configuration scope the plan targets.
-    pub scope: McpPlanScope,
-}
-crate::record_serde::wire_record!(McpPlanTarget {
-    config_key: "configKey",
-    scope: "scope"
-});
-
-/// One non-secret scalar value a transport choice needs before it can be applied.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct McpPlanRequiredValueScalar {
-    /// Where the value is applied when the server is launched.
-    pub category: McpPlanValueCategory,
-    /// Default supplied by the card, when the value can be resolved without input. Presence is the authoritative indication that a default exists. Inert untrusted data.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub default_value: Option<String>,
-    /// Human-readable explanation from the card. Inert untrusted text.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    /// Whether the value may be supplied more than once.
-    pub is_repeated: bool,
-    /// Key the value is supplied under. Inert untrusted data.
-    pub key: String,
-    /// Discriminator: this required value uses a scalar type.
-    #[serde(deserialize_with = "McpPlanRequiredValueScalar::deserialize_kind")]
-    pub kind: McpPlanRequiredValueScalarKind,
-    /// Whether the value must be present for the plan to be applicable.
-    pub required: bool,
-    /// Human-readable label from the card. Inert untrusted text.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub title: Option<String>,
-    /// Scalar type the value must conform to.
-    pub value_type: McpPlanScalarValueType,
-}
-
-impl McpPlanRequiredValueScalar {
-    fn deserialize_kind<'de, D>(deserializer: D) -> Result<McpPlanRequiredValueScalarKind, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        let value = String::deserialize(deserializer)?;
-        if value != "scalar" {
-            return Err(serde::de::Error::unknown_variant(&value, &["scalar"]));
-        }
-        <McpPlanRequiredValueScalarKind>::deserialize(serde::de::value::StringDeserializer::<
-            D::Error,
-        >::new(value))
-    }
-}
-
-/// One enumerated non-secret value a transport choice needs before it can be applied. The permitted values are structurally required.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct McpPlanRequiredValueEnum {
-    /// Where the value is applied when the server is launched.
-    pub category: McpPlanValueCategory,
-    /// Default supplied by the card, when the value can be resolved without input. Presence is the authoritative indication that a default exists. Inert untrusted data.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub default_value: Option<String>,
-    /// Human-readable explanation from the card. Inert untrusted text.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    /// Non-empty permitted value set. Inert untrusted data.
-    pub enum_values: Vec<String>,
-    /// Whether the value may be supplied more than once.
-    pub is_repeated: bool,
-    /// Key the value is supplied under. Inert untrusted data.
-    pub key: String,
-    /// Discriminator: this required value uses a fixed enumeration.
-    #[serde(deserialize_with = "McpPlanRequiredValueEnum::deserialize_kind")]
-    pub kind: McpPlanRequiredValueEnumKind,
-    /// Whether the value must be present for the plan to be applicable.
-    pub required: bool,
-    /// Human-readable label from the card. Inert untrusted text.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub title: Option<String>,
-    /// Discriminator: the value must be one of `enumValues`.
-    #[serde(deserialize_with = "McpPlanRequiredValueEnum::deserialize_value_type")]
-    pub value_type: McpPlanEnumValueType,
-}
-
-impl McpPlanRequiredValueEnum {
-    fn deserialize_kind<'de, D>(deserializer: D) -> Result<McpPlanRequiredValueEnumKind, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        let value = String::deserialize(deserializer)?;
-        if value != "enum" {
-            return Err(serde::de::Error::unknown_variant(&value, &["enum"]));
-        }
-        <McpPlanRequiredValueEnumKind>::deserialize(
-            serde::de::value::StringDeserializer::<D::Error>::new(value),
-        )
-    }
-
-    fn deserialize_value_type<'de, D>(deserializer: D) -> Result<McpPlanEnumValueType, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        let value = String::deserialize(deserializer)?;
-        if value != "enum" {
-            return Err(serde::de::Error::unknown_variant(&value, &["enum"]));
-        }
-        <McpPlanEnumValueType>::deserialize(serde::de::value::StringDeserializer::<D::Error>::new(
-            value,
-        ))
-    }
-}
-
-/// A secret a transport choice needs, referenced by placeholder. No secret value ever appears in a plan, and the placeholder resolves against the keychain only when a plan is applied.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct McpPlanSecretPlaceholder {
-    /// Key the secret is supplied under. Inert untrusted data.
-    pub key: String,
-    /// The runtime-assigned `${secret:<id>}` placeholder written into configuration in place of the value.
-    pub placeholder: String,
-    /// Human-readable label from the card. Inert untrusted text.
-    pub title: Option<String>,
-}
-crate::record_serde::wire_record!(McpPlanSecretPlaceholder { key: "key", placeholder: "placeholder", title: "title" if is_none });
-
-/// An eligible local-package transport choice. Package identity is required and a remote endpoint cannot be represented.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct McpPlanTransportChoicePackage {
-    /// Stable identifier for this choice within the plan, used to select it when the plan is applied.
-    pub choice_id: String,
-    /// Discriminator: this choice runs a local package
-    #[serde(deserialize_with = "McpPlanTransportChoicePackage::deserialize_install_method")]
-    pub install_method: McpPlanPackageInstallMethod,
-    /// Package identifier. Inert untrusted data.
-    pub package_identifier: String,
-    /// Packaging ecosystem, for example `oci` or `npm`.
-    pub package_type: String,
-    /// Typed values this choice requires, excluding secrets.
-    pub required_values: Vec<McpPlanRequiredValue>,
-    /// Secrets this choice requires, referenced by placeholder only.
-    pub secret_placeholders: Vec<McpPlanSecretPlaceholder>,
-    /// Local process transport this package choice would use.
-    pub transport: McpPlanPackageTransport,
-}
-
-impl McpPlanTransportChoicePackage {
-    fn deserialize_install_method<'de, D>(
-        deserializer: D,
-    ) -> Result<McpPlanPackageInstallMethod, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        let value = String::deserialize(deserializer)?;
-        if value != "package" {
-            return Err(serde::de::Error::unknown_variant(&value, &["package"]));
-        }
-        <McpPlanPackageInstallMethod>::deserialize(
-            serde::de::value::StringDeserializer::<D::Error>::new(value),
-        )
-    }
-}
-
-/// An eligible remote-endpoint transport choice. The endpoint is required and package identity cannot be represented.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct McpPlanTransportChoiceRemote {
-    /// Stable identifier for this choice within the plan, used to select it when the plan is applied.
-    pub choice_id: String,
-    /// Endpoint URL. Inert untrusted data.
-    pub endpoint: String,
-    /// Discriminator: this choice connects to a remote endpoint
-    #[serde(deserialize_with = "McpPlanTransportChoiceRemote::deserialize_install_method")]
-    pub install_method: McpPlanRemoteInstallMethod,
-    /// Typed values this choice requires, excluding secrets.
-    pub required_values: Vec<McpPlanRequiredValue>,
-    /// Secrets this choice requires, referenced by placeholder only.
-    pub secret_placeholders: Vec<McpPlanSecretPlaceholder>,
-    /// Endpoint transport this remote choice would use.
-    pub transport: McpPlanRemoteTransport,
-}
-
-impl McpPlanTransportChoiceRemote {
-    fn deserialize_install_method<'de, D>(
-        deserializer: D,
-    ) -> Result<McpPlanRemoteInstallMethod, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        let value = String::deserialize(deserializer)?;
-        if value != "remote" {
-            return Err(serde::de::Error::unknown_variant(&value, &["remote"]));
-        }
-        <McpPlanRemoteInstallMethod>::deserialize(
-            serde::de::value::StringDeserializer::<D::Error>::new(value),
-        )
-    }
-}
-
-/// A normalised, inert description of what installing an MCP server would involve. Carries no raw card, no install specification, and no secret value.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct McpInstallPlan {
-    /// Alternative configuration changes, with exactly one entry for each transportChoices entry in the same order. Only the entry for the subsequently selected transport applies; these are not cumulative writes. Payloads remain behind the runtime boundary.
-    pub configuration_changes: Vec<McpPlanConfigurationChange>,
-    /// Normalised identity of the server the plan would install.
-    pub identity: McpPlanResourceIdentity,
-    /// Opaque, runtime-instance scoped, TTL-bound, single-use handle for this plan. Rejected when stale, replayed, or presented to a different runtime instance. Never logged.
-    pub plan_handle: String,
-    /// ISO 8601 timestamp after which the plan handle is stale and will be rejected. Abandoning a plan needs no call: an unused handle simply expires, so cancellation before commit is side-effect free.
-    pub plan_handle_expires_at: String,
-    /// Outcome of evaluating the server against registry and enterprise policy.
-    pub policy: McpPlanPolicyResult,
-    /// Origin and semantic digest of the exact validated JSON MCP card content bound to this plan.
-    pub provenance: McpPlanProvenance,
-    /// Identifier of the choice the runtime would pick by default. Omitted when there is no eligible transport, or when the runtime expresses no preference.
-    pub recommended_transport_choice_id: Option<String>,
-    /// Whether applying this plan would require an MCP reload to take effect. Planning itself never reloads.
-    pub reload_required: bool,
-    /// True only when every eligible transport choice needs additional values or secrets. False means at least one choice needs no additional configuration, not that every choice is ready. A later apply operation must validate the selected choice's own inputs, secrets and policy after explicit confirmation.
-    pub requires_interactive_configuration: bool,
-    /// Configuration scope and key the plan would write to.
-    pub target: McpPlanTarget,
-    /// Every eligible transport, so a host can present an explicit choice. A completed plan always has at least one; when none is eligible, planning returns `CatalogUnavailableTransportError` instead.
-    pub transport_choices: Vec<McpPlanTransportChoice>,
-}
-crate::record_serde::wire_record!(McpInstallPlan { configuration_changes: "configurationChanges", identity: "identity", plan_handle: "planHandle", plan_handle_expires_at: "planHandleExpiresAt", policy: "policy", provenance: "provenance", recommended_transport_choice_id: "recommendedTransportChoiceId" if is_none, reload_required: "reloadRequired", requires_interactive_configuration: "requiresInteractiveConfiguration", target: "target", transport_choices: "transportChoices" });
-
-/// An MCP server card to be retrieved from a URL through the runtime's hardened fetch boundary.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct McpServerCardUrl {
-    /// Discriminator: the card is URL-backed, and carries no embedded data
-    #[serde(deserialize_with = "McpServerCardUrl::deserialize_kind")]
-    pub kind: McpServerCardUrlKind,
-    /// Media type the card is expected to conform to.
-    pub media_type: McpServerCardMediaType,
-    /// Card URL. Retrieved only through the runtime's hardened boundary, with scheme, credential, address-range, redirect, timeout, and response-size controls applied. Never logged.
-    pub url: String,
-}
-
-impl McpServerCardUrl {
-    fn deserialize_kind<'de, D>(deserializer: D) -> Result<McpServerCardUrlKind, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        let value = String::deserialize(deserializer)?;
-        if value != "url" {
-            return Err(serde::de::Error::unknown_variant(&value, &["url"]));
-        }
-        <McpServerCardUrlKind>::deserialize(serde::de::value::StringDeserializer::<D::Error>::new(
-            value,
-        ))
-    }
-}
-
-/// An MCP server card supplied inline as an inert document.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct McpServerCardEmbedded {
-    /// The card document verbatim, treated as inert untrusted bytes. The runtime parses and validates it; the host is not expected to interpret it. Never logged.
-    pub data: String,
-    /// Discriminator: the card is embedded, and carries no URL
-    #[serde(deserialize_with = "McpServerCardEmbedded::deserialize_kind")]
-    pub kind: McpServerCardEmbeddedKind,
-    /// Media type the card is expected to conform to.
-    pub media_type: McpServerCardMediaType,
-}
-
-impl McpServerCardEmbedded {
-    fn deserialize_kind<'de, D>(deserializer: D) -> Result<McpServerCardEmbeddedKind, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        let value = String::deserialize(deserializer)?;
-        if value != "embedded" {
-            return Err(serde::de::Error::unknown_variant(&value, &["embedded"]));
-        }
-        <McpServerCardEmbeddedKind>::deserialize(
-            serde::de::value::StringDeserializer::<D::Error>::new(value),
-        )
-    }
-}
-
 /// Retrieval was refused by the runtime's hardened fetch boundary before any request left the process, or before a redirect was followed.
 ///
 /// <div class="warning">
@@ -2473,30 +2173,6 @@ crate::record_serde::wire_record!(ConnectorAuthorizationRequirement {
     scope: "scope"
 });
 
-#[derive(Debug, Clone, Default)]
-pub struct ConnectorEndpointsSingle {
-    /// Whether the catalog declares one upstream URL or a region/provider site map.
-    pub kind: ConnectorEndpointsSingleKind,
-    /// Canonical upstream MCP HTTPS URL without userinfo, query, or fragment.
-    pub url: String,
-}
-crate::record_serde::wire_record!(ConnectorEndpointsSingle {
-    kind: "kind",
-    url: "url"
-});
-
-#[derive(Debug, Clone, Default)]
-pub struct ConnectorEndpointsRegional {
-    /// Whether the catalog declares one upstream URL or a region/provider site map.
-    pub kind: ConnectorEndpointsRegionalKind,
-    /// Canonical upstream MCP HTTPS URLs without userinfo, query, or fragment, keyed by region/provider site code.
-    pub regions: HashMap<String, String>,
-}
-crate::record_serde::wire_record!(ConnectorEndpointsRegional {
-    kind: "kind",
-    regions: "regions"
-});
-
 /// Credential-free Connector catalog entry.
 ///
 /// <div class="warning">
@@ -2511,10 +2187,6 @@ pub struct ConnectorCatalogEntry {
     pub description: Option<String>,
     /// Untrusted display label from the service.
     pub display_name: String,
-    /// Provider documentation HTTPS URL without userinfo, query, or fragment.
-    pub documentation: Option<String>,
-    /// Display-only canonical upstream MCP HTTPS endpoints without userinfo, query, or fragment; connections still use the GitHub proxy.
-    pub endpoints: Option<ConnectorEndpoints>,
     /// Optional catalog logo.
     pub logo: Option<String>,
     /// Canonical Connector name used by lifecycle methods.
@@ -2528,7 +2200,7 @@ pub struct ConnectorCatalogEntry {
     /// Optional catalog tier.
     pub tier: Option<String>,
 }
-crate::record_serde::wire_record!(ConnectorCatalogEntry { description: "description" if is_none, display_name: "displayName", documentation: "documentation" if is_none, endpoints: "endpoints" if is_none, logo: "logo" if is_none, name: "name", release_tag: "releaseTag" if is_none, runtime_server_ids: "runtimeServerIds", status: "status", tier: "tier" if is_none });
+crate::record_serde::wire_record!(ConnectorCatalogEntry { description: "description" if is_none, display_name: "displayName", logo: "logo" if is_none, name: "name", release_tag: "releaseTag" if is_none, runtime_server_ids: "runtimeServerIds", status: "status", tier: "tier" if is_none });
 
 /// Validated Connector catalog snapshot cached by the session.
 ///
@@ -5686,101 +5358,6 @@ pub struct ModelPickerSettingsContext {
 }
 crate::record_serde::wire_record!(ModelPickerSettingsContext { config_dir: "configDir" if is_none, environment: "environment", home_directory: "homeDirectory" });
 
-/// The final status of one Copilot Free activation.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct ModelListWatchActivationStatus {
-    /// Catalog attempts that the activation made.
-    pub attempts: i64,
-    /// Milliseconds since the activation started.
-    pub duration_ms: i64,
-    /// First listed model on success.
-    pub model_id: Option<String>,
-    /// Copilot feature settings page on timeout.
-    pub settings_url: Option<String>,
-    /// Status kind.
-    #[doc(hidden)]
-    pub(crate) r#type: ModelListWatchActivationStatusType,
-}
-crate::record_serde::wire_record!(ModelListWatchActivationStatus { attempts: "attempts", duration_ms: "durationMs", model_id: "modelId" if is_none, settings_url: "settingsUrl" if is_none, r#type: "type" });
-
-/// A failed catalog request, as the runtime presents it.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct ModelListWatchError {
-    /// Sanitized message for display.
-    pub message: String,
-    /// Structured provider error, when the runtime recognized one.
-    pub wire_error_json: Option<String>,
-}
-crate::record_serde::wire_record!(ModelListWatchError { message: "message", wire_error_json: "wireErrorJson" if is_none });
-
-/// One model-list result for a watch.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct ModelListWatchOutcome {
-    /// Auto routing metadata for the account.
-    pub auto: Option<serde_json::Value>,
-    /// True on a list that predates the session's Copilot credentials and has no owner yet.
-    pub awaiting_copilot_auth: Option<bool>,
-    /// Whether dynamic Auto tiers are enabled for the session.
-    pub dynamic_auto_tiers: Option<bool>,
-    /// Failure details. Present on error.
-    #[doc(hidden)]
-    pub(crate) error: Option<ModelListWatchError>,
-    /// Available models, with the same entries as `session.model.list`. Present on success.
-    pub list: Option<Vec<serde_json::Value>>,
-    /// Cost categories for the full catalog, as `id` and `priceCategory` pairs.
-    pub model_price_categories: Option<Vec<serde_json::Value>>,
-    /// Quota snapshots keyed by quota type.
-    pub quota_snapshots: Option<serde_json::Value>,
-    /// Login of the account whose credentials listed the catalog.
-    pub resolved_auth_login: Option<String>,
-    /// Outcome kind.
-    #[doc(hidden)]
-    pub(crate) r#type: ModelListWatchOutcomeType,
-}
-crate::record_serde::wire_record!(ModelListWatchOutcome { auto: "auto" if is_none, awaiting_copilot_auth: "awaitingCopilotAuth" if is_none, dynamic_auto_tiers: "dynamicAutoTiers" if is_none, error: "error" if is_none, list: "list" if is_none, model_price_categories: "modelPriceCategories" if is_none, quota_snapshots: "quotaSnapshots" if is_none, resolved_auth_login: "resolvedAuthLogin" if is_none, r#type: "type" });
-
-/// A model-list outcome that the runtime published for the watch's current generation.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct ModelListWatchPublication {
-    /// Decimal watch generation of the outcome.
-    pub generation: String,
-    /// Published outcome.
-    #[doc(hidden)]
-    pub(crate) outcome: ModelListWatchOutcome,
-}
-crate::record_serde::wire_record!(ModelListWatchPublication {
-    generation: "generation",
-    outcome: "outcome"
-});
-
 /// The runtime's classification and explanation of a model authorization failure.
 ///
 /// <div class="warning">
@@ -6072,7 +5649,7 @@ pub struct ModelSwitchConfirmation {
 }
 crate::record_serde::wire_record!(ModelSwitchConfirmation { current_tokens: "currentTokens", history_conversion_model_display_name: "historyConversionModelDisplayName" if is_none, long_context_limit: "longContextLimit" if is_none, target_limit: "targetLimit", target_model_display_name: "targetModelDisplayName" });
 
-/// Next Action Prediction session policy. Omitted or null fields keep their values on update; use false to disable a switch. The `suggest*` switches turn off only automatic suggestions, never a `suggest` request.
+/// Next Action Prediction session policy. Omitted or null fields keep their values on update; use false to disable a switch.
 ///
 /// <div class="warning">
 ///
@@ -6088,20 +5665,10 @@ pub struct NextActionPredictionOptions {
     pub apply_steers: Option<bool>,
     /// Turns suggestions on where policy and the rollout allow them; defaults to false.
     pub enabled: Option<bool>,
-    /// Suggest answers to the agent's `ask_user` questions; defaults to true.
-    pub suggest_answers: Option<bool>,
-    /// Suggest a response to the agent's plan review; defaults to true.
-    pub suggest_plan_reviews: Option<bool>,
-    /// Redraft the suggested reply when the user pauses typing; defaults to true.
-    pub suggest_redrafts: Option<bool>,
-    /// Suggest a reply when the agent hands back; defaults to true.
-    pub suggest_replies: Option<bool>,
-    /// Suggest steers while the agent works; defaults to true.
-    pub suggest_steers: Option<bool>,
     /// The user's consent to read their Work IQ mail, chats and meetings; defaults to false.
     pub work_iq: Option<bool>,
 }
-crate::record_serde::wire_record!(NextActionPredictionOptions { answer_questions: "answerQuestions" if is_none, apply_steers: "applySteers" if is_none, enabled: "enabled" if is_none, suggest_answers: "suggestAnswers" if is_none, suggest_plan_reviews: "suggestPlanReviews" if is_none, suggest_redrafts: "suggestRedrafts" if is_none, suggest_replies: "suggestReplies" if is_none, suggest_steers: "suggestSteers" if is_none, work_iq: "workIq" if is_none });
+crate::record_serde::wire_record!(NextActionPredictionOptions { answer_questions: "answerQuestions" if is_none, apply_steers: "applySteers" if is_none, enabled: "enabled" if is_none, work_iq: "workIq" if is_none });
 
 /// External tool call of the session or one of its sub-agents that is still waiting for session.tools.handlePendingToolCall.
 ///
@@ -6808,14 +6375,12 @@ crate::record_serde::wire_record!(SandboxConfigUserPolicyNetwork { allowed_hosts
 /// </div>
 #[derive(Debug, Clone, Default)]
 pub struct SandboxConfigUserPolicySeatbelt {
-    /// Additional macOS Mach service names or dot-terminated prefixes ending in .* that sandboxed processes may look up.
+    /// Exact macOS Mach service names that sandboxed processes may look up. Patterns are not supported.
     pub extra_mach_lookups: Option<Vec<String>>,
-    /// Additional macOS Mach service names or dot-terminated prefixes ending in .* that sandboxed processes may register globally.
-    pub extra_mach_registers: Option<Vec<String>>,
     /// Whether the macOS seatbelt profile may access the keychain.
     pub keychain_access: Option<bool>,
 }
-crate::record_serde::wire_record!(SandboxConfigUserPolicySeatbelt { extra_mach_lookups: "extraMachLookups" if is_none, extra_mach_registers: "extraMachRegisters" if is_none, keychain_access: "keychainAccess" if is_none });
+crate::record_serde::wire_record!(SandboxConfigUserPolicySeatbelt { extra_mach_lookups: "extraMachLookups" if is_none, keychain_access: "keychainAccess" if is_none });
 
 /// User-managed sandbox policy fragment merged into the auto-discovered base policy.
 ///
@@ -8716,6 +8281,210 @@ impl<'de> Deserialize<'de> for ProviderConfigWireApi {
     }
 }
 
+/// Login flow step variant discriminator.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub enum AuthLoginStepOpenUrlKind {
+    #[serde(rename = "open-url")]
+    #[default]
+    OpenUrl,
+}
+impl<'de> Deserialize<'de> for AuthLoginStepOpenUrlKind {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        crate::enum_serde::deserialize_variant(
+            deserializer,
+            "AuthLoginStepOpenUrlKind",
+            &["open-url"],
+            None,
+        )?;
+        Ok(Self::OpenUrl)
+    }
+}
+
+/// Login flow step variant discriminator.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub enum AuthLoginStepInputRequiredKind {
+    #[serde(rename = "input-required")]
+    #[default]
+    InputRequired,
+}
+impl<'de> Deserialize<'de> for AuthLoginStepInputRequiredKind {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        crate::enum_serde::deserialize_variant(
+            deserializer,
+            "AuthLoginStepInputRequiredKind",
+            &["input-required"],
+            None,
+        )?;
+        Ok(Self::InputRequired)
+    }
+}
+
+/// Login flow step variant discriminator.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub enum AuthLoginStepAwaitingKind {
+    #[serde(rename = "awaiting")]
+    #[default]
+    Awaiting,
+}
+impl<'de> Deserialize<'de> for AuthLoginStepAwaitingKind {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        crate::enum_serde::deserialize_variant(
+            deserializer,
+            "AuthLoginStepAwaitingKind",
+            &["awaiting"],
+            None,
+        )?;
+        Ok(Self::Awaiting)
+    }
+}
+
+/// Login flow step variant discriminator.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub enum AuthLoginStepNeedsInteractionKind {
+    #[serde(rename = "needs-interaction")]
+    #[default]
+    NeedsInteraction,
+}
+impl<'de> Deserialize<'de> for AuthLoginStepNeedsInteractionKind {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        crate::enum_serde::deserialize_variant(
+            deserializer,
+            "AuthLoginStepNeedsInteractionKind",
+            &["needs-interaction"],
+            None,
+        )?;
+        Ok(Self::NeedsInteraction)
+    }
+}
+
+/// Login flow step variant discriminator.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub enum AuthLoginStepCompletedKind {
+    #[serde(rename = "completed")]
+    #[default]
+    Completed,
+}
+impl<'de> Deserialize<'de> for AuthLoginStepCompletedKind {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        crate::enum_serde::deserialize_variant(
+            deserializer,
+            "AuthLoginStepCompletedKind",
+            &["completed"],
+            None,
+        )?;
+        Ok(Self::Completed)
+    }
+}
+
+/// Disposition of a login attempt, including pending user decisions.
+///
+/// <div class="warning">
+///
+/// **Experimental.** This type is part of an experimental wire-protocol surface
+/// and may change or be removed in future SDK or CLI releases.
+///
+/// </div>
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub enum AuthLoginResultStatus {
+    /// The credential was persisted and the selected account is signed in.
+    #[serde(rename = "completed")]
+    Completed,
+    /// Persistence needs explicit consent to store the token in plaintext.
+    #[serde(rename = "needs-plaintext-consent")]
+    NeedsPlaintextConsent,
+    /// Credentials are saved; select an account using a returned accountId as advance input to complete sign-in.
+    #[serde(rename = "needs-account-selection")]
+    NeedsAccountSelection,
+    /// The user declined plaintext persistence.
+    #[serde(rename = "declined")]
+    Declined,
+    /// Unknown variant for forward compatibility.
+    #[default]
+    #[serde(other)]
+    Unknown,
+}
+impl<'de> Deserialize<'de> for AuthLoginResultStatus {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let index = crate::enum_serde::deserialize_variant(
+            deserializer,
+            "AuthLoginResultStatus",
+            &[
+                "completed",
+                "needs-plaintext-consent",
+                "needs-account-selection",
+                "declined",
+                "Unknown",
+            ],
+            Some(4),
+        )?;
+        Ok(match index {
+            0 => Self::Completed,
+            1 => Self::NeedsPlaintextConsent,
+            2 => Self::NeedsAccountSelection,
+            3 => Self::Declined,
+            _ => Self::Unknown,
+        })
+    }
+}
+
+/// Login flow step variant discriminator.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub enum AuthLoginStepErrorKind {
+    #[serde(rename = "error")]
+    #[default]
+    Error,
+}
+impl<'de> Deserialize<'de> for AuthLoginStepErrorKind {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        crate::enum_serde::deserialize_variant(
+            deserializer,
+            "AuthLoginStepErrorKind",
+            &["error"],
+            None,
+        )?;
+        Ok(Self::Error)
+    }
+}
+
+/// Login flow step variant discriminator.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub enum AuthLoginStepDeviceCodeKind {
+    #[serde(rename = "device-code")]
+    #[default]
+    DeviceCode,
+}
+impl<'de> Deserialize<'de> for AuthLoginStepDeviceCodeKind {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        crate::enum_serde::deserialize_variant(
+            deserializer,
+            "AuthLoginStepDeviceCodeKind",
+            &["device-code"],
+            None,
+        )?;
+        Ok(Self::DeviceCode)
+    }
+}
+
+/// One step in an interactive login flow. The consumer acts on the step and calls advance to proceed. Browser-open is encoded as two distinct steps by design: `open-url` is CONSUMER-driven (the provider surfaces the authorize URL and the consumer opens it — github.com/GHEC web), while `needs-interaction` is PROVIDER-driven (the provider opens the browser or broker UI itself and does not surface a URL — Entra). A device-code flow surfaces its one-time code as `device-code`; the consumer shows the code, may open the verification URI, and calls advance, which resolves once the user has authorized the device.
+///
+/// <div class="warning">
+///
+/// **Experimental.** This type is part of an experimental wire-protocol surface
+/// and may change or be removed in future SDK or CLI releases.
+///
+/// </div>
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum AuthLoginStep {
+    OpenUrl(AuthLoginStepOpenUrl),
+    InputRequired(AuthLoginStepInputRequired),
+    Awaiting(AuthLoginStepAwaiting),
+    NeedsInteraction(AuthLoginStepNeedsInteraction),
+    Completed(AuthLoginStepCompleted),
+    Error(AuthLoginStepError),
+    DeviceCode(AuthLoginStepDeviceCode),
+}
+
 /// Outcome of applying the session-idle Autopilot continuation policy.
 ///
 /// <div class="warning">
@@ -8883,39 +8652,6 @@ impl<'de> Deserialize<'de> for FusionTier {
             0 => Self::Standard,
             1 => Self::High,
             2 => Self::Max,
-            _ => Self::Unknown,
-        })
-    }
-}
-
-/// Canonical digest algorithm for a validated MCP card
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum CardDigestAlgorithm {
-    /// SHA-256 over RFC 8785 canonical JSON encoded as UTF-8.
-    #[serde(rename = "sha256-rfc8785")]
-    Sha256Rfc8785,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for CardDigestAlgorithm {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "CardDigestAlgorithm",
-            &["sha256-rfc8785", "Unknown"],
-            Some(1),
-        )?;
-        Ok(match index {
-            0 => Self::Sha256Rfc8785,
             _ => Self::Unknown,
         })
     }
@@ -9091,9 +8827,6 @@ pub enum CatalogCapability {
     /// Understands catalog.planInstallFromReference, which plans installing whatever resource an Agent Finder materialisation reference pins. It plans only kinds whose installation capability the caller also requires: skill-confirmed-installation for Skills, agent-plugin-confirmed-installation for Agent Plugins. Advertised only by runtimes with the Skill installation engine linked.
     #[serde(rename = "catalog-reference-installation")]
     CatalogReferenceInstallation,
-    /// Extends catalog-reference-installation so catalog.planInstallFromReference also plans a materialisation reference that pins an MCP server, returning an mcp-install-planned outcome that continues through mcp.prepareInstall and mcp.applyInstall. Requires catalog-reference-installation and mcp-confirmed-remote-installation, and is honoured only when the caller requires all three. Callers that omit it keep receiving unsupported-resource for an MCP reference. Advertised only when the MCP installation engine is linked.
-    #[serde(rename = "catalog-reference-mcp-installation")]
-    CatalogReferenceMcpInstallation,
     /// Understands catalog.getSavedFeed and catalog.getGeneratedFeed, which retrieve a saved or generated feed with entries projected exactly like catalog.search candidates. Requires catalog-search-credential-required; add catalog-search-session-bound to bind the retrieval to a selected session.
     #[serde(rename = "catalog-feeds")]
     CatalogFeeds,
@@ -9129,12 +8862,11 @@ impl<'de> Deserialize<'de> for CatalogCapability {
                 "skill-confirmed-installation",
                 "agent-plugin-confirmed-installation",
                 "catalog-reference-installation",
-                "catalog-reference-mcp-installation",
                 "catalog-feeds",
                 "catalog-search-categories",
                 "Unknown",
             ],
-            Some(21),
+            Some(20),
         )?;
         Ok(match index {
             0 => Self::McpServerCard,
@@ -9155,9 +8887,8 @@ impl<'de> Deserialize<'de> for CatalogCapability {
             15 => Self::SkillConfirmedInstallation,
             16 => Self::AgentPluginConfirmedInstallation,
             17 => Self::CatalogReferenceInstallation,
-            18 => Self::CatalogReferenceMcpInstallation,
-            19 => Self::CatalogFeeds,
-            20 => Self::CatalogSearchCategories,
+            18 => Self::CatalogFeeds,
+            19 => Self::CatalogSearchCategories,
             _ => Self::Unknown,
         })
     }
@@ -9967,568 +9698,6 @@ impl<'de> Deserialize<'de> for PluginInstallationMcpTransport {
     }
 }
 
-/// Whether a planned configuration change would create or modify an entry
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum McpPlanConfigurationOperation {
-    /// Creates a configuration entry that does not exist yet.
-    #[serde(rename = "add")]
-    Add,
-    /// Modifies a configuration entry that already exists.
-    #[serde(rename = "update")]
-    Update,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for McpPlanConfigurationOperation {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "McpPlanConfigurationOperation",
-            &["add", "update", "Unknown"],
-            Some(2),
-        )?;
-        Ok(match index {
-            0 => Self::Add,
-            1 => Self::Update,
-            _ => Self::Unknown,
-        })
-    }
-}
-
-/// Configuration scope an MCP install plan targets
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum McpPlanScope {
-    /// The user's own MCP configuration.
-    #[serde(rename = "user")]
-    User,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for McpPlanScope {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "McpPlanScope",
-            &["user", "Unknown"],
-            Some(1),
-        )?;
-        Ok(match index {
-            0 => Self::User,
-            _ => Self::Unknown,
-        })
-    }
-}
-
-/// What policy decided for a planned server
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum McpPlanPolicyDecision {
-    /// Policy permits the server.
-    #[serde(rename = "allowed")]
-    Allowed,
-    /// Policy forbids the server, so the plan cannot be applied.
-    #[serde(rename = "blocked")]
-    Blocked,
-    /// Policy permits the server only after an explicit approval.
-    #[serde(rename = "requires-approval")]
-    RequiresApproval,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for McpPlanPolicyDecision {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "McpPlanPolicyDecision",
-            &["allowed", "blocked", "requires-approval", "Unknown"],
-            Some(3),
-        )?;
-        Ok(match index {
-            0 => Self::Allowed,
-            1 => Self::Blocked,
-            2 => Self::RequiresApproval,
-            _ => Self::Unknown,
-        })
-    }
-}
-
-/// Discriminator for a package-backed transport choice
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum McpPlanPackageInstallMethod {
-    /// Install and run a local package.
-    #[serde(rename = "package")]
-    Package,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for McpPlanPackageInstallMethod {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "McpPlanPackageInstallMethod",
-            &["package", "Unknown"],
-            Some(1),
-        )?;
-        Ok(match index {
-            0 => Self::Package,
-            _ => Self::Unknown,
-        })
-    }
-}
-
-/// Where a required value is applied when the planned server is launched
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum McpPlanValueCategory {
-    /// Set as an environment variable on the launched process.
-    #[serde(rename = "environment-variable")]
-    EnvironmentVariable,
-    /// Passed to the runtime that launches the package.
-    #[serde(rename = "runtime-argument")]
-    RuntimeArgument,
-    /// Passed to the packaged server itself.
-    #[serde(rename = "package-argument")]
-    PackageArgument,
-    /// Sent as a request header to a remote endpoint.
-    #[serde(rename = "header")]
-    Header,
-    /// Substituted into the remote endpoint URL.
-    #[serde(rename = "url-variable")]
-    UrlVariable,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for McpPlanValueCategory {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "McpPlanValueCategory",
-            &[
-                "environment-variable",
-                "runtime-argument",
-                "package-argument",
-                "header",
-                "url-variable",
-                "Unknown",
-            ],
-            Some(5),
-        )?;
-        Ok(match index {
-            0 => Self::EnvironmentVariable,
-            1 => Self::RuntimeArgument,
-            2 => Self::PackageArgument,
-            3 => Self::Header,
-            4 => Self::UrlVariable,
-            _ => Self::Unknown,
-        })
-    }
-}
-
-/// Discriminator for a scalar required value
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum McpPlanRequiredValueScalarKind {
-    /// The value uses one scalar type.
-    #[serde(rename = "scalar")]
-    Scalar,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for McpPlanRequiredValueScalarKind {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "McpPlanRequiredValueScalarKind",
-            &["scalar", "Unknown"],
-            Some(1),
-        )?;
-        Ok(match index {
-            0 => Self::Scalar,
-            _ => Self::Unknown,
-        })
-    }
-}
-
-/// Scalar type a required value must conform to
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum McpPlanScalarValueType {
-    /// Free text.
-    #[serde(rename = "string")]
-    String,
-    /// A number.
-    #[serde(rename = "number")]
-    Number,
-    /// A boolean.
-    #[serde(rename = "boolean")]
-    Boolean,
-    /// A filesystem path.
-    #[serde(rename = "path")]
-    Path,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for McpPlanScalarValueType {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "McpPlanScalarValueType",
-            &["string", "number", "boolean", "path", "Unknown"],
-            Some(4),
-        )?;
-        Ok(match index {
-            0 => Self::String,
-            1 => Self::Number,
-            2 => Self::Boolean,
-            3 => Self::Path,
-            _ => Self::Unknown,
-        })
-    }
-}
-
-/// Discriminator for an enumerated required value
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum McpPlanRequiredValueEnumKind {
-    /// The value uses a fixed non-empty enumeration.
-    #[serde(rename = "enum")]
-    Enum,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for McpPlanRequiredValueEnumKind {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "McpPlanRequiredValueEnumKind",
-            &["enum", "Unknown"],
-            Some(1),
-        )?;
-        Ok(match index {
-            0 => Self::Enum,
-            _ => Self::Unknown,
-        })
-    }
-}
-
-/// Discriminator for an enumerated required value
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum McpPlanEnumValueType {
-    /// One of a fixed, non-empty set of permitted values.
-    #[serde(rename = "enum")]
-    Enum,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for McpPlanEnumValueType {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "McpPlanEnumValueType",
-            &["enum", "Unknown"],
-            Some(1),
-        )?;
-        Ok(match index {
-            0 => Self::Enum,
-            _ => Self::Unknown,
-        })
-    }
-}
-
-/// One non-secret value a transport choice needs, represented as a scalar or enumerated variant so enum values cannot be missing or attached to another type.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(untagged)]
-pub enum McpPlanRequiredValue {
-    Scalar(McpPlanRequiredValueScalar),
-    Enum(McpPlanRequiredValueEnum),
-}
-
-/// Transport exposed by a locally launched package
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum McpPlanPackageTransport {
-    /// A locally launched process spoken to over standard input and output.
-    #[serde(rename = "stdio")]
-    Stdio,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for McpPlanPackageTransport {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "McpPlanPackageTransport",
-            &["stdio", "Unknown"],
-            Some(1),
-        )?;
-        Ok(match index {
-            0 => Self::Stdio,
-            _ => Self::Unknown,
-        })
-    }
-}
-
-/// Discriminator for a remote-endpoint transport choice
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum McpPlanRemoteInstallMethod {
-    /// Connect to a remote endpoint.
-    #[serde(rename = "remote")]
-    Remote,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for McpPlanRemoteInstallMethod {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "McpPlanRemoteInstallMethod",
-            &["remote", "Unknown"],
-            Some(1),
-        )?;
-        Ok(match index {
-            0 => Self::Remote,
-            _ => Self::Unknown,
-        })
-    }
-}
-
-/// Transport exposed by a remote endpoint
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum McpPlanRemoteTransport {
-    /// An HTTP endpoint.
-    #[serde(rename = "http")]
-    Http,
-    /// A streamable HTTP endpoint.
-    #[serde(rename = "streamable-http")]
-    StreamableHttp,
-    /// A server-sent events endpoint.
-    #[serde(rename = "sse")]
-    Sse,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for McpPlanRemoteTransport {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "McpPlanRemoteTransport",
-            &["http", "streamable-http", "sse", "Unknown"],
-            Some(3),
-        )?;
-        Ok(match index {
-            0 => Self::Http,
-            1 => Self::StreamableHttp,
-            2 => Self::Sse,
-            _ => Self::Unknown,
-        })
-    }
-}
-
-/// One eligible way to run the server, represented as a tagged package or remote variant so package identity and endpoint states cannot contradict the install method.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(untagged)]
-pub enum McpPlanTransportChoice {
-    Package(McpPlanTransportChoicePackage),
-    Remote(McpPlanTransportChoiceRemote),
-}
-
-/// Discriminator for a URL-backed MCP server card
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum McpServerCardUrlKind {
-    /// Retrieve the card from its URL.
-    #[serde(rename = "url")]
-    Url,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for McpServerCardUrlKind {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "McpServerCardUrlKind",
-            &["url", "Unknown"],
-            Some(1),
-        )?;
-        Ok(match index {
-            0 => Self::Url,
-            _ => Self::Unknown,
-        })
-    }
-}
-
-/// Discriminator for an embedded MCP server card
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum McpServerCardEmbeddedKind {
-    /// Use the embedded card document.
-    #[serde(rename = "embedded")]
-    Embedded,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for McpServerCardEmbeddedKind {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "McpServerCardEmbeddedKind",
-            &["embedded", "Unknown"],
-            Some(1),
-        )?;
-        Ok(match index {
-            0 => Self::Embedded,
-            _ => Self::Unknown,
-        })
-    }
-}
-
-/// A card supplied directly by the caller. Exactly one of a URL or embedded data, encoded structurally so neither both nor neither can be expressed.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(untagged)]
-pub enum McpServerCardReference {
-    Url(McpServerCardUrl),
-    Embedded(McpServerCardEmbedded),
-}
-
 /// Discriminator: retrieval was refused as unsafe
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub enum CatalogUnsafeRetrievalErrorKind {
@@ -11029,59 +10198,6 @@ impl<'de> Deserialize<'de> for ConnectorAvailability {
             _ => Self::Unknown,
         })
     }
-}
-
-/// Whether the catalog declares one upstream URL or a region/provider site map.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum ConnectorEndpointsSingleKind {
-    #[serde(rename = "single")]
-    #[default]
-    Single,
-}
-impl<'de> Deserialize<'de> for ConnectorEndpointsSingleKind {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        crate::enum_serde::deserialize_variant(
-            deserializer,
-            "ConnectorEndpointsSingleKind",
-            &["single"],
-            None,
-        )?;
-        Ok(Self::Single)
-    }
-}
-
-/// Whether the catalog declares one upstream URL or a region/provider site map.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum ConnectorEndpointsRegionalKind {
-    #[serde(rename = "regional")]
-    #[default]
-    Regional,
-}
-impl<'de> Deserialize<'de> for ConnectorEndpointsRegionalKind {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        crate::enum_serde::deserialize_variant(
-            deserializer,
-            "ConnectorEndpointsRegionalKind",
-            &["regional"],
-            None,
-        )?;
-        Ok(Self::Regional)
-    }
-}
-
-/// Canonical upstream MCP HTTPS endpoints without userinfo, query, or fragment, normalized from catalog metadata. A one-entry region map remains regional. Informational only, never a connection routing setting.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(untagged)]
-pub enum ConnectorEndpoints {
-    Single(ConnectorEndpointsSingle),
-    Regional(ConnectorEndpointsRegional),
 }
 
 /// Authoritative service connection state for one Connector.
@@ -12040,92 +11156,6 @@ impl<'de> Deserialize<'de> for ExternalToolTextResultForLlmBinaryResultsForLlmTy
     }
 }
 
-/// Verbosity for a runtime-owned file logger.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum FileLogLevel {
-    /// Disables level-filtered records. Unconditional log operations still write.
-    #[serde(rename = "none")]
-    None,
-    /// Includes error records.
-    #[serde(rename = "error")]
-    Error,
-    /// Includes error, warning, and notice records.
-    #[serde(rename = "warning")]
-    Warning,
-    /// Includes informational records and higher severities.
-    #[serde(rename = "info")]
-    Info,
-    /// Includes debug records and higher severities.
-    #[serde(rename = "debug")]
-    Debug,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for FileLogLevel {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "FileLogLevel",
-            &["none", "error", "warning", "info", "debug", "Unknown"],
-            Some(5),
-        )?;
-        Ok(match index {
-            0 => Self::None,
-            1 => Self::Error,
-            2 => Self::Warning,
-            3 => Self::Info,
-            4 => Self::Debug,
-            _ => Self::Unknown,
-        })
-    }
-}
-
-/// Original proposal generation trigger.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum ForgeProposalTriggerMode {
-    /// Generation started automatically when the session closed.
-    #[serde(rename = "auto_close")]
-    AutoClose,
-    /// Generation started at the user's request.
-    #[serde(rename = "on_demand")]
-    OnDemand,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for ForgeProposalTriggerMode {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "ForgeProposalTriggerMode",
-            &["auto_close", "on_demand", "Unknown"],
-            Some(2),
-        )?;
-        Ok(match index {
-            0 => Self::AutoClose,
-            1 => Self::OnDemand,
-            _ => Self::Unknown,
-        })
-    }
-}
-
 /// Existing persisted file-change classification.
 ///
 /// <div class="warning">
@@ -12166,6 +11196,43 @@ impl<'de> Deserialize<'de> for ForgeProposalChangeType {
             1 => Self::Modified,
             2 => Self::Deleted,
             3 => Self::Renamed,
+            _ => Self::Unknown,
+        })
+    }
+}
+
+/// Original proposal generation trigger.
+///
+/// <div class="warning">
+///
+/// **Experimental.** This type is part of an experimental wire-protocol surface
+/// and may change or be removed in future SDK or CLI releases.
+///
+/// </div>
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub enum ForgeProposalTriggerMode {
+    /// Generation started automatically when the session closed.
+    #[serde(rename = "auto_close")]
+    AutoClose,
+    /// Generation started at the user's request.
+    #[serde(rename = "on_demand")]
+    OnDemand,
+    /// Unknown variant for forward compatibility.
+    #[default]
+    #[serde(other)]
+    Unknown,
+}
+impl<'de> Deserialize<'de> for ForgeProposalTriggerMode {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let index = crate::enum_serde::deserialize_variant(
+            deserializer,
+            "ForgeProposalTriggerMode",
+            &["auto_close", "on_demand", "Unknown"],
+            Some(2),
+        )?;
+        Ok(match index {
+            0 => Self::AutoClose,
+            1 => Self::OnDemand,
             _ => Self::Unknown,
         })
     }
@@ -14019,121 +13086,6 @@ impl<'de> Deserialize<'de> for ModelPolicyState {
             0 => Self::Enabled,
             1 => Self::Disabled,
             2 => Self::Unconfigured,
-            _ => Self::Unknown,
-        })
-    }
-}
-
-/// The kind of a model policy enablement result.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub(crate) enum ModelEnablePolicyResultType {
-    /// The policy is enabled.
-    #[serde(rename = "success")]
-    Success,
-    /// The policy was not enabled.
-    #[serde(rename = "error")]
-    Error,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for ModelEnablePolicyResultType {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "ModelEnablePolicyResultType",
-            &["success", "error", "Unknown"],
-            Some(2),
-        )?;
-        Ok(match index {
-            0 => Self::Success,
-            1 => Self::Error,
-            _ => Self::Unknown,
-        })
-    }
-}
-
-/// The kind of a Copilot Free activation status.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub(crate) enum ModelListWatchActivationStatusType {
-    /// The account lists Copilot Free models.
-    #[serde(rename = "success")]
-    Success,
-    /// The account did not list models after every attempt.
-    #[serde(rename = "timeout_warning")]
-    TimeoutWarning,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for ModelListWatchActivationStatusType {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "ModelListWatchActivationStatusType",
-            &["success", "timeout_warning", "Unknown"],
-            Some(2),
-        )?;
-        Ok(match index {
-            0 => Self::Success,
-            1 => Self::TimeoutWarning,
-            _ => Self::Unknown,
-        })
-    }
-}
-
-/// The kind of a model-list outcome.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub(crate) enum ModelListWatchOutcomeType {
-    /// The catalog was listed.
-    #[serde(rename = "success")]
-    Success,
-    /// The session has no usable credentials.
-    #[serde(rename = "noauth")]
-    Noauth,
-    /// The catalog request failed.
-    #[serde(rename = "error")]
-    Error,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for ModelListWatchOutcomeType {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "ModelListWatchOutcomeType",
-            &["success", "noauth", "error", "Unknown"],
-            Some(3),
-        )?;
-        Ok(match index {
-            0 => Self::Success,
-            1 => Self::Noauth,
-            2 => Self::Error,
             _ => Self::Unknown,
         })
     }

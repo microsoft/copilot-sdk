@@ -58,20 +58,28 @@ async fn a_burst_far_past_any_old_capacity_arrives_whole_and_in_order() {
 }
 
 #[tokio::test]
-async fn subscribers_keep_separate_ordered_queues_without_blocking_each_other() {
-    let (tx, mut reader) = channel();
-    let mut stalled = tx.subscribe();
+async fn every_subscriber_gets_its_own_copy_in_the_same_order() {
+    let (tx, mut first) = channel();
+    let mut second = tx.subscribe();
     for index in 0..50 {
         assert_eq!(
             tx.send(&event(&format!("e{index}"), "assistant.message")),
             Ok(2)
         );
     }
-    for receiver in [&mut reader, &mut stalled] {
-        for index in 0..50 {
-            assert_eq!(recv(receiver).await.unwrap().id, format!("e{index}"));
-        }
+    // One subscriber reading ahead does not consume the other's events.
+    for index in 0..50 {
+        assert_eq!(recv(&mut first).await.unwrap().id, format!("e{index}"));
     }
+    for index in 0..50 {
+        assert_eq!(recv(&mut second).await.unwrap().id, format!("e{index}"));
+    }
+}
+
+#[tokio::test]
+async fn a_subscriber_that_never_reads_does_not_hold_back_another() {
+    let (tx, _stalled) = channel();
+    let mut reader = tx.subscribe();
     for index in 0..5_000 {
         tx.send(&event(&format!("e{index}"), "assistant.message_delta"))
             .unwrap();
@@ -107,8 +115,6 @@ async fn dropping_a_receiver_unsubscribes_it() {
 async fn queues_close_only_after_the_backlog_is_read_and_every_sender_is_gone() {
     let (tx, mut rx) = channel();
     let clone = tx.clone();
-    let weak = tx.downgrade();
-    assert!(weak.upgrade().is_some());
     tx.send(&event("a", "assistant.message")).unwrap();
     drop(tx);
     clone.send(&event("b", "assistant.message")).unwrap();
@@ -117,6 +123,15 @@ async fn queues_close_only_after_the_backlog_is_read_and_every_sender_is_gone() 
     // A sender is still alive, so the queue is open and merely empty.
     assert!(try_recv(&mut rx).is_none());
     drop(clone);
+    assert!(recv(&mut rx).await.is_none());
+}
+
+#[tokio::test]
+async fn a_weak_sender_does_not_keep_the_queues_open() {
+    let (tx, mut rx) = channel();
+    let weak = tx.downgrade();
+    assert!(weak.upgrade().is_some());
+    drop(tx);
     assert!(weak.upgrade().is_none());
     assert!(recv(&mut rx).await.is_none());
 }

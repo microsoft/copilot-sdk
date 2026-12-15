@@ -165,8 +165,7 @@ final class SessionRequestBuilder {
                 .onlyOverridesBuiltInTool(tool.onlyOverridesBuiltInTool()).skipPermission(tool.skipPermission())
                 .hasHandler(tool.handler() != null).defer(toProtocolDefer(tool.defer())).isTerminal(tool.isTerminal())
                 .metadata(tool.metadata()).namespace(toProtocolNamespace(tool.namespace(), substituteRequiredNulls))
-                .idempotent(tool.idempotent()).exposure(toProtocolExposure(tool.exposure()))
-                .targetBinding(tool.targetBinding()).build();
+                .idempotent(tool.idempotent()).exposure(toProtocolExposure(tool.exposure())).build();
     }
 
     private static ProtocolExternalToolNamespace toProtocolNamespace(ToolNamespace namespace) {
@@ -301,8 +300,7 @@ final class SessionRequestBuilder {
         request.setConfigDirectory(config.getConfigDirectory());
         config.getEnableConfigDiscovery().ifPresent(request::setEnableConfigDiscovery);
         config.getSessionLifecycleMode().ifPresent(request::setSessionLifecycleMode);
-        if (config.getExtensions().getEnabled() != null || config.getExtensions().getSdkPath() != null
-                || config.getExtensions().getRequireRepositoryTrust() != null) {
+        if (config.getExtensions().getEnabled() != null || config.getExtensions().getSdkPath() != null) {
             request.setExtensions(config.getExtensions().clone());
         }
         request.setExtensionSources(config.getExtensionSources());
@@ -423,10 +421,6 @@ final class SessionRequestBuilder {
         config.getGitHub().getTelemetryEnabled().ifPresent(request.getGitHub()::setTelemetryEnabled);
         config.getInference().getEnableCitations().ifPresent(request.getInference()::setEnableCitations);
         config.getFilesystem().getTrackFileChanges().ifPresent(request.getFilesystem()::setTrackFileChanges);
-        if (config.getFilesystem().getTrustWorkingDirectory() != null) {
-            request.getFilesystem()
-                    .setTrustWorkingDirectory(config.getFilesystem().getTrustWorkingDirectory().getValue());
-        }
         request.setExecution(request.getExecution().setLimits(config.getExecution().getLimits()));
         request.getExecution().setMaxToolTurns(config.getExecution().getMaxToolTurns());
         request.setExecution(request.getExecution().setAutopilot(config.getExecution().getAutopilot()));
@@ -447,8 +441,7 @@ final class SessionRequestBuilder {
         request.setConfigDirectory(config.getConfigDirectory());
         config.getEnableConfigDiscovery().ifPresent(request::setEnableConfigDiscovery);
         config.getSessionLifecycleMode().ifPresent(request::setSessionLifecycleMode);
-        if (config.getExtensions().getEnabled() != null || config.getExtensions().getSdkPath() != null
-                || config.getExtensions().getRequireRepositoryTrust() != null) {
+        if (config.getExtensions().getEnabled() != null || config.getExtensions().getSdkPath() != null) {
             request.setExtensions(config.getExtensions().clone());
         }
         request.setExtensionSources(config.getExtensionSources());

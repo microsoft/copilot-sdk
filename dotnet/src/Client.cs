@@ -103,6 +103,7 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
     }
 
     private RuntimePortRegistration? _actualPort;
+    private int? _negotiatedProtocolVersion;
     private volatile ModelsCache _modelsCache = new();
     private ServerRpc? _serverRpc;
 
@@ -1489,7 +1490,6 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
                 {
                     Enabled = config.Extensions.Enabled,
                     SdkPath = config.Extensions.SdkPath,
-                    RequireRepositoryTrust = config.Extensions.RequireRepositoryTrust,
                     Identity = config.Extensions.Identity
                 },
                 Policy = new SessionPolicyRequest
@@ -1769,13 +1769,7 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
                 Filesystem = new SessionFilesystemRequest
                 {
                     TrackFileChanges = config.Filesystem.TrackFileChanges,
-                    AdditionalDirectories = config.Filesystem.AdditionalDirectories,
-                    TrustWorkingDirectory = config.Filesystem.TrustWorkingDirectory switch
-                    {
-                        null => null,
-                        ResumeWorkingDirectoryTrust.Session => "session",
-                        _ => throw new ArgumentOutOfRangeException(nameof(config), config.Filesystem.TrustWorkingDirectory, "Unsupported working-directory trust scope.")
-                    }
+                    AdditionalDirectories = config.Filesystem.AdditionalDirectories
                 },
                 Interaction = new SessionInteractionRequest
                 {
@@ -1880,7 +1874,6 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
                 {
                     Enabled = config.Extensions.Enabled,
                     SdkPath = config.Extensions.SdkPath,
-                    RequireRepositoryTrust = config.Extensions.RequireRepositoryTrust,
                     Identity = config.Extensions.Identity
                 },
                 Policy = new SessionPolicyRequest
@@ -2993,6 +2986,7 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
                 $"Please update your SDK or server to ensure compatibility.");
         }
 
+        _negotiatedProtocolVersion = serverVersion.Value;
         LoggingHelpers.LogTiming(_logger, LogLevel.Debug, null,
             "CopilotClient.VerifyProtocolVersionAsync protocol handshake complete. Elapsed={Elapsed}, ProtocolVersion={ProtocolVersion}, UsedFallbackPing={UsedFallbackPing}",
             handshakeTimestamp,
@@ -4466,8 +4460,7 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
         bool? IsTerminal = null,
         ProtocolExternalToolNamespace? Namespace = null,
         bool? Idempotent = null,
-        bool? OnlyOverridesBuiltInTool = null,
-        ProtocolExternalToolTargetBinding? TargetBinding = null)
+        bool? OnlyOverridesBuiltInTool = null)
     {
         public static ToolDefinition FromAIFunction(AIFunctionDeclaration function)
         {
@@ -4482,9 +4475,6 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
             var toolNamespace = function.AdditionalProperties.TryGetValue(CopilotTool.NamespaceKey, out var namespaceVal) && namespaceVal is ToolNamespace ns
                 ? new ProtocolExternalToolNamespace { Name = ns.Name, Description = ns.Description }
                 : null;
-            var targetBinding = function.AdditionalProperties.TryGetValue(CopilotTool.TargetBindingKey, out var bindingVal)
-                ? bindingVal as ProtocolExternalToolTargetBinding
-                : null;
             return new ToolDefinition(function.Name, function.Description, ToolSchemaDefaults.WithoutRoundedDefaults(function.JsonSchema),
                 overrides ? true : null,
                 skipPerm ? true : null,
@@ -4495,8 +4485,7 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
                 isTerminal ? true : null,
                 toolNamespace,
                 idempotent ? true : null,
-                onlyOverrides ? true : null,
-                targetBinding);
+                onlyOverrides ? true : null);
         }
     }
 
@@ -5105,9 +5094,6 @@ internal sealed class SessionExtensionRequest
 
     [JsonPropertyName("sdkPath")]
     public string? SdkPath { get; init; }
-
-    [JsonPropertyName("requireRepositoryTrust")]
-    public bool? RequireRepositoryTrust { get; init; }
 
     [JsonPropertyName("identity")]
     public ExtensionInfo? Identity { get; init; }

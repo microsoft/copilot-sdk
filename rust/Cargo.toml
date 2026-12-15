@@ -32,7 +32,7 @@ name = "copilot_sdk"
 
 [features]
 default = ["bundled-in-process"]
-runtime = ["dep:memchr", "dep:openssl", "dep:rustls", "dep:ureq"]
+runtime = ["dep:openssl", "dep:rustls", "dep:ureq"]
 bundled-cli = ["runtime", "network-forwarding", "dep:tar", "dep:flate2", "dep:zip"]
 in-process = ["runtime", "dep:libloading"]
 local-runtime = ["in-process"]
@@ -59,7 +59,6 @@ large_futures = "warn"
 [dependencies]
 async-trait = "0.1"
 indexmap = { version = "2", features = ["serde"] }
-memchr = { version = "2", optional = true }
 schemars = { version = "1", optional = true }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1.0.129", features = ["preserve_order", "raw_value"] }
@@ -140,10 +139,10 @@ libloading = "0.9"
 flate2 = "1"
 hpke = { version = "0.15", default-features = false, features = ["aes", "alloc", "x25519"] }
 rand_chacha = { version = "0.10", default-features = false }
-ahp = { git = "https://github.com/microsoft/agent-host-protocol", tag = "rust/v1.1.0" }
-ahp-types = { git = "https://github.com/microsoft/agent-host-protocol", tag = "rust/v1.1.0" }
-ahp-ws = { git = "https://github.com/microsoft/agent-host-protocol", tag = "rust/v1.1.0", default-features = false }
-rusqlite = { version = "0.44", features = ["bundled"] }
+ahp = { git = "https://github.com/microsoft/agent-host-protocol", tag = "rust/v1.0.0" }
+ahp-types = { git = "https://github.com/microsoft/agent-host-protocol", tag = "rust/v1.0.0" }
+ahp-ws = { git = "https://github.com/microsoft/agent-host-protocol", tag = "rust/v1.0.0", default-features = false }
+rusqlite = { version = "0.43", features = ["bundled"] }
 schemars = "1"
 serial_test = "4"
 sha2 = "0.11"

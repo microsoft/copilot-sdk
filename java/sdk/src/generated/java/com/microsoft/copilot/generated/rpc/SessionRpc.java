@@ -53,8 +53,8 @@ public final class SessionRpc {
     public final SessionSandboxApi sandbox;
     /** API methods for the {@code gitHubAuth} namespace. */
     public final SessionGitHubAuthApi gitHubAuth;
-    /** API methods for the {@code account} namespace. */
-    public final SessionAccountApi account;
+    /** API methods for the {@code accounts} namespace. */
+    public final SessionAccountsApi accounts;
     /** API methods for the {@code debug} namespace. */
     public final SessionDebugApi debug;
     /** API methods for the {@code canvas} namespace. */
@@ -181,7 +181,7 @@ public final class SessionRpc {
         this.providers = new SessionProvidersApi(caller, sessionId);
         this.sandbox = new SessionSandboxApi(caller, sessionId);
         this.gitHubAuth = new SessionGitHubAuthApi(caller, sessionId);
-        this.account = new SessionAccountApi(caller, sessionId);
+        this.accounts = new SessionAccountsApi(caller, sessionId);
         this.debug = new SessionDebugApi(caller, sessionId);
         this.canvas = new SessionCanvasApi(caller, sessionId);
         this.canvasSource = new SessionCanvasSourceApi(caller, sessionId);
@@ -238,31 +238,13 @@ public final class SessionRpc {
 
     /**
      * Suspends the session while preserving persisted state for later resume.
-     * <p>
-     * Invokes the method with no params, applying the runtime defaults.
      *
      * @apiNote This method is experimental and may change in a future version.
      * @since 1.0.0
      */
     @CopilotExperimental
     public CompletableFuture<Void> suspend() {
-        return suspend(null);
-    }
-
-    /**
-     * Suspends the session while preserving persisted state for later resume.
-     * <p>
-     * Note: the {@code sessionId} field in the params record is overridden
-     * by the session-scoped wrapper; any value provided is ignored.
-     *
-     * @apiNote This method is experimental and may change in a future version.
-     * @since 1.0.0
-     */
-    @CopilotExperimental
-    public CompletableFuture<Void> suspend(SessionSuspendParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = params == null ? MAPPER.createObjectNode() : MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.suspend", _p, Void.class);
+        return caller.invoke("session.suspend", java.util.Map.of("sessionId", this.sessionId), Void.class);
     }
 
     /**

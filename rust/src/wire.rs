@@ -30,8 +30,8 @@ use crate::types::{
     CustomAgentConfig, DefaultAgentConfig, ExtensionInfo, GitHubMcpToolConfig,
     ImageGenerationConfig, InfiniteSessionConfig, LargeToolOutputConfig, McpServerConfig,
     MemoryConfiguration, NamedProviderConfig, ProgrammaticToolCallingConfig, ProviderModelConfig,
-    ResumeWorkingDirectoryTrust, SessionId, SessionLimitsConfig, SystemMessageConfig, Tool,
-    ToolSearchConfig, WorkingDirectoryTrust,
+    SessionId, SessionLimitsConfig, SystemMessageConfig, Tool, ToolSearchConfig,
+    WorkingDirectoryTrust,
 };
 
 /// Wire representation of a slash command (name + description only). The
@@ -263,8 +263,6 @@ pub(crate) struct SessionExtensionWire {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sdk_path: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub require_repository_trust: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub identity: Option<ExtensionInfo>,
 }
 
@@ -462,8 +460,6 @@ pub(crate) struct SessionResumeInstructionWire {
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct SessionResumeFilesystemWire {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub trust_working_directory: Option<ResumeWorkingDirectoryTrust>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub track_file_changes: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]

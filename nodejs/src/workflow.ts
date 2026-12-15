@@ -15,7 +15,7 @@ import type {
 } from "./generated/rpc.js";
 import type { ContextTier } from "./generated/session-events.js";
 import type { CopilotSession } from "./session.js";
-import type { CustomAgentConfig, InternalShellContext, ServiceTierOptions } from "./types.js";
+import type { CustomAgentConfig, ServiceTierOptions } from "./types.js";
 
 export type { WorkflowRunResult };
 /** A value that can be represented losslessly on the SDK JSON wire. */
@@ -195,21 +195,6 @@ export interface WorkflowMeta {
  * change or be removed in future SDK or CLI releases.
  */
 export interface WorkflowAgentOptions {
-    /**
-     * Return the result with the effective model and direct-agent input/output
-     * and prompt-cache usage. Requires AUTOIMPROVE and host-attested developer
-     * admission. Does not change memoization identity.
-     * @internal
-     */
-    includeUsage?: boolean;
-    /**
-     * Cancel only this invocation, including while queued. Its await rejects
-     * with AbortError after runtime cancellation; parallel/pipeline return a
-     * null item without aborting the run. Requires AUTOIMPROVE and host-attested
-     * developer admission. Not serialized or included in the journal key.
-     * @internal
-     */
-    signal?: AbortSignal;
     label?: string;
     schema?: WorkflowJsonSchema;
     model?: string;
@@ -319,12 +304,7 @@ export interface WorkflowContext<TArgs extends JsonValue = JsonValue> {
     readonly runId: string;
     /** Opaque references to the custom agents declared by this workflow. */
     readonly agents: Readonly<Record<string, WorkflowAgentReference>>;
-    /**
-     * Spawn and await one workflow-scoped subagent. Root cancellation retains
-     * this wait until the runtime replies, so callback cleanup cannot race the
-     * invocation's cancellation acknowledgment, then rejects with AbortError
-     * for a normal stop. Other runtime failures remain errors.
-     */
+    /** Spawn and await one workflow-scoped subagent. */
     agent(prompt: string, options?: WorkflowAgentOptions): Promise<unknown>;
     /** Memoize an arbitrary producer under a stable author-supplied key. */
     step(
@@ -374,11 +354,6 @@ export interface WorkflowContext<TArgs extends JsonValue = JsonValue> {
     session: CopilotSession;
     /** Cooperative cancellation signal for the current workflow run. */
     signal: AbortSignal;
-    /**
-     * Runtime-owned sandboxed process execution for host-attested built-ins.
-     * @internal
-     */
-    readonly shell: InternalShellContext;
 }
 
 /**

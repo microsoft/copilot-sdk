@@ -18,8 +18,6 @@ use crate::types::SessionId;
 pub mod rpc_methods {
     /// `providers.resolveContext`
     pub const PROVIDERS_RESOLVECONTEXT: &str = "providers.resolveContext";
-    /// `logging.runtime.forward`
-    pub const LOGGING_RUNTIME_FORWARD: &str = "logging.runtime.forward";
     /// `ahp.connections.createSession`
     pub const AHP_CONNECTIONS_CREATESESSION: &str = "ahp.connections.createSession";
     /// `ahp.connections.selectSession`
@@ -60,8 +58,6 @@ pub mod rpc_methods {
     pub const MODELS_HOSTAUTOAVAILABILITY: &str = "models.hostAutoAvailability";
     /// `providersSource.addModel`
     pub const PROVIDERSSOURCE_ADDMODEL: &str = "providersSource.addModel";
-    /// `catalog.releaseHandles`
-    pub const CATALOG_RELEASEHANDLES: &str = "catalog.releaseHandles";
     /// `agents.getBuiltins`
     pub const AGENTS_GETBUILTINS: &str = "agents.getBuiltins";
     /// `agents.getAvailableBuiltins`
@@ -365,14 +361,12 @@ pub struct AhpConnectionTransportMissionControl {
     pub base_url: Option<String>,
     /// Target environment identifier.
     pub environment_id: String,
-    /// Saved GitHub.com account to use for this connection's reauthorization retry.
-    pub git_hub_account_id: Option<String>,
     /// Outgoing AHP transport discriminator.
     pub kind: AhpConnectionTransportMissionControlKind,
 }
-crate::record_serde::wire_record!(AhpConnectionTransportMissionControl { base_url: "baseUrl" if is_none, environment_id: "environmentId", git_hub_account_id: "gitHubAccountId" if is_none, kind: "kind" });
+crate::record_serde::wire_record!(AhpConnectionTransportMissionControl { base_url: "baseUrl" if is_none, environment_id: "environmentId", kind: "kind" });
 
-/// Creates an inert outgoing connection under the named owned session's account, else the caller's original auth owner or server auth context.
+/// Creates an inert outgoing connection under the caller's existing runtime auth owner.
 ///
 /// <div class="warning">
 ///
@@ -391,57 +385,6 @@ pub struct AhpConnectionCreateRequest {
     pub log_id: Option<String>,
     /// The one transport this connection uses.
     pub transport: AhpConnectionTransport,
-}
-
-/// Extensible [`AhpConnectionCreateRequest`], including inputs added after it was published.
-///
-/// Required inputs are [`AhpConnectionCreateOptions::new`] arguments; optional inputs have fluent setters.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct AhpConnectionCreateOptions {
-    #[serde(flatten)]
-    legacy: AhpConnectionCreateRequest,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    session_id: Option<SessionId>,
-}
-
-impl AhpConnectionCreateOptions {
-    /// Creates options with the required inputs.
-    pub fn new(transport: AhpConnectionTransport) -> Self {
-        Self {
-            legacy: AhpConnectionCreateRequest {
-                transport,
-                client_id: None,
-                log_id: None,
-            },
-            session_id: None,
-        }
-    }
-
-    /// Optional stable client identity. Omission uses Mission Control's assigned identity or the engine default.
-    pub fn client_id(mut self, value: impl Into<String>) -> Self {
-        self.legacy.client_id = Some(value.into());
-        self
-    }
-
-    /// Optional connection-owned diagnostic log created before authentication.
-    pub fn log_id(mut self, value: impl Into<String>) -> Self {
-        self.legacy.log_id = Some(value.into());
-        self
-    }
-
-    /// A session this SDK connection owns. Its account supplies the GitHub credential. Omission selects the original owner or server auth context.
-    pub fn session_id(mut self, value: SessionId) -> Self {
-        self.session_id = Some(value);
-        self
-    }
 }
 
 /// Seeds a model selection on a newly created AHP session.
@@ -1289,47 +1232,6 @@ pub struct CafeMetricsStartResult {
 }
 crate::record_serde::wire_record!(CafeMetricsStartResult { reason: "reason" if is_none, started: "started" });
 
-/// One unconsumed search candidate or installation plan to discard.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Clone, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct CatalogReleasableHandle {
-    /// Opaque handle returned by a catalog search or installation plan. Never log this value.
-    pub handle: String,
-    /// Kind of disposable handle. Selection references require catalog.select instead.
-    pub kind: CatalogReleasableHandleKind,
-}
-
-impl std::fmt::Debug for CatalogReleasableHandle {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("CatalogReleasableHandle")
-            .field("handle", &"<redacted>")
-            .field("kind", &self.kind)
-            .finish()
-    }
-}
-
-/// Discards unconsumed catalog handles in one collection without installing anything.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct CatalogReleaseHandlesRequest {
-    /// Handles to discard. Results retain this order, including repeated handles.
-    pub handles: Vec<CatalogReleasableHandle>,
-}
-crate::record_serde::wire_record!(CatalogReleaseHandlesRequest { handles: "handles" });
-
 /// Event payload with its binary-asset references resolved to inline data.
 ///
 /// <div class="warning">
@@ -2081,23 +1983,6 @@ pub struct ProviderContextResolveResult {
     pub warnings: Vec<String>,
 }
 crate::record_serde::wire_record!(ProviderContextResolveResult { configured: "configured", context_id: "contextId" if is_none, errors: "errors", ghes_credentials_ignored_offline_off: "ghesCredentialsIgnoredOfflineOff", is_ghes: "isGhes", model_id: "modelId" if is_none, warnings: "warnings" });
-
-/// Forwards the runtime's own `tracing` records to the calling host.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub struct RuntimeLogForwardRequest {
-    /// The most verbose record level to forward when forwarding starts.
-    pub max_level: FileLogLevel,
-}
-crate::record_serde::wire_record!(RuntimeLogForwardRequest {
-    max_level: "maxLevel"
-});
 
 /// Existing result of the sandbox operation on its original transport owner.
 ///
@@ -3516,16 +3401,6 @@ pub type AhpConnectionsAuthenticateResult = Vec<AhpConnectionResourceAuthResult>
 /// </div>
 pub type ModelsHostAutoAvailabilityResult = bool;
 
-/// Whether each matching unconsumed handle was removed, in request order.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-pub type CatalogReleaseHandlesResult = Vec<bool>;
-
 /// Whether the credential operation succeeded.
 ///
 /// <div class="warning">
@@ -4359,92 +4234,6 @@ impl<'de> Deserialize<'de> for CafeMetricsStartRefusal {
             0 => Self::Offline,
             1 => Self::UnsupportedPlatform,
             2 => Self::AlreadyStarted,
-            _ => Self::Unknown,
-        })
-    }
-}
-
-/// Kind of unconsumed catalog handle to discard.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum CatalogReleasableHandleKind {
-    /// A search candidate handle.
-    #[serde(rename = "candidate")]
-    Candidate,
-    /// An installation plan handle.
-    #[serde(rename = "plan")]
-    Plan,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for CatalogReleasableHandleKind {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "CatalogReleasableHandleKind",
-            &["candidate", "plan", "Unknown"],
-            Some(2),
-        )?;
-        Ok(match index {
-            0 => Self::Candidate,
-            1 => Self::Plan,
-            _ => Self::Unknown,
-        })
-    }
-}
-
-/// Verbosity for a runtime-owned file logger.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub enum FileLogLevel {
-    /// Disables level-filtered records. Unconditional log operations still write.
-    #[serde(rename = "none")]
-    None,
-    /// Includes error records.
-    #[serde(rename = "error")]
-    Error,
-    /// Includes error, warning, and notice records.
-    #[serde(rename = "warning")]
-    Warning,
-    /// Includes informational records and higher severities.
-    #[serde(rename = "info")]
-    Info,
-    /// Includes debug records and higher severities.
-    #[serde(rename = "debug")]
-    Debug,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
-}
-impl<'de> Deserialize<'de> for FileLogLevel {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let index = crate::enum_serde::deserialize_variant(
-            deserializer,
-            "FileLogLevel",
-            &["none", "error", "warning", "info", "debug", "Unknown"],
-            Some(5),
-        )?;
-        Ok(match index {
-            0 => Self::None,
-            1 => Self::Error,
-            2 => Self::Warning,
-            3 => Self::Info,
-            4 => Self::Debug,
             _ => Self::Unknown,
         })
     }

@@ -27,10 +27,6 @@ mod canvas_dispatch;
 #[cfg(feature = "local-runtime")]
 #[doc(hidden)]
 pub mod cli_host;
-/// Sessionless diagnostic collection without full runtime host startup.
-#[cfg(all(copilot_cli_host, feature = "runtime", feature = "in-process"))]
-#[doc(hidden)]
-pub mod diagnostics;
 /// Local process discovery for in-process SDK hosts.
 #[cfg(feature = "in-process")]
 pub mod discovery;
@@ -750,43 +746,28 @@ struct StartupOptions {
     #[doc(hidden)]
     #[cfg_attr(not(feature = "in-process"), expect(dead_code))]
     pub(crate) in_process_cli_entrypoint: Option<PathBuf>,
-    /// The caller set the deprecated [`InProcessRuntimeOptions::auth_owner`],
-    /// which startup rejects.
-    pub in_process_auth_owner: bool,
+    /// Original live process auth owner for SDK-owned in-process startup.
+    ///
+    /// The owner binds a one-use startup reservation through its existing
+    /// native binder. The SDK retains it until its host closes. This cannot
+    /// be combined with an attached server, a borrowed session, or [`Self::github_token`].
+    pub in_process_auth_owner: Option<Arc<dyn InProcessAuthOwner>>,
     /// The Copilot CLI hosts this runtime for its own terminal session.
     ///
-    /// The runtime's own server account then takes the CLI's startup auth
-    /// configuration.
+    /// Without [`Self::in_process_auth_owner`], the runtime's own server
+    /// account then takes the CLI's startup auth configuration.
     #[doc(hidden)]
     pub in_process_cli_host: bool,
     /// Name of the environment variable that holds the startup GitHub token.
     ///
     /// Only used with SDK-owned in-process startup. This cannot be combined
-    /// with [`Self::github_token`].
+    /// with [`Self::in_process_auth_owner`] or [`Self::github_token`].
     #[doc(hidden)]
     pub in_process_auth_token_env_var: Option<String>,
     /// The host already read [`Self::in_process_auth_token_env_var`] and found
     /// no value, so the runtime reads it as empty, not from the host process.
     #[doc(hidden)]
     pub in_process_auth_token_env_unset: bool,
-    /// Directory of the runtime's own account state, when it differs from
-    /// [`Self::base_directory`].
-    ///
-    /// Only used with SDK-owned in-process startup.
-    #[doc(hidden)]
-    pub in_process_auth_directory: Option<String>,
-    /// Process state the Copilot CLI host applies when the runtime starts:
-    /// the root of its bundled binaries and assets, the allocator release for
-    /// a long-running host, the host version in the process user agent, and
-    /// the debug Entra broker URL. These are process-wide.
-    #[doc(hidden)]
-    pub in_process_cli_bundle_root: Option<PathBuf>,
-    #[doc(hidden)]
-    pub in_process_cli_allocator_release: bool,
-    #[doc(hidden)]
-    pub in_process_cli_process_version: Option<String>,
-    #[doc(hidden)]
-    pub in_process_cli_debug_entra_broker_url: Option<String>,
     /// Give [`Self::entra`] to the runtime's own manager at startup, so the
     /// runtime's process account uses this client's Entra app.
     ///
@@ -1017,26 +998,6 @@ impl std::fmt::Debug for StartupOptions {
                 "in_process_auth_token_env_unset",
                 &self.in_process_auth_token_env_unset,
             )
-            .field("in_process_auth_directory", &self.in_process_auth_directory)
-            .field(
-                "in_process_cli_bundle_root",
-                &self.in_process_cli_bundle_root.as_ref().map(|_| "<set>"),
-            )
-            .field(
-                "in_process_cli_allocator_release",
-                &self.in_process_cli_allocator_release,
-            )
-            .field(
-                "in_process_cli_process_version",
-                &self.in_process_cli_process_version,
-            )
-            .field(
-                "in_process_cli_debug_entra_broker_url",
-                &self
-                    .in_process_cli_debug_entra_broker_url
-                    .as_ref()
-                    .map(|_| "<set>"),
-            )
             .field("in_process_startup_entra", &self.in_process_startup_entra)
             .field(
                 "in_process_ignore_inherited_sdk_token",
@@ -1083,19 +1044,15 @@ pub trait UiThreadHandler: Send + Sync + 'static {
 
 /// Admission of an existing native auth owner into an SDK-owned host.
 ///
-/// The runtime no longer accepts an external auth owner. A client that sets
-/// [`InProcessRuntimeOptions::auth_owner`] fails at startup with
-/// [`ErrorKind::InvalidConfig`]. Use [`ClientGitHubOptions::token`], or let the
-/// runtime use its own signed-in account.
-#[deprecated(
-    note = "The runtime no longer accepts an external auth owner; use ClientGitHubOptions::token or the runtime's signed-in account"
-)]
+/// The reservation is valid only during this call. Implementations invoke the
+/// original owner's native process-auth binder, without copying credentials or
+/// passing a runtime object across the ABI. The SDK calls this on its startup
+/// blocking thread before constructing the runtime host or issuing requests.
 pub trait InProcessAuthOwner: Send + Sync + 'static {
     /// Bind this startup reservation through the original native auth owner.
     fn bind_startup(&self, server: u32, connection: u32) -> Result<()>;
 }
 
-#[allow(deprecated)]
 impl<F> InProcessAuthOwner for F
 where
     F: Fn(u32, u32) -> Result<()> + Send + Sync + 'static,
@@ -1351,15 +1308,10 @@ impl Default for StartupOptions {
             in_process_session_binding: None,
             in_process_runtime_library_path: None,
             in_process_cli_entrypoint: None,
-            in_process_auth_owner: false,
+            in_process_auth_owner: None,
             in_process_cli_host: false,
             in_process_auth_token_env_var: None,
             in_process_auth_token_env_unset: false,
-            in_process_auth_directory: None,
-            in_process_cli_bundle_root: None,
-            in_process_cli_allocator_release: false,
-            in_process_cli_process_version: None,
-            in_process_cli_debug_entra_broker_url: None,
             in_process_startup_entra: false,
             in_process_ignore_inherited_sdk_token: false,
             in_process_host_configuration: None,
@@ -1469,6 +1421,7 @@ fn inprocess_environment(options: &StartupOptions) -> Result<Vec<(String, String
         environment.push(("COPILOT_SDK_AUTH_TOKEN".to_owned(), github_token.clone()));
     } else if options.in_process_ignore_inherited_sdk_token
         && options.in_process_auth_token_env_var.is_none()
+        && options.in_process_auth_owner.is_none()
     {
         // A value the host process inherited is not this client's credential.
         environment.push(("COPILOT_SDK_AUTH_TOKEN".to_owned(), String::new()));
@@ -2125,7 +2078,8 @@ impl Client {
     ///
     /// Select [`RuntimeConnection::InProcess`] in `options`. External, spawned, and
     /// attached connections cannot change host startup configuration and return
-    /// [`ErrorKind::InvalidConfig`]. Authentication uses ordinary SDK credentials.
+    /// [`ErrorKind::InvalidConfig`]. Authentication retains the options' live auth owner
+    /// or ordinary SDK credentials.
     #[cfg(feature = "runtime")]
     pub async fn start_with_host_configuration(
         options: ClientOptions,
@@ -2148,15 +2102,23 @@ impl Client {
         let mut timings = StartupTimings::default();
         let mut options = options;
         let requires_host_configuration = options.in_process_host_configuration.is_some();
-        if options.in_process_auth_owner {
+        if options.in_process_auth_owner.is_some()
+            && (!matches!(options.transport, Transport::InProcess)
+                || options.in_process_server_id.is_some()
+                || options.in_process_session_binding.is_some())
+        {
             return Err(Error::with_message(
                 ErrorKind::InvalidConfig,
-                "InProcessRuntimeOptions::auth_owner is no longer supported; use ClientGitHubOptions::token or the runtime's signed-in account",
+                "a live auth owner requires SDK-owned in-process startup",
             ));
         }
-        if (options.in_process_cli_host
-            || options.in_process_auth_token_env_var.is_some()
-            || options.in_process_auth_directory.is_some())
+        if options.in_process_auth_owner.is_some() && options.github_token.is_some() {
+            return Err(Error::with_message(
+                ErrorKind::InvalidConfig,
+                "a live auth owner cannot be combined with github_token",
+            ));
+        }
+        if (options.in_process_cli_host || options.in_process_auth_token_env_var.is_some())
             && (!matches!(options.transport, Transport::InProcess)
                 || options.in_process_server_id.is_some()
                 || options.in_process_session_binding.is_some())
@@ -2166,7 +2128,9 @@ impl Client {
                 "CLI startup auth requires SDK-owned in-process startup",
             ));
         }
-        if options.in_process_auth_token_env_var.is_some() && options.github_token.is_some() {
+        if options.in_process_auth_token_env_var.is_some()
+            && (options.in_process_auth_owner.is_some() || options.github_token.is_some())
+        {
             return Err(Error::with_message(
                 ErrorKind::InvalidConfig,
                 "a startup token environment variable cannot be combined with another credential",
@@ -2544,7 +2508,6 @@ impl Client {
                         ]);
                     }
                     args.extend(Self::in_process_auth_args(&options));
-                    args.extend(Self::in_process_cli_process_args(&options));
                     let use_logged_in_user = options.use_logged_in_user.unwrap_or(
                         options.github_token.is_none()
                             && options.in_process_auth_token_env_var.is_none(),
@@ -2576,6 +2539,7 @@ impl Client {
                             server_id: options.in_process_server_id,
                             library_path: options.in_process_runtime_library_path.as_deref(),
                             session_binding: options.in_process_session_binding,
+                            auth_owner: options.in_process_auth_owner,
                             configuration: options.in_process_host_configuration,
                             file_logging_path: options.in_process_file_logging_path.as_deref(),
                         },
@@ -3428,29 +3392,6 @@ impl Client {
         if let Some(name) = &options.in_process_auth_token_env_var {
             args.extend(["--auth-token-env".to_owned(), name.clone()]);
         }
-        if let Some(directory) = &options.in_process_auth_directory {
-            args.push(format!("--auth-config-dir={directory}"));
-        }
-        args
-    }
-
-    /// Returns the process-state flags a Copilot CLI host applies when its
-    /// in-process runtime starts.
-    #[cfg(all(feature = "runtime", any(feature = "in-process", test)))]
-    fn in_process_cli_process_args(options: &StartupOptions) -> Vec<String> {
-        let mut args = Vec::new();
-        if let Some(root) = &options.in_process_cli_bundle_root {
-            args.push(format!("--cli-bundle-root={}", root.display()));
-        }
-        if options.in_process_cli_allocator_release {
-            args.push("--cli-allocator-release".to_owned());
-        }
-        if let Some(version) = &options.in_process_cli_process_version {
-            args.push(format!("--cli-process-version={version}"));
-        }
-        if let Some(url) = &options.in_process_cli_debug_entra_broker_url {
-            args.push(format!("--cli-debug-entra-broker-url={url}"));
-        }
         args
     }
 
@@ -3643,7 +3584,10 @@ impl Client {
             pending.extend_from_slice(&chunk[..count]);
             let mut rest = pending.as_slice();
             loop {
-                if let Some(newline) = memchr::memchr(b'\n', &rest[..rest.len().min(CHUNK_SIZE)]) {
+                if let Some(newline) = rest[..rest.len().min(CHUNK_SIZE)]
+                    .iter()
+                    .position(|&byte| byte == b'\n')
+                {
                     let line = rest[..newline]
                         .strip_suffix(b"\r")
                         .unwrap_or(&rest[..newline]);
@@ -4036,6 +3980,14 @@ impl Client {
             request_handler: self.request_handler.clone(),
             foreground_callback: self.foreground_callback.clone(),
         }
+    }
+
+    /// Take the receiver for incoming JSON-RPC requests from the CLI.
+    ///
+    /// Can only be called once — subsequent calls return `None`.
+    #[expect(dead_code, reason = "reserved for future pub(crate) use")]
+    pub(crate) fn take_request_rx(&self) -> Option<mpsc::UnboundedReceiver<JsonRpcRequest>> {
+        self.inner.request_rx.lock().take()
     }
 
     /// Register a session to receive filtered events and requests.
@@ -4798,25 +4750,6 @@ impl Client {
         }
     }
 
-    /// A token cancelled once this client's connection to the CLI has closed:
-    /// the reader ended (end of stream, a read or decode error, a duplicate
-    /// cancellable request id), a router rejection write failed, or
-    /// [`stop`](Self::stop) or [`force_stop`](Self::force_stop) closed it.
-    /// It is a child token: cancelling it cancels nothing else.
-    ///
-    /// The token reflects what the transport observes, so "not cancelled" does
-    /// not mean "connected". On `Transport::InProcess` it is not cancelled when
-    /// the runtime drops the connection on its own: the reader stays pending
-    /// and the next request's write failure does not cancel it. It is
-    /// cancelled there by [`stop`](Self::stop), [`force_stop`](Self::force_stop)
-    /// or dropping the client. It also requires the Tokio runtime that created
-    /// the client to stay alive: if that runtime is shut down or dropped while
-    /// the client is still referenced, the reader task is dropped without
-    /// cancelling it, so stop the client before dropping its runtime.
-    pub fn connection_closed(&self) -> tokio_util::sync::CancellationToken {
-        self.inner.rpc.connection_closed_token()
-    }
-
     /// Forcibly stop the CLI process without awaiting asynchronous cleanup.
     ///
     /// Synchronous fallback when [`stop`](Self::stop) is unsuitable — for
@@ -5054,3 +4987,6 @@ mod tests;
 /// Test-only transport access and fixtures.
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support;
+
+#[cfg(all(test, feature = "local-runtime"))]
+mod auth_owner_transport_tests;

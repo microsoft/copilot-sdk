@@ -1032,7 +1032,6 @@ public sealed partial class CopilotSession : IAsyncDisposable
             IsTerminal = definition.IsTerminal,
             Namespace = definition.Namespace,
             Idempotent = definition.Idempotent,
-            TargetBinding = definition.TargetBinding,
         };
     }
 

@@ -49,7 +49,6 @@ import type {
     ProviderConfigType,
     ProtocolExternalToolExposure,
     ProtocolExternalToolNamespace,
-    ProtocolExternalToolTargetBinding,
     CurrentToolMetadata,
     NetworkAuthenticateBasicRequest,
     NetworkAuthenticateBasicResult,
@@ -117,7 +116,6 @@ export type {
     ConnectorCatalogEntry,
     ConnectorCatalogResult,
     ConnectorCatalogStatus,
-    ConnectorEndpoints,
     ConnectorConnectRequest,
     ConnectorConnectResult,
     ConnectorContinueRequest,
@@ -1014,20 +1012,6 @@ export interface Tool<TArgs = unknown> {
      * @experimental
      */
     namespace?: ToolNamespace;
-    /**
-     * Declares that the host runs this tool on one of the session's host-bound
-     * targets, which the session's owning connection sets with
-     * `session.rpc.permissions.configure({ boundTargets })`, unless the call's
-     * arguments name another target. The runtime then tells the Assisted
-     * Permissions judge which target the call acts on. Declaring it commits the
-     * handler to act only on that target when the arguments name no other, and
-     * to reject any identifier in the arguments, such as a review thread ID,
-     * that belongs to a different target. Send it only when
-     * `session.rpc.permissions.getCapabilities()` reports `boundTargets`.
-     *
-     * @experimental
-     */
-    targetBinding?: ToolTargetBinding;
 }
 
 /**
@@ -1040,12 +1024,6 @@ export interface Tool<TArgs = unknown> {
  */
 export type ToolNamespace = ProtocolExternalToolNamespace;
 export type ToolExposure = ProtocolExternalToolExposure;
-/**
- * How a {@link Tool} binds its target to one of the session's host-bound targets.
- *
- * @experimental
- */
-export type ToolTargetBinding = ProtocolExternalToolTargetBinding;
 
 /**
  * Helper to define a tool with Zod schema and get type inference for the handler.
@@ -1067,7 +1045,6 @@ export function defineTool<T = unknown>(
         isTerminal?: boolean;
         idempotent?: boolean;
         namespace?: ToolNamespace;
-        targetBinding?: ToolTargetBinding;
     }
 ): Tool<T> {
     return { name, ...config };
@@ -1151,40 +1128,6 @@ export interface ToolSearchConfig {
 // Commands
 // ============================================================================
 
-/** @internal */
-export type InternalExecArgvExit =
-    | { readonly kind: "exited"; readonly code: number }
-    | { readonly kind: "failedToStart"; readonly message: string }
-    | { readonly kind: "timedOut" }
-    | { readonly kind: "cancelled" }
-    | { readonly kind: "outputLimit" };
-
-/** @internal */
-export interface InternalExecArgvRequest {
-    readonly executable: string;
-    readonly args: readonly string[];
-    readonly cwd: string;
-    readonly readonlyPaths: readonly string[];
-    readonly signal: AbortSignal;
-    readonly limits: {
-        readonly timeoutMs: number;
-        readonly stdoutBytes: number;
-        readonly stderrBytes: number;
-    };
-}
-
-/** @internal */
-export interface InternalExecArgvResult {
-    readonly exit: InternalExecArgvExit;
-    readonly stdout: Uint8Array;
-    readonly stderr: string;
-}
-
-/** @internal */
-export interface InternalShellContext {
-    execArgv(request: InternalExecArgvRequest): Promise<InternalExecArgvResult>;
-}
-
 /**
  * Context passed to a command handler when a command is executed.
  */
@@ -1197,11 +1140,6 @@ export interface CommandContext {
     commandName: string;
     /** Raw argument string after the command name */
     args: string;
-    /**
-     * Runtime-owned sandboxed process execution for host-attested built-ins.
-     * @internal
-     */
-    readonly shell: InternalShellContext;
 }
 
 /**
@@ -3229,7 +3167,6 @@ export interface CreateSessionOptions extends SessionOptionsBase {
  * {@link CopilotClient.resumeSession}.
  */
 export interface ResumeSessionOptions extends SessionOptionsBase {
-    filesystem?: ResumeSessionFilesystemOptions;
     /**
      * Allow the runtime to recover a damaged transcript during resume.
      * Defaults to true in all modes. Set false to reject recovery.
@@ -4315,16 +4252,6 @@ export interface SessionExtensionOptions {
      */
     sdkPath?: string;
     /**
-     * Require repository trust before loading extensions authorized by repository
-     * configuration, including direct project extensions and repository-enabled
-     * plugin extensions. Omission uses legacy launch approval on create and cold
-     * resume, but preserves the loaded value on warm resume; re-supply it after a
-     * runtime restart. Grant trust on create with
-     * `filesystem.trustWorkingDirectory`, or mid-session through folder-trust RPCs
-     * followed by `extensions.reconcile()`.
-     */
-    requireRepositoryTrust?: boolean;
-    /**
      * Stable extension identity for canvas providers on this connection. When
      * set, the runtime uses `${source}:${name}` as the agent-facing extension
      * id instead of a reconnect-specific connection id.
@@ -4749,10 +4676,8 @@ export interface SessionMcpOptions {
      * Controls how MCP OAuth tokens are stored for this session.
      * - `"persistent"` — tokens are stored in the OS keychain (shared across sessions)
      * - `"in-memory"` — tokens are stored in memory and discarded when the session ends
-     * When unset, empty mode sends `"in-memory"`. In other modes, resuming a
-     * session that is still loaded keeps its current storage. For new or cold-resumed
-     * CLI server sessions, grants are shared through the server's configuration home:
-     * `--config-dir`, then `COPILOT_HOME`, then `~/.copilot`.
+     *
+     * @default "in-memory"
      */
     oauthTokenStorage?: "persistent" | "in-memory";
     /**
@@ -4894,24 +4819,14 @@ export interface SessionStateOptions {
     createSessionFsProvider?: (session: CopilotSession) => SessionFsProvider;
 }
 
-/** Filesystem options for session creation. */
+/** Create-only directory trust alongside shared filesystem options. */
 export interface CreateSessionFilesystemOptions extends SessionFilesystemOptions {
     /**
-     * Declares host-obtained trust for the explicit, absolute local working directory
-     * before configuration loads. "session" lasts in this runtime; "user" persists
-     * after initialization. Omit to leave trust unchanged. Does not grant tool or secret access.
+     * Grants trust to the canonical working directory during session creation.
+     * "session" applies only to this session; "user" persists the grant for later
+     * sessions. Omit to leave directory trust unchanged. Not available on resume.
      */
     trustWorkingDirectory?: WorkingDirectoryTrust;
-}
-
-/** Filesystem options for resuming a session. */
-export interface ResumeSessionFilesystemOptions extends SessionFilesystemOptions {
-    /**
-     * Declares host-obtained trust before resumed configuration and extensions load.
-     * Requires an explicit, absolute local working directory. Re-supply after runtime
-     * restart. Omit to leave trust unchanged. Does not grant tool or secret access.
-     */
-    trustWorkingDirectory?: "session";
 }
 
 /** Create-only instruction-cache refresh. */

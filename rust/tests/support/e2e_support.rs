@@ -19,7 +19,6 @@ use std::time::{Duration, Instant};
 use copilot_sdk::handler::ApproveAllHandler;
 use copilot_sdk::session::Session;
 use copilot_sdk::subscription::{EventSubscription, LifecycleSubscription};
-use copilot_sdk::test_support::default_test_timeout;
 use copilot_sdk::{
     CliProgram, Client, ClientOptions, CopilotRequestHandler, CreateSessionOptions, SessionEvent,
     SessionId, SessionLifecycleEvent,
@@ -1225,6 +1224,14 @@ pub fn default_event_timeout() -> Duration {
         Duration::from_secs(120)
     } else {
         Duration::from_secs(60)
+    }
+}
+
+fn default_test_timeout() -> Duration {
+    if cfg!(windows) {
+        Duration::from_secs(300)
+    } else {
+        Duration::from_secs(180)
     }
 }
 

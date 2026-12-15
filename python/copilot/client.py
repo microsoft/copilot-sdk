@@ -1864,7 +1864,6 @@ _SESSION_WIRE_GROUPS: dict[str, tuple[str, ...]] = {
     "requestCanvasRenderer": ("canvases", "requestRenderer"),
     "requestExtensions": ("extensions", "enabled"),
     "extensionSdkPath": ("extensions", "sdkPath"),
-    "requireRepositoryTrust": ("extensions", "requireRepositoryTrust"),
     "extensionInfo": ("extensions", "identity"),
     "canvasProvider": ("canvases", "provider"),
     "commands": ("interaction", "commands"),
@@ -2128,19 +2127,14 @@ class SessionHookOptions(TypedDict, total=False):
 
 
 class SessionFilesystemOptions(TypedDict, total=False):
-    """Session filesystem options. Resume accepts only "session" trust, not "user"."""
+    """Options for session filesystem."""
 
-    trust_working_directory: Literal["session"] | None
     additional_directories: list[str] | None
     track_file_changes: bool | None
 
 
-class CreateSessionFilesystemOptions(TypedDict, total=False):
-    """Filesystem options for session creation."""
-
+class CreateSessionFilesystemOptions(SessionFilesystemOptions, total=False):
     trust_working_directory: Literal["session", "user"] | None
-    additional_directories: list[str] | None
-    track_file_changes: bool | None
 
 
 class SessionGitHubOptions(TypedDict, total=False):
@@ -2257,18 +2251,10 @@ class ResumeSessionCanvasOptions(SessionCanvasOptions, total=False):
 
 
 class SessionExtensionOptions(TypedDict, total=False):
-    """Options for session extensions.
-
-    ``require_repository_trust`` uses legacy launch approval on create and cold
-    resume when omitted, but warm omission preserves the loaded value. Re-supply
-    it after a runtime restart. Grant trust on create with
-    ``filesystem.trust_working_directory``, or mid-session through folder-trust
-    RPCs followed by extension reconciliation.
-    """
+    """Options for session extensions."""
 
     enabled: bool | None
     sdk_path: str | None
-    require_repository_trust: bool | None
     identity: ExtensionInfo | None
 
 
@@ -2814,6 +2800,7 @@ class CopilotClient:
         ] = {}
         self._lifecycle_handlers_lock = threading.Lock()
         self._rpc: ServerRpc | None = None
+        self._negotiated_protocol_version: int | None = None
         if options.session_fs is not None:
             _validate_session_fs_config(options.session_fs)
         self._session_fs_config = options.session_fs
@@ -4022,7 +4009,6 @@ class CopilotClient:
         request_canvas_renderer = (canvases or {}).get("request_renderer", None)
         request_extensions = (extensions or {}).get("enabled", None)
         extension_sdk_path = (extensions or {}).get("sdk_path", None)
-        require_repository_trust = (extensions or {}).get("require_repository_trust", None)
         extension_info = (extensions or {}).get("identity", None)
         canvas_provider = (canvases or {}).get("provider", None)
         canvas_handler = (canvases or {}).get("handler", None)
@@ -4361,8 +4347,6 @@ class CopilotClient:
             payload["requestExtensions"] = request_extensions
         if extension_sdk_path is not None:
             payload["extensionSdkPath"] = extension_sdk_path
-        if require_repository_trust is not None:
-            payload["requireRepositoryTrust"] = require_repository_trust
         if extension_info is not None:
             payload["extensionInfo"] = extension_info.to_dict()
         if canvas_provider is not None:
@@ -5196,7 +5180,6 @@ class CopilotClient:
         request_canvas_renderer = (canvases or {}).get("request_renderer", None)
         request_extensions = (extensions or {}).get("enabled", None)
         extension_sdk_path = (extensions or {}).get("sdk_path", None)
-        require_repository_trust = (extensions or {}).get("require_repository_trust", None)
         extension_info = (extensions or {}).get("identity", None)
         canvas_provider = (canvases or {}).get("provider", None)
         canvas_handler = (canvases or {}).get("handler", None)
@@ -5390,9 +5373,6 @@ class CopilotClient:
             payload["additionalDirectories"] = additional_directories
         if config_directory:
             payload["configDir"] = config_directory
-        trust_working_directory = (filesystem or {}).get("trust_working_directory")
-        if trust_working_directory is not None:
-            payload["trustWorkingDirectory"] = trust_working_directory
         if enable_config_discovery is not None:
             payload["enableConfigDiscovery"] = enable_config_discovery
         if session_lifecycle_mode is not None:
@@ -5505,8 +5485,6 @@ class CopilotClient:
             payload["requestExtensions"] = request_extensions
         if extension_sdk_path is not None:
             payload["extensionSdkPath"] = extension_sdk_path
-        if require_repository_trust is not None:
-            payload["requireRepositoryTrust"] = require_repository_trust
         if extension_info is not None:
             payload["extensionInfo"] = extension_info.to_dict()
         if canvas_provider is not None:
@@ -5818,9 +5796,6 @@ class CopilotClient:
         options = replace(
             options,
             workspaces=list(options.workspaces) if options.workspaces is not None else None,
-            home_working_roots=(
-                list(options.home_working_roots) if options.home_working_roots is not None else None
-            ),
         )
         client = await self._started_client()
         return await self._ahp_hosts.start(client, options)
@@ -6441,6 +6416,7 @@ class CopilotClient:
                 "Please update your SDK or server to ensure compatibility."
             )
 
+        self._negotiated_protocol_version = server_version
         log_timing(
             logger,
             logging.DEBUG,

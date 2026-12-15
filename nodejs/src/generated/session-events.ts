@@ -1485,7 +1485,7 @@ export type AssistedApprovalAssessment =
     }
   | {
       /**
-       * Machine-readable exclusion reason. Current runtimes emit `managed-approval-required`, `sandbox-bypass`, `extension-permission-access`, `action-too-long`, `credential-minting`, `credential-exposure`, `authorization-history-incomplete`, `path-not-authorized`, `content-excluded`, or `unrepresentable-path`; consumers must tolerate future strings.
+       * Machine-readable exclusion reason. Current runtimes emit `managed-approval-required`, `sandbox-bypass`, `extension-permission-access`, `action-too-long`, `credential-minting`, `credential-exposure`, `authorization-history-incomplete`, `path-not-authorized`, or `content-excluded`; consumers must tolerate future strings.
        */
       reason: string;
       /**
@@ -7388,12 +7388,6 @@ export interface FusionResolvedData {
    */
   repairModel?: string;
   /**
-   * Router A/B/C arm CAPI reported routing the plan with: control (CAPI prod routing), decisions (the Decisions router) or rl (the RL router). Absent when CAPI did not report a known arm, for a route not planned by CAPI, and in older events.
-   *
-   * @experimental
-   */
-  routerArm?: string;
-  /**
    * Router implementation that supplied the plan.
    */
   routeSource?: string;
@@ -10824,14 +10818,6 @@ export interface ModelCallFailureData {
    */
   transportNetworkErrorCode?: string;
   /**
-   * Recovery action taken for this failed physical WebSocket attempt, such as stale_reconnect, lost_turn_retry, http_fallback, or returned. Absent for non-WebSocket calls, HTTP fallbacks, attempts without a WebSocket attempt record, and older runtimes. New disposition labels can be added.
-   */
-  websocketAttemptDisposition?: string;
-  /**
-   * Whether this failed physical WebSocket attempt reused an existing connection. Absent for non-WebSocket calls, HTTP fallbacks, attempts without a WebSocket attempt record, and older runtimes.
-   */
-  websocketConnectionReused?: boolean;
-  /**
    * Milliseconds spent on the WebSocket attempt before falling back to HTTP
    */
   websocketFallbackAfterMs?: number;
@@ -10859,14 +10845,6 @@ export interface ModelCallFailureData {
    * HTTP status of the WebSocket upgrade rejection or WebSocket API error that triggered the HTTP fallback
    */
   websocketFallbackStatusCode?: number;
-  /**
-   * Whether the provider sent a response.created frame before this physical WebSocket attempt failed. Absent for non-WebSocket calls, HTTP fallbacks, attempts without a WebSocket attempt record, and older runtimes.
-   */
-  websocketSawResponseCreated?: boolean;
-  /**
-   * Whether any response chunk had already been forwarded to the consumer before this physical WebSocket attempt failed. Absent for non-WebSocket calls, HTTP fallbacks, attempts without a WebSocket attempt record, and older runtimes.
-   */
-  websocketStreamedToConsumer?: boolean;
 }
 /**
  * Content-free structural summary of the failing request for diagnosing malformed 4xx calls
