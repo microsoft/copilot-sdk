@@ -2088,15 +2088,7 @@ export type NextActionSuggestionKind =
 /**
  * Session event "session.sandbox_state_changed". Read-only sandbox state after a live session policy transition.
  */
-export interface SandboxStateChangedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface SandboxStateChangedEvent extends SessionEventMetadata {
   /**
    * Read-only sandbox state after a live session policy transition.
    */
@@ -2105,22 +2097,6 @@ export interface SandboxStateChangedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.sandbox_state_changed".
    */
@@ -2163,10 +2139,7 @@ export interface SandboxStateChangedData {
    */
   sessionOverride: boolean | null;
 }
-/**
- * Session event "ide.connection_changed". Live IDE state. This state never restores a connection from session history.
- */
-export interface IdeConnectionChangedEvent {
+interface SessionEventMetadata {
   /**
    * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
    */
@@ -2175,14 +2148,6 @@ export interface IdeConnectionChangedEvent {
    * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
    */
   checkpoint?: boolean;
-  /**
-   * Live IDE state. This state never restores a connection from session history.
-   */
-  data: IdeConnectionState;
-  /**
-   * Always true for events that are transient and not persisted to the session event log on disk.
-   */
-  ephemeral: true;
   /**
    * Unique event identifier (UUID v4), generated when the event is emitted
    */
@@ -2199,6 +2164,19 @@ export interface IdeConnectionChangedEvent {
    * ISO 8601 timestamp when the event was created
    */
   timestamp: string;
+}
+/**
+ * Session event "ide.connection_changed". Live IDE state. This state never restores a connection from session history.
+ */
+export interface IdeConnectionChangedEvent extends SessionEventMetadata {
+  /**
+   * Live IDE state. This state never restores a connection from session history.
+   */
+  data: IdeConnectionState;
+  /**
+   * Always true for events that are transient and not persisted to the session event log on disk.
+   */
+  ephemeral: true;
   /**
    * Type discriminator. Always "ide.connection_changed".
    */
@@ -2304,15 +2282,7 @@ export interface IdePosition {
 /**
  * Session event "ide.selection_changed". A validated selection from the live IDE, or an explicit clear.
  */
-export interface IdeSelectionChangedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface IdeSelectionChangedEvent extends SessionEventMetadata {
   /**
    * A validated selection from the live IDE, or an explicit clear.
    */
@@ -2321,22 +2291,6 @@ export interface IdeSelectionChangedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "ide.selection_changed".
    */
@@ -2354,15 +2308,7 @@ export interface IdeSelectionChangedData {
 /**
  * Session event "ide.add_file_reference". An IDE request to attach a file or selection to the composer.
  */
-export interface IdeAddFileReferenceEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface IdeAddFileReferenceEvent extends SessionEventMetadata {
   /**
    * An IDE request to attach a file or selection to the composer.
    */
@@ -2371,22 +2317,6 @@ export interface IdeAddFileReferenceEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "ide.add_file_reference".
    */
@@ -2438,15 +2368,7 @@ export interface IdeRange {
 /**
  * Session event "ide.elicitation_complete". An IDE elicitation completion notification.
  */
-export interface IdeElicitationCompleteEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface IdeElicitationCompleteEvent extends SessionEventMetadata {
   /**
    * An IDE elicitation completion notification.
    */
@@ -2455,22 +2377,6 @@ export interface IdeElicitationCompleteEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "ide.elicitation_complete".
    */
@@ -2488,15 +2394,7 @@ export interface IdeElicitationCompleteData {
 /**
  * Session event "session.journal_link". Links a standalone replay head to its complete preceding numbered journal archive.
  */
-export interface JournalLinkEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface JournalLinkEvent extends SessionEventMetadata {
   /**
    * Links a standalone replay head to its complete preceding numbered journal archive.
    */
@@ -2505,22 +2403,6 @@ export interface JournalLinkEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.journal_link".
    */
@@ -2546,15 +2428,7 @@ export interface JournalLinkData {
 /**
  * Session event "session.start". Session initialization metadata including context and configuration
  */
-export interface StartEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface StartEvent extends SessionEventMetadata {
   /**
    * Session initialization metadata including context and configuration
    */
@@ -2563,22 +2437,6 @@ export interface StartEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.start".
    */
@@ -2783,15 +2641,7 @@ export interface SessionLimitsConfig {
 /**
  * Session event "session.resume". Session resume metadata including current context and event count
  */
-export interface ResumeEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ResumeEvent extends SessionEventMetadata {
   /**
    * Session resume metadata including current context and event count
    */
@@ -2800,22 +2650,6 @@ export interface ResumeEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.resume".
    */
@@ -2931,15 +2765,7 @@ export interface ResumeData {
 /**
  * Session event "session.remote_steerable_changed". Notifies that the session's remote steering capability has changed
  */
-export interface RemoteSteerableChangedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface RemoteSteerableChangedEvent extends SessionEventMetadata {
   /**
    * Notifies that the session's remote steering capability has changed
    */
@@ -2948,22 +2774,6 @@ export interface RemoteSteerableChangedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.remote_steerable_changed".
    */
@@ -2981,15 +2791,7 @@ export interface RemoteSteerableChangedData {
 /**
  * Session event "session.error". Session error details for timeline display. Request-correlated completion RPC failures carry the terminal error's same fields in their error data, with stack and completionEventId. errorCode is an optional runtime or Copilot API classification, not a closed enum; clients must tolerate unknown values. CAPI HTTP 429 normalizes missing or unknown codes to rate_limited, while HTTP 402 forwards upstream codes or omits an absent code. Direct BYOK provider codes use the separate providerErrorCode field. A code alone does not define remediation or retry policy.
  */
-export interface ErrorEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ErrorEvent extends SessionEventMetadata {
   /**
    * Session error details for timeline display. Request-correlated completion RPC failures carry the terminal error's same fields in their error data, with stack and completionEventId. errorCode is an optional runtime or Copilot API classification, not a closed enum; clients must tolerate unknown values. CAPI HTTP 429 normalizes missing or unknown codes to rate_limited, while HTTP 402 forwards upstream codes or omits an absent code. Direct BYOK provider codes use the separate providerErrorCode field. A code alone does not define remediation or retry policy.
    */
@@ -2998,22 +2800,6 @@ export interface ErrorEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.error".
    */
@@ -3095,15 +2881,7 @@ export interface ErrorData {
 /**
  * Session event "session.idle". Payload indicating the session is idle with no background agents or attached shell commands in flight
  */
-export interface IdleEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface IdleEvent extends SessionEventMetadata {
   /**
    * Payload indicating the session is idle with no background agents or attached shell commands in flight
    */
@@ -3112,22 +2890,6 @@ export interface IdleEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.idle".
    */
@@ -3149,15 +2911,7 @@ export interface IdleData {
 /**
  * Session event "session.autopilot_stopped". The runtime has stopped continuing one Autopilot request. Attached background work may remain active; this is not session-wide idle.
  */
-export interface AutopilotStoppedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AutopilotStoppedEvent extends SessionEventMetadata {
   /**
    * The runtime has stopped continuing one Autopilot request. Attached background work may remain active; this is not session-wide idle.
    */
@@ -3166,22 +2920,6 @@ export interface AutopilotStoppedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.autopilot_stopped".
    */
@@ -3203,15 +2941,7 @@ export interface AutopilotStoppedData {
 /**
  * Session event "session.title_changed". Session title change payload containing the new display title
  */
-export interface TitleChangedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface TitleChangedEvent extends SessionEventMetadata {
   /**
    * Session title change payload containing the new display title
    */
@@ -3220,22 +2950,6 @@ export interface TitleChangedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.title_changed".
    */
@@ -3253,15 +2967,7 @@ export interface TitleChangedData {
 /**
  * Session event "session.schedule_created". Scheduled prompt registered via /every or /after
  */
-export interface ScheduleCreatedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ScheduleCreatedEvent extends SessionEventMetadata {
   /**
    * Scheduled prompt registered via /every or /after
    */
@@ -3270,22 +2976,6 @@ export interface ScheduleCreatedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.schedule_created".
    */
@@ -3339,15 +3029,7 @@ export interface ScheduleCreatedData {
 /**
  * Session event "session.schedule_cancelled". Scheduled prompt cancelled from the schedule manager dialog
  */
-export interface ScheduleCancelledEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ScheduleCancelledEvent extends SessionEventMetadata {
   /**
    * Scheduled prompt cancelled from the schedule manager dialog
    */
@@ -3356,22 +3038,6 @@ export interface ScheduleCancelledEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.schedule_cancelled".
    */
@@ -3389,15 +3055,7 @@ export interface ScheduleCancelledData {
 /**
  * Session event "session.schedule_rearmed". Self-paced schedule re-armed for its next run
  */
-export interface ScheduleRearmedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ScheduleRearmedEvent extends SessionEventMetadata {
   /**
    * Self-paced schedule re-armed for its next run
    */
@@ -3406,22 +3064,6 @@ export interface ScheduleRearmedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.schedule_rearmed".
    */
@@ -3443,15 +3085,7 @@ export interface ScheduleRearmedData {
 /**
  * Session event "session.autopilot_objective_changed". Autopilot objective state file operation details indicating what changed
  */
-export interface AutopilotObjectiveChangedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AutopilotObjectiveChangedEvent extends SessionEventMetadata {
   /**
    * Autopilot objective state file operation details indicating what changed
    */
@@ -3460,22 +3094,6 @@ export interface AutopilotObjectiveChangedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.autopilot_objective_changed".
    */
@@ -3501,15 +3119,7 @@ export interface AutopilotObjectiveChangedData {
 /**
  * Session event "session.info". Informational message for timeline display with categorization
  */
-export interface InfoEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface InfoEvent extends SessionEventMetadata {
   /**
    * Informational message for timeline display with categorization
    */
@@ -3518,22 +3128,6 @@ export interface InfoEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.info".
    */
@@ -3598,15 +3192,7 @@ export interface ResponsesReasoning {
 /**
  * Session event "session.indexed_search". Transient indexed-search status and diagnostics from the live runtime service. Never persisted or used to infer activation from session history.
  */
-export interface IndexedSearchEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface IndexedSearchEvent extends SessionEventMetadata {
   /**
    * Transient indexed-search status and diagnostics from the live runtime service. Never persisted or used to infer activation from session history.
    */
@@ -3616,22 +3202,6 @@ export interface IndexedSearchEvent {
    */
   ephemeral: true;
   /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
-  /**
    * Type discriminator. Always "session.indexed_search".
    */
   type: "session.indexed_search";
@@ -3639,15 +3209,7 @@ export interface IndexedSearchEvent {
 /**
  * Session event "session.warning". Warning message for timeline display with categorization
  */
-export interface WarningEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface WarningEvent extends SessionEventMetadata {
   /**
    * Warning message for timeline display with categorization
    */
@@ -3656,22 +3218,6 @@ export interface WarningEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.warning".
    */
@@ -3705,15 +3251,7 @@ export interface WarningData {
 /**
  * Session event "session.model_change". Model change details including previous and new model identifiers
  */
-export interface ModelChangeEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ModelChangeEvent extends SessionEventMetadata {
   /**
    * Model change details including previous and new model identifiers
    */
@@ -3722,22 +3260,6 @@ export interface ModelChangeEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.model_change".
    */
@@ -3842,15 +3364,7 @@ export interface ModelChangeData {
  * Session event "session.service_tier_changed". The session service-tier preference changed. This durable event restores the preference on resume.
  */
 /** @experimental */
-export interface ServiceTierChangedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ServiceTierChangedEvent extends SessionEventMetadata {
   /**
    * The session service-tier preference changed. This durable event restores the preference on resume.
    */
@@ -3859,22 +3373,6 @@ export interface ServiceTierChangedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.service_tier_changed".
    */
@@ -3893,15 +3391,7 @@ export interface ServiceTierChangedData {
 /**
  * Session event "session.model_deselected". The model the user had explicitly selected is no longer available, because the host that published it withdrew it, so the session no longer has an explicit selection. The next turn resolves a default as though the user had never chosen a model. Clients should stop presenting the previous model as selected. This event is durable because resume rebuilds the selected model from the event log; without it a resumed session would restore a model its provider no longer serves. Reasoning effort, verbosity, and other session-level preferences are deliberately unchanged, because they belong to the session rather than to the model.
  */
-export interface ModelDeselectedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ModelDeselectedEvent extends SessionEventMetadata {
   /**
    * The model the user had explicitly selected is no longer available, because the host that published it withdrew it, so the session no longer has an explicit selection. The next turn resolves a default as though the user had never chosen a model. Clients should stop presenting the previous model as selected. This event is durable because resume rebuilds the selected model from the event log; without it a resumed session would restore a model its provider no longer serves. Reasoning effort, verbosity, and other session-level preferences are deliberately unchanged, because they belong to the session rather than to the model.
    */
@@ -3910,22 +3400,6 @@ export interface ModelDeselectedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.model_deselected".
    */
@@ -3948,15 +3422,7 @@ export interface ModelDeselectedData {
  * Session event "session.auto_tier_recommendation". Live-only Auto preference recommendation from Copilot API after a successful Auto model call.
  */
 /** @experimental */
-export interface AutoTierRecommendationEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AutoTierRecommendationEvent extends SessionEventMetadata {
   /**
    * Live-only Auto preference recommendation from Copilot API after a successful Auto model call.
    */
@@ -3965,22 +3431,6 @@ export interface AutoTierRecommendationEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.auto_tier_recommendation".
    */
@@ -4000,15 +3450,7 @@ export interface AutoTierRecommendationData {
  * Session event "session.feedback_nudge". Live-only suggestion that the host invite the user to share the session as feedback, emitted at most once per session when online-eval signals show the user is clearly frustrated. The runtime also caps it per user across sessions and hosts (once every 30 days, 7 for staff), so hosts can show it as received.
  */
 /** @experimental */
-export interface FeedbackNudgeEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface FeedbackNudgeEvent extends SessionEventMetadata {
   /**
    * Live-only suggestion that the host invite the user to share the session as feedback, emitted at most once per session when online-eval signals show the user is clearly frustrated. The runtime also caps it per user across sessions and hosts (once every 30 days, 7 for staff), so hosts can show it as received.
    */
@@ -4017,22 +3459,6 @@ export interface FeedbackNudgeEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.feedback_nudge".
    */
@@ -4064,15 +3490,7 @@ export interface FeedbackNudgeData {
  * Session event "session.fusion_feedback_requested". Live-only invitation to rate Fusion, not evidence that a client displayed it.
  */
 /** @experimental */
-export interface FusionFeedbackRequestedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface FusionFeedbackRequestedEvent extends SessionEventMetadata {
   /**
    * Live-only invitation to rate Fusion, not evidence that a client displayed it.
    */
@@ -4081,22 +3499,6 @@ export interface FusionFeedbackRequestedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.fusion_feedback_requested".
    */
@@ -4141,15 +3543,7 @@ export interface FusionFeedbackRequestedData {
  * Session event "session.fusion_feedback_completed". Live-only accepted rating with the original request's authoritative context.
  */
 /** @experimental */
-export interface FusionFeedbackCompletedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface FusionFeedbackCompletedEvent extends SessionEventMetadata {
   /**
    * Live-only accepted rating with the original request's authoritative context.
    */
@@ -4158,22 +3552,6 @@ export interface FusionFeedbackCompletedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.fusion_feedback_completed".
    */
@@ -4222,15 +3600,7 @@ export interface FusionFeedbackCompletedData {
  * Session event "session.fusion_feedback_detail_submitted". Live-only written detail for an accepted negative rating; never persisted or replayed.
  */
 /** @experimental */
-export interface FusionFeedbackDetailSubmittedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface FusionFeedbackDetailSubmittedEvent extends SessionEventMetadata {
   /**
    * Live-only written detail for an accepted negative rating; never persisted or replayed.
    */
@@ -4239,22 +3609,6 @@ export interface FusionFeedbackDetailSubmittedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.fusion_feedback_detail_submitted".
    */
@@ -4302,15 +3656,7 @@ export interface FusionFeedbackDetailSubmittedData {
 /**
  * Session event "session.auto_tier_switch_failed". A transient Auto preference failure emitted when the runtime cannot mint or accept a usable model and token pair. The previously effective preference remains active, so SDK clients can surface a non-blocking failure without changing their committed-tier state. This event is ephemeral and is not persisted or replayed on resume.
  */
-export interface AutoTierSwitchFailedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AutoTierSwitchFailedEvent extends SessionEventMetadata {
   /**
    * A transient Auto preference failure emitted when the runtime cannot mint or accept a usable model and token pair. The previously effective preference remains active, so SDK clients can surface a non-blocking failure without changing their committed-tier state. This event is ephemeral and is not persisted or replayed on resume.
    */
@@ -4319,22 +3665,6 @@ export interface AutoTierSwitchFailedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.auto_tier_switch_failed".
    */
@@ -4360,15 +3690,7 @@ export interface AutoTierSwitchFailedData {
 /**
  * Session event "session.mode_changed". Agent mode change details including previous and new modes
  */
-export interface ModeChangedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ModeChangedEvent extends SessionEventMetadata {
   /**
    * Agent mode change details including previous and new modes
    */
@@ -4377,22 +3699,6 @@ export interface ModeChangedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.mode_changed".
    */
@@ -4414,15 +3720,7 @@ export interface ModeChangedData {
 /**
  * Session event "session.mode_notice_delivered". Records that a mode transition notice reached the model so cache-stable mode tools can remain offered across resume.
  */
-export interface ModeNoticeDeliveredEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ModeNoticeDeliveredEvent extends SessionEventMetadata {
   /**
    * Records that a mode transition notice reached the model so cache-stable mode tools can remain offered across resume.
    */
@@ -4431,22 +3729,6 @@ export interface ModeNoticeDeliveredEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.mode_notice_delivered".
    */
@@ -4472,15 +3754,7 @@ export interface ModeNoticeDeliveredData {
 /**
  * Session event "session.session_limits_changed". Session limits update details. Null clears the limits.
  */
-export interface SessionLimitsChangedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface SessionLimitsChangedEvent extends SessionEventMetadata {
   /**
    * Session limits update details. Null clears the limits.
    */
@@ -4489,22 +3763,6 @@ export interface SessionLimitsChangedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.session_limits_changed".
    */
@@ -4523,15 +3781,7 @@ export interface SessionLimitsChangedData {
  * Session event "session.permissions_changed". Permission-mode transition details.
  */
 /** @experimental */
-export interface PermissionsChangedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface PermissionsChangedEvent extends SessionEventMetadata {
   /**
    * Permission-mode transition details.
    */
@@ -4540,22 +3790,6 @@ export interface PermissionsChangedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.permissions_changed".
    */
@@ -4588,15 +3822,7 @@ export interface PermissionsChangedData {
 /**
  * Session event "session.plan_changed". Plan file operation details indicating what changed
  */
-export interface PlanChangedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface PlanChangedEvent extends SessionEventMetadata {
   /**
    * Plan file operation details indicating what changed
    */
@@ -4605,22 +3831,6 @@ export interface PlanChangedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.plan_changed".
    */
@@ -4638,15 +3848,7 @@ export interface PlanChangedData {
 /**
  * Session event "session.todos_changed". Signal-only event: the agent's todos or todo_deps table was written to. No payload — clients should call session.plan.readSqlTodosWithDependencies() to fetch the current state. Events arrive in order; clients can debounce on arrival if needed.
  */
-export interface TodosChangedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface TodosChangedEvent extends SessionEventMetadata {
   /**
    * Signal-only event: the agent's todos or todo_deps table was written to. No payload — clients should call session.plan.readSqlTodosWithDependencies() to fetch the current state. Events arrive in order; clients can debounce on arrival if needed.
    */
@@ -4655,22 +3857,6 @@ export interface TodosChangedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.todos_changed".
    */
@@ -4683,15 +3869,7 @@ export interface TodosChangedData {}
 /**
  * Session event "session.workspace_file_changed". Workspace file change details including path and operation type
  */
-export interface WorkspaceFileChangedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface WorkspaceFileChangedEvent extends SessionEventMetadata {
   /**
    * Workspace file change details including path and operation type
    */
@@ -4700,22 +3878,6 @@ export interface WorkspaceFileChangedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.workspace_file_changed".
    */
@@ -4737,15 +3899,7 @@ export interface WorkspaceFileChangedData {
 /**
  * Session event "session.handoff". Session handoff metadata including source, context, and repository information
  */
-export interface HandoffEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface HandoffEvent extends SessionEventMetadata {
   /**
    * Session handoff metadata including source, context, and repository information
    */
@@ -4754,22 +3908,6 @@ export interface HandoffEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.handoff".
    */
@@ -4828,15 +3966,7 @@ export interface HandoffRepository {
 /**
  * Session event "session.truncation". Conversation truncation statistics including token counts and removed content metrics
  */
-export interface TruncationEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface TruncationEvent extends SessionEventMetadata {
   /**
    * Conversation truncation statistics including token counts and removed content metrics
    */
@@ -4845,22 +3975,6 @@ export interface TruncationEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.truncation".
    */
@@ -4910,15 +4024,7 @@ export interface TruncationData {
 /**
  * Session event "session.snapshot_rewind". Session rewind details including target event and count of removed events
  */
-export interface SnapshotRewindEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface SnapshotRewindEvent extends SessionEventMetadata {
   /**
    * Session rewind details including target event and count of removed events
    */
@@ -4927,22 +4033,6 @@ export interface SnapshotRewindEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.snapshot_rewind".
    */
@@ -4968,15 +4058,7 @@ export interface SnapshotRewindData {
 /**
  * Session event "session.shutdown". Session termination metrics including usage statistics, code changes, and shutdown reason
  */
-export interface ShutdownEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ShutdownEvent extends SessionEventMetadata {
   /**
    * Session termination metrics including usage statistics, code changes, and shutdown reason
    */
@@ -4985,22 +4067,6 @@ export interface ShutdownEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.shutdown".
    */
@@ -5497,15 +4563,7 @@ export interface ShutdownTokenDetail {
 /**
  * Session event "session.usage_checkpoint". Durable session usage checkpoint for reconstructing aggregate accounting on resume
  */
-export interface UsageCheckpointEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface UsageCheckpointEvent extends SessionEventMetadata {
   /**
    * Durable session usage checkpoint for reconstructing aggregate accounting on resume
    */
@@ -5514,22 +4572,6 @@ export interface UsageCheckpointEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.usage_checkpoint".
    */
@@ -5616,15 +4658,7 @@ export interface UsageCheckpointModelCacheState {
  * Session event "session.sensitivity_label_observation". A provider-reported sensitivity label observation for one model request. Each observation describes only its own request; it neither sets nor clears a session-level label.
  */
 /** @experimental */
-export interface SensitivityLabelObservationEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface SensitivityLabelObservationEvent extends SessionEventMetadata {
   /**
    * A provider-reported sensitivity label observation for one model request. Each observation describes only its own request; it neither sets nor clears a session-level label.
    */
@@ -5633,22 +4667,6 @@ export interface SensitivityLabelObservationEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.sensitivity_label_observation".
    */
@@ -5735,15 +4753,7 @@ export interface SensitivityLabel {
 /**
  * Session event "session.context_changed". Updated working directory and git context after the change
  */
-export interface ContextChangedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ContextChangedEvent extends SessionEventMetadata {
   /**
    * Updated working directory and git context after the change
    */
@@ -5753,22 +4763,6 @@ export interface ContextChangedEvent {
    */
   ephemeral?: boolean;
   /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
-  /**
    * Type discriminator. Always "session.context_changed".
    */
   type: "session.context_changed";
@@ -5776,15 +4770,7 @@ export interface ContextChangedEvent {
 /**
  * Session event "session.usage_info". Current context window usage statistics including token and message counts
  */
-export interface UsageInfoEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface UsageInfoEvent extends SessionEventMetadata {
   /**
    * Current context window usage statistics including token and message counts
    */
@@ -5793,22 +4779,6 @@ export interface UsageInfoEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.usage_info".
    */
@@ -5850,15 +4820,7 @@ export interface UsageInfoData {
 /**
  * Session event "session.context_cleared". Context-cleared details emitted when the conversation is cleared (the session.history.clearContext RPC, or the runtime starting a fresh context window)
  */
-export interface ContextClearedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ContextClearedEvent extends SessionEventMetadata {
   /**
    * Context-cleared details emitted when the conversation is cleared (the session.history.clearContext RPC, or the runtime starting a fresh context window)
    */
@@ -5867,22 +4829,6 @@ export interface ContextClearedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.context_cleared".
    */
@@ -5904,15 +4850,7 @@ export interface ContextClearedData {
 /**
  * Session event "session.compaction_start". Context window breakdown at the start of LLM-powered conversation compaction
  */
-export interface CompactionStartEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface CompactionStartEvent extends SessionEventMetadata {
   /**
    * Context window breakdown at the start of LLM-powered conversation compaction
    */
@@ -5921,22 +4859,6 @@ export interface CompactionStartEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.compaction_start".
    */
@@ -6014,15 +4936,7 @@ export interface CompactionStartData {
 /**
  * Session event "session.compaction_summarized". A background compaction's summarizer settled; its summary is not applied to the conversation yet. The matching session.compaction_complete follows once it is applied (or discarded) and remains authoritative.
  */
-export interface CompactionSummarizedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface CompactionSummarizedEvent extends SessionEventMetadata {
   /**
    * A background compaction's summarizer settled; its summary is not applied to the conversation yet. The matching session.compaction_complete follows once it is applied (or discarded) and remains authoritative.
    */
@@ -6031,22 +4945,6 @@ export interface CompactionSummarizedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.compaction_summarized".
    */
@@ -6088,15 +4986,7 @@ export interface CompactionSummarizedData {
 /**
  * Session event "session.compaction_complete". Conversation compaction results including success status, metrics, and optional error details
  */
-export interface CompactionCompleteEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface CompactionCompleteEvent extends SessionEventMetadata {
   /**
    * Conversation compaction results including success status, metrics, and optional error details
    */
@@ -6105,22 +4995,6 @@ export interface CompactionCompleteEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.compaction_complete".
    */
@@ -6794,15 +5668,7 @@ export interface CompactionCompleteSummarizerProgress {
 /**
  * Session event "session.task_complete". Task completion notification with summary from the agent
  */
-export interface TaskCompleteEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface TaskCompleteEvent extends SessionEventMetadata {
   /**
    * Task completion notification with summary from the agent
    */
@@ -6811,22 +5677,6 @@ export interface TaskCompleteEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.task_complete".
    */
@@ -7018,15 +5868,7 @@ export interface PermissionRecoveryRunState {
  * Session event "session.completion_receipt". Behavior-neutral record of structured runtime facts present when an agent completion decision is accepted.
  */
 /** @experimental */
-export interface CompletionReceiptEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface CompletionReceiptEvent extends SessionEventMetadata {
   /**
    * Behavior-neutral record of structured runtime facts present when an agent completion decision is accepted.
    */
@@ -7035,22 +5877,6 @@ export interface CompletionReceiptEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.completion_receipt".
    */
@@ -7132,15 +5958,7 @@ export interface CompletionReceiptFinalTool {
  * Session event "session.fusion_route_started". Experimental transient signal that HydraFusion routing has started for an eligible turn.
  */
 /** @experimental */
-export interface FusionRouteStartedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface FusionRouteStartedEvent extends SessionEventMetadata {
   /**
    * Experimental transient signal that HydraFusion routing has started for an eligible turn.
    */
@@ -7149,22 +5967,6 @@ export interface FusionRouteStartedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.fusion_route_started".
    */
@@ -7196,15 +5998,7 @@ export interface FusionRouteStartedData {
  * Session event "session.fusion_route_failed". Experimental durable HydraFusion routing failure and the deterministic concrete fallback selected for the turn.
  */
 /** @experimental */
-export interface FusionRouteFailedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface FusionRouteFailedEvent extends SessionEventMetadata {
   /**
    * Experimental durable HydraFusion routing failure and the deterministic concrete fallback selected for the turn.
    */
@@ -7213,22 +6007,6 @@ export interface FusionRouteFailedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.fusion_route_failed".
    */
@@ -7276,15 +6054,7 @@ export interface FusionRouteFailedData {
  * Session event "session.fusion_resolved". Experimental durable validated HydraFusion route and turn policy. An empty phase plan with pattern single runs an ordinary streaming turn, without phase or commit events.
  */
 /** @experimental */
-export interface FusionResolvedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface FusionResolvedEvent extends SessionEventMetadata {
   /**
    * Experimental durable validated HydraFusion route and turn policy. An empty phase plan with pattern single runs an ordinary streaming turn, without phase or commit events.
    */
@@ -7293,22 +6063,6 @@ export interface FusionResolvedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.fusion_resolved".
    */
@@ -7595,15 +6349,7 @@ export interface FusionScores {
  * Session event "session.fusion_completed". Experimental durable aggregate outcome of a HydraFusion turn. Phase-free Single reports completed, degraded, failed, or cancelled; staged patterns emit this event only on successful or degraded completion.
  */
 /** @experimental */
-export interface FusionCompletedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface FusionCompletedEvent extends SessionEventMetadata {
   /**
    * Experimental durable aggregate outcome of a HydraFusion turn. Phase-free Single reports completed, degraded, failed, or cancelled; staged patterns emit this event only on successful or degraded completion.
    */
@@ -7612,22 +6358,6 @@ export interface FusionCompletedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.fusion_completed".
    */
@@ -7744,15 +6474,7 @@ export interface FusionCompletedData {
 /**
  * Session event "session.permission_recovery". Authoritative snapshot of an Autopilot permission-recovery episode
  */
-export interface PermissionRecoveryEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface PermissionRecoveryEvent extends SessionEventMetadata {
   /**
    * Authoritative snapshot of an Autopilot permission-recovery episode
    */
@@ -7762,22 +6484,6 @@ export interface PermissionRecoveryEvent {
    */
   ephemeral?: boolean;
   /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
-  /**
    * Type discriminator. Always "session.permission_recovery".
    */
   type: "session.permission_recovery";
@@ -7785,15 +6491,7 @@ export interface PermissionRecoveryEvent {
 /**
  * Session event "user.message". Payload of `user.message` with displayed and model-transformed content, attachments, source/delivery metadata, actor attribution, mode, and telemetry IDs.
  */
-export interface UserMessageEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface UserMessageEvent extends SessionEventMetadata {
   /**
    * Payload of `user.message` with displayed and model-transformed content, attachments, source/delivery metadata, actor attribution, mode, and telemetry IDs.
    */
@@ -7802,22 +6500,6 @@ export interface UserMessageEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "user.message".
    */
@@ -8477,15 +7159,7 @@ export interface ResponsesTextFormat {
 /**
  * Session event "pending_messages.modified". Empty payload; the event signals that the pending message queue has changed
  */
-export interface PendingMessagesModifiedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface PendingMessagesModifiedEvent extends SessionEventMetadata {
   /**
    * Empty payload; the event signals that the pending message queue has changed
    */
@@ -8494,22 +7168,6 @@ export interface PendingMessagesModifiedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "pending_messages.modified".
    */
@@ -8522,15 +7180,7 @@ export interface PendingMessagesModifiedData {}
 /**
  * Session event "assistant.turn_start". Turn initialization metadata including identifier and interaction tracking
  */
-export interface AssistantTurnStartEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AssistantTurnStartEvent extends SessionEventMetadata {
   /**
    * Turn initialization metadata including identifier and interaction tracking
    */
@@ -8539,22 +7189,6 @@ export interface AssistantTurnStartEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "assistant.turn_start".
    */
@@ -8605,15 +7239,7 @@ export interface ToolTurnBudget {
  * Session event "assistant.service_tier_wait". An ephemeral wait before retrying a model request after a service-tier capacity refusal. This event is experimental and is not persisted.
  */
 /** @experimental */
-export interface AssistantServiceTierWaitEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AssistantServiceTierWaitEvent extends SessionEventMetadata {
   /**
    * An ephemeral wait before retrying a model request after a service-tier capacity refusal. This event is experimental and is not persisted.
    */
@@ -8622,22 +7248,6 @@ export interface AssistantServiceTierWaitEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "assistant.service_tier_wait".
    */
@@ -8683,15 +7293,7 @@ export interface AssistantServiceTierWaitData {
 /**
  * Session event "assistant.intent". Agent intent description for current activity or plan
  */
-export interface AssistantIntentEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AssistantIntentEvent extends SessionEventMetadata {
   /**
    * Agent intent description for current activity or plan
    */
@@ -8700,22 +7302,6 @@ export interface AssistantIntentEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "assistant.intent".
    */
@@ -8734,15 +7320,7 @@ export interface AssistantIntentData {
  * Session event "assistant.fusion_phase_started". Experimental transient HydraFusion phase/model/role signal.
  */
 /** @experimental */
-export interface AssistantFusionPhaseStartedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AssistantFusionPhaseStartedEvent extends SessionEventMetadata {
   /**
    * Experimental transient HydraFusion phase/model/role signal.
    */
@@ -8751,22 +7329,6 @@ export interface AssistantFusionPhaseStartedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "assistant.fusion_phase_started".
    */
@@ -8816,15 +7378,7 @@ export interface FusionPhaseStartedData {
  * Session event "assistant.fusion_phase_activity". Experimental content-safe activity signal for a running HydraFusion phase.
  */
 /** @experimental */
-export interface AssistantFusionPhaseActivityEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AssistantFusionPhaseActivityEvent extends SessionEventMetadata {
   /**
    * Experimental content-safe activity signal for a running HydraFusion phase.
    */
@@ -8833,22 +7387,6 @@ export interface AssistantFusionPhaseActivityEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "assistant.fusion_phase_activity".
    */
@@ -8900,15 +7438,7 @@ export interface FusionPhaseActivityData {
  * Session event "assistant.fusion_phase_completed". Experimental durable HydraFusion phase output and lossless replay checkpoint.
  */
 /** @experimental */
-export interface AssistantFusionPhaseCompletedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AssistantFusionPhaseCompletedEvent extends SessionEventMetadata {
   /**
    * Experimental durable HydraFusion phase output and lossless replay checkpoint.
    */
@@ -8917,22 +7447,6 @@ export interface AssistantFusionPhaseCompletedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "assistant.fusion_phase_completed".
    */
@@ -9070,15 +7584,7 @@ export interface FusionPhaseUsage {
  * Session event "assistant.fusion_phase_failed". Experimental durable typed HydraFusion phase failure and degradation transition.
  */
 /** @experimental */
-export interface AssistantFusionPhaseFailedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AssistantFusionPhaseFailedEvent extends SessionEventMetadata {
   /**
    * Experimental durable typed HydraFusion phase failure and degradation transition.
    */
@@ -9087,22 +7593,6 @@ export interface AssistantFusionPhaseFailedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "assistant.fusion_phase_failed".
    */
@@ -9171,15 +7661,7 @@ export interface FusionPhaseFailedData {
 /**
  * Session event "assistant.server_tool_progress". Live progress signal for a provider-hosted server tool (e.g. hosted web search) while it runs, before the finalized serverTools envelope lands on the terminal assistant.message
  */
-export interface AssistantServerToolProgressEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AssistantServerToolProgressEvent extends SessionEventMetadata {
   /**
    * Live progress signal for a provider-hosted server tool (e.g. hosted web search) while it runs, before the finalized serverTools envelope lands on the terminal assistant.message
    */
@@ -9188,22 +7670,6 @@ export interface AssistantServerToolProgressEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "assistant.server_tool_progress".
    */
@@ -9229,15 +7695,7 @@ export interface AssistantServerToolProgressData {
 /**
  * Session event "assistant.reasoning". Assistant reasoning content for timeline display with complete thinking text
  */
-export interface AssistantReasoningEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AssistantReasoningEvent extends SessionEventMetadata {
   /**
    * Assistant reasoning content for timeline display with complete thinking text
    */
@@ -9246,22 +7704,6 @@ export interface AssistantReasoningEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "assistant.reasoning".
    */
@@ -9309,15 +7751,7 @@ export interface AssistantReasoningData {
 /**
  * Session event "assistant.reasoning_delta". Streaming reasoning delta for incremental extended thinking updates
  */
-export interface AssistantReasoningDeltaEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AssistantReasoningDeltaEvent extends SessionEventMetadata {
   /**
    * Streaming reasoning delta for incremental extended thinking updates
    */
@@ -9326,22 +7760,6 @@ export interface AssistantReasoningDeltaEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "assistant.reasoning_delta".
    */
@@ -9369,15 +7787,7 @@ export interface AssistantReasoningDeltaData {
 /**
  * Session event "assistant.tool_call_delta". Streaming tool-call input delta for incremental tool-call updates
  */
-export interface AssistantToolCallDeltaEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AssistantToolCallDeltaEvent extends SessionEventMetadata {
   /**
    * Streaming tool-call input delta for incremental tool-call updates
    */
@@ -9386,22 +7796,6 @@ export interface AssistantToolCallDeltaEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "assistant.tool_call_delta".
    */
@@ -9437,15 +7831,7 @@ export interface AssistantToolCallDeltaData {
 /**
  * Session event "assistant.streaming_delta". Streaming response progress with cumulative byte count
  */
-export interface AssistantStreamingDeltaEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AssistantStreamingDeltaEvent extends SessionEventMetadata {
   /**
    * Streaming response progress with cumulative byte count
    */
@@ -9454,22 +7840,6 @@ export interface AssistantStreamingDeltaEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "assistant.streaming_delta".
    */
@@ -9487,15 +7857,7 @@ export interface AssistantStreamingDeltaData {
 /**
  * Session event "assistant.message". Assistant response containing text content, optional tool requests, and interaction metadata
  */
-export interface AssistantMessageEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AssistantMessageEvent extends SessionEventMetadata {
   /**
    * Assistant response containing text content, optional tool requests, and interaction metadata
    */
@@ -9504,22 +7866,6 @@ export interface AssistantMessageEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "assistant.message".
    */
@@ -9876,15 +8222,7 @@ export interface AssistantMessageToolRequestCaller {
 /**
  * Session event "assistant.message_start". Streaming assistant message start metadata
  */
-export interface AssistantMessageStartEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AssistantMessageStartEvent extends SessionEventMetadata {
   /**
    * Streaming assistant message start metadata
    */
@@ -9893,22 +8231,6 @@ export interface AssistantMessageStartEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "assistant.message_start".
    */
@@ -9936,15 +8258,7 @@ export interface AssistantMessageStartData {
 /**
  * Session event "assistant.message_delta". Streaming assistant message delta for incremental response updates
  */
-export interface AssistantMessageDeltaEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AssistantMessageDeltaEvent extends SessionEventMetadata {
   /**
    * Streaming assistant message delta for incremental response updates
    */
@@ -9953,22 +8267,6 @@ export interface AssistantMessageDeltaEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "assistant.message_delta".
    */
@@ -9996,15 +8294,7 @@ export interface AssistantMessageDeltaData {
 /**
  * Session event "assistant.turn_end". Turn completion metadata including the turn identifier
  */
-export interface AssistantTurnEndEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AssistantTurnEndEvent extends SessionEventMetadata {
   /**
    * Turn completion metadata including the turn identifier
    */
@@ -10013,22 +8303,6 @@ export interface AssistantTurnEndEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "assistant.turn_end".
    */
@@ -10054,15 +8328,7 @@ export interface AssistantTurnEndData {
 /**
  * Session event "assistant.idle". Payload emitted whenever the main agent's processing loop goes idle, including while related background work (running agents or in-flight attached shell commands) is still pending and the session-level idle event is therefore deferred
  */
-export interface AssistantIdleEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AssistantIdleEvent extends SessionEventMetadata {
   /**
    * Payload emitted whenever the main agent's processing loop goes idle, including while related background work (running agents or in-flight attached shell commands) is still pending and the session-level idle event is therefore deferred
    */
@@ -10071,22 +8337,6 @@ export interface AssistantIdleEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "assistant.idle".
    */
@@ -10104,15 +8354,7 @@ export interface AssistantIdleData {
 /**
  * Session event "assistant.usage". LLM API call usage metrics including tokens, costs, quotas, and billing information
  */
-export interface AssistantUsageEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AssistantUsageEvent extends SessionEventMetadata {
   /**
    * LLM API call usage metrics including tokens, costs, quotas, and billing information
    */
@@ -10121,22 +8363,6 @@ export interface AssistantUsageEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "assistant.usage".
    */
@@ -10818,15 +9044,7 @@ export interface AssistantUsageQuotaSnapshot {
 /**
  * Session event "model.call_failure". Failed LLM API call metadata for telemetry
  */
-export interface ModelCallFailureEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ModelCallFailureEvent extends SessionEventMetadata {
   /**
    * Failed LLM API call metadata for telemetry
    */
@@ -10835,22 +9053,6 @@ export interface ModelCallFailureEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "model.call_failure".
    */
@@ -11196,15 +9398,7 @@ export interface ModelCallFailureRequestFingerprint {
 /**
  * Session event "model.call_finished". Final lifecycle outcome for one logical model dispatch. A logical dispatch may include internal reconnect or fallback work, so event count is not provider HTTP-request count.
  */
-export interface ModelCallFinishedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ModelCallFinishedEvent extends SessionEventMetadata {
   /**
    * Final lifecycle outcome for one logical model dispatch. A logical dispatch may include internal reconnect or fallback work, so event count is not provider HTTP-request count.
    */
@@ -11213,22 +9407,6 @@ export interface ModelCallFinishedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "model.call_finished".
    */
@@ -11266,15 +9444,7 @@ export interface ModelCallFinishedData {
 /**
  * Session event "abort". Turn abort information including the reason for termination
  */
-export interface AbortEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AbortEvent extends SessionEventMetadata {
   /**
    * Turn abort information including the reason for termination
    */
@@ -11283,22 +9453,6 @@ export interface AbortEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "abort".
    */
@@ -11320,15 +9474,7 @@ export interface AbortData {
 /**
  * Session event "tool.user_requested". User-initiated tool invocation request with tool name and arguments
  */
-export interface ToolUserRequestedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ToolUserRequestedEvent extends SessionEventMetadata {
   /**
    * User-initiated tool invocation request with tool name and arguments
    */
@@ -11337,22 +9483,6 @@ export interface ToolUserRequestedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "tool.user_requested".
    */
@@ -11378,15 +9508,7 @@ export interface ToolUserRequestedData {
 /**
  * Session event "tool.execution_start". Tool execution startup details including MCP server information when applicable
  */
-export interface ToolExecutionStartEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ToolExecutionStartEvent extends SessionEventMetadata {
   /**
    * Tool execution startup details including MCP server information when applicable
    */
@@ -11395,22 +9517,6 @@ export interface ToolExecutionStartEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "tool.execution_start".
    */
@@ -11560,15 +9666,7 @@ export interface ToolExecutionStartToolDescriptionMetaUI {
 /**
  * Session event "tool.shell_output". Live, append-only shell output. Not persisted or replayed to late subscribers. Text is decoded and redacted per chunk; chunks need not contain complete lines.
  */
-export interface ToolShellOutputEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ToolShellOutputEvent extends SessionEventMetadata {
   /**
    * Live, append-only shell output. Not persisted or replayed to late subscribers. Text is decoded and redacted per chunk; chunks need not contain complete lines.
    */
@@ -11577,22 +9675,6 @@ export interface ToolShellOutputEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "tool.shell_output".
    */
@@ -11628,15 +9710,7 @@ export interface ToolShellOutputData {
 /**
  * Session event "tool.execution_progress". Tool execution progress notification with status message
  */
-export interface ToolExecutionProgressEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ToolExecutionProgressEvent extends SessionEventMetadata {
   /**
    * Tool execution progress notification with status message
    */
@@ -11645,22 +9719,6 @@ export interface ToolExecutionProgressEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "tool.execution_progress".
    */
@@ -11688,15 +9746,7 @@ export interface ToolExecutionProgressData {
 /**
  * Session event "tool.execution_complete". Tool execution completion results including success status, detailed output, and error information
  */
-export interface ToolExecutionCompleteEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ToolExecutionCompleteEvent extends SessionEventMetadata {
   /**
    * Tool execution completion results including success status, detailed output, and error information
    */
@@ -11705,22 +9755,6 @@ export interface ToolExecutionCompleteEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "tool.execution_complete".
    */
@@ -12485,15 +10519,7 @@ export interface ToolExecutionUsageTokenDetails {
 /**
  * Session event "tool_search.activated". Persisted generic client-side tool activations restored when a session resumes.
  */
-export interface ToolSearchActivatedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ToolSearchActivatedEvent extends SessionEventMetadata {
   /**
    * Persisted generic client-side tool activations restored when a session resumes.
    */
@@ -12502,22 +10528,6 @@ export interface ToolSearchActivatedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "tool_search.activated".
    */
@@ -12539,15 +10549,7 @@ export interface ToolSearchActivatedData {
 /**
  * Session event "skill.invoked". Skill invocation details including content, allowed tools, and plugin metadata
  */
-export interface SkillInvokedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface SkillInvokedEvent extends SessionEventMetadata {
   /**
    * Skill invocation details including content, allowed tools, and plugin metadata
    */
@@ -12556,22 +10558,6 @@ export interface SkillInvokedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "skill.invoked".
    */
@@ -12645,15 +10631,7 @@ export interface SkillInvokedData {
 /**
  * Session event "subagent.started". Sub-agent startup details including parent tool call and agent information
  */
-export interface SubagentStartedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface SubagentStartedEvent extends SessionEventMetadata {
   /**
    * Sub-agent startup details including parent tool call and agent information
    */
@@ -12662,22 +10640,6 @@ export interface SubagentStartedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "subagent.started".
    */
@@ -12743,15 +10705,7 @@ export interface SubagentStartedData {
 /**
  * Session event "subagent.configured". Resolved runtime configuration for a configured sub-agent
  */
-export interface SubagentConfiguredEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface SubagentConfiguredEvent extends SessionEventMetadata {
   /**
    * Resolved runtime configuration for a configured sub-agent
    */
@@ -12760,22 +10714,6 @@ export interface SubagentConfiguredEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "subagent.configured".
    */
@@ -12805,15 +10743,7 @@ export interface SubagentConfiguredData {
 /**
  * Session event "subagent.completed". Sub-agent completion details for successful execution
  */
-export interface SubagentCompletedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface SubagentCompletedEvent extends SessionEventMetadata {
   /**
    * Sub-agent completion details for successful execution
    */
@@ -12822,22 +10752,6 @@ export interface SubagentCompletedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "subagent.completed".
    */
@@ -12915,15 +10829,7 @@ export interface SubagentCompletedData {
 /**
  * Session event "subagent.failed". Sub-agent failure details including error message and agent information
  */
-export interface SubagentFailedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface SubagentFailedEvent extends SessionEventMetadata {
   /**
    * Sub-agent failure details including error message and agent information
    */
@@ -12932,22 +10838,6 @@ export interface SubagentFailedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "subagent.failed".
    */
@@ -13025,15 +10915,7 @@ export interface SubagentFailedData {
 /**
  * Session event "subagent.selected". Custom agent selection details including name and available tools
  */
-export interface SubagentSelectedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface SubagentSelectedEvent extends SessionEventMetadata {
   /**
    * Custom agent selection details including name and available tools
    */
@@ -13042,22 +10924,6 @@ export interface SubagentSelectedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "subagent.selected".
    */
@@ -13083,15 +10949,7 @@ export interface SubagentSelectedData {
 /**
  * Session event "subagent.deselected". Empty payload; the event signals that the custom agent was deselected, returning to the default agent
  */
-export interface SubagentDeselectedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface SubagentDeselectedEvent extends SessionEventMetadata {
   /**
    * Empty payload; the event signals that the custom agent was deselected, returning to the default agent
    */
@@ -13100,22 +10958,6 @@ export interface SubagentDeselectedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "subagent.deselected".
    */
@@ -13128,15 +10970,7 @@ export interface SubagentDeselectedData {}
 /**
  * Session event "hook.start". Hook invocation start details including type and input data
  */
-export interface HookStartEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface HookStartEvent extends SessionEventMetadata {
   /**
    * Hook invocation start details including type and input data
    */
@@ -13145,22 +10979,6 @@ export interface HookStartEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "hook.start".
    */
@@ -13190,15 +11008,7 @@ export interface HookStartData {
 /**
  * Session event "hook.end". Hook invocation completion details including output, success status, and error information
  */
-export interface HookEndEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface HookEndEvent extends SessionEventMetadata {
   /**
    * Hook invocation completion details including output, success status, and error information
    */
@@ -13207,22 +11017,6 @@ export interface HookEndEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "hook.end".
    */
@@ -13277,15 +11071,7 @@ export interface HookEndError {
 /**
  * Session event "hook.progress". Ephemeral progress update from a running hook process
  */
-export interface HookProgressEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface HookProgressEvent extends SessionEventMetadata {
   /**
    * Ephemeral progress update from a running hook process
    */
@@ -13294,22 +11080,6 @@ export interface HookProgressEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "hook.progress".
    */
@@ -13332,15 +11102,7 @@ export interface HookProgressData {
  * Session event "session.binary_asset". Canonical bytes for a content-addressed binary asset shared by reference across events
  */
 /** @experimental */
-export interface BinaryAssetEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface BinaryAssetEvent extends SessionEventMetadata {
   /**
    * Canonical bytes for a content-addressed binary asset shared by reference across events
    */
@@ -13349,22 +11111,6 @@ export interface BinaryAssetEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.binary_asset".
    */
@@ -13408,15 +11154,7 @@ export interface BinaryAssetData {
 /**
  * Session event "system.message". System/developer instruction content with role and optional template metadata
  */
-export interface SystemMessageEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface SystemMessageEvent extends SessionEventMetadata {
   /**
    * System/developer instruction content with role and optional template metadata
    */
@@ -13425,22 +11163,6 @@ export interface SystemMessageEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "system.message".
    */
@@ -13510,15 +11232,7 @@ export interface SystemMessageMetadata {
 /**
  * Session event "instruction.update". An authoritative developer-instruction update. Event order defines instruction order. Persistent updates are durable and restore across replay, resume, rewind, fork, and compaction; turn-scoped updates must be emitted with ephemeral=true and are never restored.
  */
-export interface InstructionUpdateEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface InstructionUpdateEvent extends SessionEventMetadata {
   /**
    * An authoritative developer-instruction update. Event order defines instruction order. Persistent updates are durable and restore across replay, resume, rewind, fork, and compaction; turn-scoped updates must be emitted with ephemeral=true and are never restored.
    */
@@ -13527,22 +11241,6 @@ export interface InstructionUpdateEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "instruction.update".
    */
@@ -13586,15 +11284,7 @@ export interface InstructionUpdateData {
 /**
  * Session event "system.notification". System-generated notification for runtime events like background task completion
  */
-export interface SystemNotificationEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface SystemNotificationEvent extends SessionEventMetadata {
   /**
    * System-generated notification for runtime events like background task completion
    */
@@ -13603,22 +11293,6 @@ export interface SystemNotificationEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "system.notification".
    */
@@ -13864,15 +11538,7 @@ export interface SystemNotificationUnclassified {
 /**
  * Session event "permission.requested". Permission request notification requiring client approval with request details
  */
-export interface PermissionRequestedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface PermissionRequestedEvent extends SessionEventMetadata {
   /**
    * Permission request notification requiring client approval with request details
    */
@@ -13881,22 +11547,6 @@ export interface PermissionRequestedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "permission.requested".
    */
@@ -15347,15 +12997,7 @@ export interface PermissionPromptRequestExtensionEnvAccess {
 /**
  * Session event "permission.completed". Permission request completion notification signaling UI dismissal
  */
-export interface PermissionCompletedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface PermissionCompletedEvent extends SessionEventMetadata {
   /**
    * Permission request completion notification signaling UI dismissal
    */
@@ -15364,22 +13006,6 @@ export interface PermissionCompletedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "permission.completed".
    */
@@ -15713,15 +13339,7 @@ export interface PermissionDeniedByPermissionRequestHook {
  * Session event "permission.carriedForward". Historical decode-only receipt from the retired Assisted Permissions authorization extractor. Current runtimes ignore it for permission decisions.
  */
 /** @experimental */
-export interface PermissionCarriedForwardEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface PermissionCarriedForwardEvent extends SessionEventMetadata {
   /**
    * Historical decode-only receipt from the retired Assisted Permissions authorization extractor. Current runtimes ignore it for permission decisions.
    */
@@ -15730,22 +13348,6 @@ export interface PermissionCarriedForwardEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "permission.carriedForward".
    */
@@ -15785,15 +13387,7 @@ export interface PermissionCarriedForwardData {
  * Session event "permission.messageAuthorization". Historical decode-only claim from the retired Assisted Permissions authorization extractor. Current runtimes preserve the payload but do not establish authority from it.
  */
 /** @experimental */
-export interface PermissionMessageAuthorizationEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface PermissionMessageAuthorizationEvent extends SessionEventMetadata {
   /**
    * Historical decode-only claim from the retired Assisted Permissions authorization extractor. Current runtimes preserve the payload but do not establish authority from it.
    */
@@ -15802,22 +13396,6 @@ export interface PermissionMessageAuthorizationEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "permission.messageAuthorization".
    */
@@ -15887,15 +13465,7 @@ export interface PermissionMessageAuthorizationData {
  * Session event "permission.messageAuthorizationRead". Historical decode-only extractor progress marker. Current runtimes do not run or resume extraction from it.
  */
 /** @experimental */
-export interface PermissionMessageAuthorizationReadEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface PermissionMessageAuthorizationReadEvent extends SessionEventMetadata {
   /**
    * Historical decode-only extractor progress marker. Current runtimes do not run or resume extraction from it.
    */
@@ -15904,22 +13474,6 @@ export interface PermissionMessageAuthorizationReadEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "permission.messageAuthorizationRead".
    */
@@ -15947,15 +13501,7 @@ export interface PermissionMessageAuthorizationReadData {
  * Session event "permission.messageAuthorizationDegraded". Historical decode-only degradation marker from the retired extractor. Current runtimes ignore it for permission decisions.
  */
 /** @experimental */
-export interface PermissionMessageAuthorizationDegradedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface PermissionMessageAuthorizationDegradedEvent extends SessionEventMetadata {
   /**
    * Historical decode-only degradation marker from the retired extractor. Current runtimes ignore it for permission decisions.
    */
@@ -15964,22 +13510,6 @@ export interface PermissionMessageAuthorizationDegradedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "permission.messageAuthorizationDegraded".
    */
@@ -16001,15 +13531,7 @@ export interface PermissionMessageAuthorizationDegradedData {
  * Session event "permission.assentDetected". Historical decode-only contextual-assent marker. Current runtimes do not project it into the conversation or permission flow.
  */
 /** @experimental */
-export interface PermissionAssentDetectedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface PermissionAssentDetectedEvent extends SessionEventMetadata {
   /**
    * Historical decode-only contextual-assent marker. Current runtimes do not project it into the conversation or permission flow.
    */
@@ -16018,22 +13540,6 @@ export interface PermissionAssentDetectedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "permission.assentDetected".
    */
@@ -16061,15 +13567,7 @@ export interface PermissionAssentDetectedData {
  * Session event "permission.contextualAuthorization". Historical decode-only contextual authorization claim. Current runtimes preserve the payload but do not establish authority from it.
  */
 /** @experimental */
-export interface PermissionContextualAuthorizationEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface PermissionContextualAuthorizationEvent extends SessionEventMetadata {
   /**
    * Historical decode-only contextual authorization claim. Current runtimes preserve the payload but do not establish authority from it.
    */
@@ -16078,22 +13576,6 @@ export interface PermissionContextualAuthorizationEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "permission.contextualAuthorization".
    */
@@ -16144,15 +13626,7 @@ export interface PermissionContextualAuthorizationData {
 /**
  * Session event "user_input.requested". User input request notification with question and optional predefined choices
  */
-export interface UserInputRequestedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface UserInputRequestedEvent extends SessionEventMetadata {
   /**
    * User input request notification with question and optional predefined choices
    */
@@ -16161,22 +13635,6 @@ export interface UserInputRequestedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "user_input.requested".
    */
@@ -16232,15 +13690,7 @@ export interface UserInputImageAttachmentConstraints {
 /**
  * Session event "user_input.completed". User input request completion with the user's response
  */
-export interface UserInputCompletedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface UserInputCompletedEvent extends SessionEventMetadata {
   /**
    * User input request completion with the user's response
    */
@@ -16249,22 +13699,6 @@ export interface UserInputCompletedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "user_input.completed".
    */
@@ -16321,15 +13755,7 @@ export interface UserInputImageAttachment {
 /**
  * Session event "elicitation.requested". Elicitation request; may be form-based (structured input) or URL-based (browser redirect)
  */
-export interface ElicitationRequestedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ElicitationRequestedEvent extends SessionEventMetadata {
   /**
    * Elicitation request; may be form-based (structured input) or URL-based (browser redirect)
    */
@@ -16338,22 +13764,6 @@ export interface ElicitationRequestedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "elicitation.requested".
    */
@@ -16424,15 +13834,7 @@ export interface ElicitationRequestedSchema {
 /**
  * Session event "elicitation.completed". Elicitation request completion with the user's response
  */
-export interface ElicitationCompletedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ElicitationCompletedEvent extends SessionEventMetadata {
   /**
    * Elicitation request completion with the user's response
    */
@@ -16441,22 +13843,6 @@ export interface ElicitationCompletedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "elicitation.completed".
    */
@@ -16490,15 +13876,7 @@ export interface ElicitationCompletedData {
 /**
  * Session event "sampling.requested". Sampling request from an MCP server; contains the server name and a requestId for correlation
  */
-export interface SamplingRequestedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface SamplingRequestedEvent extends SessionEventMetadata {
   /**
    * Sampling request from an MCP server; contains the server name and a requestId for correlation
    */
@@ -16507,22 +13885,6 @@ export interface SamplingRequestedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "sampling.requested".
    */
@@ -16552,15 +13914,7 @@ export interface SamplingRequestedData {
 /**
  * Session event "sampling.completed". Sampling request completion notification signaling UI dismissal
  */
-export interface SamplingCompletedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface SamplingCompletedEvent extends SessionEventMetadata {
   /**
    * Sampling request completion notification signaling UI dismissal
    */
@@ -16569,22 +13923,6 @@ export interface SamplingCompletedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "sampling.completed".
    */
@@ -16602,15 +13940,7 @@ export interface SamplingCompletedData {
 /**
  * Session event "mcp.oauth_required". OAuth authentication request for an MCP server
  */
-export interface McpOauthRequiredEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface McpOauthRequiredEvent extends SessionEventMetadata {
   /**
    * OAuth authentication request for an MCP server
    */
@@ -16619,22 +13949,6 @@ export interface McpOauthRequiredEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "mcp.oauth_required".
    */
@@ -16760,15 +14074,7 @@ export interface McpOauthWWWAuthenticateParams {
 /**
  * Session event "mcp.oauth_completed". MCP OAuth request completion notification
  */
-export interface McpOauthCompletedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface McpOauthCompletedEvent extends SessionEventMetadata {
   /**
    * MCP OAuth request completion notification
    */
@@ -16777,22 +14083,6 @@ export interface McpOauthCompletedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "mcp.oauth_completed".
    */
@@ -16814,15 +14104,7 @@ export interface McpOauthCompletedData {
 /**
  * Session event "mcp.oauth_recovery_completed". Terminal outcome of a runtime-owned MCP OAuth recovery accepted through a runtimeRefresh handoff
  */
-export interface McpOauthRecoveryCompletedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface McpOauthRecoveryCompletedEvent extends SessionEventMetadata {
   /**
    * Terminal outcome of a runtime-owned MCP OAuth recovery accepted through a runtimeRefresh handoff
    */
@@ -16831,22 +14113,6 @@ export interface McpOauthRecoveryCompletedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "mcp.oauth_recovery_completed".
    */
@@ -16872,15 +14138,7 @@ export interface McpOauthRecoveryCompletedData {
 /**
  * Session event "mcp.headers_refresh_required". Dynamic headers refresh request for a remote MCP server
  */
-export interface McpHeadersRefreshRequiredEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface McpHeadersRefreshRequiredEvent extends SessionEventMetadata {
   /**
    * Dynamic headers refresh request for a remote MCP server
    */
@@ -16889,22 +14147,6 @@ export interface McpHeadersRefreshRequiredEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "mcp.headers_refresh_required".
    */
@@ -16934,15 +14176,7 @@ export interface McpHeadersRefreshRequiredData {
 /**
  * Session event "mcp.headers_refresh_completed". MCP headers refresh request completion notification
  */
-export interface McpHeadersRefreshCompletedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface McpHeadersRefreshCompletedEvent extends SessionEventMetadata {
   /**
    * MCP headers refresh request completion notification
    */
@@ -16951,22 +14185,6 @@ export interface McpHeadersRefreshCompletedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "mcp.headers_refresh_completed".
    */
@@ -16988,15 +14206,7 @@ export interface McpHeadersRefreshCompletedData {
 /**
  * Session event "session.custom_notification". Opaque custom notification data. Consumers may branch on source and name, but payload semantics are source-defined.
  */
-export interface CustomNotificationEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface CustomNotificationEvent extends SessionEventMetadata {
   /**
    * Opaque custom notification data. Consumers may branch on source and name, but payload semantics are source-defined.
    */
@@ -17005,22 +14215,6 @@ export interface CustomNotificationEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.custom_notification".
    */
@@ -17061,15 +14255,7 @@ export interface CustomNotificationSubject {
  * Session event "ui.ephemeral_query". Ordered output and terminal state for a transient query that does not modify conversation history.
  */
 /** @experimental */
-export interface UIEphemeralQueryEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface UIEphemeralQueryEvent extends SessionEventMetadata {
   /**
    * Ordered output and terminal state for a transient query that does not modify conversation history.
    */
@@ -17078,22 +14264,6 @@ export interface UIEphemeralQueryEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "ui.ephemeral_query".
    */
@@ -17128,15 +14298,7 @@ export interface UIEphemeralQueryData {
 /**
  * Session event "external_tool.requested". External tool invocation request for client-side tool execution
  */
-export interface ExternalToolRequestedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ExternalToolRequestedEvent extends SessionEventMetadata {
   /**
    * External tool invocation request for client-side tool execution
    */
@@ -17145,22 +14307,6 @@ export interface ExternalToolRequestedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "external_tool.requested".
    */
@@ -17216,15 +14362,7 @@ export interface ExternalToolRequestedData {
 /**
  * Session event "external_tool.completed". External tool completion notification signaling UI dismissal
  */
-export interface ExternalToolCompletedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ExternalToolCompletedEvent extends SessionEventMetadata {
   /**
    * External tool completion notification signaling UI dismissal
    */
@@ -17233,22 +14371,6 @@ export interface ExternalToolCompletedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral?: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "external_tool.completed".
    */
@@ -17266,15 +14388,7 @@ export interface ExternalToolCompletedData {
 /**
  * Session event "command.queued". Queued slash command dispatch request for client execution
  */
-export interface CommandQueuedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface CommandQueuedEvent extends SessionEventMetadata {
   /**
    * Queued slash command dispatch request for client execution
    */
@@ -17283,22 +14397,6 @@ export interface CommandQueuedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "command.queued".
    */
@@ -17324,15 +14422,7 @@ export interface CommandQueuedData {
 /**
  * Session event "command.execute". Registered command dispatch request routed to the owning client
  */
-export interface CommandExecuteEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface CommandExecuteEvent extends SessionEventMetadata {
   /**
    * Registered command dispatch request routed to the owning client
    */
@@ -17341,22 +14431,6 @@ export interface CommandExecuteEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "command.execute".
    */
@@ -17386,15 +14460,7 @@ export interface CommandExecuteData {
 /**
  * Session event "command.completed". Queued command completion notification signaling UI dismissal
  */
-export interface CommandCompletedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface CommandCompletedEvent extends SessionEventMetadata {
   /**
    * Queued command completion notification signaling UI dismissal
    */
@@ -17403,22 +14469,6 @@ export interface CommandCompletedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "command.completed".
    */
@@ -17436,15 +14486,7 @@ export interface CommandCompletedData {
 /**
  * Session event "auto_mode_switch.requested". Auto mode switch request notification requiring user approval
  */
-export interface AutoModeSwitchRequestedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AutoModeSwitchRequestedEvent extends SessionEventMetadata {
   /**
    * Auto mode switch request notification requiring user approval
    */
@@ -17453,22 +14495,6 @@ export interface AutoModeSwitchRequestedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "auto_mode_switch.requested".
    */
@@ -17494,15 +14520,7 @@ export interface AutoModeSwitchRequestedData {
 /**
  * Session event "auto_mode_switch.completed". Auto mode switch completion notification
  */
-export interface AutoModeSwitchCompletedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AutoModeSwitchCompletedEvent extends SessionEventMetadata {
   /**
    * Auto mode switch completion notification
    */
@@ -17511,22 +14529,6 @@ export interface AutoModeSwitchCompletedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "auto_mode_switch.completed".
    */
@@ -17548,15 +14550,7 @@ export interface AutoModeSwitchCompletedData {
 /**
  * Session event "auto_mode_recovery_consent.requested". Recovery consent for a still-active request. Respond using session.ui.handlePendingAutoModeSwitch. The offer has no timer. Entering Autopilot before recovery admission withdraws it. Dismiss it on auto_mode_recovery_consent.completed or on session resume, rebuild, or disconnect; resume can invalidate it without a completed event.
  */
-export interface AutoModeRecoveryConsentRequestedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AutoModeRecoveryConsentRequestedEvent extends SessionEventMetadata {
   /**
    * Recovery consent for a still-active request. Respond using session.ui.handlePendingAutoModeSwitch. The offer has no timer. Entering Autopilot before recovery admission withdraws it. Dismiss it on auto_mode_recovery_consent.completed or on session resume, rebuild, or disconnect; resume can invalidate it without a completed event.
    */
@@ -17565,22 +14559,6 @@ export interface AutoModeRecoveryConsentRequestedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "auto_mode_recovery_consent.requested".
    */
@@ -17622,15 +14600,7 @@ export interface AutoModeRecoveryConsentRequestedData {
 /**
  * Session event "auto_mode_recovery_consent.completed". Recovery consent offer closed; clients must dismiss its UI. Completion does not imply consent or recovery success. Events belong to the originating live session; resume can invalidate an offer without this event.
  */
-export interface AutoModeRecoveryConsentCompletedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AutoModeRecoveryConsentCompletedEvent extends SessionEventMetadata {
   /**
    * Recovery consent offer closed; clients must dismiss its UI. Completion does not imply consent or recovery success. Events belong to the originating live session; resume can invalidate an offer without this event.
    */
@@ -17639,22 +14609,6 @@ export interface AutoModeRecoveryConsentCompletedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "auto_mode_recovery_consent.completed".
    */
@@ -17680,15 +14634,7 @@ export interface AutoModeRecoveryConsentCompletedData {
 /**
  * Session event "auto_mode_recovery.outcome". Authoritative final outcome of an active-request Auto recovery episode, not a retry-start notification or manual response regeneration. Normal response/error and session completion signals still settle the logical request.
  */
-export interface AutoModeRecoveryOutcomeEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AutoModeRecoveryOutcomeEvent extends SessionEventMetadata {
   /**
    * Authoritative final outcome of an active-request Auto recovery episode, not a retry-start notification or manual response regeneration. Normal response/error and session completion signals still settle the logical request.
    */
@@ -17697,22 +14643,6 @@ export interface AutoModeRecoveryOutcomeEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "auto_mode_recovery.outcome".
    */
@@ -17746,15 +14676,7 @@ export interface AutoModeRecoveryOutcomeData {
 /**
  * Session event "session_limits_exhausted.requested". Session limit exhaustion notification requiring user action.
  */
-export interface SessionLimitsExhaustedRequestedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface SessionLimitsExhaustedRequestedEvent extends SessionEventMetadata {
   /**
    * Session limit exhaustion notification requiring user action.
    */
@@ -17763,22 +14685,6 @@ export interface SessionLimitsExhaustedRequestedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session_limits_exhausted.requested".
    */
@@ -17804,15 +14710,7 @@ export interface SessionLimitsExhaustedRequestedData {
 /**
  * Session event "session_limits_exhausted.completed". Session limit exhaustion prompt completion notification.
  */
-export interface SessionLimitsExhaustedCompletedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface SessionLimitsExhaustedCompletedEvent extends SessionEventMetadata {
   /**
    * Session limit exhaustion prompt completion notification.
    */
@@ -17821,22 +14719,6 @@ export interface SessionLimitsExhaustedCompletedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session_limits_exhausted.completed".
    */
@@ -17876,15 +14758,7 @@ export interface SessionLimitsExhaustedResponse {
  * Session event "session.auto_mode_resolved". Auto or Fusion Single resolution: the concrete model the session settled on, with an optional explanation. Published when routing selects a model that differs from the one last published in the current selection, or when a degraded Fusion fallback occurs (even if chosenModel matches the previously published model); selecting a model, switching Auto tiers, or returning to Auto starts a new selection. Does not change the user's selected model or tier. Lets SDK clients render the chosen model and its selection notice. The core selection fields (chosenModel/reasoningBucket/categoryScores) are stable; the routing-analytics fields (predictedLabel/confidence/candidateModels) mirror the upstream intent service and may evolve, hence the event's experimental stability.
  */
 /** @experimental */
-export interface AutoModeResolvedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface AutoModeResolvedEvent extends SessionEventMetadata {
   /**
    * Auto or Fusion Single resolution: the concrete model the session settled on, with an optional explanation. Published when routing selects a model that differs from the one last published in the current selection, or when a degraded Fusion fallback occurs (even if chosenModel matches the previously published model); selecting a model, switching Auto tiers, or returning to Auto starts a new selection. Does not change the user's selected model or tier. Lets SDK clients render the chosen model and its selection notice. The core selection fields (chosenModel/reasoningBucket/categoryScores) are stable; the routing-analytics fields (predictedLabel/confidence/candidateModels) mirror the upstream intent service and may evolve, hence the event's experimental stability.
    */
@@ -17893,22 +14767,6 @@ export interface AutoModeResolvedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.auto_mode_resolved".
    */
@@ -18000,15 +14858,7 @@ export interface AutoModeResolvedData {
  * Session event "session.escalated". Durable record emitted when the user escalates a turn to a stronger model or Fusion plan (Escalate & Fix). Replayed on resume to preserve multi-turn stickiness until `session.escalation_reset` or a model switch.
  */
 /** @experimental */
-export interface SessionEscalatedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface SessionEscalatedEvent extends SessionEventMetadata {
   /**
    * Durable record emitted when the user escalates a turn to a stronger model or Fusion plan (Escalate & Fix). Replayed on resume to preserve multi-turn stickiness until `session.escalation_reset` or a model switch.
    */
@@ -18017,22 +14867,6 @@ export interface SessionEscalatedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.escalated".
    */
@@ -18062,15 +14896,7 @@ export interface SessionEscalatedData {
  * Session event "session.escalation_reset". Durable record emitted when sticky user-triggered model escalation is cleared (for example by an explicit reset or a manual model/tier switch).
  */
 /** @experimental */
-export interface SessionEscalationResetEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface SessionEscalationResetEvent extends SessionEventMetadata {
   /**
    * Durable record emitted when sticky user-triggered model escalation is cleared (for example by an explicit reset or a manual model/tier switch).
    */
@@ -18079,22 +14905,6 @@ export interface SessionEscalationResetEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.escalation_reset".
    */
@@ -18114,15 +14924,7 @@ export interface SessionEscalationResetData {
  * Session event "session.managed_plugin_progress". Experimental transient presentation-neutral progress for organization-required plugin preparation. Clients should localize the phase copy and display plugin specs without translating them.
  */
 /** @experimental */
-export interface ManagedPluginProgressEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ManagedPluginProgressEvent extends SessionEventMetadata {
   /**
    * Experimental transient presentation-neutral progress for organization-required plugin preparation. Clients should localize the phase copy and display plugin specs without translating them.
    */
@@ -18131,22 +14933,6 @@ export interface ManagedPluginProgressEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.managed_plugin_progress".
    */
@@ -18170,15 +14956,7 @@ export interface ManagedPluginProgressData {
  * Session event "session.managed_settings_resolved". Effective enterprise managed settings applied to the session and their contributing channels. Emitted whenever managed policy is applied or reapplied, including session start, resume, and account switch. This ephemeral live snapshot is delivered to subscribers but not persisted to the session event log; initial resolution occurs before session.start.
  */
 /** @experimental */
-export interface ManagedSettingsResolvedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ManagedSettingsResolvedEvent extends SessionEventMetadata {
   /**
    * Effective enterprise managed settings applied to the session and their contributing channels. Emitted whenever managed policy is applied or reapplied, including session start, resume, and account switch. This ephemeral live snapshot is delivered to subscribers but not persisted to the session event log; initial resolution occurs before session.start.
    */
@@ -18187,22 +14965,6 @@ export interface ManagedSettingsResolvedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.managed_settings_resolved".
    */
@@ -18412,15 +15174,7 @@ export interface PolicyHelperFailureDetail {
  * Session event "session.managed_settings_enforced". Runtime enforcement of enterprise managed settings: fires when the session blocks or caps a runtime action because enterprise policy governs it, so SDK clients can explain *why* an action was governed. Unlike `session.managed_settings_resolved` (which reports *what* is managed), this reports a concrete governed action — e.g. a user or host tried to turn on bypass permissions or Assisted Permissions while the corresponding policy disables it. Emitted live (not persisted to the session event log) on user/host-initiated attempts only, never for silent policy application. Marked experimental while the managed-settings surface stabilizes.
  */
 /** @experimental */
-export interface ManagedSettingsEnforcedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ManagedSettingsEnforcedEvent extends SessionEventMetadata {
   /**
    * Runtime enforcement of enterprise managed settings: fires when the session blocks or caps a runtime action because enterprise policy governs it, so SDK clients can explain *why* an action was governed. Unlike `session.managed_settings_resolved` (which reports *what* is managed), this reports a concrete governed action — e.g. a user or host tried to turn on bypass permissions or Assisted Permissions while the corresponding policy disables it. Emitted live (not persisted to the session event log) on user/host-initiated attempts only, never for silent policy application. Marked experimental while the managed-settings surface stabilizes.
    */
@@ -18429,22 +15183,6 @@ export interface ManagedSettingsEnforcedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.managed_settings_enforced".
    */
@@ -18479,15 +15217,7 @@ export interface ManagedSettingsEnforcedData {
 /**
  * Session event "commands.changed". Session command list change notification, for SDK command registration or built-in command availability; `session.commands.list` returns the full list
  */
-export interface CommandsChangedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface CommandsChangedEvent extends SessionEventMetadata {
   /**
    * Session command list change notification, for SDK command registration or built-in command availability; `session.commands.list` returns the full list
    */
@@ -18496,22 +15226,6 @@ export interface CommandsChangedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "commands.changed".
    */
@@ -18542,15 +15256,7 @@ export interface CommandsChangedCommand {
 /**
  * Session event "capabilities.changed". Session capability change notification
  */
-export interface CapabilitiesChangedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface CapabilitiesChangedEvent extends SessionEventMetadata {
   /**
    * Session capability change notification
    */
@@ -18559,22 +15265,6 @@ export interface CapabilitiesChangedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "capabilities.changed".
    */
@@ -18613,15 +15303,7 @@ export interface CapabilitiesChangedUI {
 /**
  * Session event "exit_plan_mode.requested". Plan approval request with plan content and available user actions
  */
-export interface ExitPlanModeRequestedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ExitPlanModeRequestedEvent extends SessionEventMetadata {
   /**
    * Plan approval request with plan content and available user actions
    */
@@ -18630,22 +15312,6 @@ export interface ExitPlanModeRequestedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "exit_plan_mode.requested".
    */
@@ -18683,15 +15349,7 @@ export interface ExitPlanModeRequestedData {
 /**
  * Session event "exit_plan_mode.completed". Plan mode exit completion with the user's approval decision and optional feedback
  */
-export interface ExitPlanModeCompletedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ExitPlanModeCompletedEvent extends SessionEventMetadata {
   /**
    * Plan mode exit completion with the user's approval decision and optional feedback
    */
@@ -18700,22 +15358,6 @@ export interface ExitPlanModeCompletedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "exit_plan_mode.completed".
    */
@@ -18749,15 +15391,7 @@ export interface ExitPlanModeCompletedData {
 /**
  * Session event "human_response.recorded". Durable request-correlated evidence for a typed response to a runtime-owned question or plan review.
  */
-export interface HumanResponseRecordedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface HumanResponseRecordedEvent extends SessionEventMetadata {
   /**
    * Durable request-correlated evidence for a typed response to a runtime-owned question or plan review.
    */
@@ -18766,22 +15400,6 @@ export interface HumanResponseRecordedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "human_response.recorded".
    */
@@ -18817,15 +15435,7 @@ export interface HumanResponseRecordedData {
 /**
  * Session event "session.tools_updated". Payload of `session.tools_updated` identifying the model whose resolved tools were updated.
  */
-export interface ToolsUpdatedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ToolsUpdatedEvent extends SessionEventMetadata {
   /**
    * Payload of `session.tools_updated` identifying the model whose resolved tools were updated.
    */
@@ -18834,22 +15444,6 @@ export interface ToolsUpdatedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.tools_updated".
    */
@@ -18867,15 +15461,7 @@ export interface ToolsUpdatedData {
 /**
  * Session event "session.background_tasks_changed". Empty payload for `session.background_tasks_changed`, indicating background task state changed.
  */
-export interface BackgroundTasksChangedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface BackgroundTasksChangedEvent extends SessionEventMetadata {
   /**
    * Empty payload for `session.background_tasks_changed`, indicating background task state changed.
    */
@@ -18884,22 +15470,6 @@ export interface BackgroundTasksChangedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.background_tasks_changed".
    */
@@ -18913,15 +15483,7 @@ export interface BackgroundTasksChangedData {}
  * Session event "workflow.run_updated". Ephemeral invalidation signal for a changed workflow run.
  */
 /** @experimental */
-export interface WorkflowRunUpdatedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface WorkflowRunUpdatedEvent extends SessionEventMetadata {
   /**
    * Ephemeral invalidation signal for a changed workflow run.
    */
@@ -18930,22 +15492,6 @@ export interface WorkflowRunUpdatedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "workflow.run_updated".
    */
@@ -18969,15 +15515,7 @@ export interface WorkflowRunUpdatedData {
  * Session event "workflow.run_started". Ephemeral signal that a workflow run attempt began executing.
  */
 /** @experimental */
-export interface WorkflowRunStartedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface WorkflowRunStartedEvent extends SessionEventMetadata {
   /**
    * Ephemeral signal that a workflow run attempt began executing.
    */
@@ -18986,22 +15524,6 @@ export interface WorkflowRunStartedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "workflow.run_started".
    */
@@ -19029,15 +15551,7 @@ export interface WorkflowRunStartedData {
  * Session event "workflow.run_settled". Ephemeral signal that a workflow run reached a terminal status.
  */
 /** @experimental */
-export interface WorkflowRunSettledEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface WorkflowRunSettledEvent extends SessionEventMetadata {
   /**
    * Ephemeral signal that a workflow run reached a terminal status.
    */
@@ -19046,22 +15560,6 @@ export interface WorkflowRunSettledEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "workflow.run_settled".
    */
@@ -19100,15 +15598,7 @@ export interface WorkflowRunSettledData {
 /**
  * Session event "session.skills_loaded". Payload of `session.skills_loaded` listing resolved skill metadata.
  */
-export interface SkillsLoadedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface SkillsLoadedEvent extends SessionEventMetadata {
   /**
    * Payload of `session.skills_loaded` listing resolved skill metadata.
    */
@@ -19117,22 +15607,6 @@ export interface SkillsLoadedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.skills_loaded".
    */
@@ -19241,15 +15715,7 @@ export interface SkillsTruncation {
 /**
  * Session event "session.custom_agents_updated". Payload of `session.custom_agents_updated` with loaded custom agents plus non-fatal warnings and fatal errors.
  */
-export interface CustomAgentsUpdatedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface CustomAgentsUpdatedEvent extends SessionEventMetadata {
   /**
    * Payload of `session.custom_agents_updated` with loaded custom agents plus non-fatal warnings and fatal errors.
    */
@@ -19258,22 +15724,6 @@ export interface CustomAgentsUpdatedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.custom_agents_updated".
    */
@@ -19348,15 +15798,7 @@ export interface CustomAgentsUpdatedAgent {
 /**
  * Session event "session.mcp_servers_loaded". Payload of `session.mcp_servers_loaded` listing MCP server status summaries.
  */
-export interface McpServersLoadedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface McpServersLoadedEvent extends SessionEventMetadata {
   /**
    * Payload of `session.mcp_servers_loaded` listing MCP server status summaries.
    */
@@ -19365,22 +15807,6 @@ export interface McpServersLoadedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.mcp_servers_loaded".
    */
@@ -19448,15 +15874,7 @@ export interface McpServerMetadata {
 /**
  * Session event "session.mcp_server_status_changed". Payload of `session.mcp_server_status_changed` for one MCP server's status and optional failure error.
  */
-export interface McpServerStatusChangedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface McpServerStatusChangedEvent extends SessionEventMetadata {
   /**
    * Payload of `session.mcp_server_status_changed` for one MCP server's status and optional failure error.
    */
@@ -19465,22 +15883,6 @@ export interface McpServerStatusChangedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.mcp_server_status_changed".
    */
@@ -19514,15 +15916,7 @@ export interface McpServerStatusChangedData {
 /**
  * Session event "session.mcp_server_tools_loaded". Payload of `session.mcp_server_tools_loaded`, emitted once per connection when an MCP server's tools first become available from tools/list or a cached snapshot. A connected server is still loading tools if this event has not fired since the server last left connected; it can precede connected when the tools come from a cached snapshot.
  */
-export interface McpServerToolsLoadedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface McpServerToolsLoadedEvent extends SessionEventMetadata {
   /**
    * Payload of `session.mcp_server_tools_loaded`, emitted once per connection when an MCP server's tools first become available from tools/list or a cached snapshot. A connected server is still loading tools if this event has not fired since the server last left connected; it can precede connected when the tools come from a cached snapshot.
    */
@@ -19531,22 +15925,6 @@ export interface McpServerToolsLoadedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.mcp_server_tools_loaded".
    */
@@ -19568,15 +15946,7 @@ export interface McpServerToolsLoadedData {
 /**
  * Session event "session.mcp_server_removed". Payload of `session.mcp_server_removed` identifying an MCP server the graph no longer runs.
  */
-export interface McpServerRemovedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface McpServerRemovedEvent extends SessionEventMetadata {
   /**
    * Payload of `session.mcp_server_removed` identifying an MCP server the graph no longer runs.
    */
@@ -19585,22 +15955,6 @@ export interface McpServerRemovedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.mcp_server_removed".
    */
@@ -19618,15 +15972,7 @@ export interface McpServerRemovedData {
 /**
  * Session event "session.mcp_server_needs_reconnect". Payload of `session.mcp_server_needs_reconnect` identifying an MCP server whose connection must be re-established.
  */
-export interface McpServerNeedsReconnectEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface McpServerNeedsReconnectEvent extends SessionEventMetadata {
   /**
    * Payload of `session.mcp_server_needs_reconnect` identifying an MCP server whose connection must be re-established.
    */
@@ -19635,22 +15981,6 @@ export interface McpServerNeedsReconnectEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.mcp_server_needs_reconnect".
    */
@@ -19668,15 +15998,7 @@ export interface McpServerNeedsReconnectData {
 /**
  * Session event "mcp.tools.list_changed". Payload identifying the MCP server associated with a list change.
  */
-export interface McpToolsListChangedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface McpToolsListChangedEvent extends SessionEventMetadata {
   /**
    * Payload identifying the MCP server associated with a list change.
    */
@@ -19685,22 +16007,6 @@ export interface McpToolsListChangedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "mcp.tools.list_changed".
    */
@@ -19718,15 +16024,7 @@ export interface McpListChangedData {
 /**
  * Session event "mcp.resources.list_changed". Payload identifying the MCP server associated with a list change.
  */
-export interface McpResourcesListChangedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface McpResourcesListChangedEvent extends SessionEventMetadata {
   /**
    * Payload identifying the MCP server associated with a list change.
    */
@@ -19735,22 +16033,6 @@ export interface McpResourcesListChangedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "mcp.resources.list_changed".
    */
@@ -19759,15 +16041,7 @@ export interface McpResourcesListChangedEvent {
 /**
  * Session event "mcp.prompts.list_changed". Payload identifying the MCP server associated with a list change.
  */
-export interface McpPromptsListChangedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface McpPromptsListChangedEvent extends SessionEventMetadata {
   /**
    * Payload identifying the MCP server associated with a list change.
    */
@@ -19777,22 +16051,6 @@ export interface McpPromptsListChangedEvent {
    */
   ephemeral: true;
   /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
-  /**
    * Type discriminator. Always "mcp.prompts.list_changed".
    */
   type: "mcp.prompts.list_changed";
@@ -19800,15 +16058,7 @@ export interface McpPromptsListChangedEvent {
 /**
  * Session event "session.extensions_loaded". Payload of `session.extensions_loaded` listing discovered extensions and their statuses.
  */
-export interface ExtensionsLoadedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ExtensionsLoadedEvent extends SessionEventMetadata {
   /**
    * Payload of `session.extensions_loaded` listing discovered extensions and their statuses.
    */
@@ -19817,22 +16067,6 @@ export interface ExtensionsLoadedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.extensions_loaded".
    */
@@ -19872,15 +16106,7 @@ export interface ExtensionsLoadedExtension {
  * Session event "session.canvas.opened". Payload of `session.canvas.opened` with canvas instance and provider IDs plus optional icon, title, status, URL, and input.
  */
 /** @experimental */
-export interface CanvasOpenedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface CanvasOpenedEvent extends SessionEventMetadata {
   /**
    * Payload of `session.canvas.opened` with canvas instance and provider IDs plus optional icon, title, status, URL, and input.
    */
@@ -19889,22 +16115,6 @@ export interface CanvasOpenedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.canvas.opened".
    */
@@ -19956,15 +16166,7 @@ export interface CanvasOpenedData {
  * Session event "session.canvas.registry_changed". Payload of `session.canvas.registry_changed` listing the canvas declarations currently available.
  */
 /** @experimental */
-export interface CanvasRegistryChangedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface CanvasRegistryChangedEvent extends SessionEventMetadata {
   /**
    * Payload of `session.canvas.registry_changed` listing the canvas declarations currently available.
    */
@@ -19973,22 +16175,6 @@ export interface CanvasRegistryChangedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.canvas.registry_changed".
    */
@@ -20064,15 +16250,7 @@ export interface CanvasRegistryChangedCanvasAction {
  * Session event "session.canvas.closed". Payload of `session.canvas.closed` with the closed canvas instance ID, provider ID, and canvas ID.
  */
 /** @experimental */
-export interface CanvasClosedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface CanvasClosedEvent extends SessionEventMetadata {
   /**
    * Payload of `session.canvas.closed` with the closed canvas instance ID, provider ID, and canvas ID.
    */
@@ -20081,22 +16259,6 @@ export interface CanvasClosedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.canvas.closed".
    */
@@ -20124,15 +16286,7 @@ export interface CanvasClosedData {
  * Session event "session.canvas.unavailable". Transient signal that an open canvas instance's provider has dropped (for example the extension is reloading mid-session). The host should keep the panel mounted and surface a reconnecting affordance rather than tearing it down; a subsequent `session.canvas.opened` for the same instanceId clears the affordance once the provider reconnects with a fresh url. Ephemeral and never persisted, so it is never replayed on cold resume.
  */
 /** @experimental */
-export interface CanvasUnavailableEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface CanvasUnavailableEvent extends SessionEventMetadata {
   /**
    * Transient signal that an open canvas instance's provider has dropped (for example the extension is reloading mid-session). The host should keep the panel mounted and surface a reconnecting affordance rather than tearing it down; a subsequent `session.canvas.opened` for the same instanceId clears the affordance once the provider reconnects with a fresh url. Ephemeral and never persisted, so it is never replayed on cold resume.
    */
@@ -20141,22 +16295,6 @@ export interface CanvasUnavailableEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.canvas.unavailable".
    */
@@ -20184,15 +16322,7 @@ export interface CanvasUnavailableData {
  * Session event "session.canvas.recorded". Durable record that a canvas instance is open, used to restore open canvases on cold session resume. Intentionally omits the transient url and availability.
  */
 /** @experimental */
-export interface CanvasRecordedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface CanvasRecordedEvent extends SessionEventMetadata {
   /**
    * Durable record that a canvas instance is open, used to restore open canvases on cold session resume. Intentionally omits the transient url and availability.
    */
@@ -20201,22 +16331,6 @@ export interface CanvasRecordedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.canvas.recorded".
    */
@@ -20252,15 +16366,7 @@ export interface CanvasRecordedData {
  * Session event "session.canvas.removed". Durable record that a canvas instance was closed, superseding a prior instance_recorded during resume replay.
  */
 /** @experimental */
-export interface CanvasRemovedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface CanvasRemovedEvent extends SessionEventMetadata {
   /**
    * Durable record that a canvas instance was closed, superseding a prior instance_recorded during resume replay.
    */
@@ -20269,22 +16375,6 @@ export interface CanvasRemovedEvent {
    * When true, the event is transient and not persisted to the session event log on disk
    */
   ephemeral?: boolean;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.canvas.removed".
    */
@@ -20311,15 +16401,7 @@ export interface CanvasRemovedData {
 /**
  * Session event "session.extensions.attachments_pushed". Payload of `session.extensions.attachments_pushed` with extension-contributed attachments for the next send.
  */
-export interface ExtensionsAttachmentsPushedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface ExtensionsAttachmentsPushedEvent extends SessionEventMetadata {
   /**
    * Payload of `session.extensions.attachments_pushed` with extension-contributed attachments for the next send.
    */
@@ -20328,22 +16410,6 @@ export interface ExtensionsAttachmentsPushedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "session.extensions.attachments_pushed".
    */
@@ -20361,15 +16427,7 @@ export interface ExtensionsAttachmentsPushedData {
 /**
  * Session event "mcp_app.tool_call_complete". MCP App view called a tool on a connected MCP server (SEP-1865)
  */
-export interface McpAppToolCallCompleteEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface McpAppToolCallCompleteEvent extends SessionEventMetadata {
   /**
    * MCP App view called a tool on a connected MCP server (SEP-1865)
    */
@@ -20378,22 +16436,6 @@ export interface McpAppToolCallCompleteEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "mcp_app.tool_call_complete".
    */
@@ -20475,15 +16517,7 @@ export interface McpAppToolCallCompleteToolMetaUI {
  * Session event "next_action_prediction.changed". Current memory-only suggestions; keep the snapshot with the highest (epoch, revision).
  */
 /** @experimental */
-export interface NextActionPredictionChangedEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
+export interface NextActionPredictionChangedEvent extends SessionEventMetadata {
   /**
    * Current memory-only suggestions; keep the snapshot with the highest (epoch, revision).
    */
@@ -20492,22 +16526,6 @@ export interface NextActionPredictionChangedEvent {
    * Always true for events that are transient and not persisted to the session event log on disk.
    */
   ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
   /**
    * Type discriminator. Always "next_action_prediction.changed".
    */

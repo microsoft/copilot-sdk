@@ -11637,7 +11637,9 @@ export interface AcpServeRequest {
  * The result of one host-owned ACP telemetry step.
  */
 /** @experimental */
-export interface AcpTelemetryReply {
+export interface AcpTelemetryReply extends AcpTelemetryReplyFields {}
+
+interface AcpTelemetryReplyFields {
   /**
    * The reservation produced by prepare.
    */
@@ -12096,7 +12098,9 @@ export interface AgentRegistryLiveTargetEntry {
  * The location of a local agent registry.
  */
 /** @experimental */
-export interface AgentRegistryLocationRequest {
+export interface AgentRegistryLocationRequest extends AgentRegistryLocationRequestFields {}
+
+interface AgentRegistryLocationRequestFields {
   /**
    * Explicit Copilot home, or absent to use the home directory.
    */
@@ -12132,7 +12136,9 @@ export interface AgentRegistryLogCapture {
  * A local agent entry identified by its publisher.
  */
 /** @experimental */
-export interface AgentRegistryPidRequest {
+export interface AgentRegistryPidRequest extends AgentRegistryPidRequestFields {}
+
+interface AgentRegistryPidRequestFields {
   /**
    * Explicit Copilot home, or absent to use the home directory.
    */
@@ -12821,7 +12827,9 @@ export interface AgentsValidateSpawnCwdResult {
  * Authenticates pending protected resources with the connection's renewable credential source.
  */
 /** @experimental */
-export interface AhpConnectionAuthenticateRequest {
+export interface AhpConnectionAuthenticateRequest extends AhpConnectionAuthenticateRequestFields {}
+
+interface AhpConnectionAuthenticateRequestFields {
   /**
    * Opaque connection identifier.
    */
@@ -12835,7 +12843,9 @@ export interface AhpConnectionAuthenticateRequest {
  * Creates an inert outgoing connection under the named owned session's account, else the caller's original auth owner or server auth context.
  */
 /** @experimental */
-export interface AhpConnectionCreateRequest {
+export interface AhpConnectionCreateRequest extends AhpConnectionCreateRequestFields {}
+
+interface AhpConnectionCreateRequestFields {
   /**
    * The one transport this connection uses.
    */
@@ -12861,7 +12871,9 @@ export interface AhpConnectionCreateRequest {
  * Creates a session at the remote source, not a local SDK attachment.
  */
 /** @experimental */
-export interface AhpConnectionCreateSessionRequest {
+export interface AhpConnectionCreateSessionRequest extends AhpConnectionCreateSessionRequestFields {}
+
+interface AhpConnectionCreateSessionRequestFields {
   /**
    * Owned outgoing connection identifier.
    */
@@ -12942,7 +12954,9 @@ export interface AhpConnectionProjectOptions {
  * A session created at the remote source and its refreshed connection snapshot.
  */
 /** @experimental */
-export interface AhpConnectionCreateSessionResult {
+export interface AhpConnectionCreateSessionResult extends AhpConnectionCreateSessionResultFields {}
+
+interface AhpConnectionCreateSessionResultFields {
   /**
    * Remote AHP session URI.
    */
@@ -12956,7 +12970,9 @@ export interface AhpConnectionCreateSessionResult {
  * Disposes a remote source session for every attached client.
  */
 /** @experimental */
-export interface AhpConnectionDisposeSessionRequest {
+export interface AhpConnectionDisposeSessionRequest extends AhpConnectionDisposeSessionRequestFields {}
+
+interface AhpConnectionDisposeSessionRequestFields {
   /**
    * Owned outgoing connection identifier.
    */
@@ -12970,7 +12986,9 @@ export interface AhpConnectionDisposeSessionRequest {
  * Opens a diagnostic log before outgoing authentication starts.
  */
 /** @experimental */
-export interface AhpConnectionLogOpenRequest {
+export interface AhpConnectionLogOpenRequest extends AhpConnectionLogOpenRequestFields {}
+
+interface AhpConnectionLogOpenRequestFields {
   /**
    * Absolute destination for the connection log.
    */
@@ -12988,7 +13006,9 @@ export interface AhpConnectionLogOpenRequest {
  * Identifies a diagnostic log owned by the originating SDK connection.
  */
 /** @experimental */
-export interface AhpConnectionLogRequest {
+export interface AhpConnectionLogRequest extends AhpConnectionLogRequestFields {}
+
+interface AhpConnectionLogRequestFields {
   /**
    * Opaque identifier returned by ahp.connectionLogs.open.
    */
@@ -12998,7 +13018,9 @@ export interface AhpConnectionLogRequest {
  * Appends a redacted diagnostic message to a connection log.
  */
 /** @experimental */
-export interface AhpConnectionLogWriteRequest {
+export interface AhpConnectionLogWriteRequest extends AhpConnectionLogWriteRequestFields {}
+
+interface AhpConnectionLogWriteRequestFields {
   /**
    * Opaque connection-owned log identifier.
    */
@@ -13012,7 +13034,9 @@ export interface AhpConnectionLogWriteRequest {
  * Events admitted for this connection, in protocol order.
  */
 /** @experimental */
-export interface AhpConnectionReadEventsResult {
+export interface AhpConnectionReadEventsResult extends AhpConnectionReadEventsResultFields {}
+
+interface AhpConnectionReadEventsResultFields {
   /**
    * The next queued events. Empty only after disposal.
    */
@@ -13022,7 +13046,9 @@ export interface AhpConnectionReadEventsResult {
  * Selects an outgoing connection owned by this SDK connection.
  */
 /** @experimental */
-export interface AhpConnectionRequest {
+export interface AhpConnectionRequest extends AhpConnectionRequestFields {}
+
+interface AhpConnectionRequestFields {
   /**
    * Opaque identifier returned by ahp.connections.create.
    */
@@ -13050,7 +13076,9 @@ export interface AhpConnectionResourceAuthResult {
  * Selects a remote source session without opening a session subscription.
  */
 /** @experimental */
-export interface AhpConnectionSelectSessionRequest {
+export interface AhpConnectionSelectSessionRequest extends AhpConnectionSelectSessionRequestFields {}
+
+interface AhpConnectionSelectSessionRequestFields {
   /**
    * Owned outgoing connection identifier.
    */
@@ -13064,7 +13092,9 @@ export interface AhpConnectionSelectSessionRequest {
  * The selected source catalog row.
  */
 /** @experimental */
-export interface AhpConnectionSelectSessionResult {
+export interface AhpConnectionSelectSessionResult extends AhpConnectionSelectSessionResultFields {}
+
+interface AhpConnectionSelectSessionResultFields {
   /**
    * Serialized AHP session summary, or null when no row matches.
    */
@@ -13074,7 +13104,9 @@ export interface AhpConnectionSelectSessionResult {
  * The connection's current protocol snapshot and negotiated client identity.
  */
 /** @experimental */
-export interface AhpConnectionStateResult {
+export interface AhpConnectionStateResult extends AhpConnectionStateResultFields {}
+
+interface AhpConnectionStateResultFields {
   /**
    * Opaque connection identifier scoped to the originating SDK connection.
    */
@@ -13108,7 +13140,10 @@ export interface AhpSessionAdmissionCallbackRequest {
  */
 /** @experimental */
 /** @internal */
-export interface AhpSessionAdmissionCallbackResult {
+export interface AhpSessionAdmissionCallbackResult extends AhpSessionAdmissionCallbackResultFields {}
+
+/** @internal */
+interface AhpSessionAdmissionCallbackResultFields {
   /**
    * Whether this invocation may cross the requested admission boundary.
    */
@@ -13118,7 +13153,9 @@ export interface AhpSessionAdmissionCallbackResult {
  * Attaches a runtime session facade to an existing AHP session.
  */
 /** @experimental */
-export interface AhpSessionAttachRequest {
+export interface AhpSessionAttachRequest extends AhpSessionAttachRequestFields {}
+
+interface AhpSessionAttachRequestFields {
   /**
    * Connection returned by ahp.connections.create, owned by this caller.
    */
@@ -13147,7 +13184,9 @@ export interface AhpSessionAttachRequest {
  * Release the lease if initialization fails.
  */
 /** @experimental */
-export interface AhpSessionAttachResult {
+export interface AhpSessionAttachResult extends AhpSessionAttachResultFields {}
+
+interface AhpSessionAttachResultFields {
   /**
    * Runtime identity, distinct from the host's AHP URI.
    */
@@ -13187,7 +13226,9 @@ export interface AhpSessionMetadata {
  * Releases this caller's runtime facade without disposing the host's session.
  */
 /** @experimental */
-export interface AhpSessionDetachRequest {
+export interface AhpSessionDetachRequest extends AhpSessionDetachRequestFields {}
+
+interface AhpSessionDetachRequestFields {
   /**
    * Runtime session identity returned by ahp.connections.attachSession.
    */
@@ -13211,7 +13252,9 @@ export interface AhpSessionLeaseRequest {
  * Runtime generation that fences the two subscription replacement phases.
  */
 /** @experimental */
-export interface AhpSessionLeaseResult {
+export interface AhpSessionLeaseResult extends AhpSessionLeaseResultFields {}
+
+interface AhpSessionLeaseResultFields {
   /**
    * Generation released or restored by this operation.
    */
@@ -13231,7 +13274,9 @@ export interface AhpSessionProjectionRequest {
  * A read-only host projection for clients with synchronous render paths.
  */
 /** @experimental */
-export interface AhpSessionProjectionResult {
+export interface AhpSessionProjectionResult extends AhpSessionProjectionResultFields {}
+
+interface AhpSessionProjectionResultFields {
   /**
    * Monotonic revision within this attachment.
    */
@@ -13301,7 +13346,9 @@ export interface ApiKeyAuthInfo {
  * Saves through the exact authenticated local attachment that discovered a model.
  */
 /** @experimental */
-export interface AttachedProviderConfigurationAddModelRequest {
+export interface AttachedProviderConfigurationAddModelRequest extends AttachedProviderConfigurationAddModelRequestFields {}
+
+interface AttachedProviderConfigurationAddModelRequestFields {
   /**
    * Session whose owning server receives the save.
    */
@@ -13319,7 +13366,9 @@ export interface AttachedProviderConfigurationAddModelRequest {
  * Request to add a model to the server-owned saved provider configuration.
  */
 /** @experimental */
-export interface SavedProviderConfigurationAddModelRequest {
+export interface SavedProviderConfigurationAddModelRequest extends SavedProviderConfigurationAddModelRequestFields {}
+
+interface SavedProviderConfigurationAddModelRequestFields {
   /**
    * Provider settings to create when this provider is not already saved.
    */
@@ -14219,7 +14268,9 @@ export interface AzureMlCatalogResult {
  * Eligible Azure ML model version and its provider metadata.
  */
 /** @experimental */
-export interface AzureMlModel {
+export interface AzureMlModel extends AzureMlModelFields {}
+
+interface AzureMlModelFields {
   /**
    * Registry that owns this model version.
    */
@@ -14337,7 +14388,9 @@ export interface AzureMlDiscardRequest {
  * Selects an active connection-owned download.
  */
 /** @experimental */
-export interface AzureMlDownloadIdRequest {
+export interface AzureMlDownloadIdRequest extends AzureMlDownloadIdRequestFields {}
+
+interface AzureMlDownloadIdRequestFields {
   /**
    * Identifier supplied when this connection started the download.
    */
@@ -14457,7 +14510,9 @@ export interface AzureMlDownloadStatus {
  * Opaque handle to a connection-owned family mutation interval.
  */
 /** @experimental */
-export interface AzureMlFamilyLeaseResult {
+export interface AzureMlFamilyLeaseResult extends AzureMlFamilyLeaseResultFields {}
+
+interface AzureMlFamilyLeaseResultFields {
   /**
    * Server-generated handle, valid only on the originating SDK connection.
    */
@@ -14467,7 +14522,9 @@ export interface AzureMlFamilyLeaseResult {
  * Releases a family mutation interval owned by this SDK connection.
  */
 /** @experimental */
-export interface AzureMlFamilyReleaseRequest {
+export interface AzureMlFamilyReleaseRequest extends AzureMlFamilyReleaseRequestFields {}
+
+interface AzureMlFamilyReleaseRequestFields {
   /**
    * Server-generated handle from `azureMl.acquireFamily`.
    */
@@ -14485,7 +14542,9 @@ export interface AzureMlFamilyReleaseRequest {
  * Identifies a family in the server's Azure ML model library.
  */
 /** @experimental */
-export interface AzureMlFamilyRequest {
+export interface AzureMlFamilyRequest extends AzureMlFamilyRequestFields {}
+
+interface AzureMlFamilyRequestFields {
   /**
    * Registry that owns the model family.
    */
@@ -17641,7 +17700,10 @@ export interface CloudTasksAssembleSessionEventsResult {
  */
 /** @experimental */
 /** @internal */
-export interface CloudTasksBuildSessionMetadataParams {
+export interface CloudTasksBuildSessionMetadataParams extends CloudTasksBuildSessionMetadataParamsFields {}
+
+/** @internal */
+interface CloudTasksBuildSessionMetadataParamsFields {
   /**
    * Task record returned by Mission Control; service-owned fields remain unrestricted.
    */
@@ -18218,7 +18280,10 @@ export interface CloudTasksGetSharingStatusParams {
  */
 /** @experimental */
 /** @internal */
-export interface CloudTasksListParams {
+export interface CloudTasksListParams extends CloudTasksListParamsFields {}
+
+/** @internal */
+interface CloudTasksListParamsFields {
   /**
    * Account whose remote tasks are listed.
    */
@@ -18606,7 +18671,10 @@ export interface CloudTasksResolveResumeTargetResult {
  */
 /** @experimental */
 /** @internal */
-export interface CloudTasksResolveSessionFacetsParams {
+export interface CloudTasksResolveSessionFacetsParams extends CloudTasksResolveSessionFacetsParamsFields {}
+
+/** @internal */
+interface CloudTasksResolveSessionFacetsParamsFields {
   /**
    * Mission Control task record, with its service-owned fields preserved.
    */
@@ -21531,7 +21599,9 @@ export interface EligiblePluginExtensionEntry {
  * Terminal foreground change that the runtime already admits.
  */
 /** @experimental */
-export interface EmbedderForegroundRequest {
+export interface EmbedderForegroundRequest extends EmbedderForegroundRequestFields {}
+
+interface EmbedderForegroundRequestFields {
   /**
    * Original connection that requests the UI change.
    */
@@ -21549,7 +21619,9 @@ export interface EmbedderForegroundRequest {
  * Result of a terminal foreground change.
  */
 /** @experimental */
-export interface EmbedderForegroundResult {
+export interface EmbedderForegroundResult extends EmbedderForegroundResultFields {}
+
+interface EmbedderForegroundResultFields {
   /**
    * Whether the UI displays the requested session.
    */
@@ -22169,7 +22241,10 @@ export interface ExtensionsHostReconciliation {
  */
 /** @experimental */
 /** @internal */
-export interface ExtensionsHostState {
+export interface ExtensionsHostState extends ExtensionsHostStateFields {}
+
+/** @internal */
+interface ExtensionsHostStateFields {
   /**
    * Configuration directory from the canonical session settings, when set.
    */
@@ -22683,7 +22758,9 @@ export interface FeatureFlagServiceReadParams {
  * One authoritative snapshot and the requested evaluations.
  */
 /** @experimental */
-export interface FeatureFlagServiceReadResult {
+export interface FeatureFlagServiceReadResult extends FeatureFlagServiceReadResultFields {}
+
+interface FeatureFlagServiceReadResultFields {
   /**
    * The state used by these evaluations.
    */
@@ -22707,7 +22784,9 @@ export interface FeatureFlagServiceReadResult {
  * Current service state, without configuration documents or credentials.
  */
 /** @experimental */
-export interface FeatureFlagServiceSnapshot {
+export interface FeatureFlagServiceSnapshot extends FeatureFlagServiceSnapshotFields {}
+
+interface FeatureFlagServiceSnapshotFields {
   /**
    * Decimal instance identity, without integer precision loss.
    */
@@ -23181,7 +23260,9 @@ export interface FetchReadResult {
  * A fetch handle owned by the SDK connection that created it.
  */
 /** @experimental */
-export interface FetchRequestId {
+export interface FetchRequestId extends FetchRequestIdFields {}
+
+interface FetchRequestIdFields {
   /**
    * Opaque handle. Other connections cannot start, read, or cancel it.
    */
@@ -23215,7 +23296,9 @@ export interface FetchResolveProxyResult {
  * An HTTP request through the shared network transport.
  */
 /** @experimental */
-export interface FetchSendParams {
+export interface FetchSendParams extends FetchSendParamsFields {}
+
+interface FetchSendParamsFields {
   /**
    * Connection-owned handle returned by fetch.create. Each handle can start only once.
    */
@@ -23320,7 +23403,10 @@ export interface FetchTransportErrorData {
  */
 /** @experimental */
 /** @internal */
-export interface FileLogAhpPathResult {
+export interface FileLogAhpPathResult extends FileLogAhpPathResultFields {}
+
+/** @internal */
+interface FileLogAhpPathResultFields {
   /**
    * The companion file, once its writer has created it. Absent before then and after close.
    */
@@ -23330,7 +23416,9 @@ export interface FileLogAhpPathResult {
  * Opens the exact output target granted by the native host, never a request-selected path.
  */
 /** @experimental */
-export interface FileLogOpenRequest {
+export interface FileLogOpenRequest extends FileLogOpenRequestFields {}
+
+interface FileLogOpenRequestFields {
   /**
    * Explicit verbosity. If absent, the runtime applies its debug environment and default level.
    */
@@ -23348,7 +23436,9 @@ export interface FileLogOpenRequest {
  * Identifies a file logger owned by the originating SDK connection generation.
  */
 /** @experimental */
-export interface FileLogResource {
+export interface FileLogResource extends FileLogResourceFields {}
+
+interface FileLogResourceFields {
   /**
    * Opaque identifier returned by logging.file.open.
    */
@@ -23358,7 +23448,9 @@ export interface FileLogResource {
  * Appends a redacted record to an owned file logger.
  */
 /** @experimental */
-export interface FileLogWriteRequest {
+export interface FileLogWriteRequest extends FileLogWriteRequestFields {}
+
+interface FileLogWriteRequestFields {
   /**
    * Opaque connection-owned logger identifier.
    */
@@ -23474,7 +23566,10 @@ export interface FolderTrustIsTrustedParams {
  */
 /** @experimental */
 /** @internal */
-export interface ForgeProposalBeginRequest {
+export interface ForgeProposalBeginRequest extends ForgeProposalBeginRequestFields {}
+
+/** @internal */
+interface ForgeProposalBeginRequestFields {
   /**
    * Repository and branch that own the new generation.
    */
@@ -23523,7 +23618,10 @@ export interface ForgeProposalScope {
  */
 /** @experimental */
 /** @internal */
-export interface ForgeProposalBeginResult {
+export interface ForgeProposalBeginResult extends ForgeProposalBeginResultFields {}
+
+/** @internal */
+interface ForgeProposalBeginResultFields {
   /**
    * New proposal in the generating state, with its runtime-assigned identifier.
    */
@@ -23652,7 +23750,10 @@ export interface ForgeProposalSummary {
  */
 /** @experimental */
 /** @internal */
-export interface ForgeProposalBinaryBeforeRequest {
+export interface ForgeProposalBinaryBeforeRequest extends ForgeProposalBinaryBeforeRequestFields {}
+
+/** @internal */
+interface ForgeProposalBinaryBeforeRequestFields {
   /**
    * Canonical proposal identifier.
    */
@@ -23663,7 +23764,10 @@ export interface ForgeProposalBinaryBeforeRequest {
  */
 /** @experimental */
 /** @internal */
-export interface ForgeProposalBinaryBeforeResult {
+export interface ForgeProposalBinaryBeforeResult extends ForgeProposalBinaryBeforeResultFields {}
+
+/** @internal */
+interface ForgeProposalBinaryBeforeResultFields {
   /**
    * Path-to-base64 capture. Absent when the proposal has no exact capture; an empty map still
    * marks an exact capture.
@@ -23676,7 +23780,9 @@ export interface ForgeProposalBinaryBeforeResult {
  * Fails stale generations in one canonical proposal scope.
  */
 /** @experimental */
-export interface ForgeProposalFailStaleRequest {
+export interface ForgeProposalFailStaleRequest extends ForgeProposalFailStaleRequestFields {}
+
+interface ForgeProposalFailStaleRequestFields {
   /**
    * Repository and branch to inspect.
    */
@@ -23690,7 +23796,9 @@ export interface ForgeProposalFailStaleRequest {
  * Number of generations that the canonical store marked failed.
  */
 /** @experimental */
-export interface ForgeProposalFailStaleResult {
+export interface ForgeProposalFailStaleResult extends ForgeProposalFailStaleResultFields {}
+
+interface ForgeProposalFailStaleResultFields {
   /**
    * Number of changed proposal rows.
    */
@@ -23701,7 +23809,10 @@ export interface ForgeProposalFailStaleResult {
  */
 /** @experimental */
 /** @internal */
-export interface ForgeProposalListRequest {
+export interface ForgeProposalListRequest extends ForgeProposalListRequestFields {}
+
+/** @internal */
+interface ForgeProposalListRequestFields {
   /**
    * Repository and branch to list.
    */
@@ -23716,7 +23827,10 @@ export interface ForgeProposalListRequest {
  */
 /** @experimental */
 /** @internal */
-export interface ForgeProposalListResult {
+export interface ForgeProposalListResult extends ForgeProposalListResultFields {}
+
+/** @internal */
+interface ForgeProposalListResultFields {
   /**
    * Matching proposals, most recently updated first.
    */
@@ -23726,7 +23840,9 @@ export interface ForgeProposalListResult {
  * Reconciles a generated artifact with the configured canonical store.
  */
 /** @experimental */
-export interface ForgeProposalReconcileRequest {
+export interface ForgeProposalReconcileRequest extends ForgeProposalReconcileRequestFields {}
+
+interface ForgeProposalReconcileRequestFields {
   /**
    * Repository and branch that own the proposal.
    */
@@ -23762,7 +23878,9 @@ export interface ForgeProposalReconcileRequest {
  * Existing ready proposal or completed generation; null for an ineligible automatic generation.
  */
 /** @experimental */
-export interface ForgeProposalReconcileResult {
+export interface ForgeProposalReconcileResult extends ForgeProposalReconcileResultFields {}
+
+interface ForgeProposalReconcileResultFields {
   /**
    * Canonical proposal selected or completed by reconciliation.
    */
@@ -23773,7 +23891,10 @@ export interface ForgeProposalReconcileResult {
  */
 /** @experimental */
 /** @internal */
-export interface ForgeProposalTransitionRequest {
+export interface ForgeProposalTransitionRequest extends ForgeProposalTransitionRequestFields {}
+
+/** @internal */
+interface ForgeProposalTransitionRequestFields {
   /**
    * Canonical proposal identifier.
    */
@@ -23796,7 +23917,10 @@ export interface ForgeProposalTransitionRequest {
  */
 /** @experimental */
 /** @internal */
-export interface ForgeProposalTransitionResult {
+export interface ForgeProposalTransitionResult extends ForgeProposalTransitionResultFields {}
+
+/** @internal */
+interface ForgeProposalTransitionResultFields {
   /**
    * False when the proposal does not exist or its status was not expected.
    */
@@ -23806,7 +23930,9 @@ export interface ForgeProposalTransitionResult {
  * Proposal identifier whose before-generation capture is requested.
  */
 /** @experimental */
-export interface ForgeProposalWorkspaceBeforeRequest {
+export interface ForgeProposalWorkspaceBeforeRequest extends ForgeProposalWorkspaceBeforeRequestFields {}
+
+interface ForgeProposalWorkspaceBeforeRequestFields {
   /**
    * Canonical proposal identifier.
    */
@@ -23816,7 +23942,9 @@ export interface ForgeProposalWorkspaceBeforeRequest {
  * Stored before-generation capture, or null when no capture exists.
  */
 /** @experimental */
-export interface ForgeProposalWorkspaceBeforeResult {
+export interface ForgeProposalWorkspaceBeforeResult extends ForgeProposalWorkspaceBeforeResultFields {}
+
+interface ForgeProposalWorkspaceBeforeResultFields {
   /**
    * Original path-to-content mapping; an empty map remains distinct from no capture.
    */
@@ -25455,7 +25583,9 @@ export interface GitWorktreeSummaryRequest {
  * Read-only state health for hosts that report recovery problems or first-launch status.
  */
 /** @experimental */
-export interface GlobalStateDiagnosticsResult {
+export interface GlobalStateDiagnosticsResult extends GlobalStateDiagnosticsResultFields {}
+
+interface GlobalStateDiagnosticsResultFields {
   /**
    * Whether the normalized state contains any keys, including keys excluded from SDK reads.
    */
@@ -26460,7 +26590,9 @@ export interface HostAgentRegistrySpawnPrepared {
  * The launch callback must not await validation or controller queries before launch. It may await registry readiness afterward.
  */
 /** @experimental */
-export interface HostAgentRegistrySpawnRequest {
+export interface HostAgentRegistrySpawnRequest extends HostAgentRegistrySpawnRequestFields {}
+
+interface HostAgentRegistrySpawnRequestFields {
   /**
    * Runtime-issued identity shared by preparation and the launch commit for these exact inputs.
    */
@@ -26497,7 +26629,10 @@ export interface HostCallbackCaller {
  */
 /** @experimental */
 /** @internal */
-export interface HostApplicationCallbacksRegisterRequest {
+export interface HostApplicationCallbacksRegisterRequest extends HostApplicationCallbacksRegisterRequestFields {}
+
+/** @internal */
+interface HostApplicationCallbacksRegisterRequestFields {
   /**
    * Forward host-driven MCP OAuth store, progress, and authorization requests to this application.
    */
@@ -26555,7 +26690,9 @@ export interface HostAuthenticationResult {
  * Notifies the owning application that validation ended.
  */
 /** @experimental */
-export interface HostAuthenticationCancelledNotification {
+export interface HostAuthenticationCancelledNotification extends HostAuthenticationCancelledNotificationFields {}
+
+interface HostAuthenticationCancelledNotificationFields {
   /**
    * Owning listener UUID.
    */
@@ -26570,7 +26707,10 @@ export interface HostAuthenticationCancelledNotification {
  */
 /** @experimental */
 /** @internal */
-export interface HostCallbackFileSinksResult {
+export interface HostCallbackFileSinksResult extends HostCallbackFileSinksResultFields {}
+
+/** @internal */
+interface HostCallbackFileSinksResultFields {
   /**
    * Trajectory output file, when one is set.
    */
@@ -26612,7 +26752,9 @@ export interface HostCancelAuthenticationRequest {
  * Stable compute identity stored atomically in the canonical settings document.
  */
 /** @experimental */
-export interface HostComputeIdentityResult {
+export interface HostComputeIdentityResult extends HostComputeIdentityResultFields {}
+
+interface HostComputeIdentityResultFields {
   /**
    * Existing or newly allocated UUID; malformed existing identities are never replaced.
    */
@@ -26622,7 +26764,9 @@ export interface HostComputeIdentityResult {
  * Normalized listener settings delivered only to the supervised hosting participant.
  */
 /** @experimental */
-export interface HostConfiguration {
+export interface HostConfiguration extends HostConfigurationFields {}
+
+interface HostConfigurationFields {
   /**
    * Explicit host-wide admission policy. Always supplied by the runtime after validating host.start.
    */
@@ -26781,7 +26925,10 @@ export interface HostDisposeRequest {
  */
 /** @experimental */
 /** @internal */
-export interface HostEditorAttributionRequest {
+export interface HostEditorAttributionRequest extends HostEditorAttributionRequestFields {}
+
+/** @internal */
+interface HostEditorAttributionRequestFields {
   /**
    * Editor name from negotiated protocol metadata. Omission clears attribution.
    */
@@ -26800,7 +26947,9 @@ export interface HostEmptyResult {}
  * Private credentials delivered only to a runtime-owned Mission Control hosting participant.
  */
 /** @experimental */
-export interface HostEnvironmentCredentials {
+export interface HostEnvironmentCredentials extends HostEnvironmentCredentialsFields {}
+
+interface HostEnvironmentCredentialsFields {
   /**
    * Current bearer token for the authenticated GitHub identity.
    */
@@ -26822,7 +26971,9 @@ export interface HostEnvironmentCredentials {
  * Reports a supervised listener's hosting-task termination and cleanup outcome.
  */
 /** @experimental */
-export interface HostExitedNotification {
+export interface HostExitedNotification extends HostExitedNotificationFields {}
+
+interface HostExitedNotificationFields {
   /**
    * Listener UUID.
    */
@@ -26863,7 +27014,9 @@ export interface HostForegroundSessionPublication {
  * A request to select a session in the controller's user interface.
  */
 /** @experimental */
-export interface HostForegroundSessionRequest {
+export interface HostForegroundSessionRequest extends HostForegroundSessionRequestFields {}
+
+interface HostForegroundSessionRequestFields {
   /**
    * Requested session, or null to clear a rejected selection. Create or resume inactive sessions before accepting.
    */
@@ -26877,7 +27030,9 @@ export interface HostForegroundSessionRequest {
  * The controller's decision on a foreground-session request.
  */
 /** @experimental */
-export interface HostForegroundSessionResult {
+export interface HostForegroundSessionResult extends HostForegroundSessionResultFields {}
+
+interface HostForegroundSessionResultFields {
   /**
    * Whether the controller selected the requested SDK session or cleared its selection.
    */
@@ -27078,7 +27233,10 @@ export interface HostLocalServerOptions {
  */
 /** @experimental */
 /** @internal */
-export interface HostMcpOauthAuthorizationUrlRequest {
+export interface HostMcpOauthAuthorizationUrlRequest extends HostMcpOauthAuthorizationUrlRequestFields {}
+
+/** @internal */
+interface HostMcpOauthAuthorizationUrlRequestFields {
   /**
    * Canonical native session identifier.
    */
@@ -27097,7 +27255,10 @@ export interface HostMcpOauthAuthorizationUrlRequest {
  */
 /** @experimental */
 /** @internal */
-export interface HostMcpOauthFlowStatusRequest {
+export interface HostMcpOauthFlowStatusRequest extends HostMcpOauthFlowStatusRequestFields {}
+
+/** @internal */
+interface HostMcpOauthFlowStatusRequestFields {
   /**
    * Canonical native session identifier.
    */
@@ -27124,7 +27285,10 @@ export interface HostMcpOauthFlowStatusRequest {
  */
 /** @experimental */
 /** @internal */
-export interface HostMcpOauthStoreRequest {
+export interface HostMcpOauthStoreRequest extends HostMcpOauthStoreRequestFields {}
+
+/** @internal */
+interface HostMcpOauthStoreRequestFields {
   /**
    * Canonical native session identifier.
    */
@@ -27147,7 +27311,10 @@ export interface HostMcpOauthStoreRequest {
  */
 /** @experimental */
 /** @internal */
-export interface HostMcpOauthStoreResult {
+export interface HostMcpOauthStoreResult extends HostMcpOauthStoreResultFields {}
+
+/** @internal */
+interface HostMcpOauthStoreResultFields {
   /**
    * Whether the store operation succeeded.
    */
@@ -27166,7 +27333,10 @@ export interface HostMcpOauthStoreResult {
  */
 /** @experimental */
 /** @internal */
-export interface HostMemorySnapshotRequest {
+export interface HostMemorySnapshotRequest extends HostMemorySnapshotRequestFields {}
+
+/** @internal */
+interface HostMemorySnapshotRequestFields {
   /**
    * Include the application's detailed memory information.
    */
@@ -27177,7 +27347,10 @@ export interface HostMemorySnapshotRequest {
  */
 /** @experimental */
 /** @internal */
-export interface HostMemorySnapshotResult {
+export interface HostMemorySnapshotResult extends HostMemorySnapshotResultFields {}
+
+/** @internal */
+interface HostMemorySnapshotResultFields {
   /**
    * Application memory snapshot, or null when no snapshot is available.
    */
@@ -27289,7 +27462,9 @@ export interface HostPublishSessionRequest {
  * The existing runtime identity and its resource on the listener.
  */
 /** @experimental */
-export interface HostPublishSessionResult {
+export interface HostPublishSessionResult extends HostPublishSessionResultFields {}
+
+interface HostPublishSessionResultFields {
   /**
    * Canonical runtime ID of the published session.
    */
@@ -27382,7 +27557,10 @@ export interface HostReleaseSessionRetentionResult {
  */
 /** @experimental */
 /** @internal */
-export interface HostRetainSessionRequest {
+export interface HostRetainSessionRequest extends HostRetainSessionRequestFields {}
+
+/** @internal */
+interface HostRetainSessionRequestFields {
   /**
    * Existing local session to retain independently of foreground selection.
    */
@@ -27450,7 +27628,10 @@ export interface HostSessionCleanupFailure {
  */
 /** @experimental */
 /** @internal */
-export interface HostSessionCleanupRequest {
+export interface HostSessionCleanupRequest extends HostSessionCleanupRequestFields {}
+
+/** @internal */
+interface HostSessionCleanupRequestFields {
   /**
    * Canonical public session identifier.
    */
@@ -27465,7 +27646,10 @@ export interface HostSessionCleanupRequest {
  */
 /** @experimental */
 /** @internal */
-export interface HostSessionCleanupResult {
+export interface HostSessionCleanupResult extends HostSessionCleanupResultFields {}
+
+/** @internal */
+interface HostSessionCleanupResultFields {
   /**
    * Application shutdown failure bound to its original native session generation.
    */
@@ -27476,7 +27660,10 @@ export interface HostSessionCleanupResult {
  */
 /** @experimental */
 /** @internal */
-export interface HostSessionClosedRequest {
+export interface HostSessionClosedRequest extends HostSessionClosedRequestFields {}
+
+/** @internal */
+interface HostSessionClosedRequestFields {
   /**
    * Canonical public session identifier.
    */
@@ -27486,7 +27673,9 @@ export interface HostSessionClosedRequest {
  * Application callback routed over its existing SDK connection.
  */
 /** @experimental */
-export interface HostSessionCreateCallback {
+export interface HostSessionCreateCallback extends HostSessionCreateCallbackFields {}
+
+interface HostSessionCreateCallbackFields {
   /**
    * Trusted admission identity, separate from inference credentials. Always supplied by the runtime for admitted handoffs.
    */
@@ -27514,7 +27703,9 @@ export interface HostSessionCreateCallback {
  * One application-owned session handoff, requested by the supervised hosting participant.
  */
 /** @experimental */
-export interface HostSessionCreateRequest {
+export interface HostSessionCreateRequest extends HostSessionCreateRequestFields {}
+
+interface HostSessionCreateRequestFields {
   /**
    * Trusted admission identity supplied by the hosting participant. Required by the runtime before a handoff is admitted.
    */
@@ -27543,7 +27734,9 @@ export interface HostSessionCreateRequest {
  * The resident session the application has materialized on its own connection.
  */
 /** @experimental */
-export interface HostSessionCreateResult {
+export interface HostSessionCreateResult extends HostSessionCreateResultFields {}
+
+interface HostSessionCreateResultFields {
   /**
    * Runtime session UUID materialized on the application's SDK connection.
    */
@@ -27553,7 +27746,9 @@ export interface HostSessionCreateResult {
  * Releases the original application session object retained for one handoff.
  */
 /** @experimental */
-export interface HostSessionReleasedNotification {
+export interface HostSessionReleasedNotification extends HostSessionReleasedNotificationFields {}
+
+interface HostSessionReleasedNotificationFields {
   /**
    * Listener UUID whose application session participation ended.
    */
@@ -27567,7 +27762,9 @@ export interface HostSessionReleasedNotification {
  * Ends one participation, not the application's session lifetime.
  */
 /** @experimental */
-export interface HostSessionReleaseRequest {
+export interface HostSessionReleaseRequest extends HostSessionReleaseRequestFields {}
+
+interface HostSessionReleaseRequestFields {
   /**
    * Identity of the participation to release without destroying the session.
    */
@@ -27699,7 +27896,10 @@ export interface HostStartResult {
  */
 /** @experimental */
 /** @internal */
-export interface HostTelemetryConfiguration {
+export interface HostTelemetryConfiguration extends HostTelemetryConfigurationFields {}
+
+/** @internal */
+interface HostTelemetryConfigurationFields {
   /**
    * Resolved application telemetry policy and attribution.
    */
@@ -27748,7 +27948,9 @@ export interface HostTelemetryOptions {
  * Selects a transport owned by this SDK connection.
  */
 /** @experimental */
-export interface HostTransportRequest {
+export interface HostTransportRequest extends HostTransportRequestFields {}
+
+interface HostTransportRequestFields {
   /**
    * Runtime-generated identity returned by host.transports.start.
    */
@@ -27758,7 +27960,9 @@ export interface HostTransportRequest {
  * Starts a transport on the caller's existing runtime host. Requires private admission of the owning native SDK connection.
  */
 /** @experimental */
-export interface HostTransportStartRequest {
+export interface HostTransportStartRequest extends HostTransportStartRequestFields {}
+
+interface HostTransportStartRequestFields {
   /**
    * Protocol to serve.
    */
@@ -27797,7 +28001,9 @@ export interface HostTransportStartRequest {
  * A transport that is ready to accept requests on the existing runtime engine.
  */
 /** @experimental */
-export interface HostTransportStartResult {
+export interface HostTransportStartResult extends HostTransportStartResultFields {}
+
+interface HostTransportStartResultFields {
   /**
    * Runtime-generated identity, scoped to the owning SDK connection.
    */
@@ -27825,7 +28031,9 @@ export interface HostUnpublishSessionRequest {
  * Publication withdrawal outcome; local history, worktrees and ongoing work are preserved.
  */
 /** @experimental */
-export interface HostUnpublishSessionResult {
+export interface HostUnpublishSessionResult extends HostUnpublishSessionResultFields {}
+
+interface HostUnpublishSessionResultFields {
   /**
    * True when a publication was removed; false when it was already absent.
    */
@@ -27863,7 +28071,9 @@ export interface HostUpdateControlsRequest {
  * Queue scheduling work released by a host control update.
  */
 /** @experimental */
-export interface HostUpdateControlsResult {
+export interface HostUpdateControlsResult extends HostUpdateControlsResultFields {}
+
+interface HostUpdateControlsResultFields {
   /**
    * Whether the update released queued work for processing.
    */
@@ -27980,7 +28190,9 @@ export interface IndexRequestParams {
  * repository as a whole.
  */
 /** @experimental */
-export interface IndexRequestResult {
+export interface IndexRequestResult extends IndexRequestResultFields {}
+
+interface IndexRequestResultFields {
   /**
    * What came of the request.
    */
@@ -27994,7 +28206,9 @@ export interface IndexRequestResult {
  * One connection-owned, expiring request for a trusted host's explicit user decision.
  */
 /** @experimental */
-export interface InstallationConfirmationRequest {
+export interface InstallationConfirmationRequest extends InstallationConfirmationRequestFields {}
+
+interface InstallationConfirmationRequestFields {
   /**
    * Original engine-resolved selector for a bound operation, never a dispatch default.
    * Bound MCP confirmation always includes it; correlate it with the original pending action.
@@ -28071,7 +28285,9 @@ export interface McpInstallationRemoteConfiguration {
  * A response is meaningful only on the connection and request that issued its challenge.
  */
 /** @experimental */
-export interface InstallationConfirmationResponse {
+export interface InstallationConfirmationResponse extends InstallationConfirmationResponseFields {}
+
+interface InstallationConfirmationResponseFields {
   /**
    * Exact challenge from the request.
    */
@@ -28705,7 +28921,9 @@ export interface LocalModelAzureMlIdentity {
  * Runtime catalog entry, including installation and inference metadata.
  */
 /** @experimental */
-export interface LocalModelDescriptor {
+export interface LocalModelDescriptor extends LocalModelDescriptorFields {}
+
+interface LocalModelDescriptorFields {
   /**
    * Catalog identifier, distinct from the inference selection identifier.
    */
@@ -29007,7 +29225,9 @@ export interface LocalModelTimelineMessage {
  * Identifier of a job or notice owned by this connection.
  */
 /** @experimental */
-export interface LocalModelsModelIdRequest {
+export interface LocalModelsModelIdRequest extends LocalModelsModelIdRequestFields {}
+
+interface LocalModelsModelIdRequestFields {
   /**
    * Catalog identifier. Identifiers from another connection confer no access.
    */
@@ -29017,7 +29237,9 @@ export interface LocalModelsModelIdRequest {
  * A model returned by this connection's catalog.
  */
 /** @experimental */
-export interface LocalModelsModelRequest {
+export interface LocalModelsModelRequest extends LocalModelsModelRequestFields {}
+
+interface LocalModelsModelRequestFields {
   /**
    * Model whose acquisition or registration the runtime manages.
    */
@@ -29057,7 +29279,9 @@ export interface LocalModelsSetupRequest {
  * Snapshot and transient notifications for one connection-owned manager.
  */
 /** @experimental */
-export interface LocalModelsSnapshot {
+export interface LocalModelsSnapshot extends LocalModelsSnapshotFields {}
+
+interface LocalModelsSnapshotFields {
   /**
    * Revision to acknowledge in the next watch call.
    */
@@ -29138,7 +29362,10 @@ export interface LocalModelsWatchRequest {
  */
 /** @experimental */
 /** @internal */
-export interface LocalSessionCapabilities {
+export interface LocalSessionCapabilities extends LocalSessionCapabilitiesFields {}
+
+/** @internal */
+interface LocalSessionCapabilitiesFields {
   /**
    * Billing and feature entitlements for the active session.
    */
@@ -29504,7 +29731,9 @@ export interface LocalSkillDefinition {
  * Local definitions and diagnostics from an admitted runtime session.
  */
 /** @experimental */
-export interface LocalSkillDefinitionList {
+export interface LocalSkillDefinitionList extends LocalSkillDefinitionListFields {}
+
+interface LocalSkillDefinitionListFields {
   /**
    * Definitions in canonical precedence order, including disabled local skills.
    */
@@ -29591,7 +29820,9 @@ export interface LspConfigurationProblem {
  * Runtime-owned configuration inventory and configuration diagnostics.
  */
 /** @experimental */
-export interface LspConfigurationSnapshot {
+export interface LspConfigurationSnapshot extends LspConfigurationSnapshotFields {}
+
+interface LspConfigurationSnapshotFields {
   /**
    * Effective servers in merge order.
    */
@@ -29693,7 +29924,9 @@ export interface LspServerSummary {
  * Parameters for a process-wide, read-only language-server inventory.
  */
 /** @experimental */
-export interface LspGlobalConfigurationRequest {
+export interface LspGlobalConfigurationRequest extends LspGlobalConfigurationRequestFields {}
+
+interface LspGlobalConfigurationRequestFields {
   /**
    * Absolute working directory used for project and plugin discovery.
    */
@@ -29749,7 +29982,9 @@ export interface LspProbeRequest {
  * Result of a language-server startup probe.
  */
 /** @experimental */
-export interface LspProbeResult {
+export interface LspProbeResult extends LspProbeResultFields {}
+
+interface LspProbeResultFields {
   /**
    * Runtime selection outcome: started, disabled, missing, or unavailable.
    */
@@ -29807,7 +30042,9 @@ export interface LspWarmupError {
  * The servers retained by the session after warmup.
  */
 /** @experimental */
-export interface LspWarmupResult {
+export interface LspWarmupResult extends LspWarmupResultFields {}
+
+interface LspWarmupResultFields {
   /**
    * Successfully acquired server identifiers.
    */
@@ -29879,7 +30116,9 @@ export interface ManagedPermissionEvaluation {
  * Managed policy context and ordered operations for pure, sessionless evaluation.
  */
 /** @experimental */
-export interface ManagedPermissionsEvaluateRequest {
+export interface ManagedPermissionsEvaluateRequest extends ManagedPermissionsEvaluateRequestFields {}
+
+interface ManagedPermissionsEvaluateRequestFields {
   /**
    * Trusted, reusable managed permission policy snapshot; no policy is discovered during evaluation.
    */
@@ -29893,7 +30132,9 @@ export interface ManagedPermissionsEvaluateRequest {
  * Ordered managed permission verdicts and the supplied policy's fail-closed posture.
  */
 /** @experimental */
-export interface ManagedPermissionsEvaluateResult {
+export interface ManagedPermissionsEvaluateResult extends ManagedPermissionsEvaluateResultFields {}
+
+interface ManagedPermissionsEvaluateResultFields {
   /**
    * One verdict per input operation, in the same order, including duplicates.
    */
@@ -32163,7 +32404,9 @@ export interface McpExternalClientSnapshot {
  * Operation-specific reply or a complete live-client callback frame.
  */
 /** @experimental */
-export interface McpExternalClientResult {
+export interface McpExternalClientResult extends McpExternalClientResultFields {}
+
+interface McpExternalClientResultFields {
   /**
    * Operation-specific reply or callback frame. A null next value closes the channel.
    * Memory opens return bridgeId, completion returns registered, and next returns
@@ -32246,7 +32489,10 @@ export interface McpGitHubInvocationToolOptions {
  */
 /** @experimental */
 /** @internal */
-export interface McpGitHubResolveInvocationRequest {
+export interface McpGitHubResolveInvocationRequest extends McpGitHubResolveInvocationRequestFields {}
+
+/** @internal */
+interface McpGitHubResolveInvocationRequestFields {
   /**
    * Repository context for host detection and shell availability.
    */
@@ -32335,7 +32581,10 @@ export interface McpInvocationAudience {
  */
 /** @experimental */
 /** @internal */
-export interface McpGitHubResolveInvocationResult {
+export interface McpGitHubResolveInvocationResult extends McpGitHubResolveInvocationResultFields {}
+
+/** @internal */
+interface McpGitHubResolveInvocationResultFields {
   /**
    * Built-in descriptor without authentication headers; absent when unavailable.
    */
@@ -32462,7 +32711,9 @@ export interface McpServerNeedsAuthInfo {
  * One callback routed only to the engine's original observer.
  */
 /** @experimental */
-export interface McpIdeClientCallback {
+export interface McpIdeClientCallback extends McpIdeClientCallbackFields {}
+
+interface McpIdeClientCallbackFields {
   /**
    * Unique live-client identity, independent of server name and graph token.
    */
@@ -32480,7 +32731,9 @@ export interface McpIdeClientCallback {
  * Serialized response from the original host's live IDE client.
  */
 /** @experimental */
-export interface McpIdeClientCallbackResult {
+export interface McpIdeClientCallbackResult extends McpIdeClientCallbackResultFields {}
+
+interface McpIdeClientCallbackResultFields {
   /**
    * The backing client's result as JSON.
    */
@@ -32527,7 +32780,9 @@ export interface McpIdeClientRequest {
  * Result of an original-host IDE operation.
  */
 /** @experimental */
-export interface McpIdeClientResult {
+export interface McpIdeClientResult extends McpIdeClientResultFields {}
+
+interface McpIdeClientResultFields {
   /**
    * Whether this operation changed or addressed the current registration.
    */
@@ -33001,7 +33256,10 @@ export interface McpOauthFlowStaticClientConfig {
  */
 /** @experimental */
 /** @internal */
-export interface McpOauthAuthenticateResult {
+export interface McpOauthAuthenticateResult extends McpOauthAuthenticateResultFields {}
+
+/** @internal */
+interface McpOauthAuthenticateResultFields {
   /**
    * Access token from the runtime-owned store.
    */
@@ -33034,7 +33292,10 @@ export interface McpOauthAuthenticationStateChangedRequest {
  */
 /** @experimental */
 /** @internal */
-export interface McpOauthAuthorizationUrlCallback {
+export interface McpOauthAuthorizationUrlCallback extends McpOauthAuthorizationUrlCallbackFields {}
+
+/** @internal */
+interface McpOauthAuthorizationUrlCallbackFields {
   /**
    * Session that owns the authentication attempt.
    */
@@ -33066,7 +33327,9 @@ export interface McpOauthCancelLoginRequest {
  * Honest terminal cancellation result; persistence or recovery failures remain RPC errors.
  */
 /** @experimental */
-export interface McpOauthCancelLoginResult {
+export interface McpOauthCancelLoginResult extends McpOauthCancelLoginResultFields {}
+
+interface McpOauthCancelLoginResultFields {
   /**
    * True after cancellation settles, false when the original login already connected successfully.
    */
@@ -33191,7 +33454,10 @@ export interface McpOauthFlowIdentityRequest {
  */
 /** @experimental */
 /** @internal */
-export interface McpOauthFlowStatusCallback {
+export interface McpOauthFlowStatusCallback extends McpOauthFlowStatusCallbackFields {}
+
+/** @internal */
+interface McpOauthFlowStatusCallbackFields {
   /**
    * Session that owns the authentication attempt.
    */
@@ -33362,7 +33628,9 @@ export interface McpOauthPrepareLoginRequest {
  * An inert runtime-issued login handle. Preparation alone performs no activation or OAuth work.
  */
 /** @experimental */
-export interface McpOauthPrepareLoginResult {
+export interface McpOauthPrepareLoginResult extends McpOauthPrepareLoginResultFields {}
+
+interface McpOauthPrepareLoginResultFields {
   /**
    * Retain with the original requester and use for one login or cancellation.
    */
@@ -34571,7 +34839,9 @@ export interface McpSamplingExecutionResult {
  * An MCP configuration credential to remove from the host's secret store.
  */
 /** @experimental */
-export interface McpSecretDeleteRequest {
+export interface McpSecretDeleteRequest extends McpSecretDeleteRequestFields {}
+
+interface McpSecretDeleteRequestFields {
   /**
    * Secret reference to remove.
    */
@@ -34585,7 +34855,9 @@ export interface McpSecretDeleteRequest {
  * A legacy MCP server whose configuration credentials must be removed.
  */
 /** @experimental */
-export interface McpSecretDeleteServerRequest {
+export interface McpSecretDeleteServerRequest extends McpSecretDeleteServerRequestFields {}
+
+interface McpSecretDeleteServerRequestFields {
   /**
    * Server name used by the legacy credential index.
    */
@@ -34599,7 +34871,9 @@ export interface McpSecretDeleteServerRequest {
  * A legacy MCP configuration credential to persist in the host's secret store.
  */
 /** @experimental */
-export interface McpSecretSaveRequest {
+export interface McpSecretSaveRequest extends McpSecretSaveRequestFields {}
+
+interface McpSecretSaveRequestFields {
   /**
    * Secret reference used by an MCP server configuration.
    */
@@ -34617,7 +34891,9 @@ export interface McpSecretSaveRequest {
  * Whether the OS keychain accepted the saved MCP credential.
  */
 /** @experimental */
-export interface McpSecretSaveResult {
+export interface McpSecretSaveResult extends McpSecretSaveResultFields {}
+
+interface McpSecretSaveResultFields {
   /**
    * True for keychain storage; false for the existing file backend.
    */
@@ -35226,7 +35502,9 @@ export interface MemoryImportRecordRequest {
  * Result from the session's cloud memory service, without a local fallback.
  */
 /** @experimental */
-export interface MemoryImportRecordResult {
+export interface MemoryImportRecordResult extends MemoryImportRecordResultFields {}
+
+interface MemoryImportRecordResultFields {
   /**
    * Whether the service stored the memory.
    */
@@ -35248,7 +35526,9 @@ export interface MemoryImportRecordResult {
  * Input for a semantic memory import.
  */
 /** @experimental */
-export interface MemoryImportRequest {
+export interface MemoryImportRequest extends MemoryImportRequestFields {}
+
+interface MemoryImportRequestFields {
   /**
    * Complete semantic JSONL input.
    */
@@ -35270,7 +35550,9 @@ export interface MemoryImportRequest {
  * Result of a semantic memory import.
  */
 /** @experimental */
-export interface MemoryImportResult {
+export interface MemoryImportResult extends MemoryImportResultFields {}
+
+interface MemoryImportResultFields {
   /**
    * Whether every record succeeded or was skipped.
    */
@@ -35324,7 +35606,10 @@ export interface MemoryPressureFinishCompactionRequest {
  */
 /** @experimental */
 /** @internal */
-export interface MemoryPressureFinishCompactionResult {
+export interface MemoryPressureFinishCompactionResult extends MemoryPressureFinishCompactionResultFields {}
+
+/** @internal */
+interface MemoryPressureFinishCompactionResultFields {
   /**
    * Outcome the session's governor recorded.
    */
@@ -35361,7 +35646,10 @@ export interface MemoryPressureRespondRequest {
  */
 /** @experimental */
 /** @internal */
-export interface MemoryPressureRespondResult {
+export interface MemoryPressureRespondResult extends MemoryPressureRespondResultFields {}
+
+/** @internal */
+interface MemoryPressureRespondResultFields {
   /**
    * Emergency compaction attempt the host must run and then finish with `memoryPressure.finishCompaction`. Absent when the runtime started no compaction.
    */
@@ -35544,7 +35832,9 @@ export interface MetadataGetWorkingDirectoryContextRequest {
  * Session host's working directory and optional repository context.
  */
 /** @experimental */
-export interface MetadataGetWorkingDirectoryContextResult {
+export interface MetadataGetWorkingDirectoryContextResult extends MetadataGetWorkingDirectoryContextResultFields {}
+
+interface MetadataGetWorkingDirectoryContextResultFields {
   /**
    * Requested working directory.
    */
@@ -36033,7 +36323,10 @@ export interface ModelApplyRequestedSessionLimitsRequest {
 
 /** @experimental */
 /** @internal */
-export interface ModelApplyRequestedSessionLimitsResult {
+export interface ModelApplyRequestedSessionLimitsResult extends ModelApplyRequestedSessionLimitsResultFields {}
+
+/** @internal */
+interface ModelApplyRequestedSessionLimitsResultFields {
   /**
    * Why the session keeps its recorded limit. Absent when the requested limit is the session's limit.
    */
@@ -36156,7 +36449,10 @@ export interface ModelClearStartupSeedRequest {
 
 /** @experimental */
 /** @internal */
-export interface ModelClearStartupSeedResult {
+export interface ModelClearStartupSeedResult extends ModelClearStartupSeedResultFields {}
+
+/** @internal */
+interface ModelClearStartupSeedResultFields {
   cleared: boolean;
 }
 /**
@@ -36270,7 +36566,9 @@ export interface ModelDescribeClientCatalogRequest {
  * Unlike `models.list` and `session.model.list`, this result does not normalize model fields.
  */
 /** @experimental */
-export interface ModelDescribeClientCatalogResult {
+export interface ModelDescribeClientCatalogResult extends ModelDescribeClientCatalogResultFields {}
+
+interface ModelDescribeClientCatalogResultFields {
   /**
    * Complete model descriptions with their original CAPI field names.
    * These include `billing.token_prices`, `capabilities.supports.tool_calls`, and snake_case token limits.
@@ -36293,7 +36591,10 @@ export interface ModelEnablePolicyRequest {
  */
 /** @experimental */
 /** @internal */
-export interface ModelEnablePolicyResult {
+export interface ModelEnablePolicyResult extends ModelEnablePolicyResultFields {}
+
+/** @internal */
+interface ModelEnablePolicyResultFields {
   /**
    * Result kind.
    */
@@ -36335,7 +36636,10 @@ export interface ModelGenerateBranchSlugRequest {
  */
 /** @experimental */
 /** @internal */
-export interface ModelGenerateBranchSlugResult {
+export interface ModelGenerateBranchSlugResult extends ModelGenerateBranchSlugResultFields {}
+
+/** @internal */
+interface ModelGenerateBranchSlugResultFields {
   /**
    * Branch slug under the runtime's existing fallback policy.
    */
@@ -36346,7 +36650,10 @@ export interface ModelGenerateBranchSlugResult {
  */
 /** @experimental */
 /** @internal */
-export interface ModelGetComplementaryCriticResult {
+export interface ModelGetComplementaryCriticResult extends ModelGetComplementaryCriticResultFields {}
+
+/** @internal */
+interface ModelGetComplementaryCriticResultFields {
   /**
    * The critic model ID. Omitted when the session has no cached model catalog, when the
    * catalog has no supported price category for the selected model, or when the
@@ -36472,7 +36779,10 @@ export interface ModelGetRepositoryPolicyRequest {
  */
 /** @experimental */
 /** @internal */
-export interface ModelGetRepositoryPolicyResult {
+export interface ModelGetRepositoryPolicyResult extends ModelGetRepositoryPolicyResultFields {}
+
+/** @internal */
+interface ModelGetRepositoryPolicyResultFields {
   /**
    * Canonical repository restrictions for the supplied directory.
    *
@@ -36594,7 +36904,10 @@ export interface ModelGetStatusRequest {
  */
 /** @experimental */
 /** @internal */
-export interface ModelHostAutoAvailabilityRequest {
+export interface ModelHostAutoAvailabilityRequest extends ModelHostAutoAvailabilityRequestFields {}
+
+/** @internal */
+interface ModelHostAutoAvailabilityRequestFields {
   /**
    * Session identifier in the controller's runtime.
    */
@@ -36757,7 +37070,10 @@ export interface ModelListWatchError {
  */
 /** @experimental */
 /** @internal */
-export interface ModelListWatchNextActivationStatusResult {
+export interface ModelListWatchNextActivationStatusResult extends ModelListWatchNextActivationStatusResultFields {}
+
+/** @internal */
+interface ModelListWatchNextActivationStatusResultFields {
   /**
    * Next status. Omitted when the watch closed.
    */
@@ -36768,7 +37084,10 @@ export interface ModelListWatchNextActivationStatusResult {
  */
 /** @experimental */
 /** @internal */
-export interface ModelListWatchNextOutcomeResult {
+export interface ModelListWatchNextOutcomeResult extends ModelListWatchNextOutcomeResultFields {}
+
+/** @internal */
+interface ModelListWatchNextOutcomeResultFields {
   /**
    * Next publication. Omitted when the watch closed.
    */
@@ -36837,7 +37156,10 @@ export interface ModelListWatchOutcome {
  */
 /** @experimental */
 /** @internal */
-export interface ModelListWatchOpenResult {
+export interface ModelListWatchOpenResult extends ModelListWatchOpenResultFields {}
+
+/** @internal */
+interface ModelListWatchOpenResultFields {
   /**
    * Identifier for later `session.model.listWatch.*` calls from this connection.
    */
@@ -36872,7 +37194,10 @@ export interface ModelListWatchRefreshRequest {
  */
 /** @experimental */
 /** @internal */
-export interface ModelListWatchRefreshResult {
+export interface ModelListWatchRefreshResult extends ModelListWatchRefreshResultFields {}
+
+/** @internal */
+interface ModelListWatchRefreshResultFields {
   /**
    * Decimal watch generation. A larger generation supersedes a smaller one.
    */
@@ -36899,7 +37224,10 @@ export interface ModelListWatchRequest {
  */
 /** @experimental */
 /** @internal */
-export interface ModelListWatchStartCopilotFreeActivationResult {
+export interface ModelListWatchStartCopilotFreeActivationResult extends ModelListWatchStartCopilotFreeActivationResultFields {}
+
+/** @internal */
+interface ModelListWatchStartCopilotFreeActivationResultFields {
   /**
    * False when an activation for this watch is already running.
    */
@@ -36942,7 +37270,9 @@ export interface ModelLoadAuthorizationError {
  * Model-catalog failure facts without host-specific presentation text.
  */
 /** @experimental */
-export interface ModelLoadErrorDetails {
+export interface ModelLoadErrorDetails extends ModelLoadErrorDetailsFields {}
+
+interface ModelLoadErrorDetailsFields {
   /**
    * HTTP status reported by the provider, if available.
    */
@@ -37102,7 +37432,9 @@ export interface ModelProviderAvailabilityRequest {
  * Action-boundary availability of a registered provider model.
  */
 /** @experimental */
-export interface ModelProviderAvailabilityResult {
+export interface ModelProviderAvailabilityResult extends ModelProviderAvailabilityResultFields {}
+
+interface ModelProviderAvailabilityResultFields {
   /**
    * True for a selectable model, false for a blocked model, absent for a missing row.
    */
@@ -37329,7 +37661,9 @@ export interface ModelRefinePromptRequest {
  * Host inputs for resolving the default model without retaining an agent's selection.
  */
 /** @experimental */
-export interface ModelResolveDefaultRequest {
+export interface ModelResolveDefaultRequest extends ModelResolveDefaultRequestFields {}
+
+interface ModelResolveDefaultRequestFields {
   /**
    * Original local attachment, supplied only by the trusted CLI bridge.
    */
@@ -37364,7 +37698,9 @@ export interface ModelResolveDefaultRequest {
  * Default selection facts. Resolution does not change the session or persisted settings.
  */
 /** @experimental */
-export interface ModelResolveDefaultResult {
+export interface ModelResolveDefaultResult extends ModelResolveDefaultResultFields {}
+
+interface ModelResolveDefaultResultFields {
   /**
    * Resolved model, omitted when no supported default exists.
    */
@@ -37472,7 +37808,9 @@ export interface ModelResolveSelectionEnvironment {
  * Captured host inputs for resolving a session's selected model.
  */
 /** @experimental */
-export interface ModelResolveSelectionRequest {
+export interface ModelResolveSelectionRequest extends ModelResolveSelectionRequestFields {}
+
+interface ModelResolveSelectionRequestFields {
   /**
    * Explicit command-line selection.
    */
@@ -37544,7 +37882,9 @@ export interface ModelResolveSelectionSettings {
  * Selection facts without mutating the session.
  */
 /** @experimental */
-export interface ModelResolveSelectionResult {
+export interface ModelResolveSelectionResult extends ModelResolveSelectionResultFields {}
+
+interface ModelResolveSelectionResultFields {
   /**
    * Resolved model ID, if available.
    */
@@ -37563,7 +37903,10 @@ export interface ModelResolveSelectionResult {
  */
 /** @experimental */
 /** @internal */
-export interface ModelSelectionCatalog {
+export interface ModelSelectionCatalog extends ModelSelectionCatalogFields {}
+
+/** @internal */
+interface ModelSelectionCatalogFields {
   /**
    * Whether discovery loaded a cache or a provider registered catalog models.
    */
@@ -37742,7 +38085,9 @@ export interface ModelSelectionCatalogUnavailable {
  * Policy from cached and registered models without a network request.
  */
 /** @experimental */
-export interface ModelSelectionPolicy {
+export interface ModelSelectionPolicy extends ModelSelectionPolicyFields {}
+
+interface ModelSelectionPolicyFields {
   /**
    * Whether this session has a loaded cache or registered catalog models.
    */
@@ -38174,7 +38519,10 @@ export interface ModelStartupAdmissionResult {
  */
 /** @experimental */
 /** @internal */
-export interface ModelStatus {
+export interface ModelStatus extends ModelStatusFields {}
+
+/** @internal */
+interface ModelStatusFields {
   /**
    * False while the session's model catalog is not loaded yet.
    */
@@ -40174,7 +40522,9 @@ export interface PermissionsCheckSamplingApprovalRequest {
  * Standing sampling approval under the session's current permission policy.
  */
 /** @experimental */
-export interface PermissionsCheckSamplingApprovalResult {
+export interface PermissionsCheckSamplingApprovalResult extends PermissionsCheckSamplingApprovalResultFields {}
+
+interface PermissionsCheckSamplingApprovalResultFields {
   /**
    * Whether sampling is preapproved by effective blanket approval or an explicit server or wildcard sampling rule.
    */
@@ -40385,7 +40735,10 @@ export interface PermissionsEvaluateManagedDenialRequest {
  */
 /** @experimental */
 /** @internal */
-export interface PermissionsEvaluateManagedDenialResult {
+export interface PermissionsEvaluateManagedDenialResult extends PermissionsEvaluateManagedDenialResultFields {}
+
+/** @internal */
+interface PermissionsEvaluateManagedDenialResultFields {
   /**
    * Denial that replaces the approval; absent when managed rules allow the request.
    *
@@ -40552,7 +40905,9 @@ export interface PermissionsFolderTrustAddTrustedResult {
  * Effective permission escalation and the original launch baseline.
  */
 /** @experimental */
-export interface PermissionsGetAllowAllResult {
+export interface PermissionsGetAllowAllResult extends PermissionsGetAllowAllResultFields {}
+
+interface PermissionsGetAllowAllResultFields {
   /**
    * Whether allow-all permissions are currently effective.
    */
@@ -41814,7 +42169,9 @@ export interface PluginSourcesResolveResult {
  * Canonical activation after workspace consent and plugin policy reconciliation.
  */
 /** @experimental */
-export interface PluginsResolveActivationResult {
+export interface PluginsResolveActivationResult extends PluginsResolveActivationResultFields {}
+
+interface PluginsResolveActivationResultFields {
   /**
    * Current working directory of the session.
    */
@@ -42446,7 +42803,10 @@ export interface ProviderAddResult {
  */
 /** @experimental */
 /** @internal */
-export interface ProviderContextResolveRequest {
+export interface ProviderContextResolveRequest extends ProviderContextResolveRequestFields {}
+
+/** @internal */
+interface ProviderContextResolveRequestFields {
   /**
    * Path to the host's provider configuration file. Native wire requests can omit this path for environment-only resolution.
    */
@@ -42475,7 +42835,10 @@ export interface ProviderContextResolveRequest {
  */
 /** @experimental */
 /** @internal */
-export interface ProviderContextResolveResult {
+export interface ProviderContextResolveResult extends ProviderContextResolveResultFields {}
+
+/** @internal */
+interface ProviderContextResolveResultFields {
   /**
    * Opaque identifier of the configured provider context.
    */
@@ -43888,7 +44251,9 @@ export interface RemoteGetRegisteredFrontendUrlRequest {
  * Authenticate resources using the connection owner's renewable credential.
  */
 /** @experimental */
-export interface RemoteHostAuthenticateResourcesRequest {
+export interface RemoteHostAuthenticateResourcesRequest extends RemoteHostAuthenticateResourcesRequestFields {}
+
+interface RemoteHostAuthenticateResourcesRequestFields {
   /**
    * Owned outgoing connection UUID.
    */
@@ -43902,7 +44267,9 @@ export interface RemoteHostAuthenticateResourcesRequest {
  * Independent authentication outcomes; one failure does not hide other outcomes.
  */
 /** @experimental */
-export interface RemoteHostAuthenticateResourcesResult {
+export interface RemoteHostAuthenticateResourcesResult extends RemoteHostAuthenticateResourcesResultFields {}
+
+interface RemoteHostAuthenticateResourcesResultFields {
   /**
    * One outcome for every resource answered.
    */
@@ -43930,7 +44297,9 @@ export interface RemoteHostResourceAuthentication {
  * Execute a closed native operation on an owned remote host.
  */
 /** @experimental */
-export interface RemoteHostCommandRequest {
+export interface RemoteHostCommandRequest extends RemoteHostCommandRequestFields {}
+
+interface RemoteHostCommandRequestFields {
   /**
    * Owned outgoing connection UUID.
    */
@@ -43948,7 +44317,9 @@ export interface RemoteHostCommandRequest {
  * Result of a closed native relay operation.
  */
 /** @experimental */
-export interface RemoteHostCommandResult {
+export interface RemoteHostCommandResult extends RemoteHostCommandResultFields {}
+
+interface RemoteHostCommandResultFields {
   /**
    * Native operation result; null indicates an absent optional host feature.
    */
@@ -43958,7 +44329,9 @@ export interface RemoteHostCommandResult {
  * Allocate an inert outgoing connection under the calling SDK connection.
  */
 /** @experimental */
-export interface RemoteHostCreateRequest {
+export interface RemoteHostCreateRequest extends RemoteHostCreateRequestFields {}
+
+interface RemoteHostCreateRequestFields {
   /**
    * Application-generated UUID, also usable to dispose a canceled creation.
    */
@@ -43980,7 +44353,9 @@ export interface RemoteHostCreateRequest {
  * An allocated, inert outgoing connection.
  */
 /** @experimental */
-export interface RemoteHostCreateResult {
+export interface RemoteHostCreateResult extends RemoteHostCreateResultFields {}
+
+interface RemoteHostCreateResultFields {
   /**
    * Application-selected connection UUID.
    */
@@ -44002,7 +44377,9 @@ export interface RemoteHostCreateResult {
  * Create a session on the existing remote host.
  */
 /** @experimental */
-export interface RemoteHostCreateSessionRequest {
+export interface RemoteHostCreateSessionRequest extends RemoteHostCreateSessionRequestFields {}
+
+interface RemoteHostCreateSessionRequestFields {
   /**
    * Owned outgoing connection UUID.
    */
@@ -44020,7 +44397,9 @@ export interface RemoteHostCreateSessionRequest {
  * The created session and the refresh already performed by its owning engine.
  */
 /** @experimental */
-export interface RemoteHostCreateSessionResult {
+export interface RemoteHostCreateSessionResult extends RemoteHostCreateSessionResultFields {}
+
+interface RemoteHostCreateSessionResultFields {
   /**
    * Newly created AHP session URI.
    */
@@ -44043,7 +44422,9 @@ export interface RemoteHostEmptyResult {}
  * Address an outgoing connection owned by this SDK connection.
  */
 /** @experimental */
-export interface RemoteHostRequest {
+export interface RemoteHostRequest extends RemoteHostRequestFields {}
+
+interface RemoteHostRequestFields {
   /**
    * Outgoing connection UUID returned by create.
    */
@@ -44053,7 +44434,9 @@ export interface RemoteHostRequest {
  * A session action projected by the existing relay engine.
  */
 /** @experimental */
-export interface RemoteHostSessionChanged {
+export interface RemoteHostSessionChanged extends RemoteHostSessionChangedFields {}
+
+interface RemoteHostSessionChangedFields {
   /**
    * Owned outgoing connection UUID.
    */
@@ -44071,7 +44454,9 @@ export interface RemoteHostSessionChanged {
  * Operate on a session belonging to an owned outgoing connection.
  */
 /** @experimental */
-export interface RemoteHostSessionRequest {
+export interface RemoteHostSessionRequest extends RemoteHostSessionRequestFields {}
+
+interface RemoteHostSessionRequestFields {
   /**
    * Owned outgoing connection UUID.
    */
@@ -44085,7 +44470,9 @@ export interface RemoteHostSessionRequest {
  * Revisioned connection notification, delivered only to its owning SDK peer.
  */
 /** @experimental */
-export interface RemoteHostStateChanged {
+export interface RemoteHostStateChanged extends RemoteHostStateChangedFields {}
+
+interface RemoteHostStateChangedFields {
   /**
    * Owned outgoing connection UUID.
    */
@@ -44099,7 +44486,9 @@ export interface RemoteHostStateChanged {
  * An outgoing connection's canonical engine snapshot.
  */
 /** @experimental */
-export interface RemoteHostStateResult {
+export interface RemoteHostStateResult extends RemoteHostStateResultFields {}
+
+interface RemoteHostStateResultFields {
   /**
    * The runtime engine's revisioned AHP state, not another session model.
    */
@@ -44424,7 +44813,9 @@ export interface RuntimeCommandCatalogRequest {
  * Authentication remains with the live auth owner or the SDK's authentication configuration.
  */
 /** @experimental */
-export interface RuntimeHostConfiguration {
+export interface RuntimeHostConfiguration extends RuntimeHostConfigurationFields {}
+
+interface RuntimeHostConfigurationFields {
   /**
    * State and configuration directory. Applied before authentication and settings initialization.
    */
@@ -44662,7 +45053,10 @@ export interface RuntimeHostExpAudience {
  */
 /** @experimental */
 /** @internal */
-export interface RuntimeLogForwardRequest {
+export interface RuntimeLogForwardRequest extends RuntimeLogForwardRequestFields {}
+
+/** @internal */
+interface RuntimeLogForwardRequestFields {
   /**
    * The most verbose record level to forward when forwarding starts.
    */
@@ -44672,7 +45066,9 @@ export interface RuntimeLogForwardRequest {
  * An authorization URL for the host browser.
  */
 /** @experimental */
-export interface RuntimeOpenBrowserRequest {
+export interface RuntimeOpenBrowserRequest extends RuntimeOpenBrowserRequestFields {}
+
+interface RuntimeOpenBrowserRequestFields {
   /**
    * The URL to open.
    */
@@ -45021,7 +45417,10 @@ export interface SandboxMaskedEnvVar {
  */
 /** @experimental */
 /** @internal */
-export interface SandboxConfigsEqualParams {
+export interface SandboxConfigsEqualParams extends SandboxConfigsEqualParamsFields {}
+
+/** @internal */
+interface SandboxConfigsEqualParamsFields {
   /**
    * Previous configuration. Absent means no sandbox.
    */
@@ -45239,7 +45638,9 @@ export interface SandboxGetRemoteMcpEgressRequest {
  * Session-owned remote MCP egress decision. A denial forbids connection.
  */
 /** @experimental */
-export interface SandboxGetRemoteMcpEgressResult {
+export interface SandboxGetRemoteMcpEgressResult extends SandboxGetRemoteMcpEgressResultFields {}
+
+interface SandboxGetRemoteMcpEgressResultFields {
   /**
    * Reason a connection is forbidden; absent when allowed.
    */
@@ -45377,7 +45778,10 @@ export interface OwnedSandboxGrantPathForRequestRequest {
  */
 /** @experimental */
 /** @internal */
-export interface SandboxInvokeOwnedResult {
+export interface SandboxInvokeOwnedResult extends SandboxInvokeOwnedResultFields {}
+
+/** @internal */
+interface SandboxInvokeOwnedResultFields {
   /**
    * Operation-specific result, including null for operations without a value.
    */
@@ -45388,7 +45792,10 @@ export interface SandboxInvokeOwnedResult {
  */
 /** @experimental */
 /** @internal */
-export interface SandboxLearningModeStartParams {
+export interface SandboxLearningModeStartParams extends SandboxLearningModeStartParamsFields {}
+
+/** @internal */
+interface SandboxLearningModeStartParamsFields {
   /**
    * Effective sandbox configuration.
    */
@@ -45403,7 +45810,10 @@ export interface SandboxLearningModeStartParams {
  */
 /** @experimental */
 /** @internal */
-export interface SandboxLearningModeStartResult {
+export interface SandboxLearningModeStartResult extends SandboxLearningModeStartResultFields {}
+
+/** @internal */
+interface SandboxLearningModeStartResultFields {
   /**
    * Whether the host can allow and record denials.
    */
@@ -45418,7 +45828,10 @@ export interface SandboxLearningModeStartResult {
  */
 /** @experimental */
 /** @internal */
-export interface SandboxNormalizeInputParams {
+export interface SandboxNormalizeInputParams extends SandboxNormalizeInputParamsFields {}
+
+/** @internal */
+interface SandboxNormalizeInputParamsFields {
   /**
    * Runtime rule to apply.
    */
@@ -45492,7 +45905,10 @@ export interface SandboxPathListEdit {
  */
 /** @experimental */
 /** @internal */
-export interface SandboxPolicyPresentationParams {
+export interface SandboxPolicyPresentationParams extends SandboxPolicyPresentationParamsFields {}
+
+/** @internal */
+interface SandboxPolicyPresentationParamsFields {
   /**
    * Effective sandbox configuration, after managed composition.
    */
@@ -45527,7 +45943,10 @@ export interface SandboxPolicyPresentationParams {
  */
 /** @experimental */
 /** @internal */
-export interface SandboxPolicyPresentationResult {
+export interface SandboxPolicyPresentationResult extends SandboxPolicyPresentationResultFields {}
+
+/** @internal */
+interface SandboxPolicyPresentationResultFields {
   /**
    * Whether the effective policy permits a session opt-out.
    */
@@ -45846,7 +46265,9 @@ export interface SandboxResolveFlooredConfigResult {
  * Effective session policy and runtime-owned session choices.
  */
 /** @experimental */
-export interface SandboxSessionState {
+export interface SandboxSessionState extends SandboxSessionStateFields {}
+
+interface SandboxSessionStateFields {
   /**
    * Runtime incarnation of the live session.
    */
@@ -45986,7 +46407,9 @@ export interface SandboxUnsupportedStartupNoticeResult {
  * Result of adding a model to the saved provider configuration.
  */
 /** @experimental */
-export interface SavedProviderConfigurationAddModelResult {
+export interface SavedProviderConfigurationAddModelResult extends SavedProviderConfigurationAddModelResultFields {}
+
+interface SavedProviderConfigurationAddModelResultFields {
   /**
    * True when this operation created the provider row.
    */
@@ -46010,7 +46433,9 @@ export interface SavedProviderConfigurationProvider {
  * Saved configuration. Reading does not activate, select, or load a model.
  */
 /** @experimental */
-export interface SavedProviderConfigurationReadResult {
+export interface SavedProviderConfigurationReadResult extends SavedProviderConfigurationReadResultFields {}
+
+interface SavedProviderConfigurationReadResultFields {
   /**
    * Providers in saved order.
    */
@@ -46024,7 +46449,9 @@ export interface SavedProviderConfigurationReadResult {
  * Request to remove one saved provider-local model definition.
  */
 /** @experimental */
-export interface SavedProviderConfigurationRemoveModelRequest {
+export interface SavedProviderConfigurationRemoveModelRequest extends SavedProviderConfigurationRemoveModelRequestFields {}
+
+interface SavedProviderConfigurationRemoveModelRequestFields {
   /**
    * Name of the provider that owns the model.
    */
@@ -46038,7 +46465,9 @@ export interface SavedProviderConfigurationRemoveModelRequest {
  * Result of removing one saved provider model.
  */
 /** @experimental */
-export interface SavedProviderConfigurationRemoveModelResult {
+export interface SavedProviderConfigurationRemoveModelResult extends SavedProviderConfigurationRemoveModelResultFields {}
+
+interface SavedProviderConfigurationRemoveModelResultFields {
   /**
    * True when removing the final model also removed its provider and managed credential.
    */
@@ -46048,7 +46477,9 @@ export interface SavedProviderConfigurationRemoveModelResult {
  * Request to replace one saved provider-local model definition.
  */
 /** @experimental */
-export interface SavedProviderConfigurationUpdateModelRequest {
+export interface SavedProviderConfigurationUpdateModelRequest extends SavedProviderConfigurationUpdateModelRequestFields {}
+
+interface SavedProviderConfigurationUpdateModelRequestFields {
   /**
    * Replacement model definition. Its provider and id identify the saved row to replace.
    */
@@ -46058,7 +46489,9 @@ export interface SavedProviderConfigurationUpdateModelRequest {
  * Result of updating one saved provider model.
  */
 /** @experimental */
-export interface SavedProviderConfigurationUpdateModelResult {
+export interface SavedProviderConfigurationUpdateModelResult extends SavedProviderConfigurationUpdateModelResultFields {}
+
+interface SavedProviderConfigurationUpdateModelResultFields {
   /**
    * Name of the provider that owns the updated model.
    */
@@ -46072,7 +46505,9 @@ export interface SavedProviderConfigurationUpdateModelResult {
  * Request to replace shared settings for one saved provider.
  */
 /** @experimental */
-export interface SavedProviderConfigurationUpdateProviderRequest {
+export interface SavedProviderConfigurationUpdateProviderRequest extends SavedProviderConfigurationUpdateProviderRequestFields {}
+
+interface SavedProviderConfigurationUpdateProviderRequestFields {
   /**
    * Replacement provider settings. Existing credentials and custom headers are retained; omitted local-model settings are retained.
    */
@@ -46086,7 +46521,9 @@ export interface SavedProviderConfigurationUpdateProviderRequest {
  * Result of updating shared saved provider settings.
  */
 /** @experimental */
-export interface SavedProviderConfigurationUpdateProviderResult {
+export interface SavedProviderConfigurationUpdateProviderResult extends SavedProviderConfigurationUpdateProviderResultFields {}
+
+interface SavedProviderConfigurationUpdateProviderResultFields {
   /**
    * Name of the provider whose settings were updated.
    */
@@ -46314,7 +46751,9 @@ export interface SecretsAddFilterValuesResult {
  * Content to redact with the runtime's process filter.
  */
 /** @experimental */
-export interface SecretsFilterRequest {
+export interface SecretsFilterRequest extends SecretsFilterRequestFields {}
+
+interface SecretsFilterRequestFields {
   /**
    * Content to redact. The runtime never returns its registered secret values.
    */
@@ -46328,7 +46767,9 @@ export interface SecretsFilterRequest {
  * Content after runtime-owned redaction.
  */
 /** @experimental */
-export interface SecretsFilterResult {
+export interface SecretsFilterResult extends SecretsFilterResultFields {}
+
+interface SecretsFilterResultFields {
   /**
    * Redacted content. JSON mode preserves the runtime's JSON serialization behavior.
    */
@@ -46794,7 +47235,9 @@ export interface SessionAuthApplySelectionRequest {
  * Whether the session accepted the selected account.
  */
 /** @experimental */
-export interface SessionAuthApplySelectionResult {
+export interface SessionAuthApplySelectionResult extends SessionAuthApplySelectionResultFields {}
+
+interface SessionAuthApplySelectionResultFields {
   /**
    * False when the session did not accept the credential, for example because it is no longer registered.
    */
@@ -46836,7 +47279,9 @@ export interface SessionAuthLogoutUserRequest {
  * One resolved credential owner's selection and credential-free identity.
  */
 /** @experimental */
-export interface SessionAuthState {
+export interface SessionAuthState extends SessionAuthStateFields {}
+
+interface SessionAuthStateFields {
   /**
    * Opaque credential-source identity, independent of Copilot user metadata.
    */
@@ -47020,7 +47465,9 @@ export interface SessionEventPublishRequest {
  * Runtime acceptance of a controller event.
  */
 /** @experimental */
-export interface SessionEventPublishResult {
+export interface SessionEventPublishResult extends SessionEventPublishResultFields {}
+
+interface SessionEventPublishResultFields {
   /**
    * The accepted event's identity.
    */
@@ -47687,7 +48134,9 @@ export interface SessionGitHubAuthRefreshCopilotUserRequest {
  * Requests confirmation before a handoff uses a different local repository.
  */
 /** @experimental */
-export interface SessionHandoffConfirmationRequest {
+export interface SessionHandoffConfirmationRequest extends SessionHandoffConfirmationRequestFields {}
+
+interface SessionHandoffConfirmationRequestFields {
   /**
    * The callback ID supplied by the handoff requester.
    */
@@ -47705,7 +48154,9 @@ export interface SessionHandoffConfirmationRequest {
  * A decision for the handoff's repository mismatch.
  */
 /** @experimental */
-export interface SessionHandoffConfirmationResponse {
+export interface SessionHandoffConfirmationResponse extends SessionHandoffConfirmationResponseFields {}
+
+interface SessionHandoffConfirmationResponseFields {
   /**
    * Whether the requester permits the handoff to use the local repository.
    */
@@ -47715,7 +48166,9 @@ export interface SessionHandoffConfirmationResponse {
  * Progress for one remote handoff requested through `sessions.open`.
  */
 /** @experimental */
-export interface SessionHandoffProgressNotification {
+export interface SessionHandoffProgressNotification extends SessionHandoffProgressNotificationFields {}
+
+interface SessionHandoffProgressNotificationFields {
   /**
    * The callback ID supplied by the handoff requester.
    */
@@ -47773,7 +48226,9 @@ export interface SessionImportCounts {
  * Input for a semantic session import.
  */
 /** @experimental */
-export interface SessionImportRequest {
+export interface SessionImportRequest extends SessionImportRequestFields {}
+
+interface SessionImportRequestFields {
   /**
    * Complete semantic JSONL input.
    */
@@ -47811,7 +48266,9 @@ export interface SessionImportRequest {
  * Result of a semantic session import.
  */
 /** @experimental */
-export interface SessionImportResult {
+export interface SessionImportResult extends SessionImportResultFields {}
+
+interface SessionImportResultFields {
   /**
    * Whether the operation succeeded.
    */
@@ -50045,7 +50502,9 @@ export interface SessionsDeleteRequest {
  * Acknowledges one admitted send to its original in-process SDK owner without completing the turn.
  */
 /** @experimental */
-export interface SessionSendAdmissionRequest {
+export interface SessionSendAdmissionRequest extends SessionSendAdmissionRequestFields {}
+
+interface SessionSendAdmissionRequestFields {
   /**
    * Canonical session that admitted the send.
    */
@@ -51854,7 +52313,9 @@ export interface SessionViewReleaseRequest {
  * Whether this request released its original view retention.
  */
 /** @experimental */
-export interface SessionViewReleaseResult {
+export interface SessionViewReleaseResult extends SessionViewReleaseResultFields {}
+
+interface SessionViewReleaseResultFields {
   /**
    * False for an unknown token, another owner, or a superseded session generation.
    */
@@ -51864,7 +52325,9 @@ export interface SessionViewReleaseResult {
  * One connection-owned view retention for the current session generation.
  */
 /** @experimental */
-export interface SessionViewRetainResult {
+export interface SessionViewRetainResult extends SessionViewRetainResultFields {}
+
+interface SessionViewRetainResultFields {
   /**
    * Opaque retention token owned by this connection and session generation.
    */
@@ -52525,7 +52988,9 @@ export interface SkillResourceSetEnabledRequest {
  * Current runtime skill cache generation.
  */
 /** @experimental */
-export interface SkillsCacheGeneration {
+export interface SkillsCacheGeneration extends SkillsCacheGenerationFields {}
+
+interface SkillsCacheGenerationFields {
   /**
    * Monotonic runtime cache invalidation generation.
    */
@@ -55898,7 +56363,9 @@ export interface UserSettingsBuildRuntimeRequest {
  * Select the canonical settings document without normalizing its contents.
  */
 /** @experimental */
-export interface UserSettingsDocumentRequest {
+export interface UserSettingsDocumentRequest extends UserSettingsDocumentRequestFields {}
+
+interface UserSettingsDocumentRequestFields {
   /**
    * Explicit Copilot configuration directory; omission uses the SDK server's configured home.
    */
@@ -56710,7 +57177,10 @@ export interface UserToolSessionApprovalExtensionPermissionAccess {
  */
 /** @experimental */
 /** @internal */
-export interface UtilityPromptResult {
+export interface UtilityPromptResult extends UtilityPromptResultFields {}
+
+/** @internal */
+interface UtilityPromptResultFields {
   /**
    * Whether generation produced a value.
    */
@@ -57381,7 +57851,9 @@ export interface WorkflowPauseCheckpointRequest {
 }
 
 /** @experimental */
-export interface WorkflowPauseCheckpointResult {
+export interface WorkflowPauseCheckpointResult extends WorkflowPauseCheckpointResultFields {}
+
+interface WorkflowPauseCheckpointResultFields {
   /**
    * Whether this execution attempt must pause or may continue.
    */
@@ -58361,61 +58833,22 @@ export interface McpGitHubAuthPrepareResult {
  * Stable compute identity stored atomically in the canonical settings document.
  */
 /** @experimental */
-export interface HostGetOrCreateComputeIdResult {
-  /**
-   * Existing or newly allocated UUID; malformed existing identities are never replaced.
-   */
-  computeId: string;
-}
+export interface HostGetOrCreateComputeIdResult extends HostComputeIdentityResultFields {}
 /**
  * Select the canonical settings document without normalizing its contents.
  */
 /** @experimental */
-export interface HostGetOrCreateComputeIdRequest {
-  /**
-   * Explicit Copilot configuration directory; omission uses the SDK server's configured home.
-   */
-  configDir?: string | null;
-}
+export interface HostGetOrCreateComputeIdRequest extends UserSettingsDocumentRequestFields {}
 /**
  * The resident session the application has materialized on its own connection.
  */
 /** @experimental */
-export interface HostCreateSessionResult {
-  /**
-   * Runtime session UUID materialized on the application's SDK connection.
-   */
-  sessionId: string;
-}
+export interface HostCreateSessionResult extends HostSessionCreateResultFields {}
 /**
  * One application-owned session handoff, requested by the supervised hosting participant.
  */
 /** @experimental */
-export interface HostCreateSessionRequest {
-  /**
-   * Trusted admission identity supplied by the hosting participant. Required by the runtime before a handoff is admitted.
-   */
-  authentication?: HostSessionAuthentication;
-  /**
-   * Unique identity for this participation, independent of the session lifetime.
-   */
-  handoffId: string;
-  /**
-   * Resume an app-owned durable session instead of creating a new session.
-   */
-  resume?: boolean;
-  /**
-   * For an explicit publication, borrow an existing owning-connection resident
-   * instead of invoking the resume factory. Cold sessions still use the factory.
-   */
-  preferResident?: boolean;
-  /**
-   * Host-selected SDK creation or resume settings, without executable callbacks or tools.
-   */
-  config: {
-    [k: string]: unknown | undefined;
-  };
-}
+export interface HostCreateSessionRequest extends HostSessionCreateRequestFields {}
 /**
  * Empty acknowledgement for a completed host lifecycle operation.
  */
@@ -58425,65 +58858,17 @@ export interface HostReleaseSessionResult {}
  * Ends one participation, not the application's session lifetime.
  */
 /** @experimental */
-export interface HostReleaseSessionRequest {
-  /**
-   * Identity of the participation to release without destroying the session.
-   */
-  handoffId: string;
-}
+export interface HostReleaseSessionRequest extends HostSessionReleaseRequestFields {}
 /**
  * A transport that is ready to accept requests on the existing runtime engine.
  */
 /** @experimental */
-export interface HostTransportsStartResult {
-  /**
-   * Runtime-generated identity, scoped to the owning SDK connection.
-   */
-  transportId: string;
-  /**
-   * Actual TCP socket address. Absent for standard streams.
-   */
-  address?: string;
-}
+export interface HostTransportsStartResult extends HostTransportStartResultFields {}
 /**
  * Starts a transport on the caller's existing runtime host. Requires private admission of the owning native SDK connection.
  */
 /** @experimental */
-export interface HostTransportsStartRequest {
-  /**
-   * Protocol to serve.
-   */
-  protocol: HostTransportProtocol;
-  /**
-   * TCP listener or process standard streams.
-   */
-  transport: HostTransportKind;
-  /**
-   * TCP address. Omitted values bind the IPv4 loopback address.
-   * ACP accepts only loopback addresses. Non-loopback JSON-RPC requires a connection token.
-   */
-  hostname?: string;
-  /**
-   * TCP port. Zero or omission requests an available port.
-   */
-  port?: number;
-  /**
-   * SDK JSON-RPC connection token. Required for non-loopback JSON-RPC listeners; unsupported for ACP.
-   */
-  connectionToken?: string;
-  /**
-   * Required ACP launcher inputs. Omit for JSON-RPC.
-   */
-  acp?: HostAcpTransportOptions;
-  /**
-   * Optional JSON-RPC host bootstrap. Requires the owning native SDK connection.
-   *
-   * @internal
-   *
-   * @internal
-   */
-  bootstrap?: HostJsonRpcBootstrapOptions;
-}
+export interface HostTransportsStartRequest extends HostTransportStartRequestFields {}
 /**
  * Empty acknowledgement for a completed host lifecycle operation.
  */
@@ -58493,12 +58878,7 @@ export interface HostTransportsStopResult {}
  * Selects a transport owned by this SDK connection.
  */
 /** @experimental */
-export interface HostTransportsStopRequest {
-  /**
-   * Runtime-generated identity returned by host.transports.start.
-   */
-  transportId: string;
-}
+export interface HostTransportsStopRequest extends HostTransportRequestFields {}
 /**
  * Empty acknowledgement for a completed host lifecycle operation.
  */
@@ -58508,12 +58888,7 @@ export interface HostTransportsWaitResult {}
  * Selects a transport owned by this SDK connection.
  */
 /** @experimental */
-export interface HostTransportsWaitRequest {
-  /**
-   * Runtime-generated identity returned by host.transports.start.
-   */
-  transportId: string;
-}
+export interface HostTransportsWaitRequest extends HostTransportRequestFields {}
 /**
  * Empty acknowledgement for a completed host lifecycle operation.
  */
@@ -58525,250 +58900,19 @@ export interface HostDisposeResult {}
  * Authentication remains with the live auth owner or the SDK's authentication configuration.
  */
 /** @experimental */
-export interface HostConfigureSessionDefaultsRequest {
-  /**
-   * State and configuration directory. Applied before authentication and settings initialization.
-   */
-  configDirectory?: string;
-  /**
-   * Working directory for host defaults and relative launcher paths; does not change process cwd.
-   */
-  workingDirectory?: string;
-  /**
-   * Consumer integration identity for sessions created by the host.
-   */
-  integrationId?: string;
-  /**
-   * Let the original application configure process telemetry after startup policy resolves.
-   * The runtime queues telemetry until host.configureTelemetry supplies those facts.
-   *
-   * @internal
-   *
-   * @internal
-   */
-  applicationTelemetry?: boolean;
-  /**
-   * Capabilities that the host provides to its sessions.
-   */
-  sessionCapabilities?: string[];
-  /**
-   * Use the runtime's CLI capability defaults unless sessionCapabilities is explicit.
-   *
-   * @internal
-   *
-   * @internal
-   */
-  useCliSessionCapabilities?: boolean;
-  /**
-   * Default extension SDK override. An explicit session path takes precedence, even when invalid.
-   *
-   * @internal
-   *
-   * @internal
-   */
-  extensionSdkPath?: string;
-  /**
-   * Bundled extension SDK path used when the selected session or host override is absent or invalid.
-   *
-   * @internal
-   *
-   * @internal
-   */
-  bundledExtensionSdkPath?: string;
-  /**
-   * Whether the host supports MCP App requests.
-   */
-  mcpAppsRequestEnabled?: boolean;
-  /**
-   * Whether sessions accept instructions from all configured MCP servers.
-   */
-  allowAllMcpServerInstructions?: boolean;
-  /**
-   * Require managed settings even when a session request does not opt in.
-   */
-  requireManagedSettings?: boolean;
-  /**
-   * Hook default for SDK creation and cold resume. Raw sessions.open retains its existing defaults.
-   */
-  sessionLifecycleMode?: SessionLifecycleMode;
-  /**
-   * Persist local sessions that have no user-supplied name.
-   */
-  persistUnnamedSessions?: boolean;
-  /**
-   * Claim existing local storage before reading a resumed session, including resident resumes.
-   */
-  claimSessionOnResume?: boolean;
-  /**
-   * Refuse cold resume when another live process owns the session. Claims before reading history.
-   */
-  rejectResumeOfSessionInUse?: boolean;
-  /**
-   * Resolved host feature flags. Session construction retains caller-specific flags separately.
-   */
-  featureFlags?: JsonValue;
-  /**
-   * Resolved host experimental feature flags.
-   */
-  experimentalFeatureFlags?: JsonValue;
-  /**
-   * Resolved host non-experimental feature flags.
-   */
-  nonExperimentalFeatureFlags?: JsonValue;
-  /**
-   * Host defaults for the session's live feature service, separate from resolved assignments.
-   *
-   * @internal
-   *
-   * @internal
-   */
-  featureFlagConfiguration?: SessionFeatureFlagConfiguration;
-  /**
-   * Explicit host preference for context-management tools.
-   */
-  contextManagementToolsConfigPreference?: boolean;
-  /**
-   * Explicit host preference for subagent context-management tools.
-   */
-  contextManagementToolsSubagentsConfigPreference?: boolean;
-  /**
-   * Audience inputs used by the host's experiment assignment cache.
-   */
-  expAudience?: RuntimeHostExpAudience;
-  /**
-   * Explicit host override for the CONNECTORS flag.
-   */
-  connectorsHostOverride?: boolean;
-  /**
-   * Explicit host override for the managed MCP experiment.
-   */
-  managedMcpExpOverride?: JsonValue;
-  /**
-   * Resolved host value of the MANAGED_MCP_SERVERS flag.
-   */
-  managedMcpHostOverride?: boolean;
-  /**
-   * Host-owned connectors setting, when it replaces the stored user preference.
-   */
-  connectorsHostConfigPreference?: boolean;
-  /**
-   * Host flag-resolution environment, separate from the live credential owner.
-   */
-  connectorFlagEnvironment?: {
-    [k: string]: string | undefined;
-  };
-  /**
-   * Default model family for new sessions.
-   */
-  modelFamily?: string;
-  /**
-   * Host-owned built-in plugin descriptors.
-   */
-  builtinPlugins?: JsonValue[];
-  /**
-   * Additional host plugin descriptors.
-   */
-  additionalPlugins?: JsonValue[];
-  /**
-   * Additional MCP server defaults. Explicit session entries take precedence.
-   */
-  additionalMcpServers?: {
-    [k: string]: unknown | undefined;
-  };
-  /**
-   * Directory that contains host-provided built-in skills.
-   */
-  builtinSkillsDirectory?: string;
-  /**
-   * Optional destination for session event logs.
-   */
-  eventsLogDirectory?: string;
-  /**
-   * Include subagent events in the configured event logs.
-   */
-  eventsLogIncludesSubagents?: boolean;
-  /**
-   * When true, start one best-effort background PowerShell prompt resolution as this configuration is applied.
-   * It has no effect off Windows or when a resolution is already reusable or in flight. False or omitted starts nothing.
-   *
-   * @internal
-   *
-   * @internal
-   */
-  powerShellPromptPrewarm?: boolean;
-  /**
-   * When true, arm the managed MCP policy gate for interactive sessions as this configuration is applied.
-   * Interactive sessions then wait for the managed policy before they start MCP servers. False or omitted changes nothing.
-   *
-   * @internal
-   *
-   * @internal
-   */
-  expectManagedMcpPolicy?: boolean;
-  /**
-   * Additional secret environment variable names. The runtime strips them from shell, MCP,
-   * extension and hook environments, and redacts their values. Applied before host startup.
-   *
-   * @internal
-   *
-   * @internal
-   */
-  additionalEnvVarNamesToFilterFromShellsAndMcp?: string[];
-}
+export interface HostConfigureSessionDefaultsRequest extends RuntimeHostConfigurationFields {}
 /**
  * Application callbacks from the original SDK-owned runtime controller.
  */
 /** @experimental */
 /** @internal */
-export interface HostCallbacksRegisterApplicationRequest {
-  /**
-   * Forward host-driven MCP OAuth store, progress, and authorization requests to this application.
-   */
-  mcpOauth?: boolean;
-  /**
-   * Ask the application to release session-local resources during canonical shutdown.
-   */
-  sessionDisposal?: boolean;
-  /**
-   * Allow memory snapshot requests to the original application.
-   */
-  memorySnapshots?: boolean;
-  /**
-   * Ask the original application to finish its cleanup and final telemetry before runtime shutdown.
-   */
-  shutdown?: boolean;
-  /**
-   * Notify the original application when extension negotiation or configuration settles.
-   */
-  extensionHostStateChanged?: boolean;
-  /**
-   * Ask the original application for its CLI documentation help.
-   */
-  cliDocumentationHelp?: boolean;
-}
+export interface HostCallbacksRegisterApplicationRequest extends HostApplicationCallbacksRegisterRequestFields {}
 /**
  * Application facts for the runtime-owned process telemetry pipeline.
  */
 /** @experimental */
 /** @internal */
-export interface HostConfigureTelemetryRequest {
-  /**
-   * Resolved application telemetry policy and attribution.
-   */
-  options: HostTelemetryOptions;
-  /**
-   * Runtime telemetry service configuration serialized by the host.
-   */
-  hostConfigJson: string;
-  /**
-   * Attach native runtime backtraces to N-API errors for the rest of this process. Defaults to false.
-   *
-   * @internal
-   *
-   * @internal
-   */
-  nativeErrorBacktraces?: boolean;
-}
+export interface HostConfigureTelemetryRequest extends HostTelemetryConfigurationFields {}
 /**
  * Empty acknowledgement for a completed host lifecycle operation.
  */
@@ -58778,76 +58922,17 @@ export interface HostSetSessionCreationPolicyResult {}
  * Private credentials delivered only to a runtime-owned Mission Control hosting participant.
  */
 /** @experimental */
-export interface HostGetEnvironmentCredentialsResult {
-  /**
-   * Current bearer token for the authenticated GitHub identity.
-   */
-  token: string;
-  /**
-   * Hostname of the authenticated GitHub service.
-   */
-  githubHost: string;
-  /**
-   * GitHub API base URL for the authenticated service.
-   */
-  githubApiUrl: string;
-  /**
-   * Mission Control API origin for environment registration and management.
-   */
-  missionControlUrl: string;
-}
+export interface HostGetEnvironmentCredentialsResult extends HostEnvironmentCredentialsFields {}
 /**
  * Normalized listener settings delivered only to the supervised hosting participant.
  */
 /** @experimental */
-export interface HostGetConfigurationResult {
-  /**
-   * Explicit host-wide admission policy. Always supplied by the runtime after validating host.start.
-   */
-  authentication?: HostAuthentication;
-  /**
-   * Normalized local listener settings, absent for relay-only hosts.
-   */
-  localServer?: HostLocalServerConfiguration;
-  /**
-   * Requested GitHub Mission Control registration.
-   */
-  githubEnvironment?: HostGitHubEnvironmentOptions;
-  /**
-   * Whether session materialization is delegated to the owning application.
-   */
-  sessionFactory: boolean;
-  /**
-   * Whether app-owned durable sessions are resumed by the owning application.
-   */
-  resumeFactory: boolean;
-  /**
-   * Initial remote creation policy, independent of application session factories. Defaults to denied when omitted.
-   */
-  allowCreatingNewSessions?: boolean;
-}
+export interface HostGetConfigurationResult extends HostConfigurationFields {}
 /**
  * Private credentials delivered only to a runtime-owned Mission Control hosting participant.
  */
 /** @experimental */
-export interface HostGetAuthenticationCredentialsResult {
-  /**
-   * Current bearer token for the authenticated GitHub identity.
-   */
-  token: string;
-  /**
-   * Hostname of the authenticated GitHub service.
-   */
-  githubHost: string;
-  /**
-   * GitHub API base URL for the authenticated service.
-   */
-  githubApiUrl: string;
-  /**
-   * Mission Control API origin for environment registration and management.
-   */
-  missionControlUrl: string;
-}
+export interface HostGetAuthenticationCredentialsResult extends HostEnvironmentCredentialsFields {}
 /**
  * Empty acknowledgement for a completed host lifecycle operation.
  */
@@ -58862,170 +58947,62 @@ export interface HostReadyResult {}
  * Result of a closed native relay operation.
  */
 /** @experimental */
-export interface RemoteHostsCommandResult {
-  /**
-   * Native operation result; null indicates an absent optional host feature.
-   */
-  value: JsonValue;
-}
+export interface RemoteHostsCommandResult extends RemoteHostCommandResultFields {}
 /**
  * Execute a closed native operation on an owned remote host.
  */
 /** @experimental */
-export interface RemoteHostsCommandRequest {
-  /**
-   * Owned outgoing connection UUID.
-   */
-  hostId: string;
-  /**
-   * AHP session or chat URI; absent only for connection-wide commands.
-   */
-  sessionUri?: string | null;
-  /**
-   * Native engine command; arbitrary protocol methods are not accepted.
-   */
-  command: RemoteHostCommand;
-}
+export interface RemoteHostsCommandRequest extends RemoteHostCommandRequestFields {}
 /**
  * An allocated, inert outgoing connection.
  */
 /** @experimental */
-export interface RemoteHostsCreateResult {
-  /**
-   * Application-selected connection UUID.
-   */
-  hostId: string;
-  /**
-   * Correlation identifier for existing host event consumers.
-   */
-  relayId: number;
-  /**
-   * Canonical initial engine state.
-   */
-  state: JsonValue;
-  /**
-   * Initial effective client identity.
-   */
-  clientId: string;
-}
+export interface RemoteHostsCreateResult extends RemoteHostCreateResultFields {}
 /**
  * Allocate an inert outgoing connection under the calling SDK connection.
  */
 /** @experimental */
-export interface RemoteHostsCreateRequest {
-  /**
-   * Application-generated UUID, also usable to dispose a canceled creation.
-   */
-  hostId: string;
-  /**
-   * The single endpoint this connection may contact.
-   */
-  transport: RemoteHostTransport;
-  /**
-   * Optional stable application client identity for the AHP handshake.
-   */
-  clientId?: string | null;
-  /**
-   * Optional file logger owned by this SDK connection, with its filter and flush boundary.
-   */
-  diagnosticLogId?: string | null;
-}
+export interface RemoteHostsCreateRequest extends RemoteHostCreateRequestFields {}
 /**
  * An outgoing connection's canonical engine snapshot.
  */
 /** @experimental */
-export interface RemoteHostsConnectResult {
-  /**
-   * The runtime engine's revisioned AHP state, not another session model.
-   */
-  state: JsonValue;
-  /**
-   * Effective client identity assigned by the same relay engine.
-   */
-  clientId: string;
-}
+export interface RemoteHostsConnectResult extends RemoteHostStateResultFields {}
 /**
  * Address an outgoing connection owned by this SDK connection.
  */
 /** @experimental */
-export interface RemoteHostsConnectRequest {
-  /**
-   * Outgoing connection UUID returned by create.
-   */
-  hostId: string;
-}
+export interface RemoteHostsConnectRequest extends RemoteHostRequestFields {}
 /**
  * An outgoing connection's canonical engine snapshot.
  */
 /** @experimental */
-export interface RemoteHostsReconnectResult {
-  /**
-   * The runtime engine's revisioned AHP state, not another session model.
-   */
-  state: JsonValue;
-  /**
-   * Effective client identity assigned by the same relay engine.
-   */
-  clientId: string;
-}
+export interface RemoteHostsReconnectResult extends RemoteHostStateResultFields {}
 /**
  * Address an outgoing connection owned by this SDK connection.
  */
 /** @experimental */
-export interface RemoteHostsReconnectRequest {
-  /**
-   * Outgoing connection UUID returned by create.
-   */
-  hostId: string;
-}
+export interface RemoteHostsReconnectRequest extends RemoteHostRequestFields {}
 /**
  * An outgoing connection's canonical engine snapshot.
  */
 /** @experimental */
-export interface RemoteHostsGetStateResult {
-  /**
-   * The runtime engine's revisioned AHP state, not another session model.
-   */
-  state: JsonValue;
-  /**
-   * Effective client identity assigned by the same relay engine.
-   */
-  clientId: string;
-}
+export interface RemoteHostsGetStateResult extends RemoteHostStateResultFields {}
 /**
  * Address an outgoing connection owned by this SDK connection.
  */
 /** @experimental */
-export interface RemoteHostsGetStateRequest {
-  /**
-   * Outgoing connection UUID returned by create.
-   */
-  hostId: string;
-}
+export interface RemoteHostsGetStateRequest extends RemoteHostRequestFields {}
 /**
  * An outgoing connection's canonical engine snapshot.
  */
 /** @experimental */
-export interface RemoteHostsListSessionsResult {
-  /**
-   * The runtime engine's revisioned AHP state, not another session model.
-   */
-  state: JsonValue;
-  /**
-   * Effective client identity assigned by the same relay engine.
-   */
-  clientId: string;
-}
+export interface RemoteHostsListSessionsResult extends RemoteHostStateResultFields {}
 /**
  * Address an outgoing connection owned by this SDK connection.
  */
 /** @experimental */
-export interface RemoteHostsListSessionsRequest {
-  /**
-   * Outgoing connection UUID returned by create.
-   */
-  hostId: string;
-}
+export interface RemoteHostsListSessionsRequest extends RemoteHostRequestFields {}
 /**
  * Completion of an outgoing connection operation with no result.
  */
@@ -59035,72 +59012,27 @@ export interface RemoteHostsDisposeResult {}
  * Address an outgoing connection owned by this SDK connection.
  */
 /** @experimental */
-export interface RemoteHostsDisposeRequest {
-  /**
-   * Outgoing connection UUID returned by create.
-   */
-  hostId: string;
-}
+export interface RemoteHostsDisposeRequest extends RemoteHostRequestFields {}
 /**
  * Independent authentication outcomes; one failure does not hide other outcomes.
  */
 /** @experimental */
-export interface RemoteHostsAuthenticateResourcesResult {
-  /**
-   * One outcome for every resource answered.
-   */
-  resources: RemoteHostResourceAuthentication[];
-}
+export interface RemoteHostsAuthenticateResourcesResult extends RemoteHostAuthenticateResourcesResultFields {}
 /**
  * Authenticate resources using the connection owner's renewable credential.
  */
 /** @experimental */
-export interface RemoteHostsAuthenticateResourcesRequest {
-  /**
-   * Owned outgoing connection UUID.
-   */
-  hostId: string;
-  /**
-   * Additional protected resources to answer alongside advertised requirements.
-   */
-  extraResources?: string[];
-}
+export interface RemoteHostsAuthenticateResourcesRequest extends RemoteHostAuthenticateResourcesRequestFields {}
 /**
  * The created session and the refresh already performed by its owning engine.
  */
 /** @experimental */
-export interface RemoteHostsCreateSessionResult {
-  /**
-   * Newly created AHP session URI.
-   */
-  uri: string;
-  /**
-   * Canonical engine state after creation.
-   */
-  state: JsonValue;
-  /**
-   * Effective client identity after the connection's negotiation.
-   */
-  clientId: string;
-}
+export interface RemoteHostsCreateSessionResult extends RemoteHostCreateSessionResultFields {}
 /**
  * Create a session on the existing remote host.
  */
 /** @experimental */
-export interface RemoteHostsCreateSessionRequest {
-  /**
-   * Owned outgoing connection UUID.
-   */
-  hostId: string;
-  /**
-   * Optional initial prompt, sent exactly once by the owning engine.
-   */
-  text?: string | null;
-  /**
-   * Native AHP session options, including model, provider, directory, and project selection.
-   */
-  options?: JsonValue;
-}
+export interface RemoteHostsCreateSessionRequest extends RemoteHostCreateSessionRequestFields {}
 /**
  * Completion of an outgoing connection operation with no result.
  */
@@ -59110,16 +59042,7 @@ export interface RemoteHostsDeleteSessionResult {}
  * Operate on a session belonging to an owned outgoing connection.
  */
 /** @experimental */
-export interface RemoteHostsDeleteSessionRequest {
-  /**
-   * Owned outgoing connection UUID.
-   */
-  hostId: string;
-  /**
-   * AHP session URI advertised by that connection.
-   */
-  sessionUri: string;
-}
+export interface RemoteHostsDeleteSessionRequest extends RemoteHostSessionRequestFields {}
 /**
  * Completion of an outgoing connection operation with no result.
  */
@@ -59129,16 +59052,7 @@ export interface RemoteHostsSubscribeSessionResult {}
  * Operate on a session belonging to an owned outgoing connection.
  */
 /** @experimental */
-export interface RemoteHostsSubscribeSessionRequest {
-  /**
-   * Owned outgoing connection UUID.
-   */
-  hostId: string;
-  /**
-   * AHP session URI advertised by that connection.
-   */
-  sessionUri: string;
-}
+export interface RemoteHostsSubscribeSessionRequest extends RemoteHostSessionRequestFields {}
 /**
  * Completion of an outgoing connection operation with no result.
  */
@@ -59148,1031 +59062,304 @@ export interface RemoteHostsUnsubscribeSessionResult {}
  * Operate on a session belonging to an owned outgoing connection.
  */
 /** @experimental */
-export interface RemoteHostsUnsubscribeSessionRequest {
-  /**
-   * Owned outgoing connection UUID.
-   */
-  hostId: string;
-  /**
-   * AHP session URI advertised by that connection.
-   */
-  sessionUri: string;
-}
+export interface RemoteHostsUnsubscribeSessionRequest extends RemoteHostSessionRequestFields {}
 /**
  * Current runtime skill cache generation.
  */
 /** @experimental */
-export interface SkillsInvalidateResult {
-  /**
-   * Monotonic runtime cache invalidation generation.
-   */
-  generation: number;
-}
+export interface SkillsInvalidateResult extends SkillsCacheGenerationFields {}
 /**
  * Current runtime skill cache generation.
  */
 /** @experimental */
-export interface SkillsGetCacheGenerationResult {
-  /**
-   * Monotonic runtime cache invalidation generation.
-   */
-  generation: number;
-}
+export interface SkillsGetCacheGenerationResult extends SkillsCacheGenerationFields {}
 /**
  * Result of a semantic session import.
  */
 /** @experimental */
-export interface SessionsImportResult {
-  /**
-   * Whether the operation succeeded.
-   */
-  ok: boolean;
-  /**
-   * Stable operation result code.
-   */
-  code: string;
-  /**
-   * Description of the operation result.
-   */
-  message: string;
-  /**
-   * External session identifier.
-   */
-  externalId?: string | null;
-  /**
-   * Created native session identifier.
-   */
-  sessionId?: string | null;
-  /**
-   * Whether validation ran without persistence.
-   */
-  dryRun: boolean;
-  /**
-   * Prepared or imported record counts.
-   */
-  imported: SessionImportCounts;
-  /**
-   * Input validation diagnostics.
-   */
-  diagnostics: ImportDiagnostic[];
-}
+export interface SessionsImportResult extends SessionImportResultFields {}
 /**
  * Input for a semantic session import.
  */
 /** @experimental */
-export interface SessionsImportRequest {
-  /**
-   * Complete semantic JSONL input.
-   */
-  jsonl: string;
-  /**
-   * Input file path used to resolve relative attachments.
-   */
-  inputPath: string;
-  /**
-   * Absolute fallback directory supplied by the caller.
-   */
-  defaultWorkingDirectory: string;
-  /**
-   * Explicit directory override.
-   */
-  workingDirectory?: string | null;
-  /**
-   * Explicit session name override.
-   */
-  name?: string | null;
-  /**
-   * Identifier of the application that owns the imported session.
-   */
-  clientName?: string | null;
-  /**
-   * Structured client kind used by runtime behavior gates.
-   */
-  clientKind?: string | null;
-  /**
-   * Validate without creating a session.
-   */
-  dryRun?: boolean | null;
-}
+export interface SessionsImportRequest extends SessionImportRequestFields {}
 /**
  * Stored before-generation capture, or null when no capture exists.
  */
 /** @experimental */
-export interface SessionsForgeProposalsWorkspaceBeforeResult {
-  /**
-   * Original path-to-content mapping; an empty map remains distinct from no capture.
-   */
-  contents: {
-    [k: string]: string | undefined;
-  } | null;
-}
+export interface SessionsForgeProposalsWorkspaceBeforeResult extends ForgeProposalWorkspaceBeforeResultFields {}
 /**
  * Proposal identifier whose before-generation capture is requested.
  */
 /** @experimental */
-export interface SessionsForgeProposalsWorkspaceBeforeRequest {
-  /**
-   * Canonical proposal identifier.
-   */
-  id: string;
-}
+export interface SessionsForgeProposalsWorkspaceBeforeRequest extends ForgeProposalWorkspaceBeforeRequestFields {}
 /**
  * Existing ready proposal or completed generation; null for an ineligible automatic generation.
  */
 /** @experimental */
-export interface SessionsForgeProposalsReconcileResult {
-  /**
-   * Canonical proposal selected or completed by reconciliation.
-   */
-  proposal: ForgeProposalRecord | null;
-}
+export interface SessionsForgeProposalsReconcileResult extends ForgeProposalReconcileResultFields {}
 /**
  * Reconciles a generated artifact with the configured canonical store.
  */
 /** @experimental */
-export interface SessionsForgeProposalsReconcileRequest {
-  /**
-   * Repository and branch that own the proposal.
-   */
-  scope: ForgeProposalScope;
-  /**
-   * Existing generation identifier, when generation started earlier.
-   */
-  proposalId?: string;
-  /**
-   * Whether a new generation may start when no existing generation completes.
-   */
-  triggerMode: ForgeProposalTriggerMode;
-  /**
-   * Content-addressed artifact identity.
-   */
-  fingerprint: string;
-  /**
-   * Ordered restoration metadata.
-   */
-  manifest: ForgeProposalManifestEntry[];
-  /**
-   * File-change counts.
-   */
-  summary: ForgeProposalSummary;
-  /**
-   * Original workspace capture for an on-demand generation.
-   */
-  workspaceBeforeByPath?: {
-    [k: string]: string | undefined;
-  };
-}
+export interface SessionsForgeProposalsReconcileRequest extends ForgeProposalReconcileRequestFields {}
 /**
  * Number of generations that the canonical store marked failed.
  */
 /** @experimental */
-export interface SessionsForgeProposalsFailStaleResult {
-  /**
-   * Number of changed proposal rows.
-   */
-  count: number;
-}
+export interface SessionsForgeProposalsFailStaleResult extends ForgeProposalFailStaleResultFields {}
 /**
  * Fails stale generations in one canonical proposal scope.
  */
 /** @experimental */
-export interface SessionsForgeProposalsFailStaleRequest {
-  /**
-   * Repository and branch to inspect.
-   */
-  scope: ForgeProposalScope;
-  /**
-   * Generation age in milliseconds. Defaults to fifteen minutes.
-   */
-  timeoutMs?: number;
-}
+export interface SessionsForgeProposalsFailStaleRequest extends ForgeProposalFailStaleRequestFields {}
 /**
  * Exact binary before-generation capture of one proposal.
  */
 /** @experimental */
 /** @internal */
-export interface SessionsForgeProposalsBinaryBeforeResult {
-  /**
-   * Path-to-base64 capture. Absent when the proposal has no exact capture; an empty map still
-   * marks an exact capture.
-   */
-  contents?: {
-    [k: string]: string | undefined;
-  };
-}
+export interface SessionsForgeProposalsBinaryBeforeResult extends ForgeProposalBinaryBeforeResultFields {}
 /**
  * Proposal identifier whose exact binary before-generation capture is requested.
  */
 /** @experimental */
 /** @internal */
-export interface SessionsForgeProposalsBinaryBeforeRequest {
-  /**
-   * Canonical proposal identifier.
-   */
-  id: string;
-}
+export interface SessionsForgeProposalsBinaryBeforeRequest extends ForgeProposalBinaryBeforeRequestFields {}
 /**
  * Canonical Forge proposals in one scope.
  */
 /** @experimental */
 /** @internal */
-export interface SessionsForgeProposalsListResult {
-  /**
-   * Matching proposals, most recently updated first.
-   */
-  proposals: ForgeProposalRecord[];
-}
+export interface SessionsForgeProposalsListResult extends ForgeProposalListResultFields {}
 /**
  * Lists canonical Forge proposals in one scope.
  */
 /** @experimental */
 /** @internal */
-export interface SessionsForgeProposalsListRequest {
-  /**
-   * Repository and branch to list.
-   */
-  scope: ForgeProposalScope;
-  /**
-   * Statuses to include. Absent or empty includes every status.
-   */
-  statuses?: ForgeProposalStatus[];
-}
+export interface SessionsForgeProposalsListRequest extends ForgeProposalListRequestFields {}
 /**
  * Generating proposal created by the runtime.
  */
 /** @experimental */
 /** @internal */
-export interface SessionsForgeProposalsBeginResult {
-  /**
-   * New proposal in the generating state, with its runtime-assigned identifier.
-   */
-  proposal: ForgeProposalRecord;
-}
+export interface SessionsForgeProposalsBeginResult extends ForgeProposalBeginResultFields {}
 /**
  * Starts an on-demand or automatic Forge proposal generation.
  */
 /** @experimental */
 /** @internal */
-export interface SessionsForgeProposalsBeginRequest {
-  /**
-   * Repository and branch that own the new generation.
-   */
-  scope: ForgeProposalScope;
-  /**
-   * Generation trigger.
-   */
-  triggerMode: ForgeProposalTriggerMode;
-  /**
-   * Original path-to-content workspace capture.
-   */
-  workspaceBeforeByPath?: {
-    [k: string]: string | undefined;
-  };
-  /**
-   * Exact path-to-base64 workspace capture. An empty map still marks an exact capture.
-   */
-  workspaceBinaryBeforeByPath?: {
-    [k: string]: string | undefined;
-  };
-}
+export interface SessionsForgeProposalsBeginRequest extends ForgeProposalBeginRequestFields {}
 /**
  * Whether the canonical store changed the proposal.
  */
 /** @experimental */
 /** @internal */
-export interface SessionsForgeProposalsTransitionResult {
-  /**
-   * False when the proposal does not exist or its status was not expected.
-   */
-  transitioned: boolean;
-}
+export interface SessionsForgeProposalsTransitionResult extends ForgeProposalTransitionResultFields {}
 /**
  * Moves one canonical Forge proposal to another status.
  */
 /** @experimental */
 /** @internal */
-export interface SessionsForgeProposalsTransitionRequest {
-  /**
-   * Canonical proposal identifier.
-   */
-  id: string;
-  /**
-   * New status.
-   */
-  status: ForgeProposalStatus;
-  /**
-   * Current statuses that permit the transition. Absent or empty permits any status.
-   */
-  expectedStatuses?: ForgeProposalStatus[];
-  /**
-   * Failure classification to store with the new status.
-   */
-  failureReason?: string;
-}
+export interface SessionsForgeProposalsTransitionRequest extends ForgeProposalTransitionRequestFields {}
 /**
  * Result of a semantic memory import.
  */
 /** @experimental */
-export interface MemoriesImportResult {
-  /**
-   * Whether every record succeeded or was skipped.
-   */
-  ok: boolean;
-  /**
-   * Stable batch result code.
-   */
-  code: string;
-  /**
-   * Description of the batch outcome.
-   */
-  message: string;
-  /**
-   * Whether validation ran without submission.
-   */
-  dryRun: boolean;
-  /**
-   * Batch outcome counts.
-   */
-  imported: MemoryImportCounts;
-  /**
-   * Input validation diagnostics.
-   */
-  diagnostics: ImportDiagnostic[];
-  /**
-   * Individual outcomes in input order.
-   */
-  records: MemoryImportItemResult[];
-}
+export interface MemoriesImportResult extends MemoryImportResultFields {}
 /**
  * Input for a semantic memory import.
  */
 /** @experimental */
-export interface MemoriesImportRequest {
-  /**
-   * Complete semantic JSONL input.
-   */
-  jsonl: string;
-  /**
-   * Directory used by the memory service.
-   */
-  workingDirectory: string;
-  /**
-   * Validate without submitting records.
-   */
-  dryRun?: boolean | null;
-  /**
-   * Conflict policy, either skip or error.
-   */
-  onConflict?: string | null;
-}
+export interface MemoriesImportRequest extends MemoryImportRequestFields {}
 /**
  * Content after runtime-owned redaction.
  */
 /** @experimental */
-export interface SecretsFilterForHostResult {
-  /**
-   * Redacted content. JSON mode preserves the runtime's JSON serialization behavior.
-   */
-  value: string;
-  /**
-   * Whether the returned content differs from the submitted text.
-   */
-  changed: boolean;
-}
+export interface SecretsFilterForHostResult extends SecretsFilterResultFields {}
 /**
  * Content to redact with the runtime's process filter.
  */
 /** @experimental */
-export interface SecretsFilterForHostRequest {
-  /**
-   * Content to redact. The runtime never returns its registered secret values.
-   */
-  text: string;
-  /**
-   * Content representation. Defaults to plain text.
-   */
-  format?: SecretFilterFormat;
-}
+export interface SecretsFilterForHostRequest extends SecretsFilterRequestFields {}
 /**
  * Session host's working directory and optional repository context.
  */
 /** @experimental */
-export interface GitWorkingDirectoryContextResult {
-  /**
-   * Requested working directory.
-   */
-  cwd: string;
-  /**
-   * Repository working tree root.
-   */
-  gitRoot?: string;
-  /**
-   * Repository identifier from the existing Git owner.
-   */
-  repository?: string;
-  /**
-   * Recognized repository host platform.
-   */
-  hostType?: SessionWorkingDirectoryContextHostType;
-  /**
-   * Repository remote host.
-   */
-  repositoryHost?: string;
-  /**
-   * Current branch, when available.
-   */
-  branch?: string;
-  /**
-   * Default branch, only when requested and available.
-   */
-  defaultBranch?: string;
-  /**
-   * Current HEAD commit, when available.
-   */
-  headCommit?: string;
-  /**
-   * Merge-base commit, when available.
-   */
-  baseCommit?: string;
-}
+export interface GitWorkingDirectoryContextResult extends MetadataGetWorkingDirectoryContextResultFields {}
 /**
  * Provider context and diagnostics for the host.
  */
 /** @experimental */
 /** @internal */
-export interface ProvidersResolveContextResult {
-  /**
-   * Opaque identifier of the configured provider context.
-   */
-  contextId?: string;
-  /**
-   * Whether a provider context was configured.
-   */
-  configured: boolean;
-  /**
-   * Selected model identifier, when present.
-   */
-  modelId?: string;
-  /**
-   * Nonfatal diagnostics.
-   */
-  warnings: string[];
-  /**
-   * Provider configuration errors.
-   */
-  errors: string[];
-  /**
-   * Whether the provider is a GHES provider.
-   */
-  isGhes: boolean;
-  /**
-   * Whether GHES credentials were ignored because offline mode is disabled.
-   */
-  ghesCredentialsIgnoredOfflineOff: boolean;
-}
+export interface ProvidersResolveContextResult extends ProviderContextResolveResultFields {}
 /**
  * Inputs for resolving a host provider context.
  */
 /** @experimental */
 /** @internal */
-export interface ProvidersResolveContextRequest {
-  /**
-   * Path to the host's provider configuration file. Native wire requests can omit this path for environment-only resolution.
-   */
-  path?: string;
-  /**
-   * Whether the host selected the path explicitly.
-   */
-  isExplicitSource: boolean;
-  /**
-   * Model selected by the host, when present.
-   */
-  cliModel?: string;
-  /**
-   * Exact environment snapshot. Omit to read the process environment; an empty map disables ambient discovery.
-   *
-   * @internal
-   *
-   * @internal
-   */
-  environment?: {
-    [k: string]: string | undefined;
-  };
-}
+export interface ProvidersResolveContextRequest extends ProviderContextResolveRequestFields {}
 /**
  * Saved configuration. Reading does not activate, select, or load a model.
  */
 /** @experimental */
-export interface ProvidersConfigReadResult {
-  /**
-   * Providers in saved order.
-   */
-  providers: SavedProviderConfigurationProvider[];
-  /**
-   * Saved model definitions in file order.
-   */
-  models: ProviderModelConfig[];
-}
+export interface ProvidersConfigReadResult extends SavedProviderConfigurationReadResultFields {}
 /**
  * Result of updating shared saved provider settings.
  */
 /** @experimental */
-export interface ProvidersConfigUpdateProviderResult {
-  /**
-   * Name of the provider whose settings were updated.
-   */
-  providerName: string;
-}
+export interface ProvidersConfigUpdateProviderResult extends SavedProviderConfigurationUpdateProviderResultFields {}
 /**
  * Request to replace shared settings for one saved provider.
  */
 /** @experimental */
-export interface ProvidersConfigUpdateProviderRequest {
-  /**
-   * Replacement provider settings. Existing credentials and custom headers are retained; omitted local-model settings are retained.
-   */
-  provider: SavedProviderConfigurationProviderInput;
-  /**
-   * Optional replacement API key. Stored in the OS keychain and never returned.
-   */
-  credential?: string;
-}
+export interface ProvidersConfigUpdateProviderRequest extends SavedProviderConfigurationUpdateProviderRequestFields {}
 /**
  * Result of updating one saved provider model.
  */
 /** @experimental */
-export interface ProvidersConfigUpdateModelResult {
-  /**
-   * Name of the provider that owns the updated model.
-   */
-  providerName: string;
-  /**
-   * Provider-local id of the updated model.
-   */
-  modelId: string;
-}
+export interface ProvidersConfigUpdateModelResult extends SavedProviderConfigurationUpdateModelResultFields {}
 /**
  * Request to replace one saved provider-local model definition.
  */
 /** @experimental */
-export interface ProvidersConfigUpdateModelRequest {
-  /**
-   * Replacement model definition. Its provider and id identify the saved row to replace.
-   */
-  model: ProviderModelConfig;
-}
+export interface ProvidersConfigUpdateModelRequest extends SavedProviderConfigurationUpdateModelRequestFields {}
 /**
  * Result of removing one saved provider model.
  */
 /** @experimental */
-export interface ProvidersConfigRemoveModelResult {
-  /**
-   * True when removing the final model also removed its provider and managed credential.
-   */
-  providerRemoved: boolean;
-}
+export interface ProvidersConfigRemoveModelResult extends SavedProviderConfigurationRemoveModelResultFields {}
 /**
  * Request to remove one saved provider-local model definition.
  */
 /** @experimental */
-export interface ProvidersConfigRemoveModelRequest {
-  /**
-   * Name of the provider that owns the model.
-   */
-  providerName: string;
-  /**
-   * Provider-local model id to remove.
-   */
-  modelId: string;
-}
+export interface ProvidersConfigRemoveModelRequest extends SavedProviderConfigurationRemoveModelRequestFields {}
 /**
  * Result of adding a model to the saved provider configuration.
  */
 /** @experimental */
-export interface ProvidersConfigAddModelResult {
-  /**
-   * True when this operation created the provider row.
-   */
-  providerAdded: boolean;
-}
+export interface ProvidersConfigAddModelResult extends SavedProviderConfigurationAddModelResultFields {}
 /**
  * Request to add a model to the server-owned saved provider configuration.
  */
 /** @experimental */
-export interface ProvidersConfigAddModelRequest {
-  /**
-   * Provider settings to create when this provider is not already saved.
-   */
-  provider: SavedProviderConfigurationProviderInput;
-  /**
-   * Model to add to the provider.
-   */
-  model: ProviderModelConfig;
-  /**
-   * Optional replacement API key. Stored in the OS keychain and never returned.
-   */
-  credential?: string;
-}
+export interface ProvidersConfigAddModelRequest extends SavedProviderConfigurationAddModelRequestFields {}
 /**
  * Snapshot and transient notifications for one connection-owned manager.
  */
 /** @experimental */
-export interface LocalModelsConfigureResult {
-  /**
-   * Revision to acknowledge in the next watch call.
-   */
-  revision: number;
-  /**
-   * Current catalog, machine state, active operations, progress, and notices.
-   */
-  state: LocalModelsView;
-  /**
-   * Transient host notifications since the acknowledged revision.
-   */
-  events: LocalModelsEvent[];
-}
+export interface LocalModelsConfigureResult extends LocalModelsSnapshotFields {}
 /**
  * Snapshot and transient notifications for one connection-owned manager.
  */
 /** @experimental */
-export interface LocalModelsInspectResult {
-  /**
-   * Revision to acknowledge in the next watch call.
-   */
-  revision: number;
-  /**
-   * Current catalog, machine state, active operations, progress, and notices.
-   */
-  state: LocalModelsView;
-  /**
-   * Transient host notifications since the acknowledged revision.
-   */
-  events: LocalModelsEvent[];
-}
+export interface LocalModelsInspectResult extends LocalModelsSnapshotFields {}
 /**
  * Snapshot and transient notifications for one connection-owned manager.
  */
 /** @experimental */
-export interface LocalModelsWatchResult {
-  /**
-   * Revision to acknowledge in the next watch call.
-   */
-  revision: number;
-  /**
-   * Current catalog, machine state, active operations, progress, and notices.
-   */
-  state: LocalModelsView;
-  /**
-   * Transient host notifications since the acknowledged revision.
-   */
-  events: LocalModelsEvent[];
-}
+export interface LocalModelsWatchResult extends LocalModelsSnapshotFields {}
 /**
  * Runtime catalog entry, including installation and inference metadata.
  */
 /** @experimental */
-export interface LocalModelsPrepareResult {
-  /**
-   * Catalog identifier, distinct from the inference selection identifier.
-   */
-  id: string;
-  /**
-   * Model display name.
-   */
-  displayName: string;
-  /**
-   * Exact registry asset identity.
-   */
-  azureMl: LocalModelAzureMlIdentity;
-  /**
-   * Source and display order.
-   */
-  source: LocalModelSource;
-  /**
-   * Default primary filename.
-   */
-  fileName: string;
-  /**
-   * Model publisher display name.
-   */
-  provider: string;
-  /**
-   * Published license name.
-   */
-  license: string;
-  /**
-   * Registry display label.
-   */
-  sourceLabel: string;
-  /**
-   * Published download size, when known.
-   */
-  approximateBytes?: number | null;
-  /**
-   * Published peak installation size, when known.
-   */
-  peakDiskBytes?: number | null;
-  /**
-   * Recommended graphics memory, when published.
-   */
-  approximateVramBytes?: number | null;
-  /**
-   * Inference runtime name.
-   */
-  runtime: string;
-  /**
-   * Whether acquisition installs the inference runtime.
-   */
-  runtimeProvisioned?: boolean | null;
-  /**
-   * Stable BYOK provider name.
-   */
-  providerName: string;
-  /**
-   * Provider-qualified selection identifier.
-   */
-  selectionId?: string | null;
-  /**
-   * Catalog lifecycle category.
-   */
-  lifecycle?: string | null;
-  /**
-   * Published inference options, preserved without mutation.
-   */
-  serveOptions: LocalModelJsonValue;
-  /**
-   * Published token limits.
-   */
-  limits: LocalModelLimits;
-  /**
-   * Whether the model supports tool calls.
-   */
-  supportsToolCalls: boolean;
-  /**
-   * Automatic registration metadata, when applicable.
-   */
-  autoLocal?: LocalModelAutoRegistration | null;
-  /**
-   * Registry metadata, preserved without mutation.
-   */
-  metadata: LocalModelJsonValue;
-}
+export interface LocalModelsPrepareResult extends LocalModelDescriptorFields {}
 /**
  * A model returned by this connection's catalog.
  */
 /** @experimental */
-export interface LocalModelsPrepareRequest {
-  /**
-   * Model whose acquisition or registration the runtime manages.
-   */
-  model: LocalModelDescriptor;
-}
+export interface LocalModelsPrepareRequest extends LocalModelsModelRequestFields {}
 /**
  * A model returned by this connection's catalog.
  */
 /** @experimental */
-export interface LocalModelsDeleteModelRequest {
-  /**
-   * Model whose acquisition or registration the runtime manages.
-   */
-  model: LocalModelDescriptor;
-}
+export interface LocalModelsDeleteModelRequest extends LocalModelsModelRequestFields {}
 /**
  * Identifier of a job or notice owned by this connection.
  */
 /** @experimental */
-export interface LocalModelsCancelRequest {
-  /**
-   * Catalog identifier. Identifiers from another connection confer no access.
-   */
-  modelId: string;
-}
+export interface LocalModelsCancelRequest extends LocalModelsModelIdRequestFields {}
 /**
  * Identifier of a job or notice owned by this connection.
  */
 /** @experimental */
-export interface LocalModelsDismissNoticeRequest {
-  /**
-   * Catalog identifier. Identifiers from another connection confer no access.
-   */
-  modelId: string;
-}
+export interface LocalModelsDismissNoticeRequest extends LocalModelsModelIdRequestFields {}
 /**
  * Identifies a file logger owned by the originating SDK connection generation.
  */
 /** @experimental */
-export interface LoggingFileOpenResult {
-  /**
-   * Opaque identifier returned by logging.file.open.
-   */
-  logId: string;
-}
+export interface LoggingFileOpenResult extends FileLogResourceFields {}
 /**
  * Opens the exact output target granted by the native host, never a request-selected path.
  */
 /** @experimental */
-export interface LoggingFileOpenRequest {
-  /**
-   * Explicit verbosity. If absent, the runtime applies its debug environment and default level.
-   */
-  level?: FileLogLevel;
-  /**
-   * Additional environment variable names that enable debug output when set to true or 1.
-   */
-  debugEnvironmentVariables?: string[];
-  /**
-   * Additional secrets registered with the shared process filter before any log write.
-   */
-  secretValues?: string[];
-}
+export interface LoggingFileOpenRequest extends FileLogOpenRequestFields {}
 /**
  * Appends a redacted record to an owned file logger.
  */
 /** @experimental */
-export interface LoggingFileWriteRequest {
-  /**
-   * Opaque connection-owned logger identifier.
-   */
-  logId: string;
-  /**
-   * Operation whose level and category the runtime applies.
-   */
-  operation: FileLogOperation;
-  /**
-   * Text to redact and append. Use an empty string for endGroup.
-   */
-  message: string;
-  /**
-   * Optional verbosity, with the runtime's existing group-level semantics.
-   */
-  groupLevel?: FileLogLevel;
-}
+export interface LoggingFileWriteRequest extends FileLogWriteRequestFields {}
 /**
  * Identifies a file logger owned by the originating SDK connection generation.
  */
 /** @experimental */
-export interface LoggingFileFlushRequest {
-  /**
-   * Opaque identifier returned by logging.file.open.
-   */
-  logId: string;
-}
+export interface LoggingFileFlushRequest extends FileLogResourceFields {}
 /**
  * Identifies a file logger owned by the originating SDK connection generation.
  */
 /** @experimental */
-export interface LoggingFileCloseRequest {
-  /**
-   * Opaque identifier returned by logging.file.open.
-   */
-  logId: string;
-}
+export interface LoggingFileCloseRequest extends FileLogResourceFields {}
 /**
  * The AHP companion log of an owned process log.
  */
 /** @experimental */
 /** @internal */
-export interface LoggingFileAhpPathResult {
-  /**
-   * The companion file, once its writer has created it. Absent before then and after close.
-   */
-  path?: string;
-}
+export interface LoggingFileAhpPathResult extends FileLogAhpPathResultFields {}
 /**
  * Identifies a file logger owned by the originating SDK connection generation.
  */
 /** @experimental */
-export interface LoggingFileAhpPathRequest {
-  /**
-   * Opaque identifier returned by logging.file.open.
-   */
-  logId: string;
-}
+export interface LoggingFileAhpPathRequest extends FileLogResourceFields {}
 /**
  * Forwards the runtime's own `tracing` records to the calling host.
  */
 /** @experimental */
 /** @internal */
-export interface LoggingRuntimeForwardRequest {
-  /**
-   * The most verbose record level to forward when forwarding starts.
-   */
-  maxLevel: FileLogLevel;
-}
+export interface LoggingRuntimeForwardRequest extends RuntimeLogForwardRequestFields {}
 /**
  * A session created at the remote source and its refreshed connection snapshot.
  */
 /** @experimental */
-export interface AhpConnectionsCreateSessionResult {
-  /**
-   * Remote AHP session URI.
-   */
-  uri: string;
-  /**
-   * Connection state after the source refreshed its catalog.
-   */
-  stateJson: string;
-}
+export interface AhpConnectionsCreateSessionResult extends AhpConnectionCreateSessionResultFields {}
 /**
  * Creates a session at the remote source, not a local SDK attachment.
  */
 /** @experimental */
-export interface AhpConnectionsCreateSessionRequest {
-  /**
-   * Owned outgoing connection identifier.
-   */
-  connectionId: string;
-  /**
-   * Optional initial turn text.
-   */
-  text?: string | null;
-  /**
-   * Source-side creation options.
-   */
-  options?: AhpConnectionSessionOptions | null;
-}
+export interface AhpConnectionsCreateSessionRequest extends AhpConnectionCreateSessionRequestFields {}
 /**
  * The selected source catalog row.
  */
 /** @experimental */
-export interface AhpConnectionsSelectSessionResult {
-  /**
-   * Serialized AHP session summary, or null when no row matches.
-   */
-  summaryJson: string | null;
-}
+export interface AhpConnectionsSelectSessionResult extends AhpConnectionSelectSessionResultFields {}
 /**
  * Selects a remote source session without opening a session subscription.
  */
 /** @experimental */
-export interface AhpConnectionsSelectSessionRequest {
-  /**
-   * Owned outgoing connection identifier.
-   */
-  connectionId: string;
-  /**
-   * Optional session identifier. Omission selects the host's default session.
-   */
-  sessionId?: string | null;
-}
+export interface AhpConnectionsSelectSessionRequest extends AhpConnectionSelectSessionRequestFields {}
 /**
  * Disposes a remote source session for every attached client.
  */
 /** @experimental */
-export interface AhpConnectionsDisposeSessionRequest {
-  /**
-   * Owned outgoing connection identifier.
-   */
-  connectionId: string;
-  /**
-   * Remote AHP session URI.
-   */
-  sessionUri: string;
-}
+export interface AhpConnectionsDisposeSessionRequest extends AhpConnectionDisposeSessionRequestFields {}
 /**
  * The connection's current protocol snapshot and negotiated client identity.
  */
 /** @experimental */
-export interface AhpConnectionsCreateResult {
-  /**
-   * Opaque connection identifier scoped to the originating SDK connection.
-   */
-  connectionId: string;
-  /**
-   * Serialized AHP relay state, including its monotonic revision.
-   */
-  stateJson: string;
-  /**
-   * Effective client identity, including any Mission Control assignment.
-   */
-  clientId: string;
-}
+export interface AhpConnectionsCreateResult extends AhpConnectionStateResultFields {}
 /**
  * Creates an inert outgoing connection under the named owned session's account, else the caller's original auth owner or server auth context.
  */
 /** @experimental */
-export interface AhpConnectionsCreateRequest {
-  /**
-   * The one transport this connection uses.
-   */
-  transport: AhpConnectionTransport;
-  /**
-   * Optional stable client identity. Omission uses Mission Control's assigned identity or the engine default.
-   */
-  clientId?: string | null;
-  /**
-   * Optional connection-owned diagnostic log created before authentication.
-   */
-  logId?: string | null;
-  /**
-   * A session this SDK connection owns. Its account supplies the GitHub credential. Omission selects the original owner or server auth context.
-   *
-   * @internal
-   *
-   * @internal
-   */
-  sessionId?: string | null;
-}
+export interface AhpConnectionsCreateRequest extends AhpConnectionCreateRequestFields {}
 /**
  * A registered runtime session and its independent attachment lease.
  * Read session.remote.readProjection before using host state.
@@ -60180,250 +59367,92 @@ export interface AhpConnectionsCreateRequest {
  * Release the lease if initialization fails.
  */
 /** @experimental */
-export interface AhpConnectionsAttachSessionResult {
-  /**
-   * Runtime identity, distinct from the host's AHP URI.
-   */
-  sessionId: string;
-  /**
-   * Lease for independent facade teardown on this SDK connection.
-   */
-  attachmentId: string;
-  /**
-   * Host metadata used for the SDK attachment.
-   */
-  metadata: AhpSessionMetadata;
-}
+export interface AhpConnectionsAttachSessionResult extends AhpSessionAttachResultFields {}
 /**
  * Attaches a runtime session facade to an existing AHP session.
  */
 /** @experimental */
-export interface AhpConnectionsAttachSessionRequest {
-  /**
-   * Connection returned by ahp.connections.create, owned by this caller.
-   */
-  connectionId: string;
-  /**
-   * Session URI advertised by that connection's host.
-   */
-  sessionUri: string;
-  /**
-   * Serialized session options. The runtime retains its existing auth owner.
-   */
-  optionsJson: string;
-  /**
-   * Controller working directory used only by local UI services.
-   */
-  processWorkingDirectory: string;
-  /**
-   * Controller feature service configuration, without live native handles.
-   */
-  featureFlagServiceJson: string;
-}
+export interface AhpConnectionsAttachSessionRequest extends AhpSessionAttachRequestFields {}
 /**
  * Releases this caller's runtime facade without disposing the host's session.
  */
 /** @experimental */
-export interface AhpConnectionsDetachSessionRequest {
-  /**
-   * Runtime session identity returned by ahp.connections.attachSession.
-   */
-  sessionId: string;
-  /**
-   * Lease returned to this facade by attachSession.
-   */
-  attachmentId: string;
-}
+export interface AhpConnectionsDetachSessionRequest extends AhpSessionDetachRequestFields {}
 /**
  * The connection's current protocol snapshot and negotiated client identity.
  */
 /** @experimental */
-export interface AhpConnectionsConnectResult {
-  /**
-   * Opaque connection identifier scoped to the originating SDK connection.
-   */
-  connectionId: string;
-  /**
-   * Serialized AHP relay state, including its monotonic revision.
-   */
-  stateJson: string;
-  /**
-   * Effective client identity, including any Mission Control assignment.
-   */
-  clientId: string;
-}
+export interface AhpConnectionsConnectResult extends AhpConnectionStateResultFields {}
 /**
  * Selects an outgoing connection owned by this SDK connection.
  */
 /** @experimental */
-export interface AhpConnectionsConnectRequest {
-  /**
-   * Opaque identifier returned by ahp.connections.create.
-   */
-  connectionId: string;
-}
+export interface AhpConnectionsConnectRequest extends AhpConnectionRequestFields {}
 /**
  * The connection's current protocol snapshot and negotiated client identity.
  */
 /** @experimental */
-export interface AhpConnectionsReconnectResult {
-  /**
-   * Opaque connection identifier scoped to the originating SDK connection.
-   */
-  connectionId: string;
-  /**
-   * Serialized AHP relay state, including its monotonic revision.
-   */
-  stateJson: string;
-  /**
-   * Effective client identity, including any Mission Control assignment.
-   */
-  clientId: string;
-}
+export interface AhpConnectionsReconnectResult extends AhpConnectionStateResultFields {}
 /**
  * Selects an outgoing connection owned by this SDK connection.
  */
 /** @experimental */
-export interface AhpConnectionsReconnectRequest {
-  /**
-   * Opaque identifier returned by ahp.connections.create.
-   */
-  connectionId: string;
-}
+export interface AhpConnectionsReconnectRequest extends AhpConnectionRequestFields {}
 /**
  * The connection's current protocol snapshot and negotiated client identity.
  */
 /** @experimental */
-export interface AhpConnectionsRefreshResult {
-  /**
-   * Opaque connection identifier scoped to the originating SDK connection.
-   */
-  connectionId: string;
-  /**
-   * Serialized AHP relay state, including its monotonic revision.
-   */
-  stateJson: string;
-  /**
-   * Effective client identity, including any Mission Control assignment.
-   */
-  clientId: string;
-}
+export interface AhpConnectionsRefreshResult extends AhpConnectionStateResultFields {}
 /**
  * Selects an outgoing connection owned by this SDK connection.
  */
 /** @experimental */
-export interface AhpConnectionsRefreshRequest {
-  /**
-   * Opaque identifier returned by ahp.connections.create.
-   */
-  connectionId: string;
-}
+export interface AhpConnectionsRefreshRequest extends AhpConnectionRequestFields {}
 /**
  * Authenticates pending protected resources with the connection's renewable credential source.
  */
 /** @experimental */
-export interface AhpConnectionsAuthenticateRequest {
-  /**
-   * Opaque connection identifier.
-   */
-  connectionId: string;
-  /**
-   * Additional resources to authenticate. An omitted list is empty.
-   */
-  extraResources?: string[];
-}
+export interface AhpConnectionsAuthenticateRequest extends AhpConnectionAuthenticateRequestFields {}
 /**
  * Events admitted for this connection, in protocol order.
  */
 /** @experimental */
-export interface AhpConnectionsReadEventsResult {
-  /**
-   * The next queued events. Empty only after disposal.
-   */
-  events: AhpConnectionEvent[];
-}
+export interface AhpConnectionsReadEventsResult extends AhpConnectionReadEventsResultFields {}
 /**
  * Selects an outgoing connection owned by this SDK connection.
  */
 /** @experimental */
-export interface AhpConnectionsReadEventsRequest {
-  /**
-   * Opaque identifier returned by ahp.connections.create.
-   */
-  connectionId: string;
-}
+export interface AhpConnectionsReadEventsRequest extends AhpConnectionRequestFields {}
 /**
  * Selects an outgoing connection owned by this SDK connection.
  */
 /** @experimental */
-export interface AhpConnectionsDisposeRequest {
-  /**
-   * Opaque identifier returned by ahp.connections.create.
-   */
-  connectionId: string;
-}
+export interface AhpConnectionsDisposeRequest extends AhpConnectionRequestFields {}
 /**
  * Identifies a diagnostic log owned by the originating SDK connection.
  */
 /** @experimental */
-export interface AhpConnectionLogsOpenResult {
-  /**
-   * Opaque identifier returned by ahp.connectionLogs.open.
-   */
-  logId: string;
-}
+export interface AhpConnectionLogsOpenResult extends AhpConnectionLogRequestFields {}
 /**
  * Opens a diagnostic log before outgoing authentication starts.
  */
 /** @experimental */
-export interface AhpConnectionLogsOpenRequest {
-  /**
-   * Absolute destination for the connection log.
-   */
-  path: string;
-  /**
-   * Serialized environment metadata for the log header.
-   */
-  environmentJson: string;
-  /**
-   * Initial values to redact, in addition to the runtime's live secret filter.
-   */
-  secretValues: string[];
-}
+export interface AhpConnectionLogsOpenRequest extends AhpConnectionLogOpenRequestFields {}
 /**
  * Appends a redacted diagnostic message to a connection log.
  */
 /** @experimental */
-export interface AhpConnectionLogsWriteRequest {
-  /**
-   * Opaque connection-owned log identifier.
-   */
-  logId: string;
-  /**
-   * Diagnostic text to redact and append.
-   */
-  message: string;
-}
+export interface AhpConnectionLogsWriteRequest extends AhpConnectionLogWriteRequestFields {}
 /**
  * Identifies a diagnostic log owned by the originating SDK connection.
  */
 /** @experimental */
-export interface AhpConnectionLogsFlushRequest {
-  /**
-   * Opaque identifier returned by ahp.connectionLogs.open.
-   */
-  logId: string;
-}
+export interface AhpConnectionLogsFlushRequest extends AhpConnectionLogRequestFields {}
 /**
  * Identifies a diagnostic log owned by the originating SDK connection.
  */
 /** @experimental */
-export interface AhpConnectionLogsCloseRequest {
-  /**
-   * Opaque identifier returned by ahp.connectionLogs.open.
-   */
-  logId: string;
-}
+export interface AhpConnectionLogsCloseRequest extends AhpConnectionLogRequestFields {}
 /**
  * The effective sandbox settings, with every unset value resolved to its default.
  */
@@ -60439,119 +59468,37 @@ export interface SandboxSettingsApplyDefaultsResult {
  */
 /** @experimental */
 /** @internal */
-export interface SandboxGetPolicyPresentationResult {
-  /**
-   * Whether the effective policy permits a session opt-out.
-   */
-  allowsOptOut: boolean;
-  /**
-   * Notice used when the user declines an advisory managed floor.
-   */
-  advisoryFloorDeclinedNotice: string;
-  /**
-   * Notice when managed policy overrides an explicit flag.
-   */
-  flagOverriddenByPolicyNotice?: string;
-  /**
-   * Notice when managed policy enables the sandbox.
-   */
-  managedFloorNotice?: string;
-}
+export interface SandboxGetPolicyPresentationResult extends SandboxPolicyPresentationResultFields {}
 /**
  * Policy values a host needs to describe the effective sandbox.
  */
 /** @experimental */
 /** @internal */
-export interface SandboxGetPolicyPresentationRequest {
-  /**
-   * Effective sandbox configuration, after managed composition.
-   */
-  config: JsonValue;
-  /**
-   * Explicit sandbox flag, before feature gating.
-   */
-  sandboxFlag?: boolean;
-  /**
-   * Saved user preference before the managed floor applies.
-   */
-  userSandboxEnabled?: boolean;
-  /**
-   * Whether managed policy requires the sandbox.
-   */
-  managedRequiresSandbox?: boolean;
-  /**
-   * Whether unresolved policy enabled the fail-closed sandbox floor.
-   */
-  enabledByUndeterminedPolicy?: boolean;
-  /**
-   * Whether the managed policy remains unresolved.
-   */
-  policyUndetermined?: boolean;
-  /**
-   * Whether managed policy allows an individual command bypass.
-   */
-  allowBypass?: boolean;
-}
+export interface SandboxGetPolicyPresentationRequest extends SandboxPolicyPresentationParamsFields {}
 /**
  * How shell commands start under the managed learning policy.
  */
 /** @experimental */
 /** @internal */
-export interface SandboxGetLearningModeStartResult {
-  /**
-   * Whether the host can allow and record denials.
-   */
-  relaxed: boolean;
-  /**
-   * Explanation when the host cannot apply the managed learning policy.
-   */
-  notice?: string;
-}
+export interface SandboxGetLearningModeStartResult extends SandboxLearningModeStartResultFields {}
 /**
  * Effective sandbox and managed policy used for the learning-mode probe.
  */
 /** @experimental */
 /** @internal */
-export interface SandboxGetLearningModeStartRequest {
-  /**
-   * Effective sandbox configuration.
-   */
-  config: JsonValue;
-  /**
-   * Authoritative managed sandbox floor.
-   */
-  managedSandbox?: JsonValue;
-}
+export interface SandboxGetLearningModeStartRequest extends SandboxLearningModeStartParamsFields {}
 /**
  * One sandbox value to normalize before saving it.
  */
 /** @experimental */
 /** @internal */
-export interface SandboxNormalizeInputRequest {
-  /**
-   * Runtime rule to apply.
-   */
-  kind: SandboxInputKind;
-  /**
-   * User-entered value.
-   */
-  value: string;
-}
+export interface SandboxNormalizeInputRequest extends SandboxNormalizeInputParamsFields {}
 /**
  * Sandbox configurations to compare under runtime identity rules.
  */
 /** @experimental */
 /** @internal */
-export interface SandboxConfigsEqualRequest {
-  /**
-   * Previous configuration. Absent means no sandbox.
-   */
-  a?: JsonValue;
-  /**
-   * New configuration. Absent means no sandbox.
-   */
-  b?: JsonValue;
-}
+export interface SandboxConfigsEqualRequest extends SandboxConfigsEqualParamsFields {}
 /**
  * The stored user settings document, keyed by setting name.
  */
@@ -60606,117 +59553,28 @@ export interface FeatureFlagsResolveResult {
  * Ordered managed permission verdicts and the supplied policy's fail-closed posture.
  */
 /** @experimental */
-export interface ManagedSettingsPermissionsEvaluateResult {
-  /**
-   * One verdict per input operation, in the same order, including duplicates.
-   */
-  results: ManagedPermissionEvaluation[];
-  /**
-   * Managed permission policy could not be determined; every operation is denied.
-   */
-  failClosed: boolean;
-}
+export interface ManagedSettingsPermissionsEvaluateResult extends ManagedPermissionsEvaluateResultFields {}
 /**
  * Managed policy context and ordered operations for pure, sessionless evaluation.
  */
 /** @experimental */
-export interface ManagedSettingsPermissionsEvaluateRequest {
-  /**
-   * Trusted, reusable managed permission policy snapshot; no policy is discovered during evaluation.
-   */
-  context: ManagedPermissionsContext;
-  /**
-   * Operations to evaluate, preserving input order and duplicates. An empty batch is valid.
-   */
-  operations: ManagedPermissionOperation[];
-}
+export interface ManagedSettingsPermissionsEvaluateRequest extends ManagedPermissionsEvaluateRequestFields {}
 /**
  * Editor identity for the trusted host's process-wide usage attribution.
  */
 /** @experimental */
 /** @internal */
-export interface TelemetrySetHostEditorAttributionRequest {
-  /**
-   * Editor name from negotiated protocol metadata. Omission clears attribution.
-   */
-  editorName?: string;
-  /**
-   * Editor version from negotiated protocol metadata.
-   */
-  editorVersion?: string;
-}
+export interface TelemetrySetHostEditorAttributionRequest extends HostEditorAttributionRequestFields {}
 /**
  * Selection facts without mutating the session.
  */
 /** @experimental */
-export interface ModelsResolveSelectionResult {
-  /**
-   * Resolved model ID, if available.
-   */
-  modelId?: string;
-  /**
-   * Resolved provider ID, if available.
-   */
-  providerId?: string;
-  /**
-   * Source of the selected model.
-   */
-  source: string;
-}
+export interface ModelsResolveSelectionResult extends ModelResolveSelectionResultFields {}
 /**
  * Captured host inputs for resolving a session's selected model.
  */
 /** @experimental */
-export interface ModelsResolveSelectionRequest {
-  /**
-   * Explicit command-line selection.
-   */
-  cliModel?: string;
-  /**
-   * The captured catalog, or absent when no catalog was loaded.
-   */
-  models?: ModelResolveSelectionCatalogEntry[];
-  /**
-   * The calling host's provider context identity.
-   */
-  providerContextId?: string;
-  /**
-   * The calling host's staff status.
-   */
-  isStaff?: boolean;
-  /**
-   * Whether Auto is available.
-   */
-  autoAvailable: boolean;
-  /**
-   * The model selection captured before resolution.
-   */
-  current: ModelResolveSelectionCurrent;
-  /**
-   * The effective user settings snapshot.
-   */
-  settings: ModelResolveSelectionSettings;
-  /**
-   * Whether the GPT default experiment is enabled.
-   */
-  gptDefaultEnabled: boolean;
-  /**
-   * The session model experiment assignment.
-   */
-  sessionModelOverride?: string;
-  /**
-   * Provider model IDs in discovery order.
-   */
-  providerDiscoveredModelIds?: string[];
-  /**
-   * Composed startup mode for a fresh session with a managed model.
-   */
-  managedModelDefaultMode?: string;
-  /**
-   * The calling host's model environment snapshot.
-   */
-  environment: ModelResolveSelectionEnvironment;
-}
+export interface ModelsResolveSelectionRequest extends ModelResolveSelectionRequestFields {}
 
 /** @experimental */
 export interface ModelsListTokenPriceUnitsRequest {
@@ -60741,124 +59599,33 @@ export interface ModelsListTokenPriceUnitsRequest {
  * Default selection facts. Resolution does not change the session or persisted settings.
  */
 /** @experimental */
-export interface ModelsResolveDefaultResult {
-  /**
-   * Resolved model, omitted when no supported default exists.
-   */
-  modelId?: string;
-  /**
-   * Provider identity attached to the resolved saved selection.
-   */
-  providerId?: string;
-  /**
-   * Reasoning effort to restore. Null explicitly clears an agent override.
-   */
-  reasoningEffort: string | null;
-  /**
-   * Resolver source annotation, distinct from a later model-switch source.
-   */
-  source: string;
-  /**
-   * Nonfatal selection warning. The runtime also logs resolver diagnostics.
-   */
-  warning?: string;
-}
+export interface ModelsResolveDefaultResult extends ModelResolveDefaultResultFields {}
 /**
  * Host inputs for resolving the default model without retaining an agent's selection.
  */
 /** @experimental */
-export interface ModelsResolveDefaultRequest {
-  /**
-   * Original local attachment, supplied only by the trusted CLI bridge.
-   */
-  attachId?: number;
-  /**
-   * Settings paths and host environment, read afresh for this request.
-   */
-  settingsContext: ModelPickerSettingsContext;
-  /**
-   * Explicit command-line selection, when present.
-   */
-  cliModel?: string;
-  /**
-   * The caller's exact catalog snapshot, in its original order.
-   * An unavailable catalog must be an empty array, not a cached session catalog.
-   */
-  models: ModelDefaultResolutionCatalogEntry[];
-  /**
-   * Staff status captured by the host. Missing status means false.
-   */
-  isStaff?: boolean;
-  /**
-   * Whether the session currently permits Auto as a fallback.
-   */
-  autoAvailable: boolean;
-  /**
-   * The host's current GPT-default experiment evaluation.
-   */
-  gptDefaultEnabled: boolean;
-}
+export interface ModelsResolveDefaultRequest extends ModelResolveDefaultRequestFields {}
 /**
  * Selects the controller's local session projection for an Auto picker read.
  */
 /** @experimental */
 /** @internal */
-export interface ModelsHostAutoAvailabilityRequest {
-  /**
-   * Session identifier in the controller's runtime.
-   */
-  sessionId: string;
-}
+export interface ModelsHostAutoAvailabilityRequest extends ModelHostAutoAvailabilityRequestFields {}
 /**
  * Eligible Azure ML model version and its provider metadata.
  */
 /** @experimental */
-export interface AzureMlLatestResult {
-  /**
-   * Registry that owns this model version.
-   */
-  registry: AzureMlRegistry;
-  /**
-   * Stable model-family name.
-   */
-  name: string;
-  /**
-   * Exact published model version.
-   */
-  version: string;
-  /**
-   * Validated Windows ML requirements.
-   */
-  profile: AzureMlProfile;
-  /**
-   * Provider metadata retained for registration.
-   */
-  metadata: JsonValue;
-}
+export interface AzureMlLatestResult extends AzureMlModelFields {}
 /**
  * Opaque handle to a connection-owned family mutation interval.
  */
 /** @experimental */
-export interface AzureMlAcquireFamilyResult {
-  /**
-   * Server-generated handle, valid only on the originating SDK connection.
-   */
-  leaseId: string;
-}
+export interface AzureMlAcquireFamilyResult extends AzureMlFamilyLeaseResultFields {}
 /**
  * Identifies a family in the server's Azure ML model library.
  */
 /** @experimental */
-export interface AzureMlAcquireFamilyRequest {
-  /**
-   * Registry that owns the model family.
-   */
-  registry: AzureMlRegistry;
-  /**
-   * Exact model-family name.
-   */
-  name: string;
-}
+export interface AzureMlAcquireFamilyRequest extends AzureMlFamilyRequestFields {}
 /**
  * Empty acknowledgement for a completed host lifecycle operation.
  */
@@ -60868,40 +59635,17 @@ export interface AzureMlReleaseFamilyResult {}
  * Releases a family mutation interval owned by this SDK connection.
  */
 /** @experimental */
-export interface AzureMlReleaseFamilyRequest {
-  /**
-   * Server-generated handle from `azureMl.acquireFamily`.
-   */
-  leaseId: string;
-  /**
-   * Registry that owns the acquired family.
-   */
-  registry: AzureMlRegistry;
-  /**
-   * Exact model-family name.
-   */
-  name: string;
-}
+export interface AzureMlReleaseFamilyRequest extends AzureMlFamilyReleaseRequestFields {}
 /**
  * Selects an active connection-owned download.
  */
 /** @experimental */
-export interface AzureMlStatusRequest {
-  /**
-   * Identifier supplied when this connection started the download.
-   */
-  requestId: string;
-}
+export interface AzureMlStatusRequest extends AzureMlDownloadIdRequestFields {}
 /**
  * Selects an active connection-owned download.
  */
 /** @experimental */
-export interface AzureMlCancelRequest {
-  /**
-   * Identifier supplied when this connection started the download.
-   */
-  requestId: string;
-}
+export interface AzureMlCancelRequest extends AzureMlDownloadIdRequestFields {}
 /**
  * Empty acknowledgement for a completed host lifecycle operation.
  */
@@ -60911,478 +59655,113 @@ export interface AzureMlDiscardResult {}
  * Result of adding a model to the saved provider configuration.
  */
 /** @experimental */
-export interface ProvidersSourceAddModelResult {
-  /**
-   * True when this operation created the provider row.
-   */
-  providerAdded: boolean;
-}
+export interface ProvidersSourceAddModelResult extends SavedProviderConfigurationAddModelResultFields {}
 /**
  * Saves through the exact authenticated local attachment that discovered a model.
  */
 /** @experimental */
-export interface ProvidersSourceAddModelRequest {
-  /**
-   * Session whose owning server receives the save.
-   */
-  sessionId: string;
-  /**
-   * Original authenticated local attachment, not a replacement with the same session id.
-   */
-  attachId: number;
-  /**
-   * The ordinary server-owned save request, without a caller-selected destination.
-   */
-  configuration: SavedProviderConfigurationAddModelRequest;
-}
+export interface ProvidersSourceAddModelRequest extends AttachedProviderConfigurationAddModelRequestFields {}
 /**
  * Whether the OS keychain accepted the saved MCP credential.
  */
 /** @experimental */
-export interface McpSecretsSaveResult {
-  /**
-   * True for keychain storage; false for the existing file backend.
-   */
-  usedKeychain: boolean;
-}
+export interface McpSecretsSaveResult extends McpSecretSaveResultFields {}
 /**
  * A legacy MCP configuration credential to persist in the host's secret store.
  */
 /** @experimental */
-export interface McpSecretsSaveRequest {
-  /**
-   * Secret reference used by an MCP server configuration.
-   */
-  secretId: string;
-  /**
-   * Credential value to persist.
-   */
-  value: string;
-  /**
-   * Expected mcp-secrets directory. Omit to use the runtime configuration root.
-   */
-  configDir?: string;
-}
+export interface McpSecretsSaveRequest extends McpSecretSaveRequestFields {}
 /**
  * An MCP configuration credential to remove from the host's secret store.
  */
 /** @experimental */
-export interface McpSecretsDeleteRequest {
-  /**
-   * Secret reference to remove.
-   */
-  secretId: string;
-  /**
-   * Expected mcp-secrets directory. Omit to use the runtime configuration root.
-   */
-  configDir?: string;
-}
+export interface McpSecretsDeleteRequest extends McpSecretDeleteRequestFields {}
 /**
  * A legacy MCP server whose configuration credentials must be removed.
  */
 /** @experimental */
-export interface McpSecretsDeleteServerRequest {
-  /**
-   * Server name used by the legacy credential index.
-   */
-  serverName: string;
-  /**
-   * Expected mcp-secrets directory. Omit to use the runtime configuration root.
-   */
-  configDir?: string;
-}
+export interface McpSecretsDeleteServerRequest extends McpSecretDeleteServerRequestFields {}
 /**
  * A secret-free GitHub descriptor, an ordinary signed-out result, or a bounded degraded result.
  */
 /** @experimental */
 /** @internal */
-export interface McpGitHubResolveForInvocationResult {
-  /**
-   * Built-in descriptor without authentication headers; absent when unavailable.
-   */
-  server?: JsonValue;
-  /**
-   * Whether the existing two-second resolution budget expired.
-   */
-  timedOut: boolean;
-  /**
-   * Resolution failure detail, distinct from an ordinary signed-out result.
-   */
-  warning?: string;
-}
+export interface McpGitHubResolveForInvocationResult extends McpGitHubResolveInvocationResultFields {}
 /**
  * Resolve the authentication-derived built-in without a session or MCP connection.
  */
 /** @experimental */
 /** @internal */
-export interface McpGitHubResolveForInvocationRequest {
-  /**
-   * Repository context for host detection and shell availability.
-   */
-  workingDirectory: string;
-  /**
-   * Effective user and trusted repository settings.
-   */
-  userSettings: JsonValue;
-  /**
-   * Invocation tool overrides, above settings.
-   */
-  flags?: McpGitHubInvocationToolOptions;
-  /**
-   * Tool filters used by the session this invocation describes.
-   */
-  toolFilters?: McpShouldExcludeGitHubToolsRequest;
-  /**
-   * Effective disabled servers, after enable overrides.
-   */
-  disabledServers: string[];
-  /**
-   * Client integration identifier for the secret-free descriptor.
-   */
-  integrationId: string;
-  /**
-   * Existing launch populations; account identity comes only from the connection.
-   */
-  audience: McpInvocationAudience;
-}
+export interface McpGitHubResolveForInvocationRequest extends McpGitHubResolveInvocationRequestFields {}
 /**
  * Read-only state health for hosts that report recovery problems or first-launch status.
  */
 /** @experimental */
-export interface GlobalStateGetDiagnosticsResult {
-  /**
-   * Whether the normalized state contains any keys, including keys excluded from SDK reads.
-   */
-  hasState: boolean;
-  /**
-   * State file that JSONC recovery cannot read as an object; absent for missing or readable files.
-   */
-  unreadablePath?: string | null;
-}
+export interface GlobalStateGetDiagnosticsResult extends GlobalStateDiagnosticsResultFields {}
 /**
  * An authorization URL for the host browser.
  */
 /** @experimental */
-export interface RuntimeOpenPlatformBrowserRequest {
-  /**
-   * The URL to open.
-   */
-  url: string;
-}
+export interface RuntimeOpenPlatformBrowserRequest extends RuntimeOpenBrowserRequestFields {}
 /**
  * An HTTP request through the shared network transport.
  */
 /** @experimental */
-export interface FetchSendRequest {
-  /**
-   * Connection-owned handle returned by fetch.create. Each handle can start only once.
-   */
-  requestId: string;
-  /**
-   * Absolute target URL.
-   */
-  url: string;
-  /**
-   * Response consumption mode. Stream returns headers immediately; text and file consume the complete body.
-   */
-  responseMode: FetchResponseMode;
-  /**
-   * Destination on the runtime host, required only for file mode. Must not already exist.
-   * The caller owns completed files. Failed or canceled requests remove their incomplete files.
-   */
-  destinationPath?: string;
-  /**
-   * An existing connection-owned credential capability. Each same-origin hop resolves fresh credentials.
-   * Conflicting headers fail. Cross-origin redirects drop credentials but retain the original authority.
-   * HTTPS downgrades fail. Omission adds no service credentials.
-   */
-  credentialContextId?: string;
-  /**
-   * HTTP method. Defaults to GET.
-   */
-  method?: string;
-  /**
-   * Header entries in input order. Repeated names are not combined.
-   */
-  headers?: FetchHeader[];
-  /**
-   * Request bytes encoded as standard base64. Omission sends no body.
-   */
-  body?: string;
-  /**
-   * Redirect policy. Defaults to follow.
-   */
-  redirect?: FetchRedirect;
-  /**
-   * Total request timeout in milliseconds, including body consumption. Omission sets no total deadline.
-   */
-  timeoutMs?: number;
-  /**
-   * Read timeout in milliseconds. Defaults to 700000. Explicit zero is preserved.
-   */
-  readTimeoutMs?: number;
-  /**
-   * Maximum decoded response bytes. Only text mode defaults to 1048576; file and stream modes have no default limit.
-   * Explicit zero permits only an empty body. Exceeding the limit fails without truncation.
-   */
-  bodyLimitBytes?: number;
-  /**
-   * Disable idle connection reuse. Defaults to false.
-   */
-  disableConnectionReuse?: boolean;
-  /**
-   * Proxy overrides. Omission reads the process proxy environment per request.
-   */
-  proxyEnv?: FetchProxyEnv;
-  /**
-   * DNS address pins. Internal pins bypass proxies; public pins yield to configured proxies.
-   */
-  pinnedAddresses?: string[];
-  /**
-   * Permit loopback DNS pins. Defaults to false. This is not a general URL admission policy.
-   */
-  allowLocalhost?: boolean;
-  /**
-   * Force proxy Negotiate authentication when supported. Defaults to false; automatic proxy negotiation remains enabled.
-   */
-  proxyNegotiateAuth?: boolean;
-  /**
-   * Optional proxy Kerberos service principal override.
-   */
-  proxyNegotiateSpn?: string;
-}
+export interface FetchSendRequest extends FetchSendParamsFields {}
 /**
  * A fetch handle owned by the SDK connection that created it.
  */
 /** @experimental */
-export interface FetchReadRequest {
-  /**
-   * Opaque handle. Other connections cannot start, read, or cancel it.
-   */
-  requestId: string;
-}
+export interface FetchReadRequest extends FetchRequestIdFields {}
 /**
  * A fetch handle owned by the SDK connection that created it.
  */
 /** @experimental */
-export interface FetchCancelRequest {
-  /**
-   * Opaque handle. Other connections cannot start, read, or cancel it.
-   */
-  requestId: string;
-}
+export interface FetchCancelRequest extends FetchRequestIdFields {}
 /**
  * The location of a local agent registry.
  */
 /** @experimental */
-export interface AgentRegistryEnsureDirRequest {
-  /**
-   * Explicit Copilot home, or absent to use the home directory.
-   */
-  copilotHome?: string;
-  /**
-   * The caller's home directory.
-   */
-  homeDir: string;
-}
+export interface AgentRegistryEnsureDirRequest extends AgentRegistryLocationRequestFields {}
 /**
  * A local agent entry identified by its publisher.
  */
 /** @experimental */
-export interface AgentRegistryRemoveEntryRequest {
-  /**
-   * Explicit Copilot home, or absent to use the home directory.
-   */
-  copilotHome?: string;
-  /**
-   * The caller's home directory.
-   */
-  homeDir: string;
-  /**
-   * The publisher's process identifier.
-   */
-  pid: number;
-}
+export interface AgentRegistryRemoveEntryRequest extends AgentRegistryPidRequestFields {}
 /**
  * Runtime-owned configuration inventory and configuration diagnostics.
  */
 /** @experimental */
-export interface LspListResult {
-  /**
-   * Effective servers in merge order.
-   */
-  configs: LspServerSummary[];
-  /**
-   * User entries, including entries disabled by project configuration.
-   */
-  userServers: LspServerSummary[];
-  /**
-   * Effective plugin entries.
-   */
-  pluginServers: LspServerSummary[];
-  /**
-   * Project entries, including disabled entries absent from the effective set.
-   */
-  projectServers: LspServerSummary[];
-  /**
-   * User configuration file path.
-   */
-  userConfigPath: string;
-  /**
-   * Nearest project configuration file path.
-   */
-  projectConfigPath?: string;
-  /**
-   * User configuration read or validation failure.
-   */
-  userConfigError?: string;
-  /**
-   * Project files rejected by the loader.
-   */
-  projectProblems: LspConfigurationProblem[];
-  /**
-   * Failure to inspect project configuration.
-   */
-  projectInspectionError?: string;
-  /**
-   * Identifiers disabled through the user toggle list.
-   */
-  userDisabledServers: string[];
-  /**
-   * Configuration loader diagnostics.
-   */
-  warnings: string[];
-  /**
-   * Plugin configuration diagnostics.
-   */
-  pluginWarnings: string[];
-}
+export interface LspListResult extends LspConfigurationSnapshotFields {}
 /**
  * Parameters for a process-wide, read-only language-server inventory.
  */
 /** @experimental */
-export interface LspListRequest {
-  /**
-   * Absolute working directory used for project and plugin discovery.
-   */
-  workingDirectory: string;
-}
+export interface LspListRequest extends LspGlobalConfigurationRequestFields {}
 /**
  * Inputs for reconstructing host metadata from an accepted cloud task.
  */
 /** @experimental */
 /** @internal */
-export interface CloudTasksBuildSessionMetadataRequest {
-  /**
-   * Task record returned by Mission Control; service-owned fields remain unrestricted.
-   */
-  task: JsonValue;
-  /**
-   * Account owner used when the repository has no nonempty owner.
-   */
-  owner?: string;
-  /**
-   * Repository supplied when the host created the task.
-   */
-  repository?: RemoteSessionRepository;
-}
+export interface CloudTasksBuildSessionMetadataRequest extends CloudTasksBuildSessionMetadataParamsFields {}
 /**
  * Lists Mission Control task metadata under an explicit account, preserving numbered pagination.
  */
 /** @experimental */
 /** @internal */
-export interface CloudTasksListRequest {
-  /**
-   * Account whose remote tasks are listed.
-   */
-  authInfo: JsonValue;
-  /**
-   * Retained credential context for the account, when supplied by the host.
-   */
-  authContextId?: string;
-  /**
-   * Embedding client attribution sent to Mission Control.
-   */
-  integrationId: string;
-  /**
-   * Include archived tasks as well as active tasks.
-   */
-  includeArchived: boolean;
-  /**
-   * Maximum tasks requested per service page.
-   */
-  limit: number;
-  /**
-   * Fetch all numbered pages instead of only the first page.
-   */
-  allPages: boolean;
-  /**
-   * Positive numbered page to fetch; cannot be combined with allPages.
-   */
-  page?: number;
-  /**
-   * Maximum raw records to read before filtering and deduplication.
-   */
-  maxRecords?: number;
-  /**
-   * Preserve all tasks instead of only resumable remote sessions.
-   */
-  taskCatalog: boolean;
-  /**
-   * List the multiplayer tasks the user created or joined instead of the tasks they own.
-   */
-  joined?: boolean;
-  /**
-   * GitHub repository-enrichment endpoint override.
-   */
-  debugGithubApiUrl?: string;
-  /**
-   * Overall listing deadline in milliseconds.
-   */
-  timeoutMs: number;
-}
+export interface CloudTasksListRequest extends CloudTasksListParamsFields {}
 /**
  * Resolves task-derived metadata before a host reconstructs a remote session.
  */
 /** @experimental */
 /** @internal */
-export interface CloudTasksResolveSessionFacetsRequest {
-  /**
-   * Mission Control task record, with its service-owned fields preserved.
-   */
-  task?: JsonValue;
-  /**
-   * Explicit task type that takes precedence over the task's collaborators.
-   */
-  taskType?: string;
-  /**
-   * Explicit session state that takes precedence over the task's state.
-   */
-  state?: string;
-}
+export interface CloudTasksResolveSessionFacetsRequest extends CloudTasksResolveSessionFacetsParamsFields {}
 /**
  * Canonical extension policy and readiness for an existing local session.
  */
 /** @experimental */
 /** @internal */
-export interface SessionExtensionsGetHostStateResult {
-  /**
-   * Configuration directory from the canonical session settings, when set.
-   */
-  configDir?: string | null;
-  /**
-   * An SDK create or resume explicitly disabled extensions for this session.
-   */
-  userOptedOut: boolean;
-  /**
-   * Extension configuration, session negotiation, or initial extension startup remains active.
-   */
-  initialStartupPending: boolean;
-  /**
-   * Retained extension outcome when the original application supplies readiness.
-   */
-  reconciliation?: ExtensionsHostReconciliation | null;
-}
+export interface SessionExtensionsGetHostStateResult extends ExtensionsHostStateFields {}
 
 /** @experimental */
 export interface SessionPluginsMarketplacesRefreshRequest {
@@ -61419,43 +59798,13 @@ export interface SessionPluginsReloadRequest {
  * Canonical activation after workspace consent and plugin policy reconciliation.
  */
 /** @experimental */
-export interface SessionPluginsResolveActivationResult {
-  /**
-   * Current working directory of the session.
-   */
-  workingDirectory: string;
-  /**
-   * Authoritative workspace root, when known.
-   */
-  workspaceRoot?: string | null;
-  /**
-   * Whether the runtime trusts the workspace.
-   */
-  trusted: boolean;
-  /**
-   * Current activation, or null before activation resolves.
-   */
-  snapshot?: UIPluginActivationSnapshot | null;
-}
+export interface SessionPluginsResolveActivationResult extends PluginsResolveActivationResultFields {}
 /**
  * Utility generation outcome under the session's model and credential policy.
  */
 /** @experimental */
 /** @internal */
-export interface SessionNameGenerateResult {
-  /**
-   * Whether generation produced a value.
-   */
-  kind: UtilityPromptResultKind;
-  /**
-   * Generated value, or absent when the utility model is unavailable.
-   */
-  value?: string;
-  /**
-   * User-facing explanation, when the requested operation needs one.
-   */
-  message?: string;
-}
+export interface SessionNameGenerateResult extends UtilityPromptResultFields {}
 /**
  * Input for utility-model session name generation.
  */
@@ -61476,20 +59825,7 @@ export interface SessionNameGenerateRequest {
  */
 /** @experimental */
 /** @internal */
-export interface SessionModelRefinePromptResult {
-  /**
-   * Whether generation produced a value.
-   */
-  kind: UtilityPromptResultKind;
-  /**
-   * Generated value, or absent when the utility model is unavailable.
-   */
-  value?: string;
-  /**
-   * User-facing explanation, when the requested operation needs one.
-   */
-  message?: string;
-}
+export interface SessionModelRefinePromptResult extends UtilityPromptResultFields {}
 /**
  * Input for utility-model prompt refinement without a conversation turn.
  */
@@ -61510,12 +59846,7 @@ export interface SessionModelRefinePromptRequest {
  */
 /** @experimental */
 /** @internal */
-export interface SessionModelGenerateBranchSlugResult {
-  /**
-   * Branch slug under the runtime's existing fallback policy.
-   */
-  slug: string;
-}
+export interface SessionModelGenerateBranchSlugResult extends ModelGenerateBranchSlugResultFields {}
 /**
  * Conversation and changes for a utility-model branch slug.
  */
@@ -61557,28 +59888,7 @@ export interface SessionModelGetCurrentRequest {
  * Default selection facts. Resolution does not change the session or persisted settings.
  */
 /** @experimental */
-export interface SessionModelResolveDefaultResult {
-  /**
-   * Resolved model, omitted when no supported default exists.
-   */
-  modelId?: string;
-  /**
-   * Provider identity attached to the resolved saved selection.
-   */
-  providerId?: string;
-  /**
-   * Reasoning effort to restore. Null explicitly clears an agent override.
-   */
-  reasoningEffort: string | null;
-  /**
-   * Resolver source annotation, distinct from a later model-switch source.
-   */
-  source: string;
-  /**
-   * Nonfatal selection warning. The runtime also logs resolver diagnostics.
-   */
-  warning?: string;
-}
+export interface SessionModelResolveDefaultResult extends ModelResolveDefaultResultFields {}
 /**
  * Host inputs for resolving the default model without retaining an agent's selection.
  */
@@ -61618,20 +59928,7 @@ export interface SessionModelResolveDefaultRequest {
  * Selection facts without mutating the session.
  */
 /** @experimental */
-export interface SessionModelResolveSelectionResult {
-  /**
-   * Resolved model ID, if available.
-   */
-  modelId?: string;
-  /**
-   * Resolved provider ID, if available.
-   */
-  providerId?: string;
-  /**
-   * Source of the selected model.
-   */
-  source: string;
-}
+export interface SessionModelResolveSelectionResult extends ModelResolveSelectionResultFields {}
 /**
  * Captured host inputs for resolving a session's selected model.
  */
@@ -61690,28 +59987,7 @@ export interface SessionModelResolveSelectionRequest {
  * Model-catalog failure facts without host-specific presentation text.
  */
 /** @experimental */
-export interface SessionModelDescribeLoadErrorResult {
-  /**
-   * HTTP status reported by the provider, if available.
-   */
-  status?: number;
-  /**
-   * Request identifier extracted from the provider error.
-   */
-  requestId?: string;
-  /**
-   * Service request identifier extracted from the provider error.
-   */
-  serviceRequestId?: string;
-  /**
-   * Classified authorization failure for an HTTP 403 response, when recognized.
-   */
-  authorization?: ModelLoadAuthorizationError;
-  /**
-   * Copilot settings URL for the session's account when a policy refusal needs remediation.
-   */
-  settingsUrl?: string;
-}
+export interface SessionModelDescribeLoadErrorResult extends ModelLoadErrorDetailsFields {}
 /**
  * A serialized provider error from a failed model-catalog request.
  */
@@ -61725,9 +60001,7 @@ export interface SessionModelDescribeLoadErrorRequest {
 
 /** @experimental */
 /** @internal */
-export interface SessionModelClearStartupSeedResult {
-  cleared: boolean;
-}
+export interface SessionModelClearStartupSeedResult extends ModelClearStartupSeedResultFields {}
 
 /** @experimental */
 /** @internal */
@@ -61760,12 +60034,7 @@ export interface SessionModelClearStartupSeedRequest {
 
 /** @experimental */
 /** @internal */
-export interface SessionModelApplyRequestedSessionLimitsResult {
-  /**
-   * Why the session keeps its recorded limit. Absent when the requested limit is the session's limit.
-   */
-  rejection?: string;
-}
+export interface SessionModelApplyRequestedSessionLimitsResult extends ModelApplyRequestedSessionLimitsResultFields {}
 
 /** @experimental */
 /** @internal */
@@ -61779,16 +60048,7 @@ export interface SessionModelApplyRequestedSessionLimitsRequest {
  * Policy from cached and registered models without a network request.
  */
 /** @experimental */
-export interface SessionModelGetSelectionPolicyResult {
-  /**
-   * Whether this session has a loaded cache or registered catalog models.
-   */
-  ready: boolean;
-  /**
-   * Policy entries in cached catalog order, followed by additional registered models.
-   */
-  models: ModelSelectionPolicyEntry[];
-}
+export interface SessionModelGetSelectionPolicyResult extends ModelSelectionPolicyFields {}
 /**
  * Optional caller inputs for model selection policy.
  */
@@ -61809,81 +60069,7 @@ export interface SessionModelGetSelectionPolicyRequest {
  */
 /** @experimental */
 /** @internal */
-export interface SessionModelGetSelectionCatalogResult {
-  /**
-   * Whether discovery loaded a cache or a provider registered catalog models.
-   */
-  ready: boolean;
-  /**
-   * All cached source candidates followed by registered candidates, in stable source order.
-   * Membership identifies merge survivors before selection policy; category indices identify admitted entries.
-   */
-  models: ModelSelectionCatalogEntry[];
-  /**
-   * Available standard model indices into models, in runtime preference order.
-   */
-  available: number[];
-  /**
-   * Available custom model indices into models.
-   */
-  customModels: number[];
-  /**
-   * Invalid custom model indices into models.
-   */
-  invalidCustomModels: number[];
-  /**
-   * Models that require enablement or administrator policy changes.
-   */
-  policyBlocked: ModelSelectionCatalogUnavailable[];
-  /**
-   * Models unavailable under the current subscription.
-   */
-  subscriptionUnavailable: ModelSelectionCatalogUnavailable[];
-  /**
-   * Runtime catalog default identity, independent of the current selection.
-   */
-  defaultModelId?: string;
-  /**
-   * Managed model identity after catalog alias resolution.
-   */
-  managedModelId?: string;
-  /**
-   * Whether the account uses token billing.
-   */
-  tokenBasedBilling: boolean;
-  /**
-   * Authenticated billing identity, unknown for offline or provider-only sessions.
-   */
-  billingIdentity: ModelSelectionBillingIdentity;
-  /**
-   * Whether this account can upgrade its subscription.
-   */
-  canUpgradePlan: boolean;
-  /**
-   * Normalized account plan tier.
-   */
-  planTier: string;
-  /**
-   * Account settings URL, without credentials.
-   */
-  settingsLink?: string;
-  /**
-   * Whether Auto is available under the current cached account and catalog facts.
-   */
-  autoAvailable: boolean;
-  /**
-   * Live resolved discount, or catalog hint only before live billing resolves.
-   */
-  autoDiscountPercent?: number;
-  /**
-   * Whether the runtime permits dynamic Auto tiers.
-   */
-  dynamicAutoTiers: boolean;
-  /**
-   * Cached service Auto tiers, when discovery supplied them.
-   */
-  autoTierMetadata?: AutoTierMetadata;
-}
+export interface SessionModelGetSelectionCatalogResult extends ModelSelectionCatalogFields {}
 /**
  * Exclusions applied to a cache-only selection catalog read.
  */
@@ -61914,84 +60100,7 @@ export interface SessionModelGetSelectionCatalogRequest {
  */
 /** @experimental */
 /** @internal */
-export interface SessionModelGetStatusResult {
-  /**
-   * False while the session's model catalog is not loaded yet.
-   */
-  ready: boolean;
-  /**
-   * Error text when a configured provider offers no supported model.
-   */
-  missingModelMessage?: string;
-  /**
-   * Selected model identifier.
-   */
-  selectedModel?: string;
-  /**
-   * Provider of the selected model.
-   */
-  selectedProviderId?: string;
-  /**
-   * Whether the selected model is Auto.
-   */
-  isAuto: boolean;
-  /**
-   * Committed Auto tier. Omitted for provider-default routing.
-   */
-  autoTier?: string;
-  /**
-   * Requested Auto tier that a later turn commits.
-   */
-  pendingAutoTier?: string;
-  /**
-   * Reasoning effort of the selection.
-   */
-  reasoningEffort?: string;
-  /**
-   * Context tier of the selection.
-   */
-  contextTier?: string;
-  /**
-   * Model label for a status line, empty when no model is selected.
-   */
-  modelDisplay: string;
-  /**
-   * One-time warning when the requested model was replaced.
-   */
-  fallbackMessage?: string;
-  /**
-   * One-time warning when the requested reasoning effort was rejected.
-   */
-  invalidReasoningEffortMessage?: string;
-  /**
-   * Model that Auto routed to.
-   */
-  autoModeResolvedModel?: string;
-  /**
-   * Rounded Auto discount percent from live billing.
-   */
-  autoModeDiscountPercent?: number;
-  /**
-   * Unrounded fractional Auto discount from live billing, never a catalog fallback.
-   */
-  autoModeDiscountRate?: number;
-  /**
-   * Whether live Auto billing resolved for the current account, also without a discount.
-   */
-  autoModeDiscountResolved: boolean;
-  /**
-   * Fingerprint of the billing account, stable across token refreshes.
-   */
-  autoModeBillingAuthIdentity?: string;
-  /**
-   * Whether the Auto billing lookup failed.
-   */
-  autoModeDiscountLookupFailed: boolean;
-  /**
-   * Whether the account can select Auto.
-   */
-  autoModeAvailable: boolean;
-}
+export interface SessionModelGetStatusResult extends ModelStatusFields {}
 /**
  * Presentation options for a model status read.
  */
@@ -62008,84 +60117,7 @@ export interface SessionModelGetStatusRequest {
  */
 /** @experimental */
 /** @internal */
-export interface SessionModelInitializeSelectionResult {
-  /**
-   * False while the session's model catalog is not loaded yet.
-   */
-  ready: boolean;
-  /**
-   * Error text when a configured provider offers no supported model.
-   */
-  missingModelMessage?: string;
-  /**
-   * Selected model identifier.
-   */
-  selectedModel?: string;
-  /**
-   * Provider of the selected model.
-   */
-  selectedProviderId?: string;
-  /**
-   * Whether the selected model is Auto.
-   */
-  isAuto: boolean;
-  /**
-   * Committed Auto tier. Omitted for provider-default routing.
-   */
-  autoTier?: string;
-  /**
-   * Requested Auto tier that a later turn commits.
-   */
-  pendingAutoTier?: string;
-  /**
-   * Reasoning effort of the selection.
-   */
-  reasoningEffort?: string;
-  /**
-   * Context tier of the selection.
-   */
-  contextTier?: string;
-  /**
-   * Model label for a status line, empty when no model is selected.
-   */
-  modelDisplay: string;
-  /**
-   * One-time warning when the requested model was replaced.
-   */
-  fallbackMessage?: string;
-  /**
-   * One-time warning when the requested reasoning effort was rejected.
-   */
-  invalidReasoningEffortMessage?: string;
-  /**
-   * Model that Auto routed to.
-   */
-  autoModeResolvedModel?: string;
-  /**
-   * Rounded Auto discount percent from live billing.
-   */
-  autoModeDiscountPercent?: number;
-  /**
-   * Unrounded fractional Auto discount from live billing, never a catalog fallback.
-   */
-  autoModeDiscountRate?: number;
-  /**
-   * Whether live Auto billing resolved for the current account, also without a discount.
-   */
-  autoModeDiscountResolved: boolean;
-  /**
-   * Fingerprint of the billing account, stable across token refreshes.
-   */
-  autoModeBillingAuthIdentity?: string;
-  /**
-   * Whether the Auto billing lookup failed.
-   */
-  autoModeDiscountLookupFailed: boolean;
-  /**
-   * Whether the account can select Auto.
-   */
-  autoModeAvailable: boolean;
-}
+export interface SessionModelInitializeSelectionResult extends ModelStatusFields {}
 /**
  * Startup inputs that an interactive host applies once to its own session.
  */
@@ -62126,24 +60158,7 @@ export interface SessionModelInitializeSelectionRequest {
  */
 /** @experimental */
 /** @internal */
-export interface SessionModelGetRepositoryPolicyResult {
-  /**
-   * Canonical repository restrictions for the supplied directory.
-   *
-   * @internal
-   *
-   * @internal
-   */
-  policy: RepositoryAllowedModelPolicy;
-  /**
-   * Missing-directory notice, returned only once per runtime process.
-   *
-   * @internal
-   *
-   * @internal
-   */
-  warning?: string;
-}
+export interface SessionModelGetRepositoryPolicyResult extends ModelGetRepositoryPolicyResultFields {}
 /**
  * Directory supplied by a host for a repository policy read.
  */
@@ -62162,26 +60177,13 @@ export interface SessionModelGetRepositoryPolicyRequest {
  */
 /** @experimental */
 /** @internal */
-export interface SessionModelGetComplementaryCriticResult {
-  /**
-   * The critic model ID. Omitted when the session has no cached model catalog, when the
-   * catalog has no supported price category for the selected model, or when the
-   * complementary critic is not in the catalog.
-   */
-  modelId?: string;
-}
+export interface SessionModelGetComplementaryCriticResult extends ModelGetComplementaryCriticResultFields {}
 /**
  * Raw CAPI model descriptions for client-side catalog enrichment.
  * Unlike `models.list` and `session.model.list`, this result does not normalize model fields.
  */
 /** @experimental */
-export interface SessionModelDescribeClientCatalogResult {
-  /**
-   * Complete model descriptions with their original CAPI field names.
-   * These include `billing.token_prices`, `capabilities.supports.tool_calls`, and snake_case token limits.
-   */
-  models: JsonValue[];
-}
+export interface SessionModelDescribeClientCatalogResult extends ModelDescribeClientCatalogResultFields {}
 /**
  * Options for the client's session-authenticated description catalog.
  */
@@ -62197,12 +60199,7 @@ export interface SessionModelDescribeClientCatalogRequest {
  */
 /** @experimental */
 /** @internal */
-export interface SessionModelListWatchOpenResult {
-  /**
-   * Identifier for later `session.model.listWatch.*` calls from this connection.
-   */
-  watchId: string;
-}
+export interface SessionModelListWatchOpenResult extends ModelListWatchOpenResultFields {}
 /**
  * Provider and model inputs that select the catalog a watch lists.
  */
@@ -62227,17 +60224,7 @@ export interface SessionModelListWatchUpdateContextRequest {
  */
 /** @experimental */
 /** @internal */
-export interface SessionModelListWatchRefreshResult {
-  /**
-   * Decimal watch generation. A larger generation supersedes a smaller one.
-   */
-  generation: string;
-  /**
-   * Committed outcome. Omitted when a newer refresh superseded this one or the runtime
-   * ignored a catalog for another account.
-   */
-  outcome?: ModelListWatchOutcome;
-}
+export interface SessionModelListWatchRefreshResult extends ModelListWatchRefreshResultFields {}
 /**
  * Options for one model-list refresh.
  */
@@ -62267,12 +60254,7 @@ export interface SessionModelListWatchRefreshRequest {
  */
 /** @experimental */
 /** @internal */
-export interface SessionModelListWatchNextOutcomeResult {
-  /**
-   * Next publication. Omitted when the watch closed.
-   */
-  publication?: ModelListWatchPublication;
-}
+export interface SessionModelListWatchNextOutcomeResult extends ModelListWatchNextOutcomeResultFields {}
 /**
  * A model-list watch that the calling connection opened on the session.
  */
@@ -62289,12 +60271,7 @@ export interface SessionModelListWatchNextOutcomeRequest {
  */
 /** @experimental */
 /** @internal */
-export interface SessionModelListWatchStartCopilotFreeActivationResult {
-  /**
-   * False when an activation for this watch is already running.
-   */
-  started: boolean;
-}
+export interface SessionModelListWatchStartCopilotFreeActivationResult extends ModelListWatchStartCopilotFreeActivationResultFields {}
 /**
  * A model-list watch that the calling connection opened on the session.
  */
@@ -62311,12 +60288,7 @@ export interface SessionModelListWatchStartCopilotFreeActivationRequest {
  */
 /** @experimental */
 /** @internal */
-export interface SessionModelListWatchNextActivationStatusResult {
-  /**
-   * Next status. Omitted when the watch closed.
-   */
-  status?: ModelListWatchActivationStatus;
-}
+export interface SessionModelListWatchNextActivationStatusResult extends ModelListWatchNextActivationStatusResultFields {}
 /**
  * A model-list watch that the calling connection opened on the session.
  */
@@ -62344,20 +60316,7 @@ export interface SessionModelListWatchCloseRequest {
  */
 /** @experimental */
 /** @internal */
-export interface SessionModelEnablePolicyResult {
-  /**
-   * Result kind.
-   */
-  type: ModelEnablePolicyResultType;
-  /**
-   * Failure message. Present on error.
-   */
-  error?: string;
-  /**
-   * Whether the user can enable the policy, when the service reported it.
-   */
-  canBeEnabled?: boolean;
-}
+export interface SessionModelEnablePolicyResult extends ModelEnablePolicyResultFields {}
 /**
  * A model whose organization policy the user asks to enable.
  */
@@ -62381,14 +60340,7 @@ export interface SessionModelListRequest {
  * Operation-specific reply or a complete live-client callback frame.
  */
 /** @experimental */
-export interface SessionMcpExternalClientExchangeResult {
-  /**
-   * Operation-specific reply or callback frame. A null next value closes the channel.
-   * Memory opens return bridgeId, completion returns registered, and next returns
-   * {"kind":"memory","frameJson":"..."} for each complete client-to-server packet.
-   */
-  value: JsonValue;
-}
+export interface SessionMcpExternalClientExchangeResult extends McpExternalClientResultFields {}
 /**
  * Object envelope for one trusted live-client transport operation.
  */
@@ -62436,16 +60388,7 @@ export interface SessionMcpStopPluginServersRequest {
  * An inert runtime-issued login handle. Preparation alone performs no activation or OAuth work.
  */
 /** @experimental */
-export interface SessionMcpOauthPrepareLoginResult {
-  /**
-   * Retain with the original requester and use for one login or cancellation.
-   */
-  loginId: string;
-  /**
-   * Original expiry, not extended by consumption, retries or cancellation.
-   */
-  expiresAt: string;
-}
+export interface SessionMcpOauthPrepareLoginResult extends McpOauthPrepareLoginResultFields {}
 /**
  * Effect-free preparation bound to the existing local session, requester and installation, with frozen options.
  */
@@ -62499,20 +60442,7 @@ export interface SessionMcpOauthCancelFlowRequest {
  */
 /** @experimental */
 /** @internal */
-export interface SessionMcpOauthAuthenticateResult {
-  /**
-   * Access token from the runtime-owned store.
-   */
-  accessToken: string;
-  /**
-   * Token scheme. Defaults to Bearer.
-   */
-  tokenType: string;
-  /**
-   * Remaining lifetime in seconds when the issuer supplied an expiry.
-   */
-  expiresIn?: number;
-}
+export interface SessionMcpOauthAuthenticateResult extends McpOauthAuthenticateResultFields {}
 /**
  * Full host-driven authentication for an arbitrary, possibly unsaved, MCP URL.
  */
@@ -62756,12 +60686,7 @@ export interface SessionMcpOauthStoreKeyRequest {
  * Honest terminal cancellation result; persistence or recovery failures remain RPC errors.
  */
 /** @experimental */
-export interface SessionMcpOauthCancelLoginResult {
-  /**
-   * True after cancellation settles, false when the original login already connected successfully.
-   */
-  cancelled: boolean;
-}
+export interface SessionMcpOauthCancelLoginResult extends McpOauthCancelLoginResultFields {}
 /**
  * Targets only the original prepared/applying owned login on this exact session requester.
  */
@@ -62787,12 +60712,7 @@ export interface SessionMcpAppsCallToolResult {
  * Runtime acceptance of a controller event.
  */
 /** @experimental */
-export interface SessionEventLogPublishResult {
-  /**
-   * The accepted event's identity.
-   */
-  eventId: string;
-}
+export interface SessionEventLogPublishResult extends SessionEventPublishResultFields {}
 /**
  * Publishes a controller event through the runtime-owned session log.
  */
@@ -62823,12 +60743,7 @@ export interface SessionEventLogPublishRequest {
  * Runtime generation that fences the two subscription replacement phases.
  */
 /** @experimental */
-export interface SessionRemoteReattachResult {
-  /**
-   * Generation released or restored by this operation.
-   */
-  generation: number;
-}
+export interface SessionRemoteReattachResult extends AhpSessionLeaseResultFields {}
 /**
  * Request for one phase of replacing an attached session's transport subscription.
  */
@@ -62843,20 +60758,7 @@ export interface SessionRemoteReattachRequest {
  * A read-only host projection for clients with synchronous render paths.
  */
 /** @experimental */
-export interface SessionRemoteReadProjectionResult {
-  /**
-   * Monotonic revision within this attachment.
-   */
-  revision: number;
-  /**
-   * Serialized collaboration, approval, and pending-request snapshot.
-   */
-  snapshotJson: string;
-  /**
-   * Whether this attachment has closed.
-   */
-  closed: boolean;
-}
+export interface SessionRemoteReadProjectionResult extends AhpSessionProjectionResultFields {}
 /**
  * Reads the host-owned collaboration and pending-request projection.
  */
@@ -62901,12 +60803,7 @@ export interface SessionRemotePublishStateRequest {
  * Action-boundary availability of a registered provider model.
  */
 /** @experimental */
-export interface SessionProvidersModelsDiagnoseResult {
-  /**
-   * True for a selectable model, false for a blocked model, absent for a missing row.
-   */
-  available?: boolean;
-}
+export interface SessionProvidersModelsDiagnoseResult extends ModelProviderAvailabilityResultFields {}
 /**
  * Reads current cached availability without fetching a remote model catalog.
  */
@@ -62925,22 +60822,12 @@ export interface SessionProvidersModelsDiagnoseRequest {
  * One connection-owned view retention for the current session generation.
  */
 /** @experimental */
-export interface SessionRetainViewResult {
-  /**
-   * Opaque retention token owned by this connection and session generation.
-   */
-  retentionId: number;
-}
+export interface SessionRetainViewResult extends SessionViewRetainResultFields {}
 /**
  * Whether this request released its original view retention.
  */
 /** @experimental */
-export interface SessionReleaseViewResult {
-  /**
-   * False for an unknown token, another owner, or a superseded session generation.
-   */
-  released: boolean;
-}
+export interface SessionReleaseViewResult extends SessionViewReleaseResultFields {}
 /**
  * Releases one view retention acquired by this connection for this session generation.
  */
@@ -62955,78 +60842,12 @@ export interface SessionReleaseViewRequest {
  * Effective session policy and runtime-owned session choices.
  */
 /** @experimental */
-export interface SessionSandboxGetStateResult {
-  /**
-   * Runtime incarnation of the live session.
-   */
-  incarnation: number;
-  /**
-   * Monotonic revision of this live session's sandbox projection.
-   */
-  revision: number;
-  /**
-   * Revision of explicit session choices, unchanged by policy refreshes.
-   */
-  choiceRevision?: number;
-  /**
-   * Effective sandbox configuration after managed composition.
-   */
-  config: JsonValue;
-  /**
-   * Exact runtime attribution of the effective sandbox choice.
-   */
-  configSource: string;
-  /**
-   * Whether this session holds an authorized or local session opt-out.
-   */
-  disabledForSession: boolean;
-  /**
-   * Whether queued sandbox bypass requests may use this session opt-out.
-   */
-  autoApproveBypass: boolean;
-  /**
-   * Explicit session enable choice, when one exists.
-   */
-  sessionOverride: boolean | null;
-}
+export interface SessionSandboxGetStateResult extends SandboxSessionStateFields {}
 /**
  * Effective session policy and runtime-owned session choices.
  */
 /** @experimental */
-export interface SessionSandboxResetSessionChoicesResult {
-  /**
-   * Runtime incarnation of the live session.
-   */
-  incarnation: number;
-  /**
-   * Monotonic revision of this live session's sandbox projection.
-   */
-  revision: number;
-  /**
-   * Revision of explicit session choices, unchanged by policy refreshes.
-   */
-  choiceRevision?: number;
-  /**
-   * Effective sandbox configuration after managed composition.
-   */
-  config: JsonValue;
-  /**
-   * Exact runtime attribution of the effective sandbox choice.
-   */
-  configSource: string;
-  /**
-   * Whether this session holds an authorized or local session opt-out.
-   */
-  disabledForSession: boolean;
-  /**
-   * Whether queued sandbox bypass requests may use this session opt-out.
-   */
-  autoApproveBypass: boolean;
-  /**
-   * Explicit session enable choice, when one exists.
-   */
-  sessionOverride: boolean | null;
-}
+export interface SessionSandboxResetSessionChoicesResult extends SandboxSessionStateFields {}
 /**
  * Saved preference to adopt after clearing this session's temporary choices.
  */
@@ -63050,12 +60871,7 @@ export interface SessionSandboxResetSessionChoicesRequest {
  */
 /** @experimental */
 /** @internal */
-export interface SessionSandboxInvokeOwnedResult {
-  /**
-   * Operation-specific result, including null for operations without a value.
-   */
-  value: JsonValue;
-}
+export interface SessionSandboxInvokeOwnedResult extends SandboxInvokeOwnedResultFields {}
 /**
  * Request for an admitted host to use its original remote sandbox owner.
  */
@@ -63075,16 +60891,7 @@ export interface SessionSandboxInvokeOwnedRequest {
  * Session-owned remote MCP egress decision. A denial forbids connection.
  */
 /** @experimental */
-export interface SessionSandboxGetRemoteMcpEgressResult {
-  /**
-   * Reason a connection is forbidden; absent when allowed.
-   */
-  deniedReason?: string;
-  /**
-   * Authorized proxy URL; absent for a direct connection or a denial.
-   */
-  proxyUrl?: string;
-}
+export interface SessionSandboxGetRemoteMcpEgressResult extends SandboxGetRemoteMcpEgressResultFields {}
 /**
  * Remote MCP endpoint and the host's existing proxy secret directory.
  */
@@ -63113,12 +60920,7 @@ export interface SessionGitHubAuthResolveCurrentStateRequest {
  * Whether the session accepted the selected account.
  */
 /** @experimental */
-export interface SessionGitHubAuthApplySelectionResult {
-  /**
-   * False when the session did not accept the credential, for example because it is no longer registered.
-   */
-  applied: boolean;
-}
+export interface SessionGitHubAuthApplySelectionResult extends SessionAuthApplySelectionResultFields {}
 /**
  * An account selection to apply to the session's credentials.
  */
@@ -63135,74 +60937,12 @@ export interface SessionGitHubAuthApplySelectionRequest {
 }
 
 /** @experimental */
-export interface SessionWorkflowPauseAtCheckpointResult {
-  /**
-   * Whether this execution attempt must pause or may continue.
-   */
-  action: WorkflowPauseCheckpointAction;
-}
+export interface SessionWorkflowPauseAtCheckpointResult extends WorkflowPauseCheckpointResultFields {}
 /**
  * Current service state, without configuration documents or credentials.
  */
 /** @experimental */
-export interface SessionFeatureFlagsConfigureResult {
-  /**
-   * Decimal instance identity, without integer precision loss.
-   */
-  serviceId: string;
-  /**
-   * Service revision, with unsigned 32-bit wraparound.
-   */
-  revision: number;
-  /**
-   * Whether the service remains active.
-   */
-  active: boolean;
-  /**
-   * Whether the current audience assignment has resolved.
-   */
-  expResponseResolved: boolean;
-  /**
-   * Static flags after availability, environment, settings, and explicit overrides.
-   */
-  flags: {
-    [k: string]: boolean | undefined;
-  };
-  /**
-   * Effective experiment values.
-   */
-  expFlags: {
-    [k: string]: FeatureFlagValue | undefined;
-  };
-  /**
-   * Original assignment document, including its optional fields.
-   */
-  response: JsonValue;
-  /**
-   * Latest nonempty assignment context.
-   */
-  assignmentContext?: string;
-  /**
-   * Latest nonempty secondary assignment context.
-   */
-  secondaryAssignmentContext?: string;
-  /**
-   * Organization targeting derived from the authenticated account.
-   */
-  autoApprovalTargeted: boolean;
-  /**
-   * Original runtime interpretation of the reasoning-summary treatment.
-   */
-  reasoningSummariesArm: FeatureFlagReasoningSummariesArm;
-  /**
-   * Original runtime interpretation of the GPT default-model treatment.
-   */
-  gptDefaultModelEnabled: boolean;
-  /**
-   * Validated instruction-retrieval arm, when present.
-   */
-  dynamicInstructionsRetrievalArm?: string;
-}
+export interface SessionFeatureFlagsConfigureResult extends FeatureFlagServiceSnapshotFields {}
 /**
  * Evaluation inputs for the bound session's feature service, not authentication claims.
  */
@@ -63277,26 +61017,7 @@ export interface SessionFeatureFlagsConfigureRequest {
  * One authoritative snapshot and the requested evaluations.
  */
 /** @experimental */
-export interface SessionFeatureFlagsReadResult {
-  /**
-   * The state used by these evaluations.
-   */
-  snapshot: FeatureFlagServiceSnapshot;
-  /**
-   * Requested feature values. Unknown or unset values are absent.
-   */
-  flags: {
-    [k: string]: boolean | undefined;
-  };
-  /**
-   * Explicit override results; null means neither source supplies a boolean.
-   */
-  overrides: (boolean | null)[];
-  /**
-   * Redacted runtime decisions for UI presentation, present only for an available display read.
-   */
-  displayState?: JsonValue;
-}
+export interface SessionFeatureFlagsReadResult extends FeatureFlagServiceReadResultFields {}
 /**
  * Optional evaluations and readiness barriers for one feature snapshot.
  */
@@ -63331,64 +61052,7 @@ export interface SessionFeatureFlagsReadRequest {
  * Current service state, without configuration documents or credentials.
  */
 /** @experimental */
-export interface SessionFeatureFlagsUpdateResult {
-  /**
-   * Decimal instance identity, without integer precision loss.
-   */
-  serviceId: string;
-  /**
-   * Service revision, with unsigned 32-bit wraparound.
-   */
-  revision: number;
-  /**
-   * Whether the service remains active.
-   */
-  active: boolean;
-  /**
-   * Whether the current audience assignment has resolved.
-   */
-  expResponseResolved: boolean;
-  /**
-   * Static flags after availability, environment, settings, and explicit overrides.
-   */
-  flags: {
-    [k: string]: boolean | undefined;
-  };
-  /**
-   * Effective experiment values.
-   */
-  expFlags: {
-    [k: string]: FeatureFlagValue | undefined;
-  };
-  /**
-   * Original assignment document, including its optional fields.
-   */
-  response: JsonValue;
-  /**
-   * Latest nonempty assignment context.
-   */
-  assignmentContext?: string;
-  /**
-   * Latest nonempty secondary assignment context.
-   */
-  secondaryAssignmentContext?: string;
-  /**
-   * Organization targeting derived from the authenticated account.
-   */
-  autoApprovalTargeted: boolean;
-  /**
-   * Original runtime interpretation of the reasoning-summary treatment.
-   */
-  reasoningSummariesArm: FeatureFlagReasoningSummariesArm;
-  /**
-   * Original runtime interpretation of the GPT default-model treatment.
-   */
-  gptDefaultModelEnabled: boolean;
-  /**
-   * Validated instruction-retrieval arm, when present.
-   */
-  dynamicInstructionsRetrievalArm?: string;
-}
+export interface SessionFeatureFlagsUpdateResult extends FeatureFlagServiceSnapshotFields {}
 /**
  * Changes apply in field order: config, preference, assignments, secondary context.
  */
@@ -63427,24 +61091,7 @@ export interface SessionAgentListRequest {
  * Local definitions and diagnostics from an admitted runtime session.
  */
 /** @experimental */
-export interface SessionSkillsGetDefinitionsResult {
-  /**
-   * Definitions in canonical precedence order, including disabled local skills.
-   */
-  skills: LocalSkillDefinition[];
-  /**
-   * Nonfatal diagnostics for loaded definitions.
-   */
-  warnings: string[];
-  /**
-   * Diagnostics for definitions that could not load.
-   */
-  errors: string[];
-  /**
-   * Working directory used for relative diagnostic paths.
-   */
-  displayCwd: string;
-}
+export interface SessionSkillsGetDefinitionsResult extends LocalSkillDefinitionListFields {}
 /**
  * Reads skill diagnostics through the original authenticated local attachment.
  */
@@ -63459,16 +61106,7 @@ export interface SessionSkillsSourceGetDiagnosticsRequest {
  * One resolved credential owner's selection and credential-free identity.
  */
 /** @experimental */
-export interface SessionConnectorsGitHubCliAuthorizationCompleteResult {
-  /**
-   * Opaque credential-source identity, independent of Copilot user metadata.
-   */
-  selectionId: string;
-  /**
-   * Public identity from the same resolved account. Contains no credential.
-   */
-  authInfo: AuthIdentity;
-}
+export interface SessionConnectorsGitHubCliAuthorizationCompleteResult extends SessionAuthStateFields {}
 
 /** @experimental */
 export interface SessionProviderGetEndpointRequest {
@@ -63501,12 +61139,7 @@ export interface SessionProviderUpdateModelRequest {
  * Queue scheduling work released by a host control update.
  */
 /** @experimental */
-export interface SessionHostUpdateControlsResult {
-  /**
-   * Whether the update released queued work for processing.
-   */
-  scheduleProcessQueue: boolean;
-}
+export interface SessionHostUpdateControlsResult extends HostUpdateControlsResultFields {}
 /**
  * Transient controls owned by the original embedding host.
  */
@@ -63530,114 +61163,22 @@ export interface SessionHostUpdateControlsRequest {
  */
 /** @experimental */
 /** @internal */
-export interface SessionHostGetCallbackFileSinksResult {
-  /**
-   * Trajectory output file, when one is set.
-   */
-  trajectoryFile?: string;
-  /**
-   * Session events log directory override, when one is set.
-   */
-  eventsLogDirectory?: string;
-}
+export interface SessionHostGetCallbackFileSinksResult extends HostCallbackFileSinksResultFields {}
 /**
  * Runtime-owned configuration inventory and configuration diagnostics.
  */
 /** @experimental */
-export interface SessionLspListResult {
-  /**
-   * Effective servers in merge order.
-   */
-  configs: LspServerSummary[];
-  /**
-   * User entries, including entries disabled by project configuration.
-   */
-  userServers: LspServerSummary[];
-  /**
-   * Effective plugin entries.
-   */
-  pluginServers: LspServerSummary[];
-  /**
-   * Project entries, including disabled entries absent from the effective set.
-   */
-  projectServers: LspServerSummary[];
-  /**
-   * User configuration file path.
-   */
-  userConfigPath: string;
-  /**
-   * Nearest project configuration file path.
-   */
-  projectConfigPath?: string;
-  /**
-   * User configuration read or validation failure.
-   */
-  userConfigError?: string;
-  /**
-   * Project files rejected by the loader.
-   */
-  projectProblems: LspConfigurationProblem[];
-  /**
-   * Failure to inspect project configuration.
-   */
-  projectInspectionError?: string;
-  /**
-   * Identifiers disabled through the user toggle list.
-   */
-  userDisabledServers: string[];
-  /**
-   * Configuration loader diagnostics.
-   */
-  warnings: string[];
-  /**
-   * Plugin configuration diagnostics.
-   */
-  pluginWarnings: string[];
-}
+export interface SessionLspListResult extends LspConfigurationSnapshotFields {}
 /**
  * The servers retained by the session after warmup.
  */
 /** @experimental */
-export interface SessionLspStartResult {
-  /**
-   * Successfully acquired server identifiers.
-   */
-  servers: string[];
-  /**
-   * Individual server startup failures.
-   */
-  errors: LspWarmupError[];
-}
+export interface SessionLspStartResult extends LspWarmupResultFields {}
 /**
  * Result of a language-server startup probe.
  */
 /** @experimental */
-export interface SessionLspDiagnoseResult {
-  /**
-   * Runtime selection outcome: started, disabled, missing, or unavailable.
-   */
-  status: string;
-  /**
-   * Effective server identifiers, used when the requested server is absent.
-   */
-  availableServers: string[];
-  /**
-   * Child process identifier, or null when no process identifier exists.
-   */
-  pid: number | null;
-  /**
-   * Time spent on process startup, in milliseconds.
-   */
-  spawnTimeMs: number;
-  /**
-   * Child exit observed during the startup window.
-   */
-  immediateExit?: LspProbeExitStatus;
-  /**
-   * Whether the runtime confined the probe in the session sandbox.
-   */
-  sandboxed: boolean;
-}
+export interface SessionLspDiagnoseResult extends LspProbeResultFields {}
 /**
  * A server selected for a startup probe.
  */
@@ -63666,24 +61207,7 @@ export interface SessionLspSetRequest {
  * Result from the session's cloud memory service, without a local fallback.
  */
 /** @experimental */
-export interface SessionMemoryImportRecordResult {
-  /**
-   * Whether the service stored the memory.
-   */
-  ok: boolean;
-  /**
-   * Import outcome, including conflicts and policy refusals.
-   */
-  status: MemoryImportStatus;
-  /**
-   * Machine-readable result code.
-   */
-  code: string;
-  /**
-   * Result description from the service or runtime.
-   */
-  message: string;
-}
+export interface SessionMemoryImportRecordResult extends MemoryImportRecordResultFields {}
 /**
  * One memory to import through the session's cloud memory service.
  */
@@ -63715,16 +61239,7 @@ export interface SessionMemoryImportRecordRequest {
  * repository as a whole.
  */
 /** @experimental */
-export interface SessionIndexRequestResult {
-  /**
-   * What came of the request.
-   */
-  outcome: IndexRequestOutcome;
-  /**
-   * The repository as `owner/name`, absent when the session has none the index covers.
-   */
-  repository?: string;
-}
+export interface SessionIndexRequestResult extends IndexRequestResultFields {}
 /**
  * Which of the session's repository indexes to request.
  */
@@ -63756,26 +61271,7 @@ export interface SessionCommandsListRequest {
  */
 /** @experimental */
 /** @internal */
-export interface SessionCapabilitiesGetLocalResult {
-  /**
-   * Billing and feature entitlements for the active session.
-   */
-  entitlements: SessionEntitlements;
-  /**
-   * Cached budgets for the same account as the entitlements, keyed by quota identifier.
-   */
-  snapshots: {
-    [k: string]: CopilotQuotaSnapshot | undefined;
-  };
-  /**
-   * Original provider readings for the active account, including observation times.
-   */
-  providerQuotas?: ProviderQuotaState[];
-  /**
-   * UI capabilities of this runtime's session representation.
-   */
-  ui: LocalSessionUICapabilities;
-}
+export interface SessionCapabilitiesGetLocalResult extends LocalSessionCapabilitiesFields {}
 /**
  * Rate one live Fusion feedback request. Invalid, unknown, and duplicate submissions return RPC errors.
  */
@@ -63820,42 +61316,12 @@ export interface SessionUiRegisterDirectAutoModeSwitchHandlerRequest {
  * Effective permission escalation and the original launch baseline.
  */
 /** @experimental */
-export interface SessionPermissionsGetAllowAllResult {
-  /**
-   * Whether allow-all permissions are currently effective.
-   */
-  active: boolean;
-  /**
-   * Whether the session's permission service currently approves all tool requests after managed-policy restrictions.
-   */
-  approveAllTools?: boolean;
-  /**
-   * Whether automatic permission approval is active.
-   */
-  autoApproval: boolean;
-  /**
-   * Whether automatic permission approval is stored before the managed-policy cap.
-   */
-  storedAutoApproval: boolean;
-  /**
-   * Whether an invocation changed the launch permission posture.
-   */
-  runtimeOverride: boolean;
-  /**
-   * Original launch permissions, unchanged by runtime escalation.
-   */
-  baseline: PermissionsAllowAllBaseline;
-}
+export interface SessionPermissionsGetAllowAllResult extends PermissionsGetAllowAllResultFields {}
 /**
  * Standing sampling approval under the session's current permission policy.
  */
 /** @experimental */
-export interface SessionPermissionsCheckSamplingApprovalResult {
-  /**
-   * Whether sampling is preapproved by effective blanket approval or an explicit server or wildcard sampling rule.
-   */
-  approved: boolean;
-}
+export interface SessionPermissionsCheckSamplingApprovalResult extends PermissionsCheckSamplingApprovalResultFields {}
 /**
  * MCP server whose standing sampling approval should be checked.
  */
@@ -63881,16 +61347,7 @@ export interface SessionPermissionsManagedReviewRequiredRequest {
  */
 /** @experimental */
 /** @internal */
-export interface SessionPermissionsEvaluateManagedDenialResult {
-  /**
-   * Denial that replaces the approval; absent when managed rules allow the request.
-   *
-   * @internal
-   *
-   * @internal
-   */
-  denial?: PermissionDecision;
-}
+export interface SessionPermissionsEvaluateManagedDenialResult extends PermissionsEvaluateManagedDenialResultFields {}
 /**
  * Approved permission request to re-check against the session's current managed rules.
  */
@@ -63955,44 +61412,7 @@ export interface SessionPermissionsNotifyPendingPromptShownRequest {
  * Session host's working directory and optional repository context.
  */
 /** @experimental */
-export interface SessionMetadataGetWorkingDirectoryContextResult {
-  /**
-   * Requested working directory.
-   */
-  cwd: string;
-  /**
-   * Repository working tree root.
-   */
-  gitRoot?: string;
-  /**
-   * Repository identifier from the existing Git owner.
-   */
-  repository?: string;
-  /**
-   * Recognized repository host platform.
-   */
-  hostType?: SessionWorkingDirectoryContextHostType;
-  /**
-   * Repository remote host.
-   */
-  repositoryHost?: string;
-  /**
-   * Current branch, when available.
-   */
-  branch?: string;
-  /**
-   * Default branch, only when requested and available.
-   */
-  defaultBranch?: string;
-  /**
-   * Current HEAD commit, when available.
-   */
-  headCommit?: string;
-  /**
-   * Merge-base commit, when available.
-   */
-  baseCommit?: string;
-}
+export interface SessionMetadataGetWorkingDirectoryContextResult extends MetadataGetWorkingDirectoryContextResultFields {}
 /**
  * Working directory context options. Git access follows the original session host's authority.
  */
@@ -64042,12 +61462,7 @@ export interface SessionHistoryCompactRequest {
  */
 /** @experimental */
 /** @internal */
-export interface SessionMemoryPressureRespondResult {
-  /**
-   * Emergency compaction attempt the host must run and then finish with `memoryPressure.finishCompaction`. Absent when the runtime started no compaction.
-   */
-  attempt?: number;
-}
+export interface SessionMemoryPressureRespondResult extends MemoryPressureRespondResultFields {}
 /**
  * Host heap reading for a memory-pressure response that host relief did not clear.
  */
@@ -64064,12 +61479,7 @@ export interface SessionMemoryPressureRespondRequest {
  */
 /** @experimental */
 /** @internal */
-export interface SessionMemoryPressureFinishCompactionResult {
-  /**
-   * Outcome the session's governor recorded.
-   */
-  recordedOutcome: MemoryPressureRecordedOutcome;
-}
+export interface SessionMemoryPressureFinishCompactionResult extends MemoryPressureFinishCompactionResultFields {}
 /**
  * Outcome of an emergency compaction attempt that `memoryPressure.respond` started.
  */
@@ -64139,16 +61549,7 @@ export interface SessionLimitPredictionPredictRequest {
  * Result of an original-host IDE operation.
  */
 /** @experimental */
-export interface SessionMcpSourceIdeClientResult {
-  /**
-   * Whether this operation changed or addressed the current registration.
-   */
-  applied: boolean;
-  /**
-   * Opaque token returned only after successful registration.
-   */
-  token?: string | null;
-}
+export interface SessionMcpSourceIdeClientResult extends McpIdeClientResultFields {}
 /**
  * Original-host request for a session-owned IDE bridge.
  */
@@ -64198,12 +61599,7 @@ export interface PersistenceBarrierRequest {
  */
 /** @experimental */
 /** @internal */
-export interface RemoteCheckSendAdmissionResult {
-  /**
-   * Whether this invocation may cross the requested admission boundary.
-   */
-  allowed: boolean;
-}
+export interface RemoteCheckSendAdmissionResult extends AhpSessionAdmissionCallbackResultFields {}
 /**
  * One request-owned admission decision, sent only to its originating SDK connection.
  */
@@ -64248,243 +61644,78 @@ export interface SessionFsSqliteExistsRequest {
  */
 /** @experimental */
 /** @internal */
-export interface McpOauthFlowStatusRequest {
-  /**
-   * Session that owns the authentication attempt.
-   */
-  sessionId: string;
-  /**
-   * Identity reserved by the original requester.
-   */
-  flowId: string;
-  /**
-   * Current OAuth flow status.
-   */
-  status: string;
-  /**
-   * Status detail for the host UI, or null when absent.
-   */
-  message: string | null;
-  /**
-   * Serialized device authorization details, or null when absent.
-   */
-  payloadJson: string | null;
-}
+export interface McpOauthFlowStatusRequest extends McpOauthFlowStatusCallbackFields {}
 /**
  * Authorization URL presented by the original SDK requester.
  */
 /** @experimental */
 /** @internal */
-export interface McpOauthAuthorizationUrlRequest {
-  /**
-   * Session that owns the authentication attempt.
-   */
-  sessionId: string;
-  /**
-   * Identity reserved by the original requester.
-   */
-  flowId: string;
-  /**
-   * Authorization URL that the requester must present.
-   */
-  authorizationUrl: string;
-}
+export interface McpOauthAuthorizationUrlRequest extends McpOauthAuthorizationUrlCallbackFields {}
 /**
  * Result of a terminal foreground change.
  */
 /** @experimental */
-export interface EmbedderSetForegroundResult {
-  /**
-   * Whether the UI displays the requested session.
-   */
-  success: boolean;
-  /**
-   * User-facing refusal when the UI cannot display the session.
-   */
-  error?: string | null;
-}
+export interface EmbedderSetForegroundResult extends EmbedderForegroundResultFields {}
 /**
  * Terminal foreground change that the runtime already admits.
  */
 /** @experimental */
-export interface EmbedderSetForegroundRequest {
-  /**
-   * Original connection that requests the UI change.
-   */
-  connectionId: number;
-  /**
-   * Canonical public session ID to display.
-   */
-  sessionId: string;
-  /**
-   * Whether the runtime already owns the active session.
-   */
-  nativeSessionActive: boolean;
-}
+export interface EmbedderSetForegroundRequest extends EmbedderForegroundRequestFields {}
 /**
  * Acknowledges one admitted send to its original in-process SDK owner without completing the turn.
  */
 /** @experimental */
-export interface EmbedderSendAdmissionRequest {
-  /**
-   * Canonical session that admitted the send.
-   */
-  sessionId: string;
-  /**
-   * Opaque invocation identifier registered by the original SDK owner.
-   */
-  admissionId: string;
-}
+export interface EmbedderSendAdmissionRequest extends SessionSendAdmissionRequestFields {}
 /**
  * Serialized response from the original host's live IDE client.
  */
 /** @experimental */
-export interface EmbedderMcpClientResult {
-  /**
-   * The backing client's result as JSON.
-   */
-  resultJson: string;
-}
+export interface EmbedderMcpClientResult extends McpIdeClientCallbackResultFields {}
 /**
  * One callback routed only to the engine's original observer.
  */
 /** @experimental */
-export interface EmbedderMcpClientRequest {
-  /**
-   * Unique live-client identity, independent of server name and graph token.
-   */
-  callbackId: string;
-  /**
-   * Canonical session that owns this client.
-   */
-  sessionId: string;
-  /**
-   * Tool, protocol, cancellation, or release operation as JSON.
-   */
-  requestJson: string;
-}
+export interface EmbedderMcpClientRequest extends McpIdeClientCallbackFields {}
 /**
  * Revisioned connection notification, delivered only to its owning SDK peer.
  */
 /** @experimental */
-export interface RemoteHostsStateChangedRequest {
-  /**
-   * Owned outgoing connection UUID.
-   */
-  hostId: string;
-  /**
-   * Canonical engine state.
-   */
-  state: JsonValue;
-}
+export interface RemoteHostsStateChangedRequest extends RemoteHostStateChangedFields {}
 /**
  * A session action projected by the existing relay engine.
  */
 /** @experimental */
-export interface RemoteHostsSessionChangedRequest {
-  /**
-   * Owned outgoing connection UUID.
-   */
-  hostId: string;
-  /**
-   * Subscribed AHP session URI.
-   */
-  sessionUri: string;
-  /**
-   * Existing engine projection of the remote action.
-   */
-  dispatch: JsonValue;
-}
+export interface RemoteHostsSessionChangedRequest extends RemoteHostSessionChangedFields {}
 /**
  * Publication withdrawal outcome; local history, worktrees and ongoing work are preserved.
  */
 /** @experimental */
-export interface HostUnregisterSessionResult {
-  /**
-   * True when a publication was removed; false when it was already absent.
-   */
-  unpublished: boolean;
-}
+export interface HostUnregisterSessionResult extends HostUnpublishSessionResultFields {}
 /**
  * The existing runtime identity and its resource on the listener.
  */
 /** @experimental */
-export interface HostRegisterSessionResult {
-  /**
-   * Canonical runtime ID of the published session.
-   */
-  sessionId: string;
-  /**
-   * AHP resource URI for the session on this listener.
-   */
-  sessionUri: string;
-}
+export interface HostRegisterSessionResult extends HostPublishSessionResultFields {}
 /**
  * The resident session the application has materialized on its own connection.
  */
 /** @experimental */
-export interface HostMaterializeSessionResult {
-  /**
-   * Runtime session UUID materialized on the application's SDK connection.
-   */
-  sessionId: string;
-}
+export interface HostMaterializeSessionResult extends HostSessionCreateResultFields {}
 /**
  * Application callback routed over its existing SDK connection.
  */
 /** @experimental */
-export interface HostMaterializeSessionRequest {
-  /**
-   * Trusted admission identity, separate from inference credentials. Always supplied by the runtime for admitted handoffs.
-   */
-  authentication?: HostSessionAuthentication;
-  /**
-   * Listener UUID identifying the owning application's host.
-   */
-  hostId: string;
-  /**
-   * Unique identity of the session participation being requested.
-   */
-  handoffId: string;
-  /**
-   * Resume an app-owned durable session instead of creating a new session.
-   */
-  resume?: boolean;
-  /**
-   * Host-selected SDK creation or resume settings, without executable callbacks or tools.
-   */
-  config: {
-    [k: string]: unknown | undefined;
-  };
-}
+export interface HostMaterializeSessionRequest extends HostSessionCreateCallbackFields {}
 /**
  * Releases the original application session object retained for one handoff.
  */
 /** @experimental */
-export interface HostSessionReleasedRequest {
-  /**
-   * Listener UUID whose application session participation ended.
-   */
-  hostId: string;
-  /**
-   * Identity of the handoff retaining the original application session object.
-   */
-  handoffId: string;
-}
+export interface HostSessionReleasedRequest extends HostSessionReleasedNotificationFields {}
 /**
  * Notifies the owning application that validation ended.
  */
 /** @experimental */
-export interface HostAuthenticationCancelledRequest {
-  /**
-   * Owning listener UUID.
-   */
-  hostId: string;
-  /**
-   * Validation attempt whose signal must be aborted.
-   */
-  requestId: string;
-}
+export interface HostAuthenticationCancelledRequest extends HostAuthenticationCancelledNotificationFields {}
 /**
  * Empty acknowledgement for a completed host lifecycle operation.
  */
@@ -64494,157 +61725,41 @@ export interface HostShutdownResult {}
  * Reports a supervised listener's hosting-task termination and cleanup outcome.
  */
 /** @experimental */
-export interface HostExitedRequest {
-  /**
-   * Listener UUID.
-   */
-  hostId: string;
-  /**
-   * Cause of termination.
-   */
-  reason: HostExitReason;
-  /**
-   * Process exit status when available; absent for in-process listener tasks.
-   */
-  exitCode?: number | null;
-  /**
-   * Explicit startup or teardown failure, when present.
-   */
-  error?: string | null;
-}
+export interface HostExitedRequest extends HostExitedNotificationFields {}
 /**
  * A response is meaningful only on the connection and request that issued its challenge.
  */
 /** @experimental */
-export interface InstallationsConfirmResult {
-  /**
-   * Exact challenge from the request.
-   */
-  confirmationId: string;
-  /**
-   * Exact review commitment from the request.
-   */
-  reviewFingerprint: string;
-  /**
-   * Fresh explicit user decision. There is no default.
-   */
-  decision: InstallationDecision;
-}
+export interface InstallationsConfirmResult extends InstallationConfirmationResponseFields {}
 /**
  * One connection-owned, expiring request for a trusted host's explicit user decision.
  */
 /** @experimental */
-export interface InstallationsConfirmRequest {
-  /**
-   * Original engine-resolved selector for a bound operation, never a dispatch default.
-   * Bound MCP confirmation always includes it; correlate it with the original pending action.
-   */
-  policySessionId?: string;
-  /**
-   * Opaque one-use challenge. Return unchanged; never log or persist.
-   */
-  confirmationId: string;
-  /**
-   * Random identifier of this installation operation, not a plan handle.
-   */
-  operationId: string;
-  /**
-   * Original plan expiry as an ISO 8601 timestamp. Confirmation never extends it.
-   */
-  expiresAt: string;
-  /**
-   * Opaque commitment to the exact review and inputs. Return unchanged; never log.
-   */
-  reviewFingerprint: string;
-  /**
-   * Resource-specific review to present before collecting the user's decision.
-   */
-  review: InstallationReview;
-}
+export interface InstallationsConfirmRequest extends InstallationConfirmationRequestFields {}
 /**
  * The application store's response to a read or write.
  */
 /** @experimental */
 /** @internal */
-export interface RuntimeHostMcpOauthStoreReadResult {
-  /**
-   * Whether the store operation succeeded.
-   */
-  ok: boolean;
-  /**
-   * Successful store result, including null for an absent grant.
-   */
-  value?: JsonValue;
-  /**
-   * Store failure text.
-   */
-  error?: string;
-}
+export interface RuntimeHostMcpOauthStoreReadResult extends HostMcpOauthStoreResultFields {}
 /**
  * An MCP OAuth store operation on the application's registered store.
  */
 /** @experimental */
 /** @internal */
-export interface RuntimeHostMcpOauthStoreReadRequest {
-  /**
-   * Canonical native session identifier.
-   */
-  sessionId: string;
-  /**
-   * Application store identifier from the host-driven flow.
-   */
-  storeId: string;
-  /**
-   * Store method already selected by the runtime's OAuth store implementation.
-   */
-  method: string;
-  /**
-   * Arguments for that store method.
-   */
-  args: JsonValue;
-}
+export interface RuntimeHostMcpOauthStoreReadRequest extends HostMcpOauthStoreRequestFields {}
 /**
  * The application store's response to a read or write.
  */
 /** @experimental */
 /** @internal */
-export interface RuntimeHostMcpOauthStoreWriteResult {
-  /**
-   * Whether the store operation succeeded.
-   */
-  ok: boolean;
-  /**
-   * Successful store result, including null for an absent grant.
-   */
-  value?: JsonValue;
-  /**
-   * Store failure text.
-   */
-  error?: string;
-}
+export interface RuntimeHostMcpOauthStoreWriteResult extends HostMcpOauthStoreResultFields {}
 /**
  * An MCP OAuth store operation on the application's registered store.
  */
 /** @experimental */
 /** @internal */
-export interface RuntimeHostMcpOauthStoreWriteRequest {
-  /**
-   * Canonical native session identifier.
-   */
-  sessionId: string;
-  /**
-   * Application store identifier from the host-driven flow.
-   */
-  storeId: string;
-  /**
-   * Store method already selected by the runtime's OAuth store implementation.
-   */
-  method: string;
-  /**
-   * Arguments for that store method.
-   */
-  args: JsonValue;
-}
+export interface RuntimeHostMcpOauthStoreWriteRequest extends HostMcpOauthStoreRequestFields {}
 /**
  * Empty acknowledgement for a completed host lifecycle operation.
  */
@@ -64655,28 +61770,7 @@ export interface RuntimeHostMcpOauthFlowStatusResult {}
  */
 /** @experimental */
 /** @internal */
-export interface RuntimeHostMcpOauthFlowStatusRequest {
-  /**
-   * Canonical native session identifier.
-   */
-  sessionId: string;
-  /**
-   * Identifier of the active host-driven flow.
-   */
-  flowId: string;
-  /**
-   * Runtime OAuth flow status.
-   */
-  status: string;
-  /**
-   * Optional explanation for the status.
-   */
-  message: string | null;
-  /**
-   * Optional serialized flow details.
-   */
-  payloadJson: string | null;
-}
+export interface RuntimeHostMcpOauthFlowStatusRequest extends HostMcpOauthFlowStatusRequestFields {}
 /**
  * Empty acknowledgement for a completed host lifecycle operation.
  */
@@ -64687,245 +61781,93 @@ export interface RuntimeHostMcpOauthAuthorizationUrlResult {}
  */
 /** @experimental */
 /** @internal */
-export interface RuntimeHostMcpOauthAuthorizationUrlRequest {
-  /**
-   * Canonical native session identifier.
-   */
-  sessionId: string;
-  /**
-   * Identifier of the active host-driven flow.
-   */
-  flowId: string;
-  /**
-   * URL the application presents to the user.
-   */
-  authorizationUrl: string;
-}
+export interface RuntimeHostMcpOauthAuthorizationUrlRequest extends HostMcpOauthAuthorizationUrlRequestFields {}
 /**
  * A session retained by the original runtime controller.
  */
 /** @experimental */
 /** @internal */
-export interface RuntimeHostDrainSessionTelemetryRequest {
-  /**
-   * Existing local session to retain independently of foreground selection.
-   */
-  sessionId: string;
-}
+export interface RuntimeHostDrainSessionTelemetryRequest extends HostRetainSessionRequestFields {}
 /**
  * A session retained by the original runtime controller.
  */
 /** @experimental */
 /** @internal */
-export interface RuntimeHostExtensionHostStateChangedRequest {
-  /**
-   * Existing local session to retain independently of foreground selection.
-   */
-  sessionId: string;
-}
+export interface RuntimeHostExtensionHostStateChangedRequest extends HostRetainSessionRequestFields {}
 /**
  * Memory information returned by the original application.
  */
 /** @experimental */
 /** @internal */
-export interface RuntimeHostMemorySnapshotResult {
-  /**
-   * Application memory snapshot, or null when no snapshot is available.
-   */
-  snapshot: string | null;
-}
+export interface RuntimeHostMemorySnapshotResult extends HostMemorySnapshotResultFields {}
 /**
  * A runtime request for an application memory snapshot.
  */
 /** @experimental */
 /** @internal */
-export interface RuntimeHostMemorySnapshotRequest {
-  /**
-   * Include the application's detailed memory information.
-   */
-  captureFullMemory: boolean;
-}
+export interface RuntimeHostMemorySnapshotRequest extends HostMemorySnapshotRequestFields {}
 /**
  * Result of application cleanup before native shutdown.
  */
 /** @experimental */
 /** @internal */
-export interface RuntimeHostSessionCleanupResult {
-  /**
-   * Application shutdown failure bound to its original native session generation.
-   */
-  facadeShutdownFailure?: HostSessionCleanupFailure;
-}
+export interface RuntimeHostSessionCleanupResult extends HostSessionCleanupResultFields {}
 /**
  * An application cleanup request within the runtime-owned session close operation.
  */
 /** @experimental */
 /** @internal */
-export interface RuntimeHostSessionCleanupRequest {
-  /**
-   * Canonical public session identifier.
-   */
-  sessionId: string;
-  /**
-   * Whether session-end hooks may finish independently of the caller.
-   */
-  detachSessionEndHooks: boolean;
-}
+export interface RuntimeHostSessionCleanupRequest extends HostSessionCleanupRequestFields {}
 /**
  * A request to release application references after canonical session shutdown.
  */
 /** @experimental */
 /** @internal */
-export interface RuntimeHostSessionClosedRequest {
-  /**
-   * Canonical public session identifier.
-   */
-  sessionId: string;
-}
+export interface RuntimeHostSessionClosedRequest extends HostSessionClosedRequestFields {}
 /**
  * The controller's decision on a foreground-session request.
  */
 /** @experimental */
-export interface RuntimeHostForegroundSessionChangeResult {
-  /**
-   * Whether the controller selected the requested SDK session or cleared its selection.
-   */
-  success: boolean;
-  /**
-   * Reason for a refused request, when available.
-   */
-  error?: string;
-}
+export interface RuntimeHostForegroundSessionChangeResult extends HostForegroundSessionResultFields {}
 /**
  * A request to select a session in the controller's user interface.
  */
 /** @experimental */
-export interface RuntimeHostForegroundSessionChangeRequest {
-  /**
-   * Requested session, or null to clear a rejected selection. Create or resume inactive sessions before accepting.
-   */
-  sessionId: string | null;
-  /**
-   * Runtime-derived identity of the requesting connection.
-   */
-  caller: HostCallbackCaller;
-}
+export interface RuntimeHostForegroundSessionChangeRequest extends HostForegroundSessionRequestFields {}
 /**
  * A controller-local launch request shared unchanged by preparation and commit, not an SDK session creation callback.
  * Preparation must not launch a child or retain request resources.
  * The launch callback must not await validation or controller queries before launch. It may await registry readiness afterward.
  */
 /** @experimental */
-export interface RuntimeHostAgentRegistryPrepareSpawnRequest {
-  /**
-   * Runtime-issued identity shared by preparation and the launch commit for these exact inputs.
-   */
-  requestId: string;
-  /**
-   * Original launch inputs. Preparation validates them without launch effects or retained request resources.
-   */
-  request: AgentRegistrySpawnRequest;
-  /**
-   * Controller session whose runtime permission policy governs launch admission after preparation.
-   */
-  controllerSessionId: string;
-  /**
-   * Runtime-derived identity of the requesting connection.
-   */
-  caller: HostCallbackCaller;
-}
+export interface RuntimeHostAgentRegistryPrepareSpawnRequest extends HostAgentRegistrySpawnRequestFields {}
 /**
  * A controller-local launch request shared unchanged by preparation and commit, not an SDK session creation callback.
  * Preparation must not launch a child or retain request resources.
  * The launch callback must not await validation or controller queries before launch. It may await registry readiness afterward.
  */
 /** @experimental */
-export interface RuntimeHostAgentRegistrySpawnRequest {
-  /**
-   * Runtime-issued identity shared by preparation and the launch commit for these exact inputs.
-   */
-  requestId: string;
-  /**
-   * Original launch inputs. Preparation validates them without launch effects or retained request resources.
-   */
-  request: AgentRegistrySpawnRequest;
-  /**
-   * Controller session whose runtime permission policy governs launch admission after preparation.
-   */
-  controllerSessionId: string;
-  /**
-   * Runtime-derived identity of the requesting connection.
-   */
-  caller: HostCallbackCaller;
-}
+export interface RuntimeHostAgentRegistrySpawnRequest extends HostAgentRegistrySpawnRequestFields {}
 /**
  * Progress for one remote handoff requested through `sessions.open`.
  */
 /** @experimental */
-export interface SessionHandoffProgressRequest {
-  /**
-   * The callback ID supplied by the handoff requester.
-   */
-  callbackId: string;
-  /**
-   * The runtime-owned handoff step and its current status.
-   */
-  update: SessionsOpenProgress;
-}
+export interface SessionHandoffProgressRequest extends SessionHandoffProgressNotificationFields {}
 /**
  * A decision for the handoff's repository mismatch.
  */
 /** @experimental */
-export interface SessionHandoffConfirmResult {
-  /**
-   * Whether the requester permits the handoff to use the local repository.
-   */
-  confirmed: boolean;
-}
+export interface SessionHandoffConfirmResult extends SessionHandoffConfirmationResponseFields {}
 /**
  * Requests confirmation before a handoff uses a different local repository.
  */
 /** @experimental */
-export interface SessionHandoffConfirmRequest {
-  /**
-   * The callback ID supplied by the handoff requester.
-   */
-  callbackId: string;
-  /**
-   * The owner/name of the local repository.
-   */
-  localRepo: string;
-  /**
-   * The owner/name recorded by the remote session.
-   */
-  remoteRepo: string;
-}
+export interface SessionHandoffConfirmRequest extends SessionHandoffConfirmationRequestFields {}
 /**
  * The result of one host-owned ACP telemetry step.
  */
 /** @experimental */
-export interface AcpTelemetryResult {
-  /**
-   * The reservation produced by prepare.
-   */
-  preparationId?: string;
-  /**
-   * The captured managed sandbox policy.
-   */
-  sandboxFloor?: JsonValue;
-  /**
-   * The captured account selection.
-   */
-  selectionId?: string;
-  /**
-   * Whether the host cannot use its saved sandbox setting.
-   */
-  sandboxHostUnsupported?: boolean;
-  /**
-   * Whether apply bound the captured credentials.
-   */
-  applied?: boolean;
-}
+export interface AcpTelemetryResult extends AcpTelemetryReplyFields {}
 
 /** Create typed server-scoped RPC methods (no session required). */
 export function createServerRpc(connection: MessageConnection) {

@@ -138,16 +138,21 @@ async fn abandoned_native_preparation_releases_the_original_hosts_reservation() 
                 directory.path().join("otel.jsonl").to_str().unwrap().into(),
             ),
         ];
-        native_cli::initialize_otel(
-            &client,
-            &OtelHostConfiguration {
-                service_version: "abandoned-preparation",
-                local_telemetry: None,
-                environment: &environment,
-            },
+        let configuration = OtelHostConfiguration {
+            service_version: "abandoned-preparation",
+            local_telemetry: None,
+            environment: &environment,
+        };
+        // Concurrent cold initializers must install exactly one OTel host.
+        let initialized = futures_util::future::join_all(
+            (0..16).map(|_| native_cli::initialize_otel(&client, &configuration)),
         )
         .await
-        .unwrap();
+        .into_iter()
+        .map(Result::unwrap)
+        .filter(|initialized| *initialized)
+        .count();
+        assert_eq!(initialized, 1);
         let params = json!({
             "model": "local/model",
             "workingDirectory": directory.path(),
