@@ -36,9 +36,6 @@ public enum ConnectorCatalogStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ConnectorCatalogStatus fromValue(String value) {
-        for (ConnectorCatalogStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ConnectorCatalogStatus value: " + value);
+        return WireJson.enumValue(values(), ConnectorCatalogStatus::getValue, value, "ConnectorCatalogStatus");
     }
 }

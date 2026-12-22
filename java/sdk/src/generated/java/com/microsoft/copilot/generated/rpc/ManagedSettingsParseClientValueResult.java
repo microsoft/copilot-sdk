@@ -85,18 +85,9 @@ record ManagedSettingsParseClientValueResult(
         @Override
         public ManagedSettingsParseClientValueResult deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(ManagedSettingsParseClientValueResult.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("settingsJson") && tree.get("settingsJson").isNull()) $explicitNulls.add("settingsJson");
-            return new ManagedSettingsParseClientValueResult(readProperty(context, tree, "settingsJson", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, ManagedSettingsParseClientValueResult.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "settingsJson");
+            return new ManagedSettingsParseClientValueResult(WireJson.readProperty(context, tree, "settingsJson", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), $explicitNulls);
         }
     }
 }

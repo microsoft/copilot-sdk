@@ -25,9 +25,6 @@ public enum DlpBlockKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static DlpBlockKind fromValue(String value) {
-        for (DlpBlockKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown DlpBlockKind value: " + value);
+        return WireJson.enumValue(values(), DlpBlockKind::getValue, value, "DlpBlockKind");
     }
 }

@@ -29,9 +29,6 @@ enum AcpTelemetryAction {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AcpTelemetryAction fromValue(String value) {
-        for (AcpTelemetryAction v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AcpTelemetryAction value: " + value);
+        return WireJson.enumValue(values(), AcpTelemetryAction::getValue, value, "AcpTelemetryAction");
     }
 }

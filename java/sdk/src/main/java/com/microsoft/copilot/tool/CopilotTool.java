@@ -55,7 +55,11 @@ public @interface CopilotTool {
     /** Whether to skip permission checks. */
     boolean skipPermission() default false;
 
-    /** Whether a successful call to this tool ends the agent turn. */
+    /**
+     * Whether a successful call to this tool ends the agent turn. With a response
+     * format, a successful call normally continues the turn with tools disabled to
+     * produce the structured response instead.
+     */
     boolean isTerminal() default false;
 
     /**

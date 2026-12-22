@@ -376,35 +376,38 @@ type AccountGetHostURLResult struct {
 	URL string `json:"url"`
 }
 
-// Use keyed literals for these extensible options.
+// Select a saved account or supply a GitHub token. Omit both for the connection's default
+// account. Use keyed literals for these extensible options.
 // Experimental: AccountGetQuotaOptions is part of an experimental API and may change or be
 // removed.
 type AccountGetQuotaOptions struct {
-	// Opaque account identifier from account.list. Do not combine with selectionId or
-	// gitHubToken.
+	// Saved account ID from account.list. Do not combine with gitHubToken.
 	AccountID *string `json:"accountId,omitempty"`
-	// GitHub token accepted for compatibility with existing SDK clients. When supported and
-	// provided, takes precedence over selectionId.
+	// Omit to reuse recent readings and fetch missing or stale data.
+	CachePolicy *QuotaCachePolicy `json:"cachePolicy,omitempty"`
+	// Explicit GitHub token. Do not combine with accountId.
 	GitHubToken *string `json:"gitHubToken,omitempty"`
-	// Opaque credential selector returned by account.getAllUsers.
-	SelectionID *string `json:"selectionId,omitempty"`
 }
 
+// Select a saved account or supply a GitHub token. Omit both for the connection's default
+// account.
 // Experimental: AccountGetQuotaRequest is part of an experimental API and may change or be
 // removed.
 type AccountGetQuotaRequest struct {
-	// GitHub token accepted for compatibility with existing SDK clients. When supported and
-	// provided, takes precedence over selectionId.
+	// Explicit GitHub token. Do not combine with accountId.
 	GitHubToken *string `json:"gitHubToken,omitempty"`
-	// Opaque credential selector returned by account.getAllUsers.
-	SelectionID *string `json:"selectionId,omitempty"`
 }
 
-// Quota usage snapshots for the resolved user, keyed by quota type.
+// Quota for the current or selected account.
 // Experimental: AccountGetQuotaResult is part of an experimental API and may change or be
 // removed.
 type AccountGetQuotaResult struct {
-	// Quota snapshots keyed by type (e.g., chat, completions, premium_interactions)
+	// Provider-specific information, omitted when no readings are available.
+	Details QuotaDetails `json:"details,omitempty"`
+	// Known allowances. An empty list does not imply exhaustion.
+	Meters []QuotaMeter `json:"meters"`
+	// Deprecated: use meters for allowances or details.snapshots for GitHub Copilot budgets.
+	// This map contains only monthly Copilot snapshots.
 	QuotaSnapshots map[string]AccountQuotaSnapshot `json:"quotaSnapshots"`
 }
 
@@ -4047,7 +4050,9 @@ type BuiltinToolDescriptor struct {
 	InputSchema *BuiltinToolInputSchema `json:"inputSchema"`
 	// Optional supplemental usage instructions for the tool.
 	Instructions *string `json:"instructions"`
-	// Whether the tool executes commands in a terminal.
+	// Whether a successful call to the tool ends the current agent turn. With responseFormat, a
+	// successful call normally continues the turn with tools disabled to produce the structured
+	// response instead. A failed, denied or timed-out call leaves the turn running.
 	IsTerminal bool `json:"isTerminal"`
 	// Stable name used to invoke the built-in tool.
 	Name string `json:"name"`
@@ -7921,6 +7926,36 @@ type ContextHeaviestMessage struct {
 	Role string `json:"role"`
 	// Token count currently in context for this individual message.
 	Tokens int64 `json:"tokens"`
+}
+
+// GitHub Copilot budget, usage, and reset information for one quota.
+// Experimental: CopilotQuotaSnapshot is part of an experimental API and may change or be
+// removed.
+type CopilotQuotaSnapshot struct {
+	// Entitled quantity in this quota's units.
+	EntitlementRequests float64 `json:"entitlementRequests"`
+	// Whether the provider reports available quota.
+	HasQuota *bool `json:"hasQuota,omitempty"`
+	// Whether the entitlement is unlimited.
+	IsUnlimitedEntitlement bool `json:"isUnlimitedEntitlement"`
+	// Additional usage in this quota's units.
+	Overage float64 `json:"overage"`
+	// Whether additional usage is allowed after quota exhaustion.
+	OverageAllowedWithExhaustedQuota bool `json:"overageAllowedWithExhaustedQuota"`
+	// Additional-usage budget cap, when provided.
+	OverageEntitlement *float64 `json:"overageEntitlement,omitempty"`
+	// Percentage of the entitlement remaining.
+	RemainingPercentage float64 `json:"remainingPercentage"`
+	// Quota reset time in milliseconds since the Unix epoch, when known.
+	ResetDateEpochMs *float64 `json:"resetDateEpochMs,omitempty"`
+	// Whether the reset time is estimated.
+	ResetDateEstimated *bool `json:"resetDateEstimated,omitempty"`
+	// Whether this quota uses token-based billing.
+	TokenBasedBilling *bool `json:"tokenBasedBilling,omitempty"`
+	// Whether usage is allowed after quota exhaustion.
+	UsageAllowedWithExhaustedQuota bool `json:"usageAllowedWithExhaustedQuota"`
+	// Consumed quantity in this quota's units.
+	UsedRequests float64 `json:"usedRequests"`
 }
 
 // Snapshot of the authenticated user's Copilot subscription info, if known. Mirrors the
@@ -16730,6 +16765,14 @@ type LocalModelTimelineMessage struct {
 // Internal: LocalSessionCapabilities is an internal SDK API and is not part of the public
 // surface.
 type LocalSessionCapabilities struct {
+	// Billing and feature entitlements for the active session.
+	Entitlements SessionEntitlements `json:"entitlements"`
+	// Original provider readings for the active account, including observation times.
+	// Internal: ProviderQuotas is part of the SDK's internal API surface and is not intended
+	// for external use.
+	ProviderQuotas []ProviderQuotaState `json:"providerQuotas,omitzero"`
+	// Cached budgets for the same account as the entitlements, keyed by quota identifier.
+	Snapshots map[string]CopilotQuotaSnapshot `json:"snapshots"`
 	// UI capabilities of this runtime's session representation.
 	// Internal: UI is part of the SDK's internal API surface and is not intended for external
 	// use.
@@ -17105,6 +17148,44 @@ type LspWarmupResult struct {
 	Errors []LspWarmupError `json:"errors"`
 	// Successfully acquired server identifiers.
 	Servers []string `json:"servers"`
+}
+
+// Microsoft 365 Copilot enterprise quota and monthly AI credit usage. Omitted or null
+// quantities are unknown.
+// Experimental: M365QuotaSnapshot is part of an experimental API and may change or be
+// removed.
+type M365QuotaSnapshot struct {
+	// Access decision, for example allowed, denied or not_required.
+	AccessState *string `json:"accessState,omitempty"`
+	// Remaining AI credits, including shared limits. -1 means no applicable cap limits the
+	// balance.
+	AvailableQuantity *int64 `json:"availableQuantity,omitempty"`
+	// Capacity decision, for example available, exhausted or not_applicable.
+	CapacityState *string `json:"capacityState,omitempty"`
+	// Month-to-date consumption, not the difference between entitlement and balance.
+	ConsumedQuantity *float64 `json:"consumedQuantity,omitempty"`
+	// Monthly AI credit entitlement. -1 means the entitlement is uncapped.
+	EntitledQuantity *int64 `json:"entitledQuantity,omitempty"`
+	// Whether the quota check passed, independently of the numeric balance.
+	HasQuota *bool `json:"hasQuota,omitempty"`
+	// Explanation of the service decision.
+	Reason *string `json:"reason,omitempty"`
+	// Metered service, for example CopilotCode.
+	Service *string `json:"service,omitempty"`
+	// Quota source reported by Microsoft 365.
+	Source *string `json:"source,omitempty"`
+	// Start of the UTC monthly reporting period, in ISO 8601 format.
+	UsageCycleStart *string `json:"usageCycleStart,omitempty"`
+	// Time Microsoft 365 queried consumption, in ISO 8601 format.
+	UsageQueriedAt *string `json:"usageQueriedAt,omitempty"`
+	// End of the reporting period in ISO 8601 format, not a guaranteed balance reset.
+	UsageResetOn *string `json:"usageResetOn,omitempty"`
+	// Scope of consumption, for example user.
+	UsageScope *string `json:"usageScope,omitempty"`
+	// Availability of usage reporting, for example available, no_policy or unavailable.
+	UsageState *string `json:"usageState,omitempty"`
+	// Unit of consumedQuantity, for example ai_credits.
+	UsageUnit *string `json:"usageUnit,omitempty"`
 }
 
 // Organization-specific information that clients surface to end users. Informational only;
@@ -29838,7 +29919,9 @@ type ProtocolExternalToolDefinition struct {
 	// may use this to safely repeat a call whose outcome was lost. It does not
 	// affect permission checks.
 	Idempotent *bool `json:"idempotent,omitempty"`
-	// Whether the tool executes commands in a terminal.
+	// Whether a successful call to the tool ends the current agent turn. With responseFormat, a
+	// successful call normally continues the turn with tools disabled to produce the structured
+	// response instead. A failed, denied or timed-out call leaves the turn running.
 	IsTerminal *bool `json:"isTerminal,omitempty"`
 	// Optional caller-defined metadata associated with the tool.
 	Metadata map[string]any `json:"metadata,omitzero"`
@@ -30178,6 +30261,8 @@ type ProviderModelConfig struct {
 // service.
 // Experimental: ProviderMonthlyUsage is part of an experimental API and may change or be
 // removed.
+// Internal: ProviderMonthlyUsage is an internal SDK API and is not part of the public
+// surface.
 type ProviderMonthlyUsage struct {
 	// Nonnegative finite consumption reported by the service, preserving zero and fractions.
 	// Present only when state is available; never computed from tokens or balance differences.
@@ -30190,17 +30275,25 @@ type ProviderMonthlyUsage struct {
 	// End of the service-reported monthly billing cycle, in UTC RFC 3339.
 	ResetOn *string `json:"resetOn,omitempty"`
 	// Identity scope of the reading within its provider and service.
+	// Internal: Scope is part of the SDK's internal API surface and is not intended for
+	// external use.
 	Scope ProviderMonthlyUsageScope `json:"scope"`
 	// Availability of monthly consumption. Missing or unavailable usage must never be
 	// interpreted as zero.
+	// Internal: State is part of the SDK's internal API surface and is not intended for
+	// external use.
 	State ProviderMonthlyUsageState `json:"state"`
 	// Unit of consumedQuantity; independent of the parent observation's balance unit.
+	// Internal: Unit is part of the SDK's internal API surface and is not intended for external
+	// use.
 	Unit ProviderQuotaUnit `json:"unit"`
 }
 
 // Authoritative budget measurements and policy metadata, independent of provider.
 // Experimental: ProviderQuotaBudgetMetadata is part of an experimental API and may change
 // or be removed.
+// Internal: ProviderQuotaBudgetMetadata is an internal SDK API and is not part of the
+// public surface.
 type ProviderQuotaBudgetMetadata struct {
 	// Exact measured consumption in the budget's unit.
 	Consumed float64 `json:"consumed"`
@@ -30229,22 +30322,29 @@ type ProviderQuotaBudgetMetadata struct {
 // An account quota reading. Absence of a quantity is unknown, never zero.
 // Experimental: ProviderQuotaState is part of an experimental API and may change or be
 // removed.
+// Internal: ProviderQuotaState is an internal SDK API and is not part of the public surface.
 type ProviderQuotaState struct {
 	// Whether the service permits access, independently of balance.
+	// Internal: AccessState is part of the SDK's internal API surface and is not intended for
+	// external use.
 	AccessState ProviderQuotaAccessState `json:"accessState"`
 	// Service error code or client acquisition category, separate from the business-state
 	// reason.
 	AcquisitionError *string `json:"acquisitionError,omitempty"`
 	// Acquisition outcome. Unavailable/failed readings have no service verdict; access/capacity
 	// unavailable are compatibility placeholders only.
-	AcquisitionStatus *ProviderQuotaAcquisitionStatus `json:"acquisitionStatus,omitempty"`
-	// Independently reported signed 64-bit available quantity. Zero does not override the
-	// service access/capacity verdict; omission and null are preserved.
+	AcquisitionStatus *M365QuotaAcquisitionStatus `json:"acquisitionStatus,omitempty"`
+	// Independently reported signed 64-bit balance. For Microsoft 365, -1 means no applicable
+	// cap limits the balance. Zero does not override the service verdict.
 	AvailableQuantity *int64 `json:"availableQuantity,omitempty"`
 	// Optional metadata for an authoritative budget. Advisory balances and admission-only
 	// observations do not populate this.
+	// Internal: BudgetMetadata is part of the SDK's internal API surface and is not intended
+	// for external use.
 	BudgetMetadata *ProviderQuotaBudgetMetadata `json:"budgetMetadata,omitempty"`
 	// Service capacity state; missing quantities do not imply exhaustion.
+	// Internal: CapacityState is part of the SDK's internal API surface and is not intended for
+	// external use.
 	CapacityState ProviderQuotaCapacityState `json:"capacityState"`
 	// Key for the backwards-compatible snapshots projection, when the authoritative budget
 	// supports that contract.
@@ -30258,9 +30358,13 @@ type ProviderQuotaState struct {
 	HTTPStatus *int64 `json:"httpStatus,omitempty"`
 	// Service-reported monthly consumption, independent of quota balances and per-call or
 	// session cost. Omitted when the service does not report monthly usage.
+	// Internal: MonthlyUsage is part of the SDK's internal API surface and is not intended for
+	// external use.
 	MonthlyUsage *ProviderMonthlyUsage `json:"monthlyUsage,omitempty"`
 	// Whether this is a GET account reading or a pre-response admission observation.
 	// Observations are never merged across kinds.
+	// Internal: ObservationKind is part of the SDK's internal API surface and is not intended
+	// for external use.
 	ObservationKind *ProviderQuotaObservationKind `json:"observationKind,omitempty"`
 	// When the runtime observed this reading, not a charge timestamp or guarantee that
 	// consumption has settled.
@@ -30268,7 +30372,9 @@ type ProviderQuotaState struct {
 	// Provider/account whose service reported this state.
 	Provider ModelProviderRef `json:"provider"`
 	// Whether quantities are authoritative budget measurements, advisory balances, or absent.
-	// Only authoritative budgets support percentage presentation.
+	// Use meters for the percentage remaining.
+	// Internal: QuantityKind is part of the SDK's internal API surface and is not intended for
+	// external use.
 	QuantityKind *ProviderQuotaQuantityKind `json:"quantityKind,omitempty"`
 	// Service-owned quota identifier within this provider.
 	QuotaID string `json:"quotaId"`
@@ -30279,6 +30385,8 @@ type ProviderQuotaState struct {
 	// Service-reported quota source.
 	Source *string `json:"source,omitempty"`
 	// Unit of entitledQuantity and availableQuantity.
+	// Internal: Unit is part of the SDK's internal API surface and is not intended for external
+	// use.
 	Unit ProviderQuotaUnit `json:"unit"`
 }
 
@@ -31232,21 +31340,81 @@ type QueueWithdrawMessageResult struct {
 	Removed bool `json:"removed"`
 }
 
-// Pending warnings returned and cleared by session.quota.takeWarnings.
-// Experimental: QuotaTakeWarningsResult is part of an experimental API and may change or be
-// removed.
-type QuotaTakeWarningsResult []QuotaWarningProjection
+// Current account quota, including the latest available readings from the provider.
+// Experimental: Quota is part of an experimental API and may change or be removed.
+type Quota struct {
+	// Provider-specific information, omitted when no readings are available.
+	Details QuotaDetails `json:"details,omitempty"`
+	// Known allowances. An empty list does not imply exhaustion.
+	Meters []QuotaMeter `json:"meters"`
+}
 
-// A pending session quota warning, consumed once by takeWarnings.
-// Experimental: QuotaWarningProjection is part of an experimental API and may change or be
-// removed.
-type QuotaWarningProjection struct {
-	// User-facing warning text.
-	Message string `json:"message"`
-	// Related account or upgrade link.
-	URL *string `json:"url,omitempty"`
-	// Existing warning category.
-	WarningType string `json:"warningType"`
+// Quota information specific to the selected account's provider.
+// Experimental: QuotaDetails is part of an experimental API and may change or be removed.
+type QuotaDetails interface {
+	quotaDetails()
+	Provider() QuotaDetailsProvider
+}
+
+type RawQuotaDetailsData struct {
+	Discriminator QuotaDetailsProvider
+	Raw           json.RawMessage
+}
+
+func (RawQuotaDetailsData) quotaDetails() {}
+func (r RawQuotaDetailsData) Provider() QuotaDetailsProvider {
+	return r.Discriminator
+}
+
+// GitHub Copilot budgets and usage limits.
+type QuotaDetailsCopilot struct {
+	// Current budgets keyed by quota identifier.
+	Snapshots map[string]CopilotQuotaSnapshot `json:"snapshots"`
+}
+
+func (QuotaDetailsCopilot) quotaDetails() {}
+func (QuotaDetailsCopilot) Provider() QuotaDetailsProvider {
+	return QuotaDetailsProviderCopilot
+}
+
+// Microsoft 365 Copilot AI credits.
+type QuotaDetailsM365 struct {
+	// Service error code or reason the quota snapshot could not be retrieved.
+	AcquisitionError *string `json:"acquisitionError,omitempty"`
+	// Outcome of the last quota endpoint request, independent of the service's access decision.
+	AcquisitionStatus *M365QuotaAcquisitionStatus `json:"acquisitionStatus,omitempty"`
+	// Last inference admission header. Usage predates the request and no balance is reported.
+	Admission *M365QuotaSnapshot `json:"admission,omitempty"`
+	// HTTP status of the quota endpoint response.
+	HTTPStatus *int64 `json:"httpStatus,omitempty"`
+	// Identifier of the Microsoft 365 model provider for this account.
+	ProviderID string `json:"providerId"`
+	// Enterprise snapshot from the quota endpoint, when available.
+	Snapshot *M365QuotaSnapshot `json:"snapshot,omitempty"`
+}
+
+func (QuotaDetailsM365) quotaDetails() {}
+func (QuotaDetailsM365) Provider() QuotaDetailsProvider {
+	return QuotaDetailsProviderM365
+}
+
+// One provider-reported allowance, independent of whether the service permits access.
+// Experimental: QuotaMeter is part of an experimental API and may change or be removed.
+type QuotaMeter struct {
+	// Provider quota identifier, for example premium_interactions.
+	ID string `json:"id"`
+	// Percentage remaining, or null if unknown or unlimited.
+	PercentRemaining *float64 `json:"percentRemaining"`
+	// Reset time in ISO 8601 format, when reported.
+	ResetsAt *string `json:"resetsAt,omitempty"`
+	// Whether the configured entitlement is uncapped. Shared limits may still constrain the
+	// balance.
+	Unlimited bool `json:"unlimited"`
+	// Display label for the window, such as "Weekly" or "Monthly".
+	WindowDisplayName *string `json:"windowDisplayName,omitempty"`
+	// Length of the quota window as an ISO 8601 duration, such as P1W or P1M. Does not imply a
+	// reset time.
+	WindowDuration *string `json:"windowDuration,omitempty"`
 }
 
 // Event type to register consumer interest for, used by runtime gating logic.
@@ -35040,6 +35208,14 @@ type ServiceTierOptions struct {
 	TimeoutSeconds *int64 `json:"timeoutSeconds,omitempty"`
 }
 
+// Read quota using the session's current account.
+// Experimental: SessionAccountGetQuotaRequest is part of an experimental API and may change
+// or be removed.
+type SessionAccountGetQuotaRequest struct {
+	// Omit to reuse recent readings and fetch missing or stale data.
+	CachePolicy *QuotaCachePolicy `json:"cachePolicy,omitempty"`
+}
+
 // Experimental: SessionAccountLogoutResult is part of an experimental API and may change or
 // be removed.
 type SessionAccountLogoutResult struct {
@@ -35285,6 +35461,14 @@ type SessionCanvasSourceCloseResult struct {
 // Internal: SessionCapabilitiesGetLocalResult is an internal SDK API and is not part of the
 // public surface.
 type SessionCapabilitiesGetLocalResult struct {
+	// Billing and feature entitlements for the active session.
+	Entitlements SessionEntitlements `json:"entitlements"`
+	// Original provider readings for the active account, including observation times.
+	// Internal: ProviderQuotas is part of the SDK's internal API surface and is not intended
+	// for external use.
+	ProviderQuotas []ProviderQuotaState `json:"providerQuotas,omitzero"`
+	// Cached budgets for the same account as the entitlements, keyed by quota identifier.
+	Snapshots map[string]CopilotQuotaSnapshot `json:"snapshots"`
 	// UI capabilities of this runtime's session representation.
 	// Internal: UI is part of the SDK's internal API surface and is not intended for external
 	// use.
@@ -35549,6 +35733,26 @@ type SessionEnrichMetadataResult struct {
 	// Enriched records, with summary and context backfilled. Sessions confirmed empty and
 	// unnamed may be omitted.
 	Sessions []LocalSessionMetadataValue `json:"sessions"`
+}
+
+// Billing and feature entitlements evaluated for this session's credentials and providers.
+// Experimental: SessionEntitlements is part of an experimental API and may change or be
+// removed.
+type SessionEntitlements struct {
+	// Whether the account can sign up for Copilot Free.
+	CanSignupForCopilotFree bool `json:"canSignupForCopilotFree"`
+	// Whether dynamic workflows are enabled for the active account.
+	DynamicWorkflowsEnabled bool `json:"dynamicWorkflowsEnabled"`
+	// Whether dynamic workflows are visible under the session's feature flags.
+	DynamicWorkflowsUIVisible bool `json:"dynamicWorkflowsUiVisible"`
+	// Whether the account uses the free limited Copilot plan.
+	IsFreeUser bool `json:"isFreeUser"`
+	// Whether the account uses token-based billing.
+	IsTbbUser bool `json:"isTbbUser"`
+	// Resolved Copilot plan tier.
+	PlanTier SessionQuotaPlanTier `json:"planTier"`
+	// Upgrade link for a free account.
+	UpgradeURL *string `json:"upgradeUrl,omitempty"`
 }
 
 // Experimental: SessionEventLogEvictResult is part of an experimental API and may change or
@@ -39892,147 +40096,6 @@ type SessionQueueProcessResult struct {
 // change or be removed.
 type SessionQueueSetDrainPausedResult struct {
 }
-
-// Existing delegation guidance for an account without delegation access.
-// Experimental: SessionQuotaDelegateWarning is part of an experimental API and may change
-// or be removed.
-type SessionQuotaDelegateWarning struct {
-	// User-facing guidance.
-	Text string `json:"text"`
-	// Link to upgrade the account.
-	URL string `json:"url"`
-}
-
-// The incumbent session-owned quota and account projection.
-// Experimental: SessionQuotaGetResult is part of an experimental API and may change or be
-// removed.
-type SessionQuotaGetResult struct {
-	// Whether the account can sign up for Copilot Free.
-	CanSignupForCopilotFree bool `json:"canSignupForCopilotFree"`
-	// Whether the account can delegate tasks to GitHub.
-	DelegateAvailable bool `json:"delegateAvailable"`
-	// Existing delegation warning for a free account.
-	DelegateWarning *SessionQuotaDelegateWarning `json:"delegateWarning,omitempty"`
-	// Whether dynamic workflows are enabled for the active account.
-	DynamicWorkflowsEnabled bool `json:"dynamicWorkflowsEnabled"`
-	// Whether dynamic workflows are visible under the session's feature flags.
-	DynamicWorkflowsUIVisible bool `json:"dynamicWorkflowsUiVisible"`
-	// Whether the account uses the free limited Copilot plan.
-	IsFreeUser bool `json:"isFreeUser"`
-	// Whether the account uses token-based billing.
-	IsTbbUser bool `json:"isTbbUser"`
-	// Whether model cost columns should be shown.
-	ModelCostColumnVisible bool `json:"modelCostColumnVisible"`
-	// Resolved Copilot plan tier.
-	PlanTier SessionQuotaPlanTier `json:"planTier"`
-	// Whether premium-request costs are billable.
-	PremiumRequestsBillable bool `json:"premiumRequestsBillable"`
-	// Provider-owned account quota state, including snapshots without numeric balances.
-	ProviderQuotas []ProviderQuotaState `json:"providerQuotas,omitzero"`
-	// Known quota snapshots, keyed by the provider's quota type.
-	Snapshots map[string]SessionQuotaSnapshot `json:"snapshots"`
-	// Upgrade link for a free account.
-	UpgradeURL *string `json:"upgradeUrl,omitempty"`
-}
-
-// The incumbent session-owned quota and account projection.
-// Experimental: SessionQuotaProjection is part of an experimental API and may change or be
-// removed.
-type SessionQuotaProjection struct {
-	// Whether the account can sign up for Copilot Free.
-	CanSignupForCopilotFree bool `json:"canSignupForCopilotFree"`
-	// Whether the account can delegate tasks to GitHub.
-	DelegateAvailable bool `json:"delegateAvailable"`
-	// Existing delegation warning for a free account.
-	DelegateWarning *SessionQuotaDelegateWarning `json:"delegateWarning,omitempty"`
-	// Whether dynamic workflows are enabled for the active account.
-	DynamicWorkflowsEnabled bool `json:"dynamicWorkflowsEnabled"`
-	// Whether dynamic workflows are visible under the session's feature flags.
-	DynamicWorkflowsUIVisible bool `json:"dynamicWorkflowsUiVisible"`
-	// Whether the account uses the free limited Copilot plan.
-	IsFreeUser bool `json:"isFreeUser"`
-	// Whether the account uses token-based billing.
-	IsTbbUser bool `json:"isTbbUser"`
-	// Whether model cost columns should be shown.
-	ModelCostColumnVisible bool `json:"modelCostColumnVisible"`
-	// Resolved Copilot plan tier.
-	PlanTier SessionQuotaPlanTier `json:"planTier"`
-	// Whether premium-request costs are billable.
-	PremiumRequestsBillable bool `json:"premiumRequestsBillable"`
-	// Provider-owned account quota state, including snapshots without numeric balances.
-	ProviderQuotas []ProviderQuotaState `json:"providerQuotas,omitzero"`
-	// Known quota snapshots, keyed by the provider's quota type.
-	Snapshots map[string]SessionQuotaSnapshot `json:"snapshots"`
-	// Upgrade link for a free account.
-	UpgradeURL *string `json:"upgradeUrl,omitempty"`
-}
-
-// The incumbent session-owned quota and account projection.
-// Experimental: SessionQuotaRefreshResult is part of an experimental API and may change or
-// be removed.
-type SessionQuotaRefreshResult struct {
-	// Whether the account can sign up for Copilot Free.
-	CanSignupForCopilotFree bool `json:"canSignupForCopilotFree"`
-	// Whether the account can delegate tasks to GitHub.
-	DelegateAvailable bool `json:"delegateAvailable"`
-	// Existing delegation warning for a free account.
-	DelegateWarning *SessionQuotaDelegateWarning `json:"delegateWarning,omitempty"`
-	// Whether dynamic workflows are enabled for the active account.
-	DynamicWorkflowsEnabled bool `json:"dynamicWorkflowsEnabled"`
-	// Whether dynamic workflows are visible under the session's feature flags.
-	DynamicWorkflowsUIVisible bool `json:"dynamicWorkflowsUiVisible"`
-	// Whether the account uses the free limited Copilot plan.
-	IsFreeUser bool `json:"isFreeUser"`
-	// Whether the account uses token-based billing.
-	IsTbbUser bool `json:"isTbbUser"`
-	// Whether model cost columns should be shown.
-	ModelCostColumnVisible bool `json:"modelCostColumnVisible"`
-	// Resolved Copilot plan tier.
-	PlanTier SessionQuotaPlanTier `json:"planTier"`
-	// Whether premium-request costs are billable.
-	PremiumRequestsBillable bool `json:"premiumRequestsBillable"`
-	// Provider-owned account quota state, including snapshots without numeric balances.
-	ProviderQuotas []ProviderQuotaState `json:"providerQuotas,omitzero"`
-	// Known quota snapshots, keyed by the provider's quota type.
-	Snapshots map[string]SessionQuotaSnapshot `json:"snapshots"`
-	// Upgrade link for a free account.
-	UpgradeURL *string `json:"upgradeUrl,omitempty"`
-}
-
-// Session quota snapshot, preserving the incumbent numeric units and reset metadata.
-// Experimental: SessionQuotaSnapshot is part of an experimental API and may change or be
-// removed.
-type SessionQuotaSnapshot struct {
-	// Entitled quantity in this quota's units.
-	EntitlementRequests float64 `json:"entitlementRequests"`
-	// Whether the provider reports available quota.
-	HasQuota *bool `json:"hasQuota,omitempty"`
-	// Whether the entitlement is unlimited.
-	IsUnlimitedEntitlement bool `json:"isUnlimitedEntitlement"`
-	// Additional usage in this quota's units.
-	Overage float64 `json:"overage"`
-	// Whether additional usage is allowed after quota exhaustion.
-	OverageAllowedWithExhaustedQuota bool `json:"overageAllowedWithExhaustedQuota"`
-	// Additional-usage budget cap, when provided.
-	OverageEntitlement *float64 `json:"overageEntitlement,omitempty"`
-	// Percentage of the entitlement remaining.
-	RemainingPercentage float64 `json:"remainingPercentage"`
-	// Quota reset time in milliseconds since the Unix epoch, when known.
-	ResetDateEpochMs *float64 `json:"resetDateEpochMs,omitempty"`
-	// Whether the reset time is estimated.
-	ResetDateEstimated *bool `json:"resetDateEstimated,omitempty"`
-	// Whether this quota uses token-based billing.
-	TokenBasedBilling *bool `json:"tokenBasedBilling,omitempty"`
-	// Whether usage is allowed after quota exhaustion.
-	UsageAllowedWithExhaustedQuota bool `json:"usageAllowedWithExhaustedQuota"`
-	// Consumed quantity in this quota's units.
-	UsedRequests float64 `json:"usedRequests"`
-}
-
-// Pending warnings returned and cleared by session.quota.takeWarnings.
-// Experimental: SessionQuotaTakeWarningsResult is part of an experimental API and may
-// change or be removed.
-type SessionQuotaTakeWarningsResult []QuotaWarningProjection
 
 // Releases one view retention acquired by this connection for this session generation.
 // Experimental: SessionReleaseViewRequest is part of an experimental API and may change or
@@ -52487,6 +52550,21 @@ const (
 	LoginProviderKindGitHubEnterpriseCloud LoginProviderKind = "gitHubEnterpriseCloud"
 )
 
+// Outcome of the quota request, independent of the service's access and capacity decisions.
+// Experimental: M365QuotaAcquisitionStatus is part of an experimental API and may change or
+// be removed.
+type M365QuotaAcquisitionStatus string
+
+const (
+	// Acquisition failed; inspect httpStatus/acquisitionError without inferring a business
+	// verdict.
+	M365QuotaAcquisitionStatusFailed M365QuotaAcquisitionStatus = "failed"
+	// A service quota observation was received.
+	M365QuotaAcquisitionStatusSucceeded M365QuotaAcquisitionStatus = "succeeded"
+	// No service snapshot is available for this caller or surface.
+	M365QuotaAcquisitionStatusUnavailable M365QuotaAcquisitionStatus = "unavailable"
+)
+
 // Extension source category permitted by managed policy.
 // Experimental: ManagedExtensionSource is part of an experimental API and may change or be
 // removed.
@@ -54981,6 +55059,8 @@ const (
 // Identity scope of a monthly usage reading.
 // Experimental: ProviderMonthlyUsageScope is part of an experimental API and may change or
 // be removed.
+// Internal: ProviderMonthlyUsageScope is an internal SDK API and is not part of the public
+// surface.
 type ProviderMonthlyUsageScope string
 
 const (
@@ -54994,6 +55074,8 @@ const (
 // Availability of a service's monthly consumption reading.
 // Experimental: ProviderMonthlyUsageState is part of an experimental API and may change or
 // be removed.
+// Internal: ProviderMonthlyUsageState is an internal SDK API and is not part of the public
+// surface.
 type ProviderMonthlyUsageState string
 
 const (
@@ -55010,6 +55092,8 @@ const (
 // Access policy reported by the quota service.
 // Experimental: ProviderQuotaAccessState is part of an experimental API and may change or
 // be removed.
+// Internal: ProviderQuotaAccessState is an internal SDK API and is not part of the public
+// surface.
 type ProviderQuotaAccessState string
 
 const (
@@ -55026,24 +55110,11 @@ const (
 	ProviderQuotaAccessStateUnknown ProviderQuotaAccessState = "unknown"
 )
 
-// Acquisition state, independent of the service's business access/capacity verdict.
-// Experimental: ProviderQuotaAcquisitionStatus is part of an experimental API and may
-// change or be removed.
-type ProviderQuotaAcquisitionStatus string
-
-const (
-	// Acquisition failed; inspect httpStatus/acquisitionError without inferring a business
-	// verdict.
-	ProviderQuotaAcquisitionStatusFailed ProviderQuotaAcquisitionStatus = "failed"
-	// A service quota observation was received.
-	ProviderQuotaAcquisitionStatusSucceeded ProviderQuotaAcquisitionStatus = "succeeded"
-	// No service snapshot is available for this caller or surface.
-	ProviderQuotaAcquisitionStatusUnavailable ProviderQuotaAcquisitionStatus = "unavailable"
-)
-
 // Capacity is independent of whether a numeric balance was supplied.
 // Experimental: ProviderQuotaCapacityState is part of an experimental API and may change or
 // be removed.
+// Internal: ProviderQuotaCapacityState is an internal SDK API and is not part of the public
+// surface.
 type ProviderQuotaCapacityState string
 
 const (
@@ -55067,6 +55138,8 @@ const (
 // Timing and purpose of a provider quota observation.
 // Experimental: ProviderQuotaObservationKind is part of an experimental API and may change
 // or be removed.
+// Internal: ProviderQuotaObservationKind is an internal SDK API and is not part of the
+// public surface.
 type ProviderQuotaObservationKind string
 
 const (
@@ -55080,10 +55153,12 @@ const (
 // Interpretation permitted for independently reported quantities.
 // Experimental: ProviderQuotaQuantityKind is part of an experimental API and may change or
 // be removed.
+// Internal: ProviderQuotaQuantityKind is an internal SDK API and is not part of the public
+// surface.
 type ProviderQuotaQuantityKind string
 
 const (
-	// Raw advisory quantities; do not infer permission, usage percentage, reset cadence, or
+	// Reported balances do not establish permission, personal consumption, reset time, or
 	// post-charge balance.
 	ProviderQuotaQuantityKindAdvisoryBalance ProviderQuotaQuantityKind = "advisory_balance"
 	// Quantities form an authoritative available-of-entitled budget suitable for percentage
@@ -55096,6 +55171,7 @@ const (
 // Units explicitly reported by a quota provider.
 // Experimental: ProviderQuotaUnit is part of an experimental API and may change or be
 // removed.
+// Internal: ProviderQuotaUnit is an internal SDK API and is not part of the public surface.
 type ProviderQuotaUnit string
 
 const (
@@ -55164,6 +55240,28 @@ const (
 	QueuePendingItemsKindCommand QueuePendingItemsKind = "command"
 	// A queued user message.
 	QueuePendingItemsKindMessage QueuePendingItemsKind = "message"
+)
+
+// Controls whether an account quota read can contact the provider.
+// Experimental: QuotaCachePolicy is part of an experimental API and may change or be
+// removed.
+type QuotaCachePolicy string
+
+const (
+	// Read local observations without resolving credentials or contacting the provider.
+	QuotaCachePolicyCacheOnly QuotaCachePolicy = "cacheOnly"
+	// Reuse recent readings and fetch missing or stale data, as when cachePolicy is omitted.
+	QuotaCachePolicyDefault QuotaCachePolicy = "default"
+	// Fetch the latest quota from the provider.
+	QuotaCachePolicyRefresh QuotaCachePolicy = "refresh"
+)
+
+// Provider discriminator for QuotaDetails.
+type QuotaDetailsProvider string
+
+const (
+	QuotaDetailsProviderCopilot QuotaDetailsProvider = "copilot"
+	QuotaDetailsProviderM365    QuotaDetailsProvider = "m365"
 )
 
 // Reasoning summary mode to request for supported model clients
@@ -56065,7 +56163,7 @@ const (
 	SessionPersistenceBarrierPhaseWriteCallbacks SessionPersistenceBarrierPhase = "writeCallbacks"
 )
 
-// Copilot plan tier used by the session quota projection.
+// Copilot plan tier of the session account.
 // Experimental: SessionQuotaPlanTier is part of an experimental API and may change or be
 // removed.
 type SessionQuotaPlanTier string
@@ -57544,29 +57642,30 @@ func (a *ServerAccountAPI) GetCurrentAuth(ctx context.Context) (*AccountGetCurre
 	return requestRPCResult[AccountGetCurrentAuthResult](ctx, a.client, "account.getCurrentAuth", nil)
 }
 
-// GetQuota gets Copilot quota usage for the current or opaquely selected authenticated user.
+// GetQuota gets quota for the connection's default account, a saved account, or an explicit
+// GitHub token.
 //
 // RPC method: account.getQuota.
 //
-// Parameters: Account, credential selector, or GitHub token used to look up quota. When
-// omitted, the current account is used.
+// Parameters: Select a saved account or supply a GitHub token. Omit both for the
+// connection's default account.
 //
-// Returns: Quota usage snapshots for the resolved user, keyed by quota type.
+// Returns: Quota for the current or selected account.
 // Pass nil for params to use the default request options.
 func (a *ServerAccountAPI) GetQuota(ctx context.Context, params *AccountGetQuotaRequest) (*AccountGetQuotaResult, error) {
 	params = defaultRPCParams(params)
 	return requestRPCResult[AccountGetQuotaResult](ctx, a.client, "account.getQuota", params)
 }
 
-// GetQuotaWithOptions gets Copilot quota usage for the current or opaquely selected
-// authenticated user.
+// GetQuotaWithOptions gets quota for the connection's default account, a saved account, or
+// an explicit GitHub token.
 //
 // RPC method: account.getQuota.
 //
-// Parameters: Account, credential selector, or GitHub token used to look up quota. When
-// omitted, the current account is used.
+// Parameters: Select a saved account or supply a GitHub token. Omit both for the
+// connection's default account.
 //
-// Returns: Quota usage snapshots for the resolved user, keyed by quota type.
+// Returns: Quota for the current or selected account.
 // Pass nil for params to use the default request options.
 func (a *ServerAccountAPI) GetQuotaWithOptions(ctx context.Context, params *AccountGetQuotaOptions) (*AccountGetQuotaResult, error) {
 	params = defaultRPCParams(params)
@@ -67500,6 +67599,23 @@ func (a *AccountAPI) GetActive(ctx context.Context) (*Account, error) {
 	return requestNullableRPCResult[*Account](ctx, a.client, "session.account.getActive", req)
 }
 
+// GetQuota gets quota for the session's current inference account, including credentials
+// owned by the session.
+//
+// RPC method: session.account.getQuota.
+//
+// Parameters: Read quota using the session's current account.
+//
+// Returns: Current account quota, including the latest available readings from the provider.
+// Pass nil for params to use the default request options.
+func (a *AccountAPI) GetQuota(ctx context.Context, params *SessionAccountGetQuotaRequest) (*Quota, error) {
+	req := map[string]any{"sessionId": a.sessionID}
+	if params != nil {
+		putOptional(req, "cachePolicy", params.CachePolicy)
+	}
+	return requestRPCResult[Quota](ctx, a.client, "session.account.getQuota", req)
+}
+
 // LastErrors gets validation errors from the most recent authentication attempt, not errors
 // for a specific account.
 //
@@ -71906,42 +72022,6 @@ func (a *QueueAPI) WithdrawMessage(ctx context.Context, params *QueueWithdrawMes
 	return requestRPCResult[QueueWithdrawMessageResult](ctx, a.client, "session.queue.withdrawMessage", req)
 }
 
-// Experimental: QuotaAPI contains experimental APIs that may change or be removed.
-type QuotaAPI sessionAPI
-
-// Gets the session's current quota and account projection without making a network request.
-//
-// RPC method: session.quota.get.
-//
-// Returns: The incumbent session-owned quota and account projection.
-func (a *QuotaAPI) Get(ctx context.Context) (*SessionQuotaGetResult, error) {
-	req := map[string]any{"sessionId": a.sessionID}
-	return requestRPCResult[SessionQuotaGetResult](ctx, a.client, "session.quota.get", req)
-}
-
-// Refreshes the session's provider model catalog bypassing its cache, folds quota snapshots
-// into session state, and returns the updated projection. Failures leave the last known
-// quota intact.
-//
-// RPC method: session.quota.refresh.
-//
-// Returns: The incumbent session-owned quota and account projection.
-func (a *QuotaAPI) Refresh(ctx context.Context) (*SessionQuotaRefreshResult, error) {
-	req := map[string]any{"sessionId": a.sessionID}
-	return requestRPCResult[SessionQuotaRefreshResult](ctx, a.client, "session.quota.refresh", req)
-}
-
-// TakeWarnings returns and clears the session's pending quota warnings. Reading or
-// refreshing quota does not drain warnings.
-//
-// RPC method: session.quota.takeWarnings.
-//
-// Returns: Pending warnings returned and cleared by session.quota.takeWarnings.
-func (a *QuotaAPI) TakeWarnings(ctx context.Context) (*SessionQuotaTakeWarningsResult, error) {
-	req := map[string]any{"sessionId": a.sessionID}
-	return requestRPCResult[SessionQuotaTakeWarningsResult](ctx, a.client, "session.quota.takeWarnings", req)
-}
-
 // Experimental: RemoteAPI contains experimental APIs that may change or be removed.
 type RemoteAPI sessionAPI
 
@@ -73691,7 +73771,6 @@ type SessionRPC struct {
 	Provider             *ProviderAPI
 	Providers            *ProvidersAPI
 	Queue                *QueueAPI
-	Quota                *QuotaAPI
 	Remote               *RemoteAPI
 	Sandbox              *SandboxAPI
 	Schedule             *ScheduleAPI
@@ -73959,7 +74038,6 @@ func NewSessionRPC(client *jsonrpc2.Client, sessionID string) *SessionRPC {
 	r.Provider = (*ProviderAPI)(&r.common)
 	r.Providers = (*ProvidersAPI)(&r.common)
 	r.Queue = (*QueueAPI)(&r.common)
-	r.Quota = (*QuotaAPI)(&r.common)
 	r.Remote = (*RemoteAPI)(&r.common)
 	r.Sandbox = (*SandboxAPI)(&r.common)
 	r.Schedule = (*ScheduleAPI)(&r.common)

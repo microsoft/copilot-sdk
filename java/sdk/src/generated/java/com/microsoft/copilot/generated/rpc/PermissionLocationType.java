@@ -25,9 +25,6 @@ public enum PermissionLocationType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static PermissionLocationType fromValue(String value) {
-        for (PermissionLocationType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown PermissionLocationType value: " + value);
+        return WireJson.enumValue(values(), PermissionLocationType::getValue, value, "PermissionLocationType");
     }
 }

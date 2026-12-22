@@ -31,9 +31,6 @@ public enum IndexedSearchState {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static IndexedSearchState fromValue(String value) {
-        for (IndexedSearchState v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown IndexedSearchState value: " + value);
+        return WireJson.enumValue(values(), IndexedSearchState::getValue, value, "IndexedSearchState");
     }
 }

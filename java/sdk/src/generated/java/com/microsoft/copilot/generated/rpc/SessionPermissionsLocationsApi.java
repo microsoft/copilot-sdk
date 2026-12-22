@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionPermissionsLocationsApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ public final class SessionPermissionsLocationsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPermissionsLocationsResolveResult> resolve(SessionPermissionsLocationsResolveParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.locations.resolve", _p, SessionPermissionsLocationsResolveResult.class);
+        return caller.invoke("session.permissions.locations.resolve", RpcMapper.sessionParams(params, this.sessionId), SessionPermissionsLocationsResolveResult.class);
     }
 
     /**
@@ -56,9 +52,7 @@ public final class SessionPermissionsLocationsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPermissionsLocationsApplyResult> apply(SessionPermissionsLocationsApplyParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.locations.apply", _p, SessionPermissionsLocationsApplyResult.class);
+        return caller.invoke("session.permissions.locations.apply", RpcMapper.sessionParams(params, this.sessionId), SessionPermissionsLocationsApplyResult.class);
     }
 
     /**
@@ -72,9 +66,7 @@ public final class SessionPermissionsLocationsApi {
      */
     @CopilotExperimental
     CompletableFuture<Boolean> checkSamplingApproval(SessionPermissionsLocationsCheckSamplingApprovalParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.locations.checkSamplingApproval", _p, Boolean.class);
+        return caller.invoke("session.permissions.locations.checkSamplingApproval", RpcMapper.sessionParams(params, this.sessionId), Boolean.class);
     }
 
     /**
@@ -88,9 +80,7 @@ public final class SessionPermissionsLocationsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPermissionsLocationsAddToolApprovalResult> addToolApproval(SessionPermissionsLocationsAddToolApprovalParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.locations.addToolApproval", _p, SessionPermissionsLocationsAddToolApprovalResult.class);
+        return caller.invoke("session.permissions.locations.addToolApproval", RpcMapper.sessionParams(params, this.sessionId), SessionPermissionsLocationsAddToolApprovalResult.class);
     }
 
 }

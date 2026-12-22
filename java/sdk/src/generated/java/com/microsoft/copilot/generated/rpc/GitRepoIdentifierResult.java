@@ -85,18 +85,9 @@ record GitRepoIdentifierResult(
         @Override
         public GitRepoIdentifierResult deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(GitRepoIdentifierResult.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("repository") && tree.get("repository").isNull()) $explicitNulls.add("repository");
-            return new GitRepoIdentifierResult(readProperty(context, tree, "repository", new com.fasterxml.jackson.core.type.TypeReference<GitRepoIdentifierInfo>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, GitRepoIdentifierResult.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "repository");
+            return new GitRepoIdentifierResult(WireJson.readProperty(context, tree, "repository", new com.fasterxml.jackson.core.type.TypeReference<GitRepoIdentifierInfo>() {}), $explicitNulls);
         }
     }
 }

@@ -993,7 +993,9 @@ export interface Tool<TArgs = unknown> {
      * When true, a successful call to this tool ends the agent turn: the runtime's
      * tool phase halts instead of feeding the tool result back to the model for
      * another round. A failed call (for example input validation) leaves the loop
-     * running so the model can read the error and retry.
+     * running so the model can read the error and retry. With `responseFormat`, a
+     * successful call normally continues the turn with tools disabled to produce
+     * the structured response instead.
      *
      * Use this for tools whose whole purpose is to terminate the turn, such as a
      * context clear that replaces the conversation the model would otherwise
@@ -1199,7 +1201,14 @@ export interface InternalShellRunOptions {
     readonly description?: string;
     readonly label?: string;
     readonly workingDirectory?: string;
-    readonly sandbox?: Readonly<Exclude<WorkflowAgentOptions["sandbox"], boolean | undefined>>;
+    /**
+     * Sandbox options, or `false` to run the command unsandboxed. A new run with
+     * `false` is rejected unless the session's own sandbox is off; a command that
+     * already completed in this workflow run still returns its memoized result.
+     * Omitted means a sandbox with the default options.
+     */
+    readonly sandbox?:
+        false | Readonly<Exclude<WorkflowAgentOptions["sandbox"], boolean | undefined>>;
     readonly signal?: AbortSignal;
 }
 
@@ -1210,12 +1219,14 @@ export type InternalShellRunResult =
     | { readonly outcome: "denied" | "failed"; readonly reason: string };
 
 /**
- * A workflow's shell. `run` executes one exact command line in a sandboxed
- * workflow child through its shell tool, so the session's permission decision
- * applies, without a model turn. It requires AUTOIMPROVE and host-attested
- * developer admission, and always runs sandboxed: writes stay in the working
+ * A workflow's shell. `run` executes one exact command line in a workflow
+ * child through its shell tool, so the session's permission decision applies,
+ * without a model turn. It requires AUTOIMPROVE and host-attested developer
+ * admission. It runs sandboxed by default: writes stay in the working
  * directory unless the sandbox options keep temp storage or developer-tool
  * caches, and network follows the session unless `network` is "none".
+ * `sandbox: false` runs the command unsandboxed; a new run is rejected unless
+ * the session's own sandbox is off.
  * Like `agent`, the result of a command that ran to its exit, whatever its
  * exit code, is memoized for the workflow run; a denied, failed or timed-out
  * command runs again when retried.

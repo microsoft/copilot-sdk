@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionSkillsApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -77,9 +75,7 @@ public final class SessionSkillsApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> enable(SessionSkillsEnableParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.skills.enable", _p, Void.class);
+        return caller.invoke("session.skills.enable", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -93,9 +89,7 @@ public final class SessionSkillsApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> disable(SessionSkillsDisableParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.skills.disable", _p, Void.class);
+        return caller.invoke("session.skills.disable", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**

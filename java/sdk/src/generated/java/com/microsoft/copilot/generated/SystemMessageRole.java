@@ -25,9 +25,6 @@ public enum SystemMessageRole {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SystemMessageRole fromValue(String value) {
-        for (SystemMessageRole v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SystemMessageRole value: " + value);
+        return WireJson.enumValue(values(), SystemMessageRole::getValue, value, "SystemMessageRole");
     }
 }

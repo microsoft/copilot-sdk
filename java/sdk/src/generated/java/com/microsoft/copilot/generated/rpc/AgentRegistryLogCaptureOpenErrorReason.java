@@ -27,9 +27,6 @@ public enum AgentRegistryLogCaptureOpenErrorReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AgentRegistryLogCaptureOpenErrorReason fromValue(String value) {
-        for (AgentRegistryLogCaptureOpenErrorReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AgentRegistryLogCaptureOpenErrorReason value: " + value);
+        return WireJson.enumValue(values(), AgentRegistryLogCaptureOpenErrorReason::getValue, value, "AgentRegistryLogCaptureOpenErrorReason");
     }
 }

@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionWorkspacesApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -51,9 +49,7 @@ public final class SessionWorkspacesApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionWorkspacesUpdateMetadataResult> updateMetadata(SessionWorkspacesUpdateMetadataParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workspaces.updateMetadata", _p, SessionWorkspacesUpdateMetadataResult.class);
+        return caller.invoke("session.workspaces.updateMetadata", RpcMapper.sessionParams(params, this.sessionId), SessionWorkspacesUpdateMetadataResult.class);
     }
 
     /**
@@ -67,9 +63,7 @@ public final class SessionWorkspacesApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionWorkspacesEnsureResult> ensure(SessionWorkspacesEnsureParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workspaces.ensure", _p, SessionWorkspacesEnsureResult.class);
+        return caller.invoke("session.workspaces.ensure", RpcMapper.sessionParams(params, this.sessionId), SessionWorkspacesEnsureResult.class);
     }
 
     /**
@@ -94,9 +88,7 @@ public final class SessionWorkspacesApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionWorkspacesReadFileResult> readFile(SessionWorkspacesReadFileParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workspaces.readFile", _p, SessionWorkspacesReadFileResult.class);
+        return caller.invoke("session.workspaces.readFile", RpcMapper.sessionParams(params, this.sessionId), SessionWorkspacesReadFileResult.class);
     }
 
     /**
@@ -110,9 +102,7 @@ public final class SessionWorkspacesApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> createFile(SessionWorkspacesCreateFileParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workspaces.createFile", _p, Void.class);
+        return caller.invoke("session.workspaces.createFile", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -126,9 +116,7 @@ public final class SessionWorkspacesApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionWorkspacesStatFileResult> statFile(SessionWorkspacesStatFileParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workspaces.statFile", _p, SessionWorkspacesStatFileResult.class);
+        return caller.invoke("session.workspaces.statFile", RpcMapper.sessionParams(params, this.sessionId), SessionWorkspacesStatFileResult.class);
     }
 
     /**
@@ -142,9 +130,7 @@ public final class SessionWorkspacesApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> createDirectory(SessionWorkspacesCreateDirectoryParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workspaces.createDirectory", _p, Void.class);
+        return caller.invoke("session.workspaces.createDirectory", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -158,9 +144,7 @@ public final class SessionWorkspacesApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> removePath(SessionWorkspacesRemovePathParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workspaces.removePath", _p, Void.class);
+        return caller.invoke("session.workspaces.removePath", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -174,9 +158,7 @@ public final class SessionWorkspacesApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> renamePath(SessionWorkspacesRenamePathParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workspaces.renamePath", _p, Void.class);
+        return caller.invoke("session.workspaces.renamePath", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -201,9 +183,7 @@ public final class SessionWorkspacesApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionWorkspacesReadCheckpointResult> readCheckpoint(SessionWorkspacesReadCheckpointParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workspaces.readCheckpoint", _p, SessionWorkspacesReadCheckpointResult.class);
+        return caller.invoke("session.workspaces.readCheckpoint", RpcMapper.sessionParams(params, this.sessionId), SessionWorkspacesReadCheckpointResult.class);
     }
 
     /**
@@ -217,9 +197,7 @@ public final class SessionWorkspacesApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionWorkspacesAddSummaryResult> addSummary(SessionWorkspacesAddSummaryParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workspaces.addSummary", _p, SessionWorkspacesAddSummaryResult.class);
+        return caller.invoke("session.workspaces.addSummary", RpcMapper.sessionParams(params, this.sessionId), SessionWorkspacesAddSummaryResult.class);
     }
 
     /**
@@ -233,9 +211,7 @@ public final class SessionWorkspacesApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionWorkspacesTruncateSummariesResult> truncateSummaries(SessionWorkspacesTruncateSummariesParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workspaces.truncateSummaries", _p, SessionWorkspacesTruncateSummariesResult.class);
+        return caller.invoke("session.workspaces.truncateSummaries", RpcMapper.sessionParams(params, this.sessionId), SessionWorkspacesTruncateSummariesResult.class);
     }
 
     /**
@@ -260,9 +236,7 @@ public final class SessionWorkspacesApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionWorkspacesWriteAutopilotObjectiveResult> writeAutopilotObjective(SessionWorkspacesWriteAutopilotObjectiveParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workspaces.writeAutopilotObjective", _p, SessionWorkspacesWriteAutopilotObjectiveResult.class);
+        return caller.invoke("session.workspaces.writeAutopilotObjective", RpcMapper.sessionParams(params, this.sessionId), SessionWorkspacesWriteAutopilotObjectiveResult.class);
     }
 
     /**
@@ -298,9 +272,7 @@ public final class SessionWorkspacesApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionWorkspacesSaveLargePasteResult> saveLargePaste(SessionWorkspacesSaveLargePasteParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workspaces.saveLargePaste", _p, SessionWorkspacesSaveLargePasteResult.class);
+        return caller.invoke("session.workspaces.saveLargePaste", RpcMapper.sessionParams(params, this.sessionId), SessionWorkspacesSaveLargePasteResult.class);
     }
 
     /**
@@ -314,9 +286,7 @@ public final class SessionWorkspacesApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionWorkspacesDiffResult> diff(SessionWorkspacesDiffParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workspaces.diff", _p, SessionWorkspacesDiffResult.class);
+        return caller.invoke("session.workspaces.diff", RpcMapper.sessionParams(params, this.sessionId), SessionWorkspacesDiffResult.class);
     }
 
 }

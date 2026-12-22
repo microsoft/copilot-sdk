@@ -128,18 +128,9 @@ public record SessionOpenExperimentOptions(
         @Override
         public SessionOpenExperimentOptions deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(SessionOpenExperimentOptions.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("assignments") && tree.get("assignments").isNull()) $explicitNulls.add("assignments");
-            return new SessionOpenExperimentOptions(readProperty(context, tree, "assignments", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "configuration", new com.fasterxml.jackson.core.type.TypeReference<SessionFeatureFlagConfiguration>() {}), readProperty(context, tree, "flags", new com.fasterxml.jackson.core.type.TypeReference<Map<String, Boolean>>() {}), readProperty(context, tree, "enableExperimentalMode", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, SessionOpenExperimentOptions.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "assignments");
+            return new SessionOpenExperimentOptions(WireJson.readProperty(context, tree, "assignments", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "configuration", new com.fasterxml.jackson.core.type.TypeReference<SessionFeatureFlagConfiguration>() {}), WireJson.readProperty(context, tree, "flags", new com.fasterxml.jackson.core.type.TypeReference<Map<String, Boolean>>() {}), WireJson.readProperty(context, tree, "enableExperimentalMode", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), $explicitNulls);
         }
     }
 }

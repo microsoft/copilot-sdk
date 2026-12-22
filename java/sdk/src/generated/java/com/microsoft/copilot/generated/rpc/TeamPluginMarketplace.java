@@ -140,19 +140,9 @@ public record TeamPluginMarketplace(
             @Override
             public TeamPluginMarketplaceSource deserialize(com.fasterxml.jackson.core.JsonParser parser,
                     com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-                com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-                if (!tree.isObject()) return context.reportInputMismatch(TeamPluginMarketplaceSource.class, "Expected a JSON object");
-                java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-                if (tree.has("ref") && tree.get("ref").isNull()) $explicitNulls.add("ref");
-                if (tree.has("path") && tree.get("path").isNull()) $explicitNulls.add("path");
-                return new TeamPluginMarketplaceSource(readProperty(context, tree, "source", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "repo", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "ref", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "path", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
-            }
-
-            private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                    com.fasterxml.jackson.databind.JsonNode tree, String name,
-                    com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-                if (!tree.has(name)) return null;
-                return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+                var tree = WireJson.readObject(parser, context, TeamPluginMarketplaceSource.class);
+                var $explicitNulls = WireJson.explicitNulls(tree, "ref", "path");
+                return new TeamPluginMarketplaceSource(WireJson.readProperty(context, tree, "source", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "repo", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "ref", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "path", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
             }
         }
     }

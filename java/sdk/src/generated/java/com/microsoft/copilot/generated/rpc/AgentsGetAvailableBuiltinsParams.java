@@ -125,20 +125,9 @@ record AgentsGetAvailableBuiltinsParams(
         @Override
         public AgentsGetAvailableBuiltinsParams deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(AgentsGetAvailableBuiltinsParams.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("featureFlags") && tree.get("featureFlags").isNull()) $explicitNulls.add("featureFlags");
-            if (tree.has("overrides") && tree.get("overrides").isNull()) $explicitNulls.add("overrides");
-            if (tree.has("context") && tree.get("context").isNull()) $explicitNulls.add("context");
-            return new AgentsGetAvailableBuiltinsParams(readProperty(context, tree, "featureFlags", new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {}), readProperty(context, tree, "overrides", new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {}), readProperty(context, tree, "context", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, AgentsGetAvailableBuiltinsParams.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "featureFlags", "overrides", "context");
+            return new AgentsGetAvailableBuiltinsParams(WireJson.readProperty(context, tree, "featureFlags", new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {}), WireJson.readProperty(context, tree, "overrides", new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {}), WireJson.readProperty(context, tree, "context", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
         }
     }
 }

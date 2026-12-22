@@ -33,9 +33,6 @@ public enum McpServerSource {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpServerSource fromValue(String value) {
-        for (McpServerSource v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpServerSource value: " + value);
+        return WireJson.enumValue(values(), McpServerSource::getValue, value, "McpServerSource");
     }
 }

@@ -35,9 +35,6 @@ public enum InstructionSourceType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static InstructionSourceType fromValue(String value) {
-        for (InstructionSourceType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown InstructionSourceType value: " + value);
+        return WireJson.enumValue(values(), InstructionSourceType::getValue, value, "InstructionSourceType");
     }
 }

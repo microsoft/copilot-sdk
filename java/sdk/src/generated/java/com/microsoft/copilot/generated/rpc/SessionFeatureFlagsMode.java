@@ -20,9 +20,6 @@ enum SessionFeatureFlagsMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionFeatureFlagsMode fromValue(String value) {
-        for (SessionFeatureFlagsMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionFeatureFlagsMode value: " + value);
+        return WireJson.enumValue(values(), SessionFeatureFlagsMode::getValue, value, "SessionFeatureFlagsMode");
     }
 }

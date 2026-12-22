@@ -27,9 +27,6 @@ public enum RemoteSessionMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static RemoteSessionMode fromValue(String value) {
-        for (RemoteSessionMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown RemoteSessionMode value: " + value);
+        return WireJson.enumValue(values(), RemoteSessionMode::getValue, value, "RemoteSessionMode");
     }
 }

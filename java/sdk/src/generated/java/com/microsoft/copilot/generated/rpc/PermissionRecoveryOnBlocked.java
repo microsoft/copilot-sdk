@@ -25,9 +25,6 @@ public enum PermissionRecoveryOnBlocked {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static PermissionRecoveryOnBlocked fromValue(String value) {
-        for (PermissionRecoveryOnBlocked v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown PermissionRecoveryOnBlocked value: " + value);
+        return WireJson.enumValue(values(), PermissionRecoveryOnBlocked::getValue, value, "PermissionRecoveryOnBlocked");
     }
 }

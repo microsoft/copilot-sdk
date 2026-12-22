@@ -29,9 +29,6 @@ public enum ManagedPermissionVerdict {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ManagedPermissionVerdict fromValue(String value) {
-        for (ManagedPermissionVerdict v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ManagedPermissionVerdict value: " + value);
+        return WireJson.enumValue(values(), ManagedPermissionVerdict::getValue, value, "ManagedPermissionVerdict");
     }
 }

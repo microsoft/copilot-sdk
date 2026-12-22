@@ -31,9 +31,6 @@ public enum SessionsOpenStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionsOpenStatus fromValue(String value) {
-        for (SessionsOpenStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionsOpenStatus value: " + value);
+        return WireJson.enumValue(values(), SessionsOpenStatus::getValue, value, "SessionsOpenStatus");
     }
 }

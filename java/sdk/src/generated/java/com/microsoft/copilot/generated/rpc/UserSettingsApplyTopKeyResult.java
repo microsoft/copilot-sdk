@@ -115,18 +115,9 @@ record UserSettingsApplyTopKeyResult(
         @Override
         public UserSettingsApplyTopKeyResult deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(UserSettingsApplyTopKeyResult.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("error") && tree.get("error").isNull()) $explicitNulls.add("error");
-            return new UserSettingsApplyTopKeyResult(readProperty(context, tree, "status", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "issues", new com.fasterxml.jackson.core.type.TypeReference<List<UserSettingsValidationIssue>>() {}), readProperty(context, tree, "error", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, UserSettingsApplyTopKeyResult.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "error");
+            return new UserSettingsApplyTopKeyResult(WireJson.readProperty(context, tree, "status", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "issues", new com.fasterxml.jackson.core.type.TypeReference<List<UserSettingsValidationIssue>>() {}), WireJson.readProperty(context, tree, "error", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
         }
     }
 }

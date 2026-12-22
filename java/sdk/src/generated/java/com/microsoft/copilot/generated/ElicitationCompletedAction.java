@@ -27,9 +27,6 @@ public enum ElicitationCompletedAction {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ElicitationCompletedAction fromValue(String value) {
-        for (ElicitationCompletedAction v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ElicitationCompletedAction value: " + value);
+        return WireJson.enumValue(values(), ElicitationCompletedAction::getValue, value, "ElicitationCompletedAction");
     }
 }

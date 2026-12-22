@@ -32,9 +32,6 @@ public enum TargetProvider {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static TargetProvider fromValue(String value) {
-        for (TargetProvider v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown TargetProvider value: " + value);
+        return WireJson.enumValue(values(), TargetProvider::getValue, value, "TargetProvider");
     }
 }

@@ -23,9 +23,6 @@ public enum SlashCommandInputCompletion {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SlashCommandInputCompletion fromValue(String value) {
-        for (SlashCommandInputCompletion v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SlashCommandInputCompletion value: " + value);
+        return WireJson.enumValue(values(), SlashCommandInputCompletion::getValue, value, "SlashCommandInputCompletion");
     }
 }

@@ -27,9 +27,6 @@ public enum AutoModeResolvedReasoningBucket {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AutoModeResolvedReasoningBucket fromValue(String value) {
-        for (AutoModeResolvedReasoningBucket v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AutoModeResolvedReasoningBucket value: " + value);
+        return WireJson.enumValue(values(), AutoModeResolvedReasoningBucket::getValue, value, "AutoModeResolvedReasoningBucket");
     }
 }

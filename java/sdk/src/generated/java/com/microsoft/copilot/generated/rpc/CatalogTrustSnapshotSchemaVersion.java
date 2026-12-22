@@ -23,9 +23,6 @@ public enum CatalogTrustSnapshotSchemaVersion {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogTrustSnapshotSchemaVersion fromValue(String value) {
-        for (CatalogTrustSnapshotSchemaVersion v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogTrustSnapshotSchemaVersion value: " + value);
+        return WireJson.enumValue(values(), CatalogTrustSnapshotSchemaVersion::getValue, value, "CatalogTrustSnapshotSchemaVersion");
     }
 }

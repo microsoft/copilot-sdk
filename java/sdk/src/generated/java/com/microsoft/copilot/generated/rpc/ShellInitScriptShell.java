@@ -25,9 +25,6 @@ public enum ShellInitScriptShell {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ShellInitScriptShell fromValue(String value) {
-        for (ShellInitScriptShell v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ShellInitScriptShell value: " + value);
+        return WireJson.enumValue(values(), ShellInitScriptShell::getValue, value, "ShellInitScriptShell");
     }
 }

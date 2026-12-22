@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionPluginsApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -44,9 +42,7 @@ public final class SessionPluginsApi {
      */
     @CopilotExperimental
     CompletableFuture<SessionPluginInspectExtensionContributionsResult> inspectExtensionContributions(SessionPluginsInspectExtensionContributionsParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.plugins.inspectExtensionContributions", _p, SessionPluginInspectExtensionContributionsResult.class);
+        return caller.invoke("session.plugins.inspectExtensionContributions", RpcMapper.sessionParams(params, this.sessionId), SessionPluginInspectExtensionContributionsResult.class);
     }
 
     /**
@@ -71,9 +67,7 @@ public final class SessionPluginsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPluginsInstallResult> install(SessionPluginsInstallParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.plugins.install", _p, SessionPluginsInstallResult.class);
+        return caller.invoke("session.plugins.install", RpcMapper.sessionParams(params, this.sessionId), SessionPluginsInstallResult.class);
     }
 
     /**
@@ -87,9 +81,7 @@ public final class SessionPluginsApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> uninstall(SessionPluginsUninstallParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.plugins.uninstall", _p, Void.class);
+        return caller.invoke("session.plugins.uninstall", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -103,9 +95,7 @@ public final class SessionPluginsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPluginsUpdateResult> update(SessionPluginsUpdateParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.plugins.update", _p, SessionPluginsUpdateResult.class);
+        return caller.invoke("session.plugins.update", RpcMapper.sessionParams(params, this.sessionId), SessionPluginsUpdateResult.class);
     }
 
     /**
@@ -119,9 +109,7 @@ public final class SessionPluginsApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> enable(SessionPluginsEnableParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.plugins.enable", _p, Void.class);
+        return caller.invoke("session.plugins.enable", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -135,9 +123,7 @@ public final class SessionPluginsApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> disable(SessionPluginsDisableParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.plugins.disable", _p, Void.class);
+        return caller.invoke("session.plugins.disable", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -162,9 +148,7 @@ public final class SessionPluginsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPluginsCheckUpdateResult> checkUpdate(SessionPluginsCheckUpdateParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.plugins.checkUpdate", _p, SessionPluginsCheckUpdateResult.class);
+        return caller.invoke("session.plugins.checkUpdate", RpcMapper.sessionParams(params, this.sessionId), SessionPluginsCheckUpdateResult.class);
     }
 
     /**
@@ -191,9 +175,7 @@ public final class SessionPluginsApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> reload(SessionPluginsReloadParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = params == null ? MAPPER.createObjectNode() : MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.plugins.reload", _p, Void.class);
+        return caller.invoke("session.plugins.reload", RpcMapper.optionalSessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -231,9 +213,7 @@ public final class SessionPluginsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPluginsRetryManagedResult> retryManaged(SessionPluginsRetryManagedParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = params == null ? MAPPER.createObjectNode() : MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.plugins.retryManaged", _p, SessionPluginsRetryManagedResult.class);
+        return caller.invoke("session.plugins.retryManaged", RpcMapper.optionalSessionParams(params, this.sessionId), SessionPluginsRetryManagedResult.class);
     }
 
     /**

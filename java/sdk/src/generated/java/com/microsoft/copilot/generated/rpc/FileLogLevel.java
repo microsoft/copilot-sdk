@@ -31,9 +31,6 @@ public enum FileLogLevel {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static FileLogLevel fromValue(String value) {
-        for (FileLogLevel v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown FileLogLevel value: " + value);
+        return WireJson.enumValue(values(), FileLogLevel::getValue, value, "FileLogLevel");
     }
 }

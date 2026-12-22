@@ -33,9 +33,6 @@ public enum CatalogUnsafeRetrievalReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogUnsafeRetrievalReason fromValue(String value) {
-        for (CatalogUnsafeRetrievalReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogUnsafeRetrievalReason value: " + value);
+        return WireJson.enumValue(values(), CatalogUnsafeRetrievalReason::getValue, value, "CatalogUnsafeRetrievalReason");
     }
 }

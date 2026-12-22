@@ -37,9 +37,6 @@ public enum FileLogOperation {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static FileLogOperation fromValue(String value) {
-        for (FileLogOperation v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown FileLogOperation value: " + value);
+        return WireJson.enumValue(values(), FileLogOperation::getValue, value, "FileLogOperation");
     }
 }

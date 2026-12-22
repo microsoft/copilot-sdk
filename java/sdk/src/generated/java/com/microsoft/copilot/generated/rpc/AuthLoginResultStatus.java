@@ -34,9 +34,6 @@ enum AuthLoginResultStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AuthLoginResultStatus fromValue(String value) {
-        for (AuthLoginResultStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AuthLoginResultStatus value: " + value);
+        return WireJson.enumValue(values(), AuthLoginResultStatus::getValue, value, "AuthLoginResultStatus");
     }
 }

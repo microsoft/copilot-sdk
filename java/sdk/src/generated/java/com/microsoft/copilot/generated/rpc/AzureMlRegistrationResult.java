@@ -138,18 +138,9 @@ public record AzureMlRegistrationResult(
         @Override
         public AzureMlRegistrationResult deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(AzureMlRegistrationResult.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("before") && tree.get("before").isNull()) $explicitNulls.add("before");
-            return new AzureMlRegistrationResult(readProperty(context, tree, "kind", new com.fasterxml.jackson.core.type.TypeReference<AzureMlRegistrationKind>() {}), readProperty(context, tree, "path", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "detail", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "before", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, AzureMlRegistrationResult.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "before");
+            return new AzureMlRegistrationResult(WireJson.readProperty(context, tree, "kind", new com.fasterxml.jackson.core.type.TypeReference<AzureMlRegistrationKind>() {}), WireJson.readProperty(context, tree, "path", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "detail", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "before", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), $explicitNulls);
         }
     }
 }

@@ -195,21 +195,9 @@ record MetadataGetLiveMetadataResult(
         @Override
         public MetadataGetLiveMetadataResult deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(MetadataGetLiveMetadataResult.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("summary") && tree.get("summary").isNull()) $explicitNulls.add("summary");
-            if (tree.has("clientName") && tree.get("clientName").isNull()) $explicitNulls.add("clientName");
-            if (tree.has("repositoryName") && tree.get("repositoryName").isNull()) $explicitNulls.add("repositoryName");
-            if (tree.has("detachedFromSpawningParentSessionId") && tree.get("detachedFromSpawningParentSessionId").isNull()) $explicitNulls.add("detachedFromSpawningParentSessionId");
-            return new MetadataGetLiveMetadataResult(readProperty(context, tree, "startTime", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "summary", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "clientName", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "repositoryName", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "detachedFromSpawningParentSessionId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "authoritativeWorkspaceTrust", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "enableConfigDiscovery", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, MetadataGetLiveMetadataResult.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "summary", "clientName", "repositoryName", "detachedFromSpawningParentSessionId");
+            return new MetadataGetLiveMetadataResult(WireJson.readProperty(context, tree, "startTime", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "summary", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "clientName", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "repositoryName", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "detachedFromSpawningParentSessionId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "authoritativeWorkspaceTrust", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "enableConfigDiscovery", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), $explicitNulls);
         }
     }
 }

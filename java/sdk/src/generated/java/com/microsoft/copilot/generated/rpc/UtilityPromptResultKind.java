@@ -30,9 +30,6 @@ enum UtilityPromptResultKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static UtilityPromptResultKind fromValue(String value) {
-        for (UtilityPromptResultKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown UtilityPromptResultKind value: " + value);
+        return WireJson.enumValue(values(), UtilityPromptResultKind::getValue, value, "UtilityPromptResultKind");
     }
 }

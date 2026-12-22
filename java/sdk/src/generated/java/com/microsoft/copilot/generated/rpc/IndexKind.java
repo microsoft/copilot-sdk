@@ -23,9 +23,6 @@ public enum IndexKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static IndexKind fromValue(String value) {
-        for (IndexKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown IndexKind value: " + value);
+        return WireJson.enumValue(values(), IndexKind::getValue, value, "IndexKind");
     }
 }

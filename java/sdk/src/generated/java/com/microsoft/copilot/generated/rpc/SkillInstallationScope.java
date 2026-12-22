@@ -18,9 +18,6 @@ public enum SkillInstallationScope {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SkillInstallationScope fromValue(String value) {
-        for (SkillInstallationScope v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SkillInstallationScope value: " + value);
+        return WireJson.enumValue(values(), SkillInstallationScope::getValue, value, "SkillInstallationScope");
     }
 }

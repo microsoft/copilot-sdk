@@ -29,9 +29,6 @@ public enum DebugCollectLogsSource {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static DebugCollectLogsSource fromValue(String value) {
-        for (DebugCollectLogsSource v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown DebugCollectLogsSource value: " + value);
+        return WireJson.enumValue(values(), DebugCollectLogsSource::getValue, value, "DebugCollectLogsSource");
     }
 }

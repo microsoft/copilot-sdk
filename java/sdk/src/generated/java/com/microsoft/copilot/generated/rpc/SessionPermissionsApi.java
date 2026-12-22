@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionPermissionsApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -56,9 +54,7 @@ public final class SessionPermissionsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPermissionsConfigureResult> configure(SessionPermissionsConfigureParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.configure", _p, SessionPermissionsConfigureResult.class);
+        return caller.invoke("session.permissions.configure", RpcMapper.sessionParams(params, this.sessionId), SessionPermissionsConfigureResult.class);
     }
 
     /**
@@ -72,9 +68,7 @@ public final class SessionPermissionsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPermissionsHandlePendingPermissionRequestResult> handlePendingPermissionRequest(SessionPermissionsHandlePendingPermissionRequestParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.handlePendingPermissionRequest", _p, SessionPermissionsHandlePendingPermissionRequestResult.class);
+        return caller.invoke("session.permissions.handlePendingPermissionRequest", RpcMapper.sessionParams(params, this.sessionId), SessionPermissionsHandlePendingPermissionRequestResult.class);
     }
 
     /**
@@ -99,9 +93,7 @@ public final class SessionPermissionsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPermissionsSetApproveAllResult> setApproveAll(SessionPermissionsSetApproveAllParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.setApproveAll", _p, SessionPermissionsSetApproveAllResult.class);
+        return caller.invoke("session.permissions.setApproveAll", RpcMapper.sessionParams(params, this.sessionId), SessionPermissionsSetApproveAllResult.class);
     }
 
     /**
@@ -115,9 +107,7 @@ public final class SessionPermissionsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPermissionsSetModeResult> setMode(SessionPermissionsSetModeParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.setMode", _p, SessionPermissionsSetModeResult.class);
+        return caller.invoke("session.permissions.setMode", RpcMapper.sessionParams(params, this.sessionId), SessionPermissionsSetModeResult.class);
     }
 
     /**
@@ -153,9 +143,7 @@ public final class SessionPermissionsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPermissionsModifyRulesResult> modifyRules(SessionPermissionsModifyRulesParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.modifyRules", _p, SessionPermissionsModifyRulesResult.class);
+        return caller.invoke("session.permissions.modifyRules", RpcMapper.sessionParams(params, this.sessionId), SessionPermissionsModifyRulesResult.class);
     }
 
     /**
@@ -180,9 +168,7 @@ public final class SessionPermissionsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPermissionsCheckSamplingApprovalResult> checkSamplingApproval(SessionPermissionsCheckSamplingApprovalParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.checkSamplingApproval", _p, SessionPermissionsCheckSamplingApprovalResult.class);
+        return caller.invoke("session.permissions.checkSamplingApproval", RpcMapper.sessionParams(params, this.sessionId), SessionPermissionsCheckSamplingApprovalResult.class);
     }
 
     /**
@@ -196,9 +182,7 @@ public final class SessionPermissionsApi {
      */
     @CopilotExperimental
     public CompletableFuture<Boolean> managedReviewRequired(SessionPermissionsManagedReviewRequiredParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.managedReviewRequired", _p, Boolean.class);
+        return caller.invoke("session.permissions.managedReviewRequired", RpcMapper.sessionParams(params, this.sessionId), Boolean.class);
     }
 
     /**
@@ -212,9 +196,7 @@ public final class SessionPermissionsApi {
      */
     @CopilotExperimental
     CompletableFuture<PermissionsEvaluateManagedDenialResult> evaluateManagedDenial(SessionPermissionsEvaluateManagedDenialParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.evaluateManagedDenial", _p, PermissionsEvaluateManagedDenialResult.class);
+        return caller.invoke("session.permissions.evaluateManagedDenial", RpcMapper.sessionParams(params, this.sessionId), PermissionsEvaluateManagedDenialResult.class);
     }
 
     /**
@@ -228,9 +210,7 @@ public final class SessionPermissionsApi {
      */
     @CopilotExperimental
     CompletableFuture<Void> recordPreServiceDecision(SessionPermissionsRecordPreServiceDecisionParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.recordPreServiceDecision", _p, Void.class);
+        return caller.invoke("session.permissions.recordPreServiceDecision", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -244,9 +224,7 @@ public final class SessionPermissionsApi {
      */
     @CopilotExperimental
     CompletableFuture<Void> setRuntimeOwnedCustomTools(SessionPermissionsSetRuntimeOwnedCustomToolsParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.setRuntimeOwnedCustomTools", _p, Void.class);
+        return caller.invoke("session.permissions.setRuntimeOwnedCustomTools", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -271,9 +249,7 @@ public final class SessionPermissionsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPermissionsSetRequiredResult> setRequired(SessionPermissionsSetRequiredParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.setRequired", _p, SessionPermissionsSetRequiredResult.class);
+        return caller.invoke("session.permissions.setRequired", RpcMapper.sessionParams(params, this.sessionId), SessionPermissionsSetRequiredResult.class);
     }
 
     /**
@@ -287,9 +263,7 @@ public final class SessionPermissionsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPermissionsResetSessionApprovalsResult> resetSessionApprovals(SessionPermissionsResetSessionApprovalsParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.resetSessionApprovals", _p, SessionPermissionsResetSessionApprovalsResult.class);
+        return caller.invoke("session.permissions.resetSessionApprovals", RpcMapper.sessionParams(params, this.sessionId), SessionPermissionsResetSessionApprovalsResult.class);
     }
 
     /**
@@ -314,9 +288,7 @@ public final class SessionPermissionsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPermissionsNotifyPromptShownResult> notifyPromptShown(SessionPermissionsNotifyPromptShownParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.notifyPromptShown", _p, SessionPermissionsNotifyPromptShownResult.class);
+        return caller.invoke("session.permissions.notifyPromptShown", RpcMapper.sessionParams(params, this.sessionId), SessionPermissionsNotifyPromptShownResult.class);
     }
 
     /**
@@ -330,9 +302,7 @@ public final class SessionPermissionsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPermissionsNotifyPromptShownResult> notifyPendingPromptShown(SessionPermissionsNotifyPendingPromptShownParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.notifyPendingPromptShown", _p, SessionPermissionsNotifyPromptShownResult.class);
+        return caller.invoke("session.permissions.notifyPendingPromptShown", RpcMapper.sessionParams(params, this.sessionId), SessionPermissionsNotifyPromptShownResult.class);
     }
 
     /**
@@ -346,9 +316,7 @@ public final class SessionPermissionsApi {
      */
     @CopilotExperimental
     CompletableFuture<RepositoryDisabledNamesResult> repositoryDisabledNames(SessionPermissionsRepositoryDisabledNamesParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.repositoryDisabledNames", _p, RepositoryDisabledNamesResult.class);
+        return caller.invoke("session.permissions.repositoryDisabledNames", RpcMapper.sessionParams(params, this.sessionId), RepositoryDisabledNamesResult.class);
     }
 
 }

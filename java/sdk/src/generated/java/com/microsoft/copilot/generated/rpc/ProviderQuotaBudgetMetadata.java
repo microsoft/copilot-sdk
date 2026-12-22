@@ -19,7 +19,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record ProviderQuotaBudgetMetadata(
+record ProviderQuotaBudgetMetadata(
     /** Whether the budget has unlimited entitlement. */
     @JsonProperty("unlimited") Boolean unlimited,
     /** Exact budget entitlement, retaining incumbent fractional-unit compatibility. */
@@ -48,7 +48,7 @@ public record ProviderQuotaBudgetMetadata(
      * Creates a record positionally.
      * Use {@link #builder()} for named construction.
      */
-    public ProviderQuotaBudgetMetadata {}
+    ProviderQuotaBudgetMetadata {}
 
     /**
      * Returns a named builder.

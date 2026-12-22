@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionMcpResourcesApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ public final class SessionMcpResourcesApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionMcpResourcesReadResult> read(SessionMcpResourcesReadParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.resources.read", _p, SessionMcpResourcesReadResult.class);
+        return caller.invoke("session.mcp.resources.read", RpcMapper.sessionParams(params, this.sessionId), SessionMcpResourcesReadResult.class);
     }
 
     /**
@@ -56,9 +52,7 @@ public final class SessionMcpResourcesApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionMcpResourcesListResult> list(SessionMcpResourcesListParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.resources.list", _p, SessionMcpResourcesListResult.class);
+        return caller.invoke("session.mcp.resources.list", RpcMapper.sessionParams(params, this.sessionId), SessionMcpResourcesListResult.class);
     }
 
     /**
@@ -72,9 +66,7 @@ public final class SessionMcpResourcesApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionMcpResourcesListTemplatesResult> listTemplates(SessionMcpResourcesListTemplatesParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.resources.listTemplates", _p, SessionMcpResourcesListTemplatesResult.class);
+        return caller.invoke("session.mcp.resources.listTemplates", RpcMapper.sessionParams(params, this.sessionId), SessionMcpResourcesListTemplatesResult.class);
     }
 
 }

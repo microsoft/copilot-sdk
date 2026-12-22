@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 final class SessionPersistenceApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ final class SessionPersistenceApi {
      */
     @CopilotExperimental
     CompletableFuture<Void> flush(SessionPersistenceFlushParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.persistence.flush", _p, Void.class);
+        return caller.invoke("session.persistence.flush", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
 }

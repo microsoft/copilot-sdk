@@ -29,9 +29,6 @@ public enum CatalogTrustEligibility {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogTrustEligibility fromValue(String value) {
-        for (CatalogTrustEligibility v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogTrustEligibility value: " + value);
+        return WireJson.enumValue(values(), CatalogTrustEligibility::getValue, value, "CatalogTrustEligibility");
     }
 }

@@ -170,18 +170,9 @@ record SessionEventLogPublishParams(
         @Override
         public SessionEventLogPublishParams deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(SessionEventLogPublishParams.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("agentId") && tree.get("agentId").isNull()) $explicitNulls.add("agentId");
-            return new SessionEventLogPublishParams(readProperty(context, tree, "sessionId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "eventId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "eventType", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "dataJson", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "ephemeral", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "agentId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, SessionEventLogPublishParams.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "agentId");
+            return new SessionEventLogPublishParams(WireJson.readProperty(context, tree, "sessionId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "eventId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "eventType", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "dataJson", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "ephemeral", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "agentId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
         }
     }
 }

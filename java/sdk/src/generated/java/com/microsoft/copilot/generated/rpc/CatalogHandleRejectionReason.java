@@ -33,9 +33,6 @@ public enum CatalogHandleRejectionReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogHandleRejectionReason fromValue(String value) {
-        for (CatalogHandleRejectionReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogHandleRejectionReason value: " + value);
+        return WireJson.enumValue(values(), CatalogHandleRejectionReason::getValue, value, "CatalogHandleRejectionReason");
     }
 }

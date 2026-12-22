@@ -25,9 +25,6 @@ public enum SessionFsErrorCode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionFsErrorCode fromValue(String value) {
-        for (SessionFsErrorCode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionFsErrorCode value: " + value);
+        return WireJson.enumValue(values(), SessionFsErrorCode::getValue, value, "SessionFsErrorCode");
     }
 }

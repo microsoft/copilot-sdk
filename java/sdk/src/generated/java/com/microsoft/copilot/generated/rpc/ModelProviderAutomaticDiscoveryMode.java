@@ -27,9 +27,6 @@ public enum ModelProviderAutomaticDiscoveryMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ModelProviderAutomaticDiscoveryMode fromValue(String value) {
-        for (ModelProviderAutomaticDiscoveryMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ModelProviderAutomaticDiscoveryMode value: " + value);
+        return WireJson.enumValue(values(), ModelProviderAutomaticDiscoveryMode::getValue, value, "ModelProviderAutomaticDiscoveryMode");
     }
 }

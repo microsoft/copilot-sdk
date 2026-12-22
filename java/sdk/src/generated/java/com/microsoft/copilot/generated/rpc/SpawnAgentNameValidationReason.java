@@ -23,9 +23,6 @@ public enum SpawnAgentNameValidationReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SpawnAgentNameValidationReason fromValue(String value) {
-        for (SpawnAgentNameValidationReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SpawnAgentNameValidationReason value: " + value);
+        return WireJson.enumValue(values(), SpawnAgentNameValidationReason::getValue, value, "SpawnAgentNameValidationReason");
     }
 }

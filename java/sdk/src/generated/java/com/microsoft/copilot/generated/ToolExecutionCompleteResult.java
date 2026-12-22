@@ -244,19 +244,9 @@ public record ToolExecutionCompleteResult(
         @Override
         public ToolExecutionCompleteResult deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(ToolExecutionCompleteResult.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("structuredContent") && tree.get("structuredContent").isNull()) $explicitNulls.add("structuredContent");
-            if (tree.has("mcpMeta") && tree.get("mcpMeta").isNull()) $explicitNulls.add("mcpMeta");
-            return new ToolExecutionCompleteResult(readProperty(context, tree, "content", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "detailedContent", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "toolReferences", new com.fasterxml.jackson.core.type.TypeReference<List<String>>() {}), readProperty(context, tree, "contents", new com.fasterxml.jackson.core.type.TypeReference<List<Object>>() {}), readProperty(context, tree, "binaryResultsForLlm", new com.fasterxml.jackson.core.type.TypeReference<List<Object>>() {}), readProperty(context, tree, "uiResource", new com.fasterxml.jackson.core.type.TypeReference<ToolExecutionCompleteUIResource>() {}), readProperty(context, tree, "structuredContent", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "mcpResultMeta", new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {}), readProperty(context, tree, "citableSources", new com.fasterxml.jackson.core.type.TypeReference<List<CitableSource>>() {}), readProperty(context, tree, "mcpMeta", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "sensitivityLabel", new com.fasterxml.jackson.core.type.TypeReference<SensitivityLabel>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, ToolExecutionCompleteResult.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "structuredContent", "mcpMeta");
+            return new ToolExecutionCompleteResult(WireJson.readProperty(context, tree, "content", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "detailedContent", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "toolReferences", new com.fasterxml.jackson.core.type.TypeReference<List<String>>() {}), WireJson.readProperty(context, tree, "contents", new com.fasterxml.jackson.core.type.TypeReference<List<Object>>() {}), WireJson.readProperty(context, tree, "binaryResultsForLlm", new com.fasterxml.jackson.core.type.TypeReference<List<Object>>() {}), WireJson.readProperty(context, tree, "uiResource", new com.fasterxml.jackson.core.type.TypeReference<ToolExecutionCompleteUIResource>() {}), WireJson.readProperty(context, tree, "structuredContent", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "mcpResultMeta", new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {}), WireJson.readProperty(context, tree, "citableSources", new com.fasterxml.jackson.core.type.TypeReference<List<CitableSource>>() {}), WireJson.readProperty(context, tree, "mcpMeta", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "sensitivityLabel", new com.fasterxml.jackson.core.type.TypeReference<SensitivityLabel>() {}), $explicitNulls);
         }
     }
 }

@@ -27,9 +27,6 @@ public enum AutopilotObjectiveChangedOperation {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AutopilotObjectiveChangedOperation fromValue(String value) {
-        for (AutopilotObjectiveChangedOperation v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AutopilotObjectiveChangedOperation value: " + value);
+        return WireJson.enumValue(values(), AutopilotObjectiveChangedOperation::getValue, value, "AutopilotObjectiveChangedOperation");
     }
 }

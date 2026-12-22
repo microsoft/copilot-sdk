@@ -103,18 +103,9 @@ record GitFindRootParams(
         @Override
         public GitFindRootParams deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(GitFindRootParams.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("resolveWorktrees") && tree.get("resolveWorktrees").isNull()) $explicitNulls.add("resolveWorktrees");
-            return new GitFindRootParams(readProperty(context, tree, "cwd", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "resolveWorktrees", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, GitFindRootParams.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "resolveWorktrees");
+            return new GitFindRootParams(WireJson.readProperty(context, tree, "cwd", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "resolveWorktrees", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), $explicitNulls);
         }
     }
 }

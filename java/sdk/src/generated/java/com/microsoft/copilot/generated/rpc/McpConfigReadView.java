@@ -25,9 +25,6 @@ enum McpConfigReadView {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpConfigReadView fromValue(String value) {
-        for (McpConfigReadView v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpConfigReadView value: " + value);
+        return WireJson.enumValue(values(), McpConfigReadView::getValue, value, "McpConfigReadView");
     }
 }

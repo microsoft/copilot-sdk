@@ -171,18 +171,9 @@ public final class HookEndEvent extends SessionEvent {
             @Override
             public HookEndEventData deserialize(com.fasterxml.jackson.core.JsonParser parser,
                     com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-                com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-                if (!tree.isObject()) return context.reportInputMismatch(HookEndEventData.class, "Expected a JSON object");
-                java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-                if (tree.has("output") && tree.get("output").isNull()) $explicitNulls.add("output");
-                return new HookEndEventData(readProperty(context, tree, "hookInvocationId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "hookType", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "output", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "success", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "error", new com.fasterxml.jackson.core.type.TypeReference<HookEndError>() {}), readProperty(context, tree, "parentToolCallId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
-            }
-
-            private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                    com.fasterxml.jackson.databind.JsonNode tree, String name,
-                    com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-                if (!tree.has(name)) return null;
-                return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+                var tree = WireJson.readObject(parser, context, HookEndEventData.class);
+                var $explicitNulls = WireJson.explicitNulls(tree, "output");
+                return new HookEndEventData(WireJson.readProperty(context, tree, "hookInvocationId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "hookType", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "output", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "success", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "error", new com.fasterxml.jackson.core.type.TypeReference<HookEndError>() {}), WireJson.readProperty(context, tree, "parentToolCallId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
             }
         }
     }

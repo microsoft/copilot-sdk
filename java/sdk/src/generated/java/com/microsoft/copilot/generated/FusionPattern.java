@@ -32,9 +32,6 @@ public enum FusionPattern {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static FusionPattern fromValue(String value) {
-        for (FusionPattern v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown FusionPattern value: " + value);
+        return WireJson.enumValue(values(), FusionPattern::getValue, value, "FusionPattern");
     }
 }

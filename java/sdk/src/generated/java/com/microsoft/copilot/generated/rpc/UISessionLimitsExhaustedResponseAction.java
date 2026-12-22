@@ -29,9 +29,6 @@ public enum UISessionLimitsExhaustedResponseAction {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static UISessionLimitsExhaustedResponseAction fromValue(String value) {
-        for (UISessionLimitsExhaustedResponseAction v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown UISessionLimitsExhaustedResponseAction value: " + value);
+        return WireJson.enumValue(values(), UISessionLimitsExhaustedResponseAction::getValue, value, "UISessionLimitsExhaustedResponseAction");
     }
 }

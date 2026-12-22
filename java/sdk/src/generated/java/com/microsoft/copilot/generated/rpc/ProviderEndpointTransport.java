@@ -25,9 +25,6 @@ public enum ProviderEndpointTransport {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ProviderEndpointTransport fromValue(String value) {
-        for (ProviderEndpointTransport v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ProviderEndpointTransport value: " + value);
+        return WireJson.enumValue(values(), ProviderEndpointTransport::getValue, value, "ProviderEndpointTransport");
     }
 }

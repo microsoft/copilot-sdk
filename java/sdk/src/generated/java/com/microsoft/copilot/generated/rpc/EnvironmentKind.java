@@ -36,9 +36,6 @@ public enum EnvironmentKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static EnvironmentKind fromValue(String value) {
-        for (EnvironmentKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown EnvironmentKind value: " + value);
+        return WireJson.enumValue(values(), EnvironmentKind::getValue, value, "EnvironmentKind");
     }
 }

@@ -25,9 +25,6 @@ public enum McpPromptRole {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpPromptRole fromValue(String value) {
-        for (McpPromptRole v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpPromptRole value: " + value);
+        return WireJson.enumValue(values(), McpPromptRole::getValue, value, "McpPromptRole");
     }
 }

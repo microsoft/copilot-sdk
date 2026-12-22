@@ -23,9 +23,6 @@ public enum TaskClientExecutionMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static TaskClientExecutionMode fromValue(String value) {
-        for (TaskClientExecutionMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown TaskClientExecutionMode value: " + value);
+        return WireJson.enumValue(values(), TaskClientExecutionMode::getValue, value, "TaskClientExecutionMode");
     }
 }

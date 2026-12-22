@@ -30,9 +30,6 @@ enum ModelEnablePolicyResultType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ModelEnablePolicyResultType fromValue(String value) {
-        for (ModelEnablePolicyResultType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ModelEnablePolicyResultType value: " + value);
+        return WireJson.enumValue(values(), ModelEnablePolicyResultType::getValue, value, "ModelEnablePolicyResultType");
     }
 }

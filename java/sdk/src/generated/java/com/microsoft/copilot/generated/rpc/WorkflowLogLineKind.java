@@ -25,9 +25,6 @@ public enum WorkflowLogLineKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static WorkflowLogLineKind fromValue(String value) {
-        for (WorkflowLogLineKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown WorkflowLogLineKind value: " + value);
+        return WireJson.enumValue(values(), WorkflowLogLineKind::getValue, value, "WorkflowLogLineKind");
     }
 }

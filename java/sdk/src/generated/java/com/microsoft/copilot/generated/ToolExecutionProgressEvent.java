@@ -131,18 +131,9 @@ public final class ToolExecutionProgressEvent extends SessionEvent {
             @Override
             public ToolExecutionProgressEventData deserialize(com.fasterxml.jackson.core.JsonParser parser,
                     com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-                com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-                if (!tree.isObject()) return context.reportInputMismatch(ToolExecutionProgressEventData.class, "Expected a JSON object");
-                java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-                if (tree.has("structuredContent") && tree.get("structuredContent").isNull()) $explicitNulls.add("structuredContent");
-                return new ToolExecutionProgressEventData(readProperty(context, tree, "toolCallId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "progressMessage", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "structuredContent", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), $explicitNulls);
-            }
-
-            private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                    com.fasterxml.jackson.databind.JsonNode tree, String name,
-                    com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-                if (!tree.has(name)) return null;
-                return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+                var tree = WireJson.readObject(parser, context, ToolExecutionProgressEventData.class);
+                var $explicitNulls = WireJson.explicitNulls(tree, "structuredContent");
+                return new ToolExecutionProgressEventData(WireJson.readProperty(context, tree, "toolCallId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "progressMessage", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "structuredContent", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), $explicitNulls);
             }
         }
     }

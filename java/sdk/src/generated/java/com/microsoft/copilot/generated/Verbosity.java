@@ -27,9 +27,6 @@ public enum Verbosity {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static Verbosity fromValue(String value) {
-        for (Verbosity v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown Verbosity value: " + value);
+        return WireJson.enumValue(values(), Verbosity::getValue, value, "Verbosity");
     }
 }

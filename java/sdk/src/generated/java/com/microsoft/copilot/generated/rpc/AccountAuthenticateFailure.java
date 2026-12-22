@@ -40,9 +40,6 @@ public enum AccountAuthenticateFailure {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AccountAuthenticateFailure fromValue(String value) {
-        for (AccountAuthenticateFailure v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AccountAuthenticateFailure value: " + value);
+        return WireJson.enumValue(values(), AccountAuthenticateFailure::getValue, value, "AccountAuthenticateFailure");
     }
 }

@@ -103,18 +103,9 @@ public record SessionWorkflowJournalGetResult(
         @Override
         public SessionWorkflowJournalGetResult deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(SessionWorkflowJournalGetResult.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("resultJson") && tree.get("resultJson").isNull()) $explicitNulls.add("resultJson");
-            return new SessionWorkflowJournalGetResult(readProperty(context, tree, "hit", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "resultJson", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, SessionWorkflowJournalGetResult.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "resultJson");
+            return new SessionWorkflowJournalGetResult(WireJson.readProperty(context, tree, "hit", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "resultJson", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), $explicitNulls);
         }
     }
 }

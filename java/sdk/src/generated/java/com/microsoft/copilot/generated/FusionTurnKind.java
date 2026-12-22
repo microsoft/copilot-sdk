@@ -30,9 +30,6 @@ public enum FusionTurnKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static FusionTurnKind fromValue(String value) {
-        for (FusionTurnKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown FusionTurnKind value: " + value);
+        return WireJson.enumValue(values(), FusionTurnKind::getValue, value, "FusionTurnKind");
     }
 }

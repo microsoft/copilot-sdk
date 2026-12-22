@@ -29,9 +29,6 @@ public enum SkillDiscoveryScope {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SkillDiscoveryScope fromValue(String value) {
-        for (SkillDiscoveryScope v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SkillDiscoveryScope value: " + value);
+        return WireJson.enumValue(values(), SkillDiscoveryScope::getValue, value, "SkillDiscoveryScope");
     }
 }

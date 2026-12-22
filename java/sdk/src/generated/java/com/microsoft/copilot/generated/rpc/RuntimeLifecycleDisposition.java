@@ -38,9 +38,6 @@ enum RuntimeLifecycleDisposition {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static RuntimeLifecycleDisposition fromValue(String value) {
-        for (RuntimeLifecycleDisposition v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown RuntimeLifecycleDisposition value: " + value);
+        return WireJson.enumValue(values(), RuntimeLifecycleDisposition::getValue, value, "RuntimeLifecycleDisposition");
     }
 }

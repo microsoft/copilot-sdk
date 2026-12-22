@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionFeatureFlagsApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ public final class SessionFeatureFlagsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionFeatureFlagsConfigureResult> configure(SessionFeatureFlagsConfigureParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.featureFlags.configure", _p, SessionFeatureFlagsConfigureResult.class);
+        return caller.invoke("session.featureFlags.configure", RpcMapper.sessionParams(params, this.sessionId), SessionFeatureFlagsConfigureResult.class);
     }
 
     /**
@@ -56,9 +52,7 @@ public final class SessionFeatureFlagsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionFeatureFlagsReadResult> read(SessionFeatureFlagsReadParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.featureFlags.read", _p, SessionFeatureFlagsReadResult.class);
+        return caller.invoke("session.featureFlags.read", RpcMapper.sessionParams(params, this.sessionId), SessionFeatureFlagsReadResult.class);
     }
 
     /**
@@ -72,9 +66,7 @@ public final class SessionFeatureFlagsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionFeatureFlagsUpdateResult> update(SessionFeatureFlagsUpdateParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.featureFlags.update", _p, SessionFeatureFlagsUpdateResult.class);
+        return caller.invoke("session.featureFlags.update", RpcMapper.sessionParams(params, this.sessionId), SessionFeatureFlagsUpdateResult.class);
     }
 
 }

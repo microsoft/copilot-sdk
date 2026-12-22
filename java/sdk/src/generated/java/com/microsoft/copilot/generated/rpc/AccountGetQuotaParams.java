@@ -13,7 +13,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.microsoft.copilot.CopilotExperimental;
 
 /**
- * Request parameters for the {@code account.getQuota} RPC method.
+ * Select a saved account or supply a GitHub token. Omit both for the connection's default account.
  *
  * @apiNote This method is experimental and may change in a future version.
  * @since 1.0.0
@@ -23,12 +23,12 @@ import com.microsoft.copilot.CopilotExperimental;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record AccountGetQuotaParams(
-    /** Opaque account identifier from account.list. Do not combine with selectionId or gitHubToken. */
+    /** Saved account ID from account.list. Do not combine with gitHubToken. */
     @JsonProperty("accountId") String accountId,
-    /** Opaque credential selector returned by account.getAllUsers. */
-    @JsonProperty("selectionId") String selectionId,
-    /** GitHub token accepted for compatibility with existing SDK clients. When supported and provided, takes precedence over selectionId. */
-    @JsonProperty("gitHubToken") String gitHubToken
+    /** Explicit GitHub token. Do not combine with accountId. */
+    @JsonProperty("gitHubToken") String gitHubToken,
+    /** Omit to reuse recent readings and fetch missing or stale data. */
+    @JsonProperty("cachePolicy") QuotaCachePolicy cachePolicy
 ) {
 
     /**
@@ -42,17 +42,19 @@ public record AccountGetQuotaParams(
      * @return a new builder
      * @since 2.0.0
      */
+    @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
      * Named construction for this record.
      * @since 2.0.0
      */
+    @com.microsoft.copilot.CopilotExperimental
     public static final class Builder {
         private Builder() {}
         private String accountId;
-        private String selectionId;
         private String gitHubToken;
+        private QuotaCachePolicy cachePolicy;
 
         /**
          * Sets the {@code accountId} property.
@@ -60,19 +62,9 @@ public record AccountGetQuotaParams(
          * @return this builder
          * @since 2.0.0
          */
+        @com.microsoft.copilot.CopilotExperimental
         public Builder accountId(String value) {
             this.accountId = value;
-            return this;
-        }
-
-        /**
-         * Sets the {@code selectionId} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
-         */
-        public Builder selectionId(String value) {
-            this.selectionId = value;
             return this;
         }
 
@@ -82,8 +74,21 @@ public record AccountGetQuotaParams(
          * @return this builder
          * @since 2.0.0
          */
+        @com.microsoft.copilot.CopilotExperimental
         public Builder gitHubToken(String value) {
             this.gitHubToken = value;
+            return this;
+        }
+
+        /**
+         * Sets the {@code cachePolicy} property.
+         * @param value the property value
+         * @return this builder
+         * @since 2.0.0
+         */
+        @com.microsoft.copilot.CopilotExperimental
+        public Builder cachePolicy(QuotaCachePolicy value) {
+            this.cachePolicy = value;
             return this;
         }
 
@@ -94,7 +99,7 @@ public record AccountGetQuotaParams(
          * @since 2.0.0
          */
         public AccountGetQuotaParams build() {
-            return new AccountGetQuotaParams(accountId, selectionId, gitHubToken);
+            return new AccountGetQuotaParams(accountId, gitHubToken, cachePolicy);
         }
     }
 }

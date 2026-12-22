@@ -25,9 +25,6 @@ public enum CatalogNegotiationRefusedReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogNegotiationRefusedReason fromValue(String value) {
-        for (CatalogNegotiationRefusedReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogNegotiationRefusedReason value: " + value);
+        return WireJson.enumValue(values(), CatalogNegotiationRefusedReason::getValue, value, "CatalogNegotiationRefusedReason");
     }
 }

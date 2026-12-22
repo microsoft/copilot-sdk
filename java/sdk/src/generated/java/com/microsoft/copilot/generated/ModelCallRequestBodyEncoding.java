@@ -27,9 +27,6 @@ public enum ModelCallRequestBodyEncoding {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ModelCallRequestBodyEncoding fromValue(String value) {
-        for (ModelCallRequestBodyEncoding v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ModelCallRequestBodyEncoding value: " + value);
+        return WireJson.enumValue(values(), ModelCallRequestBodyEncoding::getValue, value, "ModelCallRequestBodyEncoding");
     }
 }

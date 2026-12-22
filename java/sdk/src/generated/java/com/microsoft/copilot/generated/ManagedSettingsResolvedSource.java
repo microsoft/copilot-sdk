@@ -33,9 +33,6 @@ public enum ManagedSettingsResolvedSource {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ManagedSettingsResolvedSource fromValue(String value) {
-        for (ManagedSettingsResolvedSource v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ManagedSettingsResolvedSource value: " + value);
+        return WireJson.enumValue(values(), ManagedSettingsResolvedSource::getValue, value, "ManagedSettingsResolvedSource");
     }
 }

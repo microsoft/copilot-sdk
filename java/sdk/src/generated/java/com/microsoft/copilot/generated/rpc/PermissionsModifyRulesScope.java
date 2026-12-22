@@ -25,9 +25,6 @@ public enum PermissionsModifyRulesScope {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static PermissionsModifyRulesScope fromValue(String value) {
-        for (PermissionsModifyRulesScope v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown PermissionsModifyRulesScope value: " + value);
+        return WireJson.enumValue(values(), PermissionsModifyRulesScope::getValue, value, "PermissionsModifyRulesScope");
     }
 }

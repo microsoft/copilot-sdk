@@ -19,8 +19,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionMcpApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -67,9 +65,7 @@ public final class SessionMcpApi {
      */
     @CopilotExperimental
     public CompletableFuture<Map<String, Object>> callTool(SessionMcpCallToolParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.callTool", _p, RpcMapper.INSTANCE.getTypeFactory().constructMapType(Map.class, String.class, Object.class));
+        return caller.invoke("session.mcp.callTool", RpcMapper.sessionParams(params, this.sessionId), RpcMapper.INSTANCE.getTypeFactory().constructMapType(Map.class, String.class, Object.class));
     }
 
     /**
@@ -83,9 +79,7 @@ public final class SessionMcpApi {
      */
     @CopilotExperimental
     CompletableFuture<Void> setConnectedIdeInfo(SessionMcpSetConnectedIdeInfoParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.setConnectedIdeInfo", _p, Void.class);
+        return caller.invoke("session.mcp.setConnectedIdeInfo", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -121,9 +115,7 @@ public final class SessionMcpApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionMcpListToolsResult> listTools(SessionMcpListToolsParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.listTools", _p, SessionMcpListToolsResult.class);
+        return caller.invoke("session.mcp.listTools", RpcMapper.sessionParams(params, this.sessionId), SessionMcpListToolsResult.class);
     }
 
     /**
@@ -137,9 +129,7 @@ public final class SessionMcpApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> enable(SessionMcpEnableParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.enable", _p, Void.class);
+        return caller.invoke("session.mcp.enable", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -153,9 +143,7 @@ public final class SessionMcpApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> disable(SessionMcpDisableParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.disable", _p, Void.class);
+        return caller.invoke("session.mcp.disable", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -169,9 +157,7 @@ public final class SessionMcpApi {
      */
     @CopilotExperimental
     CompletableFuture<Void> releaseSessionDisable(SessionMcpReleaseSessionDisableParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.releaseSessionDisable", _p, Void.class);
+        return caller.invoke("session.mcp.releaseSessionDisable", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -207,9 +193,7 @@ public final class SessionMcpApi {
      */
     @CopilotExperimental
     CompletableFuture<McpStartServersResult> reloadWithConfig(SessionMcpReloadWithConfigParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.reloadWithConfig", _p, McpStartServersResult.class);
+        return caller.invoke("session.mcp.reloadWithConfig", RpcMapper.sessionParams(params, this.sessionId), McpStartServersResult.class);
     }
 
     /**
@@ -223,9 +207,7 @@ public final class SessionMcpApi {
      */
     @CopilotExperimental
     CompletableFuture<McpConfigState> getConfigState(SessionMcpGetConfigStateParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.getConfigState", _p, McpConfigState.class);
+        return caller.invoke("session.mcp.getConfigState", RpcMapper.sessionParams(params, this.sessionId), McpConfigState.class);
     }
 
     /**
@@ -239,9 +221,7 @@ public final class SessionMcpApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionMcpExecuteSamplingResult> executeSampling(SessionMcpExecuteSamplingParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.executeSampling", _p, SessionMcpExecuteSamplingResult.class);
+        return caller.invoke("session.mcp.executeSampling", RpcMapper.sessionParams(params, this.sessionId), SessionMcpExecuteSamplingResult.class);
     }
 
     /**
@@ -255,9 +235,7 @@ public final class SessionMcpApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionMcpCancelSamplingExecutionResult> cancelSamplingExecution(SessionMcpCancelSamplingExecutionParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.cancelSamplingExecution", _p, SessionMcpCancelSamplingExecutionResult.class);
+        return caller.invoke("session.mcp.cancelSamplingExecution", RpcMapper.sessionParams(params, this.sessionId), SessionMcpCancelSamplingExecutionResult.class);
     }
 
     /**
@@ -271,9 +249,7 @@ public final class SessionMcpApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionMcpSetEnvValueModeResult> setEnvValueMode(SessionMcpSetEnvValueModeParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.setEnvValueMode", _p, SessionMcpSetEnvValueModeResult.class);
+        return caller.invoke("session.mcp.setEnvValueMode", RpcMapper.sessionParams(params, this.sessionId), SessionMcpSetEnvValueModeResult.class);
     }
 
     /**
@@ -298,9 +274,7 @@ public final class SessionMcpApi {
      */
     @CopilotExperimental
     CompletableFuture<McpConfigureGitHubResult> configureGitHub(SessionMcpConfigureGitHubParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.configureGitHub", _p, McpConfigureGitHubResult.class);
+        return caller.invoke("session.mcp.configureGitHub", RpcMapper.sessionParams(params, this.sessionId), McpConfigureGitHubResult.class);
     }
 
     /**
@@ -314,9 +288,7 @@ public final class SessionMcpApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> startServer(SessionMcpStartServerParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.startServer", _p, Void.class);
+        return caller.invoke("session.mcp.startServer", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -330,9 +302,7 @@ public final class SessionMcpApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> restartServer(SessionMcpRestartServerParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.restartServer", _p, Void.class);
+        return caller.invoke("session.mcp.restartServer", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -346,9 +316,7 @@ public final class SessionMcpApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> stopServer(SessionMcpStopServerParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.stopServer", _p, Void.class);
+        return caller.invoke("session.mcp.stopServer", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -362,9 +330,7 @@ public final class SessionMcpApi {
      */
     @CopilotExperimental
     CompletableFuture<Void> stopPluginServers(SessionMcpStopPluginServersParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.stopPluginServers", _p, Void.class);
+        return caller.invoke("session.mcp.stopPluginServers", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -378,9 +344,7 @@ public final class SessionMcpApi {
      */
     @CopilotExperimental
     CompletableFuture<Void> registerExternalClient(SessionMcpRegisterExternalClientParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.registerExternalClient", _p, Void.class);
+        return caller.invoke("session.mcp.registerExternalClient", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -394,9 +358,7 @@ public final class SessionMcpApi {
      */
     @CopilotExperimental
     CompletableFuture<Void> unregisterExternalClient(SessionMcpUnregisterExternalClientParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.unregisterExternalClient", _p, Void.class);
+        return caller.invoke("session.mcp.unregisterExternalClient", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -410,9 +372,7 @@ public final class SessionMcpApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionMcpIsServerRunningResult> isServerRunning(SessionMcpIsServerRunningParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.isServerRunning", _p, SessionMcpIsServerRunningResult.class);
+        return caller.invoke("session.mcp.isServerRunning", RpcMapper.sessionParams(params, this.sessionId), SessionMcpIsServerRunningResult.class);
     }
 
     /**
@@ -437,9 +397,7 @@ public final class SessionMcpApi {
      */
     @CopilotExperimental
     CompletableFuture<McpConfigMergeSourcesResult> inspectConfiguration(SessionMcpInspectConfigurationParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.inspectConfiguration", _p, McpConfigMergeSourcesResult.class);
+        return caller.invoke("session.mcp.inspectConfiguration", RpcMapper.sessionParams(params, this.sessionId), McpConfigMergeSourcesResult.class);
     }
 
     /**

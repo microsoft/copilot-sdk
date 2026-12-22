@@ -34,9 +34,6 @@ public enum SandboxRequirementKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SandboxRequirementKind fromValue(String value) {
-        for (SandboxRequirementKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SandboxRequirementKind value: " + value);
+        return WireJson.enumValue(values(), SandboxRequirementKind::getValue, value, "SandboxRequirementKind");
     }
 }

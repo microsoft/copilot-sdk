@@ -25,9 +25,6 @@ public enum SessionLimitPredictionUnavailableReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionLimitPredictionUnavailableReason fromValue(String value) {
-        for (SessionLimitPredictionUnavailableReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionLimitPredictionUnavailableReason value: " + value);
+        return WireJson.enumValue(values(), SessionLimitPredictionUnavailableReason::getValue, value, "SessionLimitPredictionUnavailableReason");
     }
 }

@@ -29,9 +29,6 @@ public enum ExitPlanModeAction {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ExitPlanModeAction fromValue(String value) {
-        for (ExitPlanModeAction v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ExitPlanModeAction value: " + value);
+        return WireJson.enumValue(values(), ExitPlanModeAction::getValue, value, "ExitPlanModeAction");
     }
 }

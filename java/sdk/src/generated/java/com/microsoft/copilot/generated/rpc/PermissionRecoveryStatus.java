@@ -29,9 +29,6 @@ public enum PermissionRecoveryStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static PermissionRecoveryStatus fromValue(String value) {
-        for (PermissionRecoveryStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown PermissionRecoveryStatus value: " + value);
+        return WireJson.enumValue(values(), PermissionRecoveryStatus::getValue, value, "PermissionRecoveryStatus");
     }
 }

@@ -218,19 +218,9 @@ record ModelListWatchOutcome(
         @Override
         public ModelListWatchOutcome deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(ModelListWatchOutcome.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("quotaSnapshots") && tree.get("quotaSnapshots").isNull()) $explicitNulls.add("quotaSnapshots");
-            if (tree.has("auto") && tree.get("auto").isNull()) $explicitNulls.add("auto");
-            return new ModelListWatchOutcome(readProperty(context, tree, "type", new com.fasterxml.jackson.core.type.TypeReference<ModelListWatchOutcomeType>() {}), readProperty(context, tree, "list", new com.fasterxml.jackson.core.type.TypeReference<List<Object>>() {}), readProperty(context, tree, "modelPriceCategories", new com.fasterxml.jackson.core.type.TypeReference<List<Object>>() {}), readProperty(context, tree, "quotaSnapshots", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "auto", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "dynamicAutoTiers", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "resolvedAuthLogin", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "awaitingCopilotAuth", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "error", new com.fasterxml.jackson.core.type.TypeReference<ModelListWatchError>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, ModelListWatchOutcome.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "quotaSnapshots", "auto");
+            return new ModelListWatchOutcome(WireJson.readProperty(context, tree, "type", new com.fasterxml.jackson.core.type.TypeReference<ModelListWatchOutcomeType>() {}), WireJson.readProperty(context, tree, "list", new com.fasterxml.jackson.core.type.TypeReference<List<Object>>() {}), WireJson.readProperty(context, tree, "modelPriceCategories", new com.fasterxml.jackson.core.type.TypeReference<List<Object>>() {}), WireJson.readProperty(context, tree, "quotaSnapshots", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "auto", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "dynamicAutoTiers", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "resolvedAuthLogin", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "awaitingCopilotAuth", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "error", new com.fasterxml.jackson.core.type.TypeReference<ModelListWatchError>() {}), $explicitNulls);
         }
     }
 }

@@ -29,9 +29,6 @@ public enum McpPlanPolicySource {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpPlanPolicySource fromValue(String value) {
-        for (McpPlanPolicySource v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpPlanPolicySource value: " + value);
+        return WireJson.enumValue(values(), McpPlanPolicySource::getValue, value, "McpPlanPolicySource");
     }
 }

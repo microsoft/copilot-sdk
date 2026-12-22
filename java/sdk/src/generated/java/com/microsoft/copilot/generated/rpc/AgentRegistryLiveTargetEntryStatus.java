@@ -29,9 +29,6 @@ public enum AgentRegistryLiveTargetEntryStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AgentRegistryLiveTargetEntryStatus fromValue(String value) {
-        for (AgentRegistryLiveTargetEntryStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AgentRegistryLiveTargetEntryStatus value: " + value);
+        return WireJson.enumValue(values(), AgentRegistryLiveTargetEntryStatus::getValue, value, "AgentRegistryLiveTargetEntryStatus");
     }
 }

@@ -27,9 +27,6 @@ public enum SessionLimitPredictionSource {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionLimitPredictionSource fromValue(String value) {
-        for (SessionLimitPredictionSource v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionLimitPredictionSource value: " + value);
+        return WireJson.enumValue(values(), SessionLimitPredictionSource::getValue, value, "SessionLimitPredictionSource");
     }
 }

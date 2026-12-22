@@ -25,9 +25,6 @@ public enum SecretFilterFormat {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SecretFilterFormat fromValue(String value) {
-        for (SecretFilterFormat v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SecretFilterFormat value: " + value);
+        return WireJson.enumValue(values(), SecretFilterFormat::getValue, value, "SecretFilterFormat");
     }
 }

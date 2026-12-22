@@ -25,9 +25,6 @@ enum HostPolicyPreCheckDecision {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static HostPolicyPreCheckDecision fromValue(String value) {
-        for (HostPolicyPreCheckDecision v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown HostPolicyPreCheckDecision value: " + value);
+        return WireJson.enumValue(values(), HostPolicyPreCheckDecision::getValue, value, "HostPolicyPreCheckDecision");
     }
 }

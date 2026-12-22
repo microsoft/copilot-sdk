@@ -31,9 +31,6 @@ public enum MemoryImportStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static MemoryImportStatus fromValue(String value) {
-        for (MemoryImportStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown MemoryImportStatus value: " + value);
+        return WireJson.enumValue(values(), MemoryImportStatus::getValue, value, "MemoryImportStatus");
     }
 }

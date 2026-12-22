@@ -24,6 +24,15 @@ final class RpcMapper {
 
     static final com.fasterxml.jackson.databind.ObjectMapper INSTANCE = createMapper();
 
+    static com.fasterxml.jackson.databind.node.ObjectNode sessionParams(Object params, String sessionId) {
+        com.fasterxml.jackson.databind.node.ObjectNode node = INSTANCE.valueToTree(params);
+        return node.put("sessionId", sessionId);
+    }
+
+    static com.fasterxml.jackson.databind.node.ObjectNode optionalSessionParams(Object params, String sessionId) {
+        return params == null ? INSTANCE.createObjectNode().put("sessionId", sessionId) : sessionParams(params, sessionId);
+    }
+
     private static com.fasterxml.jackson.databind.ObjectMapper createMapper() {
         com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
         mapper.registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule());

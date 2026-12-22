@@ -30,9 +30,6 @@ enum AhpSessionAdmissionPhase {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AhpSessionAdmissionPhase fromValue(String value) {
-        for (AhpSessionAdmissionPhase v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AhpSessionAdmissionPhase value: " + value);
+        return WireJson.enumValue(values(), AhpSessionAdmissionPhase::getValue, value, "AhpSessionAdmissionPhase");
     }
 }

@@ -33,9 +33,6 @@ public enum RemediationAction {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static RemediationAction fromValue(String value) {
-        for (RemediationAction v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown RemediationAction value: " + value);
+        return WireJson.enumValue(values(), RemediationAction::getValue, value, "RemediationAction");
     }
 }

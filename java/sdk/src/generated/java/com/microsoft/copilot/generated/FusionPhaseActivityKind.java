@@ -32,9 +32,6 @@ public enum FusionPhaseActivityKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static FusionPhaseActivityKind fromValue(String value) {
-        for (FusionPhaseActivityKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown FusionPhaseActivityKind value: " + value);
+        return WireJson.enumValue(values(), FusionPhaseActivityKind::getValue, value, "FusionPhaseActivityKind");
     }
 }

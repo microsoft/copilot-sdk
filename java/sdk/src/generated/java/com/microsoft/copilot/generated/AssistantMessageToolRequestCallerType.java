@@ -23,9 +23,6 @@ public enum AssistantMessageToolRequestCallerType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AssistantMessageToolRequestCallerType fromValue(String value) {
-        for (AssistantMessageToolRequestCallerType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AssistantMessageToolRequestCallerType value: " + value);
+        return WireJson.enumValue(values(), AssistantMessageToolRequestCallerType::getValue, value, "AssistantMessageToolRequestCallerType");
     }
 }

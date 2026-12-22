@@ -30,9 +30,6 @@ public enum EventsBinaryReferences {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static EventsBinaryReferences fromValue(String value) {
-        for (EventsBinaryReferences v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown EventsBinaryReferences value: " + value);
+        return WireJson.enumValue(values(), EventsBinaryReferences::getValue, value, "EventsBinaryReferences");
     }
 }

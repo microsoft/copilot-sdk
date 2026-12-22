@@ -30,9 +30,6 @@ enum CafeMetricsEmbeddedPackageIdentity {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CafeMetricsEmbeddedPackageIdentity fromValue(String value) {
-        for (CafeMetricsEmbeddedPackageIdentity v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CafeMetricsEmbeddedPackageIdentity value: " + value);
+        return WireJson.enumValue(values(), CafeMetricsEmbeddedPackageIdentity::getValue, value, "CafeMetricsEmbeddedPackageIdentity");
     }
 }

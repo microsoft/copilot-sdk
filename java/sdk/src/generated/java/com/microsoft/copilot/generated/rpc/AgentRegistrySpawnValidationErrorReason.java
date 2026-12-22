@@ -33,9 +33,6 @@ public enum AgentRegistrySpawnValidationErrorReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AgentRegistrySpawnValidationErrorReason fromValue(String value) {
-        for (AgentRegistrySpawnValidationErrorReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AgentRegistrySpawnValidationErrorReason value: " + value);
+        return WireJson.enumValue(values(), AgentRegistrySpawnValidationErrorReason::getValue, value, "AgentRegistrySpawnValidationErrorReason");
     }
 }

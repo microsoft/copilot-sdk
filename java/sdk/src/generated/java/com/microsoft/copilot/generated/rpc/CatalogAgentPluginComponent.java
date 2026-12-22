@@ -37,9 +37,6 @@ public enum CatalogAgentPluginComponent {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogAgentPluginComponent fromValue(String value) {
-        for (CatalogAgentPluginComponent v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogAgentPluginComponent value: " + value);
+        return WireJson.enumValue(values(), CatalogAgentPluginComponent::getValue, value, "CatalogAgentPluginComponent");
     }
 }

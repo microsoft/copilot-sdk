@@ -29,9 +29,6 @@ public enum SkillInstallationSessionState {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SkillInstallationSessionState fromValue(String value) {
-        for (SkillInstallationSessionState v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SkillInstallationSessionState value: " + value);
+        return WireJson.enumValue(values(), SkillInstallationSessionState::getValue, value, "SkillInstallationSessionState");
     }
 }

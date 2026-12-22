@@ -29,9 +29,6 @@ public enum CatalogSelectionDecision {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogSelectionDecision fromValue(String value) {
-        for (CatalogSelectionDecision v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogSelectionDecision value: " + value);
+        return WireJson.enumValue(values(), CatalogSelectionDecision::getValue, value, "CatalogSelectionDecision");
     }
 }

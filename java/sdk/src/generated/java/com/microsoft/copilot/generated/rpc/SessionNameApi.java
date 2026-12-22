@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionNameApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ public final class SessionNameApi {
      */
     @CopilotExperimental
     CompletableFuture<UtilityPromptResult> generate(SessionNameGenerateParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.name.generate", _p, UtilityPromptResult.class);
+        return caller.invoke("session.name.generate", RpcMapper.sessionParams(params, this.sessionId), UtilityPromptResult.class);
     }
 
     /**
@@ -67,9 +63,7 @@ public final class SessionNameApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> set(SessionNameSetParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.name.set", _p, Void.class);
+        return caller.invoke("session.name.set", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -83,9 +77,7 @@ public final class SessionNameApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionNameSetAutoResult> setAuto(SessionNameSetAutoParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.name.setAuto", _p, SessionNameSetAutoResult.class);
+        return caller.invoke("session.name.setAuto", RpcMapper.sessionParams(params, this.sessionId), SessionNameSetAutoResult.class);
     }
 
 }

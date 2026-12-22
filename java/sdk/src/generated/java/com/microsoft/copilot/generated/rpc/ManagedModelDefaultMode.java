@@ -27,9 +27,6 @@ public enum ManagedModelDefaultMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ManagedModelDefaultMode fromValue(String value) {
-        for (ManagedModelDefaultMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ManagedModelDefaultMode value: " + value);
+        return WireJson.enumValue(values(), ManagedModelDefaultMode::getValue, value, "ManagedModelDefaultMode");
     }
 }

@@ -242,18 +242,9 @@ public final class PermissionMessageAuthorizationEvent extends SessionEvent {
             @Override
             public PermissionMessageAuthorizationEventData deserialize(com.fasterxml.jackson.core.JsonParser parser,
                     com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-                com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-                if (!tree.isObject()) return context.reportInputMismatch(PermissionMessageAuthorizationEventData.class, "Expected a JSON object");
-                java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-                if (tree.has("world") && tree.get("world").isNull()) $explicitNulls.add("world");
-                return new PermissionMessageAuthorizationEventData(readProperty(context, tree, "recordId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "turnIndex", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "polarity", new com.fasterxml.jackson.core.type.TypeReference<PermissionMessageAuthorizationPolarity>() {}), readProperty(context, tree, "actionClass", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "spanStart", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "spanEnd", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "targetMembers", new com.fasterxml.jackson.core.type.TypeReference<List<String>>() {}), readProperty(context, tree, "task", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "world", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), $explicitNulls);
-            }
-
-            private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                    com.fasterxml.jackson.databind.JsonNode tree, String name,
-                    com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-                if (!tree.has(name)) return null;
-                return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+                var tree = WireJson.readObject(parser, context, PermissionMessageAuthorizationEventData.class);
+                var $explicitNulls = WireJson.explicitNulls(tree, "world");
+                return new PermissionMessageAuthorizationEventData(WireJson.readProperty(context, tree, "recordId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "turnIndex", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "polarity", new com.fasterxml.jackson.core.type.TypeReference<PermissionMessageAuthorizationPolarity>() {}), WireJson.readProperty(context, tree, "actionClass", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "spanStart", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "spanEnd", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "targetMembers", new com.fasterxml.jackson.core.type.TypeReference<List<String>>() {}), WireJson.readProperty(context, tree, "task", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "world", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), $explicitNulls);
             }
         }
     }

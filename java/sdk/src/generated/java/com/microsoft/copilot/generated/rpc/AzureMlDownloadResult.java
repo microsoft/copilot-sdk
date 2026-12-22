@@ -245,20 +245,9 @@ public record AzureMlDownloadResult(
         @Override
         public AzureMlDownloadResult deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(AzureMlDownloadResult.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("totalFailures") && tree.get("totalFailures").isNull()) $explicitNulls.add("totalFailures");
-            if (tree.has("receivedBytes") && tree.get("receivedBytes").isNull()) $explicitNulls.add("receivedBytes");
-            if (tree.has("resumed") && tree.get("resumed").isNull()) $explicitNulls.add("resumed");
-            return new AzureMlDownloadResult(readProperty(context, tree, "primaryPath", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "manifestPath", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "totalBytes", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "reused", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "serveOptions", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "maxConcurrent", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "extraFiles", new com.fasterxml.jackson.core.type.TypeReference<List<String>>() {}), readProperty(context, tree, "totalFailures", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "receivedBytes", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "resumed", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, AzureMlDownloadResult.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "totalFailures", "receivedBytes", "resumed");
+            return new AzureMlDownloadResult(WireJson.readProperty(context, tree, "primaryPath", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "manifestPath", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "totalBytes", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "reused", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "serveOptions", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "maxConcurrent", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "extraFiles", new com.fasterxml.jackson.core.type.TypeReference<List<String>>() {}), WireJson.readProperty(context, tree, "totalFailures", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "receivedBytes", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "resumed", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), $explicitNulls);
         }
     }
 }

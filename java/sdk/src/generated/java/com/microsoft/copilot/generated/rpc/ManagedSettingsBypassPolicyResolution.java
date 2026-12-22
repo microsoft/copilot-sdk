@@ -27,9 +27,6 @@ enum ManagedSettingsBypassPolicyResolution {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ManagedSettingsBypassPolicyResolution fromValue(String value) {
-        for (ManagedSettingsBypassPolicyResolution v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ManagedSettingsBypassPolicyResolution value: " + value);
+        return WireJson.enumValue(values(), ManagedSettingsBypassPolicyResolution::getValue, value, "ManagedSettingsBypassPolicyResolution");
     }
 }

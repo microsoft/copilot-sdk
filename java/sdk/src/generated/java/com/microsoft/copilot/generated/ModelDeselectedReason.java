@@ -23,9 +23,6 @@ public enum ModelDeselectedReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ModelDeselectedReason fromValue(String value) {
-        for (ModelDeselectedReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ModelDeselectedReason value: " + value);
+        return WireJson.enumValue(values(), ModelDeselectedReason::getValue, value, "ModelDeselectedReason");
     }
 }

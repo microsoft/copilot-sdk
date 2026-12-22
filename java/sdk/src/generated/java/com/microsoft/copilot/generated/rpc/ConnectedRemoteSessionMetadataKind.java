@@ -25,9 +25,6 @@ public enum ConnectedRemoteSessionMetadataKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ConnectedRemoteSessionMetadataKind fromValue(String value) {
-        for (ConnectedRemoteSessionMetadataKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ConnectedRemoteSessionMetadataKind value: " + value);
+        return WireJson.enumValue(values(), ConnectedRemoteSessionMetadataKind::getValue, value, "ConnectedRemoteSessionMetadataKind");
     }
 }

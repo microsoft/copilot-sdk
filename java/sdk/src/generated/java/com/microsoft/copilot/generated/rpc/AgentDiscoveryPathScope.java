@@ -25,9 +25,6 @@ public enum AgentDiscoveryPathScope {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AgentDiscoveryPathScope fromValue(String value) {
-        for (AgentDiscoveryPathScope v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AgentDiscoveryPathScope value: " + value);
+        return WireJson.enumValue(values(), AgentDiscoveryPathScope::getValue, value, "AgentDiscoveryPathScope");
     }
 }

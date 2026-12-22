@@ -13,7 +13,7 @@ package com.microsoft.copilot.generated.rpc;
  * @since 1.0.0
  */
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
-public enum ProviderQuotaAccessState {
+enum ProviderQuotaAccessState {
     /** The {@code allowed} variant. */
     ALLOWED("allowed"),
     /** The {@code denied} variant. */
@@ -31,9 +31,6 @@ public enum ProviderQuotaAccessState {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ProviderQuotaAccessState fromValue(String value) {
-        for (ProviderQuotaAccessState v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ProviderQuotaAccessState value: " + value);
+        return WireJson.enumValue(values(), ProviderQuotaAccessState::getValue, value, "ProviderQuotaAccessState");
     }
 }

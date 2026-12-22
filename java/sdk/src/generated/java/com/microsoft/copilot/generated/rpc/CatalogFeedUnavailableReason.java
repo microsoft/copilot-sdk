@@ -27,9 +27,6 @@ public enum CatalogFeedUnavailableReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogFeedUnavailableReason fromValue(String value) {
-        for (CatalogFeedUnavailableReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogFeedUnavailableReason value: " + value);
+        return WireJson.enumValue(values(), CatalogFeedUnavailableReason::getValue, value, "CatalogFeedUnavailableReason");
     }
 }

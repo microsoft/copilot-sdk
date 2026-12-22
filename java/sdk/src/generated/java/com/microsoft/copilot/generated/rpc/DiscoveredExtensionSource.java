@@ -25,9 +25,6 @@ public enum DiscoveredExtensionSource {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static DiscoveredExtensionSource fromValue(String value) {
-        for (DiscoveredExtensionSource v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown DiscoveredExtensionSource value: " + value);
+        return WireJson.enumValue(values(), DiscoveredExtensionSource::getValue, value, "DiscoveredExtensionSource");
     }
 }

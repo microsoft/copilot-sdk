@@ -13,7 +13,7 @@ package com.microsoft.copilot.generated.rpc;
  * @since 1.0.0
  */
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
-public enum ProviderMonthlyUsageState {
+enum ProviderMonthlyUsageState {
     /** The {@code available} variant. */
     AVAILABLE("available"),
     /** The {@code no_policy} variant. */
@@ -29,9 +29,6 @@ public enum ProviderMonthlyUsageState {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ProviderMonthlyUsageState fromValue(String value) {
-        for (ProviderMonthlyUsageState v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ProviderMonthlyUsageState value: " + value);
+        return WireJson.enumValue(values(), ProviderMonthlyUsageState::getValue, value, "ProviderMonthlyUsageState");
     }
 }

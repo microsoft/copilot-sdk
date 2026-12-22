@@ -27,9 +27,6 @@ public enum InstructionUpdateAuthority {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static InstructionUpdateAuthority fromValue(String value) {
-        for (InstructionUpdateAuthority v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown InstructionUpdateAuthority value: " + value);
+        return WireJson.enumValue(values(), InstructionUpdateAuthority::getValue, value, "InstructionUpdateAuthority");
     }
 }

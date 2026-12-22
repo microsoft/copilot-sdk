@@ -25,9 +25,6 @@ public enum AgentRegistryLiveTargetEntryKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AgentRegistryLiveTargetEntryKind fromValue(String value) {
-        for (AgentRegistryLiveTargetEntryKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AgentRegistryLiveTargetEntryKind value: " + value);
+        return WireJson.enumValue(values(), AgentRegistryLiveTargetEntryKind::getValue, value, "AgentRegistryLiveTargetEntryKind");
     }
 }

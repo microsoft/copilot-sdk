@@ -25,9 +25,6 @@ public enum SpawnCwdValidationReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SpawnCwdValidationReason fromValue(String value) {
-        for (SpawnCwdValidationReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SpawnCwdValidationReason value: " + value);
+        return WireJson.enumValue(values(), SpawnCwdValidationReason::getValue, value, "SpawnCwdValidationReason");
     }
 }

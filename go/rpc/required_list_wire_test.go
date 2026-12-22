@@ -77,7 +77,7 @@ func wireField(t *testing.T, raw json.RawMessage, field string) (string, bool) {
 
 func TestAccountSelectorsPreservePositionalRequests(t *testing.T) {
 	token, selector, accountID := "token", "selector", "account"
-	quota := AccountGetQuotaRequest{&token, &selector}
+	quota := AccountGetQuotaRequest{&token}
 	logout := AccountLogoutRequest{nil, &selector}
 	for _, test := range []struct {
 		method string
@@ -87,7 +87,7 @@ func TestAccountSelectorsPreservePositionalRequests(t *testing.T) {
 		{"account.getQuota", func(ctx context.Context, srv *serverAPI, _ *sessionAPI) error {
 			_, err := (*ServerAccountAPI)(srv).GetQuota(ctx, &quota)
 			return err
-		}, `{"gitHubToken":"token","selectionId":"selector"}`},
+		}, `{"gitHubToken":"token"}`},
 		{"account.getQuota", func(ctx context.Context, srv *serverAPI, _ *sessionAPI) error {
 			_, err := (*ServerAccountAPI)(srv).GetQuotaWithOptions(ctx, &AccountGetQuotaOptions{AccountID: &accountID})
 			return err

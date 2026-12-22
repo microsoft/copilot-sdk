@@ -30,9 +30,6 @@ public enum AssistedApprovalCompletedRecommendation {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AssistedApprovalCompletedRecommendation fromValue(String value) {
-        for (AssistedApprovalCompletedRecommendation v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AssistedApprovalCompletedRecommendation value: " + value);
+        return WireJson.enumValue(values(), AssistedApprovalCompletedRecommendation::getValue, value, "AssistedApprovalCompletedRecommendation");
     }
 }

@@ -27,9 +27,6 @@ public enum SubagentSettingsEntryContextTier {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SubagentSettingsEntryContextTier fromValue(String value) {
-        for (SubagentSettingsEntryContextTier v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SubagentSettingsEntryContextTier value: " + value);
+        return WireJson.enumValue(values(), SubagentSettingsEntryContextTier::getValue, value, "SubagentSettingsEntryContextTier");
     }
 }

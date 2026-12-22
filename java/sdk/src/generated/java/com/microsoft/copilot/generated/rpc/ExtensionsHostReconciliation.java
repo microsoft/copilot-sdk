@@ -140,18 +140,9 @@ record ExtensionsHostReconciliation(
         @Override
         public ExtensionsHostReconciliation deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(ExtensionsHostReconciliation.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("runningCount") && tree.get("runningCount").isNull()) $explicitNulls.add("runningCount");
-            return new ExtensionsHostReconciliation(readProperty(context, tree, "mode", new com.fasterxml.jackson.core.type.TypeReference<ExtensionHostMode>() {}), readProperty(context, tree, "configurationRevision", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "pending", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "runningCount", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, ExtensionsHostReconciliation.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "runningCount");
+            return new ExtensionsHostReconciliation(WireJson.readProperty(context, tree, "mode", new com.fasterxml.jackson.core.type.TypeReference<ExtensionHostMode>() {}), WireJson.readProperty(context, tree, "configurationRevision", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "pending", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "runningCount", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), $explicitNulls);
         }
     }
 }

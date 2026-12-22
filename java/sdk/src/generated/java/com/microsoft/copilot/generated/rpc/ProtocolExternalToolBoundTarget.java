@@ -28,9 +28,6 @@ public enum ProtocolExternalToolBoundTarget {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ProtocolExternalToolBoundTarget fromValue(String value) {
-        for (ProtocolExternalToolBoundTarget v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ProtocolExternalToolBoundTarget value: " + value);
+        return WireJson.enumValue(values(), ProtocolExternalToolBoundTarget::getValue, value, "ProtocolExternalToolBoundTarget");
     }
 }

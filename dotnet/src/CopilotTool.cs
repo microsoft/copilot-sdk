@@ -220,6 +220,8 @@ public sealed class CopilotToolOptions
     /// <remarks>
     /// When true, the runtime's tool phase halts after a successful call instead of feeding the result back to the
     /// model for another round. A failed call leaves the loop running so the model can read the error and retry.
+    /// With a response format, a successful call normally continues the turn with tools disabled to produce the
+    /// structured response instead.
     /// The resulting <see cref="AIFunction"/> includes "is_terminal": true in its <see cref="AITool.AdditionalProperties"/>.
     /// </remarks>
     public bool IsTerminal { get; set; }

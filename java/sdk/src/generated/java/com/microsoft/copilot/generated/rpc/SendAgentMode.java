@@ -29,9 +29,6 @@ public enum SendAgentMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SendAgentMode fromValue(String value) {
-        for (SendAgentMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SendAgentMode value: " + value);
+        return WireJson.enumValue(values(), SendAgentMode::getValue, value, "SendAgentMode");
     }
 }

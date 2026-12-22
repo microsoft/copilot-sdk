@@ -34,9 +34,6 @@ public enum SandboxProxyCaState {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SandboxProxyCaState fromValue(String value) {
-        for (SandboxProxyCaState v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SandboxProxyCaState value: " + value);
+        return WireJson.enumValue(values(), SandboxProxyCaState::getValue, value, "SandboxProxyCaState");
     }
 }

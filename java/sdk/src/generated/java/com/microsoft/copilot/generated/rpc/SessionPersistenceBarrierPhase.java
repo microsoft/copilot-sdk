@@ -36,9 +36,6 @@ enum SessionPersistenceBarrierPhase {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionPersistenceBarrierPhase fromValue(String value) {
-        for (SessionPersistenceBarrierPhase v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionPersistenceBarrierPhase value: " + value);
+        return WireJson.enumValue(values(), SessionPersistenceBarrierPhase::getValue, value, "SessionPersistenceBarrierPhase");
     }
 }

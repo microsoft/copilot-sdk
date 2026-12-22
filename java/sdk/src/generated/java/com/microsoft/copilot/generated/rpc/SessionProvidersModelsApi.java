@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionProvidersModelsApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ public final class SessionProvidersModelsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionProvidersModelsListResult> list(SessionProvidersModelsListParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.providers.models.list", _p, SessionProvidersModelsListResult.class);
+        return caller.invoke("session.providers.models.list", RpcMapper.sessionParams(params, this.sessionId), SessionProvidersModelsListResult.class);
     }
 
     /**
@@ -67,9 +63,7 @@ public final class SessionProvidersModelsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionProvidersModelsPrepareConfigurationResult> prepareConfiguration(SessionProvidersModelsPrepareConfigurationParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.providers.models.prepareConfiguration", _p, SessionProvidersModelsPrepareConfigurationResult.class);
+        return caller.invoke("session.providers.models.prepareConfiguration", RpcMapper.sessionParams(params, this.sessionId), SessionProvidersModelsPrepareConfigurationResult.class);
     }
 
     /**
@@ -83,9 +77,7 @@ public final class SessionProvidersModelsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionProvidersModelsDiagnoseResult> diagnose(SessionProvidersModelsDiagnoseParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.providers.models.diagnose", _p, SessionProvidersModelsDiagnoseResult.class);
+        return caller.invoke("session.providers.models.diagnose", RpcMapper.sessionParams(params, this.sessionId), SessionProvidersModelsDiagnoseResult.class);
     }
 
 }

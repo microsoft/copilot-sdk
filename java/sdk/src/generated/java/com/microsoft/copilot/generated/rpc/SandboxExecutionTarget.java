@@ -27,9 +27,6 @@ enum SandboxExecutionTarget {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SandboxExecutionTarget fromValue(String value) {
-        for (SandboxExecutionTarget v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SandboxExecutionTarget value: " + value);
+        return WireJson.enumValue(values(), SandboxExecutionTarget::getValue, value, "SandboxExecutionTarget");
     }
 }

@@ -36,9 +36,6 @@ public enum SandboxRequirementStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SandboxRequirementStatus fromValue(String value) {
-        for (SandboxRequirementStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SandboxRequirementStatus value: " + value);
+        return WireJson.enumValue(values(), SandboxRequirementStatus::getValue, value, "SandboxRequirementStatus");
     }
 }

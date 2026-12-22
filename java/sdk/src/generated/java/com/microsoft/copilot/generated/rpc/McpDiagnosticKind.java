@@ -29,9 +29,6 @@ public enum McpDiagnosticKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpDiagnosticKind fromValue(String value) {
-        for (McpDiagnosticKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpDiagnosticKind value: " + value);
+        return WireJson.enumValue(values(), McpDiagnosticKind::getValue, value, "McpDiagnosticKind");
     }
 }

@@ -136,19 +136,9 @@ record RemoteHostsCreateParams(
         @Override
         public RemoteHostsCreateParams deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(RemoteHostsCreateParams.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("clientId") && tree.get("clientId").isNull()) $explicitNulls.add("clientId");
-            if (tree.has("diagnosticLogId") && tree.get("diagnosticLogId").isNull()) $explicitNulls.add("diagnosticLogId");
-            return new RemoteHostsCreateParams(readProperty(context, tree, "hostId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "transport", new com.fasterxml.jackson.core.type.TypeReference<RemoteHostTransport>() {}), readProperty(context, tree, "clientId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "diagnosticLogId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, RemoteHostsCreateParams.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "clientId", "diagnosticLogId");
+            return new RemoteHostsCreateParams(WireJson.readProperty(context, tree, "hostId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "transport", new com.fasterxml.jackson.core.type.TypeReference<RemoteHostTransport>() {}), WireJson.readProperty(context, tree, "clientId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "diagnosticLogId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
         }
     }
 }

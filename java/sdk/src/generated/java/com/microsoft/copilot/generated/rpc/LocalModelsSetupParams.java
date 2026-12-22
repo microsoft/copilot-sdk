@@ -44,10 +44,7 @@ public record LocalModelsSetupParams(
         public String getValue() { return value; }
         @com.fasterxml.jackson.annotation.JsonCreator
         public static LocalModelsSetupParamsIntent fromValue(String value) {
-            for (LocalModelsSetupParamsIntent v : values()) {
-                if (v.value.equals(value)) return v;
-            }
-            throw new IllegalArgumentException("Unknown LocalModelsSetupParamsIntent value: " + value);
+            return WireJson.enumValue(values(), LocalModelsSetupParamsIntent::getValue, value, "LocalModelsSetupParamsIntent");
         }
     }
 

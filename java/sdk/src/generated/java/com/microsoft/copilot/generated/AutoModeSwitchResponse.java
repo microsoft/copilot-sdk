@@ -27,9 +27,6 @@ public enum AutoModeSwitchResponse {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AutoModeSwitchResponse fromValue(String value) {
-        for (AutoModeSwitchResponse v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AutoModeSwitchResponse value: " + value);
+        return WireJson.enumValue(values(), AutoModeSwitchResponse::getValue, value, "AutoModeSwitchResponse");
     }
 }

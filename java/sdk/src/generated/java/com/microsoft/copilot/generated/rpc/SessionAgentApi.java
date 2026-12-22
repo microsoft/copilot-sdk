@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionAgentApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -53,9 +51,7 @@ public final class SessionAgentApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionAgentListResult> list(SessionAgentListParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = params == null ? MAPPER.createObjectNode() : MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.agent.list", _p, SessionAgentListResult.class);
+        return caller.invoke("session.agent.list", RpcMapper.optionalSessionParams(params, this.sessionId), SessionAgentListResult.class);
     }
 
     /**
@@ -80,9 +76,7 @@ public final class SessionAgentApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> setPrompt(SessionAgentSetPromptParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.agent.setPrompt", _p, Void.class);
+        return caller.invoke("session.agent.setPrompt", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -96,9 +90,7 @@ public final class SessionAgentApi {
      */
     @CopilotExperimental
     CompletableFuture<AgentFetchRemotePromptResult> fetchRemotePrompt(SessionAgentFetchRemotePromptParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.agent.fetchRemotePrompt", _p, AgentFetchRemotePromptResult.class);
+        return caller.invoke("session.agent.fetchRemotePrompt", RpcMapper.sessionParams(params, this.sessionId), AgentFetchRemotePromptResult.class);
     }
 
     /**
@@ -123,9 +115,7 @@ public final class SessionAgentApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionAgentSelectResult> select(SessionAgentSelectParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.agent.select", _p, SessionAgentSelectResult.class);
+        return caller.invoke("session.agent.select", RpcMapper.sessionParams(params, this.sessionId), SessionAgentSelectResult.class);
     }
 
     /**
@@ -161,9 +151,7 @@ public final class SessionAgentApi {
      */
     @CopilotExperimental
     CompletableFuture<AgentMetadataGeneration> startMetadataGeneration(SessionAgentStartMetadataGenerationParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.agent.startMetadataGeneration", _p, AgentMetadataGeneration.class);
+        return caller.invoke("session.agent.startMetadataGeneration", RpcMapper.sessionParams(params, this.sessionId), AgentMetadataGeneration.class);
     }
 
     /**
@@ -177,9 +165,7 @@ public final class SessionAgentApi {
      */
     @CopilotExperimental
     CompletableFuture<AgentMetadataGenerationResult> getMetadataGenerationResult(SessionAgentGetMetadataGenerationResultParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.agent.getMetadataGenerationResult", _p, AgentMetadataGenerationResult.class);
+        return caller.invoke("session.agent.getMetadataGenerationResult", RpcMapper.sessionParams(params, this.sessionId), AgentMetadataGenerationResult.class);
     }
 
     /**
@@ -193,9 +179,7 @@ public final class SessionAgentApi {
      */
     @CopilotExperimental
     CompletableFuture<Void> cancelMetadataGeneration(SessionAgentCancelMetadataGenerationParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.agent.cancelMetadataGeneration", _p, Void.class);
+        return caller.invoke("session.agent.cancelMetadataGeneration", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
 }

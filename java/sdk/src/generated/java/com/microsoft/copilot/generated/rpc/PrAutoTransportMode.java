@@ -32,9 +32,6 @@ enum PrAutoTransportMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static PrAutoTransportMode fromValue(String value) {
-        for (PrAutoTransportMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown PrAutoTransportMode value: " + value);
+        return WireJson.enumValue(values(), PrAutoTransportMode::getValue, value, "PrAutoTransportMode");
     }
 }

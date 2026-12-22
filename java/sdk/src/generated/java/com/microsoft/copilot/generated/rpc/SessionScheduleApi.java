@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionScheduleApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -73,9 +71,7 @@ public final class SessionScheduleApi {
      */
     @CopilotExperimental
     CompletableFuture<ScheduleAddResult> add(SessionScheduleAddParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.schedule.add", _p, ScheduleAddResult.class);
+        return caller.invoke("session.schedule.add", RpcMapper.sessionParams(params, this.sessionId), ScheduleAddResult.class);
     }
 
     /**
@@ -89,9 +85,7 @@ public final class SessionScheduleApi {
      */
     @CopilotExperimental
     CompletableFuture<ScheduleAddResult> addCron(SessionScheduleAddCronParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.schedule.addCron", _p, ScheduleAddResult.class);
+        return caller.invoke("session.schedule.addCron", RpcMapper.sessionParams(params, this.sessionId), ScheduleAddResult.class);
     }
 
     /**
@@ -105,9 +99,7 @@ public final class SessionScheduleApi {
      */
     @CopilotExperimental
     CompletableFuture<ScheduleAddResult> addAt(SessionScheduleAddAtParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.schedule.addAt", _p, ScheduleAddResult.class);
+        return caller.invoke("session.schedule.addAt", RpcMapper.sessionParams(params, this.sessionId), ScheduleAddResult.class);
     }
 
     /**
@@ -121,9 +113,7 @@ public final class SessionScheduleApi {
      */
     @CopilotExperimental
     CompletableFuture<ScheduleAddResult> addSelfPaced(SessionScheduleAddSelfPacedParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.schedule.addSelfPaced", _p, ScheduleAddResult.class);
+        return caller.invoke("session.schedule.addSelfPaced", RpcMapper.sessionParams(params, this.sessionId), ScheduleAddResult.class);
     }
 
     /**
@@ -137,9 +127,7 @@ public final class SessionScheduleApi {
      */
     @CopilotExperimental
     CompletableFuture<ScheduleAddResult> rearmSelfPaced(SessionScheduleRearmSelfPacedParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.schedule.rearmSelfPaced", _p, ScheduleAddResult.class);
+        return caller.invoke("session.schedule.rearmSelfPaced", RpcMapper.sessionParams(params, this.sessionId), ScheduleAddResult.class);
     }
 
     /**
@@ -153,9 +141,7 @@ public final class SessionScheduleApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionScheduleStopResult> stop(SessionScheduleStopParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.schedule.stop", _p, SessionScheduleStopResult.class);
+        return caller.invoke("session.schedule.stop", RpcMapper.sessionParams(params, this.sessionId), SessionScheduleStopResult.class);
     }
 
 }

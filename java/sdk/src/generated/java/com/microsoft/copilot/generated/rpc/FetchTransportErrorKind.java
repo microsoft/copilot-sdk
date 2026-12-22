@@ -44,9 +44,6 @@ public enum FetchTransportErrorKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static FetchTransportErrorKind fromValue(String value) {
-        for (FetchTransportErrorKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown FetchTransportErrorKind value: " + value);
+        return WireJson.enumValue(values(), FetchTransportErrorKind::getValue, value, "FetchTransportErrorKind");
     }
 }

@@ -100,18 +100,9 @@ record GitHubBranchPullRequestLookupResult(
         @Override
         public GitHubBranchPullRequestLookupResult deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(GitHubBranchPullRequestLookupResult.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("pullRequest") && tree.get("pullRequest").isNull()) $explicitNulls.add("pullRequest");
-            return new GitHubBranchPullRequestLookupResult(readProperty(context, tree, "status", new com.fasterxml.jackson.core.type.TypeReference<GitHubBranchPullRequestLookupStatus>() {}), readProperty(context, tree, "pullRequest", new com.fasterxml.jackson.core.type.TypeReference<GitHubBranchPullRequest>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, GitHubBranchPullRequestLookupResult.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "pullRequest");
+            return new GitHubBranchPullRequestLookupResult(WireJson.readProperty(context, tree, "status", new com.fasterxml.jackson.core.type.TypeReference<GitHubBranchPullRequestLookupStatus>() {}), WireJson.readProperty(context, tree, "pullRequest", new com.fasterxml.jackson.core.type.TypeReference<GitHubBranchPullRequest>() {}), $explicitNulls);
         }
     }
 }

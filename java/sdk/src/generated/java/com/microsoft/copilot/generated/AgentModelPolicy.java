@@ -25,9 +25,6 @@ public enum AgentModelPolicy {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AgentModelPolicy fromValue(String value) {
-        for (AgentModelPolicy v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AgentModelPolicy value: " + value);
+        return WireJson.enumValue(values(), AgentModelPolicy::getValue, value, "AgentModelPolicy");
     }
 }

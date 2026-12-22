@@ -46,7 +46,7 @@ public record BuiltinToolDescriptor(
     /** Policy describing which tool metadata may be recorded without obfuscation. */
     @JsonInclude(JsonInclude.Include.ALWAYS)
     @JsonProperty("safeForTelemetry") Object safeForTelemetry,
-    /** Whether the tool executes commands in a terminal. */
+    /** Whether a successful call to the tool ends the current agent turn. With responseFormat, a successful call normally continues the turn with tools disabled to produce the structured response instead. A failed, denied or timed-out call leaves the turn running. */
     @JsonProperty("isTerminal") Boolean isTerminal,
     /** Whether the tool provides a specialized intention summary. */
     @JsonProperty("hasSummariseIntention") Boolean hasSummariseIntention

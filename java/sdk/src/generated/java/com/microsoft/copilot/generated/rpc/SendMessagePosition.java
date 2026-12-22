@@ -25,9 +25,6 @@ public enum SendMessagePosition {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SendMessagePosition fromValue(String value) {
-        for (SendMessagePosition v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SendMessagePosition value: " + value);
+        return WireJson.enumValue(values(), SendMessagePosition::getValue, value, "SendMessagePosition");
     }
 }

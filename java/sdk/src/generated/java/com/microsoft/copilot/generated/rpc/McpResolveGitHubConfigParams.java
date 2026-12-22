@@ -234,23 +234,9 @@ record McpResolveGitHubConfigParams(
         @Override
         public McpResolveGitHubConfigParams deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(McpResolveGitHubConfigParams.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("flags") && tree.get("flags").isNull()) $explicitNulls.add("flags");
-            if (tree.has("settings") && tree.get("settings").isNull()) $explicitNulls.add("settings");
-            if (tree.has("session") && tree.get("session").isNull()) $explicitNulls.add("session");
-            if (tree.has("workspace") && tree.get("workspace").isNull()) $explicitNulls.add("workspace");
-            if (tree.has("options") && tree.get("options").isNull()) $explicitNulls.add("options");
-            if (tree.has("authInfo") && tree.get("authInfo").isNull()) $explicitNulls.add("authInfo");
-            return new McpResolveGitHubConfigParams(readProperty(context, tree, "flags", new com.fasterxml.jackson.core.type.TypeReference<GitHubMcpOptions>() {}), readProperty(context, tree, "settings", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "session", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "fidesIfcEnabled", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "excludeGhReplaceableTools", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "workspace", new com.fasterxml.jackson.core.type.TypeReference<McpGitHubWorkspace>() {}), readProperty(context, tree, "buildConfig", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "options", new com.fasterxml.jackson.core.type.TypeReference<GitHubMcpOptions>() {}), readProperty(context, tree, "authInfo", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "authContextId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, McpResolveGitHubConfigParams.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "flags", "settings", "session", "workspace", "options", "authInfo");
+            return new McpResolveGitHubConfigParams(WireJson.readProperty(context, tree, "flags", new com.fasterxml.jackson.core.type.TypeReference<GitHubMcpOptions>() {}), WireJson.readProperty(context, tree, "settings", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "session", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "fidesIfcEnabled", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "excludeGhReplaceableTools", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "workspace", new com.fasterxml.jackson.core.type.TypeReference<McpGitHubWorkspace>() {}), WireJson.readProperty(context, tree, "buildConfig", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "options", new com.fasterxml.jackson.core.type.TypeReference<GitHubMcpOptions>() {}), WireJson.readProperty(context, tree, "authInfo", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "authContextId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
         }
     }
 }

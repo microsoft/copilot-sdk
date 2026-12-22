@@ -27,9 +27,6 @@ enum AutopilotEvaluateIdleContinuationOutcome {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AutopilotEvaluateIdleContinuationOutcome fromValue(String value) {
-        for (AutopilotEvaluateIdleContinuationOutcome v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AutopilotEvaluateIdleContinuationOutcome value: " + value);
+        return WireJson.enumValue(values(), AutopilotEvaluateIdleContinuationOutcome::getValue, value, "AutopilotEvaluateIdleContinuationOutcome");
     }
 }

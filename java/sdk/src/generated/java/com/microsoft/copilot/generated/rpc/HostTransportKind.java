@@ -30,9 +30,6 @@ public enum HostTransportKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static HostTransportKind fromValue(String value) {
-        for (HostTransportKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown HostTransportKind value: " + value);
+        return WireJson.enumValue(values(), HostTransportKind::getValue, value, "HostTransportKind");
     }
 }

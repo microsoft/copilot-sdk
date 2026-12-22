@@ -39,9 +39,6 @@ public enum HistoryRewindOutcome {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static HistoryRewindOutcome fromValue(String value) {
-        for (HistoryRewindOutcome v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown HistoryRewindOutcome value: " + value);
+        return WireJson.enumValue(values(), HistoryRewindOutcome::getValue, value, "HistoryRewindOutcome");
     }
 }

@@ -31,9 +31,6 @@ public enum WorkflowRunSettledStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static WorkflowRunSettledStatus fromValue(String value) {
-        for (WorkflowRunSettledStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown WorkflowRunSettledStatus value: " + value);
+        return WireJson.enumValue(values(), WorkflowRunSettledStatus::getValue, value, "WorkflowRunSettledStatus");
     }
 }

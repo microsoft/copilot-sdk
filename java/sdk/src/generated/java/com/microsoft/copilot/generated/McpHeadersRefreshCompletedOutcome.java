@@ -29,9 +29,6 @@ public enum McpHeadersRefreshCompletedOutcome {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpHeadersRefreshCompletedOutcome fromValue(String value) {
-        for (McpHeadersRefreshCompletedOutcome v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpHeadersRefreshCompletedOutcome value: " + value);
+        return WireJson.enumValue(values(), McpHeadersRefreshCompletedOutcome::getValue, value, "McpHeadersRefreshCompletedOutcome");
     }
 }

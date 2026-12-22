@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionProviderApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -53,9 +51,7 @@ public final class SessionProviderApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionProviderGetEndpointResult> getEndpoint(SessionProviderGetEndpointParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = params == null ? MAPPER.createObjectNode() : MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.provider.getEndpoint", _p, SessionProviderGetEndpointResult.class);
+        return caller.invoke("session.provider.getEndpoint", RpcMapper.optionalSessionParams(params, this.sessionId), SessionProviderGetEndpointResult.class);
     }
 
     /**
@@ -69,9 +65,7 @@ public final class SessionProviderApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionProviderAddResult> add(SessionProviderAddParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.provider.add", _p, SessionProviderAddResult.class);
+        return caller.invoke("session.provider.add", RpcMapper.sessionParams(params, this.sessionId), SessionProviderAddResult.class);
     }
 
     /**
@@ -85,9 +79,7 @@ public final class SessionProviderApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> updateProvider(SessionProviderUpdateProviderParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.provider.updateProvider", _p, Void.class);
+        return caller.invoke("session.provider.updateProvider", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -101,9 +93,7 @@ public final class SessionProviderApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> updateModel(SessionProviderUpdateModelParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.provider.updateModel", _p, Void.class);
+        return caller.invoke("session.provider.updateModel", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -117,9 +107,7 @@ public final class SessionProviderApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionProviderSyncResult> sync(SessionProviderSyncParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.provider.sync", _p, SessionProviderSyncResult.class);
+        return caller.invoke("session.provider.sync", RpcMapper.sessionParams(params, this.sessionId), SessionProviderSyncResult.class);
     }
 
     /**
@@ -155,9 +143,7 @@ public final class SessionProviderApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionProviderWithdrawResult> withdraw(SessionProviderWithdrawParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.provider.withdraw", _p, SessionProviderWithdrawResult.class);
+        return caller.invoke("session.provider.withdraw", RpcMapper.sessionParams(params, this.sessionId), SessionProviderWithdrawResult.class);
     }
 
 }

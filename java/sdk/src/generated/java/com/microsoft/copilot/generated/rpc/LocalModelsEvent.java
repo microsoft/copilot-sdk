@@ -45,10 +45,7 @@ public record LocalModelsEvent(
         public String getValue() { return value; }
         @com.fasterxml.jackson.annotation.JsonCreator
         public static LocalModelsEventType fromValue(String value) {
-            for (LocalModelsEventType v : values()) {
-                if (v.value.equals(value)) return v;
-            }
-            throw new IllegalArgumentException("Unknown LocalModelsEventType value: " + value);
+            return WireJson.enumValue(values(), LocalModelsEventType::getValue, value, "LocalModelsEventType");
         }
     }
 
@@ -150,18 +147,9 @@ public record LocalModelsEvent(
         @Override
         public LocalModelsEvent deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(LocalModelsEvent.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("message") && tree.get("message").isNull()) $explicitNulls.add("message");
-            return new LocalModelsEvent(readProperty(context, tree, "revision", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "type", new com.fasterxml.jackson.core.type.TypeReference<LocalModelsEventType>() {}), readProperty(context, tree, "requiresDevAccess", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "message", new com.fasterxml.jackson.core.type.TypeReference<LocalModelTimelineMessage>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, LocalModelsEvent.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "message");
+            return new LocalModelsEvent(WireJson.readProperty(context, tree, "revision", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "type", new com.fasterxml.jackson.core.type.TypeReference<LocalModelsEventType>() {}), WireJson.readProperty(context, tree, "requiresDevAccess", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "message", new com.fasterxml.jackson.core.type.TypeReference<LocalModelTimelineMessage>() {}), $explicitNulls);
         }
     }
 }

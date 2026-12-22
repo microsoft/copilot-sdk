@@ -106,19 +106,9 @@ record SandboxConfigsEqualParams(
         @Override
         public SandboxConfigsEqualParams deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(SandboxConfigsEqualParams.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("a") && tree.get("a").isNull()) $explicitNulls.add("a");
-            if (tree.has("b") && tree.get("b").isNull()) $explicitNulls.add("b");
-            return new SandboxConfigsEqualParams(readProperty(context, tree, "a", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "b", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, SandboxConfigsEqualParams.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "a", "b");
+            return new SandboxConfigsEqualParams(WireJson.readProperty(context, tree, "a", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "b", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), $explicitNulls);
         }
     }
 }

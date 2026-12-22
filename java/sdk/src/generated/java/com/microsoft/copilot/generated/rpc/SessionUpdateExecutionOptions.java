@@ -130,18 +130,9 @@ public record SessionUpdateExecutionOptions(
         @Override
         public SessionUpdateExecutionOptions deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(SessionUpdateExecutionOptions.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("limits") && tree.get("limits").isNull()) $explicitNulls.add("limits");
-            return new SessionUpdateExecutionOptions(readProperty(context, tree, "continueOnAutoMode", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "limits", new com.fasterxml.jackson.core.type.TypeReference<SessionLimitsConfig>() {}), readProperty(context, tree, "autopilot", new com.fasterxml.jackson.core.type.TypeReference<AutopilotOptions>() {}), readProperty(context, tree, "nextActionPrediction", new com.fasterxml.jackson.core.type.TypeReference<NextActionPredictionOptions>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, SessionUpdateExecutionOptions.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "limits");
+            return new SessionUpdateExecutionOptions(WireJson.readProperty(context, tree, "continueOnAutoMode", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "limits", new com.fasterxml.jackson.core.type.TypeReference<SessionLimitsConfig>() {}), WireJson.readProperty(context, tree, "autopilot", new com.fasterxml.jackson.core.type.TypeReference<AutopilotOptions>() {}), WireJson.readProperty(context, tree, "nextActionPrediction", new com.fasterxml.jackson.core.type.TypeReference<NextActionPredictionOptions>() {}), $explicitNulls);
         }
     }
 }

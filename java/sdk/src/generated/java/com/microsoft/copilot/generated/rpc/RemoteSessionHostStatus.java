@@ -29,9 +29,6 @@ public enum RemoteSessionHostStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static RemoteSessionHostStatus fromValue(String value) {
-        for (RemoteSessionHostStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown RemoteSessionHostStatus value: " + value);
+        return WireJson.enumValue(values(), RemoteSessionHostStatus::getValue, value, "RemoteSessionHostStatus");
     }
 }

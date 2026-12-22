@@ -30,9 +30,6 @@ enum ModelListWatchActivationStatusType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ModelListWatchActivationStatusType fromValue(String value) {
-        for (ModelListWatchActivationStatusType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ModelListWatchActivationStatusType value: " + value);
+        return WireJson.enumValue(values(), ModelListWatchActivationStatusType::getValue, value, "ModelListWatchActivationStatusType");
     }
 }

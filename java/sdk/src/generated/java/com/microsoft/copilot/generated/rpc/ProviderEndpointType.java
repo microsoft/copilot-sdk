@@ -29,9 +29,6 @@ public enum ProviderEndpointType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ProviderEndpointType fromValue(String value) {
-        for (ProviderEndpointType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ProviderEndpointType value: " + value);
+        return WireJson.enumValue(values(), ProviderEndpointType::getValue, value, "ProviderEndpointType");
     }
 }

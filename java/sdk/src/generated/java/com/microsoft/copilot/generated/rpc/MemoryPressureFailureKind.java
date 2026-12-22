@@ -30,9 +30,6 @@ enum MemoryPressureFailureKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static MemoryPressureFailureKind fromValue(String value) {
-        for (MemoryPressureFailureKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown MemoryPressureFailureKind value: " + value);
+        return WireJson.enumValue(values(), MemoryPressureFailureKind::getValue, value, "MemoryPressureFailureKind");
     }
 }

@@ -1920,7 +1920,7 @@ impl Client {
         if envelope["ok"] == true {
             Ok(envelope["result"].clone())
         } else {
-            let error: JsonRpcError = serde_json::from_value(envelope["error"].clone())?;
+            let error = JsonRpcError::deserialize(&envelope["error"])?;
             Err(Self::call_error(error, None, false))
         }
     }

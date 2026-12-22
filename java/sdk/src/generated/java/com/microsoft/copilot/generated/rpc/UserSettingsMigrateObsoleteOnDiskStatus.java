@@ -29,9 +29,6 @@ enum UserSettingsMigrateObsoleteOnDiskStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static UserSettingsMigrateObsoleteOnDiskStatus fromValue(String value) {
-        for (UserSettingsMigrateObsoleteOnDiskStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown UserSettingsMigrateObsoleteOnDiskStatus value: " + value);
+        return WireJson.enumValue(values(), UserSettingsMigrateObsoleteOnDiskStatus::getValue, value, "UserSettingsMigrateObsoleteOnDiskStatus");
     }
 }

@@ -25,9 +25,6 @@ public enum ElicitationRequestedMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ElicitationRequestedMode fromValue(String value) {
-        for (ElicitationRequestedMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ElicitationRequestedMode value: " + value);
+        return WireJson.enumValue(values(), ElicitationRequestedMode::getValue, value, "ElicitationRequestedMode");
     }
 }

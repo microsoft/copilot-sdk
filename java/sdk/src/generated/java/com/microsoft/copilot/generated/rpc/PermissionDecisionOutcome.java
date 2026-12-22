@@ -27,9 +27,6 @@ public enum PermissionDecisionOutcome {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static PermissionDecisionOutcome fromValue(String value) {
-        for (PermissionDecisionOutcome v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown PermissionDecisionOutcome value: " + value);
+        return WireJson.enumValue(values(), PermissionDecisionOutcome::getValue, value, "PermissionDecisionOutcome");
     }
 }

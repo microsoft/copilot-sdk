@@ -25,9 +25,6 @@ public enum SessionLimitPredictionClientType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionLimitPredictionClientType fromValue(String value) {
-        for (SessionLimitPredictionClientType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionLimitPredictionClientType value: " + value);
+        return WireJson.enumValue(values(), SessionLimitPredictionClientType::getValue, value, "SessionLimitPredictionClientType");
     }
 }

@@ -206,6 +206,76 @@ func (r AccountAuthenticateStepPlaintextConsentRequired) MarshalJSON() ([]byte, 
 	})
 }
 
+func unmarshalQuotaDetails(data []byte) (QuotaDetails, error) {
+	if string(data) == "null" {
+		return nil, nil
+	}
+	type rawUnion struct {
+		Provider QuotaDetailsProvider `json:"provider"`
+	}
+	var raw rawUnion
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return nil, err
+	}
+
+	switch raw.Provider {
+	case QuotaDetailsProviderCopilot:
+		return unmarshalRpcUnionVariant[QuotaDetails](data, &QuotaDetailsCopilot{})
+	case QuotaDetailsProviderM365:
+		return unmarshalRpcUnionVariant[QuotaDetails](data, &QuotaDetailsM365{})
+	default:
+		return &RawQuotaDetailsData{Discriminator: raw.Provider, Raw: data}, nil
+	}
+}
+
+func (r RawQuotaDetailsData) MarshalJSON() ([]byte, error) {
+	return marshalRawRpcUnion(r.Raw, "provider", r.Discriminator)
+}
+
+func (r QuotaDetailsCopilot) MarshalJSON() ([]byte, error) {
+	type alias QuotaDetailsCopilot
+	return json.Marshal(struct {
+		Provider QuotaDetailsProvider `json:"provider"`
+		alias
+	}{
+		Provider: r.Provider(),
+		alias:    alias(r),
+	})
+}
+
+func (r QuotaDetailsM365) MarshalJSON() ([]byte, error) {
+	type alias QuotaDetailsM365
+	return json.Marshal(struct {
+		Provider QuotaDetailsProvider `json:"provider"`
+		alias
+	}{
+		Provider: r.Provider(),
+		alias:    alias(r),
+	})
+}
+
+func (r *AccountGetQuotaResult) UnmarshalJSON(data []byte) error {
+	type rawAccountGetQuotaResult struct {
+		Details        json.RawMessage                 `json:"details,omitempty"`
+		Meters         []QuotaMeter                    `json:"meters"`
+		QuotaSnapshots map[string]AccountQuotaSnapshot `json:"quotaSnapshots"`
+	}
+	var raw rawAccountGetQuotaResult
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	if raw.Details != nil {
+		value, err := unmarshalQuotaDetails(raw.Details)
+		if err != nil {
+			return err
+		}
+		r.Details = value
+	}
+	r.Meters = raw.Meters
+	r.QuotaSnapshots = raw.QuotaSnapshots
+	return nil
+}
+
 func unmarshalAccountLoginProcessRequest(data []byte) (AccountLoginProcessRequest, error) {
 	if string(data) == "null" {
 		return nil, nil
@@ -10922,6 +10992,26 @@ func (r *QueueInsertMessage) UnmarshalJSON(data []byte) error {
 	r.RequiredTool = raw.RequiredTool
 	r.Source = raw.Source
 	r.Wait = raw.Wait
+	return nil
+}
+
+func (r *Quota) UnmarshalJSON(data []byte) error {
+	type rawQuota struct {
+		Details json.RawMessage `json:"details,omitempty"`
+		Meters  []QuotaMeter    `json:"meters"`
+	}
+	var raw rawQuota
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	if raw.Details != nil {
+		value, err := unmarshalQuotaDetails(raw.Details)
+		if err != nil {
+			return err
+		}
+		r.Details = value
+	}
+	r.Meters = raw.Meters
 	return nil
 }
 

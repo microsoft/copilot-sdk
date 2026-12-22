@@ -33,9 +33,6 @@ public enum McpInstallationState {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpInstallationState fromValue(String value) {
-        for (McpInstallationState v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpInstallationState value: " + value);
+        return WireJson.enumValue(values(), McpInstallationState::getValue, value, "McpInstallationState");
     }
 }

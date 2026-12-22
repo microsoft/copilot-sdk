@@ -44,9 +44,6 @@ enum GitHubFetchOperation {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static GitHubFetchOperation fromValue(String value) {
-        for (GitHubFetchOperation v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown GitHubFetchOperation value: " + value);
+        return WireJson.enumValue(values(), GitHubFetchOperation::getValue, value, "GitHubFetchOperation");
     }
 }

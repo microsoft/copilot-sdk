@@ -45,9 +45,6 @@ public enum ModelCallWebSocketFallbackErrorKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ModelCallWebSocketFallbackErrorKind fromValue(String value) {
-        for (ModelCallWebSocketFallbackErrorKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ModelCallWebSocketFallbackErrorKind value: " + value);
+        return WireJson.enumValue(values(), ModelCallWebSocketFallbackErrorKind::getValue, value, "ModelCallWebSocketFallbackErrorKind");
     }
 }

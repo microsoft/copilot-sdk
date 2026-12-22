@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 final class SessionMcpExternalClientApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ final class SessionMcpExternalClientApi {
      */
     @CopilotExperimental
     CompletableFuture<McpExternalClientResult> exchange(SessionMcpExternalClientExchangeParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.externalClient.exchange", _p, McpExternalClientResult.class);
+        return caller.invoke("session.mcp.externalClient.exchange", RpcMapper.sessionParams(params, this.sessionId), McpExternalClientResult.class);
     }
 
 }

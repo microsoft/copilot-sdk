@@ -25,9 +25,6 @@ public enum CatalogTrustTier {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogTrustTier fromValue(String value) {
-        for (CatalogTrustTier v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogTrustTier value: " + value);
+        return WireJson.enumValue(values(), CatalogTrustTier::getValue, value, "CatalogTrustTier");
     }
 }

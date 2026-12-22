@@ -187,18 +187,9 @@ null clears it. Requires effective CAPI disablement. */
         @Override
         public SessionUpdateInferenceOptions deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(SessionUpdateInferenceOptions.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("defaultProvider") && tree.get("defaultProvider").isNull()) $explicitNulls.add("defaultProvider");
-            return new SessionUpdateInferenceOptions(readProperty(context, tree, "capabilities", new com.fasterxml.jackson.core.type.TypeReference<ModelCapabilitiesOverride>() {}), readProperty(context, tree, "reasoningEffort", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "reasoningSummary", new com.fasterxml.jackson.core.type.TypeReference<OptionsUpdateReasoningSummary>() {}), readProperty(context, tree, "verbosity", new com.fasterxml.jackson.core.type.TypeReference<Verbosity>() {}), readProperty(context, tree, "defaultProvider", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "enableReasoningSummaries", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "contextTier", new com.fasterxml.jackson.core.type.TypeReference<OptionsUpdateContextTier>() {}), readProperty(context, tree, "serviceTier", new com.fasterxml.jackson.core.type.TypeReference<ServiceTierOptions>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, SessionUpdateInferenceOptions.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "defaultProvider");
+            return new SessionUpdateInferenceOptions(WireJson.readProperty(context, tree, "capabilities", new com.fasterxml.jackson.core.type.TypeReference<ModelCapabilitiesOverride>() {}), WireJson.readProperty(context, tree, "reasoningEffort", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "reasoningSummary", new com.fasterxml.jackson.core.type.TypeReference<OptionsUpdateReasoningSummary>() {}), WireJson.readProperty(context, tree, "verbosity", new com.fasterxml.jackson.core.type.TypeReference<Verbosity>() {}), WireJson.readProperty(context, tree, "defaultProvider", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "enableReasoningSummaries", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "contextTier", new com.fasterxml.jackson.core.type.TypeReference<OptionsUpdateContextTier>() {}), WireJson.readProperty(context, tree, "serviceTier", new com.fasterxml.jackson.core.type.TypeReference<ServiceTierOptions>() {}), $explicitNulls);
         }
     }
 }

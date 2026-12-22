@@ -27,9 +27,6 @@ public enum CatalogUnavailableTransportReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogUnavailableTransportReason fromValue(String value) {
-        for (CatalogUnavailableTransportReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogUnavailableTransportReason value: " + value);
+        return WireJson.enumValue(values(), CatalogUnavailableTransportReason::getValue, value, "CatalogUnavailableTransportReason");
     }
 }

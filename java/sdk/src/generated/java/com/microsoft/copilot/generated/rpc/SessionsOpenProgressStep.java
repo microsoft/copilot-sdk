@@ -33,9 +33,6 @@ public enum SessionsOpenProgressStep {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionsOpenProgressStep fromValue(String value) {
-        for (SessionsOpenProgressStep v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionsOpenProgressStep value: " + value);
+        return WireJson.enumValue(values(), SessionsOpenProgressStep::getValue, value, "SessionsOpenProgressStep");
     }
 }

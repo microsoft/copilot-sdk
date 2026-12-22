@@ -27,9 +27,6 @@ public enum MetadataSnapshotCurrentMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static MetadataSnapshotCurrentMode fromValue(String value) {
-        for (MetadataSnapshotCurrentMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown MetadataSnapshotCurrentMode value: " + value);
+        return WireJson.enumValue(values(), MetadataSnapshotCurrentMode::getValue, value, "MetadataSnapshotCurrentMode");
     }
 }

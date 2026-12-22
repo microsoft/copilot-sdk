@@ -41,9 +41,6 @@ enum HostCredentialLifecycleAction {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static HostCredentialLifecycleAction fromValue(String value) {
-        for (HostCredentialLifecycleAction v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown HostCredentialLifecycleAction value: " + value);
+        return WireJson.enumValue(values(), HostCredentialLifecycleAction::getValue, value, "HostCredentialLifecycleAction");
     }
 }

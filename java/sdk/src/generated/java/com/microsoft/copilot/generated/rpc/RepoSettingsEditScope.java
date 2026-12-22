@@ -30,9 +30,6 @@ enum RepoSettingsEditScope {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static RepoSettingsEditScope fromValue(String value) {
-        for (RepoSettingsEditScope v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown RepoSettingsEditScope value: " + value);
+        return WireJson.enumValue(values(), RepoSettingsEditScope::getValue, value, "RepoSettingsEditScope");
     }
 }

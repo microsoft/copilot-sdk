@@ -19,8 +19,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionToolsApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -41,9 +39,7 @@ public final class SessionToolsApi {
      */
     @CopilotExperimental
     public CompletableFuture<JsonNode> execute(SessionToolsExecuteParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.tools.execute", _p, JsonNode.class);
+        return caller.invoke("session.tools.execute", RpcMapper.sessionParams(params, this.sessionId), JsonNode.class);
     }
 
     /**
@@ -57,9 +53,7 @@ public final class SessionToolsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionToolsGetBuiltinDescriptorsResult> getBuiltinDescriptors(SessionToolsGetBuiltinDescriptorsParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.tools.getBuiltinDescriptors", _p, SessionToolsGetBuiltinDescriptorsResult.class);
+        return caller.invoke("session.tools.getBuiltinDescriptors", RpcMapper.sessionParams(params, this.sessionId), SessionToolsGetBuiltinDescriptorsResult.class);
     }
 
     /**
@@ -73,9 +67,7 @@ public final class SessionToolsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionToolsTaskCompleteEventDataResult> taskCompleteEventData(SessionToolsTaskCompleteEventDataParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.tools.taskCompleteEventData", _p, SessionToolsTaskCompleteEventDataResult.class);
+        return caller.invoke("session.tools.taskCompleteEventData", RpcMapper.sessionParams(params, this.sessionId), SessionToolsTaskCompleteEventDataResult.class);
     }
 
     /**
@@ -89,9 +81,7 @@ public final class SessionToolsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionToolsHandlePendingToolCallResult> handlePendingToolCall(SessionToolsHandlePendingToolCallParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.tools.handlePendingToolCall", _p, SessionToolsHandlePendingToolCallResult.class);
+        return caller.invoke("session.tools.handlePendingToolCall", RpcMapper.sessionParams(params, this.sessionId), SessionToolsHandlePendingToolCallResult.class);
     }
 
     /**
@@ -105,9 +95,7 @@ public final class SessionToolsApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> reportProgress(SessionToolsReportProgressParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.tools.reportProgress", _p, Void.class);
+        return caller.invoke("session.tools.reportProgress", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -154,9 +142,7 @@ public final class SessionToolsApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> set(SessionToolsSetParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.tools.set", _p, Void.class);
+        return caller.invoke("session.tools.set", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -181,9 +167,7 @@ public final class SessionToolsApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> updateSubagentSettings(SessionToolsUpdateSubagentSettingsParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.tools.updateSubagentSettings", _p, Void.class);
+        return caller.invoke("session.tools.updateSubagentSettings", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
 }

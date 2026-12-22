@@ -29,9 +29,6 @@ public enum ModelProviderOperationOutcomeCode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ModelProviderOperationOutcomeCode fromValue(String value) {
-        for (ModelProviderOperationOutcomeCode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ModelProviderOperationOutcomeCode value: " + value);
+        return WireJson.enumValue(values(), ModelProviderOperationOutcomeCode::getValue, value, "ModelProviderOperationOutcomeCode");
     }
 }

@@ -27,9 +27,6 @@ enum ManagedSettingsPolicyHelperAuthority {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ManagedSettingsPolicyHelperAuthority fromValue(String value) {
-        for (ManagedSettingsPolicyHelperAuthority v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ManagedSettingsPolicyHelperAuthority value: " + value);
+        return WireJson.enumValue(values(), ManagedSettingsPolicyHelperAuthority::getValue, value, "ManagedSettingsPolicyHelperAuthority");
     }
 }

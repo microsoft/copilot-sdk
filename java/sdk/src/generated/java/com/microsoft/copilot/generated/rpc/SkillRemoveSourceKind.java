@@ -27,9 +27,6 @@ public enum SkillRemoveSourceKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SkillRemoveSourceKind fromValue(String value) {
-        for (SkillRemoveSourceKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SkillRemoveSourceKind value: " + value);
+        return WireJson.enumValue(values(), SkillRemoveSourceKind::getValue, value, "SkillRemoveSourceKind");
     }
 }

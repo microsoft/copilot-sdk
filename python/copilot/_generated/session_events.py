@@ -200,8 +200,6 @@ class SessionEventType(Enum):
     SESSION_SHUTDOWN = "session.shutdown"
     SESSION_USAGE_CHECKPOINT = "session.usage_checkpoint"
     # Experimental: this event is part of an experimental API and may change or be removed.
-    SESSION_QUOTA_OBSERVATION = "session.quota_observation"
-    # Experimental: this event is part of an experimental API and may change or be removed.
     SESSION_SENSITIVITY_LABEL_OBSERVATION = "session.sensitivity_label_observation"
     SESSION_CONTEXT_CHANGED = "session.context_changed"
     SESSION_USAGE_INFO = "session.usage_info"
@@ -2025,124 +2023,6 @@ class PermissionSandboxPathGrant:
 
 # Experimental: this type is part of an experimental API and may change or be removed.
 @dataclass
-class ProviderMonthlyUsage:
-    "An authoritative monthly usage reading for the observation's provider, account, and service."
-    scope: ProviderMonthlyUsageScope
-    state: ProviderMonthlyUsageState
-    unit: ProviderQuotaUnit
-    consumed_quantity: float | None = None
-    cycle_start: str | None = None
-    queried_at: str | None = None
-    reset_on: str | None = None
-
-    @staticmethod
-    def from_dict(obj: Any) -> "ProviderMonthlyUsage":
-        assert isinstance(obj, dict)
-        return ProviderMonthlyUsage(
-            scope=parse_enum(ProviderMonthlyUsageScope, obj.get("scope")),
-            state=parse_enum(ProviderMonthlyUsageState, obj.get("state")),
-            unit=parse_enum(ProviderQuotaUnit, obj.get("unit")),
-            consumed_quantity=from_union([from_none, from_float], obj.get("consumedQuantity")),
-            cycle_start=from_union([from_none, from_str], obj.get("cycleStart")),
-            queried_at=from_union([from_none, from_str], obj.get("queriedAt")),
-            reset_on=from_union([from_none, from_str], obj.get("resetOn")),
-        )
-
-    def to_dict(self) -> dict:
-        result: dict = {}
-        result["scope"] = to_enum(ProviderMonthlyUsageScope, self.scope)
-        result["state"] = to_enum(ProviderMonthlyUsageState, self.state)
-        result["unit"] = to_enum(ProviderQuotaUnit, self.unit)
-        _put_optional(result, "consumedQuantity", self.consumed_quantity, to_float)
-        _put_optional(result, "cycleStart", self.cycle_start, from_str)
-        _put_optional(result, "queriedAt", self.queried_at, from_str)
-        _put_optional(result, "resetOn", self.reset_on, from_str)
-        return result
-
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class ProviderQuotaState:
-    "An account quota reading. Absence of a quantity is unknown, never zero."
-    access_state: ProviderQuotaAccessState
-    capacity_state: ProviderQuotaCapacityState
-    provider: ModelProviderRef
-    quota_id: str
-    unit: ProviderQuotaUnit
-    acquisition_error: str | None = None
-    acquisition_status: ProviderQuotaAcquisitionStatus | None = None
-    available_quantity: int | None = None
-    budget_metadata: ProviderQuotaBudgetMetadata | None = None
-    compatibility_key: str | None = None
-    entitled_quantity: int | None = None
-    has_quota: bool | None = None
-    http_status: int | None = None
-    monthly_usage: ProviderMonthlyUsage | None = None
-    observation_kind: ProviderQuotaObservationKind | None = None
-    observed_at: str | None = None
-    quantity_kind: ProviderQuotaQuantityKind | None = None
-    reason: str | None = None
-    service: str | None = None
-    source: str | None = None
-
-    @staticmethod
-    def from_dict(obj: Any) -> "ProviderQuotaState":
-        assert isinstance(obj, dict)
-        return ProviderQuotaState(
-            access_state=parse_enum(ProviderQuotaAccessState, obj.get("accessState")),
-            capacity_state=parse_enum(ProviderQuotaCapacityState, obj.get("capacityState")),
-            provider=ModelProviderRef.from_dict(obj.get("provider")),
-            quota_id=from_str(obj.get("quotaId")),
-            unit=parse_enum(ProviderQuotaUnit, obj.get("unit")),
-            acquisition_error=from_union([from_none, from_str], obj.get("acquisitionError")),
-            acquisition_status=from_union([from_none, lambda x: parse_enum(ProviderQuotaAcquisitionStatus, x)], obj.get("acquisitionStatus")),
-            available_quantity=from_union([from_none, from_int], obj.get("availableQuantity")),
-            budget_metadata=from_union([from_none, ProviderQuotaBudgetMetadata.from_dict], obj.get("budgetMetadata")),
-            compatibility_key=from_union([from_none, from_str], obj.get("compatibilityKey")),
-            entitled_quantity=from_union([from_none, from_int], obj.get("entitledQuantity")),
-            has_quota=from_union([from_none, from_bool], obj.get("hasQuota")),
-            http_status=from_union([from_none, from_int], obj.get("httpStatus")),
-            monthly_usage=from_union([from_none, ProviderMonthlyUsage.from_dict], obj.get("monthlyUsage")),
-            observation_kind=from_union([from_none, lambda x: parse_enum(ProviderQuotaObservationKind, x)], obj.get("observationKind")),
-            observed_at=from_union([from_none, from_str], obj.get("observedAt")),
-            quantity_kind=from_union([from_none, lambda x: parse_enum(ProviderQuotaQuantityKind, x)], obj.get("quantityKind")),
-            reason=from_union([from_none, from_str], obj.get("reason")),
-            service=from_union([from_none, from_str], obj.get("service")),
-            source=from_union([from_none, from_str], obj.get("source")),
-        )
-
-    def to_dict(self) -> dict:
-        result: dict = {}
-        result["accessState"] = to_enum(ProviderQuotaAccessState, self.access_state)
-        result["capacityState"] = to_enum(ProviderQuotaCapacityState, self.capacity_state)
-        result["provider"] = to_class(ModelProviderRef, self.provider)
-        result["quotaId"] = from_str(self.quota_id)
-        result["unit"] = to_enum(ProviderQuotaUnit, self.unit)
-        _put_optional(result, "acquisitionError", self.acquisition_error, from_str)
-        if self.acquisition_status is not None:
-            result["acquisitionStatus"] = from_union([from_none, lambda x: to_enum(ProviderQuotaAcquisitionStatus, x)], self.acquisition_status)
-        _put_optional(result, "availableQuantity", self.available_quantity, to_int)
-        if self.budget_metadata is not None:
-            result["budgetMetadata"] = from_union([from_none, lambda x: to_class(ProviderQuotaBudgetMetadata, x)], self.budget_metadata)
-        _put_optional(result, "compatibilityKey", self.compatibility_key, from_str)
-        _put_optional(result, "entitledQuantity", self.entitled_quantity, to_int)
-        _put_optional(result, "hasQuota", self.has_quota, from_bool)
-        _put_optional(result, "httpStatus", self.http_status, to_int)
-        if self.monthly_usage is not None:
-            result["monthlyUsage"] = from_union([from_none, lambda x: to_class(ProviderMonthlyUsage, x)], self.monthly_usage)
-        if self.observation_kind is not None:
-            result["observationKind"] = from_union([from_none, lambda x: to_enum(ProviderQuotaObservationKind, x)], self.observation_kind)
-        _put_optional(result, "observedAt", self.observed_at, from_str)
-        if self.quantity_kind is not None:
-            result["quantityKind"] = from_union([from_none, lambda x: to_enum(ProviderQuotaQuantityKind, x)], self.quantity_kind)
-        _put_optional(result, "reason", self.reason, from_str)
-        _put_optional(result, "service", self.service, from_str)
-        _put_optional(result, "source", self.source, from_str)
-        return result
-
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
 class SensitivityLabel:
     "A Microsoft Purview sensitivity label, as applied to a model request or reported by a tool result or extension attachment."
     id: str
@@ -3139,23 +3019,6 @@ class SessionPermissionsChangedData:
         if self.previous_mode is not None:
             result["previousMode"] = from_union([from_none, lambda x: to_enum(PermissionMode, x)], self.previous_mode)
         return result
-
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class SessionQuotaObservationData:
-    "A provider-owned quota observation, distinct from per-call usage and charge accounting."
-    observation: ProviderQuotaState
-
-    @staticmethod
-    def from_dict(obj: Any) -> "SessionQuotaObservationData":
-        assert isinstance(obj, dict)
-        return SessionQuotaObservationData(
-            observation=ProviderQuotaState.from_dict(obj.get("observation")),
-        )
-
-    def to_dict(self) -> dict:
-        return {"observation": to_class(ProviderQuotaState, self.observation)}
 
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -4208,6 +4071,8 @@ class AssistantUsageData:
     provider_call_id: str | None = None
     # Internal: this field is an internal SDK API and is not part of the public surface.
     _provider_type: str | None = None
+    quota: Quota | None = field(default=None, kw_only=True)
+    # Deprecated: use quota.meters for allowances or quota.details.snapshots for GitHub Copilot budgets. This map contains only this response's Copilot snapshots.
     # Internal: this field is an internal SDK API and is not part of the public surface.
     _quota_snapshots: dict[str, _AssistantUsageQuotaSnapshot] | None = None
     reasoning_effort: str | None = None
@@ -4300,6 +4165,7 @@ class AssistantUsageData:
             provider=from_union([from_none, ModelProviderRef.from_dict], obj.get("provider")),
             provider_call_id=from_union([from_none, from_str], obj.get("providerCallId")),
             _provider_type=from_union([from_none, from_str], obj.get("providerType")),
+            quota=from_union([from_none, Quota.from_dict], obj.get("quota")),
             _quota_snapshots=from_union([from_none, lambda x: from_dict(_AssistantUsageQuotaSnapshot.from_dict, x)], obj.get("quotaSnapshots")),
             reasoning_effort=from_union([from_none, from_str], obj.get("reasoningEffort")),
             reasoning_summary=from_union([from_none, lambda x: parse_enum(ReasoningSummary, x)], obj.get("reasoningSummary")),
@@ -4388,6 +4254,8 @@ class AssistantUsageData:
             result["provider"] = from_union([from_none, lambda x: to_class(ModelProviderRef, x)], self.provider)
         _put_optional(result, "providerCallId", self.provider_call_id, from_str)
         _put_optional(result, "providerType", self._provider_type, from_str)
+        if self.quota is not None:
+            result["quota"] = from_union([from_none, lambda x: to_class(Quota, x)], self.quota)
         if self._quota_snapshots is not None:
             result["quotaSnapshots"] = from_union([from_none, lambda x: from_dict(lambda x: to_class(_AssistantUsageQuotaSnapshot, x), x)], self._quota_snapshots)
         _put_optional(result, "reasoningEffort", self.reasoning_effort, from_str)
@@ -5777,6 +5645,57 @@ class CompletionReceiptFinalTool:
 
 
 @dataclass
+class CopilotQuotaSnapshot:
+    "GitHub Copilot budget, usage, and reset information for one quota."
+    entitlement_requests: float
+    is_unlimited_entitlement: bool
+    overage: float
+    overage_allowed_with_exhausted_quota: bool
+    remaining_percentage: float
+    usage_allowed_with_exhausted_quota: bool
+    used_requests: float
+    has_quota: bool | None = None
+    overage_entitlement: float | None = None
+    reset_date_epoch_ms: float | None = None
+    reset_date_estimated: bool | None = None
+    token_based_billing: bool | None = None
+
+    @staticmethod
+    def from_dict(obj: Any) -> "CopilotQuotaSnapshot":
+        assert isinstance(obj, dict)
+        return CopilotQuotaSnapshot(
+            entitlement_requests=from_float(obj.get("entitlementRequests")),
+            is_unlimited_entitlement=from_bool(obj.get("isUnlimitedEntitlement")),
+            overage=from_float(obj.get("overage")),
+            overage_allowed_with_exhausted_quota=from_bool(obj.get("overageAllowedWithExhaustedQuota")),
+            remaining_percentage=from_float(obj.get("remainingPercentage")),
+            usage_allowed_with_exhausted_quota=from_bool(obj.get("usageAllowedWithExhaustedQuota")),
+            used_requests=from_float(obj.get("usedRequests")),
+            has_quota=from_union([from_none, from_bool], obj.get("hasQuota")),
+            overage_entitlement=from_union([from_none, from_float], obj.get("overageEntitlement")),
+            reset_date_epoch_ms=from_union([from_none, from_float], obj.get("resetDateEpochMs")),
+            reset_date_estimated=from_union([from_none, from_bool], obj.get("resetDateEstimated")),
+            token_based_billing=from_union([from_none, from_bool], obj.get("tokenBasedBilling")),
+        )
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["entitlementRequests"] = to_float(self.entitlement_requests)
+        result["isUnlimitedEntitlement"] = from_bool(self.is_unlimited_entitlement)
+        result["overage"] = to_float(self.overage)
+        result["overageAllowedWithExhaustedQuota"] = from_bool(self.overage_allowed_with_exhausted_quota)
+        result["remainingPercentage"] = to_float(self.remaining_percentage)
+        result["usageAllowedWithExhaustedQuota"] = from_bool(self.usage_allowed_with_exhausted_quota)
+        result["usedRequests"] = to_float(self.used_requests)
+        _put_optional(result, "hasQuota", self.has_quota, from_bool)
+        _put_optional(result, "overageEntitlement", self.overage_entitlement, to_float)
+        _put_optional(result, "resetDateEpochMs", self.reset_date_epoch_ms, to_float)
+        _put_optional(result, "resetDateEstimated", self.reset_date_estimated, from_bool)
+        _put_optional(result, "tokenBasedBilling", self.token_based_billing, from_bool)
+        return result
+
+
+@dataclass
 class CustomAgentsUpdatedAgent:
     "A single loaded custom agent in `session.custom_agents_updated`, with identity, source, tools, invocability, and authored model configuration."
     description: str
@@ -6734,6 +6653,66 @@ class InstructionUpdateData:
 
 
 @dataclass
+class M365QuotaSnapshot:
+    "Microsoft 365 Copilot enterprise quota and monthly AI credit usage. Omitted or null quantities are unknown."
+    access_state: str | None = None
+    available_quantity: int | None = None
+    capacity_state: str | None = None
+    consumed_quantity: float | None = None
+    entitled_quantity: int | None = None
+    has_quota: bool | None = None
+    reason: str | None = None
+    service: str | None = None
+    source: str | None = None
+    usage_cycle_start: str | None = None
+    usage_queried_at: str | None = None
+    usage_reset_on: str | None = None
+    usage_scope: str | None = None
+    usage_state: str | None = None
+    usage_unit: str | None = None
+
+    @staticmethod
+    def from_dict(obj: Any) -> "M365QuotaSnapshot":
+        assert isinstance(obj, dict)
+        return M365QuotaSnapshot(
+            access_state=from_union([from_none, from_str], obj.get("accessState")),
+            available_quantity=from_union([from_none, from_int], obj.get("availableQuantity")),
+            capacity_state=from_union([from_none, from_str], obj.get("capacityState")),
+            consumed_quantity=from_union([from_none, from_float], obj.get("consumedQuantity")),
+            entitled_quantity=from_union([from_none, from_int], obj.get("entitledQuantity")),
+            has_quota=from_union([from_none, from_bool], obj.get("hasQuota")),
+            reason=from_union([from_none, from_str], obj.get("reason")),
+            service=from_union([from_none, from_str], obj.get("service")),
+            source=from_union([from_none, from_str], obj.get("source")),
+            usage_cycle_start=from_union([from_none, from_str], obj.get("usageCycleStart")),
+            usage_queried_at=from_union([from_none, from_str], obj.get("usageQueriedAt")),
+            usage_reset_on=from_union([from_none, from_str], obj.get("usageResetOn")),
+            usage_scope=from_union([from_none, from_str], obj.get("usageScope")),
+            usage_state=from_union([from_none, from_str], obj.get("usageState")),
+            usage_unit=from_union([from_none, from_str], obj.get("usageUnit")),
+        )
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        _put_optional(result, "accessState", self.access_state, from_str)
+        _put_optional(result, "availableQuantity", self.available_quantity, to_int)
+        _put_optional(result, "capacityState", self.capacity_state, from_str)
+        _put_optional(result, "consumedQuantity", self.consumed_quantity, to_float)
+        _put_optional(result, "entitledQuantity", self.entitled_quantity, to_int)
+        _put_optional(result, "hasQuota", self.has_quota, from_bool)
+        _put_optional(result, "reason", self.reason, from_str)
+        _put_optional(result, "service", self.service, from_str)
+        _put_optional(result, "source", self.source, from_str)
+        _put_optional(result, "usageCycleStart", self.usage_cycle_start, from_str)
+        _put_optional(result, "usageQueriedAt", self.usage_queried_at, from_str)
+        _put_optional(result, "usageResetOn", self.usage_reset_on, from_str)
+        _put_optional(result, "usageScope", self.usage_scope, from_str)
+        _put_optional(result, "usageState", self.usage_state, from_str)
+        _put_optional(result, "usageUnit", self.usage_unit, from_str)
+        return result
+
+
+@dataclass
 class ManagedPermissionsContext:
     "Reusable managed permission evaluation context. Treat permissions as runtime-owned policy data and retain it verbatim; it includes source-aware composition metadata. This is a snapshot, not a capability or approval token; only use contexts obtained from trusted policy sources."
     fail_closed: bool
@@ -7239,6 +7218,8 @@ class ModelCallFailureData:
     provider_call_id: str | None = None
     # Internal: this field is an internal SDK API and is not part of the public surface.
     _provider_type: str | None = None
+    quota: Quota | None = field(default=None, kw_only=True)
+    # Deprecated: use quota.meters for allowances or quota.details.snapshots for GitHub Copilot budgets. This map contains only this response's Copilot snapshots.
     # Internal: this field is an internal SDK API and is not part of the public surface.
     _quota_snapshots: dict[str, _AssistantUsageQuotaSnapshot] | None = None
     reasoning_effort: str | None = None
@@ -7310,6 +7291,7 @@ class ModelCallFailureData:
             _product_state_error=from_union([from_none, lambda x: parse_enum(_ModelCallProductStateError, x)], obj.get("productStateError")),
             provider_call_id=from_union([from_none, from_str], obj.get("providerCallId")),
             _provider_type=from_union([from_none, from_str], obj.get("providerType")),
+            quota=from_union([from_none, Quota.from_dict], obj.get("quota")),
             _quota_snapshots=from_union([from_none, lambda x: from_dict(_AssistantUsageQuotaSnapshot.from_dict, x)], obj.get("quotaSnapshots")),
             reasoning_effort=from_union([from_none, from_str], obj.get("reasoningEffort")),
             request_body_bytes=from_union([from_none, from_int], obj.get("requestBodyBytes")),
@@ -7382,6 +7364,8 @@ class ModelCallFailureData:
             result["productStateError"] = from_union([from_none, lambda x: to_enum(_ModelCallProductStateError, x)], self._product_state_error)
         _put_optional(result, "providerCallId", self.provider_call_id, from_str)
         _put_optional(result, "providerType", self._provider_type, from_str)
+        if self.quota is not None:
+            result["quota"] = from_union([from_none, lambda x: to_class(Quota, x)], self.quota)
         if self._quota_snapshots is not None:
             result["quotaSnapshots"] = from_union([from_none, lambda x: from_dict(lambda x: to_class(_AssistantUsageQuotaSnapshot, x), x)], self._quota_snapshots)
         _put_optional(result, "reasoningEffort", self.reasoning_effort, from_str)
@@ -9620,50 +9604,100 @@ class PromptCacheBreakData:
 
 
 @dataclass
-class ProviderQuotaBudgetMetadata:
-    "Authoritative budget measurements and policy metadata, independent of provider."
-    consumed: float
-    entitlement: float
-    overage: float
-    overage_allowed_when_exhausted: bool
-    remaining_percentage: float
-    unlimited: bool
-    usage_allowed_when_exhausted: bool
-    overage_limit: float | None = None
-    reset_at_epoch_ms: float | None = None
-    reset_estimated: bool | None = None
-    token_based_billing: bool | None = None
+class Quota:
+    "Current account quota, including the latest available readings from the provider."
+    meters: list[QuotaMeter]
+    details: QuotaDetails | None = None
 
     @staticmethod
-    def from_dict(obj: Any) -> "ProviderQuotaBudgetMetadata":
+    def from_dict(obj: Any) -> "Quota":
         assert isinstance(obj, dict)
-        return ProviderQuotaBudgetMetadata(
-            consumed=from_float(obj.get("consumed")),
-            entitlement=from_float(obj.get("entitlement")),
-            overage=from_float(obj.get("overage")),
-            overage_allowed_when_exhausted=from_bool(obj.get("overageAllowedWhenExhausted")),
-            remaining_percentage=from_float(obj.get("remainingPercentage")),
-            unlimited=from_bool(obj.get("unlimited")),
-            usage_allowed_when_exhausted=from_bool(obj.get("usageAllowedWhenExhausted")),
-            overage_limit=from_union([from_none, from_float], obj.get("overageLimit")),
-            reset_at_epoch_ms=from_union([from_none, from_float], obj.get("resetAtEpochMs")),
-            reset_estimated=from_union([from_none, from_bool], obj.get("resetEstimated")),
-            token_based_billing=from_union([from_none, from_bool], obj.get("tokenBasedBilling")),
+        return Quota(
+            meters=from_list(QuotaMeter.from_dict, obj.get("meters")),
+            details=from_union([from_none, QuotaDetails.from_dict], obj.get("details")),
         )
 
     def to_dict(self) -> dict:
         result: dict = {}
-        result["consumed"] = to_float(self.consumed)
-        result["entitlement"] = to_float(self.entitlement)
-        result["overage"] = to_float(self.overage)
-        result["overageAllowedWhenExhausted"] = from_bool(self.overage_allowed_when_exhausted)
-        result["remainingPercentage"] = to_float(self.remaining_percentage)
+        result["meters"] = from_list(lambda x: to_class(QuotaMeter, x), self.meters)
+        if self.details is not None:
+            result["details"] = from_union([from_none, lambda x: to_class(QuotaDetails, x)], self.details)
+        return result
+
+
+@dataclass
+class QuotaDetails:
+    "Quota information specific to the selected account's provider."
+    provider: QuotaDetailsProvider
+    acquisition_error: str | None = None
+    acquisition_status: M365QuotaAcquisitionStatus | None = None
+    admission: M365QuotaSnapshot | None = None
+    http_status: int | None = None
+    provider_id: str | None = None
+    snapshot: M365QuotaSnapshot | None = None
+    snapshots: dict[str, CopilotQuotaSnapshot] | None = None
+
+    @staticmethod
+    def from_dict(obj: Any) -> "QuotaDetails":
+        assert isinstance(obj, dict)
+        return QuotaDetails(
+            provider=parse_enum(QuotaDetailsProvider, obj.get("provider")),
+            acquisition_error=from_union([from_none, from_str], obj.get("acquisitionError")),
+            acquisition_status=from_union([from_none, lambda x: parse_enum(M365QuotaAcquisitionStatus, x)], obj.get("acquisitionStatus")),
+            admission=from_union([from_none, M365QuotaSnapshot.from_dict], obj.get("admission")),
+            http_status=from_union([from_none, from_int], obj.get("httpStatus")),
+            provider_id=from_union([from_none, from_str], obj.get("providerId")),
+            snapshot=from_union([from_none, M365QuotaSnapshot.from_dict], obj.get("snapshot")),
+            snapshots=from_union([from_none, lambda x: from_dict(CopilotQuotaSnapshot.from_dict, x)], obj.get("snapshots")),
+        )
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["provider"] = to_enum(QuotaDetailsProvider, self.provider)
+        _put_optional(result, "acquisitionError", self.acquisition_error, from_str)
+        if self.acquisition_status is not None:
+            result["acquisitionStatus"] = from_union([from_none, lambda x: to_enum(M365QuotaAcquisitionStatus, x)], self.acquisition_status)
+        if self.admission is not None:
+            result["admission"] = from_union([from_none, lambda x: to_class(M365QuotaSnapshot, x)], self.admission)
+        _put_optional(result, "httpStatus", self.http_status, to_int)
+        _put_optional(result, "providerId", self.provider_id, from_str)
+        if self.snapshot is not None:
+            result["snapshot"] = from_union([from_none, lambda x: to_class(M365QuotaSnapshot, x)], self.snapshot)
+        if self.snapshots is not None:
+            result["snapshots"] = from_union([from_none, lambda x: from_dict(lambda x: to_class(CopilotQuotaSnapshot, x), x)], self.snapshots)
+        return result
+
+
+@dataclass
+class QuotaMeter:
+    "One provider-reported allowance, independent of whether the service permits access."
+    id: str
+    percent_remaining: float | None
+    unlimited: bool
+    resets_at: str | None = None
+    window_display_name: str | None = None
+    window_duration: str | None = None
+
+    @staticmethod
+    def from_dict(obj: Any) -> "QuotaMeter":
+        assert isinstance(obj, dict)
+        return QuotaMeter(
+            id=from_str(obj.get("id")),
+            percent_remaining=from_union([from_none, from_float], obj.get("percentRemaining")),
+            unlimited=from_bool(obj.get("unlimited")),
+            resets_at=from_union([from_none, from_str], obj.get("resetsAt")),
+            window_display_name=from_union([from_none, from_str], obj.get("windowDisplayName")),
+            window_duration=from_union([from_none, from_str], obj.get("windowDuration")),
+        )
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["id"] = from_str(self.id)
+        result["percentRemaining"] = from_union([from_none, to_float], self.percent_remaining)
         result["unlimited"] = from_bool(self.unlimited)
-        result["usageAllowedWhenExhausted"] = from_bool(self.usage_allowed_when_exhausted)
-        _put_optional(result, "overageLimit", self.overage_limit, to_float)
-        _put_optional(result, "resetAtEpochMs", self.reset_at_epoch_ms, to_float)
-        _put_optional(result, "resetEstimated", self.reset_estimated, from_bool)
-        _put_optional(result, "tokenBasedBilling", self.token_based_billing, from_bool)
+        _put_optional(result, "resetsAt", self.resets_at, from_str)
+        _put_optional(result, "windowDisplayName", self.window_display_name, from_str)
+        _put_optional(result, "windowDuration", self.window_duration, from_str)
         return result
 
 
@@ -15544,6 +15578,16 @@ class InstructionUpdateLifetime(Enum):
     TURN = "turn"
 
 
+class M365QuotaAcquisitionStatus(Enum):
+    "Outcome of the quota request, independent of the service's access and capacity decisions."
+    # A service quota observation was received.
+    SUCCEEDED = "succeeded"
+    # No service snapshot is available for this caller or surface.
+    UNAVAILABLE = "unavailable"
+    # Acquisition failed; inspect httpStatus/acquisitionError without inferring a business verdict.
+    FAILED = "failed"
+
+
 class ManagedSettingsEnforcedAction(Enum):
     "The category of runtime action that enterprise managed settings governed (blocked or capped)"
     # An attempt to enter a permission mode governed by managed policy was refused or capped. The `setting` and `escalation` fields identify whether this was bypass permissions or Assisted Permissions.
@@ -16134,96 +16178,10 @@ class PlanChangedOperation(Enum):
     DELETE = "delete"
 
 
-class ProviderMonthlyUsageScope(Enum):
-    "Identity scope of a monthly usage reading."
-    # Consumption of the authenticated user within the parent observation's service and returned cycle.
-    USER = "user"
-    # The service did not establish a recognized usage scope.
-    UNKNOWN = "unknown"
-
-
-class ProviderMonthlyUsageState(Enum):
-    "Availability of a service's monthly consumption reading."
-    # The service reported a usable consumption reading, including an explicit zero.
-    AVAILABLE = "available"
-    # The service found no usage policy; no consumption amount is known.
-    NO_POLICY = "no_policy"
-    # The read failed or its data could not be used; consumption is unknown.
-    UNAVAILABLE = "unavailable"
-    # The service reported an unrecognized usage state.
-    UNKNOWN = "unknown"
-
-
-class ProviderQuotaAccessState(Enum):
-    "Access policy reported by the quota service."
-    # Access is allowed.
-    ALLOWED = "allowed"
-    # Access is denied.
-    DENIED = "denied"
-    # Quota is not required for this access.
-    NOT_REQUIRED = "not_required"
-    # The service did not supply a recognized access state.
-    UNKNOWN = "unknown"
-    # Client-only compatibility placeholder when acquisitionStatus is unavailable or failed; not an observed service verdict.
-    UNAVAILABLE = "unavailable"
-
-
-class ProviderQuotaAcquisitionStatus(Enum):
-    "Acquisition state, independent of the service's business access/capacity verdict."
-    # A service quota observation was received.
-    SUCCEEDED = "succeeded"
-    # No service snapshot is available for this caller or surface.
-    UNAVAILABLE = "unavailable"
-    # Acquisition failed; inspect httpStatus/acquisitionError without inferring a business verdict.
-    FAILED = "failed"
-
-
-class ProviderQuotaCapacityState(Enum):
-    "Capacity is independent of whether a numeric balance was supplied."
-    # Capacity is available.
-    AVAILABLE = "available"
-    # The service explicitly reports exhaustion.
-    EXHAUSTED = "exhausted"
-    # The reported entitlement is unlimited.
-    UNLIMITED = "unlimited"
-    # No billable quota is required.
-    NOT_REQUIRED = "not_required"
-    # The service reports that capacity is not applicable.
-    NOT_APPLICABLE = "not_applicable"
-    # No recognized capacity state was supplied.
-    UNKNOWN = "unknown"
-    # Client-only compatibility placeholder when acquisitionStatus is unavailable or failed; not an observed service verdict.
-    UNAVAILABLE = "unavailable"
-
-
-class ProviderQuotaObservationKind(Enum):
-    "Timing and purpose of a provider quota observation."
-    # An explicit account read; consumption may still be subject to service aggregation delay.
-    ACCOUNT_SNAPSHOT = "account_snapshot"
-    # A verdict attached before an inference response. May be cached; never a post-charge balance.
-    ADMISSION_STATE = "admission_state"
-
-
-class ProviderQuotaQuantityKind(Enum):
-    "Interpretation permitted for independently reported quantities."
-    # Quantities form an authoritative available-of-entitled budget suitable for percentage presentation.
-    AUTHORITATIVE_BUDGET = "authoritative_budget"
-    # Raw advisory quantities; do not infer permission, usage percentage, reset cadence, or post-charge balance.
-    ADVISORY_BALANCE = "advisory_balance"
-    # No quantity measurement, as with admission-only response headers.
-    NONE = "none"
-
-
-class ProviderQuotaUnit(Enum):
-    "Units explicitly reported by a quota provider."
-    # AI credits, not tokens or currency.
-    AI_CREDITS = "ai_credits"
-    # Requests charged against an entitlement.
-    REQUESTS = "requests"
-    # Model tokens.
-    TOKENS = "tokens"
-    # The observation does not establish a quantity unit.
-    UNKNOWN = "unknown"
+class QuotaDetailsProvider(Enum):
+    "Quota information specific to the selected account's provider. discriminator"
+    COPILOT = "copilot"
+    M365 = "m365"
 
 
 class ReasoningSummary(Enum):
@@ -16770,7 +16728,7 @@ class WorkspaceFileChangedOperation(Enum):
     UPDATE = "update"
 
 
-SessionEventData = SessionSandboxStateChangedData | IdeConnectionChangedData | IdeSelectionChangedData | IdeAddFileReferenceData | IdeElicitationCompleteData | SessionJournalLinkData | SessionStartData | SessionResumeData | SessionRemoteSteerableChangedData | SessionErrorData | SessionIdleData | SessionAutopilotStoppedData | SessionTitleChangedData | SessionScheduleCreatedData | SessionScheduleCancelledData | SessionScheduleRearmedData | SessionAutopilotObjectiveChangedData | SessionInfoData | SessionIndexedSearchData | SessionWarningData | SessionModelChangeData | SessionServiceTierChangedData | SessionModelDeselectedData | SessionAutoTierRecommendationData | SessionFeedbackNudgeData | SessionFusionFeedbackRequestedData | SessionFusionFeedbackCompletedData | SessionFusionFeedbackDetailSubmittedData | SessionAutoTierSwitchFailedData | SessionModeChangedData | SessionModeNoticeDeliveredData | SessionSessionLimitsChangedData | SessionPermissionsChangedData | SessionPlanChangedData | SessionTodosChangedData | SessionWorkspaceFileChangedData | SessionHandoffData | SessionTruncationData | SessionSnapshotRewindData | SessionShutdownData | SessionUsageCheckpointData | SessionQuotaObservationData | SessionSensitivityLabelObservationData | SessionContextChangedData | SessionUsageInfoData | SessionContextClearedData | SessionCompactionStartData | SessionCompactionSummarizedData | SessionCompactionCompleteData | SessionTaskCompleteData | SessionCompletionReceiptData | SessionFusionRouteStartedData | SessionFusionRouteFailedData | SessionFusionResolvedData | SessionFusionCompletedData | SessionPermissionRecoveryData | UserMessageData | PendingMessagesModifiedData | AssistantTurnStartData | AssistantTurnRetryData | AssistantServiceTierWaitData | AgentInterruptedData | AssistantIntentData | AssistantFusionPhaseStartedData | AssistantFusionPhaseActivityData | AssistantFusionPhaseCompletedData | AssistantFusionPhaseFailedData | AssistantServerToolProgressData | AssistantReasoningData | AssistantReasoningDeltaData | AssistantToolCallDeltaData | AssistantStreamingDeltaData | AssistantMessageData | AssistantMessageStartData | AssistantMessageDeltaData | AssistantTurnEndData | AssistantIdleData | AssistantUsageData | PromptCacheBreakData | ModelCallFailureData | ModelCallFinalResultData | ModelCallFinishedData | ModelCallStartData | AbortData | ToolUserRequestedData | ToolExecutionStartData | ToolShellOutputData | ToolExecutionProgressData | ToolExecutionCompleteData | ToolSearchActivatedData | SkillInvokedData | SkillInvokedRefData | SkillContextDeliveredData | SkillContextDeliveredRefData | SandboxDecisionData | SubagentStartedData | SubagentConfiguredData | SubagentCompletedData | SubagentFailedData | SubagentSelectedData | SubagentDeselectedData | HookStartData | HookEndData | HookProgressData | SessionBinaryAssetData | SystemMessageData | InstructionUpdateData | SystemNotificationData | PermissionRequestedData | PermissionCompletedData | PermissionCarriedForwardData | PermissionMessageAuthorizationData | PermissionMessageAuthorizationReadData | PermissionMessageAuthorizationDegradedData | PermissionAssentDetectedData | PermissionContextualAuthorizationData | UserInputRequestedData | UserInputCompletedData | ElicitationRequestedData | ElicitationCompletedData | SamplingRequestedData | SamplingCompletedData | McpOauthRequiredData | McpOauthCompletedData | McpOauthRecoveryCompletedData | McpHeadersRefreshRequiredData | McpHeadersRefreshCompletedData | SessionCustomNotificationData | UiEphemeralQueryData | ExternalToolRequestedData | ExternalToolCompletedData | CommandQueuedData | CommandExecuteData | CommandCompletedData | AutoModeSwitchRequestedData | AutoModeSwitchCompletedData | AutoModeRecoveryConsentRequestedData | AutoModeRecoveryConsentCompletedData | AutoModeRecoveryOutcomeData | SessionLimitsExhaustedRequestedData | SessionLimitsExhaustedCompletedData | SessionAutoModeResolvedData | SessionEscalatedData | SessionEscalationResetData | SessionManagedPluginProgressData | SessionManagedSettingsResolvedData | SessionManagedSettingsEnforcedData | CommandsChangedData | CapabilitiesChangedData | ExitPlanModeRequestedData | ExitPlanModeCompletedData | HumanResponseRecordedData | SessionToolsUpdatedData | SessionBackgroundTasksChangedData | WorkflowRunUpdatedData | WorkflowRunStartedData | WorkflowRunSettledData | SessionSkillsLoadedData | SessionCustomAgentsUpdatedData | SessionMcpServersLoadedData | SessionMcpServerStatusChangedData | SessionMcpServerToolsLoadedData | SessionMcpServerRemovedData | SessionMcpServerNeedsReconnectData | McpToolsListChangedData | McpResourcesListChangedData | McpPromptsListChangedData | SessionExtensionsLoadedData | SessionCanvasOpenedData | SessionCanvasRegistryChangedData | SessionCanvasClosedData | SessionCanvasUnavailableData | SessionCanvasRecordedData | SessionCanvasRemovedData | SessionExtensionsAttachmentsPushedData | McpAppToolCallCompleteData | NextActionPredictionChangedData | RawSessionEventData | Data
+SessionEventData = SessionSandboxStateChangedData | IdeConnectionChangedData | IdeSelectionChangedData | IdeAddFileReferenceData | IdeElicitationCompleteData | SessionJournalLinkData | SessionStartData | SessionResumeData | SessionRemoteSteerableChangedData | SessionErrorData | SessionIdleData | SessionAutopilotStoppedData | SessionTitleChangedData | SessionScheduleCreatedData | SessionScheduleCancelledData | SessionScheduleRearmedData | SessionAutopilotObjectiveChangedData | SessionInfoData | SessionIndexedSearchData | SessionWarningData | SessionModelChangeData | SessionServiceTierChangedData | SessionModelDeselectedData | SessionAutoTierRecommendationData | SessionFeedbackNudgeData | SessionFusionFeedbackRequestedData | SessionFusionFeedbackCompletedData | SessionFusionFeedbackDetailSubmittedData | SessionAutoTierSwitchFailedData | SessionModeChangedData | SessionModeNoticeDeliveredData | SessionSessionLimitsChangedData | SessionPermissionsChangedData | SessionPlanChangedData | SessionTodosChangedData | SessionWorkspaceFileChangedData | SessionHandoffData | SessionTruncationData | SessionSnapshotRewindData | SessionShutdownData | SessionUsageCheckpointData | SessionSensitivityLabelObservationData | SessionContextChangedData | SessionUsageInfoData | SessionContextClearedData | SessionCompactionStartData | SessionCompactionSummarizedData | SessionCompactionCompleteData | SessionTaskCompleteData | SessionCompletionReceiptData | SessionFusionRouteStartedData | SessionFusionRouteFailedData | SessionFusionResolvedData | SessionFusionCompletedData | SessionPermissionRecoveryData | UserMessageData | PendingMessagesModifiedData | AssistantTurnStartData | AssistantTurnRetryData | AssistantServiceTierWaitData | AgentInterruptedData | AssistantIntentData | AssistantFusionPhaseStartedData | AssistantFusionPhaseActivityData | AssistantFusionPhaseCompletedData | AssistantFusionPhaseFailedData | AssistantServerToolProgressData | AssistantReasoningData | AssistantReasoningDeltaData | AssistantToolCallDeltaData | AssistantStreamingDeltaData | AssistantMessageData | AssistantMessageStartData | AssistantMessageDeltaData | AssistantTurnEndData | AssistantIdleData | AssistantUsageData | PromptCacheBreakData | ModelCallFailureData | ModelCallFinalResultData | ModelCallFinishedData | ModelCallStartData | AbortData | ToolUserRequestedData | ToolExecutionStartData | ToolShellOutputData | ToolExecutionProgressData | ToolExecutionCompleteData | ToolSearchActivatedData | SkillInvokedData | SkillInvokedRefData | SkillContextDeliveredData | SkillContextDeliveredRefData | SandboxDecisionData | SubagentStartedData | SubagentConfiguredData | SubagentCompletedData | SubagentFailedData | SubagentSelectedData | SubagentDeselectedData | HookStartData | HookEndData | HookProgressData | SessionBinaryAssetData | SystemMessageData | InstructionUpdateData | SystemNotificationData | PermissionRequestedData | PermissionCompletedData | PermissionCarriedForwardData | PermissionMessageAuthorizationData | PermissionMessageAuthorizationReadData | PermissionMessageAuthorizationDegradedData | PermissionAssentDetectedData | PermissionContextualAuthorizationData | UserInputRequestedData | UserInputCompletedData | ElicitationRequestedData | ElicitationCompletedData | SamplingRequestedData | SamplingCompletedData | McpOauthRequiredData | McpOauthCompletedData | McpOauthRecoveryCompletedData | McpHeadersRefreshRequiredData | McpHeadersRefreshCompletedData | SessionCustomNotificationData | UiEphemeralQueryData | ExternalToolRequestedData | ExternalToolCompletedData | CommandQueuedData | CommandExecuteData | CommandCompletedData | AutoModeSwitchRequestedData | AutoModeSwitchCompletedData | AutoModeRecoveryConsentRequestedData | AutoModeRecoveryConsentCompletedData | AutoModeRecoveryOutcomeData | SessionLimitsExhaustedRequestedData | SessionLimitsExhaustedCompletedData | SessionAutoModeResolvedData | SessionEscalatedData | SessionEscalationResetData | SessionManagedPluginProgressData | SessionManagedSettingsResolvedData | SessionManagedSettingsEnforcedData | CommandsChangedData | CapabilitiesChangedData | ExitPlanModeRequestedData | ExitPlanModeCompletedData | HumanResponseRecordedData | SessionToolsUpdatedData | SessionBackgroundTasksChangedData | WorkflowRunUpdatedData | WorkflowRunStartedData | WorkflowRunSettledData | SessionSkillsLoadedData | SessionCustomAgentsUpdatedData | SessionMcpServersLoadedData | SessionMcpServerStatusChangedData | SessionMcpServerToolsLoadedData | SessionMcpServerRemovedData | SessionMcpServerNeedsReconnectData | McpToolsListChangedData | McpResourcesListChangedData | McpPromptsListChangedData | SessionExtensionsLoadedData | SessionCanvasOpenedData | SessionCanvasRegistryChangedData | SessionCanvasClosedData | SessionCanvasUnavailableData | SessionCanvasRecordedData | SessionCanvasRemovedData | SessionExtensionsAttachmentsPushedData | McpAppToolCallCompleteData | NextActionPredictionChangedData | RawSessionEventData | Data
 
 
 _EVENT_DATA_TYPES: dict[SessionEventType, type[SessionEventData]] = {
@@ -16815,7 +16773,6 @@ _EVENT_DATA_TYPES: dict[SessionEventType, type[SessionEventData]] = {
     SessionEventType.SESSION_SNAPSHOT_REWIND: SessionSnapshotRewindData,
     SessionEventType.SESSION_SHUTDOWN: SessionShutdownData,
     SessionEventType.SESSION_USAGE_CHECKPOINT: SessionUsageCheckpointData,
-    SessionEventType.SESSION_QUOTA_OBSERVATION: SessionQuotaObservationData,
     SessionEventType.SESSION_SENSITIVITY_LABEL_OBSERVATION: SessionSensitivityLabelObservationData,
     SessionEventType.SESSION_CONTEXT_CHANGED: SessionContextChangedData,
     SessionEventType.SESSION_USAGE_INFO: SessionUsageInfoData,
@@ -17127,6 +17084,7 @@ __all__ = [
     "CompletionReceiptStopReason",
     "CompletionReceiptToolStatus",
     "ContextTier",
+    "CopilotQuotaSnapshot",
     "CustomAgentsUpdatedAgent",
     "Data",
     "DlpBlockKind",
@@ -17199,6 +17157,8 @@ __all__ = [
     "InstructionUpdateData",
     "InstructionUpdateFallback",
     "InstructionUpdateLifetime",
+    "M365QuotaAcquisitionStatus",
+    "M365QuotaSnapshot",
     "ManagedPermissionsContext",
     "ManagedPluginProgressPhase",
     "ManagedSettingsEnforcedAction",
@@ -17346,17 +17306,10 @@ __all__ = [
     "PolicyHelperFailureDetail",
     "PolicyHelperHelpLink",
     "PromptCacheBreakData",
-    "ProviderMonthlyUsage",
-    "ProviderMonthlyUsageScope",
-    "ProviderMonthlyUsageState",
-    "ProviderQuotaAccessState",
-    "ProviderQuotaAcquisitionStatus",
-    "ProviderQuotaBudgetMetadata",
-    "ProviderQuotaCapacityState",
-    "ProviderQuotaObservationKind",
-    "ProviderQuotaQuantityKind",
-    "ProviderQuotaState",
-    "ProviderQuotaUnit",
+    "Quota",
+    "QuotaDetails",
+    "QuotaDetailsProvider",
+    "QuotaMeter",
     "RawSessionEventData",
     "ReasoningSummary",
     "RecommendedAutoTier",
@@ -17452,7 +17405,6 @@ __all__ = [
     "SessionPermissionRecoveryData",
     "SessionPermissionsChangedData",
     "SessionPlanChangedData",
-    "SessionQuotaObservationData",
     "SessionRemoteSteerableChangedData",
     "SessionResumeData",
     "SessionSandboxStateChangedData",

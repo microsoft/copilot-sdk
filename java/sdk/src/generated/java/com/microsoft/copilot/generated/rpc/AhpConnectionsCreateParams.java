@@ -139,20 +139,9 @@ record AhpConnectionsCreateParams(
         @Override
         public AhpConnectionsCreateParams deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(AhpConnectionsCreateParams.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("clientId") && tree.get("clientId").isNull()) $explicitNulls.add("clientId");
-            if (tree.has("logId") && tree.get("logId").isNull()) $explicitNulls.add("logId");
-            if (tree.has("sessionId") && tree.get("sessionId").isNull()) $explicitNulls.add("sessionId");
-            return new AhpConnectionsCreateParams(readProperty(context, tree, "transport", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "clientId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "logId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "sessionId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, AhpConnectionsCreateParams.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "clientId", "logId", "sessionId");
+            return new AhpConnectionsCreateParams(WireJson.readProperty(context, tree, "transport", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "clientId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "logId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "sessionId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
         }
     }
 }

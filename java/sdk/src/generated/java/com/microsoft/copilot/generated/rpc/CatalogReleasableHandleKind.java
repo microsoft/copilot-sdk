@@ -25,9 +25,6 @@ enum CatalogReleasableHandleKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogReleasableHandleKind fromValue(String value) {
-        for (CatalogReleasableHandleKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogReleasableHandleKind value: " + value);
+        return WireJson.enumValue(values(), CatalogReleasableHandleKind::getValue, value, "CatalogReleasableHandleKind");
     }
 }

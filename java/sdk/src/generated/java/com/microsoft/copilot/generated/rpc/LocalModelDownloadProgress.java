@@ -118,19 +118,9 @@ public record LocalModelDownloadProgress(
         @Override
         public LocalModelDownloadProgress deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(LocalModelDownloadProgress.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("totalBytes") && tree.get("totalBytes").isNull()) $explicitNulls.add("totalBytes");
-            if (tree.has("stage") && tree.get("stage").isNull()) $explicitNulls.add("stage");
-            return new LocalModelDownloadProgress(readProperty(context, tree, "receivedBytes", new com.fasterxml.jackson.core.type.TypeReference<Double>() {}), readProperty(context, tree, "totalBytes", new com.fasterxml.jackson.core.type.TypeReference<Double>() {}), readProperty(context, tree, "stage", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, LocalModelDownloadProgress.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "totalBytes", "stage");
+            return new LocalModelDownloadProgress(WireJson.readProperty(context, tree, "receivedBytes", new com.fasterxml.jackson.core.type.TypeReference<Double>() {}), WireJson.readProperty(context, tree, "totalBytes", new com.fasterxml.jackson.core.type.TypeReference<Double>() {}), WireJson.readProperty(context, tree, "stage", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
         }
     }
 }

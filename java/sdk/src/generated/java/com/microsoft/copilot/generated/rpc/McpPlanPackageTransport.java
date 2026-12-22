@@ -23,9 +23,6 @@ public enum McpPlanPackageTransport {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpPlanPackageTransport fromValue(String value) {
-        for (McpPlanPackageTransport v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpPlanPackageTransport value: " + value);
+        return WireJson.enumValue(values(), McpPlanPackageTransport::getValue, value, "McpPlanPackageTransport");
     }
 }

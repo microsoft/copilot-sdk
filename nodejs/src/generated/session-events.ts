@@ -51,7 +51,6 @@ export type SessionEvent =
   | SnapshotRewindEvent
   | ShutdownEvent
   | UsageCheckpointEvent
-  | ProviderQuotaObservationEvent
   | SensitivityLabelObservationEvent
   | ContextChangedEvent
   | UsageInfoEvent
@@ -626,98 +625,6 @@ export type ShutdownType =
   /** The session ended because of a crash or fatal error. */
   | "error";
 /**
- * Access policy reported by the quota service.
- */
-export type ProviderQuotaAccessState =
-  /** Access is allowed. */
-  | "allowed"
-  /** Access is denied. */
-  | "denied"
-  /** Quota is not required for this access. */
-  | "not_required"
-  /** The service did not supply a recognized access state. */
-  | "unknown"
-  /** Client-only compatibility placeholder when acquisitionStatus is unavailable or failed; not an observed service verdict. */
-  | "unavailable";
-/**
- * Acquisition state, independent of the service's business access/capacity verdict.
- */
-export type ProviderQuotaAcquisitionStatus =
-  /** A service quota observation was received. */
-  | "succeeded"
-  /** No service snapshot is available for this caller or surface. */
-  | "unavailable"
-  /** Acquisition failed; inspect httpStatus/acquisitionError without inferring a business verdict. */
-  | "failed";
-/**
- * Capacity is independent of whether a numeric balance was supplied.
- */
-export type ProviderQuotaCapacityState =
-  /** Capacity is available. */
-  | "available"
-  /** The service explicitly reports exhaustion. */
-  | "exhausted"
-  /** The reported entitlement is unlimited. */
-  | "unlimited"
-  /** No billable quota is required. */
-  | "not_required"
-  /** The service reports that capacity is not applicable. */
-  | "not_applicable"
-  /** No recognized capacity state was supplied. */
-  | "unknown"
-  /** Client-only compatibility placeholder when acquisitionStatus is unavailable or failed; not an observed service verdict. */
-  | "unavailable";
-/**
- * Identity scope of a monthly usage reading.
- */
-export type ProviderMonthlyUsageScope =
-  /** Consumption of the authenticated user within the parent observation's service and returned cycle. */
-  | "user"
-  /** The service did not establish a recognized usage scope. */
-  | "unknown";
-/**
- * Availability of a service's monthly consumption reading.
- */
-export type ProviderMonthlyUsageState =
-  /** The service reported a usable consumption reading, including an explicit zero. */
-  | "available"
-  /** The service found no usage policy; no consumption amount is known. */
-  | "no_policy"
-  /** The read failed or its data could not be used; consumption is unknown. */
-  | "unavailable"
-  /** The service reported an unrecognized usage state. */
-  | "unknown";
-/**
- * Units explicitly reported by a quota provider.
- */
-export type ProviderQuotaUnit =
-  /** AI credits, not tokens or currency. */
-  | "ai_credits"
-  /** Requests charged against an entitlement. */
-  | "requests"
-  /** Model tokens. */
-  | "tokens"
-  /** The observation does not establish a quantity unit. */
-  | "unknown";
-/**
- * Timing and purpose of a provider quota observation.
- */
-export type ProviderQuotaObservationKind =
-  /** An explicit account read; consumption may still be subject to service aggregation delay. */
-  | "account_snapshot"
-  /** A verdict attached before an inference response. May be cached; never a post-charge balance. */
-  | "admission_state";
-/**
- * Interpretation permitted for independently reported quantities.
- */
-export type ProviderQuotaQuantityKind =
-  /** Quantities form an authoritative available-of-entitled budget suitable for percentage presentation. */
-  | "authoritative_budget"
-  /** Raw advisory quantities; do not infer permission, usage percentage, reset cadence, or post-charge balance. */
-  | "advisory_balance"
-  /** No quantity measurement, as with admission-only response headers. */
-  | "none";
-/**
  * How the provider resolved the sensitivity label for one model request
  */
 /** @experimental */
@@ -1089,6 +996,62 @@ export type AssistantUsageApiEndpoint =
   | "ws:/responses"
   /** Gemini Interactions API endpoint. */
   | "/interactions";
+/**
+ * Quota information specific to the selected account's provider.
+ */
+export type QuotaDetails =
+  | {
+      /**
+       * Provider reporting the account quota.
+       */
+      provider: "copilot";
+      /**
+       * Current budgets keyed by quota identifier.
+       */
+      snapshots: {
+        [k: string]: CopilotQuotaSnapshot | undefined;
+      };
+    }
+  | {
+      /**
+       * Service error code or reason the quota snapshot could not be retrieved.
+       */
+      acquisitionError?: string;
+      /**
+       * Outcome of the last quota endpoint request, independent of the service's access decision.
+       */
+      acquisitionStatus?: M365QuotaAcquisitionStatus;
+      /**
+       * Last inference admission header. Usage predates the request and no balance is reported.
+       */
+      admission?: M365QuotaSnapshot;
+      /**
+       * HTTP status of the quota endpoint response.
+       */
+      httpStatus?: number;
+      /**
+       * Provider reporting the account quota.
+       */
+      provider: "m365";
+      /**
+       * Identifier of the Microsoft 365 model provider for this account.
+       */
+      providerId: string;
+      /**
+       * Enterprise snapshot from the quota endpoint, when available.
+       */
+      snapshot?: M365QuotaSnapshot;
+    };
+/**
+ * Outcome of the quota request, independent of the service's access and capacity decisions.
+ */
+export type M365QuotaAcquisitionStatus =
+  /** A service quota observation was received. */
+  | "succeeded"
+  /** No service snapshot is available for this caller or surface. */
+  | "unavailable"
+  /** Acquisition failed; inspect httpStatus/acquisitionError without inferring a business verdict. */
+  | "failed";
 /**
  * How the runtime fell back to an uncompressed request body after a compressed body was rejected
  */
@@ -5648,227 +5611,6 @@ export interface UsageCheckpointModelCacheState {
    * Model identifier associated with this cache state
    */
   modelId: string;
-}
-/**
- * Session event "session.quota_observation". A provider-owned quota observation, distinct from per-call usage and charge accounting.
- */
-/** @experimental */
-export interface ProviderQuotaObservationEvent {
-  /**
-   * Sub-agent instance identifier. Absent for events from the root/main agent and session-level events.
-   */
-  agentId?: string;
-  /**
-   * Whether this physical journal record belongs to a replay checkpoint rather than original session history.
-   */
-  checkpoint?: boolean;
-  /**
-   * A provider-owned quota observation, distinct from per-call usage and charge accounting.
-   */
-  data: ProviderQuotaObservationData;
-  /**
-   * Always true for events that are transient and not persisted to the session event log on disk.
-   */
-  ephemeral: true;
-  /**
-   * Unique event identifier (UUID v4), generated when the event is emitted
-   */
-  id: string;
-  /**
-   * ISO 8601 time the event happened, when it was recorded elsewhere and copied into this session later, such as a sub-agent's event forwarded to its parent. The envelope `timestamp` is when this copy was recorded.
-   */
-  occurredAt?: string;
-  /**
-   * ID of the chronologically preceding event in the session, forming a linked chain. Null for the first event.
-   */
-  parentId: string | null;
-  /**
-   * ISO 8601 timestamp when the event was created
-   */
-  timestamp: string;
-  /**
-   * Type discriminator. Always "session.quota_observation".
-   */
-  type: "session.quota_observation";
-}
-/**
- * A provider-owned quota observation, distinct from per-call usage and charge accounting.
- */
-/** @experimental */
-export interface ProviderQuotaObservationData {
-  /**
-   * The admitted provider's state observation. Admission balances and percentages remain absent; separate monthly usage may report its own amount and cycle.
-   */
-  observation: ProviderQuotaState;
-}
-/**
- * An account quota reading. Absence of a quantity is unknown, never zero.
- */
-/** @experimental */
-export interface ProviderQuotaState {
-  /**
-   * Whether the service permits access, independently of balance.
-   */
-  accessState: ProviderQuotaAccessState;
-  /**
-   * Service error code or client acquisition category, separate from the business-state reason.
-   */
-  acquisitionError?: string;
-  /**
-   * Acquisition outcome. Unavailable/failed readings have no service verdict; access/capacity unavailable are compatibility placeholders only.
-   */
-  acquisitionStatus?: ProviderQuotaAcquisitionStatus;
-  /**
-   * Independently reported signed 64-bit available quantity. Zero does not override the service access/capacity verdict; omission and null are preserved.
-   */
-  availableQuantity?: number | null;
-  /**
-   * Optional metadata for an authoritative budget. Advisory balances and admission-only observations do not populate this.
-   */
-  budgetMetadata?: ProviderQuotaBudgetMetadata;
-  /**
-   * Service capacity state; missing quantities do not imply exhaustion.
-   */
-  capacityState: ProviderQuotaCapacityState;
-  /**
-   * Key for the backwards-compatible snapshots projection, when the authoritative budget supports that contract.
-   */
-  compatibilityKey?: string;
-  /**
-   * Independently reported signed 64-bit entitlement. -1 is an unlimited sentinel, not a capacity-state rewrite; omission and null are preserved.
-   */
-  entitledQuantity?: number | null;
-  /**
-   * Explicit service admission flag, when reported.
-   */
-  hasQuota?: boolean | null;
-  /**
-   * HTTP status from acquisition, when available.
-   */
-  httpStatus?: number;
-  /**
-   * Service-reported monthly consumption, independent of quota balances and per-call or session cost. Omitted when the service does not report monthly usage.
-   */
-  monthlyUsage?: ProviderMonthlyUsage;
-  /**
-   * Whether this is a GET account reading or a pre-response admission observation. Observations are never merged across kinds.
-   */
-  observationKind?: ProviderQuotaObservationKind;
-  /**
-   * When the runtime observed this reading, not a charge timestamp or guarantee that consumption has settled.
-   */
-  observedAt?: string;
-  /**
-   * Provider/account whose service reported this state.
-   */
-  provider: ModelProviderRef;
-  /**
-   * Whether quantities are authoritative budget measurements, advisory balances, or absent. Only authoritative budgets support percentage presentation.
-   */
-  quantityKind?: ProviderQuotaQuantityKind;
-  /**
-   * Service-owned quota identifier within this provider.
-   */
-  quotaId: string;
-  /**
-   * Service-reported explanation for the state.
-   */
-  reason?: string | null;
-  /**
-   * Service name owning this reading.
-   */
-  service?: string | null;
-  /**
-   * Service-reported quota source.
-   */
-  source?: string | null;
-  /**
-   * Unit of entitledQuantity and availableQuantity.
-   */
-  unit: ProviderQuotaUnit;
-}
-/**
- * Authoritative budget measurements and policy metadata, independent of provider.
- */
-export interface ProviderQuotaBudgetMetadata {
-  /**
-   * Exact measured consumption in the budget's unit.
-   */
-  consumed: number;
-  /**
-   * Exact budget entitlement, retaining incumbent fractional-unit compatibility.
-   */
-  entitlement: number;
-  /**
-   * Usage beyond entitlement, in the budget's unit.
-   */
-  overage: number;
-  /**
-   * Whether additional usage is allowed when the budget is exhausted.
-   */
-  overageAllowedWhenExhausted: boolean;
-  /**
-   * Optional additional-usage budget cap.
-   */
-  overageLimit?: number;
-  /**
-   * Service-reported remaining percentage for authoritative budget presentation.
-   */
-  remainingPercentage: number;
-  /**
-   * Reset instant in epoch milliseconds when this budget actually defines a window.
-   */
-  resetAtEpochMs?: number;
-  /**
-   * Whether the reset instant is an estimate.
-   */
-  resetEstimated?: boolean;
-  /**
-   * Whether this budget uses token-based billing.
-   */
-  tokenBasedBilling?: boolean;
-  /**
-   * Whether the budget has unlimited entitlement.
-   */
-  unlimited: boolean;
-  /**
-   * Whether service policy allows continued usage after exhaustion.
-   */
-  usageAllowedWhenExhausted: boolean;
-}
-/**
- * An authoritative monthly usage reading for the observation's provider, account, and service.
- */
-/** @experimental */
-export interface ProviderMonthlyUsage {
-  /**
-   * Nonnegative finite consumption reported by the service, preserving zero and fractions. Present only when state is available; never computed from tokens or balance differences.
-   */
-  consumedQuantity?: number;
-  /**
-   * Start of the service-reported monthly billing cycle, in UTC RFC 3339.
-   */
-  cycleStart?: string;
-  /**
-   * Service read time in UTC RFC 3339, not a ledger reconciliation watermark or confirmation of the latest inference charge.
-   */
-  queriedAt?: string;
-  /**
-   * End of the service-reported monthly billing cycle, in UTC RFC 3339.
-   */
-  resetOn?: string;
-  /**
-   * Identity scope of the reading within its provider and service.
-   */
-  scope: ProviderMonthlyUsageScope;
-  /**
-   * Availability of monthly consumption. Missing or unavailable usage must never be interpreted as zero.
-   */
-  state: ProviderMonthlyUsageState;
-  /**
-   * Unit of consumedQuantity; independent of the parent observation's balance unit.
-   */
-  unit: ProviderQuotaUnit;
 }
 /**
  * Session event "session.sensitivity_label_observation". A provider-reported sensitivity label observation for one model request. Each observation describes only its own request; it neither sets nor clears a session-level label.
@@ -10629,7 +10371,12 @@ export interface AssistantUsageData {
    */
   providerType?: string;
   /**
-   * Per-quota resource usage snapshots, keyed by quota identifier
+   * Updated account quota after merging this response's quota information. Omitted when the response reports no quota.
+   */
+  quota?: Quota;
+  /**
+   * @deprecated
+   * Deprecated: use quota.meters for allowances or quota.details.snapshots for GitHub Copilot budgets. This map contains only this response's Copilot snapshots.
    *
    * @internal
    */
@@ -10835,6 +10582,166 @@ export interface AssistantUsageCopilotUsageTokenDetail {
    * Token category (e.g., "input", "output")
    */
   tokenType: string;
+}
+/**
+ * Current account quota, including the latest available readings from the provider.
+ */
+export interface Quota {
+  /**
+   * Provider-specific information, omitted when no readings are available.
+   */
+  details?: QuotaDetails;
+  /**
+   * Known allowances. An empty list does not imply exhaustion.
+   */
+  meters: QuotaMeter[];
+}
+/**
+ * GitHub Copilot budget, usage, and reset information for one quota.
+ */
+export interface CopilotQuotaSnapshot {
+  /**
+   * Entitled quantity in this quota's units.
+   */
+  entitlementRequests: number;
+  /**
+   * Whether the provider reports available quota.
+   */
+  hasQuota?: boolean;
+  /**
+   * Whether the entitlement is unlimited.
+   */
+  isUnlimitedEntitlement: boolean;
+  /**
+   * Additional usage in this quota's units.
+   */
+  overage: number;
+  /**
+   * Whether additional usage is allowed after quota exhaustion.
+   */
+  overageAllowedWithExhaustedQuota: boolean;
+  /**
+   * Additional-usage budget cap, when provided.
+   */
+  overageEntitlement?: number;
+  /**
+   * Percentage of the entitlement remaining.
+   */
+  remainingPercentage: number;
+  /**
+   * Quota reset time in milliseconds since the Unix epoch, when known.
+   */
+  resetDateEpochMs?: number;
+  /**
+   * Whether the reset time is estimated.
+   */
+  resetDateEstimated?: boolean;
+  /**
+   * Whether this quota uses token-based billing.
+   */
+  tokenBasedBilling?: boolean;
+  /**
+   * Whether usage is allowed after quota exhaustion.
+   */
+  usageAllowedWithExhaustedQuota: boolean;
+  /**
+   * Consumed quantity in this quota's units.
+   */
+  usedRequests: number;
+}
+/**
+ * Microsoft 365 Copilot enterprise quota and monthly AI credit usage. Omitted or null quantities are unknown.
+ */
+export interface M365QuotaSnapshot {
+  /**
+   * Access decision, for example allowed, denied or not_required.
+   */
+  accessState?: string | null;
+  /**
+   * Remaining AI credits, including shared limits. -1 means no applicable cap limits the balance.
+   */
+  availableQuantity?: number | null;
+  /**
+   * Capacity decision, for example available, exhausted or not_applicable.
+   */
+  capacityState?: string | null;
+  /**
+   * Month-to-date consumption, not the difference between entitlement and balance.
+   */
+  consumedQuantity?: number | null;
+  /**
+   * Monthly AI credit entitlement. -1 means the entitlement is uncapped.
+   */
+  entitledQuantity?: number | null;
+  /**
+   * Whether the quota check passed, independently of the numeric balance.
+   */
+  hasQuota?: boolean | null;
+  /**
+   * Explanation of the service decision.
+   */
+  reason?: string | null;
+  /**
+   * Metered service, for example CopilotCode.
+   */
+  service?: string | null;
+  /**
+   * Quota source reported by Microsoft 365.
+   */
+  source?: string | null;
+  /**
+   * Start of the UTC monthly reporting period, in ISO 8601 format.
+   */
+  usageCycleStart?: string | null;
+  /**
+   * Time Microsoft 365 queried consumption, in ISO 8601 format.
+   */
+  usageQueriedAt?: string | null;
+  /**
+   * End of the reporting period in ISO 8601 format, not a guaranteed balance reset.
+   */
+  usageResetOn?: string | null;
+  /**
+   * Scope of consumption, for example user.
+   */
+  usageScope?: string | null;
+  /**
+   * Availability of usage reporting, for example available, no_policy or unavailable.
+   */
+  usageState?: string | null;
+  /**
+   * Unit of consumedQuantity, for example ai_credits.
+   */
+  usageUnit?: string | null;
+}
+/**
+ * One provider-reported allowance, independent of whether the service permits access.
+ */
+export interface QuotaMeter {
+  /**
+   * Provider quota identifier, for example premium_interactions.
+   */
+  id: string;
+  /**
+   * Percentage remaining, or null if unknown or unlimited.
+   */
+  percentRemaining: number | null;
+  /**
+   * Reset time in ISO 8601 format, when reported.
+   */
+  resetsAt?: string;
+  /**
+   * Whether the configured entitlement is uncapped. Shared limits may still constrain the balance.
+   */
+  unlimited: boolean;
+  /**
+   * Display label for the window, such as "Weekly" or "Monthly".
+   */
+  windowDisplayName?: string;
+  /**
+   * Length of the quota window as an ISO 8601 duration, such as P1W or P1M. Does not imply a reset time.
+   */
+  windowDuration?: string;
 }
 /**
  * Internal per-quota snapshot for assistant usage, including entitlement, consumed requests, overage, reset date, and remaining quota.
@@ -11068,7 +10975,12 @@ export interface ModelCallFailureData {
    */
   providerType?: string;
   /**
-   * Per-quota usage snapshots parsed from the failed response's quota headers, keyed by quota identifier. Present when the error response carried quota headers (e.g. a 402 once the additional spend limit is reached) so the UI can refresh the quota display on failure.
+   * Updated account quota after merging this failed response's quota information. Omitted when the response reports no quota.
+   */
+  quota?: Quota;
+  /**
+   * @deprecated
+   * Deprecated: use quota.meters for allowances or quota.details.snapshots for GitHub Copilot budgets. This map contains only this response's Copilot snapshots.
    *
    * @internal
    */

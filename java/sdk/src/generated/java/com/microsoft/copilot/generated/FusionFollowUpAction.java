@@ -30,9 +30,6 @@ public enum FusionFollowUpAction {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static FusionFollowUpAction fromValue(String value) {
-        for (FusionFollowUpAction v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown FusionFollowUpAction value: " + value);
+        return WireJson.enumValue(values(), FusionFollowUpAction::getValue, value, "FusionFollowUpAction");
     }
 }

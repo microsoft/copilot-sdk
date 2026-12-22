@@ -29,9 +29,6 @@ enum SandboxPathBranch {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SandboxPathBranch fromValue(String value) {
-        for (SandboxPathBranch v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SandboxPathBranch value: " + value);
+        return WireJson.enumValue(values(), SandboxPathBranch::getValue, value, "SandboxPathBranch");
     }
 }

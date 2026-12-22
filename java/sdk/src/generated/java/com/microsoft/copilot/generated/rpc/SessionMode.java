@@ -27,9 +27,6 @@ public enum SessionMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionMode fromValue(String value) {
-        for (SessionMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionMode value: " + value);
+        return WireJson.enumValue(values(), SessionMode::getValue, value, "SessionMode");
     }
 }

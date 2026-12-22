@@ -150,7 +150,10 @@ public final class AssistantUsageEvent extends SessionEvent {
         @JsonProperty("rte") Boolean rte,
         /** API endpoint used for this model call, matching CAPI supported_endpoints vocabulary */
         @JsonProperty("apiEndpoint") AssistantUsageApiEndpoint apiEndpoint,
-        /** Per-quota resource usage snapshots, keyed by quota identifier */
+        /** Updated account quota after merging this response's quota information. Omitted when the response reports no quota. */
+        @JsonProperty("quota") Quota quota,
+        /** Deprecated: use quota.meters for allowances or quota.details.snapshots for GitHub Copilot budgets. This map contains only this response's Copilot snapshots. */
+        @Deprecated
         @JsonProperty("quotaSnapshots") Map<String, AssistantUsageQuotaSnapshot> quotaSnapshots,
         /** Per-request cost and usage data from the CAPI copilot_usage response field */
         @JsonProperty("copilotUsage") AssistantUsageCopilotUsage copilotUsage,
@@ -270,6 +273,7 @@ public final class AssistantUsageEvent extends SessionEvent {
             private String instructionUpdateLatestEventId;
             private Boolean rte;
             private AssistantUsageApiEndpoint apiEndpoint;
+            private Quota quota;
             private Map<String, AssistantUsageQuotaSnapshot> quotaSnapshots;
             private AssistantUsageCopilotUsage copilotUsage;
             private String reasoningEffort;
@@ -910,6 +914,17 @@ public final class AssistantUsageEvent extends SessionEvent {
             }
 
             /**
+             * Sets the {@code quota} property.
+             * @param value the property value
+             * @return this builder
+             * @since 2.0.0
+             */
+            public Builder quota(Quota value) {
+                this.quota = value;
+                return this;
+            }
+
+            /**
              * Sets the {@code quotaSnapshots} property.
              * @param value the property value
              * @return this builder
@@ -1149,7 +1164,7 @@ public final class AssistantUsageEvent extends SessionEvent {
              */
             public AssistantUsageEventData build() {
                 if (model == null) throw new IllegalStateException("Missing required property: model");
-                return new AssistantUsageEventData(aiCreditsStatus, model, provider, modelDisplayName, accounting, inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens, cacheExpiresAt, reasoningTokens, thinkingDroppedBlocks, thinkingDroppedReasons, logicalRequestId, resumeGeneration, afterResume, attemptIndex, retryIndex, cost, duration, timeToFirstTokenMs, outputTtftMs, interTokenLatencyMs, initiator, interactionType, isByok, byokKind, modelProvider, providerType, isAuto, maxPromptTokens, maxOutputTokens, acceptedPredictionTokens, rejectedPredictionTokens, transport, inferenceGateway, requestBodyBytes, requestBodyWireBytes, requestBodyEncoding, requestBodyCompressionFallback, requestBodyCompressionFallbackFrom, requestBodyCompressionRejectedStatus, websocketFallbackReason, websocketFallbackAfterMs, websocketFallbackErrorKind, websocketFallbackStatusCode, websocketFallbackCloseCode, websocketFallbackReconnectAttempted, websocketFallbackStartedThisCall, apiCallId, providerCallId, serviceRequestId, instructionUpdateDeliveryId, instructionUpdateLatestEventId, rte, apiEndpoint, quotaSnapshots, copilotUsage, reasoningEffort, reasoningSummary, availableToolCount, toolTokenCount, customToolCallCount, unmatchedToolResultCount, orphanToolCallCount, frontierSource, cacheTtlSeconds, cachePolicyTtlSeconds, promptCacheTtlReason, promptCacheCreditsBucket, cacheDetailsReported, numToolCalls, toolCounts, finishReason, contentFilterTriggered, fusion, responseModel);
+                return new AssistantUsageEventData(aiCreditsStatus, model, provider, modelDisplayName, accounting, inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens, cacheExpiresAt, reasoningTokens, thinkingDroppedBlocks, thinkingDroppedReasons, logicalRequestId, resumeGeneration, afterResume, attemptIndex, retryIndex, cost, duration, timeToFirstTokenMs, outputTtftMs, interTokenLatencyMs, initiator, interactionType, isByok, byokKind, modelProvider, providerType, isAuto, maxPromptTokens, maxOutputTokens, acceptedPredictionTokens, rejectedPredictionTokens, transport, inferenceGateway, requestBodyBytes, requestBodyWireBytes, requestBodyEncoding, requestBodyCompressionFallback, requestBodyCompressionFallbackFrom, requestBodyCompressionRejectedStatus, websocketFallbackReason, websocketFallbackAfterMs, websocketFallbackErrorKind, websocketFallbackStatusCode, websocketFallbackCloseCode, websocketFallbackReconnectAttempted, websocketFallbackStartedThisCall, apiCallId, providerCallId, serviceRequestId, instructionUpdateDeliveryId, instructionUpdateLatestEventId, rte, apiEndpoint, quota, quotaSnapshots, copilotUsage, reasoningEffort, reasoningSummary, availableToolCount, toolTokenCount, customToolCallCount, unmatchedToolResultCount, orphanToolCallCount, frontierSource, cacheTtlSeconds, cachePolicyTtlSeconds, promptCacheTtlReason, promptCacheCreditsBucket, cacheDetailsReported, numToolCalls, toolCounts, finishReason, contentFilterTriggered, fusion, responseModel);
             }
         }
     }

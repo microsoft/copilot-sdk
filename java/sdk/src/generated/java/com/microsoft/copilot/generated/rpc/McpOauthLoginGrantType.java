@@ -25,9 +25,6 @@ public enum McpOauthLoginGrantType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpOauthLoginGrantType fromValue(String value) {
-        for (McpOauthLoginGrantType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpOauthLoginGrantType value: " + value);
+        return WireJson.enumValue(values(), McpOauthLoginGrantType::getValue, value, "McpOauthLoginGrantType");
     }
 }

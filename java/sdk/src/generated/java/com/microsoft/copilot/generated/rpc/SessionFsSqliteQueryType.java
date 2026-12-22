@@ -27,9 +27,6 @@ public enum SessionFsSqliteQueryType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionFsSqliteQueryType fromValue(String value) {
-        for (SessionFsSqliteQueryType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionFsSqliteQueryType value: " + value);
+        return WireJson.enumValue(values(), SessionFsSqliteQueryType::getValue, value, "SessionFsSqliteQueryType");
     }
 }

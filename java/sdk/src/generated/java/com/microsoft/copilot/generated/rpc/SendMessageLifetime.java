@@ -25,9 +25,6 @@ public enum SendMessageLifetime {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SendMessageLifetime fromValue(String value) {
-        for (SendMessageLifetime v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SendMessageLifetime value: " + value);
+        return WireJson.enumValue(values(), SendMessageLifetime::getValue, value, "SendMessageLifetime");
     }
 }

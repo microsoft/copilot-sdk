@@ -29,9 +29,6 @@ enum GitDiffChangeType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static GitDiffChangeType fromValue(String value) {
-        for (GitDiffChangeType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown GitDiffChangeType value: " + value);
+        return WireJson.enumValue(values(), GitDiffChangeType::getValue, value, "GitDiffChangeType");
     }
 }

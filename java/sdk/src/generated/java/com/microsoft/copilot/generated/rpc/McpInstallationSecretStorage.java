@@ -25,9 +25,6 @@ public enum McpInstallationSecretStorage {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpInstallationSecretStorage fromValue(String value) {
-        for (McpInstallationSecretStorage v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpInstallationSecretStorage value: " + value);
+        return WireJson.enumValue(values(), McpInstallationSecretStorage::getValue, value, "McpInstallationSecretStorage");
     }
 }

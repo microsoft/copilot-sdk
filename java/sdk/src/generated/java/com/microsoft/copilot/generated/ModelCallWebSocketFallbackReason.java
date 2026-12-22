@@ -31,9 +31,6 @@ public enum ModelCallWebSocketFallbackReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ModelCallWebSocketFallbackReason fromValue(String value) {
-        for (ModelCallWebSocketFallbackReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ModelCallWebSocketFallbackReason value: " + value);
+        return WireJson.enumValue(values(), ModelCallWebSocketFallbackReason::getValue, value, "ModelCallWebSocketFallbackReason");
     }
 }

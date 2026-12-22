@@ -27,9 +27,6 @@ public enum WorkspaceDiffMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static WorkspaceDiffMode fromValue(String value) {
-        for (WorkspaceDiffMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown WorkspaceDiffMode value: " + value);
+        return WireJson.enumValue(values(), WorkspaceDiffMode::getValue, value, "WorkspaceDiffMode");
     }
 }

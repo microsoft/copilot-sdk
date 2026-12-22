@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionLimitPredictionApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -53,9 +51,7 @@ public final class SessionLimitPredictionApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionLimitPredictionResult> predict(SessionLimitPredictionPredictParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = params == null ? MAPPER.createObjectNode() : MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.limitPrediction.predict", _p, SessionLimitPredictionResult.class);
+        return caller.invoke("session.limitPrediction.predict", RpcMapper.optionalSessionParams(params, this.sessionId), SessionLimitPredictionResult.class);
     }
 
 }

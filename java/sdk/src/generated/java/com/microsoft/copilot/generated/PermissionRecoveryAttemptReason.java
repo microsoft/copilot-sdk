@@ -35,9 +35,6 @@ public enum PermissionRecoveryAttemptReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static PermissionRecoveryAttemptReason fromValue(String value) {
-        for (PermissionRecoveryAttemptReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown PermissionRecoveryAttemptReason value: " + value);
+        return WireJson.enumValue(values(), PermissionRecoveryAttemptReason::getValue, value, "PermissionRecoveryAttemptReason");
     }
 }

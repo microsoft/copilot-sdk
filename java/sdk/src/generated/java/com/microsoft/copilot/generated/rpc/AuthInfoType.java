@@ -39,9 +39,6 @@ public enum AuthInfoType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AuthInfoType fromValue(String value) {
-        for (AuthInfoType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AuthInfoType value: " + value);
+        return WireJson.enumValue(values(), AuthInfoType::getValue, value, "AuthInfoType");
     }
 }

@@ -34,9 +34,6 @@ public enum SensitivityLabelOutcome {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SensitivityLabelOutcome fromValue(String value) {
-        for (SensitivityLabelOutcome v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SensitivityLabelOutcome value: " + value);
+        return WireJson.enumValue(values(), SensitivityLabelOutcome::getValue, value, "SensitivityLabelOutcome");
     }
 }

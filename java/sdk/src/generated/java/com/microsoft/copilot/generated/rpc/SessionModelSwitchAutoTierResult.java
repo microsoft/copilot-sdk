@@ -190,20 +190,9 @@ public record SessionModelSwitchAutoTierResult(
         @Override
         public SessionModelSwitchAutoTierResult deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(SessionModelSwitchAutoTierResult.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("pendingAutoTier") && tree.get("pendingAutoTier").isNull()) $explicitNulls.add("pendingAutoTier");
-            if (tree.has("activatingAutoTier") && tree.get("activatingAutoTier").isNull()) $explicitNulls.add("activatingAutoTier");
-            if (tree.has("supersededAutoTier") && tree.get("supersededAutoTier").isNull()) $explicitNulls.add("supersededAutoTier");
-            return new SessionModelSwitchAutoTierResult(readProperty(context, tree, "status", new com.fasterxml.jackson.core.type.TypeReference<ModelSwitchAutoTierStatus>() {}), readProperty(context, tree, "effectiveAutoTier", new com.fasterxml.jackson.core.type.TypeReference<AutoTier>() {}), readProperty(context, tree, "effectiveFusionTier", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "pendingAutoTier", new com.fasterxml.jackson.core.type.TypeReference<AutoTier>() {}), readProperty(context, tree, "pendingFusionTier", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "activatingAutoTier", new com.fasterxml.jackson.core.type.TypeReference<AutoTier>() {}), readProperty(context, tree, "supersededAutoTier", new com.fasterxml.jackson.core.type.TypeReference<AutoTier>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, SessionModelSwitchAutoTierResult.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "pendingAutoTier", "activatingAutoTier", "supersededAutoTier");
+            return new SessionModelSwitchAutoTierResult(WireJson.readProperty(context, tree, "status", new com.fasterxml.jackson.core.type.TypeReference<ModelSwitchAutoTierStatus>() {}), WireJson.readProperty(context, tree, "effectiveAutoTier", new com.fasterxml.jackson.core.type.TypeReference<AutoTier>() {}), WireJson.readProperty(context, tree, "effectiveFusionTier", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "pendingAutoTier", new com.fasterxml.jackson.core.type.TypeReference<AutoTier>() {}), WireJson.readProperty(context, tree, "pendingFusionTier", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "activatingAutoTier", new com.fasterxml.jackson.core.type.TypeReference<AutoTier>() {}), WireJson.readProperty(context, tree, "supersededAutoTier", new com.fasterxml.jackson.core.type.TypeReference<AutoTier>() {}), $explicitNulls);
         }
     }
 }

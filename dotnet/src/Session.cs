@@ -3013,19 +3013,24 @@ public sealed partial class CopilotSession : IAsyncDisposable
     {
         ThrowIfDisposed();
 
-        var response = await InvokeRpcAsync<GetMessagesResponse>(
+        var response = await InvokeRpcAsync<JsonElement>(
             "session.getMessages", [new GetMessagesRequest { SessionId = SessionId }], cancellationToken);
 
-        if (response.Events.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null)
+        if (response.ValueKind != JsonValueKind.Object)
+        {
+            throw new JsonException("Expected a session history response object.");
+        }
+
+        if (!response.TryGetProperty("events"u8, out var events) || events.ValueKind == JsonValueKind.Null)
         {
             return null;
         }
-        if (response.Events.ValueKind != JsonValueKind.Array)
+        if (events.ValueKind != JsonValueKind.Array)
         {
             throw new JsonException("Expected session events to be a JSON array.");
         }
 
-        return response.Events;
+        return events;
     }
 
     /// <summary>
@@ -3541,11 +3546,6 @@ public sealed partial class CopilotSession : IAsyncDisposable
         public string SessionId { get; init; } = string.Empty;
     }
 
-    internal record GetMessagesResponse
-    {
-        public JsonElement Events { get; init; }
-    }
-
     internal record SessionAbortRequest
     {
         public string SessionId { get; init; } = string.Empty;
@@ -3584,7 +3584,6 @@ public sealed partial class CopilotSession : IAsyncDisposable
     [JsonSerializable(typeof(ExitPlanModeResult))]
     [JsonSerializable(typeof(float))]
     [JsonSerializable(typeof(GetMessagesRequest))]
-    [JsonSerializable(typeof(GetMessagesResponse))]
     [JsonSerializable(typeof(List<string>))]
     [JsonSerializable(typeof(PostToolUseFailureHookInput))]
     [JsonSerializable(typeof(PostToolUseFailureHookOutput))]

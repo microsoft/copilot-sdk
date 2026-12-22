@@ -30,9 +30,6 @@ public enum ManagedSettingsDiagnosticSeverity {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ManagedSettingsDiagnosticSeverity fromValue(String value) {
-        for (ManagedSettingsDiagnosticSeverity v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ManagedSettingsDiagnosticSeverity value: " + value);
+        return WireJson.enumValue(values(), ManagedSettingsDiagnosticSeverity::getValue, value, "ManagedSettingsDiagnosticSeverity");
     }
 }

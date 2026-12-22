@@ -25,9 +25,6 @@ public enum InstructionUpdateFallback {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static InstructionUpdateFallback fromValue(String value) {
-        for (InstructionUpdateFallback v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown InstructionUpdateFallback value: " + value);
+        return WireJson.enumValue(values(), InstructionUpdateFallback::getValue, value, "InstructionUpdateFallback");
     }
 }

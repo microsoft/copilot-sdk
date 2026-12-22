@@ -13,7 +13,7 @@ package com.microsoft.copilot.generated.rpc;
  * @since 1.0.0
  */
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
-public enum ProviderQuotaObservationKind {
+enum ProviderQuotaObservationKind {
     /** The {@code account_snapshot} variant. */
     ACCOUNT_SNAPSHOT("account_snapshot"),
     /** The {@code admission_state} variant. */
@@ -25,9 +25,6 @@ public enum ProviderQuotaObservationKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ProviderQuotaObservationKind fromValue(String value) {
-        for (ProviderQuotaObservationKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ProviderQuotaObservationKind value: " + value);
+        return WireJson.enumValue(values(), ProviderQuotaObservationKind::getValue, value, "ProviderQuotaObservationKind");
     }
 }

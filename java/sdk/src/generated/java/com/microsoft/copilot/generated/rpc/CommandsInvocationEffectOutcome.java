@@ -30,9 +30,6 @@ enum CommandsInvocationEffectOutcome {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CommandsInvocationEffectOutcome fromValue(String value) {
-        for (CommandsInvocationEffectOutcome v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CommandsInvocationEffectOutcome value: " + value);
+        return WireJson.enumValue(values(), CommandsInvocationEffectOutcome::getValue, value, "CommandsInvocationEffectOutcome");
     }
 }

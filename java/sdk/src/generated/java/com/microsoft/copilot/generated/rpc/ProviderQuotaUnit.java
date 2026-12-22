@@ -13,7 +13,7 @@ package com.microsoft.copilot.generated.rpc;
  * @since 1.0.0
  */
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
-public enum ProviderQuotaUnit {
+enum ProviderQuotaUnit {
     /** The {@code ai_credits} variant. */
     AI_CREDITS("ai_credits"),
     /** The {@code requests} variant. */
@@ -29,9 +29,6 @@ public enum ProviderQuotaUnit {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ProviderQuotaUnit fromValue(String value) {
-        for (ProviderQuotaUnit v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ProviderQuotaUnit value: " + value);
+        return WireJson.enumValue(values(), ProviderQuotaUnit::getValue, value, "ProviderQuotaUnit");
     }
 }

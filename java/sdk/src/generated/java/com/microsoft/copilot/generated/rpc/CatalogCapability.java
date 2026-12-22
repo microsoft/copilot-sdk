@@ -63,9 +63,6 @@ public enum CatalogCapability {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogCapability fromValue(String value) {
-        for (CatalogCapability v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogCapability value: " + value);
+        return WireJson.enumValue(values(), CatalogCapability::getValue, value, "CatalogCapability");
     }
 }

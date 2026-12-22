@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionSandboxApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -84,9 +82,7 @@ public final class SessionSandboxApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionSandboxResetSessionChoicesResult> resetSessionChoices(SessionSandboxResetSessionChoicesParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.sandbox.resetSessionChoices", _p, SessionSandboxResetSessionChoicesResult.class);
+        return caller.invoke("session.sandbox.resetSessionChoices", RpcMapper.sessionParams(params, this.sessionId), SessionSandboxResetSessionChoicesResult.class);
     }
 
     /**
@@ -100,9 +96,7 @@ public final class SessionSandboxApi {
      */
     @CopilotExperimental
     CompletableFuture<SandboxInvokeOwnedResult> invokeOwned(SessionSandboxInvokeOwnedParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.sandbox.invokeOwned", _p, SandboxInvokeOwnedResult.class);
+        return caller.invoke("session.sandbox.invokeOwned", RpcMapper.sessionParams(params, this.sessionId), SandboxInvokeOwnedResult.class);
     }
 
     /**
@@ -127,9 +121,7 @@ public final class SessionSandboxApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionSandboxDisableForSessionResult> disableForSession(SessionSandboxDisableForSessionParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.sandbox.disableForSession", _p, SessionSandboxDisableForSessionResult.class);
+        return caller.invoke("session.sandbox.disableForSession", RpcMapper.sessionParams(params, this.sessionId), SessionSandboxDisableForSessionResult.class);
     }
 
     /**
@@ -143,9 +135,7 @@ public final class SessionSandboxApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionSandboxGrantPathForRequestResult> grantPathForRequest(SessionSandboxGrantPathForRequestParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.sandbox.grantPathForRequest", _p, SessionSandboxGrantPathForRequestResult.class);
+        return caller.invoke("session.sandbox.grantPathForRequest", RpcMapper.sessionParams(params, this.sessionId), SessionSandboxGrantPathForRequestResult.class);
     }
 
     /**
@@ -159,9 +149,7 @@ public final class SessionSandboxApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionSandboxGrantPathWithoutRerunForRequestResult> grantPathWithoutRerunForRequest(SessionSandboxGrantPathWithoutRerunForRequestParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.sandbox.grantPathWithoutRerunForRequest", _p, SessionSandboxGrantPathWithoutRerunForRequestResult.class);
+        return caller.invoke("session.sandbox.grantPathWithoutRerunForRequest", RpcMapper.sessionParams(params, this.sessionId), SessionSandboxGrantPathWithoutRerunForRequestResult.class);
     }
 
     /**
@@ -186,9 +174,7 @@ public final class SessionSandboxApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionSandboxGetRemoteMcpEgressResult> getRemoteMcpEgress(SessionSandboxGetRemoteMcpEgressParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.sandbox.getRemoteMcpEgress", _p, SessionSandboxGetRemoteMcpEgressResult.class);
+        return caller.invoke("session.sandbox.getRemoteMcpEgress", RpcMapper.sessionParams(params, this.sessionId), SessionSandboxGetRemoteMcpEgressResult.class);
     }
 
 }

@@ -31,9 +31,6 @@ public enum CompletionReceiptToolStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CompletionReceiptToolStatus fromValue(String value) {
-        for (CompletionReceiptToolStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CompletionReceiptToolStatus value: " + value);
+        return WireJson.enumValue(values(), CompletionReceiptToolStatus::getValue, value, "CompletionReceiptToolStatus");
     }
 }

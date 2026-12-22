@@ -36,9 +36,6 @@ public enum UIEphemeralQueryPhase {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static UIEphemeralQueryPhase fromValue(String value) {
-        for (UIEphemeralQueryPhase v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown UIEphemeralQueryPhase value: " + value);
+        return WireJson.enumValue(values(), UIEphemeralQueryPhase::getValue, value, "UIEphemeralQueryPhase");
     }
 }

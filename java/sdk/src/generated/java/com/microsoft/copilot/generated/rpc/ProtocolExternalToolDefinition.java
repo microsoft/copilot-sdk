@@ -52,7 +52,7 @@ normal tool selection. `explicit` makes the tool available only to custom
 agents whose `tools` list names it. This controls model-visible exposure,
 not permission to execute the tool. */
     @JsonProperty("exposure") ProtocolExternalToolExposure exposure,
-    /** Whether the tool executes commands in a terminal. */
+    /** Whether a successful call to the tool ends the current agent turn. With responseFormat, a successful call normally continues the turn with tools disabled to produce the structured response instead. A failed, denied or timed-out call leaves the turn running. */
     @JsonProperty("isTerminal") Boolean isTerminal,
     /** Whether repeating a call with the same arguments has no additional effect
 beyond the first call, as is true of any tool without side effects. Hosts

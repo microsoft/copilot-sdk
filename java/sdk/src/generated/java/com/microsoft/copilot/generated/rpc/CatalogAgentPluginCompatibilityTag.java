@@ -27,9 +27,6 @@ public enum CatalogAgentPluginCompatibilityTag {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogAgentPluginCompatibilityTag fromValue(String value) {
-        for (CatalogAgentPluginCompatibilityTag v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogAgentPluginCompatibilityTag value: " + value);
+        return WireJson.enumValue(values(), CatalogAgentPluginCompatibilityTag::getValue, value, "CatalogAgentPluginCompatibilityTag");
     }
 }

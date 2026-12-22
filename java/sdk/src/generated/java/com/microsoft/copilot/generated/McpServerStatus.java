@@ -35,9 +35,6 @@ public enum McpServerStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpServerStatus fromValue(String value) {
-        for (McpServerStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpServerStatus value: " + value);
+        return WireJson.enumValue(values(), McpServerStatus::getValue, value, "McpServerStatus");
     }
 }

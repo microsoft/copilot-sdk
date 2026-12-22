@@ -18,9 +18,6 @@ public enum CommandsInvocationOrigin {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CommandsInvocationOrigin fromValue(String value) {
-        for (CommandsInvocationOrigin v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CommandsInvocationOrigin value: " + value);
+        return WireJson.enumValue(values(), CommandsInvocationOrigin::getValue, value, "CommandsInvocationOrigin");
     }
 }

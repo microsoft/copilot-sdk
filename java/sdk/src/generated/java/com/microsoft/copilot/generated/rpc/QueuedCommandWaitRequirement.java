@@ -28,9 +28,6 @@ enum QueuedCommandWaitRequirement {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static QueuedCommandWaitRequirement fromValue(String value) {
-        for (QueuedCommandWaitRequirement v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown QueuedCommandWaitRequirement value: " + value);
+        return WireJson.enumValue(values(), QueuedCommandWaitRequirement::getValue, value, "QueuedCommandWaitRequirement");
     }
 }

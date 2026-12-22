@@ -55,6 +55,8 @@ export type {
     AuthValidationError,
     AuthValidationErrors,
     LoginProviderKind,
+    QuotaCachePolicy,
+    SessionAccountGetQuotaRequest,
 } from "./generated/rpc.js";
 export type {
     AgentFileLocation,

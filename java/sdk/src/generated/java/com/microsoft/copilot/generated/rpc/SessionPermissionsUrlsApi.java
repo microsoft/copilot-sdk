@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionPermissionsUrlsApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ public final class SessionPermissionsUrlsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPermissionsUrlsSetUnrestrictedModeResult> setUnrestrictedMode(SessionPermissionsUrlsSetUnrestrictedModeParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.urls.setUnrestrictedMode", _p, SessionPermissionsUrlsSetUnrestrictedModeResult.class);
+        return caller.invoke("session.permissions.urls.setUnrestrictedMode", RpcMapper.sessionParams(params, this.sessionId), SessionPermissionsUrlsSetUnrestrictedModeResult.class);
     }
 
 }

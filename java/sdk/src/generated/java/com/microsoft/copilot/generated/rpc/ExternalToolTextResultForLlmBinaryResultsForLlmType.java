@@ -25,9 +25,6 @@ public enum ExternalToolTextResultForLlmBinaryResultsForLlmType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ExternalToolTextResultForLlmBinaryResultsForLlmType fromValue(String value) {
-        for (ExternalToolTextResultForLlmBinaryResultsForLlmType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ExternalToolTextResultForLlmBinaryResultsForLlmType value: " + value);
+        return WireJson.enumValue(values(), ExternalToolTextResultForLlmBinaryResultsForLlmType::getValue, value, "ExternalToolTextResultForLlmBinaryResultsForLlmType");
     }
 }

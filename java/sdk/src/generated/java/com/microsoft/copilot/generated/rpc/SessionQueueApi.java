@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionQueueApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -62,9 +60,7 @@ public final class SessionQueueApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionQueueMoveItemResult> moveItem(SessionQueueMoveItemParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.queue.moveItem", _p, SessionQueueMoveItemResult.class);
+        return caller.invoke("session.queue.moveItem", RpcMapper.sessionParams(params, this.sessionId), SessionQueueMoveItemResult.class);
     }
 
     /**
@@ -78,9 +74,7 @@ public final class SessionQueueApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionQueueInsertAtResult> insertAt(SessionQueueInsertAtParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.queue.insertAt", _p, SessionQueueInsertAtResult.class);
+        return caller.invoke("session.queue.insertAt", RpcMapper.sessionParams(params, this.sessionId), SessionQueueInsertAtResult.class);
     }
 
     /**
@@ -94,9 +88,7 @@ public final class SessionQueueApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionQueueRemoveAtResult> removeAt(SessionQueueRemoveAtParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.queue.removeAt", _p, SessionQueueRemoveAtResult.class);
+        return caller.invoke("session.queue.removeAt", RpcMapper.sessionParams(params, this.sessionId), SessionQueueRemoveAtResult.class);
     }
 
     /**
@@ -110,9 +102,7 @@ public final class SessionQueueApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionQueueUpdateTextResult> updateText(SessionQueueUpdateTextParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.queue.updateText", _p, SessionQueueUpdateTextResult.class);
+        return caller.invoke("session.queue.updateText", RpcMapper.sessionParams(params, this.sessionId), SessionQueueUpdateTextResult.class);
     }
 
     /**
@@ -126,9 +116,7 @@ public final class SessionQueueApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionQueueWithdrawMessageResult> withdrawMessage(SessionQueueWithdrawMessageParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.queue.withdrawMessage", _p, SessionQueueWithdrawMessageResult.class);
+        return caller.invoke("session.queue.withdrawMessage", RpcMapper.sessionParams(params, this.sessionId), SessionQueueWithdrawMessageResult.class);
     }
 
     /**
@@ -142,9 +130,7 @@ public final class SessionQueueApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionQueueAppendSteeringResult> appendSteering(SessionQueueAppendSteeringParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.queue.appendSteering", _p, SessionQueueAppendSteeringResult.class);
+        return caller.invoke("session.queue.appendSteering", RpcMapper.sessionParams(params, this.sessionId), SessionQueueAppendSteeringResult.class);
     }
 
     /**
@@ -158,9 +144,7 @@ public final class SessionQueueApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionQueueDuplicateAtResult> duplicateAt(SessionQueueDuplicateAtParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.queue.duplicateAt", _p, SessionQueueDuplicateAtResult.class);
+        return caller.invoke("session.queue.duplicateAt", RpcMapper.sessionParams(params, this.sessionId), SessionQueueDuplicateAtResult.class);
     }
 
     /**
@@ -174,9 +158,7 @@ public final class SessionQueueApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> setDrainPaused(SessionQueueSetDrainPausedParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.queue.setDrainPaused", _p, Void.class);
+        return caller.invoke("session.queue.setDrainPaused", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -190,9 +172,7 @@ public final class SessionQueueApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionQueueSendNowResult> sendNow(SessionQueueSendNowParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.queue.sendNow", _p, SessionQueueSendNowResult.class);
+        return caller.invoke("session.queue.sendNow", RpcMapper.sessionParams(params, this.sessionId), SessionQueueSendNowResult.class);
     }
 
     /**
@@ -217,9 +197,7 @@ public final class SessionQueueApi {
      */
     @CopilotExperimental
     CompletableFuture<QueueBeginDeferredIdleDrainResult> beginDeferredIdleDrain(SessionQueueBeginDeferredIdleDrainParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.queue.beginDeferredIdleDrain", _p, QueueBeginDeferredIdleDrainResult.class);
+        return caller.invoke("session.queue.beginDeferredIdleDrain", RpcMapper.sessionParams(params, this.sessionId), QueueBeginDeferredIdleDrainResult.class);
     }
 
     /**
@@ -233,9 +211,7 @@ public final class SessionQueueApi {
      */
     @CopilotExperimental
     CompletableFuture<QueueFinishDeferredIdleDrainResult> finishDeferredIdleDrain(SessionQueueFinishDeferredIdleDrainParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.queue.finishDeferredIdleDrain", _p, QueueFinishDeferredIdleDrainResult.class);
+        return caller.invoke("session.queue.finishDeferredIdleDrain", RpcMapper.sessionParams(params, this.sessionId), QueueFinishDeferredIdleDrainResult.class);
     }
 
     /**
@@ -249,9 +225,7 @@ public final class SessionQueueApi {
      */
     @CopilotExperimental
     CompletableFuture<Void> deferSessionIdle(SessionQueueDeferSessionIdleParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.queue.deferSessionIdle", _p, Void.class);
+        return caller.invoke("session.queue.deferSessionIdle", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -287,9 +261,7 @@ public final class SessionQueueApi {
      */
     @CopilotExperimental
     CompletableFuture<QueueRemoveMostRecentResult> consumeSystemNotifications(SessionQueueConsumeSystemNotificationsParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.queue.consumeSystemNotifications", _p, QueueRemoveMostRecentResult.class);
+        return caller.invoke("session.queue.consumeSystemNotifications", RpcMapper.sessionParams(params, this.sessionId), QueueRemoveMostRecentResult.class);
     }
 
     /**

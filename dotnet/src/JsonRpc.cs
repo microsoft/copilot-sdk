@@ -1373,7 +1373,9 @@ internal sealed partial class JsonRpc : IDisposable
         public void CompleteResult(JsonElement result, JsonSerializerOptions options) =>
             TrySetResult(result.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined
                 ? default!
-                : (T)result.Deserialize(options.GetTypeInfo(typeof(T)))!);
+                : typeof(T) == typeof(JsonElement)
+                    ? (T)(object)result.Clone()
+                    : (T)result.Deserialize(options.GetTypeInfo(typeof(T)))!);
     }
 
     private sealed class IncomingRequestCancellation : IDisposable

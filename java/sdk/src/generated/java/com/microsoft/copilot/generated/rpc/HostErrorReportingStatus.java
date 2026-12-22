@@ -32,9 +32,6 @@ public enum HostErrorReportingStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static HostErrorReportingStatus fromValue(String value) {
-        for (HostErrorReportingStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown HostErrorReportingStatus value: " + value);
+        return WireJson.enumValue(values(), HostErrorReportingStatus::getValue, value, "HostErrorReportingStatus");
     }
 }

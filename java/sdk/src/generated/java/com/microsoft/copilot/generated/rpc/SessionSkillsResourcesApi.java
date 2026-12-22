@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 final class SessionSkillsResourcesApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ final class SessionSkillsResourcesApi {
      */
     @CopilotExperimental
     CompletableFuture<SkillResourceInstallResult> install(SessionSkillsResourcesInstallParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.skills.resources.install", _p, SkillResourceInstallResult.class);
+        return caller.invoke("session.skills.resources.install", RpcMapper.sessionParams(params, this.sessionId), SkillResourceInstallResult.class);
     }
 
     /**
@@ -56,9 +52,7 @@ final class SessionSkillsResourcesApi {
      */
     @CopilotExperimental
     CompletableFuture<SkillResourceRemoveResult> remove(SessionSkillsResourcesRemoveParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.skills.resources.remove", _p, SkillResourceRemoveResult.class);
+        return caller.invoke("session.skills.resources.remove", RpcMapper.sessionParams(params, this.sessionId), SkillResourceRemoveResult.class);
     }
 
 }

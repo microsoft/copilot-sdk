@@ -27,9 +27,6 @@ public enum SessionFsSqliteTransactionErrorClass {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionFsSqliteTransactionErrorClass fromValue(String value) {
-        for (SessionFsSqliteTransactionErrorClass v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionFsSqliteTransactionErrorClass value: " + value);
+        return WireJson.enumValue(values(), SessionFsSqliteTransactionErrorClass::getValue, value, "SessionFsSqliteTransactionErrorClass");
     }
 }

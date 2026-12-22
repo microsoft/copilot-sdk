@@ -34,9 +34,6 @@ enum SettingsEditOperation {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SettingsEditOperation fromValue(String value) {
-        for (SettingsEditOperation v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SettingsEditOperation value: " + value);
+        return WireJson.enumValue(values(), SettingsEditOperation::getValue, value, "SettingsEditOperation");
     }
 }

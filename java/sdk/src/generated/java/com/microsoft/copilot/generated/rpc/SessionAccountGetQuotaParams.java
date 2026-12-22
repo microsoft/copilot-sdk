@@ -10,77 +10,70 @@ package com.microsoft.copilot.generated.rpc;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.microsoft.copilot.CopilotExperimental;
 
 /**
- * A pending session quota warning, consumed once by takeWarnings.
+ * Read quota using the session's current account.
  *
+ * @apiNote This method is experimental and may change in a future version.
  * @since 1.0.0
  */
+@CopilotExperimental
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record QuotaWarningProjection(
-    /** Existing warning category. */
-    @JsonProperty("warningType") String warningType,
-    /** User-facing warning text. */
-    @JsonProperty("message") String message,
-    /** Related account or upgrade link. */
-    @JsonProperty("url") String url
+public record SessionAccountGetQuotaParams(
+    /** Target session identifier */
+    @JsonProperty("sessionId") String sessionId,
+    /** Omit to reuse recent readings and fetch missing or stale data. */
+    @JsonProperty("cachePolicy") QuotaCachePolicy cachePolicy
 ) {
 
     /**
      * Creates a record positionally.
      * Use {@link #builder()} for named construction.
      */
-    public QuotaWarningProjection {}
+    public SessionAccountGetQuotaParams {}
 
     /**
      * Returns a named builder.
      * @return a new builder
      * @since 2.0.0
      */
+    @com.microsoft.copilot.CopilotExperimental
     public static Builder builder() { return new Builder(); }
 
     /**
      * Named construction for this record.
      * @since 2.0.0
      */
+    @com.microsoft.copilot.CopilotExperimental
     public static final class Builder {
         private Builder() {}
-        private String warningType;
-        private String message;
-        private String url;
+        private String sessionId;
+        private QuotaCachePolicy cachePolicy;
 
         /**
-         * Sets the {@code warningType} property.
+         * Sets the {@code sessionId} property.
          * @param value the property value
          * @return this builder
          * @since 2.0.0
          */
-        public Builder warningType(String value) {
-            this.warningType = value;
+        @com.microsoft.copilot.CopilotExperimental
+        public Builder sessionId(String value) {
+            this.sessionId = value;
             return this;
         }
 
         /**
-         * Sets the {@code message} property.
+         * Sets the {@code cachePolicy} property.
          * @param value the property value
          * @return this builder
          * @since 2.0.0
          */
-        public Builder message(String value) {
-            this.message = value;
-            return this;
-        }
-
-        /**
-         * Sets the {@code url} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
-         */
-        public Builder url(String value) {
-            this.url = value;
+        @com.microsoft.copilot.CopilotExperimental
+        public Builder cachePolicy(QuotaCachePolicy value) {
+            this.cachePolicy = value;
             return this;
         }
 
@@ -90,10 +83,8 @@ public record QuotaWarningProjection(
          * @throws IllegalStateException if a required property is missing
          * @since 2.0.0
          */
-        public QuotaWarningProjection build() {
-            if (warningType == null) throw new IllegalStateException("Missing required property: warningType");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new QuotaWarningProjection(warningType, message, url);
+        public SessionAccountGetQuotaParams build() {
+            return new SessionAccountGetQuotaParams(sessionId, cachePolicy);
         }
     }
 }

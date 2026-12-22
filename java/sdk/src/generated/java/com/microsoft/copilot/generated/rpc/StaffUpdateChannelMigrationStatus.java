@@ -31,9 +31,6 @@ enum StaffUpdateChannelMigrationStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static StaffUpdateChannelMigrationStatus fromValue(String value) {
-        for (StaffUpdateChannelMigrationStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown StaffUpdateChannelMigrationStatus value: " + value);
+        return WireJson.enumValue(values(), StaffUpdateChannelMigrationStatus::getValue, value, "StaffUpdateChannelMigrationStatus");
     }
 }

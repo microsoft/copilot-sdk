@@ -25,9 +25,6 @@ public enum ModelCallFailureBadRequestKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ModelCallFailureBadRequestKind fromValue(String value) {
-        for (ModelCallFailureBadRequestKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ModelCallFailureBadRequestKind value: " + value);
+        return WireJson.enumValue(values(), ModelCallFailureBadRequestKind::getValue, value, "ModelCallFailureBadRequestKind");
     }
 }

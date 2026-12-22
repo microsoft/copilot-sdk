@@ -154,7 +154,6 @@ namespace Microsoft.Copilot;
 [JsonDerivedType(typeof(SessionPermissionRecoveryEvent), "session.permission_recovery")]
 [JsonDerivedType(typeof(SessionPermissionsChangedEvent), "session.permissions_changed")]
 [JsonDerivedType(typeof(SessionPlanChangedEvent), "session.plan_changed")]
-[JsonDerivedType(typeof(SessionQuotaObservationEvent), "session.quota_observation")]
 [JsonDerivedType(typeof(SessionRemoteSteerableChangedEvent), "session.remote_steerable_changed")]
 [JsonDerivedType(typeof(SessionResumeEvent), "session.resume")]
 [JsonDerivedType(typeof(SessionSandboxStateChangedEvent), "session.sandbox_state_changed")]
@@ -539,8 +538,6 @@ internal sealed partial class SessionEventJsonConverter : JsonConverter<SessionE
                     return SessionEventsJsonContext.Default.SessionAutopilotStoppedEvent;
                 if (type.SequenceEqual("session.extensions_loaded"u8))
                     return SessionEventsJsonContext.Default.SessionExtensionsLoadedEvent;
-                if (type.SequenceEqual("session.quota_observation"u8))
-                    return SessionEventsJsonContext.Default.SessionQuotaObservationEvent;
                 break;
             case 26:
                 if (type.SequenceEqual("auto_mode_recovery.outcome"u8))
@@ -1377,20 +1374,6 @@ public sealed partial class SessionUsageCheckpointEvent : SessionEvent
     /// <summary>The <c>session.usage_checkpoint</c> event payload.</summary>
     [JsonPropertyName("data")]
     public required SessionUsageCheckpointData Data { get; set; }
-}
-
-/// <summary>A provider-owned quota observation, distinct from per-call usage and charge accounting.</summary>
-/// <remarks>Represents the <c>session.quota_observation</c> event.</remarks>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed partial class SessionQuotaObservationEvent : SessionEvent
-{
-    /// <inheritdoc />
-    [JsonIgnore]
-    public override string Type => "session.quota_observation";
-
-    /// <summary>The <c>session.quota_observation</c> event payload.</summary>
-    [JsonPropertyName("data")]
-    public required SessionQuotaObservationData Data { get; set; }
 }
 
 /// <summary>A provider-reported sensitivity label observation for one model request. Each observation describes only its own request; it neither sets nor clears a session-level label.</summary>
@@ -4502,15 +4485,6 @@ public sealed partial class SessionUsageCheckpointData
     public IDictionary<string, long>? UsageAccountingWatermarks { get; set; }
 }
 
-/// <summary>A provider-owned quota observation, distinct from per-call usage and charge accounting.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed partial class SessionQuotaObservationData
-{
-    /// <summary>The admitted provider's state observation. Admission balances and percentages remain absent; separate monthly usage may report its own amount and cycle.</summary>
-    [JsonPropertyName("observation")]
-    public required ProviderQuotaState Observation { get; set; }
-}
-
 /// <summary>A provider-reported sensitivity label observation for one model request. Each observation describes only its own request; it neither sets nor clears a session-level label.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 public sealed partial class SessionSensitivityLabelObservationData
@@ -6497,7 +6471,18 @@ public sealed partial class AssistantUsageData
     [JsonPropertyName("providerType")]
     internal string? ProviderType { get; set; }
 
-    /// <summary>Per-quota resource usage snapshots, keyed by quota identifier.</summary>
+    /// <summary>Updated account quota after merging this response's quota information. Omitted when the response reports no quota.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("quota")]
+    public Quota? Quota { get; set; }
+
+    /// <summary>Deprecated: use quota.meters for allowances or quota.details.snapshots for GitHub Copilot budgets. This map contains only this response's Copilot snapshots.</summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+#if NET
+    [Obsolete("use quota.meters for allowances or quota.details.snapshots for GitHub Copilot budgets. This map contains only this response's Copilot snapshots.", DiagnosticId = "MCPSDK001")]
+#else
+    [Obsolete("use quota.meters for allowances or quota.details.snapshots for GitHub Copilot budgets. This map contains only this response's Copilot snapshots.")]
+#endif
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     [JsonInclude]
     [JsonPropertyName("quotaSnapshots")]
@@ -6999,7 +6984,18 @@ public sealed partial class ModelCallFailureData
     [JsonPropertyName("providerType")]
     internal string? ProviderType { get; set; }
 
-    /// <summary>Per-quota usage snapshots parsed from the failed response's quota headers, keyed by quota identifier. Present when the error response carried quota headers (e.g. a 402 once the additional spend limit is reached) so the UI can refresh the quota display on failure.</summary>
+    /// <summary>Updated account quota after merging this failed response's quota information. Omitted when the response reports no quota.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("quota")]
+    public Quota? Quota { get; set; }
+
+    /// <summary>Deprecated: use quota.meters for allowances or quota.details.snapshots for GitHub Copilot budgets. This map contains only this response's Copilot snapshots.</summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+#if NET
+    [Obsolete("use quota.meters for allowances or quota.details.snapshots for GitHub Copilot budgets. This map contains only this response's Copilot snapshots.", DiagnosticId = "MCPSDK001")]
+#else
+    [Obsolete("use quota.meters for allowances or quota.details.snapshots for GitHub Copilot budgets. This map contains only this response's Copilot snapshots.")]
+#endif
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     [JsonInclude]
     [JsonPropertyName("quotaSnapshots")]
@@ -10595,198 +10591,6 @@ internal sealed partial class UsageCheckpointModelCacheState
     public required string ModelId { get; set; }
 }
 
-/// <summary>Authoritative budget measurements and policy metadata, independent of provider.</summary>
-/// <remarks>Nested data type for <c>ProviderQuotaBudgetMetadata</c>.</remarks>
-public sealed partial class ProviderQuotaBudgetMetadata
-{
-    /// <summary>Exact measured consumption in the budget's unit.</summary>
-    [JsonPropertyName("consumed")]
-    public required double Consumed { get; set; }
-
-    /// <summary>Exact budget entitlement, retaining incumbent fractional-unit compatibility.</summary>
-    [JsonPropertyName("entitlement")]
-    public required double Entitlement { get; set; }
-
-    /// <summary>Usage beyond entitlement, in the budget's unit.</summary>
-    [JsonPropertyName("overage")]
-    public required double Overage { get; set; }
-
-    /// <summary>Whether additional usage is allowed when the budget is exhausted.</summary>
-    [JsonPropertyName("overageAllowedWhenExhausted")]
-    public required bool OverageAllowedWhenExhausted { get; set; }
-
-    /// <summary>Optional additional-usage budget cap.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("overageLimit")]
-    public double? OverageLimit { get; set; }
-
-    /// <summary>Service-reported remaining percentage for authoritative budget presentation.</summary>
-    [JsonPropertyName("remainingPercentage")]
-    public required double RemainingPercentage { get; set; }
-
-    /// <summary>Reset instant in epoch milliseconds when this budget actually defines a window.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("resetAtEpochMs")]
-    public double? ResetAtEpochMs { get; set; }
-
-    /// <summary>Whether the reset instant is an estimate.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("resetEstimated")]
-    public bool? ResetEstimated { get; set; }
-
-    /// <summary>Whether this budget uses token-based billing.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("tokenBasedBilling")]
-    public bool? TokenBasedBilling { get; set; }
-
-    /// <summary>Whether the budget has unlimited entitlement.</summary>
-    [JsonPropertyName("unlimited")]
-    public required bool Unlimited { get; set; }
-
-    /// <summary>Whether service policy allows continued usage after exhaustion.</summary>
-    [JsonPropertyName("usageAllowedWhenExhausted")]
-    public required bool UsageAllowedWhenExhausted { get; set; }
-}
-
-/// <summary>An authoritative monthly usage reading for the observation's provider, account, and service.</summary>
-/// <remarks>Nested data type for <c>ProviderMonthlyUsage</c>.</remarks>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed partial class ProviderMonthlyUsage
-{
-    /// <summary>Nonnegative finite consumption reported by the service, preserving zero and fractions. Present only when state is available; never computed from tokens or balance differences.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("consumedQuantity")]
-    public double? ConsumedQuantity { get; set; }
-
-    /// <summary>Start of the service-reported monthly billing cycle, in UTC RFC 3339.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("cycleStart")]
-    public string? CycleStart { get; set; }
-
-    /// <summary>Service read time in UTC RFC 3339, not a ledger reconciliation watermark or confirmation of the latest inference charge.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("queriedAt")]
-    public string? QueriedAt { get; set; }
-
-    /// <summary>End of the service-reported monthly billing cycle, in UTC RFC 3339.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("resetOn")]
-    public string? ResetOn { get; set; }
-
-    /// <summary>Identity scope of the reading within its provider and service.</summary>
-    [JsonPropertyName("scope")]
-    public required ProviderMonthlyUsageScope Scope { get; set; }
-
-    /// <summary>Availability of monthly consumption. Missing or unavailable usage must never be interpreted as zero.</summary>
-    [JsonPropertyName("state")]
-    public required ProviderMonthlyUsageState State { get; set; }
-
-    /// <summary>Unit of consumedQuantity; independent of the parent observation's balance unit.</summary>
-    [JsonPropertyName("unit")]
-    public required ProviderQuotaUnit Unit { get; set; }
-}
-
-/// <summary>An account quota reading. Absence of a quantity is unknown, never zero.</summary>
-/// <remarks>Nested data type for <c>ProviderQuotaState</c>.</remarks>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed partial class ProviderQuotaState
-{
-    /// <summary>Whether the service permits access, independently of balance.</summary>
-    [JsonPropertyName("accessState")]
-    public required ProviderQuotaAccessState AccessState { get; set; }
-
-    /// <summary>Service error code or client acquisition category, separate from the business-state reason.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("acquisitionError")]
-    public string? AcquisitionError { get; set; }
-
-    /// <summary>Acquisition outcome. Unavailable/failed readings have no service verdict; access/capacity unavailable are compatibility placeholders only.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("acquisitionStatus")]
-    public ProviderQuotaAcquisitionStatus? AcquisitionStatus { get; set; }
-
-    /// <summary>Independently reported signed 64-bit available quantity. Zero does not override the service access/capacity verdict; omission and null are preserved.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("availableQuantity")]
-    public long? AvailableQuantity { get; set; }
-
-    /// <summary>Optional metadata for an authoritative budget. Advisory balances and admission-only observations do not populate this.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("budgetMetadata")]
-    public ProviderQuotaBudgetMetadata? BudgetMetadata { get; set; }
-
-    /// <summary>Service capacity state; missing quantities do not imply exhaustion.</summary>
-    [JsonPropertyName("capacityState")]
-    public required ProviderQuotaCapacityState CapacityState { get; set; }
-
-    /// <summary>Key for the backwards-compatible snapshots projection, when the authoritative budget supports that contract.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("compatibilityKey")]
-    public string? CompatibilityKey { get; set; }
-
-    /// <summary>Independently reported signed 64-bit entitlement. -1 is an unlimited sentinel, not a capacity-state rewrite; omission and null are preserved.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("entitledQuantity")]
-    public long? EntitledQuantity { get; set; }
-
-    /// <summary>Explicit service admission flag, when reported.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("hasQuota")]
-    public bool? HasQuota { get; set; }
-
-    /// <summary>HTTP status from acquisition, when available.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("httpStatus")]
-    public long? HttpStatus { get; set; }
-
-    /// <summary>Service-reported monthly consumption, independent of quota balances and per-call or session cost. Omitted when the service does not report monthly usage.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("monthlyUsage")]
-    public ProviderMonthlyUsage? MonthlyUsage { get; set; }
-
-    /// <summary>Whether this is a GET account reading or a pre-response admission observation. Observations are never merged across kinds.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("observationKind")]
-    public ProviderQuotaObservationKind? ObservationKind { get; set; }
-
-    /// <summary>When the runtime observed this reading, not a charge timestamp or guarantee that consumption has settled.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("observedAt")]
-    public string? ObservedAt { get; set; }
-
-    /// <summary>Provider/account whose service reported this state.</summary>
-    [JsonPropertyName("provider")]
-    public required ModelProviderRef Provider { get; set; }
-
-    /// <summary>Whether quantities are authoritative budget measurements, advisory balances, or absent. Only authoritative budgets support percentage presentation.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("quantityKind")]
-    public ProviderQuotaQuantityKind? QuantityKind { get; set; }
-
-    /// <summary>Service-owned quota identifier within this provider.</summary>
-    [JsonPropertyName("quotaId")]
-    public required string QuotaId { get; set; }
-
-    /// <summary>Service-reported explanation for the state.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("reason")]
-    public string? Reason { get; set; }
-
-    /// <summary>Service name owning this reading.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("service")]
-    public string? Service { get; set; }
-
-    /// <summary>Service-reported quota source.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    [JsonPropertyName("source")]
-    public string? Source { get; set; }
-
-    /// <summary>Unit of entitledQuantity and availableQuantity.</summary>
-    [JsonPropertyName("unit")]
-    public required ProviderQuotaUnit Unit { get; set; }
-}
-
 /// <summary>Why the provider could not determine a sensitivity label.</summary>
 /// <remarks>Nested data type for <c>SensitivityLabelFailure</c>.</remarks>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
@@ -12705,6 +12509,257 @@ public sealed partial class AssistantUsageCopilotUsage
     /// <summary>Total cost in nano-AI units for this request.</summary>
     [JsonPropertyName("totalNanoAiu")]
     public required double TotalNanoAiu { get; set; }
+}
+
+/// <summary>GitHub Copilot budget, usage, and reset information for one quota.</summary>
+/// <remarks>Nested data type for <c>CopilotQuotaSnapshot</c>.</remarks>
+public sealed partial class CopilotQuotaSnapshot
+{
+    /// <summary>Entitled quantity in this quota's units.</summary>
+    [JsonPropertyName("entitlementRequests")]
+    public required double EntitlementRequests { get; set; }
+
+    /// <summary>Whether the provider reports available quota.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("hasQuota")]
+    public bool? HasQuota { get; set; }
+
+    /// <summary>Whether the entitlement is unlimited.</summary>
+    [JsonPropertyName("isUnlimitedEntitlement")]
+    public required bool IsUnlimitedEntitlement { get; set; }
+
+    /// <summary>Additional usage in this quota's units.</summary>
+    [JsonPropertyName("overage")]
+    public required double Overage { get; set; }
+
+    /// <summary>Whether additional usage is allowed after quota exhaustion.</summary>
+    [JsonPropertyName("overageAllowedWithExhaustedQuota")]
+    public required bool OverageAllowedWithExhaustedQuota { get; set; }
+
+    /// <summary>Additional-usage budget cap, when provided.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("overageEntitlement")]
+    public double? OverageEntitlement { get; set; }
+
+    /// <summary>Percentage of the entitlement remaining.</summary>
+    [JsonPropertyName("remainingPercentage")]
+    public required double RemainingPercentage { get; set; }
+
+    /// <summary>Quota reset time in milliseconds since the Unix epoch, when known.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("resetDateEpochMs")]
+    public double? ResetDateEpochMs { get; set; }
+
+    /// <summary>Whether the reset time is estimated.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("resetDateEstimated")]
+    public bool? ResetDateEstimated { get; set; }
+
+    /// <summary>Whether this quota uses token-based billing.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("tokenBasedBilling")]
+    public bool? TokenBasedBilling { get; set; }
+
+    /// <summary>Whether usage is allowed after quota exhaustion.</summary>
+    [JsonPropertyName("usageAllowedWithExhaustedQuota")]
+    public required bool UsageAllowedWithExhaustedQuota { get; set; }
+
+    /// <summary>Consumed quantity in this quota's units.</summary>
+    [JsonPropertyName("usedRequests")]
+    public required double UsedRequests { get; set; }
+}
+
+/// <summary>GitHub Copilot budgets and usage limits.</summary>
+/// <remarks>The <c>copilot</c> variant of <see cref="QuotaDetails"/>.</remarks>
+public sealed partial class QuotaDetailsCopilot : QuotaDetails
+{
+    /// <inheritdoc />
+    [JsonIgnore]
+    public override string Provider => "copilot";
+
+    /// <summary>Current budgets keyed by quota identifier.</summary>
+    [JsonPropertyName("snapshots")]
+    public required IDictionary<string, CopilotQuotaSnapshot> Snapshots { get; set; }
+}
+
+/// <summary>Microsoft 365 Copilot enterprise quota and monthly AI credit usage. Omitted or null quantities are unknown.</summary>
+/// <remarks>Nested data type for <c>M365QuotaSnapshot</c>.</remarks>
+public sealed partial class M365QuotaSnapshot
+{
+    /// <summary>Access decision, for example allowed, denied or not_required.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("accessState")]
+    public string? AccessState { get; set; }
+
+    /// <summary>Remaining AI credits, including shared limits. -1 means no applicable cap limits the balance.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("availableQuantity")]
+    public long? AvailableQuantity { get; set; }
+
+    /// <summary>Capacity decision, for example available, exhausted or not_applicable.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("capacityState")]
+    public string? CapacityState { get; set; }
+
+    /// <summary>Month-to-date consumption, not the difference between entitlement and balance.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("consumedQuantity")]
+    public double? ConsumedQuantity { get; set; }
+
+    /// <summary>Monthly AI credit entitlement. -1 means the entitlement is uncapped.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("entitledQuantity")]
+    public long? EntitledQuantity { get; set; }
+
+    /// <summary>Whether the quota check passed, independently of the numeric balance.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("hasQuota")]
+    public bool? HasQuota { get; set; }
+
+    /// <summary>Explanation of the service decision.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("reason")]
+    public string? Reason { get; set; }
+
+    /// <summary>Metered service, for example CopilotCode.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("service")]
+    public string? Service { get; set; }
+
+    /// <summary>Quota source reported by Microsoft 365.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("source")]
+    public string? Source { get; set; }
+
+    /// <summary>Start of the UTC monthly reporting period, in ISO 8601 format.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("usageCycleStart")]
+    public string? UsageCycleStart { get; set; }
+
+    /// <summary>Time Microsoft 365 queried consumption, in ISO 8601 format.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("usageQueriedAt")]
+    public string? UsageQueriedAt { get; set; }
+
+    /// <summary>End of the reporting period in ISO 8601 format, not a guaranteed balance reset.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("usageResetOn")]
+    public string? UsageResetOn { get; set; }
+
+    /// <summary>Scope of consumption, for example user.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("usageScope")]
+    public string? UsageScope { get; set; }
+
+    /// <summary>Availability of usage reporting, for example available, no_policy or unavailable.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("usageState")]
+    public string? UsageState { get; set; }
+
+    /// <summary>Unit of consumedQuantity, for example ai_credits.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("usageUnit")]
+    public string? UsageUnit { get; set; }
+}
+
+/// <summary>Microsoft 365 Copilot AI credits.</summary>
+/// <remarks>The <c>m365</c> variant of <see cref="QuotaDetails"/>.</remarks>
+public sealed partial class QuotaDetailsM365 : QuotaDetails
+{
+    /// <inheritdoc />
+    [JsonIgnore]
+    public override string Provider => "m365";
+
+    /// <summary>Service error code or reason the quota snapshot could not be retrieved.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("acquisitionError")]
+    public string? AcquisitionError { get; set; }
+
+    /// <summary>Outcome of the last quota endpoint request, independent of the service's access decision.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("acquisitionStatus")]
+    public M365QuotaAcquisitionStatus? AcquisitionStatus { get; set; }
+
+    /// <summary>Last inference admission header. Usage predates the request and no balance is reported.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("admission")]
+    public M365QuotaSnapshot? Admission { get; set; }
+
+    /// <summary>HTTP status of the quota endpoint response.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("httpStatus")]
+    public long? HttpStatus { get; set; }
+
+    /// <summary>Identifier of the Microsoft 365 model provider for this account.</summary>
+    [JsonPropertyName("providerId")]
+    public required string ProviderId { get; set; }
+
+    /// <summary>Enterprise snapshot from the quota endpoint, when available.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("snapshot")]
+    public M365QuotaSnapshot? Snapshot { get; set; }
+}
+
+/// <summary>Quota information specific to the selected account's provider.</summary>
+/// <remarks>Polymorphic base type discriminated by <c>provider</c>.</remarks>
+[JsonPolymorphic(
+    TypeDiscriminatorPropertyName = "provider",
+    UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FallBackToBaseType)]
+[JsonDerivedType(typeof(QuotaDetailsCopilot), "copilot")]
+[JsonDerivedType(typeof(QuotaDetailsM365), "m365")]
+public partial class QuotaDetails
+{
+    /// <summary>The type discriminator.</summary>
+    [JsonPropertyName("provider")]
+    public virtual string Provider { get; set; } = string.Empty;
+}
+
+
+/// <summary>One provider-reported allowance, independent of whether the service permits access.</summary>
+/// <remarks>Nested data type for <c>QuotaMeter</c>.</remarks>
+public sealed partial class QuotaMeter
+{
+    /// <summary>Provider quota identifier, for example premium_interactions.</summary>
+    [JsonPropertyName("id")]
+    public required string Id { get; set; }
+
+    /// <summary>Percentage remaining, or null if unknown or unlimited.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    [JsonPropertyName("percentRemaining")]
+    public double? PercentRemaining { get; set; }
+
+    /// <summary>Reset time in ISO 8601 format, when reported.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("resetsAt")]
+    public string? ResetsAt { get; set; }
+
+    /// <summary>Whether the configured entitlement is uncapped. Shared limits may still constrain the balance.</summary>
+    [JsonPropertyName("unlimited")]
+    public required bool Unlimited { get; set; }
+
+    /// <summary>Display label for the window, such as "Weekly" or "Monthly".</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("windowDisplayName")]
+    public string? WindowDisplayName { get; set; }
+
+    /// <summary>Length of the quota window as an ISO 8601 duration, such as P1W or P1M. Does not imply a reset time.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("windowDuration")]
+    public string? WindowDuration { get; set; }
+}
+
+/// <summary>Current account quota, including the latest available readings from the provider.</summary>
+/// <remarks>Nested data type for <c>Quota</c>.</remarks>
+public sealed partial class Quota
+{
+    /// <summary>Provider-specific information, omitted when no readings are available.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("details")]
+    public QuotaDetails? Details { get; set; }
+
+    /// <summary>Known allowances. An empty list does not imply exhaustion.</summary>
+    [JsonPropertyName("meters")]
+    public required QuotaMeter[] Meters { get; set; }
 }
 
 /// <summary>Internal per-quota snapshot for assistant usage, including entitlement, consumed requests, overage, reset date, and remaining quota.</summary>
@@ -19392,536 +19447,6 @@ public readonly struct ShutdownType : IEquatable<ShutdownType>
     }
 }
 
-/// <summary>Access policy reported by the quota service.</summary>
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-public readonly struct ProviderQuotaAccessState : IEquatable<ProviderQuotaAccessState>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="ProviderQuotaAccessState"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="ProviderQuotaAccessState"/>.</param>
-    [JsonConstructor]
-    public ProviderQuotaAccessState(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="ProviderQuotaAccessState"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>Access is allowed.</summary>
-    public static ProviderQuotaAccessState Allowed { get; } = new("allowed");
-
-    /// <summary>Access is denied.</summary>
-    public static ProviderQuotaAccessState Denied { get; } = new("denied");
-
-    /// <summary>Quota is not required for this access.</summary>
-    public static ProviderQuotaAccessState NotRequired { get; } = new("not_required");
-
-    /// <summary>The service did not supply a recognized access state.</summary>
-    public static ProviderQuotaAccessState Unknown { get; } = new("unknown");
-
-    /// <summary>Client-only compatibility placeholder when acquisitionStatus is unavailable or failed; not an observed service verdict.</summary>
-    public static ProviderQuotaAccessState Unavailable { get; } = new("unavailable");
-
-    /// <summary>Returns a value indicating whether two <see cref="ProviderQuotaAccessState"/> instances are equivalent.</summary>
-    public static bool operator ==(ProviderQuotaAccessState left, ProviderQuotaAccessState right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="ProviderQuotaAccessState"/> instances are not equivalent.</summary>
-    public static bool operator !=(ProviderQuotaAccessState left, ProviderQuotaAccessState right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is ProviderQuotaAccessState other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(ProviderQuotaAccessState other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{ProviderQuotaAccessState}"/> for serializing <see cref="ProviderQuotaAccessState"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<ProviderQuotaAccessState>
-    {
-        /// <inheritdoc />
-        public override ProviderQuotaAccessState Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, ProviderQuotaAccessState value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(ProviderQuotaAccessState));
-        }
-    }
-}
-
-/// <summary>Acquisition state, independent of the service's business access/capacity verdict.</summary>
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-public readonly struct ProviderQuotaAcquisitionStatus : IEquatable<ProviderQuotaAcquisitionStatus>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="ProviderQuotaAcquisitionStatus"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="ProviderQuotaAcquisitionStatus"/>.</param>
-    [JsonConstructor]
-    public ProviderQuotaAcquisitionStatus(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="ProviderQuotaAcquisitionStatus"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>A service quota observation was received.</summary>
-    public static ProviderQuotaAcquisitionStatus Succeeded { get; } = new("succeeded");
-
-    /// <summary>No service snapshot is available for this caller or surface.</summary>
-    public static ProviderQuotaAcquisitionStatus Unavailable { get; } = new("unavailable");
-
-    /// <summary>Acquisition failed; inspect httpStatus/acquisitionError without inferring a business verdict.</summary>
-    public static ProviderQuotaAcquisitionStatus Failed { get; } = new("failed");
-
-    /// <summary>Returns a value indicating whether two <see cref="ProviderQuotaAcquisitionStatus"/> instances are equivalent.</summary>
-    public static bool operator ==(ProviderQuotaAcquisitionStatus left, ProviderQuotaAcquisitionStatus right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="ProviderQuotaAcquisitionStatus"/> instances are not equivalent.</summary>
-    public static bool operator !=(ProviderQuotaAcquisitionStatus left, ProviderQuotaAcquisitionStatus right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is ProviderQuotaAcquisitionStatus other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(ProviderQuotaAcquisitionStatus other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{ProviderQuotaAcquisitionStatus}"/> for serializing <see cref="ProviderQuotaAcquisitionStatus"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<ProviderQuotaAcquisitionStatus>
-    {
-        /// <inheritdoc />
-        public override ProviderQuotaAcquisitionStatus Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, ProviderQuotaAcquisitionStatus value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(ProviderQuotaAcquisitionStatus));
-        }
-    }
-}
-
-/// <summary>Capacity is independent of whether a numeric balance was supplied.</summary>
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-public readonly struct ProviderQuotaCapacityState : IEquatable<ProviderQuotaCapacityState>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="ProviderQuotaCapacityState"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="ProviderQuotaCapacityState"/>.</param>
-    [JsonConstructor]
-    public ProviderQuotaCapacityState(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="ProviderQuotaCapacityState"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>Capacity is available.</summary>
-    public static ProviderQuotaCapacityState Available { get; } = new("available");
-
-    /// <summary>The service explicitly reports exhaustion.</summary>
-    public static ProviderQuotaCapacityState Exhausted { get; } = new("exhausted");
-
-    /// <summary>The reported entitlement is unlimited.</summary>
-    public static ProviderQuotaCapacityState Unlimited { get; } = new("unlimited");
-
-    /// <summary>No billable quota is required.</summary>
-    public static ProviderQuotaCapacityState NotRequired { get; } = new("not_required");
-
-    /// <summary>The service reports that capacity is not applicable.</summary>
-    public static ProviderQuotaCapacityState NotApplicable { get; } = new("not_applicable");
-
-    /// <summary>No recognized capacity state was supplied.</summary>
-    public static ProviderQuotaCapacityState Unknown { get; } = new("unknown");
-
-    /// <summary>Client-only compatibility placeholder when acquisitionStatus is unavailable or failed; not an observed service verdict.</summary>
-    public static ProviderQuotaCapacityState Unavailable { get; } = new("unavailable");
-
-    /// <summary>Returns a value indicating whether two <see cref="ProviderQuotaCapacityState"/> instances are equivalent.</summary>
-    public static bool operator ==(ProviderQuotaCapacityState left, ProviderQuotaCapacityState right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="ProviderQuotaCapacityState"/> instances are not equivalent.</summary>
-    public static bool operator !=(ProviderQuotaCapacityState left, ProviderQuotaCapacityState right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is ProviderQuotaCapacityState other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(ProviderQuotaCapacityState other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{ProviderQuotaCapacityState}"/> for serializing <see cref="ProviderQuotaCapacityState"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<ProviderQuotaCapacityState>
-    {
-        /// <inheritdoc />
-        public override ProviderQuotaCapacityState Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, ProviderQuotaCapacityState value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(ProviderQuotaCapacityState));
-        }
-    }
-}
-
-/// <summary>Identity scope of a monthly usage reading.</summary>
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-public readonly struct ProviderMonthlyUsageScope : IEquatable<ProviderMonthlyUsageScope>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="ProviderMonthlyUsageScope"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="ProviderMonthlyUsageScope"/>.</param>
-    [JsonConstructor]
-    public ProviderMonthlyUsageScope(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="ProviderMonthlyUsageScope"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>Consumption of the authenticated user within the parent observation's service and returned cycle.</summary>
-    public static ProviderMonthlyUsageScope User { get; } = new("user");
-
-    /// <summary>The service did not establish a recognized usage scope.</summary>
-    public static ProviderMonthlyUsageScope Unknown { get; } = new("unknown");
-
-    /// <summary>Returns a value indicating whether two <see cref="ProviderMonthlyUsageScope"/> instances are equivalent.</summary>
-    public static bool operator ==(ProviderMonthlyUsageScope left, ProviderMonthlyUsageScope right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="ProviderMonthlyUsageScope"/> instances are not equivalent.</summary>
-    public static bool operator !=(ProviderMonthlyUsageScope left, ProviderMonthlyUsageScope right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is ProviderMonthlyUsageScope other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(ProviderMonthlyUsageScope other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{ProviderMonthlyUsageScope}"/> for serializing <see cref="ProviderMonthlyUsageScope"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<ProviderMonthlyUsageScope>
-    {
-        /// <inheritdoc />
-        public override ProviderMonthlyUsageScope Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, ProviderMonthlyUsageScope value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(ProviderMonthlyUsageScope));
-        }
-    }
-}
-
-/// <summary>Availability of a service's monthly consumption reading.</summary>
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-public readonly struct ProviderMonthlyUsageState : IEquatable<ProviderMonthlyUsageState>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="ProviderMonthlyUsageState"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="ProviderMonthlyUsageState"/>.</param>
-    [JsonConstructor]
-    public ProviderMonthlyUsageState(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="ProviderMonthlyUsageState"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>The service reported a usable consumption reading, including an explicit zero.</summary>
-    public static ProviderMonthlyUsageState Available { get; } = new("available");
-
-    /// <summary>The service found no usage policy; no consumption amount is known.</summary>
-    public static ProviderMonthlyUsageState NoPolicy { get; } = new("no_policy");
-
-    /// <summary>The read failed or its data could not be used; consumption is unknown.</summary>
-    public static ProviderMonthlyUsageState Unavailable { get; } = new("unavailable");
-
-    /// <summary>The service reported an unrecognized usage state.</summary>
-    public static ProviderMonthlyUsageState Unknown { get; } = new("unknown");
-
-    /// <summary>Returns a value indicating whether two <see cref="ProviderMonthlyUsageState"/> instances are equivalent.</summary>
-    public static bool operator ==(ProviderMonthlyUsageState left, ProviderMonthlyUsageState right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="ProviderMonthlyUsageState"/> instances are not equivalent.</summary>
-    public static bool operator !=(ProviderMonthlyUsageState left, ProviderMonthlyUsageState right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is ProviderMonthlyUsageState other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(ProviderMonthlyUsageState other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{ProviderMonthlyUsageState}"/> for serializing <see cref="ProviderMonthlyUsageState"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<ProviderMonthlyUsageState>
-    {
-        /// <inheritdoc />
-        public override ProviderMonthlyUsageState Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, ProviderMonthlyUsageState value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(ProviderMonthlyUsageState));
-        }
-    }
-}
-
-/// <summary>Units explicitly reported by a quota provider.</summary>
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-public readonly struct ProviderQuotaUnit : IEquatable<ProviderQuotaUnit>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="ProviderQuotaUnit"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="ProviderQuotaUnit"/>.</param>
-    [JsonConstructor]
-    public ProviderQuotaUnit(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="ProviderQuotaUnit"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>AI credits, not tokens or currency.</summary>
-    public static ProviderQuotaUnit AiCredits { get; } = new("ai_credits");
-
-    /// <summary>Requests charged against an entitlement.</summary>
-    public static ProviderQuotaUnit Requests { get; } = new("requests");
-
-    /// <summary>Model tokens.</summary>
-    public static ProviderQuotaUnit Tokens { get; } = new("tokens");
-
-    /// <summary>The observation does not establish a quantity unit.</summary>
-    public static ProviderQuotaUnit Unknown { get; } = new("unknown");
-
-    /// <summary>Returns a value indicating whether two <see cref="ProviderQuotaUnit"/> instances are equivalent.</summary>
-    public static bool operator ==(ProviderQuotaUnit left, ProviderQuotaUnit right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="ProviderQuotaUnit"/> instances are not equivalent.</summary>
-    public static bool operator !=(ProviderQuotaUnit left, ProviderQuotaUnit right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is ProviderQuotaUnit other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(ProviderQuotaUnit other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{ProviderQuotaUnit}"/> for serializing <see cref="ProviderQuotaUnit"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<ProviderQuotaUnit>
-    {
-        /// <inheritdoc />
-        public override ProviderQuotaUnit Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, ProviderQuotaUnit value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(ProviderQuotaUnit));
-        }
-    }
-}
-
-/// <summary>Timing and purpose of a provider quota observation.</summary>
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-public readonly struct ProviderQuotaObservationKind : IEquatable<ProviderQuotaObservationKind>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="ProviderQuotaObservationKind"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="ProviderQuotaObservationKind"/>.</param>
-    [JsonConstructor]
-    public ProviderQuotaObservationKind(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="ProviderQuotaObservationKind"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>An explicit account read; consumption may still be subject to service aggregation delay.</summary>
-    public static ProviderQuotaObservationKind AccountSnapshot { get; } = new("account_snapshot");
-
-    /// <summary>A verdict attached before an inference response. May be cached; never a post-charge balance.</summary>
-    public static ProviderQuotaObservationKind AdmissionState { get; } = new("admission_state");
-
-    /// <summary>Returns a value indicating whether two <see cref="ProviderQuotaObservationKind"/> instances are equivalent.</summary>
-    public static bool operator ==(ProviderQuotaObservationKind left, ProviderQuotaObservationKind right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="ProviderQuotaObservationKind"/> instances are not equivalent.</summary>
-    public static bool operator !=(ProviderQuotaObservationKind left, ProviderQuotaObservationKind right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is ProviderQuotaObservationKind other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(ProviderQuotaObservationKind other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{ProviderQuotaObservationKind}"/> for serializing <see cref="ProviderQuotaObservationKind"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<ProviderQuotaObservationKind>
-    {
-        /// <inheritdoc />
-        public override ProviderQuotaObservationKind Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, ProviderQuotaObservationKind value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(ProviderQuotaObservationKind));
-        }
-    }
-}
-
-/// <summary>Interpretation permitted for independently reported quantities.</summary>
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-public readonly struct ProviderQuotaQuantityKind : IEquatable<ProviderQuotaQuantityKind>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="ProviderQuotaQuantityKind"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="ProviderQuotaQuantityKind"/>.</param>
-    [JsonConstructor]
-    public ProviderQuotaQuantityKind(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="ProviderQuotaQuantityKind"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>Quantities form an authoritative available-of-entitled budget suitable for percentage presentation.</summary>
-    public static ProviderQuotaQuantityKind AuthoritativeBudget { get; } = new("authoritative_budget");
-
-    /// <summary>Raw advisory quantities; do not infer permission, usage percentage, reset cadence, or post-charge balance.</summary>
-    public static ProviderQuotaQuantityKind AdvisoryBalance { get; } = new("advisory_balance");
-
-    /// <summary>No quantity measurement, as with admission-only response headers.</summary>
-    public static ProviderQuotaQuantityKind None { get; } = new("none");
-
-    /// <summary>Returns a value indicating whether two <see cref="ProviderQuotaQuantityKind"/> instances are equivalent.</summary>
-    public static bool operator ==(ProviderQuotaQuantityKind left, ProviderQuotaQuantityKind right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="ProviderQuotaQuantityKind"/> instances are not equivalent.</summary>
-    public static bool operator !=(ProviderQuotaQuantityKind left, ProviderQuotaQuantityKind right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is ProviderQuotaQuantityKind other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(ProviderQuotaQuantityKind other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{ProviderQuotaQuantityKind}"/> for serializing <see cref="ProviderQuotaQuantityKind"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<ProviderQuotaQuantityKind>
-    {
-        /// <inheritdoc />
-        public override ProviderQuotaQuantityKind Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, ProviderQuotaQuantityKind value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(ProviderQuotaQuantityKind));
-        }
-    }
-}
-
 /// <summary>How the provider resolved the sensitivity label for one model request.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 [JsonConverter(typeof(Converter))]
@@ -22094,6 +21619,70 @@ public readonly struct AssistantUsageApiEndpoint : IEquatable<AssistantUsageApiE
         public override void Write(Utf8JsonWriter writer, AssistantUsageApiEndpoint value, JsonSerializerOptions options)
         {
             GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(AssistantUsageApiEndpoint));
+        }
+    }
+}
+
+/// <summary>Outcome of the quota request, independent of the service's access and capacity decisions.</summary>
+[JsonConverter(typeof(Converter))]
+[DebuggerDisplay("{Value,nq}")]
+public readonly struct M365QuotaAcquisitionStatus : IEquatable<M365QuotaAcquisitionStatus>
+{
+    private readonly string? _value;
+
+    /// <summary>Initializes a new instance of the <see cref="M365QuotaAcquisitionStatus"/> struct.</summary>
+    /// <param name="value">The value to associate with this <see cref="M365QuotaAcquisitionStatus"/>.</param>
+    [JsonConstructor]
+    public M365QuotaAcquisitionStatus(string value)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(value);
+        _value = value;
+    }
+
+    /// <summary>Gets the value associated with this <see cref="M365QuotaAcquisitionStatus"/>.</summary>
+    public string Value => _value ?? string.Empty;
+
+    /// <summary>A service quota observation was received.</summary>
+    public static M365QuotaAcquisitionStatus Succeeded { get; } = new("succeeded");
+
+    /// <summary>No service snapshot is available for this caller or surface.</summary>
+    public static M365QuotaAcquisitionStatus Unavailable { get; } = new("unavailable");
+
+    /// <summary>Acquisition failed; inspect httpStatus/acquisitionError without inferring a business verdict.</summary>
+    public static M365QuotaAcquisitionStatus Failed { get; } = new("failed");
+
+    /// <summary>Returns a value indicating whether two <see cref="M365QuotaAcquisitionStatus"/> instances are equivalent.</summary>
+    public static bool operator ==(M365QuotaAcquisitionStatus left, M365QuotaAcquisitionStatus right) => left.Equals(right);
+
+    /// <summary>Returns a value indicating whether two <see cref="M365QuotaAcquisitionStatus"/> instances are not equivalent.</summary>
+    public static bool operator !=(M365QuotaAcquisitionStatus left, M365QuotaAcquisitionStatus right) => !(left == right);
+
+    /// <inheritdoc />
+    public override bool Equals(object? obj) => obj is M365QuotaAcquisitionStatus other && Equals(other);
+
+    /// <inheritdoc />
+    public bool Equals(M365QuotaAcquisitionStatus other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
+
+    /// <inheritdoc />
+    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
+
+    /// <inheritdoc />
+    public override string ToString() => Value;
+
+    /// <summary>Provides a <see cref="JsonConverter{M365QuotaAcquisitionStatus}"/> for serializing <see cref="M365QuotaAcquisitionStatus"/> instances.</summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public sealed class Converter : JsonConverter<M365QuotaAcquisitionStatus>
+    {
+        /// <inheritdoc />
+        public override M365QuotaAcquisitionStatus Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
+        }
+
+        /// <inheritdoc />
+        public override void Write(Utf8JsonWriter writer, M365QuotaAcquisitionStatus value, JsonSerializerOptions options)
+        {
+            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(M365QuotaAcquisitionStatus));
         }
     }
 }
@@ -28075,6 +27664,7 @@ public readonly struct NextActionSuggestionKind : IEquatable<NextActionSuggestio
 [JsonSerializable(typeof(CompactionCompleteSummarizerProgress))]
 [JsonSerializable(typeof(CompletionReceiptEventRange))]
 [JsonSerializable(typeof(CompletionReceiptFinalTool))]
+[JsonSerializable(typeof(CopilotQuotaSnapshot))]
 [JsonSerializable(typeof(CustomAgentsUpdatedAgent))]
 [JsonSerializable(typeof(ElicitationCompletedData))]
 [JsonSerializable(typeof(ElicitationCompletedEvent))]
@@ -28136,6 +27726,7 @@ public readonly struct NextActionSuggestionKind : IEquatable<NextActionSuggestio
 [JsonSerializable(typeof(IdeSelectionRange))]
 [JsonSerializable(typeof(InstructionUpdateData))]
 [JsonSerializable(typeof(InstructionUpdateEvent))]
+[JsonSerializable(typeof(M365QuotaSnapshot))]
 [JsonSerializable(typeof(ManagedPermissionsContext))]
 [JsonSerializable(typeof(McpAppToolCallCompleteData))]
 [JsonSerializable(typeof(McpAppToolCallCompleteError))]
@@ -28259,9 +27850,11 @@ public readonly struct NextActionSuggestionKind : IEquatable<NextActionSuggestio
 [JsonSerializable(typeof(PolicyHelperHelpLink))]
 [JsonSerializable(typeof(PromptCacheBreakData))]
 [JsonSerializable(typeof(PromptCacheBreakEvent))]
-[JsonSerializable(typeof(ProviderMonthlyUsage))]
-[JsonSerializable(typeof(ProviderQuotaBudgetMetadata))]
-[JsonSerializable(typeof(ProviderQuotaState))]
+[JsonSerializable(typeof(Quota))]
+[JsonSerializable(typeof(QuotaDetails))]
+[JsonSerializable(typeof(QuotaDetailsCopilot))]
+[JsonSerializable(typeof(QuotaDetailsM365))]
+[JsonSerializable(typeof(QuotaMeter))]
 [JsonSerializable(typeof(ResponsesReasoning))]
 [JsonSerializable(typeof(ResponsesTextFormat))]
 [JsonSerializable(typeof(SamplingCompletedData))]
@@ -28402,8 +27995,6 @@ public readonly struct NextActionSuggestionKind : IEquatable<NextActionSuggestio
 [JsonSerializable(typeof(SessionPermissionsChangedEvent))]
 [JsonSerializable(typeof(SessionPlanChangedData))]
 [JsonSerializable(typeof(SessionPlanChangedEvent))]
-[JsonSerializable(typeof(SessionQuotaObservationData))]
-[JsonSerializable(typeof(SessionQuotaObservationEvent))]
 [JsonSerializable(typeof(SessionRemoteSteerableChangedData))]
 [JsonSerializable(typeof(SessionRemoteSteerableChangedEvent))]
 [JsonSerializable(typeof(SessionResumeData))]

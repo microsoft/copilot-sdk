@@ -27,9 +27,6 @@ public enum McpAppsHostContextDetailsPlatform {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpAppsHostContextDetailsPlatform fromValue(String value) {
-        for (McpAppsHostContextDetailsPlatform v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpAppsHostContextDetailsPlatform value: " + value);
+        return WireJson.enumValue(values(), McpAppsHostContextDetailsPlatform::getValue, value, "McpAppsHostContextDetailsPlatform");
     }
 }

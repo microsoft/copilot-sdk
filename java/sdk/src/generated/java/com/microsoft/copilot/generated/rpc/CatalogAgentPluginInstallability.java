@@ -29,9 +29,6 @@ public enum CatalogAgentPluginInstallability {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogAgentPluginInstallability fromValue(String value) {
-        for (CatalogAgentPluginInstallability v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogAgentPluginInstallability value: " + value);
+        return WireJson.enumValue(values(), CatalogAgentPluginInstallability::getValue, value, "CatalogAgentPluginInstallability");
     }
 }

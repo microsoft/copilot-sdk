@@ -31,9 +31,6 @@ public enum CatalogAiSkillInstallability {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogAiSkillInstallability fromValue(String value) {
-        for (CatalogAiSkillInstallability v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogAiSkillInstallability value: " + value);
+        return WireJson.enumValue(values(), CatalogAiSkillInstallability::getValue, value, "CatalogAiSkillInstallability");
     }
 }

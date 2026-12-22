@@ -30,9 +30,6 @@ public enum HostTransportProtocol {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static HostTransportProtocol fromValue(String value) {
-        for (HostTransportProtocol v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown HostTransportProtocol value: " + value);
+        return WireJson.enumValue(values(), HostTransportProtocol::getValue, value, "HostTransportProtocol");
     }
 }

@@ -25,9 +25,6 @@ public enum EventsAgentScope {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static EventsAgentScope fromValue(String value) {
-        for (EventsAgentScope v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown EventsAgentScope value: " + value);
+        return WireJson.enumValue(values(), EventsAgentScope::getValue, value, "EventsAgentScope");
     }
 }

@@ -23,9 +23,6 @@ public enum CardDigestAlgorithm {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CardDigestAlgorithm fromValue(String value) {
-        for (CardDigestAlgorithm v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CardDigestAlgorithm value: " + value);
+        return WireJson.enumValue(values(), CardDigestAlgorithm::getValue, value, "CardDigestAlgorithm");
     }
 }

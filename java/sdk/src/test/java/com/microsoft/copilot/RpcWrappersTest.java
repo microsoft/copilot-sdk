@@ -34,6 +34,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.exc.InvalidTypeIdException;
+import com.microsoft.copilot.generated.Quota;
 import com.microsoft.copilot.generated.rpc.AccountGetCurrentAuthResult;
 import com.microsoft.copilot.generated.rpc.AuthIdentityMetadata;
 import com.microsoft.copilot.generated.rpc.AuthInfoType;
@@ -823,6 +824,15 @@ class RpcWrappersTest {
 
         assertEquals(1, stub.calls.size());
         assertEquals("account.getQuota", stub.calls.get(0).method());
+    }
+
+    @Test
+    @AllowCopilotExperimental
+    void sessionAccountGetQuotaUsesTheUsageEventType() {
+        var stub = new StubCaller();
+        var session = new SessionRpc(stub, "quota-session");
+        session.account.getQuota();
+        assertEquals(Quota.class, stub.calls.get(0).resultType());
     }
 
     // ── CopilotSession.getRpc() wiring tests ──────────────────────────────────

@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionUiApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -51,9 +49,7 @@ public final class SessionUiApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionUiEphemeralQueryResult> ephemeralQuery(SessionUiEphemeralQueryParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.ui.ephemeralQuery", _p, SessionUiEphemeralQueryResult.class);
+        return caller.invoke("session.ui.ephemeralQuery", RpcMapper.sessionParams(params, this.sessionId), SessionUiEphemeralQueryResult.class);
     }
 
     /**
@@ -67,9 +63,7 @@ public final class SessionUiApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionUiElicitationResult> elicitation(SessionUiElicitationParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.ui.elicitation", _p, SessionUiElicitationResult.class);
+        return caller.invoke("session.ui.elicitation", RpcMapper.sessionParams(params, this.sessionId), SessionUiElicitationResult.class);
     }
 
     /**
@@ -83,9 +77,7 @@ public final class SessionUiApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionUiHandlePendingElicitationResult> handlePendingElicitation(SessionUiHandlePendingElicitationParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.ui.handlePendingElicitation", _p, SessionUiHandlePendingElicitationResult.class);
+        return caller.invoke("session.ui.handlePendingElicitation", RpcMapper.sessionParams(params, this.sessionId), SessionUiHandlePendingElicitationResult.class);
     }
 
     /**
@@ -99,9 +91,7 @@ public final class SessionUiApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> handlePendingFusionFeedback(SessionUiHandlePendingFusionFeedbackParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.ui.handlePendingFusionFeedback", _p, Void.class);
+        return caller.invoke("session.ui.handlePendingFusionFeedback", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -115,9 +105,7 @@ public final class SessionUiApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> submitFusionFeedbackDetail(SessionUiSubmitFusionFeedbackDetailParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.ui.submitFusionFeedbackDetail", _p, Void.class);
+        return caller.invoke("session.ui.submitFusionFeedbackDetail", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -131,9 +119,7 @@ public final class SessionUiApi {
      */
     @CopilotExperimental
     CompletableFuture<UIElicitationResult> handleHumanAskUser(SessionUiHandleHumanAskUserParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.ui.handleHumanAskUser", _p, UIElicitationResult.class);
+        return caller.invoke("session.ui.handleHumanAskUser", RpcMapper.sessionParams(params, this.sessionId), UIElicitationResult.class);
     }
 
     /**
@@ -147,9 +133,7 @@ public final class SessionUiApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionUiHandlePendingUserInputResult> handlePendingUserInput(SessionUiHandlePendingUserInputParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.ui.handlePendingUserInput", _p, SessionUiHandlePendingUserInputResult.class);
+        return caller.invoke("session.ui.handlePendingUserInput", RpcMapper.sessionParams(params, this.sessionId), SessionUiHandlePendingUserInputResult.class);
     }
 
     /**
@@ -163,9 +147,7 @@ public final class SessionUiApi {
      */
     @CopilotExperimental
     CompletableFuture<UIHandlePendingResult> handleHumanUserInput(SessionUiHandleHumanUserInputParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.ui.handleHumanUserInput", _p, UIHandlePendingResult.class);
+        return caller.invoke("session.ui.handleHumanUserInput", RpcMapper.sessionParams(params, this.sessionId), UIHandlePendingResult.class);
     }
 
     /**
@@ -179,9 +161,7 @@ public final class SessionUiApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionUiHandlePendingSamplingResult> handlePendingSampling(SessionUiHandlePendingSamplingParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.ui.handlePendingSampling", _p, SessionUiHandlePendingSamplingResult.class);
+        return caller.invoke("session.ui.handlePendingSampling", RpcMapper.sessionParams(params, this.sessionId), SessionUiHandlePendingSamplingResult.class);
     }
 
     /**
@@ -195,9 +175,7 @@ public final class SessionUiApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionUiHandlePendingAutoModeSwitchResult> handlePendingAutoModeSwitch(SessionUiHandlePendingAutoModeSwitchParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.ui.handlePendingAutoModeSwitch", _p, SessionUiHandlePendingAutoModeSwitchResult.class);
+        return caller.invoke("session.ui.handlePendingAutoModeSwitch", RpcMapper.sessionParams(params, this.sessionId), SessionUiHandlePendingAutoModeSwitchResult.class);
     }
 
     /**
@@ -211,9 +189,7 @@ public final class SessionUiApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionUiHandlePendingSessionLimitsExhaustedResult> handlePendingSessionLimitsExhausted(SessionUiHandlePendingSessionLimitsExhaustedParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.ui.handlePendingSessionLimitsExhausted", _p, SessionUiHandlePendingSessionLimitsExhaustedResult.class);
+        return caller.invoke("session.ui.handlePendingSessionLimitsExhausted", RpcMapper.sessionParams(params, this.sessionId), SessionUiHandlePendingSessionLimitsExhaustedResult.class);
     }
 
     /**
@@ -227,9 +203,7 @@ public final class SessionUiApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionUiHandlePendingExitPlanModeResult> handlePendingExitPlanMode(SessionUiHandlePendingExitPlanModeParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.ui.handlePendingExitPlanMode", _p, SessionUiHandlePendingExitPlanModeResult.class);
+        return caller.invoke("session.ui.handlePendingExitPlanMode", RpcMapper.sessionParams(params, this.sessionId), SessionUiHandlePendingExitPlanModeResult.class);
     }
 
     /**
@@ -243,9 +217,7 @@ public final class SessionUiApi {
      */
     @CopilotExperimental
     CompletableFuture<UIHandlePendingResult> handleHumanExitPlanMode(SessionUiHandleHumanExitPlanModeParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.ui.handleHumanExitPlanMode", _p, UIHandlePendingResult.class);
+        return caller.invoke("session.ui.handleHumanExitPlanMode", RpcMapper.sessionParams(params, this.sessionId), UIHandlePendingResult.class);
     }
 
     /**
@@ -272,9 +244,7 @@ public final class SessionUiApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionUiRegisterDirectAutoModeSwitchHandlerResult> registerDirectAutoModeSwitchHandler(SessionUiRegisterDirectAutoModeSwitchHandlerParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = params == null ? MAPPER.createObjectNode() : MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.ui.registerDirectAutoModeSwitchHandler", _p, SessionUiRegisterDirectAutoModeSwitchHandlerResult.class);
+        return caller.invoke("session.ui.registerDirectAutoModeSwitchHandler", RpcMapper.optionalSessionParams(params, this.sessionId), SessionUiRegisterDirectAutoModeSwitchHandlerResult.class);
     }
 
     /**
@@ -302,9 +272,7 @@ public final class SessionUiApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionUiUnregisterDirectAutoModeSwitchHandlerResult> unregisterDirectAutoModeSwitchHandler(SessionUiUnregisterDirectAutoModeSwitchHandlerParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.ui.unregisterDirectAutoModeSwitchHandler", _p, SessionUiUnregisterDirectAutoModeSwitchHandlerResult.class);
+        return caller.invoke("session.ui.unregisterDirectAutoModeSwitchHandler", RpcMapper.sessionParams(params, this.sessionId), SessionUiUnregisterDirectAutoModeSwitchHandlerResult.class);
     }
 
 }

@@ -157,19 +157,9 @@ public record SessionWorkflowListRunsResult(
         @Override
         public SessionWorkflowListRunsResult deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(SessionWorkflowListRunsResult.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("oldestSeq") && tree.get("oldestSeq").isNull()) $explicitNulls.add("oldestSeq");
-            if (tree.has("newestSeq") && tree.get("newestSeq").isNull()) $explicitNulls.add("newestSeq");
-            return new SessionWorkflowListRunsResult(readProperty(context, tree, "runs", new com.fasterxml.jackson.core.type.TypeReference<List<WorkflowRunSummary>>() {}), readProperty(context, tree, "oldestSeq", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "newestSeq", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "hasMoreNewer", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "omittedOlder", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, SessionWorkflowListRunsResult.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "oldestSeq", "newestSeq");
+            return new SessionWorkflowListRunsResult(WireJson.readProperty(context, tree, "runs", new com.fasterxml.jackson.core.type.TypeReference<List<WorkflowRunSummary>>() {}), WireJson.readProperty(context, tree, "oldestSeq", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "newestSeq", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "hasMoreNewer", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "omittedOlder", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), $explicitNulls);
         }
     }
 }

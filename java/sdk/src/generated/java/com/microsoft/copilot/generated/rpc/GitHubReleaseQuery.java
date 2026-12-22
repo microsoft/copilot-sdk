@@ -36,9 +36,6 @@ enum GitHubReleaseQuery {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static GitHubReleaseQuery fromValue(String value) {
-        for (GitHubReleaseQuery v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown GitHubReleaseQuery value: " + value);
+        return WireJson.enumValue(values(), GitHubReleaseQuery::getValue, value, "GitHubReleaseQuery");
     }
 }

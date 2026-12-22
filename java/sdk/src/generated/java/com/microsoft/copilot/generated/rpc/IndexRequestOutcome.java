@@ -33,9 +33,6 @@ public enum IndexRequestOutcome {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static IndexRequestOutcome fromValue(String value) {
-        for (IndexRequestOutcome v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown IndexRequestOutcome value: " + value);
+        return WireJson.enumValue(values(), IndexRequestOutcome::getValue, value, "IndexRequestOutcome");
     }
 }

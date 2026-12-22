@@ -32,9 +32,6 @@ public enum PermissionMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static PermissionMode fromValue(String value) {
-        for (PermissionMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown PermissionMode value: " + value);
+        return WireJson.enumValue(values(), PermissionMode::getValue, value, "PermissionMode");
     }
 }

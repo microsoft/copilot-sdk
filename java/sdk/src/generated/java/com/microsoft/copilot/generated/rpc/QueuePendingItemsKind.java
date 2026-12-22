@@ -25,9 +25,6 @@ public enum QueuePendingItemsKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static QueuePendingItemsKind fromValue(String value) {
-        for (QueuePendingItemsKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown QueuePendingItemsKind value: " + value);
+        return WireJson.enumValue(values(), QueuePendingItemsKind::getValue, value, "QueuePendingItemsKind");
     }
 }

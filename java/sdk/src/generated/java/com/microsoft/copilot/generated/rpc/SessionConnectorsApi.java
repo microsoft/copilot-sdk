@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionConnectorsApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -81,9 +79,7 @@ public final class SessionConnectorsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionConnectorsListResult> list(SessionConnectorsListParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.connectors.list", _p, SessionConnectorsListResult.class);
+        return caller.invoke("session.connectors.list", RpcMapper.sessionParams(params, this.sessionId), SessionConnectorsListResult.class);
     }
 
     /**
@@ -97,9 +93,7 @@ public final class SessionConnectorsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionConnectorsRefreshResult> refresh(SessionConnectorsRefreshParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.connectors.refresh", _p, SessionConnectorsRefreshResult.class);
+        return caller.invoke("session.connectors.refresh", RpcMapper.sessionParams(params, this.sessionId), SessionConnectorsRefreshResult.class);
     }
 
     /**
@@ -113,9 +107,7 @@ public final class SessionConnectorsApi {
      */
     @CopilotExperimental
     public CompletableFuture<ConnectorConnectResult> connect(SessionConnectorsConnectParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.connectors.connect", _p, ConnectorConnectResult.class);
+        return caller.invoke("session.connectors.connect", RpcMapper.sessionParams(params, this.sessionId), ConnectorConnectResult.class);
     }
 
     /**
@@ -129,9 +121,7 @@ public final class SessionConnectorsApi {
      */
     @CopilotExperimental
     public CompletableFuture<ConnectorConnectResult> reconnect(SessionConnectorsReconnectParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.connectors.reconnect", _p, ConnectorConnectResult.class);
+        return caller.invoke("session.connectors.reconnect", RpcMapper.sessionParams(params, this.sessionId), ConnectorConnectResult.class);
     }
 
     /**
@@ -145,9 +135,7 @@ public final class SessionConnectorsApi {
      */
     @CopilotExperimental
     public CompletableFuture<ConnectorConnectResult> continueConnection(SessionConnectorsContinueConnectionParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.connectors.continueConnection", _p, ConnectorConnectResult.class);
+        return caller.invoke("session.connectors.continueConnection", RpcMapper.sessionParams(params, this.sessionId), ConnectorConnectResult.class);
     }
 
     /**
@@ -161,9 +149,7 @@ public final class SessionConnectorsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionConnectorsDisconnectResult> disconnect(SessionConnectorsDisconnectParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.connectors.disconnect", _p, SessionConnectorsDisconnectResult.class);
+        return caller.invoke("session.connectors.disconnect", RpcMapper.sessionParams(params, this.sessionId), SessionConnectorsDisconnectResult.class);
     }
 
     /**
@@ -177,9 +163,7 @@ public final class SessionConnectorsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionConnectorsReconcileResult> reconcile(SessionConnectorsReconcileParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.connectors.reconcile", _p, SessionConnectorsReconcileResult.class);
+        return caller.invoke("session.connectors.reconcile", RpcMapper.sessionParams(params, this.sessionId), SessionConnectorsReconcileResult.class);
     }
 
     /**
@@ -193,9 +177,7 @@ public final class SessionConnectorsApi {
      */
     @CopilotExperimental
     CompletableFuture<ConnectorStatus> reconcileForStartup(SessionConnectorsReconcileForStartupParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.connectors.reconcileForStartup", _p, ConnectorStatus.class);
+        return caller.invoke("session.connectors.reconcileForStartup", RpcMapper.sessionParams(params, this.sessionId), ConnectorStatus.class);
     }
 
     /**

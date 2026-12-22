@@ -23,9 +23,6 @@ public enum CatalogSearchTotalCountRelation {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogSearchTotalCountRelation fromValue(String value) {
-        for (CatalogSearchTotalCountRelation v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogSearchTotalCountRelation value: " + value);
+        return WireJson.enumValue(values(), CatalogSearchTotalCountRelation::getValue, value, "CatalogSearchTotalCountRelation");
     }
 }

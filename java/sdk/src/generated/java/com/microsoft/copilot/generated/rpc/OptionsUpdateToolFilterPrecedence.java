@@ -25,9 +25,6 @@ public enum OptionsUpdateToolFilterPrecedence {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static OptionsUpdateToolFilterPrecedence fromValue(String value) {
-        for (OptionsUpdateToolFilterPrecedence v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown OptionsUpdateToolFilterPrecedence value: " + value);
+        return WireJson.enumValue(values(), OptionsUpdateToolFilterPrecedence::getValue, value, "OptionsUpdateToolFilterPrecedence");
     }
 }

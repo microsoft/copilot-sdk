@@ -25,9 +25,6 @@ public enum McpPlanConfigurationOperation {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpPlanConfigurationOperation fromValue(String value) {
-        for (McpPlanConfigurationOperation v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpPlanConfigurationOperation value: " + value);
+        return WireJson.enumValue(values(), McpPlanConfigurationOperation::getValue, value, "McpPlanConfigurationOperation");
     }
 }

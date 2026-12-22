@@ -25,9 +25,6 @@ public enum SessionFsSetProviderConventions {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionFsSetProviderConventions fromValue(String value) {
-        for (SessionFsSetProviderConventions v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionFsSetProviderConventions value: " + value);
+        return WireJson.enumValue(values(), SessionFsSetProviderConventions::getValue, value, "SessionFsSetProviderConventions");
     }
 }

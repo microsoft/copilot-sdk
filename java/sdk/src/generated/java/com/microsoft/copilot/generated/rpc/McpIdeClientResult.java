@@ -100,18 +100,9 @@ record McpIdeClientResult(
         @Override
         public McpIdeClientResult deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(McpIdeClientResult.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("token") && tree.get("token").isNull()) $explicitNulls.add("token");
-            return new McpIdeClientResult(readProperty(context, tree, "applied", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "token", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, McpIdeClientResult.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "token");
+            return new McpIdeClientResult(WireJson.readProperty(context, tree, "applied", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "token", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
         }
     }
 }

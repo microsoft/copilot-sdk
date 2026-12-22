@@ -25,9 +25,6 @@ public enum AgentFileLocation {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AgentFileLocation fromValue(String value) {
-        for (AgentFileLocation v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AgentFileLocation value: " + value);
+        return WireJson.enumValue(values(), AgentFileLocation::getValue, value, "AgentFileLocation");
     }
 }

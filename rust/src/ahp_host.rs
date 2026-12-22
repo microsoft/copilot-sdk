@@ -1293,10 +1293,10 @@ impl Client {
         &self,
         params: &HostSessionCreateCallback,
     ) -> Result<(FactoryRegistration, Arc<Handoff>), Error> {
-        let trusted: AhpSessionAuthentication = serde_json::from_value(
+        let trusted = AhpSessionAuthentication::deserialize(
             params
                 .authentication
-                .clone()
+                .as_ref()
                 .ok_or_else(|| handoff_error("AHP session handoff authentication is required"))?,
         )?;
         let resume = params.resume.unwrap_or(false);

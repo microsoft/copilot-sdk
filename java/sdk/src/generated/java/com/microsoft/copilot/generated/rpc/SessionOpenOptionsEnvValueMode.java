@@ -25,9 +25,6 @@ public enum SessionOpenOptionsEnvValueMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionOpenOptionsEnvValueMode fromValue(String value) {
-        for (SessionOpenOptionsEnvValueMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionOpenOptionsEnvValueMode value: " + value);
+        return WireJson.enumValue(values(), SessionOpenOptionsEnvValueMode::getValue, value, "SessionOpenOptionsEnvValueMode");
     }
 }

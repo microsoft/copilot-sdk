@@ -23,9 +23,6 @@ public enum McpPlanScope {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpPlanScope fromValue(String value) {
-        for (McpPlanScope v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpPlanScope value: " + value);
+        return WireJson.enumValue(values(), McpPlanScope::getValue, value, "McpPlanScope");
     }
 }

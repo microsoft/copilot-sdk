@@ -30,9 +30,6 @@ enum GitHubReleaseUpdateChannel {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static GitHubReleaseUpdateChannel fromValue(String value) {
-        for (GitHubReleaseUpdateChannel v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown GitHubReleaseUpdateChannel value: " + value);
+        return WireJson.enumValue(values(), GitHubReleaseUpdateChannel::getValue, value, "GitHubReleaseUpdateChannel");
     }
 }

@@ -38,9 +38,6 @@ enum CafeMetricsLaunchScenario {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CafeMetricsLaunchScenario fromValue(String value) {
-        for (CafeMetricsLaunchScenario v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CafeMetricsLaunchScenario value: " + value);
+        return WireJson.enumValue(values(), CafeMetricsLaunchScenario::getValue, value, "CafeMetricsLaunchScenario");
     }
 }

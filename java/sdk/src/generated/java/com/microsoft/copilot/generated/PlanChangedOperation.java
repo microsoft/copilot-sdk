@@ -27,9 +27,6 @@ public enum PlanChangedOperation {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static PlanChangedOperation fromValue(String value) {
-        for (PlanChangedOperation v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown PlanChangedOperation value: " + value);
+        return WireJson.enumValue(values(), PlanChangedOperation::getValue, value, "PlanChangedOperation");
     }
 }

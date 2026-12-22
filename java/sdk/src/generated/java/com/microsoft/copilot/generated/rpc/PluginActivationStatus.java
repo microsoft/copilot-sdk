@@ -33,9 +33,6 @@ public enum PluginActivationStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static PluginActivationStatus fromValue(String value) {
-        for (PluginActivationStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown PluginActivationStatus value: " + value);
+        return WireJson.enumValue(values(), PluginActivationStatus::getValue, value, "PluginActivationStatus");
     }
 }

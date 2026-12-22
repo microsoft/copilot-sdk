@@ -27,9 +27,6 @@ public enum CatalogHandleType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogHandleType fromValue(String value) {
-        for (CatalogHandleType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogHandleType value: " + value);
+        return WireJson.enumValue(values(), CatalogHandleType::getValue, value, "CatalogHandleType");
     }
 }

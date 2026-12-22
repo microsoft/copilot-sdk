@@ -140,18 +140,9 @@ public record SessionExtensionsGetPolicyResult(
         @Override
         public SessionExtensionsGetPolicyResult deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(SessionExtensionsGetPolicyResult.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("managedAllowedSources") && tree.get("managedAllowedSources").isNull()) $explicitNulls.add("managedAllowedSources");
-            return new SessionExtensionsGetPolicyResult(readProperty(context, tree, "managedAllowedSources", new com.fasterxml.jackson.core.type.TypeReference<List<ManagedExtensionSource>>() {}), readProperty(context, tree, "standalone", new com.fasterxml.jackson.core.type.TypeReference<StandaloneExtensionAdmission>() {}), readProperty(context, tree, "enforcementVersion", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "eligiblePluginEntries", new com.fasterxml.jackson.core.type.TypeReference<List<EligiblePluginExtensionEntry>>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, SessionExtensionsGetPolicyResult.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "managedAllowedSources");
+            return new SessionExtensionsGetPolicyResult(WireJson.readProperty(context, tree, "managedAllowedSources", new com.fasterxml.jackson.core.type.TypeReference<List<ManagedExtensionSource>>() {}), WireJson.readProperty(context, tree, "standalone", new com.fasterxml.jackson.core.type.TypeReference<StandaloneExtensionAdmission>() {}), WireJson.readProperty(context, tree, "enforcementVersion", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "eligiblePluginEntries", new com.fasterxml.jackson.core.type.TypeReference<List<EligiblePluginExtensionEntry>>() {}), $explicitNulls);
         }
     }
 }

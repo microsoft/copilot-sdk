@@ -27,9 +27,6 @@ enum SandboxInputKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SandboxInputKind fromValue(String value) {
-        for (SandboxInputKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SandboxInputKind value: " + value);
+        return WireJson.enumValue(values(), SandboxInputKind::getValue, value, "SandboxInputKind");
     }
 }

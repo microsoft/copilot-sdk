@@ -19,8 +19,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionGitHubAuthApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -52,9 +50,7 @@ public final class SessionGitHubAuthApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionGitHubAuthSetCredentialsResult> setCredentials(SessionGitHubAuthSetCredentialsParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.gitHubAuth.setCredentials", _p, SessionGitHubAuthSetCredentialsResult.class);
+        return caller.invoke("session.gitHubAuth.setCredentials", RpcMapper.sessionParams(params, this.sessionId), SessionGitHubAuthSetCredentialsResult.class);
     }
 
     /**
@@ -102,9 +98,7 @@ public final class SessionGitHubAuthApi {
      */
     @CopilotExperimental
     CompletableFuture<SessionAuthState> resolveCurrentState(SessionGitHubAuthResolveCurrentStateParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.gitHubAuth.resolveCurrentState", _p, SessionAuthState.class);
+        return caller.invoke("session.gitHubAuth.resolveCurrentState", RpcMapper.sessionParams(params, this.sessionId), SessionAuthState.class);
     }
 
     /**
@@ -133,9 +127,7 @@ public final class SessionGitHubAuthApi {
      */
     @CopilotExperimental
     CompletableFuture<SessionAuthApplySelectionResult> applySelection(SessionGitHubAuthApplySelectionParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.gitHubAuth.applySelection", _p, SessionAuthApplySelectionResult.class);
+        return caller.invoke("session.gitHubAuth.applySelection", RpcMapper.sessionParams(params, this.sessionId), SessionAuthApplySelectionResult.class);
     }
 
     /**
@@ -171,9 +163,7 @@ public final class SessionGitHubAuthApi {
      */
     @CopilotExperimental
     CompletableFuture<SessionGitHubAuthRefreshCopilotUserResult> refreshCopilotUser(SessionGitHubAuthRefreshCopilotUserParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.gitHubAuth.refreshCopilotUser", _p, SessionGitHubAuthRefreshCopilotUserResult.class);
+        return caller.invoke("session.gitHubAuth.refreshCopilotUser", RpcMapper.sessionParams(params, this.sessionId), SessionGitHubAuthRefreshCopilotUserResult.class);
     }
 
     /**
@@ -187,9 +177,7 @@ public final class SessionGitHubAuthApi {
      */
     @CopilotExperimental
     CompletableFuture<AuthInfo> login(SessionGitHubAuthLoginParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.gitHubAuth.login", _p, AuthInfo.class);
+        return caller.invoke("session.gitHubAuth.login", RpcMapper.sessionParams(params, this.sessionId), AuthInfo.class);
     }
 
     /**
@@ -203,9 +191,7 @@ public final class SessionGitHubAuthApi {
      */
     @CopilotExperimental
     CompletableFuture<Void> switchToAuth(SessionGitHubAuthSwitchToAuthParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.gitHubAuth.switchToAuth", _p, Void.class);
+        return caller.invoke("session.gitHubAuth.switchToAuth", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -219,9 +205,7 @@ public final class SessionGitHubAuthApi {
      */
     @CopilotExperimental
     CompletableFuture<Boolean> logoutUser(SessionGitHubAuthLogoutUserParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.gitHubAuth.logoutUser", _p, Boolean.class);
+        return caller.invoke("session.gitHubAuth.logoutUser", RpcMapper.sessionParams(params, this.sessionId), Boolean.class);
     }
 
     /**

@@ -31,9 +31,6 @@ public enum PermissionDecisionSurface {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static PermissionDecisionSurface fromValue(String value) {
-        for (PermissionDecisionSurface v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown PermissionDecisionSurface value: " + value);
+        return WireJson.enumValue(values(), PermissionDecisionSurface::getValue, value, "PermissionDecisionSurface");
     }
 }

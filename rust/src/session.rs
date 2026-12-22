@@ -5848,23 +5848,19 @@ async fn handle_request(
                 .and_then(|p| p.get("autoModeRecovery"))
             {
                 None | Some(serde_json::Value::Null) => None,
-                Some(value) => {
-                    match serde_json::from_value::<crate::types::AutoModeRecoveryContext>(
-                        value.clone(),
-                    ) {
-                        Ok(context) => Some(context),
-                        Err(error) => {
-                            let _ = send_error_response(
-                                client,
-                                request.id,
-                                error_codes::INVALID_PARAMS,
-                                &format!("invalid Auto recovery context: {error}"),
-                            )
-                            .await;
-                            return;
-                        }
+                Some(value) => match crate::types::AutoModeRecoveryContext::deserialize(value) {
+                    Ok(context) => Some(context),
+                    Err(error) => {
+                        let _ = send_error_response(
+                            client,
+                            request.id,
+                            error_codes::INVALID_PARAMS,
+                            &format!("invalid Auto recovery context: {error}"),
+                        )
+                        .await;
+                        return;
                     }
-                }
+                },
             };
             let error_code = request
                 .params

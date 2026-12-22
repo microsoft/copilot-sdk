@@ -29,9 +29,6 @@ public enum McpServerTransport {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpServerTransport fromValue(String value) {
-        for (McpServerTransport v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpServerTransport value: " + value);
+        return WireJson.enumValue(values(), McpServerTransport::getValue, value, "McpServerTransport");
     }
 }

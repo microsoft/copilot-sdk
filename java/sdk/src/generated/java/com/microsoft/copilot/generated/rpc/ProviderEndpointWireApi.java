@@ -25,9 +25,6 @@ public enum ProviderEndpointWireApi {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ProviderEndpointWireApi fromValue(String value) {
-        for (ProviderEndpointWireApi v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ProviderEndpointWireApi value: " + value);
+        return WireJson.enumValue(values(), ProviderEndpointWireApi::getValue, value, "ProviderEndpointWireApi");
     }
 }

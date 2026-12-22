@@ -217,21 +217,9 @@ public record PluginMarketplaceSearchEntry(
         @Override
         public PluginMarketplaceSearchEntry deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(PluginMarketplaceSearchEntry.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("live") && tree.get("live").isNull()) $explicitNulls.add("live");
-            if (tree.has("description") && tree.get("description").isNull()) $explicitNulls.add("description");
-            if (tree.has("version") && tree.get("version").isNull()) $explicitNulls.add("version");
-            if (tree.has("sourceUrl") && tree.get("sourceUrl").isNull()) $explicitNulls.add("sourceUrl");
-            return new PluginMarketplaceSearchEntry(readProperty(context, tree, "name", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "marketplace", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "installSpec", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "installed", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "live", new com.fasterxml.jackson.core.type.TypeReference<PluginMarketplaceLiveState>() {}), readProperty(context, tree, "description", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "version", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "sourceUrl", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "metadata", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, PluginMarketplaceSearchEntry.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "live", "description", "version", "sourceUrl");
+            return new PluginMarketplaceSearchEntry(WireJson.readProperty(context, tree, "name", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "marketplace", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "installSpec", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "installed", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "live", new com.fasterxml.jackson.core.type.TypeReference<PluginMarketplaceLiveState>() {}), WireJson.readProperty(context, tree, "description", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "version", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "sourceUrl", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "metadata", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), $explicitNulls);
         }
     }
 }

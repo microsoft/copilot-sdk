@@ -25,9 +25,6 @@ public enum ModelCallRequestBodyCompressionFallback {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ModelCallRequestBodyCompressionFallback fromValue(String value) {
-        for (ModelCallRequestBodyCompressionFallback v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ModelCallRequestBodyCompressionFallback value: " + value);
+        return WireJson.enumValue(values(), ModelCallRequestBodyCompressionFallback::getValue, value, "ModelCallRequestBodyCompressionFallback");
     }
 }

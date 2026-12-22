@@ -27,9 +27,6 @@ public enum ReasoningSummary {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ReasoningSummary fromValue(String value) {
-        for (ReasoningSummary v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ReasoningSummary value: " + value);
+        return WireJson.enumValue(values(), ReasoningSummary::getValue, value, "ReasoningSummary");
     }
 }

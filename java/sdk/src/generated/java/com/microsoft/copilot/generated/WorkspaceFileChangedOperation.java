@@ -25,9 +25,6 @@ public enum WorkspaceFileChangedOperation {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static WorkspaceFileChangedOperation fromValue(String value) {
-        for (WorkspaceFileChangedOperation v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown WorkspaceFileChangedOperation value: " + value);
+        return WireJson.enumValue(values(), WorkspaceFileChangedOperation::getValue, value, "WorkspaceFileChangedOperation");
     }
 }

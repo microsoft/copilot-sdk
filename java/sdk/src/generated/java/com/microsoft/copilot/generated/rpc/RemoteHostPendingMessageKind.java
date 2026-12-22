@@ -25,9 +25,6 @@ enum RemoteHostPendingMessageKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static RemoteHostPendingMessageKind fromValue(String value) {
-        for (RemoteHostPendingMessageKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown RemoteHostPendingMessageKind value: " + value);
+        return WireJson.enumValue(values(), RemoteHostPendingMessageKind::getValue, value, "RemoteHostPendingMessageKind");
     }
 }

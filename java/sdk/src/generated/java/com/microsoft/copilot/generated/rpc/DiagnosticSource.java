@@ -23,9 +23,6 @@ public enum DiagnosticSource {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static DiagnosticSource fromValue(String value) {
-        for (DiagnosticSource v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown DiagnosticSource value: " + value);
+        return WireJson.enumValue(values(), DiagnosticSource::getValue, value, "DiagnosticSource");
     }
 }

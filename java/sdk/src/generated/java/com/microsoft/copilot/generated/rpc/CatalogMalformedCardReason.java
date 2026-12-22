@@ -31,9 +31,6 @@ public enum CatalogMalformedCardReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogMalformedCardReason fromValue(String value) {
-        for (CatalogMalformedCardReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogMalformedCardReason value: " + value);
+        return WireJson.enumValue(values(), CatalogMalformedCardReason::getValue, value, "CatalogMalformedCardReason");
     }
 }

@@ -27,9 +27,6 @@ public enum McpHeadersRefreshRequiredReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpHeadersRefreshRequiredReason fromValue(String value) {
-        for (McpHeadersRefreshRequiredReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpHeadersRefreshRequiredReason value: " + value);
+        return WireJson.enumValue(values(), McpHeadersRefreshRequiredReason::getValue, value, "McpHeadersRefreshRequiredReason");
     }
 }

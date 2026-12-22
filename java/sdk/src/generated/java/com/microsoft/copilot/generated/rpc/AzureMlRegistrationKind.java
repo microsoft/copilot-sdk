@@ -32,9 +32,6 @@ public enum AzureMlRegistrationKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AzureMlRegistrationKind fromValue(String value) {
-        for (AzureMlRegistrationKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AzureMlRegistrationKind value: " + value);
+        return WireJson.enumValue(values(), AzureMlRegistrationKind::getValue, value, "AzureMlRegistrationKind");
     }
 }

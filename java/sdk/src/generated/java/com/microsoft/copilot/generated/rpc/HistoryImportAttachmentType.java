@@ -23,9 +23,6 @@ public enum HistoryImportAttachmentType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static HistoryImportAttachmentType fromValue(String value) {
-        for (HistoryImportAttachmentType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown HistoryImportAttachmentType value: " + value);
+        return WireJson.enumValue(values(), HistoryImportAttachmentType::getValue, value, "HistoryImportAttachmentType");
     }
 }

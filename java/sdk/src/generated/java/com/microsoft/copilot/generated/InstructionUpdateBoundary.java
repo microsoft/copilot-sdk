@@ -25,9 +25,6 @@ public enum InstructionUpdateBoundary {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static InstructionUpdateBoundary fromValue(String value) {
-        for (InstructionUpdateBoundary v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown InstructionUpdateBoundary value: " + value);
+        return WireJson.enumValue(values(), InstructionUpdateBoundary::getValue, value, "InstructionUpdateBoundary");
     }
 }

@@ -27,9 +27,6 @@ public enum CatalogAuthenticationRequiredReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogAuthenticationRequiredReason fromValue(String value) {
-        for (CatalogAuthenticationRequiredReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogAuthenticationRequiredReason value: " + value);
+        return WireJson.enumValue(values(), CatalogAuthenticationRequiredReason::getValue, value, "CatalogAuthenticationRequiredReason");
     }
 }

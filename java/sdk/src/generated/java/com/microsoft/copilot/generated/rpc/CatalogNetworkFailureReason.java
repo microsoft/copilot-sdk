@@ -43,9 +43,6 @@ public enum CatalogNetworkFailureReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogNetworkFailureReason fromValue(String value) {
-        for (CatalogNetworkFailureReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogNetworkFailureReason value: " + value);
+        return WireJson.enumValue(values(), CatalogNetworkFailureReason::getValue, value, "CatalogNetworkFailureReason");
     }
 }

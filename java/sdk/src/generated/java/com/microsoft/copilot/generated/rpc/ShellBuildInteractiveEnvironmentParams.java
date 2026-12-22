@@ -120,18 +120,9 @@ public record ShellBuildInteractiveEnvironmentParams(
         @Override
         public ShellBuildInteractiveEnvironmentParams deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(ShellBuildInteractiveEnvironmentParams.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("caseInsensitive") && tree.get("caseInsensitive").isNull()) $explicitNulls.add("caseInsensitive");
-            return new ShellBuildInteractiveEnvironmentParams(readProperty(context, tree, "hostEnvironment", new com.fasterxml.jackson.core.type.TypeReference<Map<String, String>>() {}), readProperty(context, tree, "additionalBlockedNames", new com.fasterxml.jackson.core.type.TypeReference<List<String>>() {}), readProperty(context, tree, "caseInsensitive", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, ShellBuildInteractiveEnvironmentParams.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "caseInsensitive");
+            return new ShellBuildInteractiveEnvironmentParams(WireJson.readProperty(context, tree, "hostEnvironment", new com.fasterxml.jackson.core.type.TypeReference<Map<String, String>>() {}), WireJson.readProperty(context, tree, "additionalBlockedNames", new com.fasterxml.jackson.core.type.TypeReference<List<String>>() {}), WireJson.readProperty(context, tree, "caseInsensitive", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), $explicitNulls);
         }
     }
 

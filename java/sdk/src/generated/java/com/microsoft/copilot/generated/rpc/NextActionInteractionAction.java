@@ -34,9 +34,6 @@ public enum NextActionInteractionAction {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static NextActionInteractionAction fromValue(String value) {
-        for (NextActionInteractionAction v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown NextActionInteractionAction value: " + value);
+        return WireJson.enumValue(values(), NextActionInteractionAction::getValue, value, "NextActionInteractionAction");
     }
 }

@@ -27,9 +27,6 @@ enum StaffLogLevelMigrationStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static StaffLogLevelMigrationStatus fromValue(String value) {
-        for (StaffLogLevelMigrationStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown StaffLogLevelMigrationStatus value: " + value);
+        return WireJson.enumValue(values(), StaffLogLevelMigrationStatus::getValue, value, "StaffLogLevelMigrationStatus");
     }
 }

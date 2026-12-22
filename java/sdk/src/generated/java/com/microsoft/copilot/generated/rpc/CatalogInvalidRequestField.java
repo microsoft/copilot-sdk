@@ -53,9 +53,6 @@ public enum CatalogInvalidRequestField {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogInvalidRequestField fromValue(String value) {
-        for (CatalogInvalidRequestField v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogInvalidRequestField value: " + value);
+        return WireJson.enumValue(values(), CatalogInvalidRequestField::getValue, value, "CatalogInvalidRequestField");
     }
 }

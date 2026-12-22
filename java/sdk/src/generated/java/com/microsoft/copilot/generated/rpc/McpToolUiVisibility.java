@@ -25,9 +25,6 @@ public enum McpToolUiVisibility {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpToolUiVisibility fromValue(String value) {
-        for (McpToolUiVisibility v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpToolUiVisibility value: " + value);
+        return WireJson.enumValue(values(), McpToolUiVisibility::getValue, value, "McpToolUiVisibility");
     }
 }

@@ -29,9 +29,6 @@ public enum InstructionDiscoveryPathLocation {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static InstructionDiscoveryPathLocation fromValue(String value) {
-        for (InstructionDiscoveryPathLocation v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown InstructionDiscoveryPathLocation value: " + value);
+        return WireJson.enumValue(values(), InstructionDiscoveryPathLocation::getValue, value, "InstructionDiscoveryPathLocation");
     }
 }

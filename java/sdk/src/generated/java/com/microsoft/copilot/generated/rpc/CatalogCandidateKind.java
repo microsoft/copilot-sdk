@@ -27,9 +27,6 @@ public enum CatalogCandidateKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogCandidateKind fromValue(String value) {
-        for (CatalogCandidateKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogCandidateKind value: " + value);
+        return WireJson.enumValue(values(), CatalogCandidateKind::getValue, value, "CatalogCandidateKind");
     }
 }

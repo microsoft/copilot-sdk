@@ -35,9 +35,6 @@ public enum SubagentModelSelectionSource {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SubagentModelSelectionSource fromValue(String value) {
-        for (SubagentModelSelectionSource v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SubagentModelSelectionSource value: " + value);
+        return WireJson.enumValue(values(), SubagentModelSelectionSource::getValue, value, "SubagentModelSelectionSource");
     }
 }

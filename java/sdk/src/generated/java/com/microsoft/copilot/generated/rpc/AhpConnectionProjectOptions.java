@@ -100,18 +100,9 @@ record AhpConnectionProjectOptions(
         @Override
         public AhpConnectionProjectOptions deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(AhpConnectionProjectOptions.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("baseBranch") && tree.get("baseBranch").isNull()) $explicitNulls.add("baseBranch");
-            return new AhpConnectionProjectOptions(readProperty(context, tree, "cloneUrl", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "baseBranch", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, AhpConnectionProjectOptions.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "baseBranch");
+            return new AhpConnectionProjectOptions(WireJson.readProperty(context, tree, "cloneUrl", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "baseBranch", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
         }
     }
 }

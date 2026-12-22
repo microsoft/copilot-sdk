@@ -29,9 +29,6 @@ enum SandboxPathListKey {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SandboxPathListKey fromValue(String value) {
-        for (SandboxPathListKey v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SandboxPathListKey value: " + value);
+        return WireJson.enumValue(values(), SandboxPathListKey::getValue, value, "SandboxPathListKey");
     }
 }

@@ -29,9 +29,6 @@ public enum CatalogContractViolationReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogContractViolationReason fromValue(String value) {
-        for (CatalogContractViolationReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogContractViolationReason value: " + value);
+        return WireJson.enumValue(values(), CatalogContractViolationReason::getValue, value, "CatalogContractViolationReason");
     }
 }

@@ -2749,7 +2749,9 @@ type Tool struct {
 	// IsTerminal reports that a successful call to this tool ends the agent
 	// turn: the runtime halts instead of feeding the result back to the model
 	// for another round. A failed call leaves the loop running so the model can
-	// read the error and retry.
+	// read the error and retry. With a response format, a successful call
+	// normally continues the turn with tools disabled to produce the structured
+	// response instead.
 	IsTerminal bool `json:"isTerminal,omitempty"`
 	// Idempotent declares that repeating a call with the same arguments has no
 	// additional effect beyond the first call, as is true of any tool without

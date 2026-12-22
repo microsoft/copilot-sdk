@@ -32,6 +32,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.microsoft.copilot.generated.rpc.AccountGetQuotaResult;
 import com.microsoft.copilot.generated.rpc.ConnectorCatalogEntry;
 import com.microsoft.copilot.generated.rpc.ConnectorDiscoveryCatalogEntry;
 import com.microsoft.copilot.generated.rpc.ConnectorEndpointsRegional;
@@ -92,6 +93,28 @@ class GeneratedTypesJacksonRoundTripTest {
                 {"endpoints":{"kind":"single","url":"https://official.example/mcp"}}
                 """, ConnectorDiscoveryCatalogEntry.class);
         assertInstanceOf(ConnectorEndpointsSingle.class, discoveryEntry.endpoints());
+    }
+
+    @Test
+    void quotaDetailsSelectTypedProvidersForRpcAndEvents() throws IOException {
+        var account = MAPPER.readValue("""
+                {"meters":[{"id":"weekly","percentRemaining":65,"unlimited":false}],
+                 "quotaSnapshots":{},"details":{"provider":"copilot","snapshots":{
+                    "weekly":{"remainingPercentage":65,"entitlementRequests":100,"usedRequests":35,
+                        "isUnlimitedEntitlement":false,"usageAllowedWithExhaustedQuota":false,
+                        "overage":0,"overageAllowedWithExhaustedQuota":false}}}}
+                """, AccountGetQuotaResult.class);
+        var copilot = assertInstanceOf(QuotaDetailsCopilot.class, account.details());
+        var weekly = assertInstanceOf(QuotaMeter.class, account.meters().get(0));
+        assertEquals(65.0, weekly.percentRemaining());
+        assertEquals(65.0, copilot.getSnapshots().get("weekly").remainingPercentage());
+
+        String quota = """
+                {"meters":[],"details":{"provider":"m365","providerId":"work","admission":{"accessState":"denied"}}}
+                """;
+        var eventQuota = MAPPER.readValue(quota, Quota.class);
+        var m365 = assertInstanceOf(QuotaDetailsM365.class, eventQuota.details());
+        assertEquals("denied", m365.getAdmission().accessState());
     }
 
     @Test

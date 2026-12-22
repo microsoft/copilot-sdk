@@ -40,9 +40,6 @@ public enum ConnectorMcpStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ConnectorMcpStatus fromValue(String value) {
-        for (ConnectorMcpStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ConnectorMcpStatus value: " + value);
+        return WireJson.enumValue(values(), ConnectorMcpStatus::getValue, value, "ConnectorMcpStatus");
     }
 }

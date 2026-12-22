@@ -34,9 +34,6 @@ public enum HostExitReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static HostExitReason fromValue(String value) {
-        for (HostExitReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown HostExitReason value: " + value);
+        return WireJson.enumValue(values(), HostExitReason::getValue, value, "HostExitReason");
     }
 }

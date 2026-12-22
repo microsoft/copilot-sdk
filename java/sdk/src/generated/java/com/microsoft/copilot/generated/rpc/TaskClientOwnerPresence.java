@@ -25,9 +25,6 @@ public enum TaskClientOwnerPresence {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static TaskClientOwnerPresence fromValue(String value) {
-        for (TaskClientOwnerPresence v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown TaskClientOwnerPresence value: " + value);
+        return WireJson.enumValue(values(), TaskClientOwnerPresence::getValue, value, "TaskClientOwnerPresence");
     }
 }

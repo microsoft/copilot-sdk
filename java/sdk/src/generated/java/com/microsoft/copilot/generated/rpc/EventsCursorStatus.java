@@ -25,9 +25,6 @@ public enum EventsCursorStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static EventsCursorStatus fromValue(String value) {
-        for (EventsCursorStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown EventsCursorStatus value: " + value);
+        return WireJson.enumValue(values(), EventsCursorStatus::getValue, value, "EventsCursorStatus");
     }
 }

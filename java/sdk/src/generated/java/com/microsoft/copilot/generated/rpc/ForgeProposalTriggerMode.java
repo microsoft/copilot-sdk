@@ -25,9 +25,6 @@ enum ForgeProposalTriggerMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ForgeProposalTriggerMode fromValue(String value) {
-        for (ForgeProposalTriggerMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ForgeProposalTriggerMode value: " + value);
+        return WireJson.enumValue(values(), ForgeProposalTriggerMode::getValue, value, "ForgeProposalTriggerMode");
     }
 }

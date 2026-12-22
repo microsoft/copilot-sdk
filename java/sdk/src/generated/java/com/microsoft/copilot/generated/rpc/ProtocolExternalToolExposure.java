@@ -30,9 +30,6 @@ public enum ProtocolExternalToolExposure {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ProtocolExternalToolExposure fromValue(String value) {
-        for (ProtocolExternalToolExposure v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ProtocolExternalToolExposure value: " + value);
+        return WireJson.enumValue(values(), ProtocolExternalToolExposure::getValue, value, "ProtocolExternalToolExposure");
     }
 }

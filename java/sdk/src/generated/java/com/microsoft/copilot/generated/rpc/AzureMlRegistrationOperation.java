@@ -32,9 +32,6 @@ public enum AzureMlRegistrationOperation {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AzureMlRegistrationOperation fromValue(String value) {
-        for (AzureMlRegistrationOperation v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AzureMlRegistrationOperation value: " + value);
+        return WireJson.enumValue(values(), AzureMlRegistrationOperation::getValue, value, "AzureMlRegistrationOperation");
     }
 }

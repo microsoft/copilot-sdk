@@ -23,9 +23,6 @@ public enum ManagedSettingsEnforcedAction {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ManagedSettingsEnforcedAction fromValue(String value) {
-        for (ManagedSettingsEnforcedAction v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ManagedSettingsEnforcedAction value: " + value);
+        return WireJson.enumValue(values(), ManagedSettingsEnforcedAction::getValue, value, "ManagedSettingsEnforcedAction");
     }
 }

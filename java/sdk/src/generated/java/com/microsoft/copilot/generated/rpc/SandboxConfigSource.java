@@ -40,9 +40,6 @@ public enum SandboxConfigSource {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SandboxConfigSource fromValue(String value) {
-        for (SandboxConfigSource v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SandboxConfigSource value: " + value);
+        return WireJson.enumValue(values(), SandboxConfigSource::getValue, value, "SandboxConfigSource");
     }
 }

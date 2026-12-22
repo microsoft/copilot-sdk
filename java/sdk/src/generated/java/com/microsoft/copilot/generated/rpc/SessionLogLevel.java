@@ -27,9 +27,6 @@ public enum SessionLogLevel {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionLogLevel fromValue(String value) {
-        for (SessionLogLevel v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionLogLevel value: " + value);
+        return WireJson.enumValue(values(), SessionLogLevel::getValue, value, "SessionLogLevel");
     }
 }

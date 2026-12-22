@@ -33,9 +33,6 @@ public enum ManagedSettingsEnforcedEscalation {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ManagedSettingsEnforcedEscalation fromValue(String value) {
-        for (ManagedSettingsEnforcedEscalation v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ManagedSettingsEnforcedEscalation value: " + value);
+        return WireJson.enumValue(values(), ManagedSettingsEnforcedEscalation::getValue, value, "ManagedSettingsEnforcedEscalation");
     }
 }

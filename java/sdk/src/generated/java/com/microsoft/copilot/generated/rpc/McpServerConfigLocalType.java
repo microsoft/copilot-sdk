@@ -28,9 +28,6 @@ public enum McpServerConfigLocalType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpServerConfigLocalType fromValue(String value) {
-        for (McpServerConfigLocalType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpServerConfigLocalType value: " + value);
+        return WireJson.enumValue(values(), McpServerConfigLocalType::getValue, value, "McpServerConfigLocalType");
     }
 }

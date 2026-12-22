@@ -34,9 +34,6 @@ public enum WorkflowPhaseStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static WorkflowPhaseStatus fromValue(String value) {
-        for (WorkflowPhaseStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown WorkflowPhaseStatus value: " + value);
+        return WireJson.enumValue(values(), WorkflowPhaseStatus::getValue, value, "WorkflowPhaseStatus");
     }
 }

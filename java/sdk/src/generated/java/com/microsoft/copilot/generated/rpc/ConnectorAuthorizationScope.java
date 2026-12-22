@@ -28,9 +28,6 @@ public enum ConnectorAuthorizationScope {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ConnectorAuthorizationScope fromValue(String value) {
-        for (ConnectorAuthorizationScope v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ConnectorAuthorizationScope value: " + value);
+        return WireJson.enumValue(values(), ConnectorAuthorizationScope::getValue, value, "ConnectorAuthorizationScope");
     }
 }

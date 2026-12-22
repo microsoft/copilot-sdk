@@ -33,9 +33,6 @@ public enum TaskClientStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static TaskClientStatus fromValue(String value) {
-        for (TaskClientStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown TaskClientStatus value: " + value);
+        return WireJson.enumValue(values(), TaskClientStatus::getValue, value, "TaskClientStatus");
     }
 }

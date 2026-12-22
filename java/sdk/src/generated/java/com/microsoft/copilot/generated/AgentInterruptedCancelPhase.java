@@ -25,9 +25,6 @@ public enum AgentInterruptedCancelPhase {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AgentInterruptedCancelPhase fromValue(String value) {
-        for (AgentInterruptedCancelPhase v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AgentInterruptedCancelPhase value: " + value);
+        return WireJson.enumValue(values(), AgentInterruptedCancelPhase::getValue, value, "AgentInterruptedCancelPhase");
     }
 }

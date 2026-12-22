@@ -29,9 +29,6 @@ public enum AgentInterruptedActivity {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AgentInterruptedActivity fromValue(String value) {
-        for (AgentInterruptedActivity v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AgentInterruptedActivity value: " + value);
+        return WireJson.enumValue(values(), AgentInterruptedActivity::getValue, value, "AgentInterruptedActivity");
     }
 }

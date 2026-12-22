@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionFleetApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ public final class SessionFleetApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionFleetStartResult> start(SessionFleetStartParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.fleet.start", _p, SessionFleetStartResult.class);
+        return caller.invoke("session.fleet.start", RpcMapper.sessionParams(params, this.sessionId), SessionFleetStartResult.class);
     }
 
 }

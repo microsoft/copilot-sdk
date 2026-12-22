@@ -27,9 +27,6 @@ enum GitHubPullRequestCheckStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static GitHubPullRequestCheckStatus fromValue(String value) {
-        for (GitHubPullRequestCheckStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown GitHubPullRequestCheckStatus value: " + value);
+        return WireJson.enumValue(values(), GitHubPullRequestCheckStatus::getValue, value, "GitHubPullRequestCheckStatus");
     }
 }

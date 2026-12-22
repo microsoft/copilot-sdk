@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionLspApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ public final class SessionLspApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> initialize(SessionLspInitializeParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.lsp.initialize", _p, Void.class);
+        return caller.invoke("session.lsp.initialize", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -56,9 +52,7 @@ public final class SessionLspApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionLspListResult> list(SessionLspListParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.lsp.list", _p, SessionLspListResult.class);
+        return caller.invoke("session.lsp.list", RpcMapper.sessionParams(params, this.sessionId), SessionLspListResult.class);
     }
 
     /**
@@ -72,9 +66,7 @@ public final class SessionLspApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionLspStartResult> start(SessionLspStartParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.lsp.start", _p, SessionLspStartResult.class);
+        return caller.invoke("session.lsp.start", RpcMapper.sessionParams(params, this.sessionId), SessionLspStartResult.class);
     }
 
     /**
@@ -99,9 +91,7 @@ public final class SessionLspApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionLspDiagnoseResult> diagnose(SessionLspDiagnoseParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.lsp.diagnose", _p, SessionLspDiagnoseResult.class);
+        return caller.invoke("session.lsp.diagnose", RpcMapper.sessionParams(params, this.sessionId), SessionLspDiagnoseResult.class);
     }
 
     /**
@@ -115,9 +105,7 @@ public final class SessionLspApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> set(SessionLspSetParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.lsp.set", _p, Void.class);
+        return caller.invoke("session.lsp.set", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
 }

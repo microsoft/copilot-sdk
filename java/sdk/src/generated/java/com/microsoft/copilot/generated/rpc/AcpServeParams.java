@@ -221,18 +221,9 @@ record AcpServeParams(
         @Override
         public AcpServeParams deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(AcpServeParams.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("bootOptions") && tree.get("bootOptions").isNull()) $explicitNulls.add("bootOptions");
-            return new AcpServeParams(readProperty(context, tree, "serverId", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "stdio", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "port", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "host", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "bootOptions", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "agentVersion", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "loginCommand", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "loginArgs", new com.fasterxml.jackson.core.type.TypeReference<List<String>>() {}), readProperty(context, tree, "tempDir", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "telemetry", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, AcpServeParams.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "bootOptions");
+            return new AcpServeParams(WireJson.readProperty(context, tree, "serverId", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "stdio", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "port", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "host", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "bootOptions", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "agentVersion", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "loginCommand", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "loginArgs", new com.fasterxml.jackson.core.type.TypeReference<List<String>>() {}), WireJson.readProperty(context, tree, "tempDir", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "telemetry", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), $explicitNulls);
         }
     }
 }

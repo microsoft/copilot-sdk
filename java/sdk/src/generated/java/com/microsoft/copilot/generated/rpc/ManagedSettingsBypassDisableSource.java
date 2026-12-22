@@ -27,9 +27,6 @@ enum ManagedSettingsBypassDisableSource {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ManagedSettingsBypassDisableSource fromValue(String value) {
-        for (ManagedSettingsBypassDisableSource v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ManagedSettingsBypassDisableSource value: " + value);
+        return WireJson.enumValue(values(), ManagedSettingsBypassDisableSource::getValue, value, "ManagedSettingsBypassDisableSource");
     }
 }

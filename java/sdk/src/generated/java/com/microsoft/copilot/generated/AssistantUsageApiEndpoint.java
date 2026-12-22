@@ -31,9 +31,6 @@ public enum AssistantUsageApiEndpoint {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AssistantUsageApiEndpoint fromValue(String value) {
-        for (AssistantUsageApiEndpoint v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AssistantUsageApiEndpoint value: " + value);
+        return WireJson.enumValue(values(), AssistantUsageApiEndpoint::getValue, value, "AssistantUsageApiEndpoint");
     }
 }

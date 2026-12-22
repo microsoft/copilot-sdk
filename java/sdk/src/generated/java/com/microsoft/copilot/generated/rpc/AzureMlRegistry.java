@@ -25,9 +25,6 @@ public enum AzureMlRegistry {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AzureMlRegistry fromValue(String value) {
-        for (AzureMlRegistry v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AzureMlRegistry value: " + value);
+        return WireJson.enumValue(values(), AzureMlRegistry::getValue, value, "AzureMlRegistry");
     }
 }

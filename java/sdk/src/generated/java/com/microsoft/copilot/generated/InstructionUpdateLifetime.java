@@ -25,9 +25,6 @@ public enum InstructionUpdateLifetime {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static InstructionUpdateLifetime fromValue(String value) {
-        for (InstructionUpdateLifetime v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown InstructionUpdateLifetime value: " + value);
+        return WireJson.enumValue(values(), InstructionUpdateLifetime::getValue, value, "InstructionUpdateLifetime");
     }
 }

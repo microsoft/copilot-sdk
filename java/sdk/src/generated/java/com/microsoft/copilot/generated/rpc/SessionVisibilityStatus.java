@@ -25,9 +25,6 @@ public enum SessionVisibilityStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionVisibilityStatus fromValue(String value) {
-        for (SessionVisibilityStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionVisibilityStatus value: " + value);
+        return WireJson.enumValue(values(), SessionVisibilityStatus::getValue, value, "SessionVisibilityStatus");
     }
 }

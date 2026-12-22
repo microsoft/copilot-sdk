@@ -27,9 +27,6 @@ public enum ToolShellOutputStream {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ToolShellOutputStream fromValue(String value) {
-        for (ToolShellOutputStream v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ToolShellOutputStream value: " + value);
+        return WireJson.enumValue(values(), ToolShellOutputStream::getValue, value, "ToolShellOutputStream");
     }
 }

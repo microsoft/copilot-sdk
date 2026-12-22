@@ -28,9 +28,6 @@ public enum BuiltinToolFormatType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static BuiltinToolFormatType fromValue(String value) {
-        for (BuiltinToolFormatType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown BuiltinToolFormatType value: " + value);
+        return WireJson.enumValue(values(), BuiltinToolFormatType::getValue, value, "BuiltinToolFormatType");
     }
 }

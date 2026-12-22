@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 final class SessionModelListWatchApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -51,9 +49,7 @@ final class SessionModelListWatchApi {
      */
     @CopilotExperimental
     CompletableFuture<Void> updateContext(SessionModelListWatchUpdateContextParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.listWatch.updateContext", _p, Void.class);
+        return caller.invoke("session.model.listWatch.updateContext", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -67,9 +63,7 @@ final class SessionModelListWatchApi {
      */
     @CopilotExperimental
     CompletableFuture<ModelListWatchRefreshResult> refresh(SessionModelListWatchRefreshParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.listWatch.refresh", _p, ModelListWatchRefreshResult.class);
+        return caller.invoke("session.model.listWatch.refresh", RpcMapper.sessionParams(params, this.sessionId), ModelListWatchRefreshResult.class);
     }
 
     /**
@@ -83,9 +77,7 @@ final class SessionModelListWatchApi {
      */
     @CopilotExperimental
     CompletableFuture<ModelListWatchNextOutcomeResult> nextOutcome(SessionModelListWatchNextOutcomeParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.listWatch.nextOutcome", _p, ModelListWatchNextOutcomeResult.class);
+        return caller.invoke("session.model.listWatch.nextOutcome", RpcMapper.sessionParams(params, this.sessionId), ModelListWatchNextOutcomeResult.class);
     }
 
     /**
@@ -99,9 +91,7 @@ final class SessionModelListWatchApi {
      */
     @CopilotExperimental
     CompletableFuture<ModelListWatchStartCopilotFreeActivationResult> startCopilotFreeActivation(SessionModelListWatchStartCopilotFreeActivationParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.listWatch.startCopilotFreeActivation", _p, ModelListWatchStartCopilotFreeActivationResult.class);
+        return caller.invoke("session.model.listWatch.startCopilotFreeActivation", RpcMapper.sessionParams(params, this.sessionId), ModelListWatchStartCopilotFreeActivationResult.class);
     }
 
     /**
@@ -115,9 +105,7 @@ final class SessionModelListWatchApi {
      */
     @CopilotExperimental
     CompletableFuture<ModelListWatchNextActivationStatusResult> nextActivationStatus(SessionModelListWatchNextActivationStatusParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.listWatch.nextActivationStatus", _p, ModelListWatchNextActivationStatusResult.class);
+        return caller.invoke("session.model.listWatch.nextActivationStatus", RpcMapper.sessionParams(params, this.sessionId), ModelListWatchNextActivationStatusResult.class);
     }
 
     /**
@@ -131,9 +119,7 @@ final class SessionModelListWatchApi {
      */
     @CopilotExperimental
     CompletableFuture<Void> close(SessionModelListWatchCloseParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.listWatch.close", _p, Void.class);
+        return caller.invoke("session.model.listWatch.close", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
 }

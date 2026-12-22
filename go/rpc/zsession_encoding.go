@@ -300,8 +300,6 @@ func (e *SessionEvent) UnmarshalJSON(data []byte) error {
 		payload = new(SessionPermissionsChangedData)
 	case SessionEventTypeSessionPlanChanged:
 		payload = new(SessionPlanChangedData)
-	case SessionEventTypeSessionQuotaObservation:
-		payload = new(SessionQuotaObservationData)
 	case SessionEventTypeSessionRemoteSteerableChanged:
 		payload = new(SessionRemoteSteerableChangedData)
 	case SessionEventTypeSessionResume:

@@ -22,21 +22,22 @@ The table below maps each signal to the API that exposes it.
 | Accumulated AI credit and token totals | `session.usage.getMetrics` | Session | RPC |
 | Per-model AI credit pricing | `models.list` | Server | RPC |
 | Account quota and premium interactions | `account.getQuota` | Server | RPC |
-| Session-owned provider quota observations | `session.quota.get` and `session.quota.refresh` | Session | RPC |
-| Provider admission-state updates | `session.quota_observation` | Session | Event |
+| Quota for the current session account | `session.account.getQuota` | Session | RPC |
+| Quota warnings | `session.warning` | Session | Event |
+| Account quota updates | `assistant.usage` and `model.call_failure` (`data.quota`) | Session | Event |
 
-`session.quota.get` reads local runtime state; `session.quota.refresh` refreshes the provider catalogs and quota sources. Both return `providerQuotas`, keyed by provider identity, quota ID, and observation kind. The runtime keeps one observation store. The legacy `snapshots` field is a derived compatibility view of authoritative budgets, not a second source of quota state.
+Both quota methods read the same account data. When an inference response reports quota, `assistant.usage` or `model.call_failure` carries the merged account readings in `data.quota`. Use `quota.meters` for progress and `quota.details` for provider-specific data instead of the deprecated `data.quotaSnapshots`, which contains only that response's GitHub Copilot snapshots.
 
-Provider cardinality is an emergent property of actual usage and observations supplied to the seam. This API neither knows nor enforces how many providers a user may use: it records and projects zero, one, or many entries identically. Producers supply stable provider/account-scoped references; usage adds model identity, and quota adds quota identity and observation kind. `get()` returns the full known collection, so callers can select an exact key, a subset, or all entries without provider-specific methods. Acquisition uses the sources supplied by the upstream account/model layer; it does not manufacture a union or impose a selected-provider filter on reads.
+For Microsoft 365 Copilot, `details.snapshot` reports the latest account balance and `details.admission` reports access and capacity before inference, not an updated balance. Check `details.acquisitionStatus` separately. Missing and null quantities are unknown, not zero. Failed or unavailable readings do not mean quota exhaustion.
 
-Check `observationKind`, `quantityKind`, and `acquisitionStatus` before interpreting a reading. An `authoritative_budget` can supply progress and reset metadata. An `advisory_balance` reports independent signed 64-bit quantities without promising a percentage, reset window, or post-call balance. An `admission_state` reports permission/capacity at request admission and carries no quantities; it does not replace an account balance. Preserve missing values and explicit nulls rather than converting them to zero. A failed or unavailable acquisition is not quota exhaustion.
+Microsoft 365 Copilot reports AI credits by UTC calendar month. A percentage is available only when `entitledQuantity > 0` and `availableQuantity` is between zero and the entitlement, inclusive. An entitlement of `-1` is uncapped; independently, `availableQuantity: -1` means no applicable cap limits the balance. Shared budgets can reduce the balance independently of personal consumption.
 
-For Microsoft 365 Copilot, access and capacity are service verdicts, while quantities are advisory. For example, `allowed`/`available` with both quantities explicitly zero means **0 / 0 AIC reported**, not 100% consumed or inconsistent state. A missing entitlement is different from a zero entitlement. The `-1` entitlement sentinel means unlimited entitlement without changing the reported capacity state. Inference headers can reflect cached admission state; neither those headers nor an on-demand quota refresh establish the charge for the preceding call.
+`consumedQuantity` reports monthly usage. `usageCycleStart` and `usageResetOn` describe the reporting period, not replenishment. Refresh when opening quota details, not after every turn. Neither reading establishes the preceding request's cost.
 
 Usage totals belong to a session, not the active account. In the interactive CLI, switching away from a non-empty Microsoft 365 Copilot session requires starting a new session. The previous session retains its usage and history for resume; the new session starts its own totals.
 
 > [!NOTE]
-> `session.quota`, `session.usage.getMetrics`, `session.metadata.contextInfo`, and `session.metadata.recomputeContextTokens` are marked experimental in the generated RPC surface. In .NET they raise the `MCPSDK001` experimental diagnostic, which you suppress with `#pragma warning disable MCPSDK001` or a project-level `<NoWarn>MCPSDK001</NoWarn>`. Pin both the SDK and the Copilot runtime if your application depends on them.
+> `account.getQuota`, `session.account.getQuota`, `session.usage.getMetrics`, `session.metadata.contextInfo`, and `session.metadata.recomputeContextTokens` are marked experimental in the generated RPC surface. In .NET they raise the `MCPSDK001` experimental diagnostic, which you suppress with `#pragma warning disable MCPSDK001` or a project-level `<NoWarn>MCPSDK001</NoWarn>`. Pin both the SDK and the Copilot runtime if your application depends on them.
 
 The field tables below list only the fields used in the examples on this page. The complete, always-current field reference is the generated SDK types plus [Streaming events](./streaming-events.md), which is regenerated from the runtime schema on every dependency bump. Treat those as the source of truth and this page as a task-oriented guide.
 
@@ -1191,16 +1192,22 @@ for model in &list.models {
 
 ## Account quota and premium interactions
 
-`account.getQuota` reports the authenticated user's remaining Copilot entitlement. The result's `quotaSnapshots` map is keyed by quota type—commonly `premium_interactions`, `chat`, and `completions`. Use it to show users how much of their monthly allowance is left, or to gate work before they hit a limit.
+Use `client.rpc.account.getQuota()` before opening a session, or `session.rpc.account.getQuota()` to use the session's current account. The client method accepts a saved `accountId` or a `gitHubToken`, but not both. With neither, it uses the connection's default account. The session method accepts no account selector.
 
-The example uses the fields below; the generated `AccountQuotaSnapshot` type is the full reference. The `quotaSnapshots` keys are runtime strings that the SDK type system does not validate, so guard your lookups.
+Omit `cachePolicy` or set it to `default` to reuse recent readings and fetch missing or stale data. Use `refresh` for fresh provider data or `cacheOnly` for a local read. A cache-only miss returns empty `meters` without `details`, not evidence of quota exhaustion.
+
+For GitHub Copilot, use `details.snapshots` when `details.provider` is `copilot` instead of the client method's deprecated monthly-only `quotaSnapshots`. For Microsoft 365 Copilot, `details.provider` is `m365`. A 0/0 balance appears in `details.snapshot` without a progress meter. Check `hasQuota`, `accessState`, and `capacityState` rather than inferring access from the balance.
+
+When migrating from `session.quota.get` or `session.quota.refresh`, call `session.account.getQuota` with `cacheOnly` or `refresh`, respectively. Instead of polling `session.quota.takeWarnings`, subscribe to `session.warning` for `usage_limit` and `quota_exhausted` warnings. These events are ephemeral and specific to the session, even when other sessions use the same account.
 
 | Field | Type | Description |
 |---|---|---|
-| `entitlementRequests` | `number` | Requests included in the entitlement, or `-1` for unlimited |
-| `usedRequests` | `number` | Requests used so far this period |
-| `remainingPercentage` | `number` | Percentage of the entitlement remaining |
-| `resetDate` | `string` | ISO 8601 date when the quota resets |
+| `id` | `string` | Provider quota identifier, such as `premium_interactions` |
+| `windowDuration` | Optional `string` | ISO 8601 duration, such as `PT5H`, `P1W`, or `P1M` |
+| `windowDisplayName` | Optional `string` | Window label, such as `Monthly` |
+| `percentRemaining` | `number` or `null` | Percentage remaining, or `null` when unknown or unlimited |
+| `unlimited` | `boolean` | Whether the configured entitlement is uncapped, regardless of shared limits |
+| `resetsAt` | Optional `string` | ISO 8601 reset time, when available |
 
 > [!TIP]
 > To read quota for a specific user rather than the connection's global auth context (for example, in a multi-tenant backend), pass that user's GitHub token to `getQuota`. See [Multi-tenancy](../setup/multi-tenancy.md).
@@ -1214,27 +1221,21 @@ import { CopilotClient } from "@microsoft/copilot-sdk";
 
 const client = new CopilotClient({ mode: "coding-agent" });
 
-const { quotaSnapshots } = await client.rpc.account.getQuota({});
-const premium = quotaSnapshots["premium_interactions"];
-
-if (premium) {
-    console.log(
-        `Premium interactions: ${premium.usedRequests}/${premium.entitlementRequests} ` +
-            `(${premium.remainingPercentage.toFixed(1)}% left, resets ${premium.resetDate ?? "n/a"})`,
-    );
+const { meters } = await client.rpc.account.getQuota();
+for (const meter of meters) {
+    if (meter.percentRemaining !== null) {
+        console.log(`${meter.id}: ${meter.percentRemaining.toFixed(1)}% left`);
+    }
 }
 ```
 <!-- /docs-validate: hidden -->
 
 ```typescript
-const { quotaSnapshots } = await client.rpc.account.getQuota({});
-const premium = quotaSnapshots["premium_interactions"];
-
-if (premium) {
-    console.log(
-        `Premium interactions: ${premium.usedRequests}/${premium.entitlementRequests} ` +
-            `(${premium.remainingPercentage.toFixed(1)}% left, resets ${premium.resetDate ?? "n/a"})`,
-    );
+const { meters } = await client.rpc.account.getQuota();
+for (const meter of meters) {
+    if (meter.percentRemaining !== null) {
+        console.log(`${meter.id}: ${meter.percentRemaining.toFixed(1)}% left`);
+    }
 }
 ```
 
@@ -1251,25 +1252,17 @@ from copilot.rpc import AccountGetQuotaRequest
 client = CopilotClient(mode="coding-agent")
 
 result = await client.rpc.account.get_quota(AccountGetQuotaRequest())
-premium = result.quota_snapshots.get("premium_interactions")
-
-if premium is not None:
-    print(
-        f"Premium interactions: {premium.used_requests}/{premium.entitlement_requests} "
-        f"({premium.remaining_percentage:.1f}% left, resets {premium.reset_date or 'n/a'})"
-    )
+for meter in result.meters:
+    if meter.percent_remaining is not None:
+        print(f"{meter.id}: {meter.percent_remaining:.1f}% left")
 ```
 <!-- /docs-validate: hidden -->
 
 ```python
 result = await client.rpc.account.get_quota(AccountGetQuotaRequest())
-premium = result.quota_snapshots.get("premium_interactions")
-
-if premium is not None:
-    print(
-        f"Premium interactions: {premium.used_requests}/{premium.entitlement_requests} "
-        f"({premium.remaining_percentage:.1f}% left, resets {premium.reset_date or 'n/a'})"
-    )
+for meter in result.meters:
+    if meter.percent_remaining is not None:
+        print(f"{meter.id}: {meter.percent_remaining:.1f}% left")
 ```
 
 </details>
@@ -1284,7 +1277,6 @@ package main
 import (
 	"context"
 	"fmt"
-	"time"
 
 	copilot "github.com/microsoft/copilot-sdk/go/v2"
 	"github.com/microsoft/copilot-sdk/go/v2/rpc"
@@ -1295,30 +1287,28 @@ func main() {
 	client := copilot.NewClient(&copilot.ClientOptions{Mode: copilot.ModeCodingAgent})
 	client.Start(ctx)
 
-	result, _ := client.RPC.Account.GetQuota(ctx, &rpc.AccountGetQuotaRequest{})
-
-	if premium, ok := result.QuotaSnapshots["premium_interactions"]; ok {
-		resets := "n/a"
-		if premium.ResetDate != nil {
-			resets = premium.ResetDate.Format(time.RFC3339)
+	result, err := client.RPC.Account.GetQuota(ctx, &rpc.AccountGetQuotaRequest{})
+	if err != nil {
+		panic(err)
+	}
+	for _, meter := range result.Meters {
+		if meter.PercentRemaining != nil {
+			fmt.Printf("%s: %.1f%% left\n", meter.ID, *meter.PercentRemaining)
 		}
-		fmt.Printf("Premium interactions: %d/%d (%.1f%% left, resets %s)\n",
-			premium.UsedRequests, premium.EntitlementRequests, premium.RemainingPercentage, resets)
 	}
 }
 ```
 <!-- /docs-validate: hidden -->
 
 ```go
-result, _ := client.RPC.Account.GetQuota(ctx, &rpc.AccountGetQuotaRequest{})
-
-if premium, ok := result.QuotaSnapshots["premium_interactions"]; ok {
-    resets := "n/a"
-    if premium.ResetDate != nil {
-        resets = premium.ResetDate.Format(time.RFC3339)
+result, err := client.RPC.Account.GetQuota(ctx, &rpc.AccountGetQuotaRequest{})
+if err != nil {
+    panic(err)
+}
+for _, meter := range result.Meters {
+    if meter.PercentRemaining != nil {
+        fmt.Printf("%s: %.1f%% left\n", meter.ID, *meter.PercentRemaining)
     }
-    fmt.Printf("Premium interactions: %d/%d (%.1f%% left, resets %s)\n",
-        premium.UsedRequests, premium.EntitlementRequests, premium.RemainingPercentage, resets)
 }
 ```
 
@@ -1335,11 +1325,10 @@ await using var client = new CopilotClient(new CopilotClientOptions { Mode = Cop
 
 var result = await client.Rpc.Account.GetQuotaAsync();
 
-if (result.QuotaSnapshots.TryGetValue("premium_interactions", out var premium))
+foreach (var meter in result.Meters)
 {
-    Console.WriteLine(
-        $"Premium interactions: {premium.UsedRequests}/{premium.EntitlementRequests} " +
-        $"({premium.RemainingPercentage:F1}% left, resets {premium.ResetDate?.ToString("o") ?? "n/a"})");
+    if (meter.PercentRemaining is double remaining)
+        Console.WriteLine($"{meter.Id}: {remaining:F1}% left");
 }
 ```
 <!-- /docs-validate: hidden -->
@@ -1347,11 +1336,10 @@ if (result.QuotaSnapshots.TryGetValue("premium_interactions", out var premium))
 ```csharp
 var result = await client.Rpc.Account.GetQuotaAsync();
 
-if (result.QuotaSnapshots.TryGetValue("premium_interactions", out var premium))
+foreach (var meter in result.Meters)
 {
-    Console.WriteLine(
-        $"Premium interactions: {premium.UsedRequests}/{premium.EntitlementRequests} " +
-        $"({premium.RemainingPercentage:F1}% left, resets {premium.ResetDate?.ToString("o") ?? "n/a"})");
+    if (meter.PercentRemaining is double remaining)
+        Console.WriteLine($"{meter.Id}: {remaining:F1}% left");
 }
 ```
 
@@ -1367,12 +1355,10 @@ import com.microsoft.copilot.CopilotClient;
 public class AccountQuotaExample {
     static void printQuota(CopilotClient client) {
         var result = client.getRpc().account.getQuota().join();
-        var premium = result.quotaSnapshots().get("premium_interactions");
-
-        if (premium != null) {
-            System.out.printf("Premium interactions: %d/%d (%.1f%% left, resets %s)%n",
-                premium.usedRequests(), premium.entitlementRequests(),
-                premium.remainingPercentage(), premium.resetDate());
+        for (var meter : result.meters()) {
+            if (meter.percentRemaining() != null) {
+                System.out.printf("%s: %.1f%% left%n", meter.id(), meter.percentRemaining());
+            }
         }
     }
 }
@@ -1381,12 +1367,10 @@ public class AccountQuotaExample {
 
 ```java
 var result = client.getRpc().account.getQuota().join();
-var premium = result.quotaSnapshots().get("premium_interactions");
-
-if (premium != null) {
-    System.out.printf("Premium interactions: %d/%d (%.1f%% left, resets %s)%n",
-        premium.usedRequests(), premium.entitlementRequests(),
-        premium.remainingPercentage(), premium.resetDate());
+for (var meter : result.meters()) {
+    if (meter.percentRemaining() != null) {
+        System.out.printf("%s: %.1f%% left%n", meter.id(), meter.percentRemaining());
+    }
 }
 ```
 
@@ -1398,12 +1382,10 @@ if (premium != null) {
 ```rust
 let result = client.rpc().account().get_quota().await?;
 
-if let Some(premium) = result.quota_snapshots.get("premium_interactions") {
-    let resets = premium.reset_date.as_deref().unwrap_or("n/a");
-    println!(
-        "Premium interactions: {}/{} ({:.1}% left, resets {resets})",
-        premium.used_requests, premium.entitlement_requests, premium.remaining_percentage,
-    );
+for meter in result.meters {
+    if let Some(remaining) = meter.percent_remaining {
+        println!("{}: {remaining:.1}% left", meter.id);
+    }
 }
 ```
 

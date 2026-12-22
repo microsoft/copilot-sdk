@@ -23,9 +23,6 @@ public enum CatalogAiSkillMediaType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogAiSkillMediaType fromValue(String value) {
-        for (CatalogAiSkillMediaType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogAiSkillMediaType value: " + value);
+        return WireJson.enumValue(values(), CatalogAiSkillMediaType::getValue, value, "CatalogAiSkillMediaType");
     }
 }

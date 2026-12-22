@@ -60,6 +60,24 @@ fn generated_enums_preserve_derived_json_representations_and_errors() {
 }
 
 #[test]
+fn explicit_unknown_is_distinct_from_the_default_for_unrecognized_values() {
+    use crate::generated::api_types::ProviderQuotaAccessState as Access;
+
+    assert_eq!(Access::default(), Access::Unknown);
+    for (input, expected, output) in [
+        (r#""unknown""#, Access::UnknownValue, r#""unknown""#),
+        (r#""new-state""#, Access::Unknown, r#""Unknown""#),
+    ] {
+        let actual: Access = serde_json::from_str(input).expect("decode access state");
+        assert_eq!(actual, expected, "{input}");
+        assert_eq!(
+            serde_json::to_string(&actual).expect("encode access state"),
+            output
+        );
+    }
+}
+
+#[test]
 fn generated_enums_preserve_numeric_variant_identifiers() {
     for index in [0_u64, 1, 2, 3, 4, u64::MAX] {
         let deserializer = || {

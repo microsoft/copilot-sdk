@@ -25,9 +25,6 @@ public enum ModelProviderConfigurationDisposition {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ModelProviderConfigurationDisposition fromValue(String value) {
-        for (ModelProviderConfigurationDisposition v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ModelProviderConfigurationDisposition value: " + value);
+        return WireJson.enumValue(values(), ModelProviderConfigurationDisposition::getValue, value, "ModelProviderConfigurationDisposition");
     }
 }

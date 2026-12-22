@@ -11,6 +11,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.microsoft.copilot.CopilotExperimental;
+import com.microsoft.copilot.generated.M365QuotaAcquisitionStatus;
 
 /**
  * An account quota reading. Absence of a quantity is unknown, never zero.
@@ -24,7 +25,7 @@ import com.microsoft.copilot.CopilotExperimental;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = ProviderQuotaState.$NullableDeserializer.class)
-public record ProviderQuotaState(
+record ProviderQuotaState(
     /** Provider/account whose service reported this state. */
     @JsonProperty("provider") ModelProviderRef provider,
     /** Service-owned quota identifier within this provider. */
@@ -37,10 +38,10 @@ public record ProviderQuotaState(
     @JsonProperty("capacityState") ProviderQuotaCapacityState capacityState,
     /** Whether this is a GET account reading or a pre-response admission observation. Observations are never merged across kinds. */
     @JsonProperty("observationKind") ProviderQuotaObservationKind observationKind,
-    /** Whether quantities are authoritative budget measurements, advisory balances, or absent. Only authoritative budgets support percentage presentation. */
+    /** Whether quantities are authoritative budget measurements, advisory balances, or absent. Use meters for the percentage remaining. */
     @JsonProperty("quantityKind") ProviderQuotaQuantityKind quantityKind,
     /** Acquisition outcome. Unavailable/failed readings have no service verdict; access/capacity unavailable are compatibility placeholders only. */
-    @JsonProperty("acquisitionStatus") ProviderQuotaAcquisitionStatus acquisitionStatus,
+    @JsonProperty("acquisitionStatus") M365QuotaAcquisitionStatus acquisitionStatus,
     /** When the runtime observed this reading, not a charge timestamp or guarantee that consumption has settled. */
     @JsonProperty("observedAt") String observedAt,
     /** HTTP status from acquisition, when available. */
@@ -57,7 +58,7 @@ public record ProviderQuotaState(
     @JsonProperty("hasQuota") Boolean hasQuota,
     /** Independently reported signed 64-bit entitlement. -1 is an unlimited sentinel, not a capacity-state rewrite; omission and null are preserved. */
     @JsonProperty("entitledQuantity") Long entitledQuantity,
-    /** Independently reported signed 64-bit available quantity. Zero does not override the service access/capacity verdict; omission and null are preserved. */
+    /** Independently reported signed 64-bit balance. For Microsoft 365, -1 means no applicable cap limits the balance. Zero does not override the service verdict. */
     @JsonProperty("availableQuantity") Long availableQuantity,
     /** Service-reported explanation for the state. */
     @JsonProperty("reason") String reason,
@@ -72,7 +73,7 @@ public record ProviderQuotaState(
      * Creates a record positionally.
      * Use {@link #builder()} for named construction.
      */
-    public ProviderQuotaState { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
+    ProviderQuotaState { $explicitNulls = $explicitNulls == null ? java.util.Set.of() : java.util.Set.copyOf($explicitNulls); }
 
     /**
      * Returns a named builder.
@@ -96,7 +97,7 @@ public record ProviderQuotaState(
         private ProviderQuotaCapacityState capacityState;
         private ProviderQuotaObservationKind observationKind;
         private ProviderQuotaQuantityKind quantityKind;
-        private ProviderQuotaAcquisitionStatus acquisitionStatus;
+        private M365QuotaAcquisitionStatus acquisitionStatus;
         private String observedAt;
         private Long httpStatus;
         private String acquisitionError;
@@ -207,7 +208,7 @@ public record ProviderQuotaState(
          * @since 2.0.0
          */
         @com.microsoft.copilot.CopilotExperimental
-        public Builder acquisitionStatus(ProviderQuotaAcquisitionStatus value) {
+        public Builder acquisitionStatus(M365QuotaAcquisitionStatus value) {
             this.acquisitionStatus = value;
             return this;
         }
@@ -402,23 +403,9 @@ public record ProviderQuotaState(
         @Override
         public ProviderQuotaState deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(ProviderQuotaState.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("hasQuota") && tree.get("hasQuota").isNull()) $explicitNulls.add("hasQuota");
-            if (tree.has("entitledQuantity") && tree.get("entitledQuantity").isNull()) $explicitNulls.add("entitledQuantity");
-            if (tree.has("availableQuantity") && tree.get("availableQuantity").isNull()) $explicitNulls.add("availableQuantity");
-            if (tree.has("reason") && tree.get("reason").isNull()) $explicitNulls.add("reason");
-            if (tree.has("source") && tree.get("source").isNull()) $explicitNulls.add("source");
-            if (tree.has("service") && tree.get("service").isNull()) $explicitNulls.add("service");
-            return new ProviderQuotaState(readProperty(context, tree, "provider", new com.fasterxml.jackson.core.type.TypeReference<ModelProviderRef>() {}), readProperty(context, tree, "quotaId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "unit", new com.fasterxml.jackson.core.type.TypeReference<ProviderQuotaUnit>() {}), readProperty(context, tree, "accessState", new com.fasterxml.jackson.core.type.TypeReference<ProviderQuotaAccessState>() {}), readProperty(context, tree, "capacityState", new com.fasterxml.jackson.core.type.TypeReference<ProviderQuotaCapacityState>() {}), readProperty(context, tree, "observationKind", new com.fasterxml.jackson.core.type.TypeReference<ProviderQuotaObservationKind>() {}), readProperty(context, tree, "quantityKind", new com.fasterxml.jackson.core.type.TypeReference<ProviderQuotaQuantityKind>() {}), readProperty(context, tree, "acquisitionStatus", new com.fasterxml.jackson.core.type.TypeReference<ProviderQuotaAcquisitionStatus>() {}), readProperty(context, tree, "observedAt", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "httpStatus", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "acquisitionError", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "budgetMetadata", new com.fasterxml.jackson.core.type.TypeReference<ProviderQuotaBudgetMetadata>() {}), readProperty(context, tree, "monthlyUsage", new com.fasterxml.jackson.core.type.TypeReference<ProviderMonthlyUsage>() {}), readProperty(context, tree, "compatibilityKey", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "hasQuota", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "entitledQuantity", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "availableQuantity", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "reason", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "source", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "service", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, ProviderQuotaState.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "hasQuota", "entitledQuantity", "availableQuantity", "reason", "source", "service");
+            return new ProviderQuotaState(WireJson.readProperty(context, tree, "provider", new com.fasterxml.jackson.core.type.TypeReference<ModelProviderRef>() {}), WireJson.readProperty(context, tree, "quotaId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "unit", new com.fasterxml.jackson.core.type.TypeReference<ProviderQuotaUnit>() {}), WireJson.readProperty(context, tree, "accessState", new com.fasterxml.jackson.core.type.TypeReference<ProviderQuotaAccessState>() {}), WireJson.readProperty(context, tree, "capacityState", new com.fasterxml.jackson.core.type.TypeReference<ProviderQuotaCapacityState>() {}), WireJson.readProperty(context, tree, "observationKind", new com.fasterxml.jackson.core.type.TypeReference<ProviderQuotaObservationKind>() {}), WireJson.readProperty(context, tree, "quantityKind", new com.fasterxml.jackson.core.type.TypeReference<ProviderQuotaQuantityKind>() {}), WireJson.readProperty(context, tree, "acquisitionStatus", new com.fasterxml.jackson.core.type.TypeReference<M365QuotaAcquisitionStatus>() {}), WireJson.readProperty(context, tree, "observedAt", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "httpStatus", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "acquisitionError", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "budgetMetadata", new com.fasterxml.jackson.core.type.TypeReference<ProviderQuotaBudgetMetadata>() {}), WireJson.readProperty(context, tree, "monthlyUsage", new com.fasterxml.jackson.core.type.TypeReference<ProviderMonthlyUsage>() {}), WireJson.readProperty(context, tree, "compatibilityKey", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "hasQuota", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "entitledQuantity", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "availableQuantity", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "reason", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "source", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "service", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
         }
     }
 }

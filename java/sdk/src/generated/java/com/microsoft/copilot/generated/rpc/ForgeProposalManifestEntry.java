@@ -165,20 +165,9 @@ record ForgeProposalManifestEntry(
         @Override
         public ForgeProposalManifestEntry deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(ForgeProposalManifestEntry.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("before_hash") && tree.get("before_hash").isNull()) $explicitNulls.add("before_hash");
-            if (tree.has("after_hash") && tree.get("after_hash").isNull()) $explicitNulls.add("after_hash");
-            if (tree.has("before_content") && tree.get("before_content").isNull()) $explicitNulls.add("before_content");
-            return new ForgeProposalManifestEntry(readProperty(context, tree, "path", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "old_path", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "change_type", new com.fasterxml.jackson.core.type.TypeReference<ForgeProposalChangeType>() {}), readProperty(context, tree, "before_hash", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "after_hash", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "before_content", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, ForgeProposalManifestEntry.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "before_hash", "after_hash", "before_content");
+            return new ForgeProposalManifestEntry(WireJson.readProperty(context, tree, "path", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "old_path", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "change_type", new com.fasterxml.jackson.core.type.TypeReference<ForgeProposalChangeType>() {}), WireJson.readProperty(context, tree, "before_hash", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "after_hash", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "before_content", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
         }
     }
 }

@@ -27,9 +27,6 @@ public enum McpOauthProbeNeedsAuthReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpOauthProbeNeedsAuthReason fromValue(String value) {
-        for (McpOauthProbeNeedsAuthReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpOauthProbeNeedsAuthReason value: " + value);
+        return WireJson.enumValue(values(), McpOauthProbeNeedsAuthReason::getValue, value, "McpOauthProbeNeedsAuthReason");
     }
 }

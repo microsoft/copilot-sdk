@@ -23,8 +23,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionRpc {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -140,8 +138,6 @@ public final class SessionRpc {
     public final SessionQueueApi queue;
     /** API methods for the {@code usage} namespace. */
     public final SessionUsageApi usage;
-    /** API methods for the {@code quota} namespace. */
-    public final SessionQuotaApi quota;
     /** API methods for the {@code limitPrediction} namespace. */
     public final SessionLimitPredictionApi limitPrediction;
     /** API methods for the {@code nextActionPrediction} namespace. */
@@ -226,7 +222,6 @@ public final class SessionRpc {
         this.memoryPressure = new SessionMemoryPressureApi(caller, sessionId);
         this.queue = new SessionQueueApi(caller, sessionId);
         this.usage = new SessionUsageApi(caller, sessionId);
-        this.quota = new SessionQuotaApi(caller, sessionId);
         this.limitPrediction = new SessionLimitPredictionApi(caller, sessionId);
         this.nextActionPrediction = new SessionNextActionPredictionApi(caller, sessionId);
         this.visibility = new SessionVisibilityApi(caller, sessionId);
@@ -262,9 +257,7 @@ public final class SessionRpc {
      */
     @CopilotExperimental
     public CompletableFuture<Void> suspend(SessionSuspendParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = params == null ? MAPPER.createObjectNode() : MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.suspend", _p, Void.class);
+        return caller.invoke("session.suspend", RpcMapper.optionalSessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -289,9 +282,7 @@ public final class SessionRpc {
      */
     @CopilotExperimental
     CompletableFuture<SessionViewReleaseResult> releaseView(SessionReleaseViewParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.releaseView", _p, SessionViewReleaseResult.class);
+        return caller.invoke("session.releaseView", RpcMapper.sessionParams(params, this.sessionId), SessionViewReleaseResult.class);
     }
 
     /**
@@ -305,9 +296,7 @@ public final class SessionRpc {
      */
     @CopilotExperimental
     public CompletableFuture<SessionSendResult> send(SessionSendParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.send", _p, SessionSendResult.class);
+        return caller.invoke("session.send", RpcMapper.sessionParams(params, this.sessionId), SessionSendResult.class);
     }
 
     /**
@@ -321,9 +310,7 @@ public final class SessionRpc {
      */
     @CopilotExperimental
     CompletableFuture<SendAndWaitResult> sendAndWait(SessionSendAndWaitParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.sendAndWait", _p, SendAndWaitResult.class);
+        return caller.invoke("session.sendAndWait", RpcMapper.sessionParams(params, this.sessionId), SendAndWaitResult.class);
     }
 
     /**
@@ -337,9 +324,7 @@ public final class SessionRpc {
      */
     @CopilotExperimental
     public CompletableFuture<SessionSendMessagesResult> sendMessages(SessionSendMessagesParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.sendMessages", _p, SessionSendMessagesResult.class);
+        return caller.invoke("session.sendMessages", RpcMapper.sessionParams(params, this.sessionId), SessionSendMessagesResult.class);
     }
 
     /**
@@ -353,9 +338,7 @@ public final class SessionRpc {
      */
     @CopilotExperimental
     CompletableFuture<Void> sendSystemNotification(SessionSendSystemNotificationParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.sendSystemNotification", _p, Void.class);
+        return caller.invoke("session.sendSystemNotification", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -369,9 +352,7 @@ public final class SessionRpc {
      */
     @CopilotExperimental
     public CompletableFuture<SessionAbortResult> abort(SessionAbortParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.abort", _p, SessionAbortResult.class);
+        return caller.invoke("session.abort", RpcMapper.sessionParams(params, this.sessionId), SessionAbortResult.class);
     }
 
     /**
@@ -385,9 +366,7 @@ public final class SessionRpc {
      */
     @CopilotExperimental
     public CompletableFuture<SessionEscalateResult> escalate(SessionEscalateParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.escalate", _p, SessionEscalateResult.class);
+        return caller.invoke("session.escalate", RpcMapper.sessionParams(params, this.sessionId), SessionEscalateResult.class);
     }
 
     /**
@@ -401,9 +380,7 @@ public final class SessionRpc {
      */
     @CopilotExperimental
     public CompletableFuture<SessionInterruptMainTurnResult> interruptMainTurn(SessionInterruptMainTurnParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.interruptMainTurn", _p, SessionInterruptMainTurnResult.class);
+        return caller.invoke("session.interruptMainTurn", RpcMapper.sessionParams(params, this.sessionId), SessionInterruptMainTurnResult.class);
     }
 
     /**
@@ -428,9 +405,7 @@ public final class SessionRpc {
      */
     @CopilotExperimental
     public CompletableFuture<Void> shutdown(SessionShutdownParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.shutdown", _p, Void.class);
+        return caller.invoke("session.shutdown", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -444,9 +419,7 @@ public final class SessionRpc {
      */
     @CopilotExperimental
     public CompletableFuture<SessionLogResult> log(SessionLogParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.log", _p, SessionLogResult.class);
+        return caller.invoke("session.log", RpcMapper.sessionParams(params, this.sessionId), SessionLogResult.class);
     }
 
 }

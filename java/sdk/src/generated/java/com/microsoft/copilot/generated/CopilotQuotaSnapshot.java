@@ -3,23 +3,23 @@
  *--------------------------------------------------------------------------------------------*/
 
 // AUTO-GENERATED FILE - DO NOT EDIT
-// Generated from: api.schema.json
+// Generated from: session-events.schema.json
 
-package com.microsoft.copilot.generated.rpc;
+package com.microsoft.copilot.generated;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * Session quota snapshot, preserving the incumbent numeric units and reset metadata.
+ * GitHub Copilot budget, usage, and reset information for one quota.
  *
  * @since 1.0.0
  */
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record SessionQuotaSnapshot(
+public record CopilotQuotaSnapshot(
     /** Whether the entitlement is unlimited. */
     @JsonProperty("isUnlimitedEntitlement") Boolean isUnlimitedEntitlement,
     /** Entitled quantity in this quota's units. */
@@ -50,7 +50,7 @@ public record SessionQuotaSnapshot(
      * Creates a record positionally.
      * Use {@link #builder()} for named construction.
      */
-    public SessionQuotaSnapshot {}
+    public CopilotQuotaSnapshot {}
 
     /**
      * Returns a named builder.
@@ -216,7 +216,7 @@ public record SessionQuotaSnapshot(
          * @throws IllegalStateException if a required property is missing
          * @since 2.0.0
          */
-        public SessionQuotaSnapshot build() {
+        public CopilotQuotaSnapshot build() {
             if (isUnlimitedEntitlement == null) throw new IllegalStateException("Missing required property: isUnlimitedEntitlement");
             if (entitlementRequests == null) throw new IllegalStateException("Missing required property: entitlementRequests");
             if (usedRequests == null) throw new IllegalStateException("Missing required property: usedRequests");
@@ -224,7 +224,7 @@ public record SessionQuotaSnapshot(
             if (overage == null) throw new IllegalStateException("Missing required property: overage");
             if (overageAllowedWithExhaustedQuota == null) throw new IllegalStateException("Missing required property: overageAllowedWithExhaustedQuota");
             if (remainingPercentage == null) throw new IllegalStateException("Missing required property: remainingPercentage");
-            return new SessionQuotaSnapshot(isUnlimitedEntitlement, entitlementRequests, usedRequests, usageAllowedWithExhaustedQuota, overage, overageAllowedWithExhaustedQuota, remainingPercentage, resetDateEpochMs, resetDateEstimated, hasQuota, tokenBasedBilling, overageEntitlement);
+            return new CopilotQuotaSnapshot(isUnlimitedEntitlement, entitlementRequests, usedRequests, usageAllowedWithExhaustedQuota, overage, overageAllowedWithExhaustedQuota, remainingPercentage, resetDateEpochMs, resetDateEstimated, hasQuota, tokenBasedBilling, overageEntitlement);
         }
     }
 }

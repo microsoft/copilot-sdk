@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionModelApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -44,9 +42,7 @@ public final class SessionModelApi {
      */
     @CopilotExperimental
     CompletableFuture<UtilityPromptResult> refinePrompt(SessionModelRefinePromptParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.refinePrompt", _p, UtilityPromptResult.class);
+        return caller.invoke("session.model.refinePrompt", RpcMapper.sessionParams(params, this.sessionId), UtilityPromptResult.class);
     }
 
     /**
@@ -60,9 +56,7 @@ public final class SessionModelApi {
      */
     @CopilotExperimental
     CompletableFuture<ModelGenerateBranchSlugResult> generateBranchSlug(SessionModelGenerateBranchSlugParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.generateBranchSlug", _p, ModelGenerateBranchSlugResult.class);
+        return caller.invoke("session.model.generateBranchSlug", RpcMapper.sessionParams(params, this.sessionId), ModelGenerateBranchSlugResult.class);
     }
 
     /**
@@ -87,9 +81,7 @@ public final class SessionModelApi {
      */
     @CopilotExperimental
     CompletableFuture<ModelResolveDefaultResult> resolveDefault(SessionModelResolveDefaultParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.resolveDefault", _p, ModelResolveDefaultResult.class);
+        return caller.invoke("session.model.resolveDefault", RpcMapper.sessionParams(params, this.sessionId), ModelResolveDefaultResult.class);
     }
 
     /**
@@ -103,9 +95,7 @@ public final class SessionModelApi {
      */
     @CopilotExperimental
     CompletableFuture<ModelResolveSelectionResult> resolveSelection(SessionModelResolveSelectionParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.resolveSelection", _p, ModelResolveSelectionResult.class);
+        return caller.invoke("session.model.resolveSelection", RpcMapper.sessionParams(params, this.sessionId), ModelResolveSelectionResult.class);
     }
 
     /**
@@ -119,9 +109,7 @@ public final class SessionModelApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionModelStartupAdmissionResult> startupAdmission(SessionModelStartupAdmissionParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.startupAdmission", _p, SessionModelStartupAdmissionResult.class);
+        return caller.invoke("session.model.startupAdmission", RpcMapper.sessionParams(params, this.sessionId), SessionModelStartupAdmissionResult.class);
     }
 
     /**
@@ -146,9 +134,7 @@ public final class SessionModelApi {
      */
     @CopilotExperimental
     CompletableFuture<ModelLoadErrorDetails> describeLoadError(SessionModelDescribeLoadErrorParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.describeLoadError", _p, ModelLoadErrorDetails.class);
+        return caller.invoke("session.model.describeLoadError", RpcMapper.sessionParams(params, this.sessionId), ModelLoadErrorDetails.class);
     }
 
     /**
@@ -162,9 +148,7 @@ public final class SessionModelApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionModelSwitchToResult> switchTo(SessionModelSwitchToParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.switchTo", _p, SessionModelSwitchToResult.class);
+        return caller.invoke("session.model.switchTo", RpcMapper.sessionParams(params, this.sessionId), SessionModelSwitchToResult.class);
     }
 
     /**
@@ -178,9 +162,7 @@ public final class SessionModelApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionModelSwitchAutoTierResult> switchAutoTier(SessionModelSwitchAutoTierParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.switchAutoTier", _p, SessionModelSwitchAutoTierResult.class);
+        return caller.invoke("session.model.switchAutoTier", RpcMapper.sessionParams(params, this.sessionId), SessionModelSwitchAutoTierResult.class);
     }
 
     /**
@@ -194,9 +176,7 @@ public final class SessionModelApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionModelSwitchAutoTierResult> switchFusionTier(SessionModelSwitchFusionTierParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.switchFusionTier", _p, SessionModelSwitchAutoTierResult.class);
+        return caller.invoke("session.model.switchFusionTier", RpcMapper.sessionParams(params, this.sessionId), SessionModelSwitchAutoTierResult.class);
     }
 
     /**
@@ -210,9 +190,7 @@ public final class SessionModelApi {
      */
     @CopilotExperimental
     CompletableFuture<ModelSwitchToResult> applyStartupOverlay(SessionModelApplyStartupOverlayParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.applyStartupOverlay", _p, ModelSwitchToResult.class);
+        return caller.invoke("session.model.applyStartupOverlay", RpcMapper.sessionParams(params, this.sessionId), ModelSwitchToResult.class);
     }
 
     /**
@@ -226,9 +204,7 @@ public final class SessionModelApi {
      */
     @CopilotExperimental
     CompletableFuture<ModelClearStartupSeedResult> clearStartupSeed(SessionModelClearStartupSeedParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.clearStartupSeed", _p, ModelClearStartupSeedResult.class);
+        return caller.invoke("session.model.clearStartupSeed", RpcMapper.sessionParams(params, this.sessionId), ModelClearStartupSeedResult.class);
     }
 
     /**
@@ -242,9 +218,7 @@ public final class SessionModelApi {
      */
     @CopilotExperimental
     CompletableFuture<ModelApplyRequestedSessionLimitsResult> applyRequestedSessionLimits(SessionModelApplyRequestedSessionLimitsParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.applyRequestedSessionLimits", _p, ModelApplyRequestedSessionLimitsResult.class);
+        return caller.invoke("session.model.applyRequestedSessionLimits", RpcMapper.sessionParams(params, this.sessionId), ModelApplyRequestedSessionLimitsResult.class);
     }
 
     /**
@@ -258,9 +232,7 @@ public final class SessionModelApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionModelSetAllowedModelsResult> setAllowedModels(SessionModelSetAllowedModelsParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.setAllowedModels", _p, SessionModelSetAllowedModelsResult.class);
+        return caller.invoke("session.model.setAllowedModels", RpcMapper.sessionParams(params, this.sessionId), SessionModelSetAllowedModelsResult.class);
     }
 
     /**
@@ -274,9 +246,7 @@ public final class SessionModelApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionModelSetReasoningEffortResult> setReasoningEffort(SessionModelSetReasoningEffortParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.setReasoningEffort", _p, SessionModelSetReasoningEffortResult.class);
+        return caller.invoke("session.model.setReasoningEffort", RpcMapper.sessionParams(params, this.sessionId), SessionModelSetReasoningEffortResult.class);
     }
 
     /**
@@ -301,9 +271,7 @@ public final class SessionModelApi {
      */
     @CopilotExperimental
     CompletableFuture<ModelSelectionCatalog> getSelectionCatalog(SessionModelGetSelectionCatalogParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.getSelectionCatalog", _p, ModelSelectionCatalog.class);
+        return caller.invoke("session.model.getSelectionCatalog", RpcMapper.sessionParams(params, this.sessionId), ModelSelectionCatalog.class);
     }
 
     /**
@@ -330,9 +298,7 @@ public final class SessionModelApi {
      */
     @CopilotExperimental
     CompletableFuture<ModelStatus> getStatus(SessionModelGetStatusParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = params == null ? MAPPER.createObjectNode() : MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.getStatus", _p, ModelStatus.class);
+        return caller.invoke("session.model.getStatus", RpcMapper.optionalSessionParams(params, this.sessionId), ModelStatus.class);
     }
 
     /**
@@ -346,9 +312,7 @@ public final class SessionModelApi {
      */
     @CopilotExperimental
     CompletableFuture<ModelStatus> initializeSelection(SessionModelInitializeSelectionParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.initializeSelection", _p, ModelStatus.class);
+        return caller.invoke("session.model.initializeSelection", RpcMapper.sessionParams(params, this.sessionId), ModelStatus.class);
     }
 
     /**
@@ -362,9 +326,7 @@ public final class SessionModelApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionModelSetServiceTierResult> setServiceTier(SessionModelSetServiceTierParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.setServiceTier", _p, SessionModelSetServiceTierResult.class);
+        return caller.invoke("session.model.setServiceTier", RpcMapper.sessionParams(params, this.sessionId), SessionModelSetServiceTierResult.class);
     }
 
     /**
@@ -378,9 +340,7 @@ public final class SessionModelApi {
      */
     @CopilotExperimental
     CompletableFuture<ModelGetRepositoryPolicyResult> getRepositoryPolicy(SessionModelGetRepositoryPolicyParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.getRepositoryPolicy", _p, ModelGetRepositoryPolicyResult.class);
+        return caller.invoke("session.model.getRepositoryPolicy", RpcMapper.sessionParams(params, this.sessionId), ModelGetRepositoryPolicyResult.class);
     }
 
     /**
@@ -394,9 +354,7 @@ public final class SessionModelApi {
      */
     @CopilotExperimental
     CompletableFuture<ModelGetProviderReasoningDefaultResult> getProviderReasoningDefault(SessionModelGetProviderReasoningDefaultParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.getProviderReasoningDefault", _p, ModelGetProviderReasoningDefaultResult.class);
+        return caller.invoke("session.model.getProviderReasoningDefault", RpcMapper.sessionParams(params, this.sessionId), ModelGetProviderReasoningDefaultResult.class);
     }
 
     /**
@@ -410,9 +368,7 @@ public final class SessionModelApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionModelGetReasoningSummariesResult> getReasoningSummaries(SessionModelGetReasoningSummariesParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.getReasoningSummaries", _p, SessionModelGetReasoningSummariesResult.class);
+        return caller.invoke("session.model.getReasoningSummaries", RpcMapper.sessionParams(params, this.sessionId), SessionModelGetReasoningSummariesResult.class);
     }
 
     /**
@@ -426,9 +382,7 @@ public final class SessionModelApi {
      */
     @CopilotExperimental
     CompletableFuture<ModelInitializeReasoningSummariesResult> initializeReasoningSummaries(SessionModelInitializeReasoningSummariesParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.initializeReasoningSummaries", _p, ModelInitializeReasoningSummariesResult.class);
+        return caller.invoke("session.model.initializeReasoningSummaries", RpcMapper.sessionParams(params, this.sessionId), ModelInitializeReasoningSummariesResult.class);
     }
 
     /**
@@ -464,9 +418,7 @@ public final class SessionModelApi {
      */
     @CopilotExperimental
     CompletableFuture<ModelDescribeClientCatalogResult> describeClientCatalog(SessionModelDescribeClientCatalogParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.describeClientCatalog", _p, ModelDescribeClientCatalogResult.class);
+        return caller.invoke("session.model.describeClientCatalog", RpcMapper.sessionParams(params, this.sessionId), ModelDescribeClientCatalogResult.class);
     }
 
     /**
@@ -480,9 +432,7 @@ public final class SessionModelApi {
      */
     @CopilotExperimental
     CompletableFuture<ModelEnablePolicyResult> enablePolicy(SessionModelEnablePolicyParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.enablePolicy", _p, ModelEnablePolicyResult.class);
+        return caller.invoke("session.model.enablePolicy", RpcMapper.sessionParams(params, this.sessionId), ModelEnablePolicyResult.class);
     }
 
     /**
@@ -509,9 +459,7 @@ public final class SessionModelApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionModelListResult> list(SessionModelListParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = params == null ? MAPPER.createObjectNode() : MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.model.list", _p, SessionModelListResult.class);
+        return caller.invoke("session.model.list", RpcMapper.optionalSessionParams(params, this.sessionId), SessionModelListResult.class);
     }
 
 }

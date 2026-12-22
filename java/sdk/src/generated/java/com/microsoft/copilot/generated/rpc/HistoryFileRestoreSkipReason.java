@@ -25,9 +25,6 @@ public enum HistoryFileRestoreSkipReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static HistoryFileRestoreSkipReason fromValue(String value) {
-        for (HistoryFileRestoreSkipReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown HistoryFileRestoreSkipReason value: " + value);
+        return WireJson.enumValue(values(), HistoryFileRestoreSkipReason::getValue, value, "HistoryFileRestoreSkipReason");
     }
 }

@@ -151,7 +151,10 @@ public final class ModelCallFailureEvent extends SessionEvent {
         @JsonProperty("errorType") String errorType,
         /** Bounded product-state failure classified before telemetry projection. */
         @JsonProperty("productStateError") ModelCallProductStateError productStateError,
-        /** Per-quota usage snapshots parsed from the failed response's quota headers, keyed by quota identifier. Present when the error response carried quota headers (e.g. a 402 once the additional spend limit is reached) so the UI can refresh the quota display on failure. */
+        /** Updated account quota after merging this failed response's quota information. Omitted when the response reports no quota. */
+        @JsonProperty("quota") Quota quota,
+        /** Deprecated: use quota.meters for allowances or quota.details.snapshots for GitHub Copilot budgets. This map contains only this response's Copilot snapshots. */
+        @Deprecated
         @JsonProperty("quotaSnapshots") Map<String, AssistantUsageQuotaSnapshot> quotaSnapshots,
         /** Content-free structural summary of the failing request. Contains only counts and shape flags (no prompt content), so it is safe for unrestricted telemetry. Populated only for client-error (4xx) failures. */
         @JsonProperty("requestFingerprint") ModelCallFailureRequestFingerprint requestFingerprint,
@@ -237,6 +240,7 @@ public final class ModelCallFailureEvent extends SessionEvent {
             private String errorCode;
             private String errorType;
             private ModelCallProductStateError productStateError;
+            private Quota quota;
             private Map<String, AssistantUsageQuotaSnapshot> quotaSnapshots;
             private ModelCallFailureRequestFingerprint requestFingerprint;
             private FusionAttribution fusion;
@@ -880,6 +884,17 @@ public final class ModelCallFailureEvent extends SessionEvent {
             }
 
             /**
+             * Sets the {@code quota} property.
+             * @param value the property value
+             * @return this builder
+             * @since 2.0.0
+             */
+            public Builder quota(Quota value) {
+                this.quota = value;
+                return this;
+            }
+
+            /**
              * Sets the {@code quotaSnapshots} property.
              * @param value the property value
              * @return this builder
@@ -921,7 +936,7 @@ public final class ModelCallFailureEvent extends SessionEvent {
              */
             public ModelCallFailureEventData build() {
                 if (source == null) throw new IllegalStateException("Missing required property: source");
-                return new ModelCallFailureEventData(model, parentToolCallId, initiator, apiCallId, providerCallId, serviceRequestId, instructionUpdateDeliveryId, instructionUpdateLatestEventId, rte, statusCode, durationMs, apiEndpoint, transport, inferenceGateway, failureKind, transportErrorKind, transportErrorPhase, transportErrorOrigin, transportProtocolReason, transportFailureClass, transportFailureOperation, transportNetworkErrorCode, transportConnectStage, requestBodyBytes, requestBodyWireBytes, requestBodyEncoding, requestBodyCompressionFallback, requestBodyCompressionFallbackFrom, requestBodyCompressionRejectedStatus, retryAttempt, incompleteStreamReason, streamDoneReceived, websocketFallbackReason, websocketFallbackAfterMs, websocketFallbackErrorKind, websocketFallbackStatusCode, websocketFallbackCloseCode, websocketFallbackReconnectAttempted, websocketFallbackStartedThisCall, websocketAttemptDisposition, websocketConnectionReused, websocketSawResponseCreated, websocketStreamedToConsumer, maxPromptTokens, maxOutputTokens, isByok, byokKind, modelProvider, providerType, isAuto, reasoningEffort, interactionType, source, errorMessage, badRequestKind, errorCode, errorType, productStateError, quotaSnapshots, requestFingerprint, fusion);
+                return new ModelCallFailureEventData(model, parentToolCallId, initiator, apiCallId, providerCallId, serviceRequestId, instructionUpdateDeliveryId, instructionUpdateLatestEventId, rte, statusCode, durationMs, apiEndpoint, transport, inferenceGateway, failureKind, transportErrorKind, transportErrorPhase, transportErrorOrigin, transportProtocolReason, transportFailureClass, transportFailureOperation, transportNetworkErrorCode, transportConnectStage, requestBodyBytes, requestBodyWireBytes, requestBodyEncoding, requestBodyCompressionFallback, requestBodyCompressionFallbackFrom, requestBodyCompressionRejectedStatus, retryAttempt, incompleteStreamReason, streamDoneReceived, websocketFallbackReason, websocketFallbackAfterMs, websocketFallbackErrorKind, websocketFallbackStatusCode, websocketFallbackCloseCode, websocketFallbackReconnectAttempted, websocketFallbackStartedThisCall, websocketAttemptDisposition, websocketConnectionReused, websocketSawResponseCreated, websocketStreamedToConsumer, maxPromptTokens, maxOutputTokens, isByok, byokKind, modelProvider, providerType, isAuto, reasoningEffort, interactionType, source, errorMessage, badRequestKind, errorCode, errorType, productStateError, quota, quotaSnapshots, requestFingerprint, fusion);
             }
         }
     }

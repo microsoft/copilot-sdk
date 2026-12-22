@@ -32,9 +32,6 @@ enum ModelListWatchOutcomeType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ModelListWatchOutcomeType fromValue(String value) {
-        for (ModelListWatchOutcomeType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ModelListWatchOutcomeType value: " + value);
+        return WireJson.enumValue(values(), ModelListWatchOutcomeType::getValue, value, "ModelListWatchOutcomeType");
     }
 }

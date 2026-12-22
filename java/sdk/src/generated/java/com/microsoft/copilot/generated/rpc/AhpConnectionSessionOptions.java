@@ -174,22 +174,9 @@ task passes its allocated root session ID, which other participants' clients bin
         @Override
         public AhpConnectionSessionOptions deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(AhpConnectionSessionOptions.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("provider") && tree.get("provider").isNull()) $explicitNulls.add("provider");
-            if (tree.has("model") && tree.get("model").isNull()) $explicitNulls.add("model");
-            if (tree.has("workingDirectory") && tree.get("workingDirectory").isNull()) $explicitNulls.add("workingDirectory");
-            if (tree.has("project") && tree.get("project").isNull()) $explicitNulls.add("project");
-            if (tree.has("sessionId") && tree.get("sessionId").isNull()) $explicitNulls.add("sessionId");
-            return new AhpConnectionSessionOptions(readProperty(context, tree, "provider", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "model", new com.fasterxml.jackson.core.type.TypeReference<AhpConnectionModelSelection>() {}), readProperty(context, tree, "config", new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {}), readProperty(context, tree, "workingDirectory", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "project", new com.fasterxml.jackson.core.type.TypeReference<AhpConnectionProjectOptions>() {}), readProperty(context, tree, "sessionId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, AhpConnectionSessionOptions.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "provider", "model", "workingDirectory", "project", "sessionId");
+            return new AhpConnectionSessionOptions(WireJson.readProperty(context, tree, "provider", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "model", new com.fasterxml.jackson.core.type.TypeReference<AhpConnectionModelSelection>() {}), WireJson.readProperty(context, tree, "config", new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {}), WireJson.readProperty(context, tree, "workingDirectory", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "project", new com.fasterxml.jackson.core.type.TypeReference<AhpConnectionProjectOptions>() {}), WireJson.readProperty(context, tree, "sessionId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
         }
     }
 }

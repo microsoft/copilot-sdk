@@ -25,9 +25,6 @@ enum ManagedSettingsPolicyHelperReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ManagedSettingsPolicyHelperReason fromValue(String value) {
-        for (ManagedSettingsPolicyHelperReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ManagedSettingsPolicyHelperReason value: " + value);
+        return WireJson.enumValue(values(), ManagedSettingsPolicyHelperReason::getValue, value, "ManagedSettingsPolicyHelperReason");
     }
 }

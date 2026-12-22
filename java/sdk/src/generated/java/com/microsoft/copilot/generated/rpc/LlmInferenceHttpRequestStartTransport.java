@@ -25,9 +25,6 @@ public enum LlmInferenceHttpRequestStartTransport {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static LlmInferenceHttpRequestStartTransport fromValue(String value) {
-        for (LlmInferenceHttpRequestStartTransport v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown LlmInferenceHttpRequestStartTransport value: " + value);
+        return WireJson.enumValue(values(), LlmInferenceHttpRequestStartTransport::getValue, value, "LlmInferenceHttpRequestStartTransport");
     }
 }

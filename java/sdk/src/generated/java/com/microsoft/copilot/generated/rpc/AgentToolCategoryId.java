@@ -35,9 +35,6 @@ public enum AgentToolCategoryId {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AgentToolCategoryId fromValue(String value) {
-        for (AgentToolCategoryId v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AgentToolCategoryId value: " + value);
+        return WireJson.enumValue(values(), AgentToolCategoryId::getValue, value, "AgentToolCategoryId");
     }
 }

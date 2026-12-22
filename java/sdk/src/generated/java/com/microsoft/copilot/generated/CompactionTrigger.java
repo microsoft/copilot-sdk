@@ -31,9 +31,6 @@ public enum CompactionTrigger {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CompactionTrigger fromValue(String value) {
-        for (CompactionTrigger v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CompactionTrigger value: " + value);
+        return WireJson.enumValue(values(), CompactionTrigger::getValue, value, "CompactionTrigger");
     }
 }

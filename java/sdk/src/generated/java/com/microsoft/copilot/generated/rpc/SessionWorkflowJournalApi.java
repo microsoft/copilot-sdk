@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionWorkflowJournalApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ public final class SessionWorkflowJournalApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionWorkflowJournalGetResult> get(SessionWorkflowJournalGetParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workflow.journal.get", _p, SessionWorkflowJournalGetResult.class);
+        return caller.invoke("session.workflow.journal.get", RpcMapper.sessionParams(params, this.sessionId), SessionWorkflowJournalGetResult.class);
     }
 
     /**
@@ -56,9 +52,7 @@ public final class SessionWorkflowJournalApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> put(SessionWorkflowJournalPutParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workflow.journal.put", _p, Void.class);
+        return caller.invoke("session.workflow.journal.put", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
 }

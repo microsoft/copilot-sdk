@@ -27,9 +27,6 @@ public enum HumanResponseActor {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static HumanResponseActor fromValue(String value) {
-        for (HumanResponseActor v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown HumanResponseActor value: " + value);
+        return WireJson.enumValue(values(), HumanResponseActor::getValue, value, "HumanResponseActor");
     }
 }

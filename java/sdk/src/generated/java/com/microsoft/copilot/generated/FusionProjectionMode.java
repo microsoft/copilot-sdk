@@ -32,9 +32,6 @@ public enum FusionProjectionMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static FusionProjectionMode fromValue(String value) {
-        for (FusionProjectionMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown FusionProjectionMode value: " + value);
+        return WireJson.enumValue(values(), FusionProjectionMode::getValue, value, "FusionProjectionMode");
     }
 }

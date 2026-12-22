@@ -32,9 +32,6 @@ public enum AuthenticateInteraction {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AuthenticateInteraction fromValue(String value) {
-        for (AuthenticateInteraction v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AuthenticateInteraction value: " + value);
+        return WireJson.enumValue(values(), AuthenticateInteraction::getValue, value, "AuthenticateInteraction");
     }
 }

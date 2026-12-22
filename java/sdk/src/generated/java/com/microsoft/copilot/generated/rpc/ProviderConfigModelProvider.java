@@ -35,9 +35,6 @@ public enum ProviderConfigModelProvider {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ProviderConfigModelProvider fromValue(String value) {
-        for (ProviderConfigModelProvider v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ProviderConfigModelProvider value: " + value);
+        return WireJson.enumValue(values(), ProviderConfigModelProvider::getValue, value, "ProviderConfigModelProvider");
     }
 }

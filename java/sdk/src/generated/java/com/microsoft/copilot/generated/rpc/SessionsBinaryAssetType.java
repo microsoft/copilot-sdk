@@ -30,9 +30,6 @@ public enum SessionsBinaryAssetType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionsBinaryAssetType fromValue(String value) {
-        for (SessionsBinaryAssetType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionsBinaryAssetType value: " + value);
+        return WireJson.enumValue(values(), SessionsBinaryAssetType::getValue, value, "SessionsBinaryAssetType");
     }
 }

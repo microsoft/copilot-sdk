@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionHistoryApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ public final class SessionHistoryApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> importConversation(SessionHistoryImportConversationParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.history.importConversation", _p, Void.class);
+        return caller.invoke("session.history.importConversation", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -69,9 +65,7 @@ public final class SessionHistoryApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionHistoryCompactResult> compact(SessionHistoryCompactParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = params == null ? MAPPER.createObjectNode() : MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.history.compact", _p, SessionHistoryCompactResult.class);
+        return caller.invoke("session.history.compact", RpcMapper.optionalSessionParams(params, this.sessionId), SessionHistoryCompactResult.class);
     }
 
     /**
@@ -85,9 +79,7 @@ public final class SessionHistoryApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionHistoryTruncateResult> truncate(SessionHistoryTruncateParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.history.truncate", _p, SessionHistoryTruncateResult.class);
+        return caller.invoke("session.history.truncate", RpcMapper.sessionParams(params, this.sessionId), SessionHistoryTruncateResult.class);
     }
 
     /**
@@ -145,9 +137,7 @@ public final class SessionHistoryApi {
      */
     @CopilotExperimental
     CompletableFuture<HistoryGetChatMessagesResult> getChatMessages(SessionHistoryGetChatMessagesParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.history.getChatMessages", _p, HistoryGetChatMessagesResult.class);
+        return caller.invoke("session.history.getChatMessages", RpcMapper.sessionParams(params, this.sessionId), HistoryGetChatMessagesResult.class);
     }
 
     /**
@@ -161,9 +151,7 @@ public final class SessionHistoryApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionHistoryPreviewRewindResult> previewRewind(SessionHistoryPreviewRewindParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.history.previewRewind", _p, SessionHistoryPreviewRewindResult.class);
+        return caller.invoke("session.history.previewRewind", RpcMapper.sessionParams(params, this.sessionId), SessionHistoryPreviewRewindResult.class);
     }
 
     /**
@@ -177,9 +165,7 @@ public final class SessionHistoryApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionHistoryRewindResult> rewind(SessionHistoryRewindParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.history.rewind", _p, SessionHistoryRewindResult.class);
+        return caller.invoke("session.history.rewind", RpcMapper.sessionParams(params, this.sessionId), SessionHistoryRewindResult.class);
     }
 
     /**
@@ -204,9 +190,7 @@ public final class SessionHistoryApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> setCompactionConfig(SessionHistorySetCompactionConfigParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.history.setCompactionConfig", _p, Void.class);
+        return caller.invoke("session.history.setCompactionConfig", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -242,9 +226,7 @@ public final class SessionHistoryApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionHistoryClearContextResult> clearContext(SessionHistoryClearContextParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.history.clearContext", _p, SessionHistoryClearContextResult.class);
+        return caller.invoke("session.history.clearContext", RpcMapper.sessionParams(params, this.sessionId), SessionHistoryClearContextResult.class);
     }
 
 }

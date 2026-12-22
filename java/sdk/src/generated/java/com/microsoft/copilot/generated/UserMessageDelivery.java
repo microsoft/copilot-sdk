@@ -27,9 +27,6 @@ public enum UserMessageDelivery {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static UserMessageDelivery fromValue(String value) {
-        for (UserMessageDelivery v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown UserMessageDelivery value: " + value);
+        return WireJson.enumValue(values(), UserMessageDelivery::getValue, value, "UserMessageDelivery");
     }
 }

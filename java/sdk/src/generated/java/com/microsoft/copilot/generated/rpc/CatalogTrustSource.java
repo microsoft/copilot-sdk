@@ -23,9 +23,6 @@ public enum CatalogTrustSource {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogTrustSource fromValue(String value) {
-        for (CatalogTrustSource v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogTrustSource value: " + value);
+        return WireJson.enumValue(values(), CatalogTrustSource::getValue, value, "CatalogTrustSource");
     }
 }

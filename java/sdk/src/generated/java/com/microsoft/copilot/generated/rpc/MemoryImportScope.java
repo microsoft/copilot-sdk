@@ -25,9 +25,6 @@ public enum MemoryImportScope {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static MemoryImportScope fromValue(String value) {
-        for (MemoryImportScope v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown MemoryImportScope value: " + value);
+        return WireJson.enumValue(values(), MemoryImportScope::getValue, value, "MemoryImportScope");
     }
 }

@@ -27,9 +27,6 @@ public enum McpPlanRemoteTransport {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpPlanRemoteTransport fromValue(String value) {
-        for (McpPlanRemoteTransport v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpPlanRemoteTransport value: " + value);
+        return WireJson.enumValue(values(), McpPlanRemoteTransport::getValue, value, "McpPlanRemoteTransport");
     }
 }

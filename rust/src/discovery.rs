@@ -201,8 +201,7 @@ impl DiscoveryPublisher {
         if response["ok"] == true {
             return Ok(());
         }
-        let error: crate::jsonrpc::JsonRpcError =
-            serde_json::from_value(response["error"].clone())?;
+        let error = crate::jsonrpc::JsonRpcError::deserialize(&response["error"])?;
         Err(Error::from_rpc(error.code, error.message, error.data))
     }
 }

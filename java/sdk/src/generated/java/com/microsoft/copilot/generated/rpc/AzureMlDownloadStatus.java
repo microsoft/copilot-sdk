@@ -197,21 +197,9 @@ public record AzureMlDownloadStatus(
         @Override
         public AzureMlDownloadStatus deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(AzureMlDownloadStatus.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("retryAttempt") && tree.get("retryAttempt").isNull()) $explicitNulls.add("retryAttempt");
-            if (tree.has("maxAttempts") && tree.get("maxAttempts").isNull()) $explicitNulls.add("maxAttempts");
-            if (tree.has("retryReason") && tree.get("retryReason").isNull()) $explicitNulls.add("retryReason");
-            if (tree.has("retryDelayMs") && tree.get("retryDelayMs").isNull()) $explicitNulls.add("retryDelayMs");
-            return new AzureMlDownloadStatus(readProperty(context, tree, "phase", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "completedBytes", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "totalBytes", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "retryAttempt", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "maxAttempts", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "retryReason", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "retryDelayMs", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, AzureMlDownloadStatus.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "retryAttempt", "maxAttempts", "retryReason", "retryDelayMs");
+            return new AzureMlDownloadStatus(WireJson.readProperty(context, tree, "phase", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "completedBytes", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "totalBytes", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "retryAttempt", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "maxAttempts", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "retryReason", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "retryDelayMs", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), $explicitNulls);
         }
     }
 }

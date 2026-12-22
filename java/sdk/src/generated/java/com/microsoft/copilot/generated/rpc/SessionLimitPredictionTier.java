@@ -29,9 +29,6 @@ public enum SessionLimitPredictionTier {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionLimitPredictionTier fromValue(String value) {
-        for (SessionLimitPredictionTier v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionLimitPredictionTier value: " + value);
+        return WireJson.enumValue(values(), SessionLimitPredictionTier::getValue, value, "SessionLimitPredictionTier");
     }
 }

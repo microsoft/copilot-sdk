@@ -32,9 +32,6 @@ public enum EntraTokenAcquireReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static EntraTokenAcquireReason fromValue(String value) {
-        for (EntraTokenAcquireReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown EntraTokenAcquireReason value: " + value);
+        return WireJson.enumValue(values(), EntraTokenAcquireReason::getValue, value, "EntraTokenAcquireReason");
     }
 }

@@ -13,7 +13,7 @@ package com.microsoft.copilot.generated.rpc;
  * @since 1.0.0
  */
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
-public enum ProviderQuotaQuantityKind {
+enum ProviderQuotaQuantityKind {
     /** The {@code authoritative_budget} variant. */
     AUTHORITATIVE_BUDGET("authoritative_budget"),
     /** The {@code advisory_balance} variant. */
@@ -27,9 +27,6 @@ public enum ProviderQuotaQuantityKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ProviderQuotaQuantityKind fromValue(String value) {
-        for (ProviderQuotaQuantityKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ProviderQuotaQuantityKind value: " + value);
+        return WireJson.enumValue(values(), ProviderQuotaQuantityKind::getValue, value, "ProviderQuotaQuantityKind");
     }
 }

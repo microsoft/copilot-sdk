@@ -30,9 +30,6 @@ public enum SessionManagementScope {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionManagementScope fromValue(String value) {
-        for (SessionManagementScope v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionManagementScope value: " + value);
+        return WireJson.enumValue(values(), SessionManagementScope::getValue, value, "SessionManagementScope");
     }
 }

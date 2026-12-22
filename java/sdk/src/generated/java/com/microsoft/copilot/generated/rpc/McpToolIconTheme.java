@@ -25,9 +25,6 @@ public enum McpToolIconTheme {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpToolIconTheme fromValue(String value) {
-        for (McpToolIconTheme v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpToolIconTheme value: " + value);
+        return WireJson.enumValue(values(), McpToolIconTheme::getValue, value, "McpToolIconTheme");
     }
 }

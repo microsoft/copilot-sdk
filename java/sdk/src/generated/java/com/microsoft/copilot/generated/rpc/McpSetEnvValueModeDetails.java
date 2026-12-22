@@ -25,9 +25,6 @@ public enum McpSetEnvValueModeDetails {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpSetEnvValueModeDetails fromValue(String value) {
-        for (McpSetEnvValueModeDetails v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpSetEnvValueModeDetails value: " + value);
+        return WireJson.enumValue(values(), McpSetEnvValueModeDetails::getValue, value, "McpSetEnvValueModeDetails");
     }
 }

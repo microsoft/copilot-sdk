@@ -31,9 +31,6 @@ public enum McpPlanValueCategory {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpPlanValueCategory fromValue(String value) {
-        for (McpPlanValueCategory v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpPlanValueCategory value: " + value);
+        return WireJson.enumValue(values(), McpPlanValueCategory::getValue, value, "McpPlanValueCategory");
     }
 }

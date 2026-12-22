@@ -27,9 +27,6 @@ public enum McpSamplingExecutionAction {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpSamplingExecutionAction fromValue(String value) {
-        for (McpSamplingExecutionAction v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpSamplingExecutionAction value: " + value);
+        return WireJson.enumValue(values(), McpSamplingExecutionAction::getValue, value, "McpSamplingExecutionAction");
     }
 }

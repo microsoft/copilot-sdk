@@ -25,9 +25,6 @@ public enum PluginInstallStagingMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static PluginInstallStagingMode fromValue(String value) {
-        for (PluginInstallStagingMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown PluginInstallStagingMode value: " + value);
+        return WireJson.enumValue(values(), PluginInstallStagingMode::getValue, value, "PluginInstallStagingMode");
     }
 }

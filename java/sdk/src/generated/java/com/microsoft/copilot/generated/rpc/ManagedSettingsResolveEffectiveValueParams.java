@@ -142,21 +142,9 @@ record ManagedSettingsResolveEffectiveValueParams(
         @Override
         public ManagedSettingsResolveEffectiveValueParams deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(ManagedSettingsResolveEffectiveValueParams.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("server") && tree.get("server").isNull()) $explicitNulls.add("server");
-            if (tree.has("mdm") && tree.get("mdm").isNull()) $explicitNulls.add("mdm");
-            if (tree.has("deviceSandboxFloor") && tree.get("deviceSandboxFloor").isNull()) $explicitNulls.add("deviceSandboxFloor");
-            if (tree.has("policyHelper") && tree.get("policyHelper").isNull()) $explicitNulls.add("policyHelper");
-            return new ManagedSettingsResolveEffectiveValueParams(readProperty(context, tree, "server", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "mdm", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "deviceSandboxFloor", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "policyHelper", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, ManagedSettingsResolveEffectiveValueParams.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "server", "mdm", "deviceSandboxFloor", "policyHelper");
+            return new ManagedSettingsResolveEffectiveValueParams(WireJson.readProperty(context, tree, "server", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "mdm", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "deviceSandboxFloor", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "policyHelper", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), $explicitNulls);
         }
     }
 }

@@ -32,9 +32,6 @@ enum McpRegistryPolicyFilterKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpRegistryPolicyFilterKind fromValue(String value) {
-        for (McpRegistryPolicyFilterKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpRegistryPolicyFilterKind value: " + value);
+        return WireJson.enumValue(values(), McpRegistryPolicyFilterKind::getValue, value, "McpRegistryPolicyFilterKind");
     }
 }

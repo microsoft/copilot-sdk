@@ -151,19 +151,9 @@ record GitCreateWorktreeFromBaseParams(
         @Override
         public GitCreateWorktreeFromBaseParams deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(GitCreateWorktreeFromBaseParams.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("baseRef") && tree.get("baseRef").isNull()) $explicitNulls.add("baseRef");
-            if (tree.has("pathTemplate") && tree.get("pathTemplate").isNull()) $explicitNulls.add("pathTemplate");
-            return new GitCreateWorktreeFromBaseParams(readProperty(context, tree, "gitRoot", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "branch", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "allowSuffix", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "baseRef", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "pathTemplate", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, GitCreateWorktreeFromBaseParams.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "baseRef", "pathTemplate");
+            return new GitCreateWorktreeFromBaseParams(WireJson.readProperty(context, tree, "gitRoot", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "branch", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "allowSuffix", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "baseRef", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "pathTemplate", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
         }
     }
 }

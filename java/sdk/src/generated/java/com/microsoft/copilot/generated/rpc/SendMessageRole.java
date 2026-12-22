@@ -27,9 +27,6 @@ public enum SendMessageRole {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SendMessageRole fromValue(String value) {
-        for (SendMessageRole v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SendMessageRole value: " + value);
+        return WireJson.enumValue(values(), SendMessageRole::getValue, value, "SendMessageRole");
     }
 }

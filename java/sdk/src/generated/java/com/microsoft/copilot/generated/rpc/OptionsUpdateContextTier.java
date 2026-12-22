@@ -25,9 +25,6 @@ public enum OptionsUpdateContextTier {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static OptionsUpdateContextTier fromValue(String value) {
-        for (OptionsUpdateContextTier v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown OptionsUpdateContextTier value: " + value);
+        return WireJson.enumValue(values(), OptionsUpdateContextTier::getValue, value, "OptionsUpdateContextTier");
     }
 }

@@ -25,9 +25,6 @@ public enum MetadataSnapshotRemoteMetadataTaskType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static MetadataSnapshotRemoteMetadataTaskType fromValue(String value) {
-        for (MetadataSnapshotRemoteMetadataTaskType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown MetadataSnapshotRemoteMetadataTaskType value: " + value);
+        return WireJson.enumValue(values(), MetadataSnapshotRemoteMetadataTaskType::getValue, value, "MetadataSnapshotRemoteMetadataTaskType");
     }
 }

@@ -25,9 +25,6 @@ public enum SandboxSessionChange {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SandboxSessionChange fromValue(String value) {
-        for (SandboxSessionChange v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SandboxSessionChange value: " + value);
+        return WireJson.enumValue(values(), SandboxSessionChange::getValue, value, "SandboxSessionChange");
     }
 }

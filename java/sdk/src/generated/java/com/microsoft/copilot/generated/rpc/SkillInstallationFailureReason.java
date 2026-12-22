@@ -87,9 +87,6 @@ public enum SkillInstallationFailureReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SkillInstallationFailureReason fromValue(String value) {
-        for (SkillInstallationFailureReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SkillInstallationFailureReason value: " + value);
+        return WireJson.enumValue(values(), SkillInstallationFailureReason::getValue, value, "SkillInstallationFailureReason");
     }
 }

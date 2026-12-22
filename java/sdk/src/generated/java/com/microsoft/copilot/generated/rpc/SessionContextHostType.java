@@ -25,9 +25,6 @@ public enum SessionContextHostType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionContextHostType fromValue(String value) {
-        for (SessionContextHostType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionContextHostType value: " + value);
+        return WireJson.enumValue(values(), SessionContextHostType::getValue, value, "SessionContextHostType");
     }
 }

@@ -29,9 +29,6 @@ public enum ManagedFusionTier {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ManagedFusionTier fromValue(String value) {
-        for (ManagedFusionTier v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ManagedFusionTier value: " + value);
+        return WireJson.enumValue(values(), ManagedFusionTier::getValue, value, "ManagedFusionTier");
     }
 }

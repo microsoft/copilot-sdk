@@ -25,9 +25,6 @@ public enum ShutdownType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ShutdownType fromValue(String value) {
-        for (ShutdownType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ShutdownType value: " + value);
+        return WireJson.enumValue(values(), ShutdownType::getValue, value, "ShutdownType");
     }
 }

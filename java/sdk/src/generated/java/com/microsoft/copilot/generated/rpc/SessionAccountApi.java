@@ -8,6 +8,7 @@
 package com.microsoft.copilot.generated.rpc;
 
 import com.microsoft.copilot.CopilotExperimental;
+import com.microsoft.copilot.generated.Quota;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
@@ -18,8 +19,6 @@ import java.util.concurrent.CompletableFuture;
  */
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionAccountApi {
-
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
 
     private final RpcCaller caller;
     private final String sessionId;
@@ -67,9 +66,7 @@ public final class SessionAccountApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> setActive(SessionAccountSetActiveParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.account.setActive", _p, Void.class);
+        return caller.invoke("session.account.setActive", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -81,6 +78,33 @@ public final class SessionAccountApi {
     @CopilotExperimental
     public CompletableFuture<Void> logout() {
         return caller.invoke("session.account.logout", java.util.Map.of("sessionId", this.sessionId), Void.class);
+    }
+
+    /**
+     * Gets quota for the session's current inference account, including credentials owned by the session.
+     * <p>
+     * Invokes the method with no params, applying the runtime defaults.
+     *
+     * @apiNote This method is experimental and may change in a future version.
+     * @since 1.0.0
+     */
+    @CopilotExperimental
+    public CompletableFuture<Quota> getQuota() {
+        return getQuota(null);
+    }
+
+    /**
+     * Gets quota for the session's current inference account, including credentials owned by the session.
+     * <p>
+     * Note: the {@code sessionId} field in the params record is overridden
+     * by the session-scoped wrapper; any value provided is ignored.
+     *
+     * @apiNote This method is experimental and may change in a future version.
+     * @since 1.0.0
+     */
+    @CopilotExperimental
+    public CompletableFuture<Quota> getQuota(SessionAccountGetQuotaParams params) {
+        return caller.invoke("session.account.getQuota", RpcMapper.optionalSessionParams(params, this.sessionId), Quota.class);
     }
 
 }

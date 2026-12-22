@@ -25,9 +25,6 @@ public enum TaskClientOwnerKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static TaskClientOwnerKind fromValue(String value) {
-        for (TaskClientOwnerKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown TaskClientOwnerKind value: " + value);
+        return WireJson.enumValue(values(), TaskClientOwnerKind::getValue, value, "TaskClientOwnerKind");
     }
 }

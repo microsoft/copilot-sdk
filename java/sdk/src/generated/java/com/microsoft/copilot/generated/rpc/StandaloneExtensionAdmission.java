@@ -32,9 +32,6 @@ public enum StandaloneExtensionAdmission {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static StandaloneExtensionAdmission fromValue(String value) {
-        for (StandaloneExtensionAdmission v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown StandaloneExtensionAdmission value: " + value);
+        return WireJson.enumValue(values(), StandaloneExtensionAdmission::getValue, value, "StandaloneExtensionAdmission");
     }
 }

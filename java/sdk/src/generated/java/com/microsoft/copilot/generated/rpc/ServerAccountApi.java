@@ -48,7 +48,7 @@ public final class ServerAccountApi {
     }
 
     /**
-     * Gets Copilot quota usage for the current or opaquely selected authenticated user.
+     * Gets quota for the connection's default account, a saved account, or an explicit GitHub token.
      * <p>
      * Invokes the method with no params, applying the runtime defaults.
      *
@@ -61,7 +61,7 @@ public final class ServerAccountApi {
     }
 
     /**
-     * Gets Copilot quota usage for the current or opaquely selected authenticated user.
+     * Gets quota for the connection's default account, a saved account, or an explicit GitHub token.
      *
      * @apiNote This method is experimental and may change in a future version.
      * @since 1.0.0

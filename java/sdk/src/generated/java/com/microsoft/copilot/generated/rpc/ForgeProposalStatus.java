@@ -35,9 +35,6 @@ enum ForgeProposalStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ForgeProposalStatus fromValue(String value) {
-        for (ForgeProposalStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ForgeProposalStatus value: " + value);
+        return WireJson.enumValue(values(), ForgeProposalStatus::getValue, value, "ForgeProposalStatus");
     }
 }

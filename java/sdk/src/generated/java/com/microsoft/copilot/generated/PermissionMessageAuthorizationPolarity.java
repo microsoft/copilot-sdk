@@ -30,9 +30,6 @@ public enum PermissionMessageAuthorizationPolarity {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static PermissionMessageAuthorizationPolarity fromValue(String value) {
-        for (PermissionMessageAuthorizationPolarity v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown PermissionMessageAuthorizationPolarity value: " + value);
+        return WireJson.enumValue(values(), PermissionMessageAuthorizationPolarity::getValue, value, "PermissionMessageAuthorizationPolarity");
     }
 }

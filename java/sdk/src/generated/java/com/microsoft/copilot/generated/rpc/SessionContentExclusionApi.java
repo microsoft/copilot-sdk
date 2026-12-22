@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionContentExclusionApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ public final class SessionContentExclusionApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionContentExclusionCheckPathsResult> checkPaths(SessionContentExclusionCheckPathsParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.contentExclusion.checkPaths", _p, SessionContentExclusionCheckPathsResult.class);
+        return caller.invoke("session.contentExclusion.checkPaths", RpcMapper.sessionParams(params, this.sessionId), SessionContentExclusionCheckPathsResult.class);
     }
 
 }

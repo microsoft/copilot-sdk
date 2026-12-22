@@ -27,9 +27,6 @@ public enum SavedProviderCredentialStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SavedProviderCredentialStatus fromValue(String value) {
-        for (SavedProviderCredentialStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SavedProviderCredentialStatus value: " + value);
+        return WireJson.enumValue(values(), SavedProviderCredentialStatus::getValue, value, "SavedProviderCredentialStatus");
     }
 }

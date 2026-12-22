@@ -25,9 +25,6 @@ public enum AssistantUsageTransport {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AssistantUsageTransport fromValue(String value) {
-        for (AssistantUsageTransport v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AssistantUsageTransport value: " + value);
+        return WireJson.enumValue(values(), AssistantUsageTransport::getValue, value, "AssistantUsageTransport");
     }
 }

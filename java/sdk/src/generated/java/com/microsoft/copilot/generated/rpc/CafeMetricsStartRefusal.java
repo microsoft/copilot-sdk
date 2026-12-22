@@ -32,9 +32,6 @@ enum CafeMetricsStartRefusal {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CafeMetricsStartRefusal fromValue(String value) {
-        for (CafeMetricsStartRefusal v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CafeMetricsStartRefusal value: " + value);
+        return WireJson.enumValue(values(), CafeMetricsStartRefusal::getValue, value, "CafeMetricsStartRefusal");
     }
 }

@@ -35,9 +35,6 @@ enum ManagedSettingsServerPolicyResolution {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ManagedSettingsServerPolicyResolution fromValue(String value) {
-        for (ManagedSettingsServerPolicyResolution v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ManagedSettingsServerPolicyResolution value: " + value);
+        return WireJson.enumValue(values(), ManagedSettingsServerPolicyResolution::getValue, value, "ManagedSettingsServerPolicyResolution");
     }
 }

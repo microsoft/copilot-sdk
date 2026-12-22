@@ -19,8 +19,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionMcpAppsApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -41,9 +39,7 @@ public final class SessionMcpAppsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionMcpAppsReadResourceResult> readResource(SessionMcpAppsReadResourceParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.apps.readResource", _p, SessionMcpAppsReadResourceResult.class);
+        return caller.invoke("session.mcp.apps.readResource", RpcMapper.sessionParams(params, this.sessionId), SessionMcpAppsReadResourceResult.class);
     }
 
     /**
@@ -57,9 +53,7 @@ public final class SessionMcpAppsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionMcpAppsListToolsResult> listTools(SessionMcpAppsListToolsParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.apps.listTools", _p, SessionMcpAppsListToolsResult.class);
+        return caller.invoke("session.mcp.apps.listTools", RpcMapper.sessionParams(params, this.sessionId), SessionMcpAppsListToolsResult.class);
     }
 
     /**
@@ -73,9 +67,7 @@ public final class SessionMcpAppsApi {
      */
     @CopilotExperimental
     public CompletableFuture<JsonNode> callTool(SessionMcpAppsCallToolParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.apps.callTool", _p, JsonNode.class);
+        return caller.invoke("session.mcp.apps.callTool", RpcMapper.sessionParams(params, this.sessionId), JsonNode.class);
     }
 
     /**
@@ -89,9 +81,7 @@ public final class SessionMcpAppsApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> setHostContext(SessionMcpAppsSetHostContextParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.apps.setHostContext", _p, Void.class);
+        return caller.invoke("session.mcp.apps.setHostContext", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -116,9 +106,7 @@ public final class SessionMcpAppsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionMcpAppsDiagnoseResult> diagnose(SessionMcpAppsDiagnoseParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.apps.diagnose", _p, SessionMcpAppsDiagnoseResult.class);
+        return caller.invoke("session.mcp.apps.diagnose", RpcMapper.sessionParams(params, this.sessionId), SessionMcpAppsDiagnoseResult.class);
     }
 
 }

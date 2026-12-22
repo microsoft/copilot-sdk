@@ -25,9 +25,6 @@ public enum AzureMlCatalogRetryMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AzureMlCatalogRetryMode fromValue(String value) {
-        for (AzureMlCatalogRetryMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AzureMlCatalogRetryMode value: " + value);
+        return WireJson.enumValue(values(), AzureMlCatalogRetryMode::getValue, value, "AzureMlCatalogRetryMode");
     }
 }

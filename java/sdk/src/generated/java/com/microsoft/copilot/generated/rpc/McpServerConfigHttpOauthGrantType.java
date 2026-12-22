@@ -25,9 +25,6 @@ public enum McpServerConfigHttpOauthGrantType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpServerConfigHttpOauthGrantType fromValue(String value) {
-        for (McpServerConfigHttpOauthGrantType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpServerConfigHttpOauthGrantType value: " + value);
+        return WireJson.enumValue(values(), McpServerConfigHttpOauthGrantType::getValue, value, "McpServerConfigHttpOauthGrantType");
     }
 }

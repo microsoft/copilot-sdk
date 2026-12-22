@@ -25,9 +25,6 @@ enum McpOauthTestConnectionTransport {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpOauthTestConnectionTransport fromValue(String value) {
-        for (McpOauthTestConnectionTransport v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpOauthTestConnectionTransport value: " + value);
+        return WireJson.enumValue(values(), McpOauthTestConnectionTransport::getValue, value, "McpOauthTestConnectionTransport");
     }
 }

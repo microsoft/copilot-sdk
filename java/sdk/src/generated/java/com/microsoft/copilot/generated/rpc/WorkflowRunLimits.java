@@ -149,21 +149,9 @@ public record WorkflowRunLimits(
         @Override
         public WorkflowRunLimits deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(WorkflowRunLimits.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("maxConcurrentSubagents") && tree.get("maxConcurrentSubagents").isNull()) $explicitNulls.add("maxConcurrentSubagents");
-            if (tree.has("maxTotalSubagents") && tree.get("maxTotalSubagents").isNull()) $explicitNulls.add("maxTotalSubagents");
-            if (tree.has("timeoutSeconds") && tree.get("timeoutSeconds").isNull()) $explicitNulls.add("timeoutSeconds");
-            if (tree.has("maxAiCredits") && tree.get("maxAiCredits").isNull()) $explicitNulls.add("maxAiCredits");
-            return new WorkflowRunLimits(readProperty(context, tree, "maxConcurrentSubagents", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "maxTotalSubagents", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "timeoutSeconds", new com.fasterxml.jackson.core.type.TypeReference<Double>() {}), readProperty(context, tree, "maxAiCredits", new com.fasterxml.jackson.core.type.TypeReference<Double>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, WorkflowRunLimits.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "maxConcurrentSubagents", "maxTotalSubagents", "timeoutSeconds", "maxAiCredits");
+            return new WorkflowRunLimits(WireJson.readProperty(context, tree, "maxConcurrentSubagents", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "maxTotalSubagents", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "timeoutSeconds", new com.fasterxml.jackson.core.type.TypeReference<Double>() {}), WireJson.readProperty(context, tree, "maxAiCredits", new com.fasterxml.jackson.core.type.TypeReference<Double>() {}), $explicitNulls);
         }
     }
 }

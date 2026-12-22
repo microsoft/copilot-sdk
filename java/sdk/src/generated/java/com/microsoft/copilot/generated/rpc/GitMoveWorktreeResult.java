@@ -103,19 +103,9 @@ record GitMoveWorktreeResult(
         @Override
         public GitMoveWorktreeResult deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(GitMoveWorktreeResult.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("moved") && tree.get("moved").isNull()) $explicitNulls.add("moved");
-            if (tree.has("failureMessage") && tree.get("failureMessage").isNull()) $explicitNulls.add("failureMessage");
-            return new GitMoveWorktreeResult(readProperty(context, tree, "moved", new com.fasterxml.jackson.core.type.TypeReference<GitMovedWorktree>() {}), readProperty(context, tree, "failureMessage", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, GitMoveWorktreeResult.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "moved", "failureMessage");
+            return new GitMoveWorktreeResult(WireJson.readProperty(context, tree, "moved", new com.fasterxml.jackson.core.type.TypeReference<GitMovedWorktree>() {}), WireJson.readProperty(context, tree, "failureMessage", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
         }
     }
 }

@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionCommandsApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -53,9 +51,7 @@ public final class SessionCommandsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionCommandsListResult> list(SessionCommandsListParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = params == null ? MAPPER.createObjectNode() : MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.commands.list", _p, SessionCommandsListResult.class);
+        return caller.invoke("session.commands.list", RpcMapper.optionalSessionParams(params, this.sessionId), SessionCommandsListResult.class);
     }
 
     /**
@@ -69,9 +65,7 @@ public final class SessionCommandsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SlashCommandInvocationResult> invoke(SessionCommandsInvokeParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.commands.invoke", _p, SlashCommandInvocationResult.class);
+        return caller.invoke("session.commands.invoke", RpcMapper.sessionParams(params, this.sessionId), SlashCommandInvocationResult.class);
     }
 
     /**
@@ -85,9 +79,7 @@ public final class SessionCommandsApi {
      */
     @CopilotExperimental
     CompletableFuture<CommandsFinalizeInvocationEffectResult> finalizeInvocationEffect(SessionCommandsFinalizeInvocationEffectParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.commands.finalizeInvocationEffect", _p, CommandsFinalizeInvocationEffectResult.class);
+        return caller.invoke("session.commands.finalizeInvocationEffect", RpcMapper.sessionParams(params, this.sessionId), CommandsFinalizeInvocationEffectResult.class);
     }
 
     /**
@@ -101,9 +93,7 @@ public final class SessionCommandsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionCommandsHandlePendingCommandResult> handlePendingCommand(SessionCommandsHandlePendingCommandParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.commands.handlePendingCommand", _p, SessionCommandsHandlePendingCommandResult.class);
+        return caller.invoke("session.commands.handlePendingCommand", RpcMapper.sessionParams(params, this.sessionId), SessionCommandsHandlePendingCommandResult.class);
     }
 
     /**
@@ -117,9 +107,7 @@ public final class SessionCommandsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionCommandsExecuteResult> execute(SessionCommandsExecuteParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.commands.execute", _p, SessionCommandsExecuteResult.class);
+        return caller.invoke("session.commands.execute", RpcMapper.sessionParams(params, this.sessionId), SessionCommandsExecuteResult.class);
     }
 
     /**
@@ -133,9 +121,7 @@ public final class SessionCommandsApi {
      */
     @CopilotExperimental
     public CompletableFuture<EnqueueCommandResult> enqueue(SessionCommandsEnqueueParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.commands.enqueue", _p, EnqueueCommandResult.class);
+        return caller.invoke("session.commands.enqueue", RpcMapper.sessionParams(params, this.sessionId), EnqueueCommandResult.class);
     }
 
     /**
@@ -149,9 +135,7 @@ public final class SessionCommandsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionCommandsRespondToQueuedCommandResult> respondToQueuedCommand(SessionCommandsRespondToQueuedCommandParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.commands.respondToQueuedCommand", _p, SessionCommandsRespondToQueuedCommandResult.class);
+        return caller.invoke("session.commands.respondToQueuedCommand", RpcMapper.sessionParams(params, this.sessionId), SessionCommandsRespondToQueuedCommandResult.class);
     }
 
     /**
@@ -165,9 +149,7 @@ public final class SessionCommandsApi {
      */
     @CopilotExperimental
     CompletableFuture<CommandsReportQueuedCommandWaitResult> reportQueuedCommandWait(SessionCommandsReportQueuedCommandWaitParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.commands.reportQueuedCommandWait", _p, CommandsReportQueuedCommandWaitResult.class);
+        return caller.invoke("session.commands.reportQueuedCommandWait", RpcMapper.sessionParams(params, this.sessionId), CommandsReportQueuedCommandWaitResult.class);
     }
 
 }

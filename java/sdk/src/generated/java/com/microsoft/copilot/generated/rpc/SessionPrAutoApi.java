@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 final class SessionPrAutoApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ final class SessionPrAutoApi {
      */
     @CopilotExperimental
     CompletableFuture<PrAutoStatusResult> start(SessionPrAutoStartParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.prAuto.start", _p, PrAutoStatusResult.class);
+        return caller.invoke("session.prAuto.start", RpcMapper.sessionParams(params, this.sessionId), PrAutoStatusResult.class);
     }
 
     /**
@@ -80,9 +76,7 @@ final class SessionPrAutoApi {
      */
     @CopilotExperimental
     CompletableFuture<PrAutoStopResult> stop(SessionPrAutoStopParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = params == null ? MAPPER.createObjectNode() : MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.prAuto.stop", _p, PrAutoStopResult.class);
+        return caller.invoke("session.prAuto.stop", RpcMapper.optionalSessionParams(params, this.sessionId), PrAutoStopResult.class);
     }
 
 }

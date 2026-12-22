@@ -27,9 +27,6 @@ public enum UIElicitationResponseAction {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static UIElicitationResponseAction fromValue(String value) {
-        for (UIElicitationResponseAction v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown UIElicitationResponseAction value: " + value);
+        return WireJson.enumValue(values(), UIElicitationResponseAction::getValue, value, "UIElicitationResponseAction");
     }
 }

@@ -509,7 +509,8 @@ Ephemeral. Token usage and cost information for an individual API call.
 | `serviceRequestId` | `string` | | Copilot service request ID (`x-copilot-service-request-id`) for CAPI log correlation |
 | `apiEndpoint` | `"/chat/completions" \| "/v1/messages" \| "/responses" \| "ws:/responses" \| "/interactions"` | | API endpoint used for the model call; useful for observability and cost attribution. `ws:/responses` is the websocket variant of the responses API; `/interactions` is the native Gemini Interactions API, served by CAPI or by a BYOK `google` provider |
 | `providerCallId` | `string` | | GitHub request tracing ID (`x-github-request-id`) |
-| `quotaSnapshots` | `Record<string, QuotaSnapshot>` | | Per-quota resource usage, keyed by quota identifier |
+| `quota` | `Quota` | | Updated [account quota](./usage-and-billing.md#account-quota-and-premium-interactions) when the response reports quota. Also available on `model.call_failure`. |
+| `quotaSnapshots` | `Record<string, QuotaSnapshot>` | | Deprecated. Use `quota.meters` for allowances or `quota.details.snapshots` for GitHub Copilot budgets. |
 | `copilotUsage` | `CopilotUsage` | | Itemized token cost breakdown from the API |
 
 ### `assistant.streaming_delta`

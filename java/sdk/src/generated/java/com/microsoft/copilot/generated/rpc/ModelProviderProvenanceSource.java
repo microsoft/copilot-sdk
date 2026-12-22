@@ -31,9 +31,6 @@ public enum ModelProviderProvenanceSource {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ModelProviderProvenanceSource fromValue(String value) {
-        for (ModelProviderProvenanceSource v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ModelProviderProvenanceSource value: " + value);
+        return WireJson.enumValue(values(), ModelProviderProvenanceSource::getValue, value, "ModelProviderProvenanceSource");
     }
 }

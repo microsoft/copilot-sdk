@@ -36,9 +36,6 @@ public enum ToolResultType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ToolResultType fromValue(String value) {
-        for (ToolResultType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ToolResultType value: " + value);
+        return WireJson.enumValue(values(), ToolResultType::getValue, value, "ToolResultType");
     }
 }

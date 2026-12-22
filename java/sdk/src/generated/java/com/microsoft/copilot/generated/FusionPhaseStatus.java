@@ -32,9 +32,6 @@ public enum FusionPhaseStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static FusionPhaseStatus fromValue(String value) {
-        for (FusionPhaseStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown FusionPhaseStatus value: " + value);
+        return WireJson.enumValue(values(), FusionPhaseStatus::getValue, value, "FusionPhaseStatus");
     }
 }

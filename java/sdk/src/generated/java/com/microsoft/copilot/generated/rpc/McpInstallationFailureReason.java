@@ -67,9 +67,6 @@ public enum McpInstallationFailureReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpInstallationFailureReason fromValue(String value) {
-        for (McpInstallationFailureReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpInstallationFailureReason value: " + value);
+        return WireJson.enumValue(values(), McpInstallationFailureReason::getValue, value, "McpInstallationFailureReason");
     }
 }

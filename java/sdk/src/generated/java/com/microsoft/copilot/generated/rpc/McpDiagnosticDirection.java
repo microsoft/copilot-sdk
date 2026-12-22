@@ -25,9 +25,6 @@ public enum McpDiagnosticDirection {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpDiagnosticDirection fromValue(String value) {
-        for (McpDiagnosticDirection v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpDiagnosticDirection value: " + value);
+        return WireJson.enumValue(values(), McpDiagnosticDirection::getValue, value, "McpDiagnosticDirection");
     }
 }

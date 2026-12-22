@@ -25,9 +25,6 @@ public enum ImageToolModelAvailability {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ImageToolModelAvailability fromValue(String value) {
-        for (ImageToolModelAvailability v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ImageToolModelAvailability value: " + value);
+        return WireJson.enumValue(values(), ImageToolModelAvailability::getValue, value, "ImageToolModelAvailability");
     }
 }

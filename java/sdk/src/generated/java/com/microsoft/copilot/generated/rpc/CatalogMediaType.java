@@ -33,9 +33,6 @@ public enum CatalogMediaType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogMediaType fromValue(String value) {
-        for (CatalogMediaType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogMediaType value: " + value);
+        return WireJson.enumValue(values(), CatalogMediaType::getValue, value, "CatalogMediaType");
     }
 }

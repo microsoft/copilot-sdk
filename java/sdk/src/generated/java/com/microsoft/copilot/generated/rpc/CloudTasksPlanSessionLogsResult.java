@@ -160,19 +160,9 @@ record CloudTasksPlanSessionLogsResult(
         @Override
         public CloudTasksPlanSessionLogsResult deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(CloudTasksPlanSessionLogsResult.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("sessionName") && tree.get("sessionName").isNull()) $explicitNulls.add("sessionName");
-            if (tree.has("debugMessage") && tree.get("debugMessage").isNull()) $explicitNulls.add("debugMessage");
-            return new CloudTasksPlanSessionLogsResult(readProperty(context, tree, "found", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "sessionIds", new com.fasterxml.jackson.core.type.TypeReference<List<String>>() {}), readProperty(context, tree, "sessionName", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "sessionLogs", new com.fasterxml.jackson.core.type.TypeReference<List<CloudTasksSessionLog>>() {}), readProperty(context, tree, "debugMessage", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, CloudTasksPlanSessionLogsResult.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "sessionName", "debugMessage");
+            return new CloudTasksPlanSessionLogsResult(WireJson.readProperty(context, tree, "found", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "sessionIds", new com.fasterxml.jackson.core.type.TypeReference<List<String>>() {}), WireJson.readProperty(context, tree, "sessionName", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "sessionLogs", new com.fasterxml.jackson.core.type.TypeReference<List<CloudTasksSessionLog>>() {}), WireJson.readProperty(context, tree, "debugMessage", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
         }
     }
 }

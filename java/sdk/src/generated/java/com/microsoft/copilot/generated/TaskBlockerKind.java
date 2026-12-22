@@ -23,9 +23,6 @@ public enum TaskBlockerKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static TaskBlockerKind fromValue(String value) {
-        for (TaskBlockerKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown TaskBlockerKind value: " + value);
+        return WireJson.enumValue(values(), TaskBlockerKind::getValue, value, "TaskBlockerKind");
     }
 }

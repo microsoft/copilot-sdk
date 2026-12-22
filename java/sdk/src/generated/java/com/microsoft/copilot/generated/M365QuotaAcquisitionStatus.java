@@ -8,26 +8,25 @@
 package com.microsoft.copilot.generated;
 
 /**
- * Identity scope of a monthly usage reading.
+ * Outcome of the quota request, independent of the service's access and capacity decisions.
  *
  * @since 1.0.0
  */
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
-public enum ProviderMonthlyUsageScope {
-    /** The {@code user} variant. */
-    USER("user"),
-    /** The {@code unknown} variant. */
-    UNKNOWN("unknown");
+public enum M365QuotaAcquisitionStatus {
+    /** The {@code succeeded} variant. */
+    SUCCEEDED("succeeded"),
+    /** The {@code unavailable} variant. */
+    UNAVAILABLE("unavailable"),
+    /** The {@code failed} variant. */
+    FAILED("failed");
 
     private final String value;
-    ProviderMonthlyUsageScope(String value) { this.value = value; }
+    M365QuotaAcquisitionStatus(String value) { this.value = value; }
     @com.fasterxml.jackson.annotation.JsonValue
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
-    public static ProviderMonthlyUsageScope fromValue(String value) {
-        for (ProviderMonthlyUsageScope v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ProviderMonthlyUsageScope value: " + value);
+    public static M365QuotaAcquisitionStatus fromValue(String value) {
+        return WireJson.enumValue(values(), M365QuotaAcquisitionStatus::getValue, value, "M365QuotaAcquisitionStatus");
     }
 }

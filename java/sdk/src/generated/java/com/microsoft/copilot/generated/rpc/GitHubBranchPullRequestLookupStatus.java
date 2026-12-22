@@ -29,9 +29,6 @@ enum GitHubBranchPullRequestLookupStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static GitHubBranchPullRequestLookupStatus fromValue(String value) {
-        for (GitHubBranchPullRequestLookupStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown GitHubBranchPullRequestLookupStatus value: " + value);
+        return WireJson.enumValue(values(), GitHubBranchPullRequestLookupStatus::getValue, value, "GitHubBranchPullRequestLookupStatus");
     }
 }

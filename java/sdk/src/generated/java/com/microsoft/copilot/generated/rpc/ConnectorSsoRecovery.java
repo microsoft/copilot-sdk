@@ -28,9 +28,6 @@ public enum ConnectorSsoRecovery {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ConnectorSsoRecovery fromValue(String value) {
-        for (ConnectorSsoRecovery v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ConnectorSsoRecovery value: " + value);
+        return WireJson.enumValue(values(), ConnectorSsoRecovery::getValue, value, "ConnectorSsoRecovery");
     }
 }

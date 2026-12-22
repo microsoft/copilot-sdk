@@ -27,9 +27,6 @@ public enum ModelCallFailureSource {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ModelCallFailureSource fromValue(String value) {
-        for (ModelCallFailureSource v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ModelCallFailureSource value: " + value);
+        return WireJson.enumValue(values(), ModelCallFailureSource::getValue, value, "ModelCallFailureSource");
     }
 }

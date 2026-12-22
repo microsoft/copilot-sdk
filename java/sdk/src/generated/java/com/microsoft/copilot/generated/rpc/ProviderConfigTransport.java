@@ -25,9 +25,6 @@ public enum ProviderConfigTransport {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ProviderConfigTransport fromValue(String value) {
-        for (ProviderConfigTransport v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ProviderConfigTransport value: " + value);
+        return WireJson.enumValue(values(), ProviderConfigTransport::getValue, value, "ProviderConfigTransport");
     }
 }

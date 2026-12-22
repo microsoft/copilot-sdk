@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionManagementApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ public final class SessionManagementApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionManagementConfigureResult> configure(SessionManagementConfigureParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.management.configure", _p, SessionManagementConfigureResult.class);
+        return caller.invoke("session.management.configure", RpcMapper.sessionParams(params, this.sessionId), SessionManagementConfigureResult.class);
     }
 
     /**
@@ -56,9 +52,7 @@ public final class SessionManagementApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionManagementListResult> list(SessionManagementListParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.management.list", _p, SessionManagementListResult.class);
+        return caller.invoke("session.management.list", RpcMapper.sessionParams(params, this.sessionId), SessionManagementListResult.class);
     }
 
     /**
@@ -72,9 +66,7 @@ public final class SessionManagementApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionManagementMessageResult> message(SessionManagementMessageParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.management.message", _p, SessionManagementMessageResult.class);
+        return caller.invoke("session.management.message", RpcMapper.sessionParams(params, this.sessionId), SessionManagementMessageResult.class);
     }
 
     /**
@@ -88,9 +80,7 @@ public final class SessionManagementApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionManagementCloseResult> close(SessionManagementCloseParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.management.close", _p, SessionManagementCloseResult.class);
+        return caller.invoke("session.management.close", RpcMapper.sessionParams(params, this.sessionId), SessionManagementCloseResult.class);
     }
 
 }

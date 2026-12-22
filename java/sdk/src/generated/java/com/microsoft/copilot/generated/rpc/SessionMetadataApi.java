@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionMetadataApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ public final class SessionMetadataApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionMetadataGetWorkingDirectoryContextResult> getWorkingDirectoryContext(SessionMetadataGetWorkingDirectoryContextParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.metadata.getWorkingDirectoryContext", _p, SessionMetadataGetWorkingDirectoryContextResult.class);
+        return caller.invoke("session.metadata.getWorkingDirectoryContext", RpcMapper.sessionParams(params, this.sessionId), SessionMetadataGetWorkingDirectoryContextResult.class);
     }
 
     /**
@@ -78,9 +74,7 @@ public final class SessionMetadataApi {
      */
     @CopilotExperimental
     public CompletableFuture<ClientMetadata> updateClientMetadata(SessionMetadataUpdateClientMetadataParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.metadata.updateClientMetadata", _p, ClientMetadata.class);
+        return caller.invoke("session.metadata.updateClientMetadata", RpcMapper.sessionParams(params, this.sessionId), ClientMetadata.class);
     }
 
     /**
@@ -127,9 +121,7 @@ public final class SessionMetadataApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionMetadataContextInfoResult> contextInfo(SessionMetadataContextInfoParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.metadata.contextInfo", _p, SessionMetadataContextInfoResult.class);
+        return caller.invoke("session.metadata.contextInfo", RpcMapper.sessionParams(params, this.sessionId), SessionMetadataContextInfoResult.class);
     }
 
     /**
@@ -154,9 +146,7 @@ public final class SessionMetadataApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionMetadataGetContextHeaviestMessagesResult> getContextHeaviestMessages(SessionMetadataGetContextHeaviestMessagesParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.metadata.getContextHeaviestMessages", _p, SessionMetadataGetContextHeaviestMessagesResult.class);
+        return caller.invoke("session.metadata.getContextHeaviestMessages", RpcMapper.sessionParams(params, this.sessionId), SessionMetadataGetContextHeaviestMessagesResult.class);
     }
 
     /**
@@ -170,9 +160,7 @@ public final class SessionMetadataApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> recordContextChange(SessionMetadataRecordContextChangeParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.metadata.recordContextChange", _p, Void.class);
+        return caller.invoke("session.metadata.recordContextChange", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -186,9 +174,7 @@ public final class SessionMetadataApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionMetadataSetWorkingDirectoryResult> setWorkingDirectory(SessionMetadataSetWorkingDirectoryParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.metadata.setWorkingDirectory", _p, SessionMetadataSetWorkingDirectoryResult.class);
+        return caller.invoke("session.metadata.setWorkingDirectory", RpcMapper.sessionParams(params, this.sessionId), SessionMetadataSetWorkingDirectoryResult.class);
     }
 
     /**
@@ -202,9 +188,7 @@ public final class SessionMetadataApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionMetadataRecomputeContextTokensResult> recomputeContextTokens(SessionMetadataRecomputeContextTokensParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.metadata.recomputeContextTokens", _p, SessionMetadataRecomputeContextTokensResult.class);
+        return caller.invoke("session.metadata.recomputeContextTokens", RpcMapper.sessionParams(params, this.sessionId), SessionMetadataRecomputeContextTokensResult.class);
     }
 
 }

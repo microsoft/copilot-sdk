@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionMcpOauthApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ public final class SessionMcpOauthApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionMcpOauthHandlePendingRequestResult> handlePendingRequest(SessionMcpOauthHandlePendingRequestParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.oauth.handlePendingRequest", _p, SessionMcpOauthHandlePendingRequestResult.class);
+        return caller.invoke("session.mcp.oauth.handlePendingRequest", RpcMapper.sessionParams(params, this.sessionId), SessionMcpOauthHandlePendingRequestResult.class);
     }
 
     /**
@@ -56,9 +52,7 @@ public final class SessionMcpOauthApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> authenticationStateChanged(SessionMcpOauthAuthenticationStateChangedParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.oauth.authenticationStateChanged", _p, Void.class);
+        return caller.invoke("session.mcp.oauth.authenticationStateChanged", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -72,9 +66,7 @@ public final class SessionMcpOauthApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionMcpOauthPrepareLoginResult> prepareLogin(SessionMcpOauthPrepareLoginParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.oauth.prepareLogin", _p, SessionMcpOauthPrepareLoginResult.class);
+        return caller.invoke("session.mcp.oauth.prepareLogin", RpcMapper.sessionParams(params, this.sessionId), SessionMcpOauthPrepareLoginResult.class);
     }
 
     /**
@@ -88,9 +80,7 @@ public final class SessionMcpOauthApi {
      */
     @CopilotExperimental
     CompletableFuture<Void> prepareFlow(SessionMcpOauthPrepareFlowParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.oauth.prepareFlow", _p, Void.class);
+        return caller.invoke("session.mcp.oauth.prepareFlow", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -104,9 +94,7 @@ public final class SessionMcpOauthApi {
      */
     @CopilotExperimental
     CompletableFuture<Void> cancelFlow(SessionMcpOauthCancelFlowParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.oauth.cancelFlow", _p, Void.class);
+        return caller.invoke("session.mcp.oauth.cancelFlow", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -120,9 +108,7 @@ public final class SessionMcpOauthApi {
      */
     @CopilotExperimental
     CompletableFuture<McpOauthAuthenticateResult> authenticate(SessionMcpOauthAuthenticateParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.oauth.authenticate", _p, McpOauthAuthenticateResult.class);
+        return caller.invoke("session.mcp.oauth.authenticate", RpcMapper.sessionParams(params, this.sessionId), McpOauthAuthenticateResult.class);
     }
 
     /**
@@ -136,9 +122,7 @@ public final class SessionMcpOauthApi {
      */
     @CopilotExperimental
     CompletableFuture<Boolean> hasValidTokens(SessionMcpOauthHasValidTokensParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.oauth.hasValidTokens", _p, Boolean.class);
+        return caller.invoke("session.mcp.oauth.hasValidTokens", RpcMapper.sessionParams(params, this.sessionId), Boolean.class);
     }
 
     /**
@@ -152,9 +136,7 @@ public final class SessionMcpOauthApi {
      */
     @CopilotExperimental
     CompletableFuture<Boolean> tryRefreshTokens(SessionMcpOauthTryRefreshTokensParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.oauth.tryRefreshTokens", _p, Boolean.class);
+        return caller.invoke("session.mcp.oauth.tryRefreshTokens", RpcMapper.sessionParams(params, this.sessionId), Boolean.class);
     }
 
     /**
@@ -168,9 +150,7 @@ public final class SessionMcpOauthApi {
      */
     @CopilotExperimental
     CompletableFuture<Void> saveStaticClientSecret(SessionMcpOauthSaveStaticClientSecretParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.oauth.saveStaticClientSecret", _p, Void.class);
+        return caller.invoke("session.mcp.oauth.saveStaticClientSecret", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -184,9 +164,7 @@ public final class SessionMcpOauthApi {
      */
     @CopilotExperimental
     CompletableFuture<Void> disposeStore(SessionMcpOauthDisposeStoreParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.oauth.disposeStore", _p, Void.class);
+        return caller.invoke("session.mcp.oauth.disposeStore", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -200,9 +178,7 @@ public final class SessionMcpOauthApi {
      */
     @CopilotExperimental
     CompletableFuture<McpOauthTestConnectionResult> testConnection(SessionMcpOauthTestConnectionParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.oauth.testConnection", _p, McpOauthTestConnectionResult.class);
+        return caller.invoke("session.mcp.oauth.testConnection", RpcMapper.sessionParams(params, this.sessionId), McpOauthTestConnectionResult.class);
     }
 
     /**
@@ -216,9 +192,7 @@ public final class SessionMcpOauthApi {
      */
     @CopilotExperimental
     CompletableFuture<String> storeKey(SessionMcpOauthStoreKeyParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.oauth.storeKey", _p, String.class);
+        return caller.invoke("session.mcp.oauth.storeKey", RpcMapper.sessionParams(params, this.sessionId), String.class);
     }
 
     /**
@@ -232,9 +206,7 @@ public final class SessionMcpOauthApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionMcpOauthLoginResult> login(SessionMcpOauthLoginParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.oauth.login", _p, SessionMcpOauthLoginResult.class);
+        return caller.invoke("session.mcp.oauth.login", RpcMapper.sessionParams(params, this.sessionId), SessionMcpOauthLoginResult.class);
     }
 
     /**
@@ -248,9 +220,7 @@ public final class SessionMcpOauthApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> complete(SessionMcpOauthCompleteParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.oauth.complete", _p, Void.class);
+        return caller.invoke("session.mcp.oauth.complete", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -264,9 +234,7 @@ public final class SessionMcpOauthApi {
      */
     @CopilotExperimental
     public CompletableFuture<McpOauthProbeResult> probe(SessionMcpOauthProbeParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.oauth.probe", _p, McpOauthProbeResult.class);
+        return caller.invoke("session.mcp.oauth.probe", RpcMapper.sessionParams(params, this.sessionId), McpOauthProbeResult.class);
     }
 
     /**
@@ -280,9 +248,7 @@ public final class SessionMcpOauthApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionMcpOauthCancelLoginResult> cancelLogin(SessionMcpOauthCancelLoginParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.oauth.cancelLogin", _p, SessionMcpOauthCancelLoginResult.class);
+        return caller.invoke("session.mcp.oauth.cancelLogin", RpcMapper.sessionParams(params, this.sessionId), SessionMcpOauthCancelLoginResult.class);
     }
 
     /**
@@ -296,9 +262,7 @@ public final class SessionMcpOauthApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionMcpOauthRespondResult> respond(SessionMcpOauthRespondParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.oauth.respond", _p, SessionMcpOauthRespondResult.class);
+        return caller.invoke("session.mcp.oauth.respond", RpcMapper.sessionParams(params, this.sessionId), SessionMcpOauthRespondResult.class);
     }
 
 }

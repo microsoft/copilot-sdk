@@ -106,18 +106,9 @@ record SessionGitHubAuthResolveCurrentStateParams(
         @Override
         public SessionGitHubAuthResolveCurrentStateParams deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(SessionGitHubAuthResolveCurrentStateParams.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("timeoutMs") && tree.get("timeoutMs").isNull()) $explicitNulls.add("timeoutMs");
-            return new SessionGitHubAuthResolveCurrentStateParams(readProperty(context, tree, "sessionId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "timeoutMs", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, SessionGitHubAuthResolveCurrentStateParams.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "timeoutMs");
+            return new SessionGitHubAuthResolveCurrentStateParams(WireJson.readProperty(context, tree, "sessionId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "timeoutMs", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), $explicitNulls);
         }
     }
 }

@@ -25,9 +25,6 @@ public enum McpAppsSetHostContextDetailsTheme {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpAppsSetHostContextDetailsTheme fromValue(String value) {
-        for (McpAppsSetHostContextDetailsTheme v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpAppsSetHostContextDetailsTheme value: " + value);
+        return WireJson.enumValue(values(), McpAppsSetHostContextDetailsTheme::getValue, value, "McpAppsSetHostContextDetailsTheme");
     }
 }

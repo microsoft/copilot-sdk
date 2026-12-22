@@ -25,9 +25,6 @@ public enum SendMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SendMode fromValue(String value) {
-        for (SendMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SendMode value: " + value);
+        return WireJson.enumValue(values(), SendMode::getValue, value, "SendMode");
     }
 }

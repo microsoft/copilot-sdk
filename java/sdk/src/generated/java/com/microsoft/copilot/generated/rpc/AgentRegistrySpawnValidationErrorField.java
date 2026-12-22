@@ -31,9 +31,6 @@ public enum AgentRegistrySpawnValidationErrorField {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AgentRegistrySpawnValidationErrorField fromValue(String value) {
-        for (AgentRegistrySpawnValidationErrorField v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AgentRegistrySpawnValidationErrorField value: " + value);
+        return WireJson.enumValue(values(), AgentRegistrySpawnValidationErrorField::getValue, value, "AgentRegistrySpawnValidationErrorField");
     }
 }

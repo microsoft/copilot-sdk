@@ -108,18 +108,9 @@ record CloudTasksBuildSessionMetadataResult(
         @Override
         public CloudTasksBuildSessionMetadataResult deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(CloudTasksBuildSessionMetadataResult.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("environmentId") && tree.get("environmentId").isNull()) $explicitNulls.add("environmentId");
-            return new CloudTasksBuildSessionMetadataResult(readProperty(context, tree, "metadata", new com.fasterxml.jackson.core.type.TypeReference<RemoteSessionMetadataValue>() {}), readProperty(context, tree, "environmentId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, CloudTasksBuildSessionMetadataResult.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "environmentId");
+            return new CloudTasksBuildSessionMetadataResult(WireJson.readProperty(context, tree, "metadata", new com.fasterxml.jackson.core.type.TypeReference<RemoteSessionMetadataValue>() {}), WireJson.readProperty(context, tree, "environmentId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
         }
     }
 }

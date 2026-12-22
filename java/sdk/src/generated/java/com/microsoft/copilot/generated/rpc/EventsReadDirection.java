@@ -25,9 +25,6 @@ public enum EventsReadDirection {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static EventsReadDirection fromValue(String value) {
-        for (EventsReadDirection v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown EventsReadDirection value: " + value);
+        return WireJson.enumValue(values(), EventsReadDirection::getValue, value, "EventsReadDirection");
     }
 }

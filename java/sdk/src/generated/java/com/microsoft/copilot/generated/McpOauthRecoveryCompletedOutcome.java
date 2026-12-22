@@ -27,9 +27,6 @@ public enum McpOauthRecoveryCompletedOutcome {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpOauthRecoveryCompletedOutcome fromValue(String value) {
-        for (McpOauthRecoveryCompletedOutcome v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpOauthRecoveryCompletedOutcome value: " + value);
+        return WireJson.enumValue(values(), McpOauthRecoveryCompletedOutcome::getValue, value, "McpOauthRecoveryCompletedOutcome");
     }
 }

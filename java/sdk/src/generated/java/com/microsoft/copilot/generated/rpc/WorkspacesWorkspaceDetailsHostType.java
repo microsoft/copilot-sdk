@@ -25,9 +25,6 @@ public enum WorkspacesWorkspaceDetailsHostType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static WorkspacesWorkspaceDetailsHostType fromValue(String value) {
-        for (WorkspacesWorkspaceDetailsHostType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown WorkspacesWorkspaceDetailsHostType value: " + value);
+        return WireJson.enumValue(values(), WorkspacesWorkspaceDetailsHostType::getValue, value, "WorkspacesWorkspaceDetailsHostType");
     }
 }

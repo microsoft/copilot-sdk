@@ -32,9 +32,6 @@ public enum SandboxRequirementFix {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SandboxRequirementFix fromValue(String value) {
-        for (SandboxRequirementFix v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SandboxRequirementFix value: " + value);
+        return WireJson.enumValue(values(), SandboxRequirementFix::getValue, value, "SandboxRequirementFix");
     }
 }

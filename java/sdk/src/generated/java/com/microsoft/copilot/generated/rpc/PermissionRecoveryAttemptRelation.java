@@ -27,9 +27,6 @@ public enum PermissionRecoveryAttemptRelation {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static PermissionRecoveryAttemptRelation fromValue(String value) {
-        for (PermissionRecoveryAttemptRelation v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown PermissionRecoveryAttemptRelation value: " + value);
+        return WireJson.enumValue(values(), PermissionRecoveryAttemptRelation::getValue, value, "PermissionRecoveryAttemptRelation");
     }
 }

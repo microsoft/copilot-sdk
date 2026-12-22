@@ -27,9 +27,6 @@ public enum SlashCommandKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SlashCommandKind fromValue(String value) {
-        for (SlashCommandKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SlashCommandKind value: " + value);
+        return WireJson.enumValue(values(), SlashCommandKind::getValue, value, "SlashCommandKind");
     }
 }

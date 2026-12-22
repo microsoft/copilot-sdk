@@ -25,9 +25,6 @@ public enum HostInstructionRole {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static HostInstructionRole fromValue(String value) {
-        for (HostInstructionRole v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown HostInstructionRole value: " + value);
+        return WireJson.enumValue(values(), HostInstructionRole::getValue, value, "HostInstructionRole");
     }
 }

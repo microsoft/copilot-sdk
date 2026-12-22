@@ -32,9 +32,6 @@ public enum ManagedSettingsChannel {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ManagedSettingsChannel fromValue(String value) {
-        for (ManagedSettingsChannel v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ManagedSettingsChannel value: " + value);
+        return WireJson.enumValue(values(), ManagedSettingsChannel::getValue, value, "ManagedSettingsChannel");
     }
 }

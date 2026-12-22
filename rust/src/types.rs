@@ -487,7 +487,9 @@ pub struct Tool {
     /// When `true`, a successful call to this tool ends the agent turn: the
     /// runtime's tool phase halts instead of feeding the result back to the
     /// model for another round. A failed call leaves the loop running so the
-    /// model can read the error and retry.
+    /// model can read the error and retry. With a response format, a successful
+    /// call normally continues the turn with tools disabled to produce the
+    /// structured response instead.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub is_terminal: bool,
     /// When `true`, declares that repeating a call with the same arguments
@@ -774,7 +776,8 @@ impl Tool {
     /// When `true`, the runtime's tool phase halts after a successful call
     /// instead of feeding the result back to the model for another round. A
     /// failed call leaves the loop running so the model can read the error and
-    /// retry.
+    /// retry. With a response format, a successful call normally continues the
+    /// turn with tools disabled to produce the structured response instead.
     #[must_use]
     pub fn with_is_terminal(mut self, is_terminal: bool) -> Self {
         self.is_terminal = is_terminal;

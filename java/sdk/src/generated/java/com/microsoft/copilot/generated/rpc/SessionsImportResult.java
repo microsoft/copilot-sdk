@@ -207,19 +207,9 @@ public record SessionsImportResult(
         @Override
         public SessionsImportResult deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(SessionsImportResult.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("externalId") && tree.get("externalId").isNull()) $explicitNulls.add("externalId");
-            if (tree.has("sessionId") && tree.get("sessionId").isNull()) $explicitNulls.add("sessionId");
-            return new SessionsImportResult(readProperty(context, tree, "ok", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "code", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "message", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "externalId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "sessionId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "dryRun", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "imported", new com.fasterxml.jackson.core.type.TypeReference<SessionImportCounts>() {}), readProperty(context, tree, "diagnostics", new com.fasterxml.jackson.core.type.TypeReference<List<ImportDiagnostic>>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, SessionsImportResult.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "externalId", "sessionId");
+            return new SessionsImportResult(WireJson.readProperty(context, tree, "ok", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "code", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "message", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "externalId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "sessionId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "dryRun", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "imported", new com.fasterxml.jackson.core.type.TypeReference<SessionImportCounts>() {}), WireJson.readProperty(context, tree, "diagnostics", new com.fasterxml.jackson.core.type.TypeReference<List<ImportDiagnostic>>() {}), $explicitNulls);
         }
     }
 }

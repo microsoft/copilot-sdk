@@ -32,10 +32,7 @@ public record ManagedPermissionOperation(
         public String getValue() { return value; }
         @com.fasterxml.jackson.annotation.JsonCreator
         public static ManagedPermissionOperationKind fromValue(String value) {
-            for (ManagedPermissionOperationKind v : values()) {
-                if (v.value.equals(value)) return v;
-            }
-            throw new IllegalArgumentException("Unknown ManagedPermissionOperationKind value: " + value);
+            return WireJson.enumValue(values(), ManagedPermissionOperationKind::getValue, value, "ManagedPermissionOperationKind");
         }
     }
 

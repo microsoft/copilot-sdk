@@ -35,9 +35,6 @@ public enum LocalSkillDefinitionSource {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static LocalSkillDefinitionSource fromValue(String value) {
-        for (LocalSkillDefinitionSource v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown LocalSkillDefinitionSource value: " + value);
+        return WireJson.enumValue(values(), LocalSkillDefinitionSource::getValue, value, "LocalSkillDefinitionSource");
     }
 }

@@ -25,9 +25,6 @@ public enum ClientTaskCancelReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ClientTaskCancelReason fromValue(String value) {
-        for (ClientTaskCancelReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ClientTaskCancelReason value: " + value);
+        return WireJson.enumValue(values(), ClientTaskCancelReason::getValue, value, "ClientTaskCancelReason");
     }
 }

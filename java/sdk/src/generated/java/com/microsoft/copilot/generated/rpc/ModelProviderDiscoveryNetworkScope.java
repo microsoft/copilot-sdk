@@ -31,9 +31,6 @@ public enum ModelProviderDiscoveryNetworkScope {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ModelProviderDiscoveryNetworkScope fromValue(String value) {
-        for (ModelProviderDiscoveryNetworkScope v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ModelProviderDiscoveryNetworkScope value: " + value);
+        return WireJson.enumValue(values(), ModelProviderDiscoveryNetworkScope::getValue, value, "ModelProviderDiscoveryNetworkScope");
     }
 }

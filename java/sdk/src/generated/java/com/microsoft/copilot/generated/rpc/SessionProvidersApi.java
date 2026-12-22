@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionProvidersApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -55,9 +53,7 @@ public final class SessionProvidersApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionProvidersDiscoverResult> discover(SessionProvidersDiscoverParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.providers.discover", _p, SessionProvidersDiscoverResult.class);
+        return caller.invoke("session.providers.discover", RpcMapper.sessionParams(params, this.sessionId), SessionProvidersDiscoverResult.class);
     }
 
     /**
@@ -71,9 +67,7 @@ public final class SessionProvidersApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionProvidersGetStatusResult> getStatus(SessionProvidersGetStatusParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.providers.getStatus", _p, SessionProvidersGetStatusResult.class);
+        return caller.invoke("session.providers.getStatus", RpcMapper.sessionParams(params, this.sessionId), SessionProvidersGetStatusResult.class);
     }
 
 }

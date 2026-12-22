@@ -27,9 +27,6 @@ public enum HistoryRewindUnavailableReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static HistoryRewindUnavailableReason fromValue(String value) {
-        for (HistoryRewindUnavailableReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown HistoryRewindUnavailableReason value: " + value);
+        return WireJson.enumValue(values(), HistoryRewindUnavailableReason::getValue, value, "HistoryRewindUnavailableReason");
     }
 }

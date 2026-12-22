@@ -25,9 +25,6 @@ public enum SessionLifecycleMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionLifecycleMode fromValue(String value) {
-        for (SessionLifecycleMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionLifecycleMode value: " + value);
+        return WireJson.enumValue(values(), SessionLifecycleMode::getValue, value, "SessionLifecycleMode");
     }
 }

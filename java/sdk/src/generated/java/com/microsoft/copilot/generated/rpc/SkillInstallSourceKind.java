@@ -27,9 +27,6 @@ public enum SkillInstallSourceKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SkillInstallSourceKind fromValue(String value) {
-        for (SkillInstallSourceKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SkillInstallSourceKind value: " + value);
+        return WireJson.enumValue(values(), SkillInstallSourceKind::getValue, value, "SkillInstallSourceKind");
     }
 }

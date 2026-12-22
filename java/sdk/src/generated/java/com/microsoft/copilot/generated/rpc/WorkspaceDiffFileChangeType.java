@@ -29,9 +29,6 @@ public enum WorkspaceDiffFileChangeType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static WorkspaceDiffFileChangeType fromValue(String value) {
-        for (WorkspaceDiffFileChangeType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown WorkspaceDiffFileChangeType value: " + value);
+        return WireJson.enumValue(values(), WorkspaceDiffFileChangeType::getValue, value, "WorkspaceDiffFileChangeType");
     }
 }

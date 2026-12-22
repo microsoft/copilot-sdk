@@ -25,9 +25,6 @@ public enum ContextTier {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ContextTier fromValue(String value) {
-        for (ContextTier v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ContextTier value: " + value);
+        return WireJson.enumValue(values(), ContextTier::getValue, value, "ContextTier");
     }
 }

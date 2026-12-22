@@ -23,9 +23,6 @@ public enum McpElicitationFormMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpElicitationFormMode fromValue(String value) {
-        for (McpElicitationFormMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpElicitationFormMode value: " + value);
+        return WireJson.enumValue(values(), McpElicitationFormMode::getValue, value, "McpElicitationFormMode");
     }
 }

@@ -4,64 +4,44 @@ use serde::{Deserialize, Serialize};
 
 use crate::types::SessionId;
 
-/// How a settled lifecycle operation or progress record ended.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub(crate) enum RuntimeLifecycleDisposition {
-    /// The work completed.
-    #[serde(rename = "succeeded")]
-    Succeeded,
-    /// The work ended without reaching its intended boundary.
-    #[serde(rename = "failed")]
-    Failed,
-    /// Cancellation ended the work.
-    #[serde(rename = "cancelled")]
-    Cancelled,
-    /// A deadline ended the work.
-    #[serde(rename = "timed_out")]
-    TimedOut,
-    /// Newer work replaced this work.
-    #[serde(rename = "superseded")]
-    Superseded,
-    /// The owner stopped observing the work without settling it.
-    #[serde(rename = "abandoned")]
-    Abandoned,
-    /// Unknown variant for forward compatibility.
-    #[default]
-    #[serde(other)]
-    Unknown,
+closed_enum! {
+    /// How a settled lifecycle operation or progress record ended.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This type is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases.
+    ///
+    /// </div>
+    pub(crate) enum RuntimeLifecycleDisposition {
+        /// The work completed.
+        Succeeded => "succeeded",
+        /// The work ended without reaching its intended boundary.
+        Failed => "failed",
+        /// Cancellation ended the work.
+        Cancelled => "cancelled",
+        /// A deadline ended the work.
+        TimedOut => "timed_out",
+        /// Newer work replaced this work.
+        Superseded => "superseded",
+        /// The owner stopped observing the work without settling it.
+        Abandoned => "abandoned",
+    }
 }
-crate::enum_serde::wire_enum! {
-    RuntimeLifecycleDisposition,
-    "succeeded" => Succeeded,
-    "failed" => Failed,
-    "cancelled" => Cancelled,
-    "timed_out" => TimedOut,
-    "superseded" => Superseded,
-    "abandoned" => Abandoned,
+wire_struct! {
+    /// Timing of one real dependency wait.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This type is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases.
+    ///
+    /// </div>
+    pub(crate) struct RuntimeLifecycleBlockerTiming {
+        /// ISO 8601 timestamp when this dependency began blocking its owner.
+        "blockingSince" => pub blocking_since: String,
+    }
 }
-/// Timing of one real dependency wait.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct RuntimeLifecycleBlockerTiming {
-    /// ISO 8601 timestamp when this dependency began blocking its owner.
-    pub blocking_since: String,
-}
-crate::record_serde::wire_record!(RuntimeLifecycleBlockerTiming {
-    blocking_since: "blockingSince"
-});
 /// Exact lifecycle operation awaited by a real dependency wait.
 ///
 /// <div class="warning">
@@ -93,97 +73,86 @@ pub(crate) struct RuntimeLifecycleBlocker {
     /// Timing of this dependency wait.
     pub timing: RuntimeLifecycleBlockerTiming,
 }
-/// Fixed timestamps for one observed operation revision.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct RuntimeLifecycleOperationTiming {
-    /// ISO 8601 timestamp when the operation began.
-    pub started_at: String,
-    /// ISO 8601 timestamp when the current phase began.
-    pub phase_started_at: String,
-    /// ISO 8601 timestamp when this operation revision was recorded.
-    pub transitioned_at: String,
+wire_struct! {
+    /// Fixed timestamps for one observed operation revision.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This type is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases.
+    ///
+    /// </div>
+    pub(crate) struct RuntimeLifecycleOperationTiming {
+        /// ISO 8601 timestamp when the operation began.
+        "startedAt" => pub started_at: String,
+        /// ISO 8601 timestamp when the current phase began.
+        "phaseStartedAt" => pub phase_started_at: String,
+        /// ISO 8601 timestamp when this operation revision was recorded.
+        "transitionedAt" => pub transitioned_at: String,
+    }
 }
-crate::record_serde::wire_record!(RuntimeLifecycleOperationTiming {
-    started_at: "startedAt",
-    phase_started_at: "phaseStartedAt",
-    transitioned_at: "transitionedAt"
-});
-/// Observed state of one readiness or convergence operation.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct RuntimeLifecycleOperation {
-    /// Opaque operation identifier, unique within the lifecycle incarnation and system.
-    pub operation_id: String,
-    /// Orders transitions of this operation.
-    pub operation_revision: i64,
-    /// System-owned reason the operation started.
-    pub trigger: String,
-    /// System-owned lifecycle stage.
-    pub phase: String,
-    /// System-owned production boundary within the phase.
-    pub step: String,
-    /// How the operation ended. Absent while the operation remains active.
-    pub disposition: Option<RuntimeLifecycleDisposition>,
-    /// Timestamps recorded by the lifecycle service for this operation revision.
-    pub timing: RuntimeLifecycleOperationTiming,
-    /// Complete dependency blocker set after this operation change.
-    pub blockers: Vec<RuntimeLifecycleBlocker>,
+wire_struct! {
+    /// Observed state of one readiness or convergence operation.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This type is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases.
+    ///
+    /// </div>
+    pub(crate) struct RuntimeLifecycleOperation {
+        /// Opaque operation identifier, unique within the lifecycle incarnation and system.
+        "operationId" => pub operation_id: String,
+        /// Orders transitions of this operation.
+        "operationRevision" => pub operation_revision: i64,
+        /// System-owned reason the operation started.
+        "trigger" => pub trigger: String,
+        /// System-owned lifecycle stage.
+        "phase" => pub phase: String,
+        /// System-owned production boundary within the phase.
+        "step" => pub step: String,
+        /// How the operation ended. Absent while the operation remains active.
+        "disposition" if is_none => pub disposition: Option<RuntimeLifecycleDisposition>,
+        /// Timestamps recorded by the lifecycle service for this operation revision.
+        "timing" => pub timing: RuntimeLifecycleOperationTiming,
+        /// Complete dependency blocker set after this operation change.
+        "blockers" => pub blockers: Vec<RuntimeLifecycleBlocker>,
+    }
 }
-crate::record_serde::wire_record!(RuntimeLifecycleOperation { operation_id: "operationId", operation_revision: "operationRevision", trigger: "trigger", phase: "phase", step: "step", disposition: "disposition" if is_none, timing: "timing", blockers: "blockers" });
-/// Immutable causal origin of a progress record with independent identity and settlement.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct RuntimeLifecycleProgressOrigin {
-    /// Kind of the originating progress record.
-    pub kind: String,
-    /// Identifier of the originating progress record.
-    pub progress_id: String,
+wire_struct! {
+    /// Immutable causal origin of a progress record with independent identity and settlement.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This type is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases.
+    ///
+    /// </div>
+    pub(crate) struct RuntimeLifecycleProgressOrigin {
+        /// Kind of the originating progress record.
+        "kind" => pub kind: String,
+        /// Identifier of the originating progress record.
+        "progressId" => pub progress_id: String,
+    }
 }
-crate::record_serde::wire_record!(RuntimeLifecycleProgressOrigin {
-    kind: "kind",
-    progress_id: "progressId"
-});
-/// Fixed timestamps for one observed progress revision.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct RuntimeLifecycleProgressTiming {
-    /// ISO 8601 timestamp when the progress record began.
-    pub started_at: String,
-    /// ISO 8601 timestamp when the current phase began.
-    pub phase_started_at: String,
-    /// ISO 8601 timestamp when this progress revision was recorded.
-    pub transitioned_at: String,
+wire_struct! {
+    /// Fixed timestamps for one observed progress revision.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This type is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases.
+    ///
+    /// </div>
+    pub(crate) struct RuntimeLifecycleProgressTiming {
+        /// ISO 8601 timestamp when the progress record began.
+        "startedAt" => pub started_at: String,
+        /// ISO 8601 timestamp when the current phase began.
+        "phaseStartedAt" => pub phase_started_at: String,
+        /// ISO 8601 timestamp when this progress revision was recorded.
+        "transitionedAt" => pub transitioned_at: String,
+    }
 }
-crate::record_serde::wire_record!(RuntimeLifecycleProgressTiming {
-    started_at: "startedAt",
-    phase_started_at: "phaseStartedAt",
-    transitioned_at: "transitionedAt"
-});
 /// Experimental, observational-only state of runtime progress and the lifecycle operations that block it. Observation and delivery never control runtime or model behavior. Process death, diagnostic projection loss, transport loss, or serialization failure can prevent external delivery.
 ///
 /// <div class="warning">
@@ -221,32 +190,32 @@ pub(crate) struct RuntimeLifecycleProgressStateData {
     /// Complete dependency blocker set after this progress change.
     pub blockers: Vec<RuntimeLifecycleBlocker>,
 }
-/// Experimental, observational-only state of one runtime system after an operation transition. Observation and delivery never control runtime work. Process death, diagnostic projection loss, transport loss, or serialization failure can prevent external delivery.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default)]
-pub(crate) struct RuntimeLifecycleSystemStateData {
-    /// Session whose lifecycle owns this system.
-    pub session_id: SessionId,
-    /// Opaque identity for one session registry generation.
-    pub incarnation_id: String,
-    /// Stable subsystem identifier.
-    pub system: String,
-    /// Orders every observed change to this system in the incarnation.
-    pub system_revision: i64,
-    /// Authoritative condition retained after this change. Initial shared values are `current`, `disabled`, `degraded`, and `quiescent`; integrations can add bounded values as the contract matures.
-    pub condition: Option<String>,
-    /// Operation transition that produced this system revision.
-    pub changed_operation: RuntimeLifecycleOperation,
-    /// Complete active operation set after applying the change.
-    pub active_operations: Vec<RuntimeLifecycleOperation>,
+wire_struct! {
+    /// Experimental, observational-only state of one runtime system after an operation transition. Observation and delivery never control runtime work. Process death, diagnostic projection loss, transport loss, or serialization failure can prevent external delivery.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This type is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases.
+    ///
+    /// </div>
+    pub(crate) struct RuntimeLifecycleSystemStateData {
+        /// Session whose lifecycle owns this system.
+        "sessionId" => pub session_id: SessionId,
+        /// Opaque identity for one session registry generation.
+        "incarnationId" => pub incarnation_id: String,
+        /// Stable subsystem identifier.
+        "system" => pub system: String,
+        /// Orders every observed change to this system in the incarnation.
+        "systemRevision" => pub system_revision: i64,
+        /// Authoritative condition retained after this change. Initial shared values are `current`, `disabled`, `degraded`, and `quiescent`; integrations can add bounded values as the contract matures.
+        "condition" if is_none => pub condition: Option<String>,
+        /// Operation transition that produced this system revision.
+        "changedOperation" => pub changed_operation: RuntimeLifecycleOperation,
+        /// Complete active operation set after applying the change.
+        "activeOperations" => pub active_operations: Vec<RuntimeLifecycleOperation>,
+    }
 }
-crate::record_serde::wire_record!(RuntimeLifecycleSystemStateData { session_id: "sessionId", incarnation_id: "incarnationId", system: "system", system_revision: "systemRevision", condition: "condition" if is_none, changed_operation: "changedOperation", active_operations: "activeOperations" });
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 enum RuntimeLifecycleSystemStateDiagnosticEventType {
     #[serde(rename = "runtime.lifecycle.system_state")]

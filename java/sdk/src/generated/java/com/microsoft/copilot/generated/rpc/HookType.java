@@ -51,9 +51,6 @@ public enum HookType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static HookType fromValue(String value) {
-        for (HookType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown HookType value: " + value);
+        return WireJson.enumValue(values(), HookType::getValue, value, "HookType");
     }
 }

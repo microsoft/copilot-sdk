@@ -30,9 +30,6 @@ public enum ModelProviderKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ModelProviderKind fromValue(String value) {
-        for (ModelProviderKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ModelProviderKind value: " + value);
+        return WireJson.enumValue(values(), ModelProviderKind::getValue, value, "ModelProviderKind");
     }
 }

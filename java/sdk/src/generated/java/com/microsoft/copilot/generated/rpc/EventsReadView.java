@@ -30,9 +30,6 @@ public enum EventsReadView {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static EventsReadView fromValue(String value) {
-        for (EventsReadView v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown EventsReadView value: " + value);
+        return WireJson.enumValue(values(), EventsReadView::getValue, value, "EventsReadView");
     }
 }

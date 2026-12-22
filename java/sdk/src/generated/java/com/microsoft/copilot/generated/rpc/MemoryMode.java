@@ -30,9 +30,6 @@ public enum MemoryMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static MemoryMode fromValue(String value) {
-        for (MemoryMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown MemoryMode value: " + value);
+        return WireJson.enumValue(values(), MemoryMode::getValue, value, "MemoryMode");
     }
 }

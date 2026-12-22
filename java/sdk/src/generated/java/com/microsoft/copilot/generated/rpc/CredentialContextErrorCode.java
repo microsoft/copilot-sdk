@@ -34,9 +34,6 @@ public enum CredentialContextErrorCode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CredentialContextErrorCode fromValue(String value) {
-        for (CredentialContextErrorCode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CredentialContextErrorCode value: " + value);
+        return WireJson.enumValue(values(), CredentialContextErrorCode::getValue, value, "CredentialContextErrorCode");
     }
 }

@@ -25,9 +25,6 @@ public enum DiagnosticCursorStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static DiagnosticCursorStatus fromValue(String value) {
-        for (DiagnosticCursorStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown DiagnosticCursorStatus value: " + value);
+        return WireJson.enumValue(values(), DiagnosticCursorStatus::getValue, value, "DiagnosticCursorStatus");
     }
 }

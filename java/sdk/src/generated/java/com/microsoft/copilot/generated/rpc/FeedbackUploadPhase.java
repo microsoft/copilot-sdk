@@ -39,9 +39,6 @@ enum FeedbackUploadPhase {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static FeedbackUploadPhase fromValue(String value) {
-        for (FeedbackUploadPhase v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown FeedbackUploadPhase value: " + value);
+        return WireJson.enumValue(values(), FeedbackUploadPhase::getValue, value, "FeedbackUploadPhase");
     }
 }

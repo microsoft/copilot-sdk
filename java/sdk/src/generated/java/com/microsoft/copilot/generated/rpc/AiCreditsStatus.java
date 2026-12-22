@@ -27,9 +27,6 @@ public enum AiCreditsStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AiCreditsStatus fromValue(String value) {
-        for (AiCreditsStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AiCreditsStatus value: " + value);
+        return WireJson.enumValue(values(), AiCreditsStatus::getValue, value, "AiCreditsStatus");
     }
 }

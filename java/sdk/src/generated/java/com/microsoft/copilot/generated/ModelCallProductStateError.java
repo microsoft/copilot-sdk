@@ -23,9 +23,6 @@ public enum ModelCallProductStateError {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ModelCallProductStateError fromValue(String value) {
-        for (ModelCallProductStateError v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ModelCallProductStateError value: " + value);
+        return WireJson.enumValue(values(), ModelCallProductStateError::getValue, value, "ModelCallProductStateError");
     }
 }

@@ -25,9 +25,6 @@ public enum AgentRegistryLiveTargetEntryLastTerminalEvent {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AgentRegistryLiveTargetEntryLastTerminalEvent fromValue(String value) {
-        for (AgentRegistryLiveTargetEntryLastTerminalEvent v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AgentRegistryLiveTargetEntryLastTerminalEvent value: " + value);
+        return WireJson.enumValue(values(), AgentRegistryLiveTargetEntryLastTerminalEvent::getValue, value, "AgentRegistryLiveTargetEntryLastTerminalEvent");
     }
 }

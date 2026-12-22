@@ -32,9 +32,6 @@ public enum FetchResponseMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static FetchResponseMode fromValue(String value) {
-        for (FetchResponseMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown FetchResponseMode value: " + value);
+        return WireJson.enumValue(values(), FetchResponseMode::getValue, value, "FetchResponseMode");
     }
 }

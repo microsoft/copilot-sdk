@@ -36,9 +36,6 @@ enum GitHubReleaseDownloadKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static GitHubReleaseDownloadKind fromValue(String value) {
-        for (GitHubReleaseDownloadKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown GitHubReleaseDownloadKind value: " + value);
+        return WireJson.enumValue(values(), GitHubReleaseDownloadKind::getValue, value, "GitHubReleaseDownloadKind");
     }
 }

@@ -43,9 +43,6 @@ public enum SessionCapability {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionCapability fromValue(String value) {
-        for (SessionCapability v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionCapability value: " + value);
+        return WireJson.enumValue(values(), SessionCapability::getValue, value, "SessionCapability");
     }
 }

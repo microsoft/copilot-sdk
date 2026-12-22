@@ -28,9 +28,6 @@ public enum BuiltinToolInputSchemaType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static BuiltinToolInputSchemaType fromValue(String value) {
-        for (BuiltinToolInputSchemaType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown BuiltinToolInputSchemaType value: " + value);
+        return WireJson.enumValue(values(), BuiltinToolInputSchemaType::getValue, value, "BuiltinToolInputSchemaType");
     }
 }

@@ -27,9 +27,6 @@ public enum SkillInvokedTrigger {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SkillInvokedTrigger fromValue(String value) {
-        for (SkillInvokedTrigger v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SkillInvokedTrigger value: " + value);
+        return WireJson.enumValue(values(), SkillInvokedTrigger::getValue, value, "SkillInvokedTrigger");
     }
 }

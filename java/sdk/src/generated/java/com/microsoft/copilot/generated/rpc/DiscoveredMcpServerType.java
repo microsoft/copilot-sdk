@@ -29,9 +29,6 @@ public enum DiscoveredMcpServerType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static DiscoveredMcpServerType fromValue(String value) {
-        for (DiscoveredMcpServerType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown DiscoveredMcpServerType value: " + value);
+        return WireJson.enumValue(values(), DiscoveredMcpServerType::getValue, value, "DiscoveredMcpServerType");
     }
 }

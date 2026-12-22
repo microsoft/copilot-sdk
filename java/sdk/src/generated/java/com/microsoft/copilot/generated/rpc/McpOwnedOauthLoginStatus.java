@@ -25,9 +25,6 @@ public enum McpOwnedOauthLoginStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpOwnedOauthLoginStatus fromValue(String value) {
-        for (McpOwnedOauthLoginStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpOwnedOauthLoginStatus value: " + value);
+        return WireJson.enumValue(values(), McpOwnedOauthLoginStatus::getValue, value, "McpOwnedOauthLoginStatus");
     }
 }

@@ -138,18 +138,9 @@ public record CitationReference(
         @Override
         public CitationReference deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(CitationReference.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("providerMetadata") && tree.get("providerMetadata").isNull()) $explicitNulls.add("providerMetadata");
-            return new CitationReference(readProperty(context, tree, "sourceId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "citedText", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "location", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "providerMetadata", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, CitationReference.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "providerMetadata");
+            return new CitationReference(WireJson.readProperty(context, tree, "sourceId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "citedText", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "location", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "providerMetadata", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), $explicitNulls);
         }
     }
 }

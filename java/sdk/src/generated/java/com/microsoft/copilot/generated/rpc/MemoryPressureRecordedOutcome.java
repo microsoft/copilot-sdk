@@ -34,9 +34,6 @@ enum MemoryPressureRecordedOutcome {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static MemoryPressureRecordedOutcome fromValue(String value) {
-        for (MemoryPressureRecordedOutcome v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown MemoryPressureRecordedOutcome value: " + value);
+        return WireJson.enumValue(values(), MemoryPressureRecordedOutcome::getValue, value, "MemoryPressureRecordedOutcome");
     }
 }

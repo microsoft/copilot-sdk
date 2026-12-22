@@ -143,19 +143,9 @@ record ExtensionsHostState(
         @Override
         public ExtensionsHostState deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(ExtensionsHostState.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("configDir") && tree.get("configDir").isNull()) $explicitNulls.add("configDir");
-            if (tree.has("reconciliation") && tree.get("reconciliation").isNull()) $explicitNulls.add("reconciliation");
-            return new ExtensionsHostState(readProperty(context, tree, "configDir", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "userOptedOut", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "initialStartupPending", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "reconciliation", new com.fasterxml.jackson.core.type.TypeReference<ExtensionsHostReconciliation>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, ExtensionsHostState.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "configDir", "reconciliation");
+            return new ExtensionsHostState(WireJson.readProperty(context, tree, "configDir", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "userOptedOut", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "initialStartupPending", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "reconciliation", new com.fasterxml.jackson.core.type.TypeReference<ExtensionsHostReconciliation>() {}), $explicitNulls);
         }
     }
 }

@@ -36,9 +36,6 @@ enum GitHubReleaseLookupKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static GitHubReleaseLookupKind fromValue(String value) {
-        for (GitHubReleaseLookupKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown GitHubReleaseLookupKind value: " + value);
+        return WireJson.enumValue(values(), GitHubReleaseLookupKind::getValue, value, "GitHubReleaseLookupKind");
     }
 }

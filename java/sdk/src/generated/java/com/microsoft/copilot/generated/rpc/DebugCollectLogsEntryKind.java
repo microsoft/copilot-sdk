@@ -25,9 +25,6 @@ public enum DebugCollectLogsEntryKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static DebugCollectLogsEntryKind fromValue(String value) {
-        for (DebugCollectLogsEntryKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown DebugCollectLogsEntryKind value: " + value);
+        return WireJson.enumValue(values(), DebugCollectLogsEntryKind::getValue, value, "DebugCollectLogsEntryKind");
     }
 }

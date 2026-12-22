@@ -256,11 +256,8 @@ const (
 	SessionEventTypeSessionPermissionRecovery      SessionEventType = "session.permission_recovery"
 	// Experimental: SessionEventTypeSessionPermissionsChanged identifies an experimental event
 	// that may change or be removed.
-	SessionEventTypeSessionPermissionsChanged SessionEventType = "session.permissions_changed"
-	SessionEventTypeSessionPlanChanged        SessionEventType = "session.plan_changed"
-	// Experimental: SessionEventTypeSessionQuotaObservation identifies an experimental event
-	// that may change or be removed.
-	SessionEventTypeSessionQuotaObservation       SessionEventType = "session.quota_observation"
+	SessionEventTypeSessionPermissionsChanged     SessionEventType = "session.permissions_changed"
+	SessionEventTypeSessionPlanChanged            SessionEventType = "session.plan_changed"
 	SessionEventTypeSessionRemoteSteerableChanged SessionEventType = "session.remote_steerable_changed"
 	SessionEventTypeSessionResume                 SessionEventType = "session.resume"
 	SessionEventTypeSessionSandboxStateChanged    SessionEventType = "session.sandbox_state_changed"
@@ -453,18 +450,6 @@ type PromptCacheBreakData struct {
 
 func (*PromptCacheBreakData) sessionEventData()      {}
 func (*PromptCacheBreakData) Type() SessionEventType { return SessionEventTypePromptCacheBreak }
-
-// A provider-owned quota observation, distinct from per-call usage and charge accounting.
-// Experimental: SessionQuotaObservationData is part of an experimental API and may change or be removed.
-type SessionQuotaObservationData struct {
-	// The admitted provider's state observation. Admission balances and percentages remain absent; separate monthly usage may report its own amount and cycle.
-	Observation ProviderQuotaState `json:"observation"`
-}
-
-func (*SessionQuotaObservationData) sessionEventData() {}
-func (*SessionQuotaObservationData) Type() SessionEventType {
-	return SessionEventTypeSessionQuotaObservation
-}
 
 // A provider-reported sensitivity label observation for one model request. Each observation describes only its own request; it neither sets nor clears a session-level label.
 // Experimental: SessionSensitivityLabelObservationData is part of an experimental API and may change or be removed.
@@ -1840,7 +1825,9 @@ type ModelCallFailureData struct {
 	// Fixed-set configured provider type of the bring-your-own-key model for the failed call: "openai", "azure", "anthropic", "google", "local_model" (a user-configured local model), "winml" (a Copilot-managed Windows ML model), or "other". Never the caller-supplied provider name. Absent for Copilot-served models.
 	// Internal: ProviderType is part of the SDK's internal API surface and is not intended for external use.
 	ProviderType *string `json:"providerType,omitempty"`
-	// Per-quota usage snapshots parsed from the failed response's quota headers, keyed by quota identifier. Present when the error response carried quota headers (e.g. a 402 once the additional spend limit is reached) so the UI can refresh the quota display on failure.
+	// Updated account quota after merging this failed response's quota information. Omitted when the response reports no quota.
+	Quota *Quota `json:"quota,omitempty"`
+	// Deprecated: use quota.meters for allowances or quota.details.snapshots for GitHub Copilot budgets. This map contains only this response's Copilot snapshots.
 	// Internal: QuotaSnapshots is part of the SDK's internal API surface and is not intended for external use.
 	QuotaSnapshots map[string]AssistantUsageQuotaSnapshot `json:"quotaSnapshots,omitzero"`
 	// Reasoning effort level used for the failed model call, if applicable
@@ -2313,7 +2300,9 @@ type AssistantUsageData struct {
 	// Fixed-set configured provider type of the bring-your-own-key model: "openai", "azure", "anthropic", "google", "local_model" (a user-configured local model), "winml" (a Copilot-managed Windows ML model), or "other". Never the caller-supplied provider name. Absent for Copilot-served models.
 	// Internal: ProviderType is part of the SDK's internal API surface and is not intended for external use.
 	ProviderType *string `json:"providerType,omitempty"`
-	// Per-quota resource usage snapshots, keyed by quota identifier
+	// Updated account quota after merging this response's quota information. Omitted when the response reports no quota.
+	Quota *Quota `json:"quota,omitempty"`
+	// Deprecated: use quota.meters for allowances or quota.details.snapshots for GitHub Copilot budgets. This map contains only this response's Copilot snapshots.
 	// Internal: QuotaSnapshots is part of the SDK's internal API surface and is not intended for external use.
 	QuotaSnapshots map[string]AssistantUsageQuotaSnapshot `json:"quotaSnapshots,omitzero"`
 	// Reasoning effort level used for model calls, if applicable (e.g. "none", "low", "medium", "high", "xhigh", "max")

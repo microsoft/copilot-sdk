@@ -25,9 +25,6 @@ public enum ToolExecutionStartToolDescriptionMetaUIVisibility {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ToolExecutionStartToolDescriptionMetaUIVisibility fromValue(String value) {
-        for (ToolExecutionStartToolDescriptionMetaUIVisibility v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ToolExecutionStartToolDescriptionMetaUIVisibility value: " + value);
+        return WireJson.enumValue(values(), ToolExecutionStartToolDescriptionMetaUIVisibility::getValue, value, "ToolExecutionStartToolDescriptionMetaUIVisibility");
     }
 }

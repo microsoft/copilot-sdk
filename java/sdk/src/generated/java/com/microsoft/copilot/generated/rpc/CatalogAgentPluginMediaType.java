@@ -27,9 +27,6 @@ public enum CatalogAgentPluginMediaType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogAgentPluginMediaType fromValue(String value) {
-        for (CatalogAgentPluginMediaType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogAgentPluginMediaType value: " + value);
+        return WireJson.enumValue(values(), CatalogAgentPluginMediaType::getValue, value, "CatalogAgentPluginMediaType");
     }
 }

@@ -142,9 +142,10 @@ environment credential.
 
 Pass an `accountId` from the shared list to `client.rpc.account.getQuota()` to
 look up quota or to `client.rpc.account.logout()` to remove saved credentials.
-Do not combine `accountId` with another selector or token. A `selectionId` from
-`client.rpc.account.getAllUsers()` still selects a specific credential, even
-when another credential belongs to the same account.
+Do not combine `accountId` with another selector or token. For quota, you can
+instead pass `gitHubToken` or omit both to use the connection's default account.
+`getQuota` no longer accepts `selectionId`. Use `session.rpc.account.getQuota()`
+for the account that runs inference, including an unsaved session credential.
 
 In Go, use `GetQuotaWithOptions` or `LogoutWithOptions` with `AccountID`.
 In Rust, use `get_quota_with_options()` or `logout_with_options()`.

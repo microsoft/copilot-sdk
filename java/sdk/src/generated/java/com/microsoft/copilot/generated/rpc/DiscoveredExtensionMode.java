@@ -27,9 +27,6 @@ public enum DiscoveredExtensionMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static DiscoveredExtensionMode fromValue(String value) {
-        for (DiscoveredExtensionMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown DiscoveredExtensionMode value: " + value);
+        return WireJson.enumValue(values(), DiscoveredExtensionMode::getValue, value, "DiscoveredExtensionMode");
     }
 }

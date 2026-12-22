@@ -31,9 +31,6 @@ public enum PermissionsSetApproveAllSource {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static PermissionsSetApproveAllSource fromValue(String value) {
-        for (PermissionsSetApproveAllSource v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown PermissionsSetApproveAllSource value: " + value);
+        return WireJson.enumValue(values(), PermissionsSetApproveAllSource::getValue, value, "PermissionsSetApproveAllSource");
     }
 }

@@ -61,9 +61,6 @@ enum SessionSettingsPredicateName {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionSettingsPredicateName fromValue(String value) {
-        for (SessionSettingsPredicateName v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionSettingsPredicateName value: " + value);
+        return WireJson.enumValue(values(), SessionSettingsPredicateName::getValue, value, "SessionSettingsPredicateName");
     }
 }

@@ -29,9 +29,6 @@ public enum AbortReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AbortReason fromValue(String value) {
-        for (AbortReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AbortReason value: " + value);
+        return WireJson.enumValue(values(), AbortReason::getValue, value, "AbortReason");
     }
 }

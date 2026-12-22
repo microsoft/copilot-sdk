@@ -170,7 +170,9 @@ class Tool:
     #: When true, a successful call to this tool ends the agent turn: the
     #: runtime halts instead of feeding the result back to the model for
     #: another round. A failed call leaves the loop running so the model can
-    #: read the error and retry.
+    #: read the error and retry. With ``response_format``, a successful call
+    #: normally continues the turn with tools disabled to produce the structured
+    #: response instead.
     is_terminal: bool = False
     #: **Experimental.** Optional namespace grouping this tool with related
     #: tools for model tool discovery. The tool keeps its unique ``name``.
@@ -334,7 +336,9 @@ def define_tool(
         is_terminal: When True, a successful call to this tool ends the agent turn:
                     the runtime halts instead of feeding the result back to the model
                     for another round. A failed call leaves the loop running so the
-                    model can read the error and retry.
+                    model can read the error and retry. With ``response_format``, a
+                    successful call normally continues the turn with tools disabled
+                    to produce the structured response instead.
         namespace: **Experimental.** Optional namespace grouping this tool with related
                     tools. Where the model provider supports native tool namespaces,
                     deferred tools sharing a namespace are presented as one group;

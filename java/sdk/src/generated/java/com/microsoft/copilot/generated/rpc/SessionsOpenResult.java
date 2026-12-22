@@ -188,18 +188,9 @@ public record SessionsOpenResult(
         @Override
         public SessionsOpenResult deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(SessionsOpenResult.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("nativeConstructionPlan") && tree.get("nativeConstructionPlan").isNull()) $explicitNulls.add("nativeConstructionPlan");
-            return new SessionsOpenResult(readProperty(context, tree, "nativeConstructionPlan", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "status", new com.fasterxml.jackson.core.type.TypeReference<SessionsOpenStatus>() {}), readProperty(context, tree, "sessionId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "sessionApi", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "startupPrompts", new com.fasterxml.jackson.core.type.TypeReference<List<String>>() {}), readProperty(context, tree, "remoteSessionId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "metadata", new com.fasterxml.jackson.core.type.TypeReference<RemoteSessionMetadataValue>() {}), readProperty(context, tree, "progress", new com.fasterxml.jackson.core.type.TypeReference<List<SessionsOpenProgress>>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, SessionsOpenResult.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "nativeConstructionPlan");
+            return new SessionsOpenResult(WireJson.readProperty(context, tree, "nativeConstructionPlan", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "status", new com.fasterxml.jackson.core.type.TypeReference<SessionsOpenStatus>() {}), WireJson.readProperty(context, tree, "sessionId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "sessionApi", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "startupPrompts", new com.fasterxml.jackson.core.type.TypeReference<List<String>>() {}), WireJson.readProperty(context, tree, "remoteSessionId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "metadata", new com.fasterxml.jackson.core.type.TypeReference<RemoteSessionMetadataValue>() {}), WireJson.readProperty(context, tree, "progress", new com.fasterxml.jackson.core.type.TypeReference<List<SessionsOpenProgress>>() {}), $explicitNulls);
         }
     }
 }

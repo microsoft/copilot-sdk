@@ -29,9 +29,6 @@ enum ForgeProposalChangeType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ForgeProposalChangeType fromValue(String value) {
-        for (ForgeProposalChangeType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ForgeProposalChangeType value: " + value);
+        return WireJson.enumValue(values(), ForgeProposalChangeType::getValue, value, "ForgeProposalChangeType");
     }
 }

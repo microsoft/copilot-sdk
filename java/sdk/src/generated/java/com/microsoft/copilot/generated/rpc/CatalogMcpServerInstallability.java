@@ -25,9 +25,6 @@ public enum CatalogMcpServerInstallability {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogMcpServerInstallability fromValue(String value) {
-        for (CatalogMcpServerInstallability v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogMcpServerInstallability value: " + value);
+        return WireJson.enumValue(values(), CatalogMcpServerInstallability::getValue, value, "CatalogMcpServerInstallability");
     }
 }

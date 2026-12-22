@@ -31,9 +31,6 @@ public enum ProviderConfigType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ProviderConfigType fromValue(String value) {
-        for (ProviderConfigType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ProviderConfigType value: " + value);
+        return WireJson.enumValue(values(), ProviderConfigType::getValue, value, "ProviderConfigType");
     }
 }

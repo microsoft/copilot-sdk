@@ -30,9 +30,6 @@ public enum NextActionSuggestionKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static NextActionSuggestionKind fromValue(String value) {
-        for (NextActionSuggestionKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown NextActionSuggestionKind value: " + value);
+        return WireJson.enumValue(values(), NextActionSuggestionKind::getValue, value, "NextActionSuggestionKind");
     }
 }

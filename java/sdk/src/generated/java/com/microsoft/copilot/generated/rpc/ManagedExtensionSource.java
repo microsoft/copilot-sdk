@@ -36,9 +36,6 @@ public enum ManagedExtensionSource {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ManagedExtensionSource fromValue(String value) {
-        for (ManagedExtensionSource v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ManagedExtensionSource value: " + value);
+        return WireJson.enumValue(values(), ManagedExtensionSource::getValue, value, "ManagedExtensionSource");
     }
 }

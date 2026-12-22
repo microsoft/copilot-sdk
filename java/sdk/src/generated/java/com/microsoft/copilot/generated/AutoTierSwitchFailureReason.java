@@ -29,9 +29,6 @@ public enum AutoTierSwitchFailureReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AutoTierSwitchFailureReason fromValue(String value) {
-        for (AutoTierSwitchFailureReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AutoTierSwitchFailureReason value: " + value);
+        return WireJson.enumValue(values(), AutoTierSwitchFailureReason::getValue, value, "AutoTierSwitchFailureReason");
     }
 }

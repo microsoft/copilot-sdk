@@ -25,9 +25,6 @@ public enum SessionFsReaddirWithTypesEntryType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionFsReaddirWithTypesEntryType fromValue(String value) {
-        for (SessionFsReaddirWithTypesEntryType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionFsReaddirWithTypesEntryType value: " + value);
+        return WireJson.enumValue(values(), SessionFsReaddirWithTypesEntryType::getValue, value, "SessionFsReaddirWithTypesEntryType");
     }
 }

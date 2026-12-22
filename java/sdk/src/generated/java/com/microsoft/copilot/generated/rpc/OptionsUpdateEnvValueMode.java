@@ -25,9 +25,6 @@ public enum OptionsUpdateEnvValueMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static OptionsUpdateEnvValueMode fromValue(String value) {
-        for (OptionsUpdateEnvValueMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown OptionsUpdateEnvValueMode value: " + value);
+        return WireJson.enumValue(values(), OptionsUpdateEnvValueMode::getValue, value, "OptionsUpdateEnvValueMode");
     }
 }

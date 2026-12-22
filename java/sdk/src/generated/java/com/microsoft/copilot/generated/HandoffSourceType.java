@@ -25,9 +25,6 @@ public enum HandoffSourceType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static HandoffSourceType fromValue(String value) {
-        for (HandoffSourceType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown HandoffSourceType value: " + value);
+        return WireJson.enumValue(values(), HandoffSourceType::getValue, value, "HandoffSourceType");
     }
 }

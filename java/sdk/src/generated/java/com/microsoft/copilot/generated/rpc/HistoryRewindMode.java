@@ -25,9 +25,6 @@ public enum HistoryRewindMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static HistoryRewindMode fromValue(String value) {
-        for (HistoryRewindMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown HistoryRewindMode value: " + value);
+        return WireJson.enumValue(values(), HistoryRewindMode::getValue, value, "HistoryRewindMode");
     }
 }

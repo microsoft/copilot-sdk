@@ -29,9 +29,6 @@ enum SemanticMemoryImportItemStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SemanticMemoryImportItemStatus fromValue(String value) {
-        for (SemanticMemoryImportItemStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SemanticMemoryImportItemStatus value: " + value);
+        return WireJson.enumValue(values(), SemanticMemoryImportItemStatus::getValue, value, "SemanticMemoryImportItemStatus");
     }
 }

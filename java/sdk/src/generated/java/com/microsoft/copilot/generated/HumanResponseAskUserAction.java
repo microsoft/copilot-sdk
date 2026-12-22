@@ -25,9 +25,6 @@ public enum HumanResponseAskUserAction {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static HumanResponseAskUserAction fromValue(String value) {
-        for (HumanResponseAskUserAction v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown HumanResponseAskUserAction value: " + value);
+        return WireJson.enumValue(values(), HumanResponseAskUserAction::getValue, value, "HumanResponseAskUserAction");
     }
 }

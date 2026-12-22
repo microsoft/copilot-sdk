@@ -25,9 +25,6 @@ public enum ScheduleOrigin {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ScheduleOrigin fromValue(String value) {
-        for (ScheduleOrigin v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ScheduleOrigin value: " + value);
+        return WireJson.enumValue(values(), ScheduleOrigin::getValue, value, "ScheduleOrigin");
     }
 }

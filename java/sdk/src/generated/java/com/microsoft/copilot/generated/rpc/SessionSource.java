@@ -27,9 +27,6 @@ public enum SessionSource {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionSource fromValue(String value) {
-        for (SessionSource v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionSource value: " + value);
+        return WireJson.enumValue(values(), SessionSource::getValue, value, "SessionSource");
     }
 }

@@ -25,9 +25,6 @@ public enum GitHubTokenAcquireReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static GitHubTokenAcquireReason fromValue(String value) {
-        for (GitHubTokenAcquireReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown GitHubTokenAcquireReason value: " + value);
+        return WireJson.enumValue(values(), GitHubTokenAcquireReason::getValue, value, "GitHubTokenAcquireReason");
     }
 }

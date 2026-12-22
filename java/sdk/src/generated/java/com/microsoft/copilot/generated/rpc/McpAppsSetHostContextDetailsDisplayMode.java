@@ -27,9 +27,6 @@ public enum McpAppsSetHostContextDetailsDisplayMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpAppsSetHostContextDetailsDisplayMode fromValue(String value) {
-        for (McpAppsSetHostContextDetailsDisplayMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpAppsSetHostContextDetailsDisplayMode value: " + value);
+        return WireJson.enumValue(values(), McpAppsSetHostContextDetailsDisplayMode::getValue, value, "McpAppsSetHostContextDetailsDisplayMode");
     }
 }

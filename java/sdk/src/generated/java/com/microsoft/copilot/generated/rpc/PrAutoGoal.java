@@ -32,9 +32,6 @@ enum PrAutoGoal {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static PrAutoGoal fromValue(String value) {
-        for (PrAutoGoal v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown PrAutoGoal value: " + value);
+        return WireJson.enumValue(values(), PrAutoGoal::getValue, value, "PrAutoGoal");
     }
 }

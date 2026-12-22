@@ -31,9 +31,6 @@ public enum LocalModelOperation {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static LocalModelOperation fromValue(String value) {
-        for (LocalModelOperation v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown LocalModelOperation value: " + value);
+        return WireJson.enumValue(values(), LocalModelOperation::getValue, value, "LocalModelOperation");
     }
 }

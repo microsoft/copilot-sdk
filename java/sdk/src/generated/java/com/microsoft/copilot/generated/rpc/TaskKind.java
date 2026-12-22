@@ -27,9 +27,6 @@ enum TaskKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static TaskKind fromValue(String value) {
-        for (TaskKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown TaskKind value: " + value);
+        return WireJson.enumValue(values(), TaskKind::getValue, value, "TaskKind");
     }
 }

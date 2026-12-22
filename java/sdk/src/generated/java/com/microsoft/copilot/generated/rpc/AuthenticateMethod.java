@@ -30,9 +30,6 @@ public enum AuthenticateMethod {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AuthenticateMethod fromValue(String value) {
-        for (AuthenticateMethod v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AuthenticateMethod value: " + value);
+        return WireJson.enumValue(values(), AuthenticateMethod::getValue, value, "AuthenticateMethod");
     }
 }

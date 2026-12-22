@@ -186,18 +186,9 @@ public record DiscoveredMcpServer(
         @Override
         public DiscoveredMcpServer deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(DiscoveredMcpServer.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("configuration") && tree.get("configuration").isNull()) $explicitNulls.add("configuration");
-            return new DiscoveredMcpServer(readProperty(context, tree, "name", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "type", new com.fasterxml.jackson.core.type.TypeReference<DiscoveredMcpServerType>() {}), readProperty(context, tree, "source", new com.fasterxml.jackson.core.type.TypeReference<McpServerSource>() {}), readProperty(context, tree, "sourcePlugin", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "sourcePluginVersion", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "effectiveSource", new com.fasterxml.jackson.core.type.TypeReference<McpSourceRef>() {}), readProperty(context, tree, "configuration", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "enabled", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, DiscoveredMcpServer.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "configuration");
+            return new DiscoveredMcpServer(WireJson.readProperty(context, tree, "name", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "type", new com.fasterxml.jackson.core.type.TypeReference<DiscoveredMcpServerType>() {}), WireJson.readProperty(context, tree, "source", new com.fasterxml.jackson.core.type.TypeReference<McpServerSource>() {}), WireJson.readProperty(context, tree, "sourcePlugin", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "sourcePluginVersion", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "effectiveSource", new com.fasterxml.jackson.core.type.TypeReference<McpSourceRef>() {}), WireJson.readProperty(context, tree, "configuration", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "enabled", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), $explicitNulls);
         }
     }
 

@@ -221,18 +221,9 @@ public record LocalModelsView(
         @Override
         public LocalModelsView deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(LocalModelsView.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("catalogError") && tree.get("catalogError").isNull()) $explicitNulls.add("catalogError");
-            return new LocalModelsView(readProperty(context, tree, "enabled", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "machine", new com.fasterxml.jackson.core.type.TypeReference<LocalModelMachineView>() {}), readProperty(context, tree, "downloads", new com.fasterxml.jackson.core.type.TypeReference<Map<String, LocalModelDownloadProgress>>() {}), readProperty(context, tree, "operations", new com.fasterxml.jackson.core.type.TypeReference<Map<String, LocalModelOperation>>() {}), readProperty(context, tree, "notices", new com.fasterxml.jackson.core.type.TypeReference<Map<String, LocalModelNotice>>() {}), readProperty(context, tree, "catalogLoading", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "catalogError", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "hideDevModels", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "hideWinMlModels", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "prerequisiteNotice", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, LocalModelsView.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "catalogError");
+            return new LocalModelsView(WireJson.readProperty(context, tree, "enabled", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "machine", new com.fasterxml.jackson.core.type.TypeReference<LocalModelMachineView>() {}), WireJson.readProperty(context, tree, "downloads", new com.fasterxml.jackson.core.type.TypeReference<Map<String, LocalModelDownloadProgress>>() {}), WireJson.readProperty(context, tree, "operations", new com.fasterxml.jackson.core.type.TypeReference<Map<String, LocalModelOperation>>() {}), WireJson.readProperty(context, tree, "notices", new com.fasterxml.jackson.core.type.TypeReference<Map<String, LocalModelNotice>>() {}), WireJson.readProperty(context, tree, "catalogLoading", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "catalogError", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "hideDevModels", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "hideWinMlModels", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "prerequisiteNotice", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
         }
     }
 }

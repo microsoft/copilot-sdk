@@ -163,19 +163,9 @@ record McpConfigState(
         @Override
         public McpConfigState deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(McpConfigState.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("mcpServers") && tree.get("mcpServers").isNull()) $explicitNulls.add("mcpServers");
-            if (tree.has("githubMcpToolConfig") && tree.get("githubMcpToolConfig").isNull()) $explicitNulls.add("githubMcpToolConfig");
-            return new McpConfigState(readProperty(context, tree, "reloadRevision", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "ensured", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "ownsHost", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "mcpServers", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "githubMcpUserOverride", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "githubMcpToolConfig", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, McpConfigState.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "mcpServers", "githubMcpToolConfig");
+            return new McpConfigState(WireJson.readProperty(context, tree, "reloadRevision", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "ensured", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "ownsHost", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "mcpServers", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "githubMcpUserOverride", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "githubMcpToolConfig", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), $explicitNulls);
         }
     }
 }

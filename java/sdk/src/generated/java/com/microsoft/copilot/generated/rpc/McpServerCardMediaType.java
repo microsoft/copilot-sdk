@@ -25,9 +25,6 @@ public enum McpServerCardMediaType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static McpServerCardMediaType fromValue(String value) {
-        for (McpServerCardMediaType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown McpServerCardMediaType value: " + value);
+        return WireJson.enumValue(values(), McpServerCardMediaType::getValue, value, "McpServerCardMediaType");
     }
 }

@@ -83,7 +83,9 @@ import com.microsoft.copilot.tool.Param;
  * @param isTerminal
  *            when {@code true}, a successful call to this tool ends the agent
  *            turn: the runtime's tool phase halts instead of feeding the result
- *            back to the model for another round; {@code null} or {@code false}
+ *            back to the model for another round, except that with a response
+ *            format it normally continues the turn with tools disabled to
+ *            produce the structured response; {@code null} or {@code false}
  *            leaves the turn running
  * @param namespace
  *            groups this tool with related tools for model tool discovery;

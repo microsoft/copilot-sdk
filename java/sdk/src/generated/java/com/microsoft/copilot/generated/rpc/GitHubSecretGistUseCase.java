@@ -34,9 +34,6 @@ enum GitHubSecretGistUseCase {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static GitHubSecretGistUseCase fromValue(String value) {
-        for (GitHubSecretGistUseCase v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown GitHubSecretGistUseCase value: " + value);
+        return WireJson.enumValue(values(), GitHubSecretGistUseCase::getValue, value, "GitHubSecretGistUseCase");
     }
 }

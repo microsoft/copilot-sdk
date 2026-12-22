@@ -34,9 +34,6 @@ public enum FetchRedirect {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static FetchRedirect fromValue(String value) {
-        for (FetchRedirect v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown FetchRedirect value: " + value);
+        return WireJson.enumValue(values(), FetchRedirect::getValue, value, "FetchRedirect");
     }
 }

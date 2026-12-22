@@ -19,11 +19,12 @@ pub use super::session_events::{
     McpServerStatus, McpSkillOrigin, ModelChangeSource, ModelProviderKind, ModelProviderRef,
     OmittedBinaryOmittedReason, PermissionApprovalPolicy, PermissionDecisionSource, PermissionMode,
     PermissionPromptRequest, PermissionRule, PermissionSandboxPathGrant, PolicyHelperCapabilities,
-    PolicyHelperDiagnostic, PolicyHelperFailure, ProviderQuotaState, ReasoningSummary,
+    PolicyHelperDiagnostic, PolicyHelperFailure, Quota, QuotaDetails, QuotaMeter, ReasoningSummary,
     RemediationAction, SensitivityLabel, ServiceTierOptions, SessionLimitsConfig, SessionMode,
     ShutdownType, SkillSource, TaskBlocker, TaskCompletionOutcome, UsageGetMetricsResult,
     UserInputImageAttachment, UserToolSessionApproval, Verbosity,
 };
+pub(crate) use crate::session_events::{CopilotQuotaSnapshot, M365QuotaAcquisitionStatus};
 use crate::types::{RequestId, SessionEvent, SessionId};
 
 /// JSON-RPC method name constants.
@@ -1599,6 +1600,8 @@ pub mod rpc_methods {
     pub const SESSION_ACCOUNT_SETACTIVE: &str = "session.account.setActive";
     /// `session.account.logout`
     pub const SESSION_ACCOUNT_LOGOUT: &str = "session.account.logout";
+    /// `session.account.getQuota`
+    pub const SESSION_ACCOUNT_GETQUOTA: &str = "session.account.getQuota";
     /// `session.debug.collectLogs`
     pub const SESSION_DEBUG_COLLECTLOGS: &str = "session.debug.collectLogs";
     /// `session.canvas.list`
@@ -2250,12 +2253,6 @@ pub mod rpc_methods {
     pub const SESSION_USAGE_GETMETRICS: &str = "session.usage.getMetrics";
     /// `session.usage.setCodeChanges`
     pub(crate) const SESSION_USAGE_SETCODECHANGES: &str = "session.usage.setCodeChanges";
-    /// `session.quota.get`
-    pub const SESSION_QUOTA_GET: &str = "session.quota.get";
-    /// `session.quota.refresh`
-    pub const SESSION_QUOTA_REFRESH: &str = "session.quota.refresh";
-    /// `session.quota.takeWarnings`
-    pub const SESSION_QUOTA_TAKEWARNINGS: &str = "session.quota.takeWarnings";
     /// `session.limitPrediction.predict`
     pub const SESSION_LIMITPREDICTION_PREDICT: &str = "session.limitPrediction.predict";
     /// `session.nextActionPrediction.reportInteraction`
@@ -2492,7 +2489,7 @@ pub use api_domain_shared::{
     ProviderConfigModelProvider, ProviderConfigTransport, ProviderConfigType,
     ProviderConfigWireApi, ProviderEndpointTransport, ProviderEndpointType,
     ProviderEndpointWireApi, ProviderModelConfig, ProviderSessionToken, QueuePendingItems,
-    QueuePendingItemsKind, QuotaWarningProjection, RemoteSessionHostStatus,
+    QueuePendingItemsKind, QuotaCachePolicy, RemoteSessionHostStatus,
     RemoteSessionMetadataRepository, RemoteSessionMetadataTaskType, RemoteSessionMetadataValue,
     RemoteSessionRepository, RepositoryDisabledKey, ResearchStoredReport, SandboxConfig,
     SandboxConfigAuth, SandboxConfigSource, SandboxConfigUserPolicy,
@@ -2504,11 +2501,12 @@ pub use api_domain_shared::{
     SavedProviderConfigurationProviderInput, SavedProviderConfigurationType,
     SavedProviderCredentialStatus, ScheduleEntry, SemanticImportDiagnostic, SendAgentMode,
     ServerSkill, SessionAuthState, SessionCompletionItem, SessionContext, SessionContextHostType,
-    SessionLifecycleMode, SessionMetadataSnapshotDetails, SessionMetadataSnapshotDetailsWorkspace,
-    SessionVisibilityStatus, SessionWorkingDirectoryContextHostType, ShellCredentials,
-    ShellInitProfile, ShellInitScript, ShellInitScriptShell, ShellOptions, Skill, SkillInstallPlan,
-    SkillInstallationFileReview, SkillInstallationLocation, SkillInstallationOwnershipState,
-    SkillInstallationReview, SkillInstallationReviewInstall, SkillInstallationReviewInstallAction,
+    SessionEntitlements, SessionLifecycleMode, SessionMetadataSnapshotDetails,
+    SessionMetadataSnapshotDetailsWorkspace, SessionQuotaPlanTier, SessionVisibilityStatus,
+    SessionWorkingDirectoryContextHostType, ShellCredentials, ShellInitProfile, ShellInitScript,
+    ShellInitScriptShell, ShellOptions, Skill, SkillInstallPlan, SkillInstallationFileReview,
+    SkillInstallationLocation, SkillInstallationOwnershipState, SkillInstallationReview,
+    SkillInstallationReviewInstall, SkillInstallationReviewInstallAction,
     SkillInstallationReviewUninstall, SkillInstallationReviewUninstallAction,
     SkillInstallationScope, SkillInstallationSessionState, SkillInstallationSource,
     SkillInstallationSummary, SkillResourceInstallKind, SkillResourceInstallScope,
@@ -2542,7 +2540,10 @@ pub(crate) use api_domain_shared::{
     ModelListWatchActivationStatus, ModelListWatchActivationStatusType, ModelListWatchError,
     ModelListWatchOutcome, ModelListWatchOutcomeType, ModelListWatchPublication,
     ModelSelectionBillingIdentity, ModelSelectionCatalogEntry, ModelSelectionCatalogUnavailable,
-    ModelSelectionSnapshot, PluginPolicyDiagnostic, RepositoryAllowedModelPolicy,
+    ModelSelectionSnapshot, PluginPolicyDiagnostic, ProviderMonthlyUsage,
+    ProviderMonthlyUsageScope, ProviderMonthlyUsageState, ProviderQuotaAccessState,
+    ProviderQuotaBudgetMetadata, ProviderQuotaCapacityState, ProviderQuotaObservationKind,
+    ProviderQuotaQuantityKind, ProviderQuotaState, ProviderQuotaUnit, RepositoryAllowedModelPolicy,
     SandboxTransportOwner, SandboxTransportOwnerAhp, SandboxTransportOwnerAhpKind,
     SandboxTransportOwnerLocalRpc, SandboxTransportOwnerLocalRpcKind,
     SessionPersistenceBarrierPhase, SettingsEditOperation, SettingsEditStatus,
@@ -2695,13 +2696,14 @@ pub use api_domain_session::{
     ProtocolExternalToolTargetBinding, PullRequestTarget, RemoteControlConfig,
     RemoteControlConfigExistingMcSession, RepositoryTarget, SemanticSessionImportCounts,
     SessionAbortResult, SessionAccountGetActiveParams, SessionAccountGetActiveResult,
-    SessionAccountLastErrorsParams, SessionAccountLastErrorsResult, SessionAccountLogoutParams,
-    SessionActivity, SessionAgentDeselectParams, SessionAgentFetchRemotePromptResult,
-    SessionAgentGetCurrentParams, SessionAgentGetCurrentResult, SessionAgentListResult,
-    SessionAgentReloadParams, SessionAgentReloadResult, SessionAgentSelectResult,
-    SessionAuthApplySelectionRequest, SessionAuthApplySelectionResult, SessionAuthInfoResult,
-    SessionAuthLoginRequest, SessionAuthLogoutUserRequest, SessionAuthStateRequest,
-    SessionAuthStateResult, SessionAuthStatus, SessionAuthStatusDetails, SessionAuthSwitchRequest,
+    SessionAccountGetQuotaRequest, SessionAccountLastErrorsParams, SessionAccountLastErrorsResult,
+    SessionAccountLogoutParams, SessionActivity, SessionAgentDeselectParams,
+    SessionAgentFetchRemotePromptResult, SessionAgentGetCurrentParams,
+    SessionAgentGetCurrentResult, SessionAgentListResult, SessionAgentReloadParams,
+    SessionAgentReloadResult, SessionAgentSelectResult, SessionAuthApplySelectionRequest,
+    SessionAuthApplySelectionResult, SessionAuthInfoResult, SessionAuthLoginRequest,
+    SessionAuthLogoutUserRequest, SessionAuthStateRequest, SessionAuthStateResult,
+    SessionAuthStatus, SessionAuthStatusDetails, SessionAuthSwitchRequest,
     SessionAutopilotEvaluateIdleContinuationParams, SessionAutopilotEvaluateIdleContinuationResult,
     SessionAutopilotObjectiveGetStateParams, SessionAutopilotObjectiveGetStateResult,
     SessionBulkDeleteResult, SessionCafeMetricsAttachParams, SessionCafeMetricsDetachParams,
@@ -2933,11 +2935,8 @@ pub use api_domain_session::{
     SessionQueueProcessParams, SessionQueueRemoveAtResult, SessionQueueRemoveMostRecentParams,
     SessionQueueRemoveMostRecentResult, SessionQueueSendNowResult, SessionQueueSnapshotParams,
     SessionQueueSnapshotResult, SessionQueueUpdateTextResult, SessionQueueWithdrawMessageResult,
-    SessionQuotaDelegateWarning, SessionQuotaGetParams, SessionQuotaGetResult,
-    SessionQuotaPlanTier, SessionQuotaProjection, SessionQuotaRefreshParams,
-    SessionQuotaRefreshResult, SessionQuotaSnapshot, SessionQuotaTakeWarningsParams,
-    SessionQuotaTakeWarningsResult, SessionReleaseViewParams, SessionReleaseViewResult,
-    SessionRemoteDisableParams, SessionRemoteEnableResult, SessionRemoteGetFrontendUrlResult,
+    SessionReleaseViewParams, SessionReleaseViewResult, SessionRemoteDisableParams,
+    SessionRemoteEnableResult, SessionRemoteGetFrontendUrlResult,
     SessionRemoteNotifySteerableChangedResult, SessionRemotePublishStateParams,
     SessionRemoteReadProjectionParams, SessionRemoteReadProjectionResult,
     SessionRemoteReattachParams, SessionRemoteReattachResult, SessionRemoteSendWithAdmissionResult,
@@ -4079,11 +4078,11 @@ pub use api_domain_services::{
     QueueRemoveMostRecentResult, QueueSendNowRequest, QueueSendNowResult,
     QueueSetDrainPausedRequest, QueueSnapshotResult, QueueUpdateTextRequest, QueueUpdateTextResult,
     QueueWithdrawMessageRequest, QueueWithdrawMessageResult, QueuedCommandHandled,
-    QueuedCommandNotHandled, QueuedCommandWaitRequirement, QuotaTakeWarningsResult,
-    RegisterEventInterestParams, RegisterEventInterestResult, ReleaseEventInterestParams,
-    RepositoryDisabledNamesResult, ResearchListReportsResult, ResponseFormat, ResponseFormatType,
-    RuntimeCommandCatalogRequest, RuntimeHostConfiguration, RuntimeHostExpAudience,
-    RuntimeOpenBrowserRequest, SandboxSessionChange, SavedProviderConfigurationAddModelRequest,
+    QueuedCommandNotHandled, QueuedCommandWaitRequirement, RegisterEventInterestParams,
+    RegisterEventInterestResult, ReleaseEventInterestParams, RepositoryDisabledNamesResult,
+    ResearchListReportsResult, ResponseFormat, ResponseFormatType, RuntimeCommandCatalogRequest,
+    RuntimeHostConfiguration, RuntimeHostExpAudience, RuntimeOpenBrowserRequest,
+    SandboxSessionChange, SavedProviderConfigurationAddModelRequest,
     SavedProviderConfigurationAddModelResult, SavedProviderConfigurationReadResult,
     SavedProviderConfigurationRemoveModelRequest, SavedProviderConfigurationRemoveModelResult,
     SavedProviderConfigurationUpdateModelRequest, SavedProviderConfigurationUpdateModelResult,

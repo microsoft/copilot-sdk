@@ -27,9 +27,6 @@ public enum InstallationDecision {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static InstallationDecision fromValue(String value) {
-        for (InstallationDecision v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown InstallationDecision value: " + value);
+        return WireJson.enumValue(values(), InstallationDecision::getValue, value, "InstallationDecision");
     }
 }

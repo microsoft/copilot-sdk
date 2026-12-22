@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 final class SessionMemoryPressureApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ final class SessionMemoryPressureApi {
      */
     @CopilotExperimental
     CompletableFuture<MemoryPressureRespondResult> respond(SessionMemoryPressureRespondParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.memoryPressure.respond", _p, MemoryPressureRespondResult.class);
+        return caller.invoke("session.memoryPressure.respond", RpcMapper.sessionParams(params, this.sessionId), MemoryPressureRespondResult.class);
     }
 
     /**
@@ -56,9 +52,7 @@ final class SessionMemoryPressureApi {
      */
     @CopilotExperimental
     CompletableFuture<MemoryPressureFinishCompactionResult> finishCompaction(SessionMemoryPressureFinishCompactionParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.memoryPressure.finishCompaction", _p, MemoryPressureFinishCompactionResult.class);
+        return caller.invoke("session.memoryPressure.finishCompaction", RpcMapper.sessionParams(params, this.sessionId), MemoryPressureFinishCompactionResult.class);
     }
 
     /**
@@ -72,9 +66,7 @@ final class SessionMemoryPressureApi {
      */
     @CopilotExperimental
     CompletableFuture<Void> reportRelief(SessionMemoryPressureReportReliefParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.memoryPressure.reportRelief", _p, Void.class);
+        return caller.invoke("session.memoryPressure.reportRelief", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
 }

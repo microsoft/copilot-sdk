@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionMcpPromptsApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ public final class SessionMcpPromptsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionMcpPromptsListResult> list(SessionMcpPromptsListParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.prompts.list", _p, SessionMcpPromptsListResult.class);
+        return caller.invoke("session.mcp.prompts.list", RpcMapper.sessionParams(params, this.sessionId), SessionMcpPromptsListResult.class);
     }
 
     /**
@@ -56,9 +52,7 @@ public final class SessionMcpPromptsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionMcpPromptsGetResult> get(SessionMcpPromptsGetParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.mcp.prompts.get", _p, SessionMcpPromptsGetResult.class);
+        return caller.invoke("session.mcp.prompts.get", RpcMapper.sessionParams(params, this.sessionId), SessionMcpPromptsGetResult.class);
     }
 
 }

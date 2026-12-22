@@ -217,19 +217,9 @@ public record AssistantMessageToolRequest(
         @Override
         public AssistantMessageToolRequest deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(AssistantMessageToolRequest.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("arguments") && tree.get("arguments").isNull()) $explicitNulls.add("arguments");
-            if (tree.has("intentionSummary") && tree.get("intentionSummary").isNull()) $explicitNulls.add("intentionSummary");
-            return new AssistantMessageToolRequest(readProperty(context, tree, "toolCallId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "name", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "arguments", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "type", new com.fasterxml.jackson.core.type.TypeReference<AssistantMessageToolRequestType>() {}), readProperty(context, tree, "toolTitle", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "mcpServerName", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "mcpToolName", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "intentionSummary", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "caller", new com.fasterxml.jackson.core.type.TypeReference<AssistantMessageToolRequestCaller>() {}), readProperty(context, tree, "mcpServerDisplayName", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, AssistantMessageToolRequest.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "arguments", "intentionSummary");
+            return new AssistantMessageToolRequest(WireJson.readProperty(context, tree, "toolCallId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "name", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "arguments", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "type", new com.fasterxml.jackson.core.type.TypeReference<AssistantMessageToolRequestType>() {}), WireJson.readProperty(context, tree, "toolTitle", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "mcpServerName", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "mcpToolName", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "intentionSummary", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "caller", new com.fasterxml.jackson.core.type.TypeReference<AssistantMessageToolRequestCaller>() {}), WireJson.readProperty(context, tree, "mcpServerDisplayName", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), $explicitNulls);
         }
     }
 }

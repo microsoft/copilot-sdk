@@ -25,9 +25,6 @@ public enum BinaryAssetType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static BinaryAssetType fromValue(String value) {
-        for (BinaryAssetType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown BinaryAssetType value: " + value);
+        return WireJson.enumValue(values(), BinaryAssetType::getValue, value, "BinaryAssetType");
     }
 }

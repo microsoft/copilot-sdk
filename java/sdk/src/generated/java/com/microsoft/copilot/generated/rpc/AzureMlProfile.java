@@ -248,21 +248,9 @@ public record AzureMlProfile(
         @Override
         public AzureMlProfile deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(AzureMlProfile.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("downloadBytes") && tree.get("downloadBytes").isNull()) $explicitNulls.add("downloadBytes");
-            if (tree.has("peakDiskBytes") && tree.get("peakDiskBytes").isNull()) $explicitNulls.add("peakDiskBytes");
-            if (tree.has("recommendedVramBytes") && tree.get("recommendedVramBytes").isNull()) $explicitNulls.add("recommendedVramBytes");
-            if (tree.has("license") && tree.get("license").isNull()) $explicitNulls.add("license");
-            return new AzureMlProfile(readProperty(context, tree, "displayName", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "downloadBytes", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "peakDiskBytes", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "recommendedVramBytes", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "maxPromptTokens", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "maxContextWindowTokens", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "maxOutputTokens", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "supportsToolCalls", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "serveOptions", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "license", new com.fasterxml.jackson.core.type.TypeReference<AzureMlLicense>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, AzureMlProfile.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "downloadBytes", "peakDiskBytes", "recommendedVramBytes", "license");
+            return new AzureMlProfile(WireJson.readProperty(context, tree, "displayName", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "downloadBytes", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "peakDiskBytes", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "recommendedVramBytes", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "maxPromptTokens", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "maxContextWindowTokens", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "maxOutputTokens", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "supportsToolCalls", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "serveOptions", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "license", new com.fasterxml.jackson.core.type.TypeReference<AzureMlLicense>() {}), $explicitNulls);
         }
     }
 }

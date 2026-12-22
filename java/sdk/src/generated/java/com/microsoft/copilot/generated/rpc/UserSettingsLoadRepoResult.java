@@ -118,19 +118,9 @@ record UserSettingsLoadRepoResult(
         @Override
         public UserSettingsLoadRepoResult deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(UserSettingsLoadRepoResult.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("settings") && tree.get("settings").isNull()) $explicitNulls.add("settings");
-            if (tree.has("warning") && tree.get("warning").isNull()) $explicitNulls.add("warning");
-            return new UserSettingsLoadRepoResult(readProperty(context, tree, "settings", new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {}), readProperty(context, tree, "warning", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "hookSources", new com.fasterxml.jackson.core.type.TypeReference<UserSettingsRepoHookSources>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, UserSettingsLoadRepoResult.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "settings", "warning");
+            return new UserSettingsLoadRepoResult(WireJson.readProperty(context, tree, "settings", new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {}), WireJson.readProperty(context, tree, "warning", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "hookSources", new com.fasterxml.jackson.core.type.TypeReference<UserSettingsRepoHookSources>() {}), $explicitNulls);
         }
     }
 }

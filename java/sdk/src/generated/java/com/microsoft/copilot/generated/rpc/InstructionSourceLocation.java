@@ -29,9 +29,6 @@ public enum InstructionSourceLocation {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static InstructionSourceLocation fromValue(String value) {
-        for (InstructionSourceLocation v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown InstructionSourceLocation value: " + value);
+        return WireJson.enumValue(values(), InstructionSourceLocation::getValue, value, "InstructionSourceLocation");
     }
 }

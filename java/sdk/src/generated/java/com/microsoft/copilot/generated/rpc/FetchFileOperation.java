@@ -34,9 +34,6 @@ public enum FetchFileOperation {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static FetchFileOperation fromValue(String value) {
-        for (FetchFileOperation v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown FetchFileOperation value: " + value);
+        return WireJson.enumValue(values(), FetchFileOperation::getValue, value, "FetchFileOperation");
     }
 }

@@ -34,9 +34,6 @@ public enum AccountHealth {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static AccountHealth fromValue(String value) {
-        for (AccountHealth v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown AccountHealth value: " + value);
+        return WireJson.enumValue(values(), AccountHealth::getValue, value, "AccountHealth");
     }
 }

@@ -32,9 +32,6 @@ enum MemoryPressureCompactionOutcome {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static MemoryPressureCompactionOutcome fromValue(String value) {
-        for (MemoryPressureCompactionOutcome v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown MemoryPressureCompactionOutcome value: " + value);
+        return WireJson.enumValue(values(), MemoryPressureCompactionOutcome::getValue, value, "MemoryPressureCompactionOutcome");
     }
 }

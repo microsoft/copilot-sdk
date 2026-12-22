@@ -32,9 +32,6 @@ public enum ConnectorAvailability {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ConnectorAvailability fromValue(String value) {
-        for (ConnectorAvailability v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ConnectorAvailability value: " + value);
+        return WireJson.enumValue(values(), ConnectorAvailability::getValue, value, "ConnectorAvailability");
     }
 }

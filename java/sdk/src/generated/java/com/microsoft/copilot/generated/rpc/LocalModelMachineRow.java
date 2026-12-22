@@ -208,19 +208,9 @@ public record LocalModelMachineRow(
         @Override
         public LocalModelMachineRow deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(LocalModelMachineRow.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("diskRequiredBytes") && tree.get("diskRequiredBytes").isNull()) $explicitNulls.add("diskRequiredBytes");
-            if (tree.has("gpuRequiredBytes") && tree.get("gpuRequiredBytes").isNull()) $explicitNulls.add("gpuRequiredBytes");
-            return new LocalModelMachineRow(readProperty(context, tree, "descriptor", new com.fasterxml.jackson.core.type.TypeReference<LocalModelDescriptor>() {}), readProperty(context, tree, "status", new com.fasterxml.jackson.core.type.TypeReference<LocalModelStatus>() {}), readProperty(context, tree, "stagedBytes", new com.fasterxml.jackson.core.type.TypeReference<Double>() {}), readProperty(context, tree, "leftoverBytes", new com.fasterxml.jackson.core.type.TypeReference<Double>() {}), readProperty(context, tree, "disk", new com.fasterxml.jackson.core.type.TypeReference<LocalModelDiskRequirement>() {}), readProperty(context, tree, "gpu", new com.fasterxml.jackson.core.type.TypeReference<LocalModelGpuRequirement>() {}), readProperty(context, tree, "diskRequiredBytes", new com.fasterxml.jackson.core.type.TypeReference<Double>() {}), readProperty(context, tree, "diskMet", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "gpuRequiredBytes", new com.fasterxml.jackson.core.type.TypeReference<Double>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, LocalModelMachineRow.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "diskRequiredBytes", "gpuRequiredBytes");
+            return new LocalModelMachineRow(WireJson.readProperty(context, tree, "descriptor", new com.fasterxml.jackson.core.type.TypeReference<LocalModelDescriptor>() {}), WireJson.readProperty(context, tree, "status", new com.fasterxml.jackson.core.type.TypeReference<LocalModelStatus>() {}), WireJson.readProperty(context, tree, "stagedBytes", new com.fasterxml.jackson.core.type.TypeReference<Double>() {}), WireJson.readProperty(context, tree, "leftoverBytes", new com.fasterxml.jackson.core.type.TypeReference<Double>() {}), WireJson.readProperty(context, tree, "disk", new com.fasterxml.jackson.core.type.TypeReference<LocalModelDiskRequirement>() {}), WireJson.readProperty(context, tree, "gpu", new com.fasterxml.jackson.core.type.TypeReference<LocalModelGpuRequirement>() {}), WireJson.readProperty(context, tree, "diskRequiredBytes", new com.fasterxml.jackson.core.type.TypeReference<Double>() {}), WireJson.readProperty(context, tree, "diskMet", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "gpuRequiredBytes", new com.fasterxml.jackson.core.type.TypeReference<Double>() {}), $explicitNulls);
         }
     }
 }

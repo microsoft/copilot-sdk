@@ -25,9 +25,6 @@ enum WorkflowPauseCheckpointAction {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static WorkflowPauseCheckpointAction fromValue(String value) {
-        for (WorkflowPauseCheckpointAction v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown WorkflowPauseCheckpointAction value: " + value);
+        return WireJson.enumValue(values(), WorkflowPauseCheckpointAction::getValue, value, "WorkflowPauseCheckpointAction");
     }
 }

@@ -29,9 +29,6 @@ public enum ModelCallFinishedOutcome {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ModelCallFinishedOutcome fromValue(String value) {
-        for (ModelCallFinishedOutcome v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ModelCallFinishedOutcome value: " + value);
+        return WireJson.enumValue(values(), ModelCallFinishedOutcome::getValue, value, "ModelCallFinishedOutcome");
     }
 }

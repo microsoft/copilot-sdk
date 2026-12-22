@@ -30,9 +30,6 @@ public enum FusionConversationScope {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static FusionConversationScope fromValue(String value) {
-        for (FusionConversationScope v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown FusionConversationScope value: " + value);
+        return WireJson.enumValue(values(), FusionConversationScope::getValue, value, "FusionConversationScope");
     }
 }

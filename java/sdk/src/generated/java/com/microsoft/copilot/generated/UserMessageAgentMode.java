@@ -29,9 +29,6 @@ public enum UserMessageAgentMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static UserMessageAgentMode fromValue(String value) {
-        for (UserMessageAgentMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown UserMessageAgentMode value: " + value);
+        return WireJson.enumValue(values(), UserMessageAgentMode::getValue, value, "UserMessageAgentMode");
     }
 }

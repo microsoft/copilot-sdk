@@ -30,9 +30,6 @@ public enum ConnectorSsoOwnerType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ConnectorSsoOwnerType fromValue(String value) {
-        for (ConnectorSsoOwnerType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ConnectorSsoOwnerType value: " + value);
+        return WireJson.enumValue(values(), ConnectorSsoOwnerType::getValue, value, "ConnectorSsoOwnerType");
     }
 }

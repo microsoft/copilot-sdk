@@ -30,9 +30,6 @@ public enum ModelSwitchAutoTierStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ModelSwitchAutoTierStatus fromValue(String value) {
-        for (ModelSwitchAutoTierStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ModelSwitchAutoTierStatus value: " + value);
+        return WireJson.enumValue(values(), ModelSwitchAutoTierStatus::getValue, value, "ModelSwitchAutoTierStatus");
     }
 }

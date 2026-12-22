@@ -27,9 +27,6 @@ public enum HistoryRewindChangeType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static HistoryRewindChangeType fromValue(String value) {
-        for (HistoryRewindChangeType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown HistoryRewindChangeType value: " + value);
+        return WireJson.enumValue(values(), HistoryRewindChangeType::getValue, value, "HistoryRewindChangeType");
     }
 }

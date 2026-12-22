@@ -29,9 +29,6 @@ public enum SubagentTaskModelSource {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SubagentTaskModelSource fromValue(String value) {
-        for (SubagentTaskModelSource v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SubagentTaskModelSource value: " + value);
+        return WireJson.enumValue(values(), SubagentTaskModelSource::getValue, value, "SubagentTaskModelSource");
     }
 }

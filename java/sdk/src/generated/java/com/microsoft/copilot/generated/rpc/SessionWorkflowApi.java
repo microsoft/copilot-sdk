@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionWorkflowApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -44,9 +42,7 @@ public final class SessionWorkflowApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionWorkflowRunResult> run(SessionWorkflowRunParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workflow.run", _p, SessionWorkflowRunResult.class);
+        return caller.invoke("session.workflow.run", RpcMapper.sessionParams(params, this.sessionId), SessionWorkflowRunResult.class);
     }
 
     /**
@@ -60,9 +56,7 @@ public final class SessionWorkflowApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionWorkflowResumeResult> resume(SessionWorkflowResumeParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workflow.resume", _p, SessionWorkflowResumeResult.class);
+        return caller.invoke("session.workflow.resume", RpcMapper.sessionParams(params, this.sessionId), SessionWorkflowResumeResult.class);
     }
 
     /**
@@ -76,9 +70,7 @@ public final class SessionWorkflowApi {
      */
     @CopilotExperimental
     CompletableFuture<WorkflowRunResult> runFromTool(SessionWorkflowRunFromToolParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workflow.runFromTool", _p, WorkflowRunResult.class);
+        return caller.invoke("session.workflow.runFromTool", RpcMapper.sessionParams(params, this.sessionId), WorkflowRunResult.class);
     }
 
     /**
@@ -92,9 +84,7 @@ public final class SessionWorkflowApi {
      */
     @CopilotExperimental
     CompletableFuture<WorkflowResumeResult> resumeFromTool(SessionWorkflowResumeFromToolParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workflow.resumeFromTool", _p, WorkflowResumeResult.class);
+        return caller.invoke("session.workflow.resumeFromTool", RpcMapper.sessionParams(params, this.sessionId), WorkflowResumeResult.class);
     }
 
     /**
@@ -108,9 +98,7 @@ public final class SessionWorkflowApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionWorkflowGetRunResult> getRun(SessionWorkflowGetRunParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workflow.getRun", _p, SessionWorkflowGetRunResult.class);
+        return caller.invoke("session.workflow.getRun", RpcMapper.sessionParams(params, this.sessionId), SessionWorkflowGetRunResult.class);
     }
 
     /**
@@ -124,9 +112,7 @@ public final class SessionWorkflowApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionWorkflowListRunsResult> listRuns(SessionWorkflowListRunsParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workflow.listRuns", _p, SessionWorkflowListRunsResult.class);
+        return caller.invoke("session.workflow.listRuns", RpcMapper.sessionParams(params, this.sessionId), SessionWorkflowListRunsResult.class);
     }
 
     /**
@@ -140,9 +126,7 @@ public final class SessionWorkflowApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionWorkflowGetRunDetailResult> getRunDetail(SessionWorkflowGetRunDetailParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workflow.getRunDetail", _p, SessionWorkflowGetRunDetailResult.class);
+        return caller.invoke("session.workflow.getRunDetail", RpcMapper.sessionParams(params, this.sessionId), SessionWorkflowGetRunDetailResult.class);
     }
 
     /**
@@ -156,9 +140,7 @@ public final class SessionWorkflowApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionWorkflowGetRunProgressResult> getRunProgress(SessionWorkflowGetRunProgressParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workflow.getRunProgress", _p, SessionWorkflowGetRunProgressResult.class);
+        return caller.invoke("session.workflow.getRunProgress", RpcMapper.sessionParams(params, this.sessionId), SessionWorkflowGetRunProgressResult.class);
     }
 
     /**
@@ -172,9 +154,7 @@ public final class SessionWorkflowApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionWorkflowCancelResult> cancel(SessionWorkflowCancelParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workflow.cancel", _p, SessionWorkflowCancelResult.class);
+        return caller.invoke("session.workflow.cancel", RpcMapper.sessionParams(params, this.sessionId), SessionWorkflowCancelResult.class);
     }
 
     /**
@@ -188,9 +168,7 @@ public final class SessionWorkflowApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionWorkflowPauseResult> pause(SessionWorkflowPauseParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workflow.pause", _p, SessionWorkflowPauseResult.class);
+        return caller.invoke("session.workflow.pause", RpcMapper.sessionParams(params, this.sessionId), SessionWorkflowPauseResult.class);
     }
 
     /**
@@ -204,9 +182,7 @@ public final class SessionWorkflowApi {
      */
     @CopilotExperimental
     CompletableFuture<WorkflowPauseCheckpointResult> pauseAtCheckpoint(SessionWorkflowPauseAtCheckpointParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workflow.pauseAtCheckpoint", _p, WorkflowPauseCheckpointResult.class);
+        return caller.invoke("session.workflow.pauseAtCheckpoint", RpcMapper.sessionParams(params, this.sessionId), WorkflowPauseCheckpointResult.class);
     }
 
     /**
@@ -220,9 +196,7 @@ public final class SessionWorkflowApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> log(SessionWorkflowLogParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workflow.log", _p, Void.class);
+        return caller.invoke("session.workflow.log", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -236,9 +210,7 @@ public final class SessionWorkflowApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionWorkflowAgentResult> agent(SessionWorkflowAgentParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.workflow.agent", _p, SessionWorkflowAgentResult.class);
+        return caller.invoke("session.workflow.agent", RpcMapper.sessionParams(params, this.sessionId), SessionWorkflowAgentResult.class);
     }
 
 }

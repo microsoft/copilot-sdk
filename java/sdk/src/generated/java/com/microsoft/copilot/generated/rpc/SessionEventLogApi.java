@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionEventLogApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ public final class SessionEventLogApi {
      */
     @CopilotExperimental
     CompletableFuture<SessionEventPublishResult> publish(SessionEventLogPublishParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.eventLog.publish", _p, SessionEventPublishResult.class);
+        return caller.invoke("session.eventLog.publish", RpcMapper.sessionParams(params, this.sessionId), SessionEventPublishResult.class);
     }
 
     /**
@@ -56,9 +52,7 @@ public final class SessionEventLogApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionEventLogReadResult> read(SessionEventLogReadParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.eventLog.read", _p, SessionEventLogReadResult.class);
+        return caller.invoke("session.eventLog.read", RpcMapper.sessionParams(params, this.sessionId), SessionEventLogReadResult.class);
     }
 
     /**
@@ -94,9 +88,7 @@ public final class SessionEventLogApi {
      */
     @CopilotExperimental
     CompletableFuture<EventLogResolveBinaryReferencesResult> resolveBinaryReferences(SessionEventLogResolveBinaryReferencesParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.eventLog.resolveBinaryReferences", _p, EventLogResolveBinaryReferencesResult.class);
+        return caller.invoke("session.eventLog.resolveBinaryReferences", RpcMapper.sessionParams(params, this.sessionId), EventLogResolveBinaryReferencesResult.class);
     }
 
     /**
@@ -110,9 +102,7 @@ public final class SessionEventLogApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionEventLogRegisterInterestResult> registerInterest(SessionEventLogRegisterInterestParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.eventLog.registerInterest", _p, SessionEventLogRegisterInterestResult.class);
+        return caller.invoke("session.eventLog.registerInterest", RpcMapper.sessionParams(params, this.sessionId), SessionEventLogRegisterInterestResult.class);
     }
 
     /**
@@ -126,9 +116,7 @@ public final class SessionEventLogApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionEventLogReleaseInterestResult> releaseInterest(SessionEventLogReleaseInterestParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.eventLog.releaseInterest", _p, SessionEventLogReleaseInterestResult.class);
+        return caller.invoke("session.eventLog.releaseInterest", RpcMapper.sessionParams(params, this.sessionId), SessionEventLogReleaseInterestResult.class);
     }
 
 }

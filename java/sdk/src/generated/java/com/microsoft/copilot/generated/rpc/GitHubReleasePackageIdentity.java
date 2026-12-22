@@ -30,9 +30,6 @@ enum GitHubReleasePackageIdentity {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static GitHubReleasePackageIdentity fromValue(String value) {
-        for (GitHubReleasePackageIdentity v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown GitHubReleasePackageIdentity value: " + value);
+        return WireJson.enumValue(values(), GitHubReleasePackageIdentity::getValue, value, "GitHubReleasePackageIdentity");
     }
 }

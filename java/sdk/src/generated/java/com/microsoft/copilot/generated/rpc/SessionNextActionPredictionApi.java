@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionNextActionPredictionApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ public final class SessionNextActionPredictionApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> reportInteraction(SessionNextActionPredictionReportInteractionParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.nextActionPrediction.reportInteraction", _p, Void.class);
+        return caller.invoke("session.nextActionPrediction.reportInteraction", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -56,9 +52,7 @@ public final class SessionNextActionPredictionApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> updateInput(SessionNextActionPredictionUpdateInputParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.nextActionPrediction.updateInput", _p, Void.class);
+        return caller.invoke("session.nextActionPrediction.updateInput", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -83,9 +77,7 @@ public final class SessionNextActionPredictionApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> reportSessions(SessionNextActionPredictionReportSessionsParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.nextActionPrediction.reportSessions", _p, Void.class);
+        return caller.invoke("session.nextActionPrediction.reportSessions", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
 }

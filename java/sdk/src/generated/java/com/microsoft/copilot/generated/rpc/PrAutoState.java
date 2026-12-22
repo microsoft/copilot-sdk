@@ -38,9 +38,6 @@ enum PrAutoState {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static PrAutoState fromValue(String value) {
-        for (PrAutoState v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown PrAutoState value: " + value);
+        return WireJson.enumValue(values(), PrAutoState::getValue, value, "PrAutoState");
     }
 }

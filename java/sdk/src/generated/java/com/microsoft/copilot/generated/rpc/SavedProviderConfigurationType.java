@@ -33,9 +33,6 @@ public enum SavedProviderConfigurationType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SavedProviderConfigurationType fromValue(String value) {
-        for (SavedProviderConfigurationType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SavedProviderConfigurationType value: " + value);
+        return WireJson.enumValue(values(), SavedProviderConfigurationType::getValue, value, "SavedProviderConfigurationType");
     }
 }

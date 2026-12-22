@@ -25,9 +25,6 @@ public enum WorkingDirectoryContextHostType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static WorkingDirectoryContextHostType fromValue(String value) {
-        for (WorkingDirectoryContextHostType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown WorkingDirectoryContextHostType value: " + value);
+        return WireJson.enumValue(values(), WorkingDirectoryContextHostType::getValue, value, "WorkingDirectoryContextHostType");
     }
 }

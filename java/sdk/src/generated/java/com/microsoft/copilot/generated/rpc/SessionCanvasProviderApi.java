@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 final class SessionCanvasProviderApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ final class SessionCanvasProviderApi {
      */
     @CopilotExperimental
     CompletableFuture<Void> register(SessionCanvasProviderRegisterParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.canvas.provider.register", _p, Void.class);
+        return caller.invoke("session.canvas.provider.register", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -56,9 +52,7 @@ final class SessionCanvasProviderApi {
      */
     @CopilotExperimental
     CompletableFuture<Void> unregister(SessionCanvasProviderUnregisterParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.canvas.provider.unregister", _p, Void.class);
+        return caller.invoke("session.canvas.provider.unregister", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
 }

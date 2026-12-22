@@ -34,9 +34,6 @@ enum CafeMetricsResumeStage {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CafeMetricsResumeStage fromValue(String value) {
-        for (CafeMetricsResumeStage v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CafeMetricsResumeStage value: " + value);
+        return WireJson.enumValue(values(), CafeMetricsResumeStage::getValue, value, "CafeMetricsResumeStage");
     }
 }

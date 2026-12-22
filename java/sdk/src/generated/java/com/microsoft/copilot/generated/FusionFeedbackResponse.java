@@ -25,9 +25,6 @@ public enum FusionFeedbackResponse {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static FusionFeedbackResponse fromValue(String value) {
-        for (FusionFeedbackResponse v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown FusionFeedbackResponse value: " + value);
+        return WireJson.enumValue(values(), FusionFeedbackResponse::getValue, value, "FusionFeedbackResponse");
     }
 }

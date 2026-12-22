@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionRemoteApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ public final class SessionRemoteApi {
      */
     @CopilotExperimental
     CompletableFuture<AhpSessionLeaseResult> reattach(SessionRemoteReattachParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.remote.reattach", _p, AhpSessionLeaseResult.class);
+        return caller.invoke("session.remote.reattach", RpcMapper.sessionParams(params, this.sessionId), AhpSessionLeaseResult.class);
     }
 
     /**
@@ -56,9 +52,7 @@ public final class SessionRemoteApi {
      */
     @CopilotExperimental
     CompletableFuture<AhpSessionProjectionResult> readProjection(SessionRemoteReadProjectionParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.remote.readProjection", _p, AhpSessionProjectionResult.class);
+        return caller.invoke("session.remote.readProjection", RpcMapper.sessionParams(params, this.sessionId), AhpSessionProjectionResult.class);
     }
 
     /**
@@ -72,9 +66,7 @@ public final class SessionRemoteApi {
      */
     @CopilotExperimental
     CompletableFuture<SendResult> sendWithAdmission(SessionRemoteSendWithAdmissionParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.remote.sendWithAdmission", _p, SendResult.class);
+        return caller.invoke("session.remote.sendWithAdmission", RpcMapper.sessionParams(params, this.sessionId), SendResult.class);
     }
 
     /**
@@ -88,9 +80,7 @@ public final class SessionRemoteApi {
      */
     @CopilotExperimental
     CompletableFuture<Void> publishState(SessionRemotePublishStateParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.remote.publishState", _p, Void.class);
+        return caller.invoke("session.remote.publishState", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -104,9 +94,7 @@ public final class SessionRemoteApi {
      */
     @CopilotExperimental
     CompletableFuture<RemoteAttachMissionControlResult> attachMissionControl(SessionRemoteAttachMissionControlParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.remote.attachMissionControl", _p, RemoteAttachMissionControlResult.class);
+        return caller.invoke("session.remote.attachMissionControl", RpcMapper.sessionParams(params, this.sessionId), RemoteAttachMissionControlResult.class);
     }
 
     /**
@@ -120,9 +108,7 @@ public final class SessionRemoteApi {
      */
     @CopilotExperimental
     CompletableFuture<RemoteWaitForStartResult> waitForStart(SessionRemoteWaitForStartParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.remote.waitForStart", _p, RemoteWaitForStartResult.class);
+        return caller.invoke("session.remote.waitForStart", RpcMapper.sessionParams(params, this.sessionId), RemoteWaitForStartResult.class);
     }
 
     /**
@@ -149,9 +135,7 @@ public final class SessionRemoteApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionRemoteGetFrontendUrlResult> getFrontendUrl(SessionRemoteGetFrontendUrlParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = params == null ? MAPPER.createObjectNode() : MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.remote.getFrontendUrl", _p, SessionRemoteGetFrontendUrlResult.class);
+        return caller.invoke("session.remote.getFrontendUrl", RpcMapper.optionalSessionParams(params, this.sessionId), SessionRemoteGetFrontendUrlResult.class);
     }
 
     /**
@@ -165,9 +149,7 @@ public final class SessionRemoteApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionRemoteEnableResult> enable(SessionRemoteEnableParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.remote.enable", _p, SessionRemoteEnableResult.class);
+        return caller.invoke("session.remote.enable", RpcMapper.sessionParams(params, this.sessionId), SessionRemoteEnableResult.class);
     }
 
     /**
@@ -192,9 +174,7 @@ public final class SessionRemoteApi {
      */
     @CopilotExperimental
     public CompletableFuture<Void> notifySteerableChanged(SessionRemoteNotifySteerableChangedParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.remote.notifySteerableChanged", _p, Void.class);
+        return caller.invoke("session.remote.notifySteerableChanged", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
 }

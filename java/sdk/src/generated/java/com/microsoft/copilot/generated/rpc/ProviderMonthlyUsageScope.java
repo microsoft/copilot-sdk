@@ -13,7 +13,7 @@ package com.microsoft.copilot.generated.rpc;
  * @since 1.0.0
  */
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
-public enum ProviderMonthlyUsageScope {
+enum ProviderMonthlyUsageScope {
     /** The {@code user} variant. */
     USER("user"),
     /** The {@code unknown} variant. */
@@ -25,9 +25,6 @@ public enum ProviderMonthlyUsageScope {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ProviderMonthlyUsageScope fromValue(String value) {
-        for (ProviderMonthlyUsageScope v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ProviderMonthlyUsageScope value: " + value);
+        return WireJson.enumValue(values(), ProviderMonthlyUsageScope::getValue, value, "ProviderMonthlyUsageScope");
     }
 }

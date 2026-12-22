@@ -38,9 +38,6 @@ public enum ManagedPluginRetryStatus {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ManagedPluginRetryStatus fromValue(String value) {
-        for (ManagedPluginRetryStatus v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ManagedPluginRetryStatus value: " + value);
+        return WireJson.enumValue(values(), ManagedPluginRetryStatus::getValue, value, "ManagedPluginRetryStatus");
     }
 }

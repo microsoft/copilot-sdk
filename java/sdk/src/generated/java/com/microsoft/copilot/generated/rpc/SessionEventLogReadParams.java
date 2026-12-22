@@ -243,18 +243,9 @@ public record SessionEventLogReadParams(
         @Override
         public SessionEventLogReadParams deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(SessionEventLogReadParams.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("types") && tree.get("types").isNull()) $explicitNulls.add("types");
-            return new SessionEventLogReadParams(readProperty(context, tree, "sessionId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "cursor", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), readProperty(context, tree, "view", new com.fasterxml.jackson.core.type.TypeReference<EventsReadView>() {}), readProperty(context, tree, "max", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "waitMs", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), readProperty(context, tree, "types", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), readProperty(context, tree, "agentScope", new com.fasterxml.jackson.core.type.TypeReference<EventsAgentScope>() {}), readProperty(context, tree, "agentIds", new com.fasterxml.jackson.core.type.TypeReference<List<String>>() {}), readProperty(context, tree, "direction", new com.fasterxml.jackson.core.type.TypeReference<EventsReadDirection>() {}), readProperty(context, tree, "includeEphemeral", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), readProperty(context, tree, "binaryReferences", new com.fasterxml.jackson.core.type.TypeReference<EventsBinaryReferences>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, SessionEventLogReadParams.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "types");
+            return new SessionEventLogReadParams(WireJson.readProperty(context, tree, "sessionId", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "cursor", new com.fasterxml.jackson.core.type.TypeReference<String>() {}), WireJson.readProperty(context, tree, "view", new com.fasterxml.jackson.core.type.TypeReference<EventsReadView>() {}), WireJson.readProperty(context, tree, "max", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "waitMs", new com.fasterxml.jackson.core.type.TypeReference<Long>() {}), WireJson.readProperty(context, tree, "types", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), WireJson.readProperty(context, tree, "agentScope", new com.fasterxml.jackson.core.type.TypeReference<EventsAgentScope>() {}), WireJson.readProperty(context, tree, "agentIds", new com.fasterxml.jackson.core.type.TypeReference<List<String>>() {}), WireJson.readProperty(context, tree, "direction", new com.fasterxml.jackson.core.type.TypeReference<EventsReadDirection>() {}), WireJson.readProperty(context, tree, "includeEphemeral", new com.fasterxml.jackson.core.type.TypeReference<Boolean>() {}), WireJson.readProperty(context, tree, "binaryReferences", new com.fasterxml.jackson.core.type.TypeReference<EventsBinaryReferences>() {}), $explicitNulls);
         }
     }
 }

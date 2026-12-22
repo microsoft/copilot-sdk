@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 final class SessionConnectorsGitHubCliAuthorizationApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ final class SessionConnectorsGitHubCliAuthorizationApi {
      */
     @CopilotExperimental
     CompletableFuture<ConnectorGitHubCliAuthorizationBegun> begin(SessionConnectorsGitHubCliAuthorizationBeginParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.connectors.gitHubCliAuthorization.begin", _p, ConnectorGitHubCliAuthorizationBegun.class);
+        return caller.invoke("session.connectors.gitHubCliAuthorization.begin", RpcMapper.sessionParams(params, this.sessionId), ConnectorGitHubCliAuthorizationBegun.class);
     }
 
     /**
@@ -56,9 +52,7 @@ final class SessionConnectorsGitHubCliAuthorizationApi {
      */
     @CopilotExperimental
     CompletableFuture<ConnectorGitHubCliAuthorizationOutput> readOutput(SessionConnectorsGitHubCliAuthorizationReadOutputParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.connectors.gitHubCliAuthorization.readOutput", _p, ConnectorGitHubCliAuthorizationOutput.class);
+        return caller.invoke("session.connectors.gitHubCliAuthorization.readOutput", RpcMapper.sessionParams(params, this.sessionId), ConnectorGitHubCliAuthorizationOutput.class);
     }
 
     /**
@@ -72,9 +66,7 @@ final class SessionConnectorsGitHubCliAuthorizationApi {
      */
     @CopilotExperimental
     CompletableFuture<SessionAuthState> complete(SessionConnectorsGitHubCliAuthorizationCompleteParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.connectors.gitHubCliAuthorization.complete", _p, SessionAuthState.class);
+        return caller.invoke("session.connectors.gitHubCliAuthorization.complete", RpcMapper.sessionParams(params, this.sessionId), SessionAuthState.class);
     }
 
     /**
@@ -88,9 +80,7 @@ final class SessionConnectorsGitHubCliAuthorizationApi {
      */
     @CopilotExperimental
     CompletableFuture<Void> apply(SessionConnectorsGitHubCliAuthorizationApplyParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.connectors.gitHubCliAuthorization.apply", _p, Void.class);
+        return caller.invoke("session.connectors.gitHubCliAuthorization.apply", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -104,9 +94,7 @@ final class SessionConnectorsGitHubCliAuthorizationApi {
      */
     @CopilotExperimental
     CompletableFuture<Void> cancel(SessionConnectorsGitHubCliAuthorizationCancelParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.connectors.gitHubCliAuthorization.cancel", _p, Void.class);
+        return caller.invoke("session.connectors.gitHubCliAuthorization.cancel", RpcMapper.sessionParams(params, this.sessionId), Void.class);
     }
 
     /**
@@ -124,9 +112,7 @@ final class SessionConnectorsGitHubCliAuthorizationApi {
      */
     @CopilotExperimental
     CompletableFuture<SessionAuthState> abandon(SessionConnectorsGitHubCliAuthorizationAbandonParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.connectors.gitHubCliAuthorization.abandon", _p, SessionAuthState.class);
+        return caller.invoke("session.connectors.gitHubCliAuthorization.abandon", RpcMapper.sessionParams(params, this.sessionId), SessionAuthState.class);
     }
 
 }

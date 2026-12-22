@@ -14,14 +14,58 @@ use copilot_sdk::session_events::{AssistantTurnStartData, RecommendedAutoTier};
 use copilot_sdk::{AutoTier, Error};
 
 #[test]
-fn account_quota_preserves_the_published_request_literal() {
+fn account_quota_and_event_quota_share_typed_provider_details() {
+    use copilot_sdk::rpc::{AccountGetQuotaResult, Quota, QuotaDetails};
+
+    let account: AccountGetQuotaResult = serde_json::from_value(serde_json::json!({
+        "meters": [], "quotaSnapshots": {},
+        "details": {"provider": "copilot", "snapshots": {"weekly": {
+            "remainingPercentage": 65, "entitlementRequests": 100, "usedRequests": 35,
+            "isUnlimitedEntitlement": false, "usageAllowedWithExhaustedQuota": false,
+            "overage": 0, "overageAllowedWithExhaustedQuota": false
+        }}}
+    }))
+    .unwrap();
+    let Some(QuotaDetails::Copilot(details)) = account.details else {
+        panic!("expected Copilot quota: {:?}", account.details);
+    };
+    assert_eq!(details.snapshots["weekly"].remaining_percentage, 65.0);
+
+    let quota: Quota = serde_json::from_value(serde_json::json!({
+        "meters": [],
+        "details": {
+            "provider": "m365", "providerId": "work",
+            "snapshot": {"entitledQuantity": null, "availableQuantity": 0},
+            "admission": {"accessState": "denied", "hasQuota": false, "reason": null}
+        }
+    }))
+    .unwrap();
+    let encoded = serde_json::to_value(&quota).unwrap();
+    assert_eq!(
+        encoded["details"]["snapshot"],
+        serde_json::json!({"entitledQuantity": null, "availableQuantity": 0})
+    );
+    assert_eq!(
+        encoded["details"]["admission"],
+        serde_json::json!({"accessState": "denied", "hasQuota": false, "reason": null})
+    );
+    let Some(QuotaDetails::M365(details)) = quota.details else {
+        panic!("expected Microsoft 365 quota: {:?}", quota.details);
+    };
+    assert_eq!(
+        details.admission.unwrap().access_state.as_deref(),
+        Some("denied")
+    );
+}
+
+#[test]
+fn account_quota_supports_explicit_tokens_and_saved_accounts() {
     let request = AccountGetQuotaRequest {
         git_hub_token: Some("token".into()),
-        selection_id: Some("credential".into()),
     };
     assert_eq!(
         serde_json::to_value(request).unwrap(),
-        serde_json::json!({"gitHubToken": "token", "selectionId": "credential"}),
+        serde_json::json!({"gitHubToken": "token"}),
     );
     assert_eq!(
         serde_json::to_value(AccountGetQuotaOptions::new().account_id("saved-account")).unwrap(),

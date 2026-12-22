@@ -29,9 +29,6 @@ public enum HookOrigin {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static HookOrigin fromValue(String value) {
-        for (HookOrigin v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown HookOrigin value: " + value);
+        return WireJson.enumValue(values(), HookOrigin::getValue, value, "HookOrigin");
     }
 }

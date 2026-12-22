@@ -25,9 +25,6 @@ public enum SessionsOpenHandoffTaskType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionsOpenHandoffTaskType fromValue(String value) {
-        for (SessionsOpenHandoffTaskType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionsOpenHandoffTaskType value: " + value);
+        return WireJson.enumValue(values(), SessionsOpenHandoffTaskType::getValue, value, "SessionsOpenHandoffTaskType");
     }
 }

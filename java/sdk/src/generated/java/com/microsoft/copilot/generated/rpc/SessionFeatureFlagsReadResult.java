@@ -141,18 +141,9 @@ public record SessionFeatureFlagsReadResult(
         @Override
         public SessionFeatureFlagsReadResult deserialize(com.fasterxml.jackson.core.JsonParser parser,
                 com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
-            com.fasterxml.jackson.databind.JsonNode tree = context.readTree(parser);
-            if (!tree.isObject()) return context.reportInputMismatch(SessionFeatureFlagsReadResult.class, "Expected a JSON object");
-            java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
-            if (tree.has("displayState") && tree.get("displayState").isNull()) $explicitNulls.add("displayState");
-            return new SessionFeatureFlagsReadResult(readProperty(context, tree, "snapshot", new com.fasterxml.jackson.core.type.TypeReference<FeatureFlagServiceSnapshot>() {}), readProperty(context, tree, "flags", new com.fasterxml.jackson.core.type.TypeReference<Map<String, Boolean>>() {}), readProperty(context, tree, "overrides", new com.fasterxml.jackson.core.type.TypeReference<List<Boolean>>() {}), readProperty(context, tree, "displayState", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), $explicitNulls);
-        }
-
-        private static <T> T readProperty(com.fasterxml.jackson.databind.DeserializationContext context,
-                com.fasterxml.jackson.databind.JsonNode tree, String name,
-                com.fasterxml.jackson.core.type.TypeReference<T> type) throws java.io.IOException {
-            if (!tree.has(name)) return null;
-            return context.readTreeAsValue(tree.get(name), context.getTypeFactory().constructType(type));
+            var tree = WireJson.readObject(parser, context, SessionFeatureFlagsReadResult.class);
+            var $explicitNulls = WireJson.explicitNulls(tree, "displayState");
+            return new SessionFeatureFlagsReadResult(WireJson.readProperty(context, tree, "snapshot", new com.fasterxml.jackson.core.type.TypeReference<FeatureFlagServiceSnapshot>() {}), WireJson.readProperty(context, tree, "flags", new com.fasterxml.jackson.core.type.TypeReference<Map<String, Boolean>>() {}), WireJson.readProperty(context, tree, "overrides", new com.fasterxml.jackson.core.type.TypeReference<List<Boolean>>() {}), WireJson.readProperty(context, tree, "displayState", new com.fasterxml.jackson.core.type.TypeReference<Object>() {}), $explicitNulls);
         }
     }
 }

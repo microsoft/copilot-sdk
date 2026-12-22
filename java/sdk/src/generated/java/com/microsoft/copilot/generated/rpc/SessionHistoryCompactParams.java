@@ -46,10 +46,7 @@ public record SessionHistoryCompactParams(
         public String getValue() { return value; }
         @com.fasterxml.jackson.annotation.JsonCreator
         public static SessionHistoryCompactParamsTrigger fromValue(String value) {
-            for (SessionHistoryCompactParamsTrigger v : values()) {
-                if (v.value.equals(value)) return v;
-            }
-            throw new IllegalArgumentException("Unknown SessionHistoryCompactParamsTrigger value: " + value);
+            return WireJson.enumValue(values(), SessionHistoryCompactParamsTrigger::getValue, value, "SessionHistoryCompactParamsTrigger");
         }
     }
 

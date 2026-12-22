@@ -31,9 +31,6 @@ public enum ExtensionsLoadedExtensionSource {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ExtensionsLoadedExtensionSource fromValue(String value) {
-        for (ExtensionsLoadedExtensionSource v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ExtensionsLoadedExtensionSource value: " + value);
+        return WireJson.enumValue(values(), ExtensionsLoadedExtensionSource::getValue, value, "ExtensionsLoadedExtensionSource");
     }
 }

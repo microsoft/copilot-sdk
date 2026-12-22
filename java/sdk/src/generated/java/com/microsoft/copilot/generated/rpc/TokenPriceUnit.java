@@ -30,9 +30,6 @@ public enum TokenPriceUnit {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static TokenPriceUnit fromValue(String value) {
-        for (TokenPriceUnit v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown TokenPriceUnit value: " + value);
+        return WireJson.enumValue(values(), TokenPriceUnit::getValue, value, "TokenPriceUnit");
     }
 }

@@ -11,7 +11,7 @@
 #![allow(dead_code)]
 
 use super::api_types::{rpc_methods::*, *};
-use super::session_events::{SessionMode, UsageGetMetricsResult};
+use super::session_events::{Quota, SessionMode, UsageGetMetricsResult};
 use crate::session::SessionRpcTarget;
 use crate::{Client, Error};
 
@@ -578,6 +578,7 @@ pub const SESSION_METHOD_PATHS: &[(&str, &[&str])] = &[
     ("session.account.lastErrors", &["account", "lastErrors"]),
     ("session.account.setActive", &["account", "setActive"]),
     ("session.account.logout", &["account", "logout"]),
+    ("session.account.getQuota", &["account", "getQuota"]),
     ("session.debug.collectLogs", &["debug", "collectLogs"]),
     ("session.canvas.list", &["canvas", "list"]),
     ("session.canvas.listOpen", &["canvas", "listOpen"]),
@@ -1376,9 +1377,6 @@ pub const SESSION_METHOD_PATHS: &[(&str, &[&str])] = &[
     ("session.queue.process", &["queue", "process"]),
     ("session.usage.getMetrics", &["usage", "getMetrics"]),
     ("session.usage.setCodeChanges", &["usage", "setCodeChanges"]),
-    ("session.quota.get", &["quota", "get"]),
-    ("session.quota.refresh", &["quota", "refresh"]),
-    ("session.quota.takeWarnings", &["quota", "takeWarnings"]),
     (
         "session.limitPrediction.predict",
         &["limitPrediction", "predict"],
@@ -1970,13 +1968,13 @@ impl<'a> ClientRpcAccount<'a> {
         call_client(self.client, ACCOUNT_LOGINPROCESS, params).await
     }
 
-    /// Gets Copilot quota usage for the current or opaquely selected authenticated user.
+    /// Gets quota for the connection's default account, a saved account, or an explicit GitHub token.
     ///
     /// Wire method: `account.getQuota`.
     ///
     /// # Returns
     ///
-    /// Quota usage snapshots for the resolved user, keyed by quota type.
+    /// Quota for the current or selected account.
     ///
     /// <div class="warning">
     ///
@@ -1989,17 +1987,17 @@ impl<'a> ClientRpcAccount<'a> {
         call_client(self.client, ACCOUNT_GETQUOTA, EmptyParams {}).await
     }
 
-    /// Gets Copilot quota usage for the current or opaquely selected authenticated user.
+    /// Gets quota for the connection's default account, a saved account, or an explicit GitHub token.
     ///
     /// Wire method: `account.getQuota`.
     ///
     /// # Parameters
     ///
-    /// * `params` - Account, credential selector, or GitHub token used to look up quota. When omitted, the current account is used.
+    /// * `params` - Select a saved account or supply a GitHub token. Omit both for the connection's default account.
     ///
     /// # Returns
     ///
-    /// Quota usage snapshots for the resolved user, keyed by quota type.
+    /// Quota for the current or selected account.
     ///
     /// <div class="warning">
     ///
@@ -2015,17 +2013,17 @@ impl<'a> ClientRpcAccount<'a> {
         call_client(self.client, ACCOUNT_GETQUOTA, params).await
     }
 
-    /// Gets Copilot quota usage for the current or opaquely selected authenticated user.
+    /// Gets quota for the connection's default account, a saved account, or an explicit GitHub token.
     ///
     /// Wire method: `account.getQuota`.
     ///
     /// # Parameters
     ///
-    /// * `params` - Account, credential selector, or GitHub token used to look up quota. When omitted, the current account is used.
+    /// * `params` - Select a saved account or supply a GitHub token. Omit both for the connection's default account.
     ///
     /// # Returns
     ///
-    /// Quota usage snapshots for the resolved user, keyed by quota type.
+    /// Quota for the current or selected account.
     ///
     /// <div class="warning">
     ///
@@ -17537,13 +17535,6 @@ impl<'a> SessionRpc<'a> {
         }
     }
 
-    /// `session.quota.*` sub-namespace.
-    pub fn quota(&self) -> SessionRpcQuota<'a> {
-        SessionRpcQuota {
-            session: self.session,
-        }
-    }
-
     /// `session.remote.*` sub-namespace.
     pub fn remote(&self) -> SessionRpcRemote<'a> {
         SessionRpcRemote {
@@ -18150,6 +18141,51 @@ impl<'a> SessionRpcAccount<'a> {
         call_session(self.session, SESSION_ACCOUNT_LOGOUT, EmptyParams {})
             .await
             .map(|_: serde::de::IgnoredAny| ())
+    }
+
+    /// Gets quota for the session's current inference account, including credentials owned by the session.
+    ///
+    /// Wire method: `session.account.getQuota`.
+    ///
+    /// # Returns
+    ///
+    /// Current account quota, including the latest available readings from the provider.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This API is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases. Pin both the
+    /// SDK and CLI versions if your code depends on it.
+    ///
+    /// </div>
+    pub async fn get_quota(&self) -> Result<Quota, Error> {
+        call_session(self.session, SESSION_ACCOUNT_GETQUOTA, EmptyParams {}).await
+    }
+
+    /// Gets quota for the session's current inference account, including credentials owned by the session.
+    ///
+    /// Wire method: `session.account.getQuota`.
+    ///
+    /// # Parameters
+    ///
+    /// * `params` - Read quota using the session's current account.
+    ///
+    /// # Returns
+    ///
+    /// Current account quota, including the latest available readings from the provider.
+    ///
+    /// <div class="warning">
+    ///
+    /// **Experimental.** This API is part of an experimental wire-protocol surface
+    /// and may change or be removed in future SDK or CLI releases. Pin both the
+    /// SDK and CLI versions if your code depends on it.
+    ///
+    /// </div>
+    pub async fn get_quota_with_params(
+        &self,
+        params: SessionAccountGetQuotaRequest,
+    ) -> Result<Quota, Error> {
+        call_session(self.session, SESSION_ACCOUNT_GETQUOTA, params).await
     }
 }
 
@@ -28271,71 +28307,6 @@ impl<'a> SessionRpcQueue<'a> {
         call_session(self.session, SESSION_QUEUE_PROCESS, EmptyParams {})
             .await
             .map(|_: serde::de::IgnoredAny| ())
-    }
-}
-
-/// `session.quota.*` RPCs.
-#[derive(Clone, Copy)]
-pub struct SessionRpcQuota<'a> {
-    pub(crate) session: &'a dyn SessionRpcTarget,
-}
-
-impl<'a> SessionRpcQuota<'a> {
-    /// Gets the session's current quota and account projection without making a network request.
-    ///
-    /// Wire method: `session.quota.get`.
-    ///
-    /// # Returns
-    ///
-    /// The incumbent session-owned quota and account projection.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub async fn get(&self) -> Result<SessionQuotaProjection, Error> {
-        call_session(self.session, SESSION_QUOTA_GET, EmptyParams {}).await
-    }
-
-    /// Refreshes the session's provider model catalog bypassing its cache, folds quota snapshots into session state, and returns the updated projection. Failures leave the last known quota intact.
-    ///
-    /// Wire method: `session.quota.refresh`.
-    ///
-    /// # Returns
-    ///
-    /// The incumbent session-owned quota and account projection.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub async fn refresh(&self) -> Result<SessionQuotaProjection, Error> {
-        call_session(self.session, SESSION_QUOTA_REFRESH, EmptyParams {}).await
-    }
-
-    /// Returns and clears the session's pending quota warnings. Reading or refreshing quota does not drain warnings.
-    ///
-    /// Wire method: `session.quota.takeWarnings`.
-    ///
-    /// # Returns
-    ///
-    /// Pending warnings returned and cleared by session.quota.takeWarnings.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub async fn take_warnings(&self) -> Result<QuotaTakeWarningsResult, Error> {
-        call_session(self.session, SESSION_QUOTA_TAKEWARNINGS, EmptyParams {}).await
     }
 }
 

@@ -27,9 +27,6 @@ public enum TaskCompletionOutcome {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static TaskCompletionOutcome fromValue(String value) {
-        for (TaskCompletionOutcome v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown TaskCompletionOutcome value: " + value);
+        return WireJson.enumValue(values(), TaskCompletionOutcome::getValue, value, "TaskCompletionOutcome");
     }
 }

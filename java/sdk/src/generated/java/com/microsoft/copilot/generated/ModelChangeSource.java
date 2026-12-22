@@ -47,9 +47,6 @@ public enum ModelChangeSource {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ModelChangeSource fromValue(String value) {
-        for (ModelChangeSource v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ModelChangeSource value: " + value);
+        return WireJson.enumValue(values(), ModelChangeSource::getValue, value, "ModelChangeSource");
     }
 }

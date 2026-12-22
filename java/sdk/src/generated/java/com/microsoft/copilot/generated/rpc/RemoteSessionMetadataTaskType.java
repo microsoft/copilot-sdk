@@ -25,9 +25,6 @@ public enum RemoteSessionMetadataTaskType {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static RemoteSessionMetadataTaskType fromValue(String value) {
-        for (RemoteSessionMetadataTaskType v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown RemoteSessionMetadataTaskType value: " + value);
+        return WireJson.enumValue(values(), RemoteSessionMetadataTaskType::getValue, value, "RemoteSessionMetadataTaskType");
     }
 }

@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionPermissionsFolderTrustApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -40,9 +38,7 @@ public final class SessionPermissionsFolderTrustApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPermissionsFolderTrustIsTrustedResult> isTrusted(SessionPermissionsFolderTrustIsTrustedParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.folderTrust.isTrusted", _p, SessionPermissionsFolderTrustIsTrustedResult.class);
+        return caller.invoke("session.permissions.folderTrust.isTrusted", RpcMapper.sessionParams(params, this.sessionId), SessionPermissionsFolderTrustIsTrustedResult.class);
     }
 
     /**
@@ -56,9 +52,7 @@ public final class SessionPermissionsFolderTrustApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPermissionsFolderTrustAddSessionTrustedResult> addSessionTrusted(SessionPermissionsFolderTrustAddSessionTrustedParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.folderTrust.addSessionTrusted", _p, SessionPermissionsFolderTrustAddSessionTrustedResult.class);
+        return caller.invoke("session.permissions.folderTrust.addSessionTrusted", RpcMapper.sessionParams(params, this.sessionId), SessionPermissionsFolderTrustAddSessionTrustedResult.class);
     }
 
     /**
@@ -72,9 +66,7 @@ public final class SessionPermissionsFolderTrustApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPermissionsFolderTrustAddTrustedResult> addTrusted(SessionPermissionsFolderTrustAddTrustedParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.folderTrust.addTrusted", _p, SessionPermissionsFolderTrustAddTrustedResult.class);
+        return caller.invoke("session.permissions.folderTrust.addTrusted", RpcMapper.sessionParams(params, this.sessionId), SessionPermissionsFolderTrustAddTrustedResult.class);
     }
 
 }

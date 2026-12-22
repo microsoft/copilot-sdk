@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionPluginsMarketplacesApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -51,9 +49,7 @@ public final class SessionPluginsMarketplacesApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPluginsMarketplacesAddResult> add(SessionPluginsMarketplacesAddParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.plugins.marketplaces.add", _p, SessionPluginsMarketplacesAddResult.class);
+        return caller.invoke("session.plugins.marketplaces.add", RpcMapper.sessionParams(params, this.sessionId), SessionPluginsMarketplacesAddResult.class);
     }
 
     /**
@@ -67,9 +63,7 @@ public final class SessionPluginsMarketplacesApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPluginsMarketplacesRemoveResult> remove(SessionPluginsMarketplacesRemoveParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.plugins.marketplaces.remove", _p, SessionPluginsMarketplacesRemoveResult.class);
+        return caller.invoke("session.plugins.marketplaces.remove", RpcMapper.sessionParams(params, this.sessionId), SessionPluginsMarketplacesRemoveResult.class);
     }
 
     /**
@@ -83,9 +77,7 @@ public final class SessionPluginsMarketplacesApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPluginsMarketplacesBrowseResult> browse(SessionPluginsMarketplacesBrowseParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.plugins.marketplaces.browse", _p, SessionPluginsMarketplacesBrowseResult.class);
+        return caller.invoke("session.plugins.marketplaces.browse", RpcMapper.sessionParams(params, this.sessionId), SessionPluginsMarketplacesBrowseResult.class);
     }
 
     /**
@@ -112,9 +104,7 @@ public final class SessionPluginsMarketplacesApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPluginsMarketplacesRefreshResult> refresh(SessionPluginsMarketplacesRefreshParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = params == null ? MAPPER.createObjectNode() : MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.plugins.marketplaces.refresh", _p, SessionPluginsMarketplacesRefreshResult.class);
+        return caller.invoke("session.plugins.marketplaces.refresh", RpcMapper.optionalSessionParams(params, this.sessionId), SessionPluginsMarketplacesRefreshResult.class);
     }
 
     /**
@@ -128,9 +118,7 @@ public final class SessionPluginsMarketplacesApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPluginsMarketplacesSearchResult> search(SessionPluginsMarketplacesSearchParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.plugins.marketplaces.search", _p, SessionPluginsMarketplacesSearchResult.class);
+        return caller.invoke("session.plugins.marketplaces.search", RpcMapper.sessionParams(params, this.sessionId), SessionPluginsMarketplacesSearchResult.class);
     }
 
     /**
@@ -144,9 +132,7 @@ public final class SessionPluginsMarketplacesApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPluginsMarketplacesCheckUpdateResult> checkUpdate(SessionPluginsMarketplacesCheckUpdateParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.plugins.marketplaces.checkUpdate", _p, SessionPluginsMarketplacesCheckUpdateResult.class);
+        return caller.invoke("session.plugins.marketplaces.checkUpdate", RpcMapper.sessionParams(params, this.sessionId), SessionPluginsMarketplacesCheckUpdateResult.class);
     }
 
 }

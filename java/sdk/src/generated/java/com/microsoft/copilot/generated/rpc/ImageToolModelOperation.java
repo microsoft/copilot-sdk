@@ -25,9 +25,6 @@ public enum ImageToolModelOperation {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ImageToolModelOperation fromValue(String value) {
-        for (ImageToolModelOperation v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ImageToolModelOperation value: " + value);
+        return WireJson.enumValue(values(), ImageToolModelOperation::getValue, value, "ImageToolModelOperation");
     }
 }

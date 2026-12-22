@@ -29,9 +29,6 @@ enum ManagedSettingsLogLevel {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ManagedSettingsLogLevel fromValue(String value) {
-        for (ManagedSettingsLogLevel v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ManagedSettingsLogLevel value: " + value);
+        return WireJson.enumValue(values(), ManagedSettingsLogLevel::getValue, value, "ManagedSettingsLogLevel");
     }
 }

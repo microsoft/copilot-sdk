@@ -25,9 +25,6 @@ public enum PluginInstallationMcpTransport {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static PluginInstallationMcpTransport fromValue(String value) {
-        for (PluginInstallationMcpTransport v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown PluginInstallationMcpTransport value: " + value);
+        return WireJson.enumValue(values(), PluginInstallationMcpTransport::getValue, value, "PluginInstallationMcpTransport");
     }
 }

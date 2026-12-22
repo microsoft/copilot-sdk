@@ -33,9 +33,6 @@ public enum PermissionRecoveryAttemptDisposition {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static PermissionRecoveryAttemptDisposition fromValue(String value) {
-        for (PermissionRecoveryAttemptDisposition v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown PermissionRecoveryAttemptDisposition value: " + value);
+        return WireJson.enumValue(values(), PermissionRecoveryAttemptDisposition::getValue, value, "PermissionRecoveryAttemptDisposition");
     }
 }

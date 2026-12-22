@@ -11,10 +11,13 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.microsoft.copilot.CopilotExperimental;
+import com.microsoft.copilot.generated.QuotaDetails;
+import com.microsoft.copilot.generated.QuotaMeter;
+import java.util.List;
 import java.util.Map;
 
 /**
- * Quota usage snapshots for the resolved user, keyed by quota type.
+ * Quota for the current or selected account.
  *
  * @apiNote This method is experimental and may change in a future version.
  * @since 1.0.0
@@ -24,7 +27,12 @@ import java.util.Map;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record AccountGetQuotaResult(
-    /** Quota snapshots keyed by type (e.g., chat, completions, premium_interactions) */
+    /** Known allowances. An empty list does not imply exhaustion. */
+    @JsonProperty("meters") List<QuotaMeter> meters,
+    /** Provider-specific information, omitted when no readings are available. */
+    @JsonProperty("details") QuotaDetails details,
+    /** Deprecated: use meters for allowances or details.snapshots for GitHub Copilot budgets. This map contains only monthly Copilot snapshots. */
+    @Deprecated
     @JsonProperty("quotaSnapshots") Map<String, AccountQuotaSnapshot> quotaSnapshots
 ) {
 
@@ -47,7 +55,31 @@ public record AccountGetQuotaResult(
      */
     public static final class Builder {
         private Builder() {}
+        private List<QuotaMeter> meters;
+        private QuotaDetails details;
         private Map<String, AccountQuotaSnapshot> quotaSnapshots;
+
+        /**
+         * Sets the {@code meters} property.
+         * @param value the property value
+         * @return this builder
+         * @since 2.0.0
+         */
+        public Builder meters(List<QuotaMeter> value) {
+            this.meters = value;
+            return this;
+        }
+
+        /**
+         * Sets the {@code details} property.
+         * @param value the property value
+         * @return this builder
+         * @since 2.0.0
+         */
+        public Builder details(QuotaDetails value) {
+            this.details = value;
+            return this;
+        }
 
         /**
          * Sets the {@code quotaSnapshots} property.
@@ -67,8 +99,9 @@ public record AccountGetQuotaResult(
          * @since 2.0.0
          */
         public AccountGetQuotaResult build() {
+            if (meters == null) throw new IllegalStateException("Missing required property: meters");
             if (quotaSnapshots == null) throw new IllegalStateException("Missing required property: quotaSnapshots");
-            return new AccountGetQuotaResult(quotaSnapshots);
+            return new AccountGetQuotaResult(meters, details, quotaSnapshots);
         }
     }
 }

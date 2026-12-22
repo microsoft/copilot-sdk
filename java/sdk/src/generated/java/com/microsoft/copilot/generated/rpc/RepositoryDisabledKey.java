@@ -25,9 +25,6 @@ enum RepositoryDisabledKey {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static RepositoryDisabledKey fromValue(String value) {
-        for (RepositoryDisabledKey v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown RepositoryDisabledKey value: " + value);
+        return WireJson.enumValue(values(), RepositoryDisabledKey::getValue, value, "RepositoryDisabledKey");
     }
 }

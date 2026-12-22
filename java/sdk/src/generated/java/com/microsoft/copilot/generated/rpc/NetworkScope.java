@@ -25,9 +25,6 @@ public enum NetworkScope {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static NetworkScope fromValue(String value) {
-        for (NetworkScope v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown NetworkScope value: " + value);
+        return WireJson.enumValue(values(), NetworkScope::getValue, value, "NetworkScope");
     }
 }

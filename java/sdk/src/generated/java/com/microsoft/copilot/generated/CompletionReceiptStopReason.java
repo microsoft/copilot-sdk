@@ -27,9 +27,6 @@ public enum CompletionReceiptStopReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CompletionReceiptStopReason fromValue(String value) {
-        for (CompletionReceiptStopReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CompletionReceiptStopReason value: " + value);
+        return WireJson.enumValue(values(), CompletionReceiptStopReason::getValue, value, "CompletionReceiptStopReason");
     }
 }

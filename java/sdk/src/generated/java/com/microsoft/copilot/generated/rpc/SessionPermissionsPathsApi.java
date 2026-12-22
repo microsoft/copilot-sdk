@@ -18,8 +18,6 @@ import java.util.concurrent.CompletableFuture;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 public final class SessionPermissionsPathsApi {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = RpcMapper.INSTANCE;
-
     private final RpcCaller caller;
     private final String sessionId;
 
@@ -51,9 +49,7 @@ public final class SessionPermissionsPathsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPermissionsPathsAddResult> add(SessionPermissionsPathsAddParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.paths.add", _p, SessionPermissionsPathsAddResult.class);
+        return caller.invoke("session.permissions.paths.add", RpcMapper.sessionParams(params, this.sessionId), SessionPermissionsPathsAddResult.class);
     }
 
     /**
@@ -67,9 +63,7 @@ public final class SessionPermissionsPathsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPermissionsPathsUpdatePrimaryResult> updatePrimary(SessionPermissionsPathsUpdatePrimaryParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.paths.updatePrimary", _p, SessionPermissionsPathsUpdatePrimaryResult.class);
+        return caller.invoke("session.permissions.paths.updatePrimary", RpcMapper.sessionParams(params, this.sessionId), SessionPermissionsPathsUpdatePrimaryResult.class);
     }
 
     /**
@@ -83,9 +77,7 @@ public final class SessionPermissionsPathsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPermissionsPathsIsPathWithinAllowedDirectoriesResult> isPathWithinAllowedDirectories(SessionPermissionsPathsIsPathWithinAllowedDirectoriesParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.paths.isPathWithinAllowedDirectories", _p, SessionPermissionsPathsIsPathWithinAllowedDirectoriesResult.class);
+        return caller.invoke("session.permissions.paths.isPathWithinAllowedDirectories", RpcMapper.sessionParams(params, this.sessionId), SessionPermissionsPathsIsPathWithinAllowedDirectoriesResult.class);
     }
 
     /**
@@ -99,9 +91,7 @@ public final class SessionPermissionsPathsApi {
      */
     @CopilotExperimental
     public CompletableFuture<SessionPermissionsPathsIsPathWithinWorkspaceResult> isPathWithinWorkspace(SessionPermissionsPathsIsPathWithinWorkspaceParams params) {
-        com.fasterxml.jackson.databind.node.ObjectNode _p = MAPPER.valueToTree(params);
-        _p.put("sessionId", this.sessionId);
-        return caller.invoke("session.permissions.paths.isPathWithinWorkspace", _p, SessionPermissionsPathsIsPathWithinWorkspaceResult.class);
+        return caller.invoke("session.permissions.paths.isPathWithinWorkspace", RpcMapper.sessionParams(params, this.sessionId), SessionPermissionsPathsIsPathWithinWorkspaceResult.class);
     }
 
 }

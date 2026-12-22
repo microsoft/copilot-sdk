@@ -25,9 +25,6 @@ public enum SessionOpenOptionsAdditionalContentExclusionPolicyScope {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static SessionOpenOptionsAdditionalContentExclusionPolicyScope fromValue(String value) {
-        for (SessionOpenOptionsAdditionalContentExclusionPolicyScope v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown SessionOpenOptionsAdditionalContentExclusionPolicyScope value: " + value);
+        return WireJson.enumValue(values(), SessionOpenOptionsAdditionalContentExclusionPolicyScope::getValue, value, "SessionOpenOptionsAdditionalContentExclusionPolicyScope");
     }
 }

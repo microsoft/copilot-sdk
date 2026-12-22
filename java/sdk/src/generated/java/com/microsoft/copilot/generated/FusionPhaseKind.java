@@ -40,9 +40,6 @@ public enum FusionPhaseKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static FusionPhaseKind fromValue(String value) {
-        for (FusionPhaseKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown FusionPhaseKind value: " + value);
+        return WireJson.enumValue(values(), FusionPhaseKind::getValue, value, "FusionPhaseKind");
     }
 }

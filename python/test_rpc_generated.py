@@ -60,6 +60,7 @@ from copilot.rpc import (
     AccountGetQuotaRequest,
     AccountLogoutRequest,
     AuthInfoType,
+    AuthValidationError,
     AutopilotObjectiveState,
     AutopilotObjectiveStatus,
     BuiltinToolInputSchemaType,
@@ -90,7 +91,7 @@ from copilot.rpc import (
     PendingPermissionRequest,
     QueuedCommandHandled,
     QueuedCommandNotHandled,
-    QuotaWarningProjection,
+    QuotaCachePolicy,
     RemoteControlStatusOff,
     RemoteControlStatusResult,
     RemoteSessionMetadataValue,
@@ -380,9 +381,9 @@ def test_omitted_scalars_skip_conversion_but_present_values_are_validated(monkey
     monkeypatch.setattr(generated_rpc, "from_str", encode)
     assert AccountGetQuotaRequest().to_dict() == {}
     encode.assert_not_called()
-    request = AccountGetQuotaRequest.from_dict({"selectionId": "account"})
-    assert request.to_dict() == {"selectionId": "account"}
-    monkeypatch.setattr(request, "selection_id", False)
+    request = AccountGetQuotaRequest.from_dict({"accountId": "account"})
+    assert request.to_dict() == {"accountId": "account"}
+    monkeypatch.setattr(request, "account_id", False)
     with pytest.raises(AssertionError):
         request.to_dict()
 
@@ -1303,29 +1304,24 @@ async def test_session_usage_get_metrics_deserializes_shared_event_type():
     )
 
 
-async def test_quota_warnings_deserialize_records_and_empty_lists():
+async def test_account_validation_errors_deserialize_records_and_empty_lists():
     payload = [
-        {
-            "warningType": "quota",
-            "message": "Usage is almost exhausted",
-            "url": "https://example.test",
-        },
-        {"warningType": "limit", "message": "A limit was reached"},
+        {"message": "Sign-in failed", "githubMessage": "Bad credentials"},
+        {"message": "Account unavailable"},
     ]
     client = Mock(request=AsyncMock(side_effect=[payload, []]))
-    api = SessionRpc(client, "quota-session").quota
+    api = SessionRpc(client, "auth-session").account
 
-    warnings = await api.take_warnings()
+    errors = await api.last_errors()
 
-    assert all(isinstance(warning, QuotaWarningProjection) for warning in warnings)
-    assert [warning.warning_type for warning in warnings] == ["quota", "limit"]
-    assert warnings[0].message == payload[0]["message"]
-    assert warnings[0].url == payload[0]["url"]
-    assert warnings[1].url is None
-    assert [warning.to_dict() for warning in warnings] == payload
-    assert await api.take_warnings() == []
+    assert all(isinstance(error, AuthValidationError) for error in errors)
+    assert [error.message for error in errors] == ["Sign-in failed", "Account unavailable"]
+    assert errors[0].github_message == payload[0]["githubMessage"]
+    assert errors[1].github_message is None
+    assert [error.to_dict() for error in errors] == payload
+    assert await api.last_errors() == []
     assert client.request.await_count == 2
-    client.request.assert_awaited_with("session.quota.takeWarnings", {"sessionId": "quota-session"})
+    client.request.assert_awaited_with("session.account.lastErrors", {"sessionId": "auth-session"})
 
 
 def test_customization_reload_outcome_preserves_future_enum_values():
@@ -1697,13 +1693,12 @@ def test_account_requests_keep_the_legacy_positional_selectors():
     assert AccountLogoutRequest(account_id="saved-account").to_dict() == {
         "accountId": "saved-account"
     }
-    assert AccountGetQuotaRequest("token", "credential").to_dict() == {
-        "gitHubToken": "token",
-        "selectionId": "credential",
-    }
+    assert AccountGetQuotaRequest("token").to_dict() == {"gitHubToken": "token"}
     assert AccountGetQuotaRequest(account_id="saved-account").to_dict() == {
         "accountId": "saved-account"
     }
+    cached = AccountGetQuotaRequest("token", cache_policy=QuotaCachePolicy.CACHE_ONLY)
+    assert cached.to_dict() == {"gitHubToken": "token", "cachePolicy": "cacheOnly"}
 
 
 def test_session_auth_status_preserves_its_positional_fields():

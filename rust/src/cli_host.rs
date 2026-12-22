@@ -200,7 +200,7 @@ pub fn rpc(client: &Client) -> crate::generated::cli_rpc::ClientRpc<'_> {
 
 /// Whether transport bootstrap needs a committed CLI extension launch provider.
 pub fn host_transport_opens_managed_session(request: &Value) -> Result<bool, Error> {
-    let request: CliHostTransportStartRequest = serde_json::from_value(request.clone())?;
+    let request: CliHostTransportStartRequest = serde::Deserialize::deserialize(request)?;
     Ok(request
         .bootstrap
         .is_some_and(|bootstrap| bootstrap.managed_session.is_some()))
@@ -219,7 +219,7 @@ pub async fn start_host_transport(
     request: Value,
     cancellation: tokio_util::sync::CancellationToken,
 ) -> Result<crate::rpc::HostTransportStartResult, Error> {
-    let _: CliHostTransportStartRequest = serde_json::from_value(request.clone())?;
+    let _: CliHostTransportStartRequest = serde::Deserialize::deserialize(&request)?;
     client.start_host_transport(request, cancellation).await
 }
 

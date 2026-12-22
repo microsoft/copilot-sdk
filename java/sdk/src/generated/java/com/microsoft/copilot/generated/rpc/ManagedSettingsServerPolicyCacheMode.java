@@ -29,9 +29,6 @@ enum ManagedSettingsServerPolicyCacheMode {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static ManagedSettingsServerPolicyCacheMode fromValue(String value) {
-        for (ManagedSettingsServerPolicyCacheMode v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown ManagedSettingsServerPolicyCacheMode value: " + value);
+        return WireJson.enumValue(values(), ManagedSettingsServerPolicyCacheMode::getValue, value, "ManagedSettingsServerPolicyCacheMode");
     }
 }

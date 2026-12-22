@@ -23,7 +23,7 @@ import com.microsoft.copilot.CopilotExperimental;
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record ProviderMonthlyUsage(
+record ProviderMonthlyUsage(
     /** Availability of monthly consumption. Missing or unavailable usage must never be interpreted as zero. */
     @JsonProperty("state") ProviderMonthlyUsageState state,
     /** Unit of consumedQuantity; independent of the parent observation's balance unit. */
@@ -44,7 +44,7 @@ public record ProviderMonthlyUsage(
      * Creates a record positionally.
      * Use {@link #builder()} for named construction.
      */
-    public ProviderMonthlyUsage {}
+    ProviderMonthlyUsage {}
 
     /**
      * Returns a named builder.

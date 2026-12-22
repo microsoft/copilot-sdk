@@ -25,9 +25,6 @@ public enum PermissionsConfigureAdditionalContentExclusionPolicyScope {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static PermissionsConfigureAdditionalContentExclusionPolicyScope fromValue(String value) {
-        for (PermissionsConfigureAdditionalContentExclusionPolicyScope v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown PermissionsConfigureAdditionalContentExclusionPolicyScope value: " + value);
+        return WireJson.enumValue(values(), PermissionsConfigureAdditionalContentExclusionPolicyScope::getValue, value, "PermissionsConfigureAdditionalContentExclusionPolicyScope");
     }
 }

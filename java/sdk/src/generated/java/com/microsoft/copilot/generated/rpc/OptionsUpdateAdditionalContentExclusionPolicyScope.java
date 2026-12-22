@@ -25,9 +25,6 @@ public enum OptionsUpdateAdditionalContentExclusionPolicyScope {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static OptionsUpdateAdditionalContentExclusionPolicyScope fromValue(String value) {
-        for (OptionsUpdateAdditionalContentExclusionPolicyScope v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown OptionsUpdateAdditionalContentExclusionPolicyScope value: " + value);
+        return WireJson.enumValue(values(), OptionsUpdateAdditionalContentExclusionPolicyScope::getValue, value, "OptionsUpdateAdditionalContentExclusionPolicyScope");
     }
 }

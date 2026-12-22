@@ -28,9 +28,6 @@ public enum FetchFileErrorKind {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static FetchFileErrorKind fromValue(String value) {
-        for (FetchFileErrorKind v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown FetchFileErrorKind value: " + value);
+        return WireJson.enumValue(values(), FetchFileErrorKind::getValue, value, "FetchFileErrorKind");
     }
 }

@@ -73,9 +73,6 @@ public enum CatalogReferenceInstallationFailureReason {
     public String getValue() { return value; }
     @com.fasterxml.jackson.annotation.JsonCreator
     public static CatalogReferenceInstallationFailureReason fromValue(String value) {
-        for (CatalogReferenceInstallationFailureReason v : values()) {
-            if (v.value.equals(value)) return v;
-        }
-        throw new IllegalArgumentException("Unknown CatalogReferenceInstallationFailureReason value: " + value);
+        return WireJson.enumValue(values(), CatalogReferenceInstallationFailureReason::getValue, value, "CatalogReferenceInstallationFailureReason");
     }
 }

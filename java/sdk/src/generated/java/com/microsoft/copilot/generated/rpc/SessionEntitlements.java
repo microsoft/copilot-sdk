@@ -10,37 +10,22 @@ package com.microsoft.copilot.generated.rpc;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.microsoft.copilot.CopilotExperimental;
-import java.util.List;
-import java.util.Map;
 
 /**
- * The incumbent session-owned quota and account projection.
+ * Billing and feature entitlements evaluated for this session's credentials and providers.
  *
- * @apiNote This method is experimental and may change in a future version.
  * @since 1.0.0
  */
-@CopilotExperimental
 @javax.annotation.processing.Generated("copilot-sdk-codegen")
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record SessionQuotaRefreshResult(
-    /** Known quota snapshots, keyed by the provider's quota type. */
-    @JsonProperty("snapshots") Map<String, SessionQuotaSnapshot> snapshots,
-    /** Provider-owned account quota state, including snapshots without numeric balances. */
-    @JsonProperty("providerQuotas") List<ProviderQuotaState> providerQuotas,
+record SessionEntitlements(
     /** Whether the account uses the free limited Copilot plan. */
     @JsonProperty("isFreeUser") Boolean isFreeUser,
     /** Whether the account uses token-based billing. */
     @JsonProperty("isTbbUser") Boolean isTbbUser,
     /** Resolved Copilot plan tier. */
     @JsonProperty("planTier") SessionQuotaPlanTier planTier,
-    /** Whether premium-request costs are billable. */
-    @JsonProperty("premiumRequestsBillable") Boolean premiumRequestsBillable,
-    /** Whether model cost columns should be shown. */
-    @JsonProperty("modelCostColumnVisible") Boolean modelCostColumnVisible,
-    /** Whether the account can delegate tasks to GitHub. */
-    @JsonProperty("delegateAvailable") Boolean delegateAvailable,
     /** Whether the account can sign up for Copilot Free. */
     @JsonProperty("canSignupForCopilotFree") Boolean canSignupForCopilotFree,
     /** Whether dynamic workflows are enabled for the active account. */
@@ -48,16 +33,14 @@ public record SessionQuotaRefreshResult(
     /** Whether dynamic workflows are visible under the session's feature flags. */
     @JsonProperty("dynamicWorkflowsUiVisible") Boolean dynamicWorkflowsUiVisible,
     /** Upgrade link for a free account. */
-    @JsonProperty("upgradeUrl") String upgradeUrl,
-    /** Existing delegation warning for a free account. */
-    @JsonProperty("delegateWarning") SessionQuotaDelegateWarning delegateWarning
+    @JsonProperty("upgradeUrl") String upgradeUrl
 ) {
 
     /**
      * Creates a record positionally.
      * Use {@link #builder()} for named construction.
      */
-    public SessionQuotaRefreshResult {}
+    SessionEntitlements {}
 
     /**
      * Returns a named builder.
@@ -72,41 +55,13 @@ public record SessionQuotaRefreshResult(
      */
     public static final class Builder {
         private Builder() {}
-        private Map<String, SessionQuotaSnapshot> snapshots;
-        private List<ProviderQuotaState> providerQuotas;
         private Boolean isFreeUser;
         private Boolean isTbbUser;
         private SessionQuotaPlanTier planTier;
-        private Boolean premiumRequestsBillable;
-        private Boolean modelCostColumnVisible;
-        private Boolean delegateAvailable;
         private Boolean canSignupForCopilotFree;
         private Boolean dynamicWorkflowsEnabled;
         private Boolean dynamicWorkflowsUiVisible;
         private String upgradeUrl;
-        private SessionQuotaDelegateWarning delegateWarning;
-
-        /**
-         * Sets the {@code snapshots} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
-         */
-        public Builder snapshots(Map<String, SessionQuotaSnapshot> value) {
-            this.snapshots = value;
-            return this;
-        }
-
-        /**
-         * Sets the {@code providerQuotas} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
-         */
-        public Builder providerQuotas(List<ProviderQuotaState> value) {
-            this.providerQuotas = value;
-            return this;
-        }
 
         /**
          * Sets the {@code isFreeUser} property.
@@ -138,39 +93,6 @@ public record SessionQuotaRefreshResult(
          */
         public Builder planTier(SessionQuotaPlanTier value) {
             this.planTier = value;
-            return this;
-        }
-
-        /**
-         * Sets the {@code premiumRequestsBillable} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
-         */
-        public Builder premiumRequestsBillable(Boolean value) {
-            this.premiumRequestsBillable = value;
-            return this;
-        }
-
-        /**
-         * Sets the {@code modelCostColumnVisible} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
-         */
-        public Builder modelCostColumnVisible(Boolean value) {
-            this.modelCostColumnVisible = value;
-            return this;
-        }
-
-        /**
-         * Sets the {@code delegateAvailable} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
-         */
-        public Builder delegateAvailable(Boolean value) {
-            this.delegateAvailable = value;
             return this;
         }
 
@@ -219,34 +141,19 @@ public record SessionQuotaRefreshResult(
         }
 
         /**
-         * Sets the {@code delegateWarning} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
-         */
-        public Builder delegateWarning(SessionQuotaDelegateWarning value) {
-            this.delegateWarning = value;
-            return this;
-        }
-
-        /**
          * Builds a record after checking required property presence.
          * @return a new record
          * @throws IllegalStateException if a required property is missing
          * @since 2.0.0
          */
-        public SessionQuotaRefreshResult build() {
-            if (snapshots == null) throw new IllegalStateException("Missing required property: snapshots");
+        public SessionEntitlements build() {
             if (isFreeUser == null) throw new IllegalStateException("Missing required property: isFreeUser");
             if (isTbbUser == null) throw new IllegalStateException("Missing required property: isTbbUser");
             if (planTier == null) throw new IllegalStateException("Missing required property: planTier");
-            if (premiumRequestsBillable == null) throw new IllegalStateException("Missing required property: premiumRequestsBillable");
-            if (modelCostColumnVisible == null) throw new IllegalStateException("Missing required property: modelCostColumnVisible");
-            if (delegateAvailable == null) throw new IllegalStateException("Missing required property: delegateAvailable");
             if (canSignupForCopilotFree == null) throw new IllegalStateException("Missing required property: canSignupForCopilotFree");
             if (dynamicWorkflowsEnabled == null) throw new IllegalStateException("Missing required property: dynamicWorkflowsEnabled");
             if (dynamicWorkflowsUiVisible == null) throw new IllegalStateException("Missing required property: dynamicWorkflowsUiVisible");
-            return new SessionQuotaRefreshResult(snapshots, providerQuotas, isFreeUser, isTbbUser, planTier, premiumRequestsBillable, modelCostColumnVisible, delegateAvailable, canSignupForCopilotFree, dynamicWorkflowsEnabled, dynamicWorkflowsUiVisible, upgradeUrl, delegateWarning);
+            return new SessionEntitlements(isFreeUser, isTbbUser, planTier, canSignupForCopilotFree, dynamicWorkflowsEnabled, dynamicWorkflowsUiVisible, upgradeUrl);
         }
     }
 }
