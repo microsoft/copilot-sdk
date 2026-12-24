@@ -162,12 +162,8 @@ public record SessionsBinaryAsset(
          * @since 2.0.0
          */
         public SessionsBinaryAsset build() {
-            if (assetId == null) throw new IllegalStateException("Missing required property: assetId");
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            if (mimeType == null) throw new IllegalStateException("Missing required property: mimeType");
-            if (byteLength == null) throw new IllegalStateException("Missing required property: byteLength");
-            if (data == null) throw new IllegalStateException("Missing required property: data");
-            return new SessionsBinaryAsset(assetId, type, mimeType, byteLength, data, description, metadata);
+            return new SessionsBinaryAsset(WireJson.required(assetId, "assetId"), WireJson.required(type, "type"), WireJson.required(mimeType, "mimeType"),
+                    WireJson.required(byteLength, "byteLength"), WireJson.required(data, "data"), description, metadata);
         }
     }
 }

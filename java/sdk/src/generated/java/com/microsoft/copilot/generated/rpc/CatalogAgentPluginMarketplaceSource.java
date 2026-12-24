@@ -87,11 +87,9 @@ public final class CatalogAgentPluginMarketplaceSource extends CatalogAgentPlugi
          * @since 2.0.0
          */
         public CatalogAgentPluginMarketplaceSource build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (repository == null) throw new IllegalStateException("Missing required property: repository");
             CatalogAgentPluginMarketplaceSource instance = new CatalogAgentPluginMarketplaceSource();
-            instance.setName(name);
-            instance.setRepository(repository);
+            instance.setName(WireJson.required(name, "name"));
+            instance.setRepository(WireJson.required(repository, "repository"));
             return instance;
         }
     }

@@ -126,15 +126,11 @@ public final class CatalogGetGeneratedFeedSucceeded extends CatalogResourceGener
          * @since 2.0.0
          */
         public CatalogGetGeneratedFeedSucceeded build() {
-            if (searchId == null) throw new IllegalStateException("Missing required property: searchId");
-            if (feed == null) throw new IllegalStateException("Missing required property: feed");
-            if (entries == null) throw new IllegalStateException("Missing required property: entries");
-            if (negotiated == null) throw new IllegalStateException("Missing required property: negotiated");
             CatalogGetGeneratedFeedSucceeded instance = new CatalogGetGeneratedFeedSucceeded();
-            instance.setSearchId(searchId);
-            instance.setFeed(feed);
-            instance.setEntries(entries);
-            instance.setNegotiated(negotiated);
+            instance.setSearchId(WireJson.required(searchId, "searchId"));
+            instance.setFeed(WireJson.required(feed, "feed"));
+            instance.setEntries(WireJson.required(entries, "entries"));
+            instance.setNegotiated(WireJson.required(negotiated, "negotiated"));
             return instance;
         }
     }

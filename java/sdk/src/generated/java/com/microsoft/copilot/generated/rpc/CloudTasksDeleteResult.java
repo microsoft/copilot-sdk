@@ -130,8 +130,7 @@ record CloudTasksDeleteResult(
          * @since 2.0.0
          */
         public CloudTasksDeleteResult build() {
-            if (ok == null) throw new IllegalStateException("Missing required property: ok");
-            return new CloudTasksDeleteResult(ok, credentialResolved, statusCode, errorMessage, errorPayloadJson);
+            return new CloudTasksDeleteResult(WireJson.required(ok, "ok"), credentialResolved, statusCode, errorMessage, errorPayloadJson);
         }
     }
 }

@@ -66,8 +66,7 @@ public record SessionUiHandlePendingSessionLimitsExhaustedResult(
          * @since 2.0.0
          */
         public SessionUiHandlePendingSessionLimitsExhaustedResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new SessionUiHandlePendingSessionLimitsExhaustedResult(success);
+            return new SessionUiHandlePendingSessionLimitsExhaustedResult(WireJson.required(success, "success"));
         }
     }
 }

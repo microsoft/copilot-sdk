@@ -422,15 +422,13 @@ public final class SessionStartEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionStartEventData build() {
-                if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-                if (version == null) throw new IllegalStateException("Missing required property: version");
-                if (producer == null) throw new IllegalStateException("Missing required property: producer");
-                if (copilotVersion == null) throw new IllegalStateException("Missing required property: copilotVersion");
-                if (startTime == null) throw new IllegalStateException("Missing required property: startTime");
                 java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
                 if ($presence1 && providerRouting == null) $explicitNulls.add("providerRouting");
                 if ($presence15 && contextTier == null) $explicitNulls.add("contextTier");
-                return new SessionStartEventData(maxToolTurns, providerRouting, sessionId, version, producer, copilotVersion, startTime, selectedModel, providerId, reasoningEffort, reasoningEffortModel, reasoningEffortManaged, reasoningSummary, verbosity, serviceTier, contextTier, contextTierManaged, autoTier, autoTierManaged, sessionLimits, context, gitHubMcpToolConfig, alreadyInUse, remoteSteerable, detachedFromSpawningParentSessionId, $explicitNulls);
+                return new SessionStartEventData(maxToolTurns, providerRouting, WireJson.required(sessionId, "sessionId"), WireJson.required(version, "version"),
+                        WireJson.required(producer, "producer"), WireJson.required(copilotVersion, "copilotVersion"), WireJson.required(startTime, "startTime"), selectedModel, providerId,
+                        reasoningEffort, reasoningEffortModel, reasoningEffortManaged, reasoningSummary, verbosity, serviceTier, contextTier, contextTierManaged, autoTier, autoTierManaged,
+                        sessionLimits, context, gitHubMcpToolConfig, alreadyInUse, remoteSteerable, detachedFromSpawningParentSessionId, $explicitNulls);
             }
         }
 

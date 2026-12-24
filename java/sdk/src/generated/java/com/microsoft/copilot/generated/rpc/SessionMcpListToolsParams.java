@@ -84,8 +84,7 @@ public record SessionMcpListToolsParams(
          * @since 2.0.0
          */
         public SessionMcpListToolsParams build() {
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-            return new SessionMcpListToolsParams(sessionId, serverName);
+            return new SessionMcpListToolsParams(sessionId, WireJson.required(serverName, "serverName"));
         }
     }
 }

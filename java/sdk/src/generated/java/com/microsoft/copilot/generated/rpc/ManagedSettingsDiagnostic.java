@@ -100,10 +100,7 @@ public record ManagedSettingsDiagnostic(
          * @since 2.0.0
          */
         public ManagedSettingsDiagnostic build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (severity == null) throw new IllegalStateException("Missing required property: severity");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new ManagedSettingsDiagnostic(path, severity, message);
+            return new ManagedSettingsDiagnostic(WireJson.required(path, "path"), WireJson.required(severity, "severity"), WireJson.required(message, "message"));
         }
     }
 }

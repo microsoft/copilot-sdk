@@ -85,9 +85,7 @@ public record ProvidersConfigReadResult(
          * @since 2.0.0
          */
         public ProvidersConfigReadResult build() {
-            if (providers == null) throw new IllegalStateException("Missing required property: providers");
-            if (models == null) throw new IllegalStateException("Missing required property: models");
-            return new ProvidersConfigReadResult(providers, models);
+            return new ProvidersConfigReadResult(WireJson.required(providers, "providers"), WireJson.required(models, "models"));
         }
     }
 }

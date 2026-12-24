@@ -69,8 +69,7 @@ record GitHubFetchCancelParams(
          * @since 2.0.0
          */
         public GitHubFetchCancelParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            return new GitHubFetchCancelParams(requestId);
+            return new GitHubFetchCancelParams(WireJson.required(requestId, "requestId"));
         }
     }
 }

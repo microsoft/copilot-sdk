@@ -71,8 +71,7 @@ record HistoryGetChatMessagesResult(
          * @since 2.0.0
          */
         public HistoryGetChatMessagesResult build() {
-            if (messages == null) throw new IllegalStateException("Missing required property: messages");
-            return new HistoryGetChatMessagesResult(messages);
+            return new HistoryGetChatMessagesResult(WireJson.required(messages, "messages"));
         }
     }
 }

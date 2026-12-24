@@ -70,8 +70,7 @@ record GitHubCreateSecretGistResult(
          * @since 2.0.0
          */
         public GitHubCreateSecretGistResult build() {
-            if (url == null) throw new IllegalStateException("Missing required property: url");
-            return new GitHubCreateSecretGistResult(url);
+            return new GitHubCreateSecretGistResult(WireJson.required(url, "url"));
         }
     }
 }

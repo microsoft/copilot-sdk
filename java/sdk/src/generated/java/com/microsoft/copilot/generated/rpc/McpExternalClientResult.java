@@ -75,8 +75,7 @@ Memory opens return bridgeId, completion returns registered, and next returns
          * @since 2.0.0
          */
         public McpExternalClientResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: value");
-            return new McpExternalClientResult(value);
+            return new McpExternalClientResult(WireJson.required(value, "value", $presence0));
         }
     }
 }

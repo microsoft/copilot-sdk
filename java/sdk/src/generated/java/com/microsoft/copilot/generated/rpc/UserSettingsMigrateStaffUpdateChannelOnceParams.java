@@ -95,9 +95,7 @@ record UserSettingsMigrateStaffUpdateChannelOnceParams(
          * @since 2.0.0
          */
         public UserSettingsMigrateStaffUpdateChannelOnceParams build() {
-            if (homeDirectory == null) throw new IllegalStateException("Missing required property: homeDirectory");
-            if (environment == null) throw new IllegalStateException("Missing required property: environment");
-            return new UserSettingsMigrateStaffUpdateChannelOnceParams(configDir, homeDirectory, environment);
+            return new UserSettingsMigrateStaffUpdateChannelOnceParams(configDir, WireJson.required(homeDirectory, "homeDirectory"), WireJson.required(environment, "environment"));
         }
     }
 }

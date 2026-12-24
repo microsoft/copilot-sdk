@@ -147,12 +147,8 @@ public record UIPluginActivationContext(
          * @since 2.0.0
          */
         public UIPluginActivationContext build() {
-            if (requestedWorkingDirectory == null) throw new IllegalStateException("Missing required property: requestedWorkingDirectory");
-            if (resolvedWorkingDirectory == null) throw new IllegalStateException("Missing required property: resolvedWorkingDirectory");
-            if (settingsRoot == null) throw new IllegalStateException("Missing required property: settingsRoot");
-            if (trusted == null) throw new IllegalStateException("Missing required property: trusted");
-            if (trustSource == null) throw new IllegalStateException("Missing required property: trustSource");
-            return new UIPluginActivationContext(requestedWorkingDirectory, resolvedWorkingDirectory, settingsRoot, gitRoot, trustRoot, trusted, trustSource);
+            return new UIPluginActivationContext(WireJson.required(requestedWorkingDirectory, "requestedWorkingDirectory"), WireJson.required(resolvedWorkingDirectory, "resolvedWorkingDirectory"),
+                    WireJson.required(settingsRoot, "settingsRoot"), gitRoot, trustRoot, WireJson.required(trusted, "trusted"), WireJson.required(trustSource, "trustSource"));
         }
     }
 }

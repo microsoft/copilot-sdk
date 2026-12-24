@@ -100,9 +100,7 @@ public record EscalationTargetStep(
          * @since 2.0.0
          */
         public EscalationTargetStep build() {
-            if (role == null) throw new IllegalStateException("Missing required property: role");
-            if (modelId == null) throw new IllegalStateException("Missing required property: modelId");
-            return new EscalationTargetStep(role, modelId, reasoningEffort);
+            return new EscalationTargetStep(WireJson.required(role, "role"), WireJson.required(modelId, "modelId"), reasoningEffort);
         }
     }
 }

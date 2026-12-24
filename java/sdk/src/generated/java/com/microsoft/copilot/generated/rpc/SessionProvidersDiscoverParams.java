@@ -103,10 +103,9 @@ public record SessionProvidersDiscoverParams(
          * @since 2.0.0
          */
         public SessionProvidersDiscoverParams build() {
-            if (adapterId == null) throw new IllegalStateException("Missing required property: adapterId");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && input == null) $explicitNulls.add("input");
-            return new SessionProvidersDiscoverParams(sessionId, adapterId, input, $explicitNulls);
+            return new SessionProvidersDiscoverParams(sessionId, WireJson.required(adapterId, "adapterId"), input, $explicitNulls);
         }
     }
 

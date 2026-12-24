@@ -99,8 +99,7 @@ public record SessionPermissionsSetApproveAllParams(
          * @since 2.0.0
          */
         public SessionPermissionsSetApproveAllParams build() {
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            return new SessionPermissionsSetApproveAllParams(sessionId, enabled, source);
+            return new SessionPermissionsSetApproveAllParams(sessionId, WireJson.required(enabled, "enabled"), source);
         }
     }
 }

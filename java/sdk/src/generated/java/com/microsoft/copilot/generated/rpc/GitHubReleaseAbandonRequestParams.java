@@ -69,8 +69,7 @@ record GitHubReleaseAbandonRequestParams(
          * @since 2.0.0
          */
         public GitHubReleaseAbandonRequestParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            return new GitHubReleaseAbandonRequestParams(requestId);
+            return new GitHubReleaseAbandonRequestParams(WireJson.required(requestId, "requestId"));
         }
     }
 }

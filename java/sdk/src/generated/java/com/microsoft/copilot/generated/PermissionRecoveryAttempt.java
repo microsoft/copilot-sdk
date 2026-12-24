@@ -170,14 +170,9 @@ public record PermissionRecoveryAttempt(
          * @since 2.0.0
          */
         public PermissionRecoveryAttempt build() {
-            if (attemptId == null) throw new IllegalStateException("Missing required property: attemptId");
-            if (permissionKind == null) throw new IllegalStateException("Missing required property: permissionKind");
-            if (requestFingerprint == null) throw new IllegalStateException("Missing required property: requestFingerprint");
-            if (relation == null) throw new IllegalStateException("Missing required property: relation");
-            if (disposition == null) throw new IllegalStateException("Missing required property: disposition");
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            if (ordinal == null) throw new IllegalStateException("Missing required property: ordinal");
-            return new PermissionRecoveryAttempt(attemptId, toolCallId, permissionKind, requestFingerprint, relation, disposition, reason, ordinal, reviewIncomplete);
+            return new PermissionRecoveryAttempt(WireJson.required(attemptId, "attemptId"), toolCallId, WireJson.required(permissionKind, "permissionKind"),
+                    WireJson.required(requestFingerprint, "requestFingerprint"), WireJson.required(relation, "relation"), WireJson.required(disposition, "disposition"),
+                    WireJson.required(reason, "reason"), WireJson.required(ordinal, "ordinal"), reviewIncomplete);
         }
     }
 }

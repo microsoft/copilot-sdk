@@ -89,10 +89,9 @@ record CloudTasksBuildSessionMetadataResult(
          * @since 2.0.0
          */
         public CloudTasksBuildSessionMetadataResult build() {
-            if (metadata == null) throw new IllegalStateException("Missing required property: metadata");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && environmentId == null) $explicitNulls.add("environmentId");
-            return new CloudTasksBuildSessionMetadataResult(metadata, environmentId, $explicitNulls);
+            return new CloudTasksBuildSessionMetadataResult(WireJson.required(metadata, "metadata"), environmentId, $explicitNulls);
         }
     }
 

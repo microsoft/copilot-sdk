@@ -176,10 +176,8 @@ public record PluginUpdateAllEntry(
          * @since 2.0.0
          */
         public PluginUpdateAllEntry build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (marketplace == null) throw new IllegalStateException("Missing required property: marketplace");
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new PluginUpdateAllEntry(name, marketplace, success, previousVersion, newVersion, skillsInstalled, changed, warnings, error);
+            return new PluginUpdateAllEntry(WireJson.required(name, "name"), WireJson.required(marketplace, "marketplace"), WireJson.required(success, "success"), previousVersion, newVersion,
+                    skillsInstalled, changed, warnings, error);
         }
     }
 }

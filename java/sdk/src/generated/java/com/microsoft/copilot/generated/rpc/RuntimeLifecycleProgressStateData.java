@@ -220,15 +220,9 @@ record RuntimeLifecycleProgressStateData(
          * @since 2.0.0
          */
         public RuntimeLifecycleProgressStateData build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (incarnationId == null) throw new IllegalStateException("Missing required property: incarnationId");
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (progressId == null) throw new IllegalStateException("Missing required property: progressId");
-            if (revision == null) throw new IllegalStateException("Missing required property: revision");
-            if (phase == null) throw new IllegalStateException("Missing required property: phase");
-            if (timing == null) throw new IllegalStateException("Missing required property: timing");
-            if (blockers == null) throw new IllegalStateException("Missing required property: blockers");
-            return new RuntimeLifecycleProgressStateData(sessionId, incarnationId, kind, progressId, agentId, revision, phase, disposition, origin, timing, blockers);
+            return new RuntimeLifecycleProgressStateData(WireJson.required(sessionId, "sessionId"), WireJson.required(incarnationId, "incarnationId"), WireJson.required(kind, "kind"),
+                    WireJson.required(progressId, "progressId"), agentId, WireJson.required(revision, "revision"), WireJson.required(phase, "phase"), disposition, origin,
+                    WireJson.required(timing, "timing"), WireJson.required(blockers, "blockers"));
         }
     }
 }

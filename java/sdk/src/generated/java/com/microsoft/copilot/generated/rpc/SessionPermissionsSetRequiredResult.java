@@ -66,8 +66,7 @@ public record SessionPermissionsSetRequiredResult(
          * @since 2.0.0
          */
         public SessionPermissionsSetRequiredResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new SessionPermissionsSetRequiredResult(success);
+            return new SessionPermissionsSetRequiredResult(WireJson.required(success, "success"));
         }
     }
 }

@@ -140,9 +140,8 @@ public record PendingPermissionRequest(
          * @since 2.0.0
          */
         public PendingPermissionRequest build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (request == null) throw new IllegalStateException("Missing required property: request");
-            return new PendingPermissionRequest(requestId, request, approvalPolicy, assistedApprovalAssessment, commandSummary, recoveryEpisodeId);
+            return new PendingPermissionRequest(WireJson.required(requestId, "requestId"), WireJson.required(request, "request"), approvalPolicy, assistedApprovalAssessment, commandSummary,
+                    recoveryEpisodeId);
         }
     }
 }

@@ -84,8 +84,7 @@ public record SessionHistoryClearContextParams(
          * @since 2.0.0
          */
         public SessionHistoryClearContextParams build() {
-            if (prompt == null) throw new IllegalStateException("Missing required property: prompt");
-            return new SessionHistoryClearContextParams(sessionId, prompt);
+            return new SessionHistoryClearContextParams(sessionId, WireJson.required(prompt, "prompt"));
         }
     }
 }

@@ -148,14 +148,8 @@ record MemoriesImportSemanticResult(
          * @since 2.0.0
          */
         public MemoriesImportSemanticResult build() {
-            if (ok == null) throw new IllegalStateException("Missing required property: ok");
-            if (code == null) throw new IllegalStateException("Missing required property: code");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            if (dryRun == null) throw new IllegalStateException("Missing required property: dryRun");
-            if (imported == null) throw new IllegalStateException("Missing required property: imported");
-            if (diagnostics == null) throw new IllegalStateException("Missing required property: diagnostics");
-            if (records == null) throw new IllegalStateException("Missing required property: records");
-            return new MemoriesImportSemanticResult(ok, code, message, dryRun, imported, diagnostics, records);
+            return new MemoriesImportSemanticResult(WireJson.required(ok, "ok"), WireJson.required(code, "code"), WireJson.required(message, "message"), WireJson.required(dryRun, "dryRun"),
+                    WireJson.required(imported, "imported"), WireJson.required(diagnostics, "diagnostics"), WireJson.required(records, "records"));
         }
     }
 }

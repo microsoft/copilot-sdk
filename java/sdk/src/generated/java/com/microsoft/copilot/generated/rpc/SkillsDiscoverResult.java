@@ -81,8 +81,7 @@ public record SkillsDiscoverResult(
          * @since 2.0.0
          */
         public SkillsDiscoverResult build() {
-            if (skills == null) throw new IllegalStateException("Missing required property: skills");
-            return new SkillsDiscoverResult(skills, errors);
+            return new SkillsDiscoverResult(WireJson.required(skills, "skills"), errors);
         }
     }
 }

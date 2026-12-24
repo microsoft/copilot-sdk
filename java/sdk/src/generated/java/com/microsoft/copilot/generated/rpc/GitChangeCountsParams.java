@@ -66,8 +66,7 @@ record GitChangeCountsParams(
          * @since 2.0.0
          */
         public GitChangeCountsParams build() {
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
-            return new GitChangeCountsParams(cwd);
+            return new GitChangeCountsParams(WireJson.required(cwd, "cwd"));
         }
     }
 }

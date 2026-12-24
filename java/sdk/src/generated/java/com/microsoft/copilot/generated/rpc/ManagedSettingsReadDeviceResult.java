@@ -97,11 +97,10 @@ record ManagedSettingsReadDeviceResult(
          * @since 2.0.0
          */
         public ManagedSettingsReadDeviceResult build() {
-            if (loadFailed == null) throw new IllegalStateException("Missing required property: loadFailed");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence0 && settings == null) $explicitNulls.add("settings");
             if ($presence1 && sandboxFloor == null) $explicitNulls.add("sandboxFloor");
-            return new ManagedSettingsReadDeviceResult(settings, sandboxFloor, loadFailed, $explicitNulls);
+            return new ManagedSettingsReadDeviceResult(settings, sandboxFloor, WireJson.required(loadFailed, "loadFailed"), $explicitNulls);
         }
     }
 

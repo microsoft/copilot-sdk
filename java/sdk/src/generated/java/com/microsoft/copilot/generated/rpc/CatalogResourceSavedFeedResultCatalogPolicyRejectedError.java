@@ -87,11 +87,9 @@ public final class CatalogResourceSavedFeedResultCatalogPolicyRejectedError exte
          * @since 2.0.0
          */
         public CatalogResourceSavedFeedResultCatalogPolicyRejectedError build() {
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             CatalogResourceSavedFeedResultCatalogPolicyRejectedError instance = new CatalogResourceSavedFeedResultCatalogPolicyRejectedError();
-            instance.setSource(source);
-            instance.setMessage(message);
+            instance.setSource(WireJson.required(source, "source"));
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

@@ -66,8 +66,7 @@ record SkillProviderListParams(
          * @since 2.0.0
          */
         public SkillProviderListParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new SkillProviderListParams(sessionId);
+            return new SkillProviderListParams(WireJson.required(sessionId, "sessionId"));
         }
     }
 }

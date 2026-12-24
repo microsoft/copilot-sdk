@@ -66,8 +66,7 @@ record SessionsGetEventFilePathParams(
          * @since 2.0.0
          */
         public SessionsGetEventFilePathParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new SessionsGetEventFilePathParams(sessionId);
+            return new SessionsGetEventFilePathParams(WireJson.required(sessionId, "sessionId"));
         }
     }
 }

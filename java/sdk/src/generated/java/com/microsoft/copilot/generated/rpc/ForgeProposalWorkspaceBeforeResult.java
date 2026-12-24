@@ -67,8 +67,7 @@ record ForgeProposalWorkspaceBeforeResult(
          * @since 2.0.0
          */
         public ForgeProposalWorkspaceBeforeResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: contents");
-            return new ForgeProposalWorkspaceBeforeResult(contents);
+            return new ForgeProposalWorkspaceBeforeResult(WireJson.required(contents, "contents", $presence0));
         }
     }
 }

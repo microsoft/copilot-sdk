@@ -235,12 +235,8 @@ public record GitHubTelemetryClientInfo(
          * @since 2.0.0
          */
         public GitHubTelemetryClientInfo build() {
-            if (cliVersion == null) throw new IllegalStateException("Missing required property: cli_version");
-            if (osPlatform == null) throw new IllegalStateException("Missing required property: os_platform");
-            if (osVersion == null) throw new IllegalStateException("Missing required property: os_version");
-            if (osArch == null) throw new IllegalStateException("Missing required property: os_arch");
-            if (nodeVersion == null) throw new IllegalStateException("Missing required property: node_version");
-            return new GitHubTelemetryClientInfo(cliVersion, osPlatform, osVersion, osArch, nodeVersion, copilotPlan, clientType, clientName, isStaff, devDeviceId, cpuModel, cpuCount);
+            return new GitHubTelemetryClientInfo(WireJson.required(cliVersion, "cli_version"), WireJson.required(osPlatform, "os_platform"), WireJson.required(osVersion, "os_version"),
+                    WireJson.required(osArch, "os_arch"), WireJson.required(nodeVersion, "node_version"), copilotPlan, clientType, clientName, isStaff, devDeviceId, cpuModel, cpuCount);
         }
     }
 }

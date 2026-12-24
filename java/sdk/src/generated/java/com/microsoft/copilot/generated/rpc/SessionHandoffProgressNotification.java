@@ -77,9 +77,7 @@ public record SessionHandoffProgressNotification(
          * @since 2.0.0
          */
         public SessionHandoffProgressNotification build() {
-            if (callbackId == null) throw new IllegalStateException("Missing required property: callbackId");
-            if (update == null) throw new IllegalStateException("Missing required property: update");
-            return new SessionHandoffProgressNotification(callbackId, update);
+            return new SessionHandoffProgressNotification(WireJson.required(callbackId, "callbackId"), WireJson.required(update, "update"));
         }
     }
 }

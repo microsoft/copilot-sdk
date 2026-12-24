@@ -95,11 +95,9 @@ public record HistoryImportToolRequest(
          * @since 2.0.0
          */
         public HistoryImportToolRequest build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (toolCallId == null) throw new IllegalStateException("Missing required property: toolCallId");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && arguments == null) $explicitNulls.add("arguments");
-            return new HistoryImportToolRequest(name, toolCallId, arguments, $explicitNulls);
+            return new HistoryImportToolRequest(WireJson.required(name, "name"), WireJson.required(toolCallId, "toolCallId"), arguments, $explicitNulls);
         }
     }
 

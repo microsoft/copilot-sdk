@@ -160,10 +160,7 @@ record ProviderMonthlyUsage(
          * @since 2.0.0
          */
         public ProviderMonthlyUsage build() {
-            if (state == null) throw new IllegalStateException("Missing required property: state");
-            if (unit == null) throw new IllegalStateException("Missing required property: unit");
-            if (scope == null) throw new IllegalStateException("Missing required property: scope");
-            return new ProviderMonthlyUsage(state, unit, scope, consumedQuantity, queriedAt, cycleStart, resetOn);
+            return new ProviderMonthlyUsage(WireJson.required(state, "state"), WireJson.required(unit, "unit"), WireJson.required(scope, "scope"), consumedQuantity, queriedAt, cycleStart, resetOn);
         }
     }
 }

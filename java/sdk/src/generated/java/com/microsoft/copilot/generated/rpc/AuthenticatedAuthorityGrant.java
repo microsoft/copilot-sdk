@@ -137,12 +137,8 @@ public record AuthenticatedAuthorityGrant(
          * @since 2.0.0
          */
         public AuthenticatedAuthorityGrant build() {
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (grantId == null) throw new IllegalStateException("Missing required property: grantId");
-            if (expiresAt == null) throw new IllegalStateException("Missing required property: expiresAt");
-            if (statements == null) throw new IllegalStateException("Missing required property: statements");
-            if (!$presence4) throw new IllegalStateException("Missing required property: scope");
-            return new AuthenticatedAuthorityGrant(source, grantId, expiresAt, statements, scope, userMessages);
+            return new AuthenticatedAuthorityGrant(WireJson.required(source, "source"), WireJson.required(grantId, "grantId"), WireJson.required(expiresAt, "expiresAt"),
+                    WireJson.required(statements, "statements"), WireJson.required(scope, "scope", $presence4), userMessages);
         }
     }
 }

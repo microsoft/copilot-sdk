@@ -140,9 +140,7 @@ Recoverable content can still be repaired when refuseOnReadFailure is false. */
          * @since 2.0.0
          */
         public UserSettingsWriteKeyParams build() {
-            if (key == null) throw new IllegalStateException("Missing required property: key");
-            if (!$presence2) throw new IllegalStateException("Missing required property: value");
-            return new UserSettingsWriteKeyParams(key, context, value, delete, refuseOnReadFailure, refuseOnUnrecoverableReadFailure);
+            return new UserSettingsWriteKeyParams(WireJson.required(key, "key"), context, WireJson.required(value, "value", $presence2), delete, refuseOnReadFailure, refuseOnUnrecoverableReadFailure);
         }
     }
 }

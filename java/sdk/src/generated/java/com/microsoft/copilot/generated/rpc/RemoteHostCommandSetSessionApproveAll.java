@@ -68,9 +68,8 @@ final class RemoteHostCommandSetSessionApproveAll extends RemoteHostCommand {
          * @since 2.0.0
          */
         public RemoteHostCommandSetSessionApproveAll build() {
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
             RemoteHostCommandSetSessionApproveAll instance = new RemoteHostCommandSetSessionApproveAll();
-            instance.setEnabled(enabled);
+            instance.setEnabled(WireJson.required(enabled, "enabled"));
             return instance;
         }
     }

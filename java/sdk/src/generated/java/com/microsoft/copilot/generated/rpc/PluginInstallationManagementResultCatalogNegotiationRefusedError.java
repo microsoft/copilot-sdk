@@ -164,19 +164,13 @@ public final class PluginInstallationManagementResultCatalogNegotiationRefusedEr
          * @since 2.0.0
          */
         public PluginInstallationManagementResultCatalogNegotiationRefusedError build() {
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            if (runtimeProtocolVersion == null) throw new IllegalStateException("Missing required property: runtimeProtocolVersion");
-            if (minimumSupportedProtocolVersion == null) throw new IllegalStateException("Missing required property: minimumSupportedProtocolVersion");
-            if (supportedCapabilities == null) throw new IllegalStateException("Missing required property: supportedCapabilities");
-            if (unsupportedCapabilities == null) throw new IllegalStateException("Missing required property: unsupportedCapabilities");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             PluginInstallationManagementResultCatalogNegotiationRefusedError instance = new PluginInstallationManagementResultCatalogNegotiationRefusedError();
-            instance.setReason(reason);
-            instance.setRuntimeProtocolVersion(runtimeProtocolVersion);
-            instance.setMinimumSupportedProtocolVersion(minimumSupportedProtocolVersion);
-            instance.setSupportedCapabilities(supportedCapabilities);
-            instance.setUnsupportedCapabilities(unsupportedCapabilities);
-            instance.setMessage(message);
+            instance.setReason(WireJson.required(reason, "reason"));
+            instance.setRuntimeProtocolVersion(WireJson.required(runtimeProtocolVersion, "runtimeProtocolVersion"));
+            instance.setMinimumSupportedProtocolVersion(WireJson.required(minimumSupportedProtocolVersion, "minimumSupportedProtocolVersion"));
+            instance.setSupportedCapabilities(WireJson.required(supportedCapabilities, "supportedCapabilities"));
+            instance.setUnsupportedCapabilities(WireJson.required(unsupportedCapabilities, "unsupportedCapabilities"));
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

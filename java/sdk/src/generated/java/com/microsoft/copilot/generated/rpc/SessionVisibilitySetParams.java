@@ -84,8 +84,7 @@ public record SessionVisibilitySetParams(
          * @since 2.0.0
          */
         public SessionVisibilitySetParams build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new SessionVisibilitySetParams(sessionId, status);
+            return new SessionVisibilitySetParams(sessionId, WireJson.required(status, "status"));
         }
     }
 }

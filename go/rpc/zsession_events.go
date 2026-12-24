@@ -865,12 +865,15 @@ type SessionCompactionStartData struct {
 	// How the compaction ran relative to the conversation: "background" (alongside the turn), "turn_blocking" (the turn waited for it), "pre_prompt" (a non-interactive run waited before recording its prompt), or "direct" (an explicit compaction request). Open set; readers must tolerate other values.
 	// Internal: Execution is part of the SDK's internal API surface and is not intended for external use.
 	Execution *string `json:"execution,omitempty"`
+	// Whether the conversation was sent to the compaction model as a single transcript message, because the provider rejected a request for carrying too many messages. Omitted when the input kept its messages.
+	// Internal: InputCollapsed is part of the SDK's internal API surface and is not intended for external use.
+	InputCollapsed *bool `json:"inputCollapsed,omitempty"`
 	// Model identifier used for compaction, when known
 	Model *string `json:"model,omitempty"`
 	// For a context_limit_retry compaction, the client's estimate of the prompt tokens in the rejected request that forced it, when known
 	// Internal: RejectedRequestTokens is part of the SDK's internal API surface and is not intended for external use.
 	RejectedRequestTokens *int64 `json:"rejectedRequestTokens,omitempty"`
-	// For a context_limit_retry compaction, how the provider rejected the request that forced it: "payload_too_large" (HTTP 413) or "context_window_exceeded" (a context-limit error message). Open set; readers must tolerate other values.
+	// For a context_limit_retry compaction, how the provider rejected the request that forced it: "payload_too_large" (HTTP 413), "context_window_exceeded" (a context-limit error message) or "message_count_exceeded" (too many messages). Open set; readers must tolerate other values.
 	// Internal: RejectionKind is part of the SDK's internal API surface and is not intended for external use.
 	RejectionKind *string `json:"rejectionKind,omitempty"`
 	// Number of trailing conversation messages (the turn's not-yet-answered input) kept verbatim after the summary instead of being compacted. Omitted when every message at compaction start is summarized.

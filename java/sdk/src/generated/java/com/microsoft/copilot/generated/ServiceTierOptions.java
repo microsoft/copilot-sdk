@@ -100,8 +100,7 @@ public record ServiceTierOptions(
          * @since 2.0.0
          */
         public ServiceTierOptions build() {
-            if (tier == null) throw new IllegalStateException("Missing required property: tier");
-            return new ServiceTierOptions(tier, timeoutSeconds, fallbackTier);
+            return new ServiceTierOptions(WireJson.required(tier, "tier"), timeoutSeconds, fallbackTier);
         }
     }
 }

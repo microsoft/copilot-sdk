@@ -146,12 +146,8 @@ public record PermissionsExtensionApproval(
          * @since 2.0.0
          */
         public PermissionsExtensionApproval build() {
-            if (extensionName == null) throw new IllegalStateException("Missing required property: extensionName");
-            if (pluginName == null) throw new IllegalStateException("Missing required property: pluginName");
-            if (capabilities == null) throw new IllegalStateException("Missing required property: capabilities");
-            if (grantedAt == null) throw new IllegalStateException("Missing required property: grantedAt");
-            if (installationKey == null) throw new IllegalStateException("Missing required property: installationKey");
-            return new PermissionsExtensionApproval(extensionName, pluginName, capabilities, grantedAt, installationKey, installationLabel);
+            return new PermissionsExtensionApproval(WireJson.required(extensionName, "extensionName"), WireJson.required(pluginName, "pluginName"), WireJson.required(capabilities, "capabilities"),
+                    WireJson.required(grantedAt, "grantedAt"), WireJson.required(installationKey, "installationKey"), installationLabel);
         }
     }
 }

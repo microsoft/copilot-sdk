@@ -100,9 +100,7 @@ public record ProtocolStatusResponse(
          * @since 2.0.0
          */
         public ProtocolStatusResponse build() {
-            if (version == null) throw new IllegalStateException("Missing required property: version");
-            if (protocolVersion == null) throw new IllegalStateException("Missing required property: protocolVersion");
-            return new ProtocolStatusResponse(version, protocolVersion, hostDiagnostics);
+            return new ProtocolStatusResponse(WireJson.required(version, "version"), WireJson.required(protocolVersion, "protocolVersion"), hostDiagnostics);
         }
     }
 }

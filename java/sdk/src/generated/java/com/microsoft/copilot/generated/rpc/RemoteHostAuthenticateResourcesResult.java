@@ -64,8 +64,7 @@ record RemoteHostAuthenticateResourcesResult(
          * @since 2.0.0
          */
         public RemoteHostAuthenticateResourcesResult build() {
-            if (resources == null) throw new IllegalStateException("Missing required property: resources");
-            return new RemoteHostAuthenticateResourcesResult(resources);
+            return new RemoteHostAuthenticateResourcesResult(WireJson.required(resources, "resources"));
         }
     }
 }

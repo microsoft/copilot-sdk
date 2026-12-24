@@ -305,22 +305,16 @@ record SessionExtensionsConfigureParams(
          * @since 2.0.0
          */
         public SessionExtensionsConfigureParams build() {
-            if (homeDirectory == null) throw new IllegalStateException("Missing required property: homeDirectory");
-            if (projectRoot == null) throw new IllegalStateException("Missing required property: projectRoot");
-            if (workingDirectory == null) throw new IllegalStateException("Missing required property: workingDirectory");
-            if (sdkPath == null) throw new IllegalStateException("Missing required property: sdkPath");
-            if (blockedEnv == null) throw new IllegalStateException("Missing required property: blockedEnv");
-            if (disabledIds == null) throw new IllegalStateException("Missing required property: disabledIds");
-            if (disabledIdsFromSettings == null) throw new IllegalStateException("Missing required property: disabledIdsFromSettings");
-            if (launchProcesses == null) throw new IllegalStateException("Missing required property: launchProcesses");
-            if (retainProcessesIfUnchanged == null) throw new IllegalStateException("Missing required property: retainProcessesIfUnchanged");
-            if (managementToolsEnabled == null) throw new IllegalStateException("Missing required property: managementToolsEnabled");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && initialStartupToken == null) $explicitNulls.add("initialStartupToken");
             if ($presence4 && sessionStatePath == null) $explicitNulls.add("sessionStatePath");
             if ($presence10 && includeSources == null) $explicitNulls.add("includeSources");
             if ($presence15 && settingsPath == null) $explicitNulls.add("settingsPath");
-            return new SessionExtensionsConfigureParams(sessionId, initialStartupToken, homeDirectory, projectRoot, sessionStatePath, workingDirectory, sdkPath, blockedEnv, disabledIds, disabledIdsFromSettings, includeSources, launchProcesses, retainProcessesIfUnchanged, managementToolsEnabled, exposeManagementTools, settingsPath, $explicitNulls);
+            return new SessionExtensionsConfigureParams(sessionId, initialStartupToken, WireJson.required(homeDirectory, "homeDirectory"), WireJson.required(projectRoot, "projectRoot"),
+                    sessionStatePath, WireJson.required(workingDirectory, "workingDirectory"), WireJson.required(sdkPath, "sdkPath"), WireJson.required(blockedEnv, "blockedEnv"),
+                    WireJson.required(disabledIds, "disabledIds"), WireJson.required(disabledIdsFromSettings, "disabledIdsFromSettings"), includeSources,
+                    WireJson.required(launchProcesses, "launchProcesses"), WireJson.required(retainProcessesIfUnchanged, "retainProcessesIfUnchanged"),
+                    WireJson.required(managementToolsEnabled, "managementToolsEnabled"), exposeManagementTools, settingsPath, $explicitNulls);
         }
     }
 

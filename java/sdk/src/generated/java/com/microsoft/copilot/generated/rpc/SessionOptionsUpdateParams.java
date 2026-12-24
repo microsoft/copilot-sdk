@@ -445,7 +445,8 @@ public record SessionOptionsUpdateParams(
          * @since 2.0.0
          */
         public SessionOptionsUpdateParams build() {
-            return new SessionOptionsUpdateParams(sessionId, enableConfigDiscovery, settings, model, clientName, lspClientName, integrationId, workingDirectory, sessionCapabilities, tools, inference, experiments, gitHub, agents, permissions, mcp, skills, instructions, hooks, plugins, git, state, events, interaction, execution, policy);
+            return new SessionOptionsUpdateParams(sessionId, enableConfigDiscovery, settings, model, clientName, lspClientName, integrationId, workingDirectory, sessionCapabilities, tools, inference,
+                    experiments, gitHub, agents, permissions, mcp, skills, instructions, hooks, plugins, git, state, events, interaction, execution, policy);
         }
     }
 }

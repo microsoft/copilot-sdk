@@ -340,13 +340,10 @@ record ModelStatus(
          * @since 2.0.0
          */
         public ModelStatus build() {
-            if (ready == null) throw new IllegalStateException("Missing required property: ready");
-            if (isAuto == null) throw new IllegalStateException("Missing required property: isAuto");
-            if (modelDisplay == null) throw new IllegalStateException("Missing required property: modelDisplay");
-            if (autoModeDiscountResolved == null) throw new IllegalStateException("Missing required property: autoModeDiscountResolved");
-            if (autoModeDiscountLookupFailed == null) throw new IllegalStateException("Missing required property: autoModeDiscountLookupFailed");
-            if (autoModeAvailable == null) throw new IllegalStateException("Missing required property: autoModeAvailable");
-            return new ModelStatus(ready, missingModelMessage, selectedModel, selectedProviderId, isAuto, autoTier, pendingAutoTier, reasoningEffort, contextTier, modelDisplay, fallbackMessage, invalidReasoningEffortMessage, autoModeResolvedModel, autoModeDiscountPercent, autoModeDiscountRate, autoModeDiscountResolved, autoModeBillingAuthIdentity, autoModeDiscountLookupFailed, autoModeAvailable);
+            return new ModelStatus(WireJson.required(ready, "ready"), missingModelMessage, selectedModel, selectedProviderId, WireJson.required(isAuto, "isAuto"), autoTier, pendingAutoTier,
+                    reasoningEffort, contextTier, WireJson.required(modelDisplay, "modelDisplay"), fallbackMessage, invalidReasoningEffortMessage, autoModeResolvedModel, autoModeDiscountPercent,
+                    autoModeDiscountRate, WireJson.required(autoModeDiscountResolved, "autoModeDiscountResolved"), autoModeBillingAuthIdentity,
+                    WireJson.required(autoModeDiscountLookupFailed, "autoModeDiscountLookupFailed"), WireJson.required(autoModeAvailable, "autoModeAvailable"));
         }
     }
 }

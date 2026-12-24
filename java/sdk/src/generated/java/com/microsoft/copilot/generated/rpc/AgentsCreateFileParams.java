@@ -151,13 +151,8 @@ public record AgentsCreateFileParams(
          * @since 2.0.0
          */
         public AgentsCreateFileParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            if (instructions == null) throw new IllegalStateException("Missing required property: instructions");
-            if (location == null) throw new IllegalStateException("Missing required property: location");
-            if (projectPath == null) throw new IllegalStateException("Missing required property: projectPath");
-            if (userConfigDir == null) throw new IllegalStateException("Missing required property: userConfigDir");
-            return new AgentsCreateFileParams(name, description, instructions, enabledCategories, location, projectPath, userConfigDir);
+            return new AgentsCreateFileParams(WireJson.required(name, "name"), WireJson.required(description, "description"), WireJson.required(instructions, "instructions"), enabledCategories,
+                    WireJson.required(location, "location"), WireJson.required(projectPath, "projectPath"), WireJson.required(userConfigDir, "userConfigDir"));
         }
     }
 }

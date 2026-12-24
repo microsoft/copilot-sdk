@@ -189,9 +189,7 @@ public record McpServer(
          * @since 2.0.0
          */
         public McpServer build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new McpServer(name, status, source, url, sourcePlugin, sourcePluginVersion, displayName, error, serverMetadata, owned);
+            return new McpServer(WireJson.required(name, "name"), WireJson.required(status, "status"), source, url, sourcePlugin, sourcePluginVersion, displayName, error, serverMetadata, owned);
         }
     }
 }

@@ -132,8 +132,7 @@ public record AssistantMessageServerTools(
          * @since 2.0.0
          */
         public AssistantMessageServerTools build() {
-            if (provider == null) throw new IllegalStateException("Missing required property: provider");
-            return new AssistantMessageServerTools(provider, items, functionCallNamespaces, rawContentBlocks, advisorModel);
+            return new AssistantMessageServerTools(WireJson.required(provider, "provider"), items, functionCallNamespaces, rawContentBlocks, advisorModel);
         }
     }
 }

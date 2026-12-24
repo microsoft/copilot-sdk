@@ -190,9 +190,8 @@ public record SessionModeSetResult(
          * @since 2.0.0
          */
         public SessionModeSetResult build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (modelChanged == null) throw new IllegalStateException("Missing required property: modelChanged");
-            return new SessionModeSetResult(status, modelChanged, modeApplied, confirmation, warning, message, deprecationWarnings, deferImplementation, armInteractiveContinuation);
+            return new SessionModeSetResult(WireJson.required(status, "status"), WireJson.required(modelChanged, "modelChanged"), modeApplied, confirmation, warning, message, deprecationWarnings,
+                    deferImplementation, armInteractiveContinuation);
         }
     }
 }

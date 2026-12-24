@@ -95,11 +95,9 @@ public record PluginMarketplaceSearchError(
          * @since 2.0.0
          */
         public PluginMarketplaceSearchError build() {
-            if (marketplace == null) throw new IllegalStateException("Missing required property: marketplace");
-            if (error == null) throw new IllegalStateException("Missing required property: error");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && scope == null) $explicitNulls.add("scope");
-            return new PluginMarketplaceSearchError(marketplace, error, scope, $explicitNulls);
+            return new PluginMarketplaceSearchError(WireJson.required(marketplace, "marketplace"), WireJson.required(error, "error"), scope, $explicitNulls);
         }
     }
 

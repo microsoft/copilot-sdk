@@ -114,8 +114,7 @@ public record SessionPermissionsSetModeParams(
          * @since 2.0.0
          */
         public SessionPermissionsSetModeParams build() {
-            if (mode == null) throw new IllegalStateException("Missing required property: mode");
-            return new SessionPermissionsSetModeParams(sessionId, mode, assistedApprovalModel, source);
+            return new SessionPermissionsSetModeParams(sessionId, WireJson.required(mode, "mode"), assistedApprovalModel, source);
         }
     }
 }

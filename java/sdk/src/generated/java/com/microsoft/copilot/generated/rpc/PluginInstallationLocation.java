@@ -77,9 +77,7 @@ public record PluginInstallationLocation(
          * @since 2.0.0
          */
         public PluginInstallationLocation build() {
-            if (relativePath == null) throw new IllegalStateException("Missing required property: relativePath");
-            if (displayLabel == null) throw new IllegalStateException("Missing required property: displayLabel");
-            return new PluginInstallationLocation(relativePath, displayLabel);
+            return new PluginInstallationLocation(WireJson.required(relativePath, "relativePath"), WireJson.required(displayLabel, "displayLabel"));
         }
     }
 }

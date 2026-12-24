@@ -88,10 +88,9 @@ public record AzureMlDiscardParams(
          * @since 2.0.0
          */
         public AzureMlDiscardParams build() {
-            if (destination == null) throw new IllegalStateException("Missing required property: destination");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && leaseId == null) $explicitNulls.add("leaseId");
-            return new AzureMlDiscardParams(destination, leaseId, $explicitNulls);
+            return new AzureMlDiscardParams(WireJson.required(destination, "destination"), leaseId, $explicitNulls);
         }
     }
 

@@ -87,8 +87,7 @@ record SessionPermissionsEvaluateManagedDenialParams(
          * @since 2.0.0
          */
         public SessionPermissionsEvaluateManagedDenialParams build() {
-            if (!$presence1) throw new IllegalStateException("Missing required property: request");
-            return new SessionPermissionsEvaluateManagedDenialParams(sessionId, request);
+            return new SessionPermissionsEvaluateManagedDenialParams(sessionId, WireJson.required(request, "request", $presence1));
         }
     }
 }

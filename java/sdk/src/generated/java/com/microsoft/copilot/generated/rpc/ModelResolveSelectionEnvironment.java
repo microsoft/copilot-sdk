@@ -91,8 +91,7 @@ record ModelResolveSelectionEnvironment(
          * @since 2.0.0
          */
         public ModelResolveSelectionEnvironment build() {
-            if (altProvidersEnabled == null) throw new IllegalStateException("Missing required property: altProvidersEnabled");
-            return new ModelResolveSelectionEnvironment(altProvidersEnabled, agentModel, model);
+            return new ModelResolveSelectionEnvironment(WireJson.required(altProvidersEnabled, "altProvidersEnabled"), agentModel, model);
         }
     }
 }

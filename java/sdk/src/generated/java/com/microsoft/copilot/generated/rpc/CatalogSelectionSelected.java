@@ -87,11 +87,9 @@ public final class CatalogSelectionSelected extends CatalogSelectionResult {
          * @since 2.0.0
          */
         public CatalogSelectionSelected build() {
-            if (candidateHandle == null) throw new IllegalStateException("Missing required property: candidateHandle");
-            if (searchId == null) throw new IllegalStateException("Missing required property: searchId");
             CatalogSelectionSelected instance = new CatalogSelectionSelected();
-            instance.setCandidateHandle(candidateHandle);
-            instance.setSearchId(searchId);
+            instance.setCandidateHandle(WireJson.required(candidateHandle, "candidateHandle"));
+            instance.setSearchId(WireJson.required(searchId, "searchId"));
             return instance;
         }
     }

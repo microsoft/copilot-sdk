@@ -84,8 +84,7 @@ public record SessionEventLogRegisterInterestParams(
          * @since 2.0.0
          */
         public SessionEventLogRegisterInterestParams build() {
-            if (eventType == null) throw new IllegalStateException("Missing required property: eventType");
-            return new SessionEventLogRegisterInterestParams(sessionId, eventType);
+            return new SessionEventLogRegisterInterestParams(sessionId, WireJson.required(eventType, "eventType"));
         }
     }
 }

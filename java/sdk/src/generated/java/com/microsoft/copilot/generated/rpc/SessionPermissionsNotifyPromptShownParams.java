@@ -84,8 +84,7 @@ public record SessionPermissionsNotifyPromptShownParams(
          * @since 2.0.0
          */
         public SessionPermissionsNotifyPromptShownParams build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new SessionPermissionsNotifyPromptShownParams(sessionId, message);
+            return new SessionPermissionsNotifyPromptShownParams(sessionId, WireJson.required(message, "message"));
         }
     }
 }

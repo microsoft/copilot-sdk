@@ -377,17 +377,6 @@ record ManagedSettingsResolveStartupPolicyResult(
          * @since 2.0.0
          */
         public ManagedSettingsResolveStartupPolicyResult build() {
-            if (serverResolution == null) throw new IllegalStateException("Missing required property: serverResolution");
-            if (serverFetchFailed == null) throw new IllegalStateException("Missing required property: serverFetchFailed");
-            if (deviceLoadFailed == null) throw new IllegalStateException("Missing required property: deviceLoadFailed");
-            if (policyHelperLoadFailed == null) throw new IllegalStateException("Missing required property: policyHelperLoadFailed");
-            if (!$presence13) throw new IllegalStateException("Missing required property: telemetry");
-            if (policyUndetermined == null) throw new IllegalStateException("Missing required property: policyUndetermined");
-            if (permissionPolicyUndetermined == null) throw new IllegalStateException("Missing required property: permissionPolicyUndetermined");
-            if (managedPolicyPresent == null) throw new IllegalStateException("Missing required property: managedPolicyPresent");
-            if (sandboxEnabledByUndeterminedPolicy == null) throw new IllegalStateException("Missing required property: sandboxEnabledByUndeterminedPolicy");
-            if (forceLoginOrgs == null) throw new IllegalStateException("Missing required property: forceLoginOrgs");
-            if (warnings == null) throw new IllegalStateException("Missing required property: warnings");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && serverResponse == null) $explicitNulls.add("serverResponse");
             if ($presence3 && deviceResponse == null) $explicitNulls.add("deviceResponse");
@@ -395,7 +384,13 @@ record ManagedSettingsResolveStartupPolicyResult(
             if ($presence5 && deviceEffectiveSandboxFloor == null) $explicitNulls.add("deviceEffectiveSandboxFloor");
             if ($presence7 && policyHelperResponse == null) $explicitNulls.add("policyHelperResponse");
             if ($presence14 && sandboxFloor == null) $explicitNulls.add("sandboxFloor");
-            return new ManagedSettingsResolveStartupPolicyResult(serverResolution, clientUpdateRequested, serverResponse, deviceResponse, deviceSandboxFloor, deviceEffectiveSandboxFloor, deviceSandboxEnabledByUndeterminedPolicy, policyHelperResponse, serverFetchFailed, deviceLoadFailed, policyHelperLoadFailed, policyHelperFailure, policyHelperDiagnostics, telemetry, sandboxFloor, policyUndetermined, permissionPolicyUndetermined, managedPolicyPresent, sandboxEnabledByUndeterminedPolicy, forceLoginOrgs, clientUpdateRequired, warnings, $explicitNulls);
+            return new ManagedSettingsResolveStartupPolicyResult(WireJson.required(serverResolution, "serverResolution"), clientUpdateRequested, serverResponse, deviceResponse, deviceSandboxFloor,
+                    deviceEffectiveSandboxFloor, deviceSandboxEnabledByUndeterminedPolicy, policyHelperResponse, WireJson.required(serverFetchFailed, "serverFetchFailed"),
+                    WireJson.required(deviceLoadFailed, "deviceLoadFailed"), WireJson.required(policyHelperLoadFailed, "policyHelperLoadFailed"), policyHelperFailure, policyHelperDiagnostics,
+                    WireJson.required(telemetry, "telemetry", $presence13), sandboxFloor, WireJson.required(policyUndetermined, "policyUndetermined"),
+                    WireJson.required(permissionPolicyUndetermined, "permissionPolicyUndetermined"), WireJson.required(managedPolicyPresent, "managedPolicyPresent"),
+                    WireJson.required(sandboxEnabledByUndeterminedPolicy, "sandboxEnabledByUndeterminedPolicy"), WireJson.required(forceLoginOrgs, "forceLoginOrgs"), clientUpdateRequired,
+                    WireJson.required(warnings, "warnings"), $explicitNulls);
         }
     }
 

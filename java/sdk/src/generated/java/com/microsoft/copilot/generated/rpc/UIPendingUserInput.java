@@ -77,9 +77,7 @@ public record UIPendingUserInput(
          * @since 2.0.0
          */
         public UIPendingUserInput build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (request == null) throw new IllegalStateException("Missing required property: request");
-            return new UIPendingUserInput(requestId, request);
+            return new UIPendingUserInput(WireJson.required(requestId, "requestId"), WireJson.required(request, "request"));
         }
     }
 }

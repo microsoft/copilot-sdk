@@ -85,9 +85,7 @@ public record SessionProvidersModelsListResult(
          * @since 2.0.0
          */
         public SessionProvidersModelsListResult build() {
-            if (outcome == null) throw new IllegalStateException("Missing required property: outcome");
-            if (models == null) throw new IllegalStateException("Missing required property: models");
-            return new SessionProvidersModelsListResult(outcome, models);
+            return new SessionProvidersModelsListResult(WireJson.required(outcome, "outcome"), WireJson.required(models, "models"));
         }
     }
 }

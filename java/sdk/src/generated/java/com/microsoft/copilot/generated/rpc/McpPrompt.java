@@ -151,8 +151,7 @@ public record McpPrompt(
          * @since 2.0.0
          */
         public McpPrompt build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new McpPrompt(name, title, description, arguments, icons, meta, additionalProperties);
+            return new McpPrompt(WireJson.required(name, "name"), title, description, arguments, icons, meta, additionalProperties);
         }
     }
 }

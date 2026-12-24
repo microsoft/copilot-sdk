@@ -99,9 +99,7 @@ record SessionGitHubAuthApplySelectionParams(
          * @since 2.0.0
          */
         public SessionGitHubAuthApplySelectionParams build() {
-            if (selectionId == null) throw new IllegalStateException("Missing required property: selectionId");
-            if (sourceSessionId == null) throw new IllegalStateException("Missing required property: sourceSessionId");
-            return new SessionGitHubAuthApplySelectionParams(sessionId, selectionId, sourceSessionId);
+            return new SessionGitHubAuthApplySelectionParams(sessionId, WireJson.required(selectionId, "selectionId"), WireJson.required(sourceSessionId, "sourceSessionId"));
         }
     }
 }

@@ -99,8 +99,7 @@ public record SessionCommandsHandlePendingCommandParams(
          * @since 2.0.0
          */
         public SessionCommandsHandlePendingCommandParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            return new SessionCommandsHandlePendingCommandParams(sessionId, requestId, error);
+            return new SessionCommandsHandlePendingCommandParams(sessionId, WireJson.required(requestId, "requestId"), error);
         }
     }
 }

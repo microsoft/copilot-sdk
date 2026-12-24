@@ -91,11 +91,9 @@ final class GitHubFetchResultProxyResponse extends GitHubFetchResult {
          * @since 2.0.0
          */
         public GitHubFetchResultProxyResponse build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
             GitHubFetchResultProxyResponse instance = new GitHubFetchResultProxyResponse();
-            instance.setMessage(message);
-            instance.setStatus(status);
+            instance.setMessage(WireJson.required(message, "message"));
+            instance.setStatus(WireJson.required(status, "status"));
             return instance;
         }
     }

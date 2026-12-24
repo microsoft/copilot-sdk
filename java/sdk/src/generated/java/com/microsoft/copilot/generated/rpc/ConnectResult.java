@@ -153,10 +153,8 @@ If absent, probe older owners before using the local cached catalog. */
          * @since 2.0.0
          */
         public ConnectResult build() {
-            if (ok == null) throw new IllegalStateException("Missing required property: ok");
-            if (protocolVersion == null) throw new IllegalStateException("Missing required property: protocolVersion");
-            if (version == null) throw new IllegalStateException("Missing required property: version");
-            return new ConnectResult(ok, protocolVersion, version, runtimeHostConfiguration, sessionModelSelectionCatalog, entraTokenProvider, taskKinds);
+            return new ConnectResult(WireJson.required(ok, "ok"), WireJson.required(protocolVersion, "protocolVersion"), WireJson.required(version, "version"), runtimeHostConfiguration,
+                    sessionModelSelectionCatalog, entraTokenProvider, taskKinds);
         }
     }
 }

@@ -85,9 +85,7 @@ record PrAutoStopResult(
          * @since 2.0.0
          */
         public PrAutoStopResult build() {
-            if (stopped == null) throw new IllegalStateException("Missing required property: stopped");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new PrAutoStopResult(stopped, status);
+            return new PrAutoStopResult(WireJson.required(stopped, "stopped"), WireJson.required(status, "status"));
         }
     }
 }

@@ -31,13 +31,7 @@ use crate::types::{RequestId, SessionEvent, SessionId};
 
 wire_struct! {
     /// Canvas action invocation parameters.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CanvasActionInvokeRequest {
         /// Action name to invoke
         "actionName" => pub action_name: String,
@@ -50,13 +44,7 @@ wire_struct! {
 
 wire_struct! {
     /// Canvas action invocation result.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CanvasActionInvokeResult {
         /// Provider-supplied action result
         "result" if is_none => pub result: Option<serde_json::Value>,
@@ -65,13 +53,7 @@ wire_struct! {
 
 wire_struct! {
     /// Canvas close parameters.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CanvasCloseRequest {
         /// Open canvas instance identifier
         "instanceId" => pub instance_id: String,
@@ -80,13 +62,7 @@ wire_struct! {
 
 wire_struct! {
     /// Host capabilities
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CanvasHostContextCapabilities {
         /// Whether canvas rendering is supported
         "canvases" if is_none => pub canvases: Option<bool>,
@@ -95,13 +71,7 @@ wire_struct! {
 
 wire_struct! {
     /// Host context supplied by the runtime.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CanvasHostContext {
         /// Host capabilities
         "capabilities" if is_none => pub capabilities: Option<CanvasHostContextCapabilities>,
@@ -110,13 +80,7 @@ wire_struct! {
 
 wire_struct! {
     /// Declared canvases available in this session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CanvasList {
         /// Declared canvases available in this session
         "canvases" => pub canvases: Vec<DiscoveredCanvas>,
@@ -125,13 +89,7 @@ wire_struct! {
 
 wire_struct! {
     /// Live open-canvas snapshot.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CanvasListOpenResult {
         /// Currently open canvas instances
         "openCanvases" => pub open_canvases: Vec<OpenCanvasInstance>,
@@ -140,13 +98,7 @@ wire_struct! {
 
 wire_struct! {
     /// Canvas open parameters.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CanvasOpenRequest {
         /// Provider-local canvas identifier
         "canvasId" => pub canvas_id: String,
@@ -161,13 +113,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session context supplied by the runtime.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CanvasSessionContext {
         /// Active session working directory, when known.
         "workingDirectory" if is_none => pub working_directory: Option<String>,
@@ -176,13 +122,7 @@ wire_struct! {
 
 wire_struct! {
     /// Canvas close parameters sent to the provider.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CanvasProviderCloseRequest {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -201,13 +141,7 @@ wire_struct! {
 
 wire_struct! {
     /// Canvas action invocation parameters sent to the provider.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CanvasProviderInvokeActionRequest {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -230,13 +164,7 @@ wire_struct! {
 
 wire_struct! {
     /// Canvas open parameters sent to the provider.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CanvasProviderOpenRequest {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -257,13 +185,7 @@ wire_struct! {
 
 wire_struct! {
     /// Canvas open result returned by the provider.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CanvasProviderOpenResult {
         /// Provider-supplied status text
         "status" if is_none => pub status: Option<String>,
@@ -276,13 +198,7 @@ wire_struct! {
 
 wire_struct! {
     /// Internal canvas provider registration parameters.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CanvasProviderRegisterRequest {
         /// Canvas contributions supplied by the provider
         "canvases" => pub canvases: Vec<serde_json::Value>,
@@ -295,13 +211,7 @@ wire_struct! {
 
 wire_struct! {
     /// Internal canvas provider unregistration parameters.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CanvasProviderUnregisterRequest {
         /// Connection identifier to unregister
         "connectionId" => pub connection_id: String,
@@ -310,13 +220,7 @@ wire_struct! {
 
 wire_struct! {
     /// Closes a canvas through its original owned or attached session namespace.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CanvasSourceCloseRequest {
         /// Exact authenticated local attachment identifier. Omit for the SDK connection's owned session.
         "attachId" if is_none => pub attach_id: Option<i64>,
@@ -327,13 +231,7 @@ wire_struct! {
 
 wire_struct! {
     /// A presented handle was not accepted. Handles are runtime-instance scoped, TTL-bound, and single-use, so each way of failing is reported distinctly.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CatalogHandleRejectedError {
         /// Which kind of handle was presented.
         "handleType" => pub handle_type: CatalogHandleType,
@@ -348,13 +246,7 @@ wire_struct! {
 
 wire_struct! {
     /// The candidate is discoverable but cannot be installed. `application/ai-skill` resolves here, because it stays searchable while remaining typed non-installable.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CatalogNotInstallableError {
         /// Discriminator: the candidate cannot be installed
         "kind" => pub kind: CatalogNotInstallableErrorKind,
@@ -367,13 +259,7 @@ wire_struct! {
 
 wire_struct! {
     /// No transport this runtime can use is available for the requested server.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CatalogUnavailableTransportError {
         /// Discriminator: no usable transport is available
         "kind" => pub kind: CatalogUnavailableTransportErrorKind,
@@ -386,13 +272,7 @@ wire_struct! {
 
 wire_struct! {
     /// Concrete configuration file containing an MCP server declaration.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpSourceFile {
         /// RFC 6901 JSON Pointer to the server declaration, when known
         "jsonPointer" if is_none => pub json_pointer: Option<String>,
@@ -403,13 +283,7 @@ wire_struct! {
 
 wire_struct! {
     /// Plugin identity associated with an MCP server declaration.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpSourcePlugin {
         /// Canonical plugin identity
         "id" => pub id: String,
@@ -422,13 +296,7 @@ wire_struct! {
 
 wire_struct! {
     /// Canonical identity and location of the effective MCP server declaration. The declaration is uniquely addressed by this source id together with the discovered server name.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpSourceRef {
         /// Open semantic editability identifier. Known values are editable and read-only.
         "editability" => pub editability: String,
@@ -444,13 +312,7 @@ wire_struct! {
 }
 
 /// MCP server discovered by `mcp.discover`, with config source, optional plugin source, transport type, and enabled state.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DiscoveredMcpServer {
@@ -499,13 +361,7 @@ wire_struct! {
     /// Discovered extension metadata, including source-qualified ID, name, discovery source, status, and optional process ID.
     ///
     /// Expanded projection for the existing `Client::call` API. It includes fields added after `Extension` was published.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[non_exhaustive]
     pub struct ExtensionDetails {
         /// Source-qualified ID (e.g., 'project:my-ext', 'user:auth-helper', 'plugin:my-plugin:my-ext')
@@ -527,13 +383,7 @@ wire_struct! {
 
 wire_struct! {
     /// Slim input shape for extension_context attachments; identity fields are runtime-derived.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ExtensionContextPushInput {
         /// Caller-supplied JSON payload (required, may be null but not undefined)
         "payload" => pub payload: serde_json::Value,
@@ -546,13 +396,7 @@ wire_struct! {
 
 wire_struct! {
     /// Opaque integrator-owned process launch profile for one extension entrypoint.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ExtensionLaunchProfile {
         /// Opaque integrator-defined arguments passed to the executable. The runtime does not append the extension entrypoint.
         "args" => pub args: Vec<String>,
@@ -565,13 +409,7 @@ wire_struct! {
 
 wire_struct! {
     /// A discovered extension entrypoint that the registered integrator may classify and resolve to an opaque launch profile.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ExtensionLaunchProviderResolveRequest {
         /// Source-qualified extension identifier.
         "id" => pub id: String,
@@ -586,13 +424,7 @@ wire_struct! {
 
 wire_struct! {
     /// The launch profile for a supported entrypoint. Omit launch when the provider does not support the entrypoint.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ExtensionLaunchProviderResolveResult {
         /// Opaque launch profile, omitted when this provider does not support the entrypoint.
         "launch" if is_none => pub launch: Option<ExtensionLaunchProfile>,
@@ -601,13 +433,7 @@ wire_struct! {
 
 wire_struct! {
     /// Runtime support and session-context standalone executable extension policy.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ExtensionManagedPolicy {
         /// Executable entries discovered from this session's runtime-verified eligible plugins. Under plugin_only, independently launched targets must match these entry paths; an external package, a caller-supplied plugin label, or a synthetic transport bootstrap does not establish eligibility. Empty while pending or when no extension controller is configured.
         "eligiblePluginEntries" => pub eligible_plugin_entries: Vec<EligiblePluginExtensionEntry>,
@@ -622,13 +448,7 @@ wire_struct! {
 
 wire_struct! {
     /// Host-owned extension installation inputs. The runtime retains the service, process policy, and connection lifecycle.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct ExtensionsConfigureRequest {
         /// Environment names excluded from inherited child environments.
         "blockedEnv" => pub blocked_env: Vec<String>,
@@ -665,13 +485,7 @@ wire_struct! {
 
 wire_struct! {
     /// Source-qualified extension identifier to disable for the session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ExtensionsDisableRequest {
         /// Source-qualified extension ID to disable
         "id" => pub id: String,
@@ -680,13 +494,7 @@ wire_struct! {
 
 wire_struct! {
     /// Source-qualified extension identifier to enable for the session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ExtensionsEnableRequest {
         /// Source-qualified extension ID to enable
         "id" => pub id: String,
@@ -695,13 +503,7 @@ wire_struct! {
 
 wire_struct! {
     /// Canonical extension policy and readiness for an existing local session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct ExtensionsHostState {
         /// Configuration directory from the canonical session settings, when set.
         "configDir" if is_none => pub config_dir: Option<String>,
@@ -716,13 +518,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session-owned extension source overrides. These do not enable extensions or activate plugins.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ExtensionSources {
         /// Permit extensions from otherwise-active plugins, including bundles. Defaults to true; other plugin contributions are unaffected.
         "plugins" if is_none => pub plugins: Option<bool>,
@@ -737,13 +533,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session-scoped extension identifiers to disable without modifying persisted user settings.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ExtensionsSetDisabledRequest {
         /// Source-qualified extension IDs to disable for this session only (for example, `user:my-ext`). Replaces this session's prior per-session override list and composes restrictively (union) with persisted global disables and managed policy.
         "ids" => pub ids: Vec<String>,
@@ -752,13 +542,7 @@ wire_struct! {
 
 wire_struct! {
     /// The live extension management gate for the current session service.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct ExtensionsSetManagementToolsRequest {
         /// Whether extension management tools can change extension state.
         "enabled" => pub enabled: bool,
@@ -785,13 +569,7 @@ wire_struct! {
 
 wire_struct! {
     /// One Registry string-valued configuration entry for the selected transport.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpInstallationInput {
         /// Exact category declared by the selected choice.
         "category" => pub category: McpPlanValueCategory,
@@ -976,13 +754,7 @@ wire_struct! {
 
 wire_struct! {
     /// Applies exactly one previously prepared operation on its original connection.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpApplyInstallRequest {
         /// Capabilities required by the original prepared operation.
         "contract" => pub contract: CatalogClientContract,
@@ -995,13 +767,7 @@ wire_struct! {
 
 wire_struct! {
     /// One-use application of the exact retained removal plan.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpApplyUninstallRequest {
         /// Required authenticated bound installation capabilities.
         "contract" => pub contract: CatalogClientContract,
@@ -1014,13 +780,7 @@ wire_struct! {
 
 wire_struct! {
     /// MCP server, tool name, and arguments to invoke from an MCP App view.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpAppsCallToolRequest {
         /// MCP tools/call request metadata, forwarded separately from tool arguments. Host-owned progress tokens and protocol metadata take precedence.
         "_meta" if is_none => pub meta: Option<HashMap<String, serde_json::Value>>,
@@ -1037,13 +797,7 @@ wire_struct! {
 
 wire_struct! {
     /// MCP server to diagnose MCP Apps wiring for.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpAppsDiagnoseRequest {
         /// MCP server to probe
         "serverName" => pub server_name: String,
@@ -1052,13 +806,7 @@ wire_struct! {
 
 wire_struct! {
     /// Diagnostic snapshot of MCP Apps wiring for the named server.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpAppsDiagnoseResult {
         /// Capability negotiation snapshot
         "capability" => pub capability: McpAppsDiagnoseCapability,
@@ -1069,13 +817,7 @@ wire_struct! {
 
 wire_struct! {
     /// Current host context advertised to MCP App guests.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpAppsHostContext {
         /// Current host context
         "context" => pub context: McpAppsHostContextDetails,
@@ -1084,13 +826,7 @@ wire_struct! {
 
 wire_struct! {
     /// MCP server to list app-callable tools for.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpAppsListToolsRequest {
         /// **Required.** Server whose ui:// view issued the request. Per SEP-1865 ('callable by the app from this server only'), the call is rejected when this differs from `serverName`, and rejected outright when missing.
         "originServerName" => pub origin_server_name: String,
@@ -1101,13 +837,7 @@ wire_struct! {
 
 wire_struct! {
     /// App-callable tools from the named MCP server.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpAppsListToolsResult {
         /// App-callable tools from the server
         "tools" => pub tools: Vec<HashMap<String, serde_json::Value>>,
@@ -1116,13 +846,7 @@ wire_struct! {
 
 wire_struct! {
     /// MCP server and resource URI to fetch.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpAppsReadResourceRequest {
         /// Name of the MCP server hosting the resource
         "serverName" => pub server_name: String,
@@ -1133,13 +857,7 @@ wire_struct! {
 
 wire_struct! {
     /// Resource contents returned by the MCP server.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpAppsReadResourceResult {
         /// Resource contents returned by the server
         "contents" => pub contents: Vec<McpAppsResourceContent>,
@@ -1148,13 +866,7 @@ wire_struct! {
 
 wire_struct! {
     /// Host context advertised to MCP App guests
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpAppsSetHostContextDetails {
         /// Display modes the host supports
         "availableDisplayModes" if is_none => pub available_display_modes: Option<Vec<McpAppsSetHostContextDetailsAvailableDisplayMode>>,
@@ -1175,13 +887,7 @@ wire_struct! {
 
 wire_struct! {
     /// Host context to advertise to MCP App guests.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpAppsSetHostContextRequest {
         /// Host context advertised to MCP App guests
         "context" => pub context: McpAppsSetHostContextDetails,
@@ -1190,13 +896,7 @@ wire_struct! {
 
 wire_struct! {
     /// Invokes a tool on a session MCP server through the server's permission policy.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpCallToolRequest {
         /// MCP tool arguments.
         "arguments" => pub arguments: serde_json::Value,
@@ -1209,13 +909,7 @@ wire_struct! {
 
 wire_struct! {
     /// The requestId previously passed to executeSampling that should be cancelled.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpCancelSamplingExecutionParams {
         /// The requestId previously passed to executeSampling that should be cancelled
         "requestId" => pub request_id: RequestId,
@@ -1224,13 +918,7 @@ wire_struct! {
 
 wire_struct! {
     /// Indicates whether an in-flight sampling execution with the given requestId was found and cancelled.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpCancelSamplingExecutionResult {
         /// True if an in-flight execution with the given requestId was found and signalled to cancel. False when no such execution is in flight (already completed, never started, or cancelled by another caller).
         "cancelled" => pub cancelled: bool,
@@ -1239,13 +927,7 @@ wire_struct! {
 
 wire_struct! {
     /// Apply the host's Computer Use platform overlay without starting a server.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpComputerUseApplyConfigurationRequest {
         /// Disabled servers after invocation precedence.
         "disabledServers" => pub disabled_servers: Vec<String>,
@@ -1258,13 +940,7 @@ wire_struct! {
 
 wire_struct! {
     /// Effective configuration after the existing platform overlay.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpComputerUseApplyConfigurationResult {
         /// Effective disabled server names.
         "disabledServers" => pub disabled_servers: Vec<String>,
@@ -1275,13 +951,7 @@ wire_struct! {
 
 wire_struct! {
     /// MCP server name and configuration to add to user configuration.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpConfigAddRequest {
         /// MCP server configuration (stdio process or remote HTTP/SSE)
         "config" => pub config: serde_json::Value,
@@ -1293,13 +963,7 @@ wire_struct! {
 /// Extensible [`McpConfigAddRequest`], including inputs added after it was published.
 ///
 /// Required inputs are [`McpConfigAddOptions::new`] arguments; optional inputs have fluent setters.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct McpConfigAddOptions {
@@ -1330,13 +994,7 @@ impl McpConfigAddOptions {
 
 wire_struct! {
     /// Validates and combines additional MCP documents in source order.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigComposeAdditionalRequest {
         /// Documents in low-to-high precedence order.
         "sources" => pub sources: Vec<McpAdditionalConfigSource>,
@@ -1345,13 +1003,7 @@ wire_struct! {
 
 wire_struct! {
     /// Validated additional MCP servers in source precedence order. Runtime-owned filtering remains outside the serialized document.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpConfigComposeAdditionalResult {
         /// Server names mapped to their validated document configuration.
         "mcpServers" => pub mcp_servers: HashMap<String, serde_json::Value>,
@@ -1360,13 +1012,7 @@ wire_struct! {
 
 wire_struct! {
     /// MCP server names to disable for new sessions.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpConfigDisableRequest {
         /// Names of MCP servers to disable. Each server is added to the persisted disabled list so new sessions skip it. Already-disabled names are ignored. Active sessions keep their current connections until they end.
         "names" => pub names: Vec<String>,
@@ -1376,13 +1022,7 @@ wire_struct! {
 /// Extensible [`McpConfigDisableRequest`], including inputs added after it was published.
 ///
 /// Required inputs are [`McpConfigDisableOptions::new`] arguments; optional inputs have fluent setters.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct McpConfigDisableOptions {
@@ -1410,13 +1050,7 @@ impl McpConfigDisableOptions {
 
 wire_struct! {
     /// MCP server names to enable for new sessions.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpConfigEnableRequest {
         /// Names of MCP servers to enable. Each server is removed from the persisted disabled list so new sessions spawn it. Unknown or already-enabled names are ignored.
         "names" => pub names: Vec<String>,
@@ -1426,13 +1060,7 @@ wire_struct! {
 /// Extensible [`McpConfigEnableRequest`], including inputs added after it was published.
 ///
 /// Required inputs are [`McpConfigEnableOptions::new`] arguments; optional inputs have fluent setters.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct McpConfigEnableOptions {
@@ -1460,13 +1088,7 @@ impl McpConfigEnableOptions {
 
 wire_struct! {
     /// One regular JSON file in the MCP configuration directory.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigFile {
         /// Birth time in milliseconds since the Unix epoch, using the existing platform fallback when unavailable.
         "birthtimeMs" => pub birthtime_ms: f64,
@@ -1479,13 +1101,7 @@ wire_struct! {
 
 wire_struct! {
     /// MCP configuration directory selection for metadata enumeration.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigFilesRequest {
         /// Configuration root override. Omitted uses the host's root without changing its authentication owner.
         "configDir" if is_none => pub config_dir: Option<String>,
@@ -1494,13 +1110,7 @@ wire_struct! {
 
 wire_struct! {
     /// Regular JSON files in the MCP configuration directory, newest modification time first. Unreadable or absent directories return an empty list.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigFilesResult {
         /// File metadata with stable ordering for equal whole-millisecond modification times.
         #[doc(hidden)]
@@ -1510,13 +1120,7 @@ wire_struct! {
 
 wire_struct! {
     /// Selects an explicit user MCP configuration root without changing the connection owner.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigForConfigDirRequest {
         /// Configuration root containing the user MCP document.
         "configDir" => pub config_dir: String,
@@ -1525,13 +1129,7 @@ wire_struct! {
 
 wire_struct! {
     /// User-configured MCP servers, keyed by server name.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpConfigList {
         /// All MCP servers from user config, keyed by name
         "servers" => pub servers: HashMap<String, serde_json::Value>,
@@ -1540,13 +1138,7 @@ wire_struct! {
 
 wire_struct! {
     /// Optional configuration root for user MCP servers. Omission retains the connection's root.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpConfigListRequest {
         /// Configuration root containing the user MCP document. Only trusted hosts or direct SDK callers can override it.
         "configDir" if is_none => pub config_dir: Option<String>,
@@ -1555,13 +1147,7 @@ wire_struct! {
 
 wire_struct! {
     /// Read-only MCP configuration composition from explicit source inventories. The result grants no execution authority.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigMergeSourcesRequest {
         /// Additional MCP configuration, merged after the other sources.
         "additionalConfig" if is_none => pub additional_config: Option<serde_json::Value>,
@@ -1585,13 +1171,7 @@ wire_struct! {
 
 wire_struct! {
     /// The composed MCP configuration and all omitted-source diagnostics.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigMergeSourcesResult {
         /// The complete merged configuration, including source provenance.
         "config" => pub config: serde_json::Value,
@@ -1612,13 +1192,7 @@ wire_struct! {
 
 wire_struct! {
     /// Persisted MCP document or fresh raw membership selection. Does not change the existing normalized list response.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigReadRequest {
         /// Configuration root override. Omitted uses the host's root without changing its authentication owner.
         "configDir" if is_none => pub config_dir: Option<String>,
@@ -1632,13 +1206,7 @@ wire_struct! {
 
 wire_struct! {
     /// Persisted MCP document or raw user membership. Separate from the existing normalized list result to preserve public SDK construction patterns.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigReadResult {
         /// Validated persisted JSON, including unknown document fields. Present only for the document view when the file exists. Installation-owned entries are visible only to the admitted host.
         "configJson" if is_none => pub config_json: Option<String>,
@@ -1649,13 +1217,7 @@ wire_struct! {
 
 wire_struct! {
     /// MCP server name to remove from user configuration.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpConfigRemoveRequest {
         /// OAuth Client ID Metadata Document URL whose persisted credentials should also be removed.
         "authClientIdMetadataUrl" if is_none => pub auth_client_id_metadata_url: Option<String>,
@@ -1667,13 +1229,7 @@ wire_struct! {
 /// Extensible [`McpConfigRemoveRequest`], including inputs added after it was published.
 ///
 /// Required inputs are [`McpConfigRemoveOptions::new`] arguments; optional inputs have fluent setters.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct McpConfigRemoveOptions {
@@ -1710,13 +1266,7 @@ impl McpConfigRemoveOptions {
 
 wire_struct! {
     /// The session's host-provided MCP configuration and its reload revision.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigState {
         /// Whether a host-driven MCP load has completed for this session.
         "ensured" => pub ensured: bool,
@@ -1735,13 +1285,7 @@ wire_struct! {
 
 wire_struct! {
     /// MCP server name and replacement configuration to write to user configuration.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpConfigUpdateRequest {
         /// MCP server configuration (stdio process or remote HTTP/SSE)
         "config" => pub config: serde_json::Value,
@@ -1752,13 +1296,7 @@ wire_struct! {
 
 wire_struct! {
     /// Effective MCP configuration with optional live observations from matching already materialized servers.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpConfiguredServerList {
         /// Effective configured MCP servers.
         "servers" => pub servers: Vec<McpConfiguredServer>,
@@ -1767,13 +1305,7 @@ wire_struct! {
 
 wire_struct! {
     /// Credential-free authentication identity used to configure GitHub MCP.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigureGitHubRequest {
         /// Credential-free authentication identity for GitHub MCP configuration. The field retains its legacy opaque schema for compatibility.
         #[doc(hidden)]
@@ -1783,13 +1315,7 @@ wire_struct! {
 
 wire_struct! {
     /// Result of configuring GitHub MCP.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpConfigureGitHubResult {
         /// Whether GitHub MCP configuration changed.
         "changed" => pub changed: bool,
@@ -1798,13 +1324,7 @@ wire_struct! {
 
 wire_struct! {
     /// Fresh user MCP server names, including invalid entries but excluding installation-owned entries. This read does not change the validated configuration cache.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigUserServerNamesResult {
         /// User-owned persisted server names, including entries that validation skips.
         "names" => pub names: Vec<String>,
@@ -1813,13 +1333,7 @@ wire_struct! {
 
 wire_struct! {
     /// Atomic bulk MCP document write. Uses the same runtime-owned installation leases, validation, metadata preservation, and cache update as persisted configuration writes.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigWriteRequest {
         /// Configuration root override. Omitted uses the host's root without changing its authentication owner.
         "configDir" if is_none => pub config_dir: Option<String>,
@@ -1832,13 +1346,7 @@ wire_struct! {
 
 wire_struct! {
     /// Name of the MCP server to disable for the session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpDisableRequest {
         /// Required for an owned installation; omission preserves only manual-server behaviour.
         "expectedInstallationId" if is_none => pub expected_installation_id: Option<String>,
@@ -1849,13 +1357,7 @@ wire_struct! {
 
 wire_struct! {
     /// Plugin-only MCP configuration preview, without ambient user or workspace servers.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpDiscoverPluginServersRequest {
         /// Names selected from the runtime's registered builtins, regardless of their enabled defaults.
         /// Preview does not activate plugins. Requests cannot attest builtin roots.
@@ -1871,13 +1373,7 @@ wire_struct! {
 
 wire_struct! {
     /// Optional working directory used as context for MCP server discovery.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpDiscoverRequest {
         /// Whether to include canonical effectiveSource metadata for each discovered server. Callers must opt in so protocol-3 clients retain the legacy closed response shape.
         "includeEffectiveSource" if is_none => pub include_effective_source: Option<bool>,
@@ -1887,13 +1383,7 @@ wire_struct! {
 }
 
 /// Read-only invocation options for effective MCP discovery. User and repository settings remain unchanged.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct McpDiscoveryOptions {
@@ -1952,13 +1442,7 @@ impl std::fmt::Debug for McpDiscoveryOptions {
 /// Extensible [`McpDiscoverRequest`], including inputs added after it was published.
 ///
 /// Required inputs are [`McpDiscoverOptions::new`] arguments; optional inputs have fluent setters.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct McpDiscoverOptions {
@@ -2025,13 +1509,7 @@ impl Default for McpDiscoverOptions {
 
 wire_struct! {
     /// A nonfatal discovery problem. Paths and messages are untrusted display text and can contain private configuration data.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpDiscoveryDiagnostic {
         /// Problem detail for display. Clients must sanitize terminal control characters before printing it.
         "message" => pub message: String,
@@ -2046,13 +1524,7 @@ wire_struct! {
 
 wire_struct! {
     /// MCP servers discovered from user, workspace, plugin, and built-in sources.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpDiscoverResult {
         /// Discovery warnings, present only when includeConfiguration is true. Empty when discovery has no warnings.
         "diagnostics" if is_none => pub diagnostics: Option<Vec<McpDiscoveryDiagnostic>>,
@@ -2063,13 +1535,7 @@ wire_struct! {
 
 wire_struct! {
     /// Discovered configuration for a registered in-process MCP bridge.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpDiscoveryMemoryConfig {
         /// Configuration warnings recorded while loading the server.
         "configWarnings" if is_none => pub config_warnings: Option<Vec<String>>,
@@ -2120,13 +1586,7 @@ wire_struct! {
 
 wire_struct! {
     /// Name of the MCP server to enable for the session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpEnableRequest {
         /// Exact receipt identity for explicit owned activation in this session.
         "expectedInstallationId" if is_none => pub expected_installation_id: Option<String>,
@@ -2136,26 +1596,14 @@ wire_struct! {
 }
 
 /// Raw MCP CreateMessageRequest params, as received in the `sampling.requested` event. Treated as opaque at the schema layer; the runtime converts the embedded MCP messages into the OpenAI chat-completion shape internally.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct McpExecuteSamplingRequest {}
 
 wire_struct! {
     /// Identifiers and raw MCP CreateMessageRequest params used to run a sampling inference.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpExecuteSamplingParams {
         /// The original MCP JSON-RPC request ID (string or number). Used by the runtime to correlate the inference with the originating MCP request for telemetry; this is distinct from `requestId` (which is the schema-level cancellation handle).
         "mcpRequestId" => pub mcp_request_id: serde_json::Value,
@@ -2170,13 +1618,7 @@ wire_struct! {
 
 wire_struct! {
     /// Object envelope for one trusted live-client transport operation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpExternalClientExchangeRequest {
         /// The operation and its serializable arguments.
         "request" => pub request: serde_json::Value,
@@ -2185,13 +1627,7 @@ wire_struct! {
 
 wire_struct! {
     /// Operation-specific reply or a complete live-client callback frame.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpExternalClientResult {
         /// Operation-specific reply or callback frame. A null next value closes the channel.
         /// Memory opens return bridgeId, completion returns registered, and next returns
@@ -2202,13 +1638,7 @@ wire_struct! {
 
 wire_struct! {
     /// A caller-owned client's serializable MCP advertisement.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpExternalClientSnapshot {
         /// Original server configuration for policy and tool selection.
         "config" if is_none => pub config: Option<serde_json::Value>,
@@ -2227,13 +1657,7 @@ wire_struct! {
 
 wire_struct! {
     /// Selects whether the MCP configuration state read waits for an in-flight reload.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpGetConfigStateRequest {
         /// Wait until no reload holds the session's MCP reload lock, then read the admitted configuration and its reload revision. When omitted or false, read the current state without waiting.
         "awaitReload" if is_none => pub await_reload: Option<bool>,
@@ -2242,13 +1666,7 @@ wire_struct! {
 
 wire_struct! {
     /// One invocation's GitHub MCP tool overrides.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpGitHubInvocationToolOptions {
         /// Additional tools.
         "additionalTools" if is_none => pub additional_tools: Option<Vec<String>>,
@@ -2265,13 +1683,7 @@ wire_struct! {
 
 wire_struct! {
     /// Feature populations for a sessionless capability inspection.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpInvocationAudience {
         /// First launch time in Unix milliseconds.
         "firstLaunchAtMillis" if is_none => pub first_launch_at_millis: Option<f64>,
@@ -2292,13 +1704,7 @@ wire_struct! {
 
 wire_struct! {
     /// The session tool filters that decide whether the session still has a shell to run `gh` with.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpShouldExcludeGitHubToolsRequest {
         /// The session's tool allowlist, when it set one. Omitted means the session constrains nothing this way.
         "availableTools" if is_none => pub available_tools: Option<Vec<String>>,
@@ -2311,13 +1717,7 @@ wire_struct! {
 
 wire_struct! {
     /// Resolve the authentication-derived built-in without a session or MCP connection.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpGitHubResolveInvocationRequest {
         /// Existing launch populations; account identity comes only from the connection.
         #[doc(hidden)]
@@ -2341,13 +1741,7 @@ wire_struct! {
 
 wire_struct! {
     /// A secret-free GitHub descriptor, an ordinary signed-out result, or a bounded degraded result.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpGitHubResolveInvocationResult {
         /// Built-in descriptor without authentication headers; absent when unavailable.
         "server" if is_none => pub server: Option<serde_json::Value>,
@@ -2360,13 +1754,7 @@ wire_struct! {
 
 wire_struct! {
     /// Repository and server state for GitHub MCP exposure.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpGitHubWorkspace {
         /// Server names already disabled by the host.
         "alreadyDisabled" => pub already_disabled: Vec<String>,
@@ -2407,13 +1795,7 @@ wire_struct! {
 }
 
 /// MCP headers refresh request id and the host response.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct McpHeadersHandlePendingHeadersRefreshRequestRequest {
@@ -2425,13 +1807,7 @@ pub struct McpHeadersHandlePendingHeadersRefreshRequestRequest {
 
 wire_struct! {
     /// Indicates whether the pending MCP headers refresh response was accepted.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpHeadersHandlePendingHeadersRefreshRequestResult {
         /// Whether the response was accepted. False if the request was unknown, timed out, or already resolved.
         "success" => pub success: bool,
@@ -2459,13 +1835,7 @@ wire_struct! {
 }
 
 /// Original-host request for a session-owned IDE bridge.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct McpIdeClientRequest {
@@ -2475,13 +1845,7 @@ pub(crate) struct McpIdeClientRequest {
 
 wire_struct! {
     /// Result of an original-host IDE operation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpIdeClientResult {
         /// Whether this operation changed or addressed the current registration.
         "applied" => pub applied: bool,
@@ -2492,13 +1856,7 @@ wire_struct! {
 
 wire_struct! {
     /// IDE metadata for an existing local MCP endpoint on the runtime host.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpIdeConfig {
         /// Client process identifier sent to the IDE.
         "clientPid" => pub client_pid: i64,
@@ -2527,13 +1885,7 @@ wire_struct! {
 
 wire_struct! {
     /// Inert, runtime-owned admission. The operation ID is known before confirmation or effects.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpPreparedInstall {
         /// Original plan expiry in Unix epoch milliseconds; preparation does not extend it.
         "expiresAtEpochMs" => pub expires_at_epoch_ms: i64,
@@ -2553,13 +1905,7 @@ wire_struct! {
 
 wire_struct! {
     /// Durable configuration ownership is distinct from session-specific usability.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpInstallationSummary {
         /// Catalogue identity retained from the installed plan when available.
         "catalogue" if is_none => pub catalogue: Option<InstallationCatalogueIdentity>,
@@ -2598,13 +1944,7 @@ wire_struct! {
 
 wire_struct! {
     /// Exact inert removal plan. No configuration or credentials have changed.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpUninstallPlan {
         /// Original wall-clock expiry in milliseconds. Applying never renews it.
         "expiresAtEpochMs" => pub expires_at_epoch_ms: i64,
@@ -2812,13 +2152,7 @@ pub struct McpInstallationManagementResultOutcome {
 
 wire_struct! {
     /// Existing-operation control. A new session selector is deliberately not accepted.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpInstallationOperationRequest {
         /// Original installation wire capability; new-work authentication is not reacquired.
         "contract" => pub contract: CatalogClientContract,
@@ -2840,13 +2174,7 @@ pub struct McpInstallationResultOutcome {
 
 wire_struct! {
     /// A request-local value for one exact reviewed placeholder. Never logged or persisted in a plan.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpInstallationSecret {
         /// Exact placeholder from the selected choice, not a caller-chosen backend identifier.
         "placeholder" => pub placeholder: String,
@@ -2857,13 +2185,7 @@ wire_struct! {
 
 wire_struct! {
     /// New-work inventory or recovery request under an explicitly selected existing session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpInstallationsRequest {
         /// Required authenticated bound installation contract.
         "contract" => pub contract: CatalogClientContract,
@@ -2874,13 +2196,7 @@ wire_struct! {
 
 wire_struct! {
     /// Server name to check running status for.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpIsServerRunningRequest {
         /// Name of the MCP server to check
         "serverName" => pub server_name: String,
@@ -2889,13 +2205,7 @@ wire_struct! {
 
 wire_struct! {
     /// Whether the named MCP server is running.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpIsServerRunningResult {
         /// True if the server has an active client and transport.
         "running" => pub running: bool,
@@ -2904,13 +2214,7 @@ wire_struct! {
 
 wire_struct! {
     /// Names of the MCP servers the runtime supplies itself.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpListBuiltinServerNamesResult {
         /// Every built-in server name. A host disabling the built-ins wholesale suppresses exactly this set.
         "names" => pub names: Vec<String>,
@@ -2919,13 +2223,7 @@ wire_struct! {
 
 wire_struct! {
     /// Server name whose tool list should be returned.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpListToolsRequest {
         /// Name of the connected MCP server whose tools to list.
         "serverName" => pub server_name: String,
@@ -2934,13 +2232,7 @@ wire_struct! {
 
 wire_struct! {
     /// Tools exposed by the connected MCP server. Throws when the server is not connected.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpListToolsResult {
         /// Tools exposed by the server.
         "tools" => pub tools: Vec<McpTools>,
@@ -2949,13 +2241,7 @@ wire_struct! {
 
 wire_struct! {
     /// Full host-driven authentication for an arbitrary, possibly unsaved, MCP URL.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpOauthAuthenticateRequest {
         /// Authorization timeout in milliseconds. Defaults to five minutes.
         "authorizationTimeoutMs" if is_none => pub authorization_timeout_ms: Option<i64>,
@@ -3014,13 +2300,7 @@ wire_struct! {
 
 wire_struct! {
     /// Token projection for the existing host-delegated provider.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpOauthAuthenticateResult {
         /// Access token from the runtime-owned store.
         "accessToken" => pub access_token: String,
@@ -3033,13 +2313,7 @@ wire_struct! {
 
 wire_struct! {
     /// Identifies the MCP server whose persisted OAuth credentials were updated.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpOauthAuthenticationStateChangedRequest {
         /// Whether the target session must mint a session-scoped access token instead of reusing a shared access token persisted by another session.
         "refreshSessionToken" if is_none => pub refresh_session_token: Option<bool>,
@@ -3062,13 +2336,7 @@ wire_struct! {
 
 wire_struct! {
     /// Targets only the original prepared/applying owned login on this exact session requester.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpOauthCancelLoginRequest {
         /// The same authoritative installation identity supplied during preparation.
         "expectedInstallationId" => pub expected_installation_id: String,
@@ -3079,13 +2347,7 @@ wire_struct! {
 
 wire_struct! {
     /// Honest terminal cancellation result; persistence or recovery failures remain RPC errors.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpOauthCancelLoginResult {
         /// True after cancellation settles, false when the original login already connected successfully.
         "cancelled" => pub cancelled: bool,
@@ -3094,13 +2356,7 @@ wire_struct! {
 
 wire_struct! {
     /// A remote MCP server whose authorization server should be asked about Dynamic Client Registration.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpOauthCheckDcrSupportRequest {
         /// Raw protected-resource metadata text from the server's `WWW-Authenticate` challenge. Omit to discover the authorization server from the server URL instead.
         "resourceMetadataText" if is_none => pub resource_metadata_text: Option<String>,
@@ -3115,13 +2371,7 @@ wire_struct! {
 
 wire_struct! {
     /// Whether the server's authorization server registers clients dynamically.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpOauthCheckDcrSupportResult {
         /// Authorization server the metadata pointed at. Absent when none could be discovered.
         "authorizationServerUrl" if is_none => pub authorization_server_url: Option<String>,
@@ -3132,13 +2382,7 @@ wire_struct! {
 
 wire_struct! {
     /// Host-delivered callback for a runtime-managed MCP OAuth login.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpOauthCompleteRequest {
         /// Opaque identifier returned by session.mcp.oauth.login for the pending external callback.
         "authorizationId" => pub authorization_id: String,
@@ -3157,13 +2401,7 @@ wire_struct! {
 
 wire_struct! {
     /// An OAuth challenge from a remote MCP server whose protected-resource metadata should be read.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpOauthFetchProtectedResourceMetadataRequest {
         /// Request headers the configured server sends, as a serialized JSON object. Omit to send none.
         "headersJson" if is_none => pub headers_json: Option<String>,
@@ -3182,13 +2420,7 @@ wire_struct! {
 
 wire_struct! {
     /// Raw protected-resource metadata from the explicit metadata URL or conventional discovery.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpOauthFetchProtectedResourceMetadataResult {
         /// Metadata document exactly as the server returned it, unparsed. Absent when no document could be read from the explicit metadata URL or, when omitted, the conventional metadata endpoints.
         "metadataText" if is_none => pub metadata_text: Option<String>,
@@ -3249,13 +2481,7 @@ wire_struct! {
 }
 
 /// Pending MCP OAuth request ID and host token, cancellation, or advertised runtime refresh response.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct McpOauthHandlePendingRequest {
@@ -3267,13 +2493,7 @@ pub struct McpOauthHandlePendingRequest {
 
 wire_struct! {
     /// Indicates whether the pending MCP OAuth response was accepted.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpOauthHandlePendingResult {
         /// Whether the response was accepted. False if the request was unknown, timed out, or already resolved.
         "success" => pub success: bool,
@@ -3282,13 +2502,7 @@ wire_struct! {
 
 wire_struct! {
     /// An authorization server URL to classify.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpOauthIsMicrosoftAuthorizationServerRequest {
         /// Authorization server URL, typically the one `mcp.oauth.checkDcrSupport` discovered.
         "authorizationServerUrl" => pub authorization_server_url: String,
@@ -3297,13 +2511,7 @@ wire_struct! {
 
 wire_struct! {
     /// Whether the URL is a Microsoft Entra ID authorization server.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpOauthIsMicrosoftAuthorizationServerResult {
         /// Whether the host is one Microsoft Entra ID serves authorization from.
         "isMicrosoftAuthorizationServer" => pub is_microsoft_authorization_server: bool,
@@ -3312,13 +2520,7 @@ wire_struct! {
 
 wire_struct! {
     /// Remote MCP server name and optional overrides controlling reauthentication, OAuth client display name, callback handling, and static OAuth client selection.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpOauthLoginRequest {
         /// Optional override for the body text shown on the OAuth loopback callback success page. When omitted, the runtime applies a neutral fallback; callers driving interactive auth should pass surface-specific copy telling the user where to return.
         "callbackSuccessMessage" if is_none => pub callback_success_message: Option<String>,
@@ -3348,13 +2550,7 @@ wire_struct! {
 
 wire_struct! {
     /// OAuth authorization URL the caller should open, or empty when cached tokens already authenticated the server.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpOauthLoginResult {
         /// Opaque authorization identifier returned only for a host-managed redirect URI. The runtime also sends it as the OAuth state value, so the callback endpoint can read state and pass it with the full callback URL to session.mcp.oauth.complete.
         "authorizationId" if is_none => pub authorization_id: Option<String>,
@@ -3369,13 +2565,7 @@ wire_struct! {
 
 wire_struct! {
     /// Effect-free preparation bound to the existing local session, requester and installation, with frozen options.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpOauthPrepareLoginRequest {
         /// Text shown on the loopback callback page after successful authorisation.
         "callbackSuccessMessage" if is_none => pub callback_success_message: Option<String>,
@@ -3392,13 +2582,7 @@ wire_struct! {
 
 wire_struct! {
     /// An inert runtime-issued login handle. Preparation alone performs no activation or OAuth work.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpOauthPrepareLoginResult {
         /// Original expiry, not extended by consumption, retries or cancellation.
         "expiresAt" => pub expires_at: String,
@@ -3409,13 +2593,7 @@ wire_struct! {
 
 wire_struct! {
     /// Remote MCP server name for a passive OAuth status probe.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpOauthProbeRequest {
         /// Exact owned receipt identity; probing never activates a dormant installation.
         "expectedInstallationId" if is_none => pub expected_installation_id: Option<String>,
@@ -3468,13 +2646,7 @@ wire_struct! {
 
 wire_struct! {
     /// Pending MCP OAuth request id to respond to.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpOauthRespondRequest {
         /// OAuth request identifier from the mcp.oauth_required event
         "requestId" => pub request_id: RequestId,
@@ -3483,13 +2655,7 @@ wire_struct! {
 
 wire_struct! {
     /// Indicates whether the pending MCP OAuth response was accepted.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpOauthRespondResult {
         /// Whether the response was accepted. False if the request was unknown, timed out, or already resolved.
         "success" => pub success: bool,
@@ -3513,13 +2679,7 @@ wire_struct! {
 
 wire_struct! {
     /// An OAuth client a server configuration pins, without its secret.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpOauthStaticClientConfig {
         /// Configured OAuth client identifier.
         "clientId" => pub client_id: String,
@@ -3534,13 +2694,7 @@ wire_struct! {
 
 wire_struct! {
     /// A remote MCP server configuration whose pinned OAuth client should be read.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpOauthStaticClientConfigRequest {
         /// The server configuration to read. A configuration that pins no client answers nothing.
         "config" => pub config: serde_json::Value,
@@ -3549,13 +2703,7 @@ wire_struct! {
 
 wire_struct! {
     /// The OAuth client the configuration pins, when it pins one.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpOauthStaticClientConfigResult {
         /// The pinned client. Absent when the configuration pins no non-empty client id, so the flow should register one dynamically.
         #[doc(hidden)]
@@ -3598,13 +2746,7 @@ wire_struct! {
 
 wire_struct! {
     /// Tokenless initialize handshake for a possibly unsaved remote MCP server.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpOauthTestConnectionRequest {
         /// Headers sent during the handshake.
         "headers" if is_none => pub headers: Option<HashMap<String, String>>,
@@ -3651,13 +2793,7 @@ wire_struct! {
 
 wire_struct! {
     /// A computed MCP install plan. Nothing has been applied: the plan describes what installing would change, and the plan handle is what a later apply operation would consume.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpPlanInstallPlanned {
         /// Discriminator: a plan was computed and nothing was changed
         "kind" => pub kind: McpPlanInstallPlannedKind,
@@ -3669,13 +2805,7 @@ wire_struct! {
 }
 
 /// Plan from a candidate returned by a previous catalog search.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct McpPlanInstallSourceCandidate {
@@ -3706,13 +2836,7 @@ impl McpPlanInstallSourceCandidate {
 }
 
 /// Plan from a card supplied directly by the caller, without a preceding search.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct McpPlanInstallSourceCard {
@@ -3739,13 +2863,7 @@ impl McpPlanInstallSourceCard {
 }
 
 /// A side-effect-free request for an MCP install plan. Computing a plan never writes configuration, stores a secret, or reloads MCP servers.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct McpPlanInstallRequest {
@@ -3763,13 +2881,7 @@ pub struct McpPlanInstallRequest {
 
 wire_struct! {
     /// Read-only preparation of one owned removal under fresh selected-session authority.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpPlanUninstallRequest {
         /// Required authenticated bound installation capabilities.
         "contract" => pub contract: CatalogClientContract,
@@ -3781,13 +2893,7 @@ wire_struct! {
 }
 
 /// Side-effect-free preparation of one original bound remote MCP choice.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct McpPrepareInstallRequest {
@@ -3813,13 +2919,7 @@ pub struct McpPrepareInstallRequest {
 
 wire_struct! {
     /// MCP server, prompt name, and optional string-valued arguments.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpPromptsGetRequest {
         /// String-valued arguments to pass to the prompt
         "arguments" if is_none => pub arguments: Option<HashMap<String, String>>,
@@ -3832,13 +2932,7 @@ wire_struct! {
 
 wire_struct! {
     /// Prompt messages returned by the MCP server without sending them to the model.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpPromptsGetResult {
         /// MCP result metadata
         "_meta" if is_none => pub meta: Option<HashMap<String, serde_json::Value>>,
@@ -3853,13 +2947,7 @@ wire_struct! {
 
 wire_struct! {
     /// MCP server whose prompts to enumerate.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpPromptsListRequest {
         /// Opaque MCP pagination cursor from a prior `nextCursor` value
         "cursor" if is_none => pub cursor: Option<String>,
@@ -3870,13 +2958,7 @@ wire_struct! {
 
 wire_struct! {
     /// One page of prompts advertised by the named MCP server.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpPromptsListResult {
         /// MCP result metadata
         "_meta" if is_none => pub meta: Option<HashMap<String, serde_json::Value>>,
@@ -3891,13 +2973,7 @@ wire_struct! {
 
 wire_struct! {
     /// Registration parameters for an external MCP client.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegisterExternalClientRequest {
         /// In-process MCP Client instance. Marked internal: cannot be serialized across the JSON-RPC boundary.
         #[doc(hidden)]
@@ -3915,13 +2991,7 @@ wire_struct! {
 
 wire_struct! {
     /// Registry search to abandon.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegistryCancelRequest {
         /// Request ID from `mcp.registry.allocateRequestId` that the search uses.
         "requestId" => pub request_id: i64,
@@ -3930,13 +3000,7 @@ wire_struct! {
 
 wire_struct! {
     /// Whether the cancel reached a live search.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegistryCancelResult {
         /// True when the cancel stopped a running search. False for unknown or reclaimed IDs, completed or canceled searches, and unused reservations. The cancel releases an unused reservation.
         "canceled" => pub canceled: bool,
@@ -3945,13 +3009,7 @@ wire_struct! {
 
 wire_struct! {
     /// A resolved MCP registry policy. Send it back unchanged to `mcp.registry.filterConfig`.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegistryPolicy {
         /// How the policy filters servers.
         #[doc(hidden)]
@@ -3965,13 +3023,7 @@ wire_struct! {
 
 wire_struct! {
     /// An MCP server configuration to filter through a resolved registry policy.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegistryFilterConfigRequest {
         /// The configuration to filter, with `mcpServers` keyed by server name. An in-process server carries `serverInstance` as a boolean marker.
         "config" => pub config: serde_json::Value,
@@ -3983,13 +3035,7 @@ wire_struct! {
 
 wire_struct! {
     /// A log message the host writes to its own log.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegistryPolicyLog {
         /// Message severity.
         #[doc(hidden)]
@@ -4001,13 +3047,7 @@ wire_struct! {
 
 wire_struct! {
     /// The configuration with blocked servers removed, and the policy decision for each non-default server.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegistryFilterConfigResult {
         /// Non-default servers that the policy allowed.
         "allowedServers" => pub allowed_servers: Vec<McpAllowedServer>,
@@ -4023,13 +3063,7 @@ wire_struct! {
 
 wire_struct! {
     /// Request id naming a cancellable registry search.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegistryRequestIdResult {
         /// Request ID for `mcp.registry.search` and `mcp.registry.cancel`. It serves one search. Allocation can reclaim unused IDs at the 1,024-ID reservation limit.
         "requestId" => pub request_id: i64,
@@ -4038,13 +3072,7 @@ wire_struct! {
 
 wire_struct! {
     /// The account and workspace whose MCP registry policy a host applies to servers it starts itself.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegistryResolvePolicyRequest {
         /// The account whose policy applies, carried opaquely as the host's `AuthInfo`. The runtime resolves its credential and never returns it. Omitted resolves the policy without a credential.
         "authInfo" if is_none => pub auth_info: Option<serde_json::Value>,
@@ -4061,13 +3089,7 @@ wire_struct! {
 
 wire_struct! {
     /// The resolved MCP registry policy, its telemetry metadata, and its log messages.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegistryResolvePolicyResult {
         /// Milliseconds the policy resolution took.
         "durationMs" => pub duration_ms: i64,
@@ -4094,13 +3116,7 @@ wire_struct! {
 
 wire_struct! {
     /// Registry search terms, the credential to search under, and the request id that makes the search cancellable.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegistrySearchRequest {
         /// The credential the search runs under, carried opaquely. Hosts usually send credential-free `AuthIdentity`; a `token` identity can be resolved only when it embeds a token, while `env` and `gh-cli` identities can use a token embedded in the request first.
         "authInfo" => pub auth_info: serde_json::Value,
@@ -4117,13 +3133,7 @@ wire_struct! {
 
 wire_struct! {
     /// Servers selected from the registry response.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegistrySearchResult {
         /// The server objects, carried opaquely. The runtime follows pages, keeps the newest entry per server name, cuts the list to `limit`, and sorts an empty-query result by GitHub stars. Each server object remains unchanged because the registry owns that shape.
         "servers" => pub servers: serde_json::Value,
@@ -4132,13 +3142,7 @@ wire_struct! {
 
 wire_struct! {
     /// An MCP server whose saved disable replaces its session-only override.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpReleaseSessionDisableRequest {
         /// Name of the MCP server whose disable the host saved.
         "serverName" => pub server_name: String,
@@ -4147,13 +3151,7 @@ wire_struct! {
 
 wire_struct! {
     /// In-process MCP reload configuration.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpReloadConfig {
         "activeGitHubToken" if is_none => pub active_git_hub_token: Option<String>,
         /// Server names the CLI enabled for this session via `--enable-mcp-server`.
@@ -4181,13 +3179,7 @@ wire_struct! {
 
 wire_struct! {
     /// Opaque MCP reload configuration.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpReloadWithConfigRequest {
         /// Opaque runtime MCP reload configuration. Marked internal: an in-process runtime shape (reloadMcpServers throws over the wire).
         #[doc(hidden)]
@@ -4197,13 +3189,7 @@ wire_struct! {
 
 wire_struct! {
     /// Indicates whether the auto-managed `github` MCP server was removed (false when nothing to remove).
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpRemoveGitHubResult {
         /// True when the auto-managed `github` MCP server was removed; false when no removal happened (e.g. user has explicitly configured a `github` server, or the server was not registered).
         "removed" => pub removed: bool,
@@ -4212,13 +3198,7 @@ wire_struct! {
 
 wire_struct! {
     /// Resolve GitHub MCP exposure and optionally build a secretless server descriptor.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpResolveGitHubConfigRequest {
         /// Existing host auth context for an explicit session credential.
         "authContextId" if is_none => pub auth_context_id: Option<String>,
@@ -4245,13 +3225,7 @@ wire_struct! {
 
 wire_struct! {
     /// Effective GitHub MCP configuration and override attribution.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpResolveGitHubConfigResult {
         /// Secretless descriptor. Omitted when not requested or not authenticated.
         "configJson" if is_none => pub config_json: Option<String>,
@@ -4271,13 +3245,7 @@ wire_struct! {
 
 wire_struct! {
     /// MCP server whose resources to enumerate.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpResourcesListRequest {
         /// Opaque MCP pagination cursor from a prior `nextCursor` value
         "cursor" if is_none => pub cursor: Option<String>,
@@ -4288,13 +3256,7 @@ wire_struct! {
 
 wire_struct! {
     /// One page of resources advertised by the named MCP server.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpResourcesListResult {
         /// Opaque cursor for the next page, if the server has more resources
         "nextCursor" if is_none => pub next_cursor: Option<String>,
@@ -4305,13 +3267,7 @@ wire_struct! {
 
 wire_struct! {
     /// MCP server whose resource templates to enumerate.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpResourcesListTemplatesRequest {
         /// Opaque MCP pagination cursor from a prior `nextCursor` value
         "cursor" if is_none => pub cursor: Option<String>,
@@ -4322,13 +3278,7 @@ wire_struct! {
 
 wire_struct! {
     /// One page of resource templates advertised by the named MCP server.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpResourcesListTemplatesResult {
         /// Opaque cursor for the next page, if the server has more resource templates
         "nextCursor" if is_none => pub next_cursor: Option<String>,
@@ -4339,13 +3289,7 @@ wire_struct! {
 
 wire_struct! {
     /// MCP server and resource URI to fetch.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpResourcesReadRequest {
         /// Name of the MCP server hosting the resource
         "serverName" => pub server_name: String,
@@ -4356,13 +3300,7 @@ wire_struct! {
 
 wire_struct! {
     /// Resource contents returned by the MCP server.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpResourcesReadResult {
         /// Resource contents returned by the server
         "contents" => pub contents: Vec<McpResourceContent>,
@@ -4371,13 +3309,7 @@ wire_struct! {
 
 wire_struct! {
     /// Server name and optional replacement configuration for an individual MCP server restart. Omit `config` for a config-free restart-by-name of an already-configured server.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpRestartServerRequest {
         /// Replacement MCP server configuration (stdio process or remote HTTP/SSE). Omit to restart the server with its already-registered configuration (config-free restart-by-name).
         "config" if is_none => pub config: Option<serde_json::Value>,
@@ -4390,13 +3322,7 @@ wire_struct! {
 
 wire_struct! {
     /// Per-field MCP telemetry-obfuscation policy.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpSafeForTelemetryFields {
         /// Whether MCP tool input names may be included in telemetry without obfuscation.
         "inputsNames" => pub inputs_names: bool,
@@ -4407,13 +3333,7 @@ wire_struct! {
 
 wire_struct! {
     /// Outcome of an MCP sampling execution: success result, failure error, or cancellation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpSamplingExecutionResult {
         /// Outcome of the sampling inference. 'success' produced a response; 'failure' encountered an error (including agent-side rejection by content filter or criteria); 'cancelled' the caller cancelled this execution via cancelSamplingExecution.
         "action" => pub action: McpSamplingExecutionAction,
@@ -4426,13 +3346,7 @@ wire_struct! {
 
 wire_struct! {
     /// An MCP configuration credential to remove from the host's secret store.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpSecretDeleteRequest {
         /// Expected mcp-secrets directory. Omit to use the runtime configuration root.
         "configDir" if is_none => pub config_dir: Option<String>,
@@ -4443,13 +3357,7 @@ wire_struct! {
 
 wire_struct! {
     /// A legacy MCP server whose configuration credentials must be removed.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpSecretDeleteServerRequest {
         /// Expected mcp-secrets directory. Omit to use the runtime configuration root.
         "configDir" if is_none => pub config_dir: Option<String>,
@@ -4459,13 +3367,7 @@ wire_struct! {
 }
 
 /// A legacy MCP configuration credential to persist in the host's secret store.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct McpSecretSaveRequest {
@@ -4490,13 +3392,7 @@ impl std::fmt::Debug for McpSecretSaveRequest {
 
 wire_struct! {
     /// Whether the OS keychain accepted the saved MCP credential.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpSecretSaveResult {
         /// True for keychain storage; false for the existing file backend.
         "usedKeychain" => pub used_keychain: bool,
@@ -4505,13 +3401,7 @@ wire_struct! {
 
 wire_struct! {
     /// Authentication settings with optional redirect port and path configuration.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpServerAuthConfigRedirectPort {
         /// Fixed port for the OAuth redirect callback server.
         "redirectPort" if is_none => pub redirect_port: Option<i32>,
@@ -4520,13 +3410,7 @@ wire_struct! {
 
 wire_struct! {
     /// Remote MCP server configuration accessed over HTTP or SSE.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpServerConfigHttp {
         /// Set to `true` to use defaults, or provide an object with additional auth or OIDC settings.
         "auth" if is_none => pub auth: Option<serde_json::Value>,
@@ -4591,13 +3475,7 @@ wire_struct! {
 
 wire_struct! {
     /// A session-only local IDE endpoint. Starting it never writes persistent configuration.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpServerConfigLocal {
         /// Endpoint headers from IDE discovery.
         "headers" if is_none => pub headers: Option<HashMap<String, String>>,
@@ -4612,13 +3490,7 @@ wire_struct! {
 
 wire_struct! {
     /// In-process MCP server configuration used by embedded SDK clients.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpServerConfigMemory {
         /// Configuration warnings recorded while loading the server.
         "configWarnings" if is_none => pub config_warnings: Option<Vec<String>>,
@@ -4670,13 +3542,7 @@ wire_struct! {
 
 wire_struct! {
     /// Stdio MCP server configuration launched as a child process.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpServerConfigStdio {
         /// Command-line arguments passed to the Stdio MCP server process.
         "args" if is_none => pub args: Option<Vec<String>>,
@@ -4737,13 +3603,7 @@ wire_struct! {
 
 wire_struct! {
     /// MCP servers configured for the session, with their connection status and host-level state.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpServerList {
         /// Host-level state, omitted when no MCP host is initialized.
         "host" if is_none => pub host: Option<McpHostState>,
@@ -4754,13 +3614,7 @@ wire_struct! {
 
 wire_struct! {
     /// MCP server configurations keyed by server name.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpServersConfig {
         /// Server names explicitly disabled by configuration.
         "disabledServers" if is_none => pub disabled_servers: Option<Vec<String>>,
@@ -4773,13 +3627,7 @@ wire_struct! {
 
 wire_struct! {
     /// Mode controlling how MCP server env values are resolved (`direct` or `indirect`).
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpSetEnvValueModeParams {
         /// How environment-variable values supplied to MCP servers are resolved. "direct" passes literal string values; "indirect" treats values as references (e.g. names of environment variables on the host) that the runtime resolves before launch. Defaults to the runtime's startup mode; clients that intentionally launch MCP servers with literal values (e.g. CLI prompt mode and ACP) set this to "direct".
         "mode" => pub mode: McpSetEnvValueModeDetails,
@@ -4788,13 +3636,7 @@ wire_struct! {
 
 wire_struct! {
     /// Env-value mode recorded on the session after the update.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpSetEnvValueModeResult {
         /// Mode recorded on the session after the update
         "mode" => pub mode: McpSetEnvValueModeDetails,
@@ -4803,13 +3645,7 @@ wire_struct! {
 
 wire_struct! {
     /// Whether the gh-replaceable GitHub MCP tools may be clipped for the session described by the request.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpShouldExcludeGitHubToolsResult {
         /// True only when both halves hold: the session's filters still reach the platform shell tool, and the host actually has the `gh` those tools would be replaced by. Feed it straight back as the `excludeGhReplaceableTools` build option.
         "excludeGhReplaceableTools" => pub exclude_gh_replaceable_tools: bool,
@@ -4818,13 +3654,7 @@ wire_struct! {
 
 wire_struct! {
     /// Server name and optional configuration for an individual MCP server start. Omit `config` for a config-free start-by-name of an already-configured server.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpStartServerRequest {
         /// MCP server configuration (stdio, remote HTTP/SSE, or session-only local IDE endpoint). Local IDE endpoints never write persistent configuration. Omit to start with the already-registered configuration.
         "config" if is_none => pub config: Option<serde_json::Value>,
@@ -4837,13 +3667,7 @@ wire_struct! {
 
 wire_struct! {
     /// MCP server startup filtering result.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpStartServersResult {
         /// Non-default servers allowed by policy
         "allowedServers" if is_none => pub allowed_servers: Option<Vec<McpAllowedServer>>,
@@ -4856,13 +3680,7 @@ wire_struct! {
 
 wire_struct! {
     /// Plugin identity for a scoped MCP server stop.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpStopPluginServersRequest {
         /// Name of the plugin whose owned MCP servers must stop.
         "pluginName" => pub plugin_name: String,
@@ -4870,26 +3688,14 @@ wire_struct! {
 }
 
 /// Acknowledges completion of the scoped plugin MCP server stop.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct McpStopPluginServersResult {}
 
 wire_struct! {
     /// Server name and optional transport selector for an individual MCP server stop. Omit transport to stop the server by name.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpStopServerRequest {
         /// Exact owned receipt identity. Stop also forgets this session's durable activation.
         "expectedInstallationId" if is_none => pub expected_installation_id: Option<String>,
@@ -4902,13 +3708,7 @@ wire_struct! {
 
 wire_struct! {
     /// Per-server MCP tool definition token costs.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpToolTokenBreakdownResult {
         /// One entry per MCP server with tools in the session's current tool set, in tool order. Empty both when the session has not computed its tool set yet and when the computed tool set contains no MCP tools; the two cases are not distinguished.
         "servers" => pub servers: Vec<McpServerToolTokenBreakdown>,
@@ -4917,13 +3717,7 @@ wire_struct! {
 
 wire_struct! {
     /// Server name identifying the external client to remove.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpUnregisterExternalClientRequest {
         /// Server name of the external client to unregister
         "serverName" => pub server_name: String,
@@ -4932,13 +3726,7 @@ wire_struct! {
 
 wire_struct! {
     /// Applies exactly one retained verified Agent Plugin installation plan.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginApplyInstallRequest {
         /// Required authenticated bound catalogue and agent-plugin-confirmed-installation capabilities.
         "contract" => pub contract: CatalogClientContract,
@@ -4951,13 +3739,7 @@ wire_struct! {
 
 wire_struct! {
     /// Locates bundled plugin manifests relative to one installed host directory.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginBuiltinDiscoverRequest {
         /// Host module directory used to locate the installed distribution.
         "baseDirectory" => pub base_directory: String,
@@ -4966,13 +3748,7 @@ wire_struct! {
 
 wire_struct! {
     /// Bundled plugin records and diagnostics from the original manifest scanner.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginBuiltinDiscoverResult {
         /// Scanned bundled records in host precedence order.
         "plugins" => pub plugins: Vec<serde_json::Value>,
@@ -4983,13 +3759,7 @@ wire_struct! {
 
 wire_struct! {
     /// Identifies a plugin and its configured marketplace without accepting configuration or policy overrides.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginCheckUpdateRequest {
         /// Configured marketplace name.
         "marketplace" => pub marketplace: String,
@@ -5000,13 +3770,7 @@ wire_struct! {
 
 wire_struct! {
     /// Directory metadata resolved by the runtime for an explicit plugin mount.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginDirectoryMetadata {
         /// Canonical directory eligible for the host's existing plugin read grant.
         "canonicalDirectory" if is_none => pub canonical_directory: Option<String>,
@@ -5019,13 +3783,7 @@ wire_struct! {
 
 wire_struct! {
     /// Inspects persisted and live plugins under an explicit effective configuration without changing the existing user-only plugins.list API.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginInspectInventoryRequest {
         /// Trusted caller-composed read configuration, not persisted by inspection.
         "configOverride" => pub config_override: serde_json::Value,
@@ -5077,13 +3835,7 @@ pub struct PluginInstallationManagementResultOutcome {
 
 wire_struct! {
     /// A plugin registered from a verified materialisation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginInstallationSummary {
         /// Catalogue identity retained at install time.
         "catalogue" => pub catalogue: InstallationCatalogueIdentity,
@@ -5159,13 +3911,7 @@ pub struct PluginInstallationResultOutcome {
 
 wire_struct! {
     /// Safe verified Agent Plugin review fields. No raw credential, candidate handle or plan handle.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginInstallationReview {
         /// Exact reviewed Agent Plugin installation action.
         "action" => pub action: PluginInstallationReviewAction,
@@ -5200,13 +3946,7 @@ wire_struct! {
 
 wire_struct! {
     /// Result of installing a plugin.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginInstallResult {
         /// Set when the install path is deprecated (e.g. direct repo / URL / local installs). Callers should surface this to end users.
         "deprecationWarning" if is_none => pub deprecation_warning: Option<String>,
@@ -5225,13 +3965,7 @@ wire_struct! {
 
 wire_struct! {
     /// One plugin in a host invocation's complete merged inventory.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginInvocationInventoryEntry {
         /// Whether an explicit host directory supplies this plugin.
         "external" => pub external: bool,
@@ -5242,13 +3976,7 @@ wire_struct! {
 
 wire_struct! {
     /// Persisted, live, built-in, and host-directory plugins with canonical shadowing and scan diagnostics.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginInvocationInventoryResult {
         /// Merged inventory in canonical precedence order.
         #[doc(hidden)]
@@ -5260,13 +3988,7 @@ wire_struct! {
 
 wire_struct! {
     /// Plugins installed for the session, with their enabled state and version metadata.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginList {
         /// Installed plugins
         "plugins" => pub plugins: Vec<Plugin>,
@@ -5275,13 +3997,7 @@ wire_struct! {
 
 wire_struct! {
     /// Plugins installed in user/global state.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginListResult {
         /// Installed plugins
         "plugins" => pub plugins: Vec<InstalledPluginInfo>,
@@ -5292,13 +4008,7 @@ wire_struct! {
 
 wire_struct! {
     /// Identifies a marketplace to probe without refreshing its checkout.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginMarketplaceCheckUpdateRequest {
         /// Configured marketplace name.
         "name" => pub name: String,
@@ -5307,13 +4017,7 @@ wire_struct! {
 
 wire_struct! {
     /// Searches all configured plugin marketplaces, not the Agent Finder catalog.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginMarketplaceSearchRequest {
         /// Refreshes the configured marketplace checkouts before the search. Defaults to false.
         "forceRefresh" if is_none => pub force_refresh: Option<bool>,
@@ -5324,13 +4028,7 @@ wire_struct! {
 
 wire_struct! {
     /// Matching plugins across configured marketplaces, with partial failures.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginMarketplaceSearchResult {
         /// Catalog or installation-inventory failures that did not prevent other results.
         "errors" => pub errors: Vec<PluginMarketplaceSearchError>,
@@ -5341,13 +4039,7 @@ wire_struct! {
 
 wire_struct! {
     /// Side-effect-free planning of one Agent Plugin search candidate through its Agent Finder materialisation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginPlanInstallRequest {
         /// Fresh single-use Agent Plugin candidate handle returned by a bound catalogue search.
         "candidateHandle" => pub candidate_handle: String,
@@ -5360,13 +4052,7 @@ wire_struct! {
 
 wire_struct! {
     /// Resolves plugin policy through the requesting connection's original credential owner.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginPolicyResolveInvocationRequest {
         /// Optional active account identity; credentials still resolve through the original owner.
         "authInfo" if is_none => pub auth_info: Option<AuthIdentity>,
@@ -5393,13 +4079,7 @@ wire_struct! {
 
 wire_struct! {
     /// Resolved plugin policy and authoritative failure posture. Fresh successful resolutions retain the original policy layers for mutation guards; cache-only inspection never changes retained policy.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginPolicyResolveInvocationResult {
         /// Resolution diagnostics in source order.
         #[doc(hidden)]
@@ -5427,13 +4107,7 @@ wire_struct! {
 
 wire_struct! {
     /// Built-in plugin to activate.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsActivateRequest {
         /// Name of a built-in plugin of this server, for example "browser-use".
         "name" => pub name: String,
@@ -5442,13 +4116,7 @@ wire_struct! {
 
 wire_struct! {
     /// The result of a built-in plugin activation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsActivateResult {
         /// The hook error. Present only when status is failed.
         "message" if is_none => pub message: Option<String>,
@@ -5459,13 +4127,7 @@ wire_struct! {
 
 wire_struct! {
     /// Resolve managed Browser activation through the connection's original credential owner.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginsBuiltinResolveActivationRequest {
         /// Existing launch populations for the policy-helper gate.
         #[doc(hidden)]
@@ -5481,13 +4143,7 @@ wire_struct! {
 
 wire_struct! {
     /// Browser activation after the managed-over-user whole-plugin policy.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginsBuiltinResolveActivationResult {
         /// Whether the bundled Browser may contribute MCP servers.
         "browserEnabled" => pub browser_enabled: bool,
@@ -5498,13 +4154,7 @@ wire_struct! {
 
 wire_struct! {
     /// Trusted built-in plugin directories to use for this runtime process.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsBuiltinSetRequest {
         /// Complete replacement set of trusted built-in plugin directories. Every entry must be an absolute local filesystem path no longer than 4096 characters.
         "paths" => pub paths: Vec<String>,
@@ -5514,13 +4164,7 @@ wire_struct! {
 /// Extensible [`PluginsBuiltinSetRequest`], including inputs added after it was published.
 ///
 /// Required inputs are [`PluginsBuiltinSetOptions::new`] arguments; optional inputs have fluent setters.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PluginsBuiltinSetOptions {
@@ -5548,13 +4192,7 @@ impl PluginsBuiltinSetOptions {
 
 wire_struct! {
     /// Plugin names (or specs) to disable, plus the optional working directory the repository-controlled guard is evaluated against.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsDisableRequest {
         /// Plugin names, "plugin@marketplace" specs, or opaque directSourceId values from inventory to disable. Use directSourceId to distinguish same-named direct installations. Unknown targets and session-only plugin-directory mounts are ignored. Direct-install decisions persist on the installation record. Plugin-owned MCP servers are stopped in active sessions immediately; other plugin contributions remain available until each session reloads plugins.
         "names" => pub names: Vec<String>,
@@ -5565,13 +4203,7 @@ wire_struct! {
 
 wire_struct! {
     /// Plugin names (or specs) to enable, plus the optional working directory the repository-controlled guard is evaluated against.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsEnableRequest {
         /// Plugin names, "plugin@marketplace" specs, or opaque directSourceId values from inventory to enable. Use directSourceId to distinguish same-named direct installations. Unknown targets and session-only plugin-directory mounts are ignored. Direct-install decisions persist on the installation record; active sessions must reload plugins to load newly enabled contributions.
         "names" => pub names: Vec<String>,
@@ -5582,13 +4214,7 @@ wire_struct! {
 
 wire_struct! {
     /// Plugin source and optional working directory for relative-path resolution.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsInstallRequest {
         /// Plugin install spec. Accepts the same forms as the CLI: "plugin@marketplace" (marketplace install), "owner/repo" or "owner/repo:subpath" (GitHub direct), an http/https/ssh URL, or a local path. Direct (non-marketplace) installs are deprecated and will produce a deprecationWarning in the result.
         "source" => pub source: String,
@@ -5599,13 +4225,7 @@ wire_struct! {
 
 wire_struct! {
     /// Optional workspace settings for a plugin catalog or bulk update through the original caller's runtime. Omission retains the server's configuration.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsInvocationRequest {
         /// Effective user and repository settings for this invocation. Runtime-owned managed restrictions still apply.
         "configOverride" if is_none => pub config_override: Option<serde_json::Value>,
@@ -5618,13 +4238,7 @@ wire_struct! {
 
 wire_struct! {
     /// Optional read-only plugin discovery context. The runtime resolves account, policy, and workspace trust. This query does not change settings.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsListRequest {
         /// External plugin directories mounted for this query only. Relative paths resolve against workingDirectory. These directories do not become trusted built-ins.
         "pluginDirectories" if is_none => pub plugin_directories: Option<Vec<String>>,
@@ -5635,13 +4249,7 @@ wire_struct! {
 
 wire_struct! {
     /// Marketplace source and optional working directory for relative-path resolution.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsMarketplacesAddRequest {
         /// Marketplace source. Accepts the same forms as the CLI: "owner/repo" or "owner/repo#ref" (GitHub), an http/https/ssh URL (optionally with #ref), a git scp-style URL (user@host:path), or a local path. The marketplace's own name (from its manifest) is used as the registration key.
         "source" => pub source: String,
@@ -5652,13 +4260,7 @@ wire_struct! {
 
 wire_struct! {
     /// Name of the marketplace whose plugin catalog to fetch.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsMarketplacesBrowseRequest {
         /// Marketplace name to browse
         "name" => pub name: String,
@@ -5667,13 +4269,7 @@ wire_struct! {
 
 wire_struct! {
     /// Optional marketplace name; omit to refresh all.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsMarketplacesRefreshRequest {
         /// Marketplace name to refresh. When omitted, every registered marketplace is refreshed.
         "name" if is_none => pub name: Option<String>,
@@ -5682,13 +4278,7 @@ wire_struct! {
 
 wire_struct! {
     /// Name of the marketplace to remove and an optional force flag.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsMarketplacesRemoveRequest {
         /// When true, also uninstall every plugin sourced from this marketplace. When false (default), removal is a no-op if any plugin from this marketplace is installed and the dependent plugin names are returned in the result.
         "force" if is_none => pub force: Option<bool>,
@@ -5699,13 +4289,7 @@ wire_struct! {
 
 wire_struct! {
     /// Resolves active plugin sources with runtime-owned folder trust and managed policy.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginSourcesResolveRequest {
         /// Configuration root for user settings and persisted installations.
         "configDir" => pub config_dir: String,
@@ -5718,13 +4302,7 @@ wire_struct! {
 
 wire_struct! {
     /// Active plugins and the separate persisted inventory, without persisting live directory records.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginSourcesResolveResult {
         /// Registered builtins with activation from this configuration root and managed policy.
         "builtinPlugins" if is_none => pub builtin_plugins: Option<Vec<serde_json::Value>>,
@@ -5743,13 +4321,7 @@ wire_struct! {
 
 wire_struct! {
     /// Optional flags controlling which side effects the reload performs.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsReloadRequest {
         /// When true, skip repo-level hooks during the hook reload. Use before folder trust is confirmed; load them post-trust via `sessions.loadDeferredRepoHooks`.
         "deferRepoHooks" if is_none => pub defer_repo_hooks: Option<bool>,
@@ -5766,13 +4338,7 @@ wire_struct! {
 
 wire_struct! {
     /// Canonical activation after workspace consent and plugin policy reconciliation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsResolveActivationResult {
         /// Current activation, or null before activation resolves.
         "snapshot" if is_none => pub snapshot: Option<UIPluginActivationSnapshot>,
@@ -5787,13 +4353,7 @@ wire_struct! {
 
 wire_struct! {
     /// Explicit directories to inspect without installing or activating their contents.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsScanDirectoriesRequest {
         /// Plugin directories in caller precedence order.
         "paths" => pub paths: Vec<String>,
@@ -5804,13 +4364,7 @@ wire_struct! {
 
 wire_struct! {
     /// Recognized directory mounts and their manifest diagnostics.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsScanDirectoriesResult {
         /// Runtime-resolved directory metadata, in the same order as the plugin records.
         "directories" => pub directories: Vec<PluginDirectoryMetadata>,
@@ -5823,13 +4377,7 @@ wire_struct! {
 
 wire_struct! {
     /// Name (or spec) of the plugin to uninstall.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsUninstallRequest {
         /// Stable source identity for a direct (non-marketplace) install. Disambiguates uninstall when multiple installed plugins share the same name.
         "directSourceId" if is_none => pub direct_source_id: Option<String>,
@@ -5840,13 +4388,7 @@ wire_struct! {
 
 wire_struct! {
     /// Name (or spec) of the plugin to update.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsUpdateRequest {
         /// Plugin name or "plugin@marketplace" spec to update.
         "name" => pub name: String,
@@ -5855,13 +4397,7 @@ wire_struct! {
 
 wire_struct! {
     /// Per-plugin result from updating all plugins, with versions, skills installed, success flag, and optional error.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginUpdateAllEntry {
         /// Whether the plugin's installed content or persisted metadata actually changed (success only). Absent on older runtimes.
         "changed" if is_none => pub changed: Option<bool>,
@@ -5886,13 +4422,7 @@ wire_struct! {
 
 wire_struct! {
     /// Result of updating all installed plugins.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginUpdateAllResult {
         /// Per-plugin update results in deterministic order.
         "results" => pub results: Vec<PluginUpdateAllEntry>,
@@ -5901,13 +4431,7 @@ wire_struct! {
 
 wire_struct! {
     /// Update availability without installation or checkout mutation. An error means availability is unknown.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginUpdateCheckResult {
         /// Explanation when availability cannot be established.
         "error" if is_none => pub error: Option<String>,
@@ -5924,13 +4448,7 @@ wire_struct! {
 
 wire_struct! {
     /// Result of updating a single plugin.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginUpdateResult {
         /// Whether the plugin's installed content or persisted metadata actually changed. Absent on older runtimes.
         "changed" if is_none => pub changed: Option<bool>,
@@ -5947,13 +4465,7 @@ wire_struct! {
 
 wire_struct! {
     /// Applies exactly one retained verified Skill installation plan.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillApplyInstallRequest {
         /// Required authenticated bound catalogue and Skill installation capabilities.
         "contract" => pub contract: CatalogClientContract,
@@ -5966,13 +4478,7 @@ wire_struct! {
 
 wire_struct! {
     /// One-use application of the exact retained Skill removal plan.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillApplyUninstallRequest {
         /// Required authenticated bound installation contract.
         "contract" => pub contract: CatalogClientContract,
@@ -5985,13 +4491,7 @@ wire_struct! {
 
 wire_struct! {
     /// Canonical directory where skills can be discovered or created, with scope, preference, and optional project path.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillDiscoveryPath {
         /// Absolute path of the create/discovery target (may not exist on disk yet)
         "path" => pub path: String,
@@ -6006,13 +4506,7 @@ wire_struct! {
 
 wire_struct! {
     /// Canonical locations where skills can be created so the runtime will recognize them.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillDiscoveryPathList {
         /// Canonical skill create/discovery directories, in priority order
         "paths" => pub paths: Vec<SkillDiscoveryPath>,
@@ -6070,13 +4564,7 @@ wire_struct! {
 }
 
 /// A computed Skill uninstall plan. Nothing has been removed.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SkillUninstallPlan {
@@ -6295,13 +4783,7 @@ pub struct SkillInstallationManagementResultOutcome {
 
 wire_struct! {
     /// Existing-operation control. A new session selector is deliberately not accepted.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillInstallationOperationRequest {
         /// Required authenticated bound Skill installation capability.
         "contract" => pub contract: CatalogClientContract,
@@ -6323,13 +4805,7 @@ pub struct SkillInstallationResultOutcome {
 
 wire_struct! {
     /// Inventory request under an explicitly selected existing session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillInstallationsRequest {
         /// Required authenticated bound installation contract.
         "contract" => pub contract: CatalogClientContract,
@@ -6340,13 +4816,7 @@ wire_struct! {
 
 wire_struct! {
     /// Skills available to the session, with their enabled state.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillList {
         /// Available skills
         "skills" => pub skills: Vec<Skill>,
@@ -6355,13 +4825,7 @@ wire_struct! {
 
 wire_struct! {
     /// Side-effect-free planning of one verified Agent Finder Skill candidate.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillPlanInstallRequest {
         /// Fresh single-use AI skill candidate handle returned by a bound catalogue search.
         "candidateHandle" => pub candidate_handle: String,
@@ -6374,13 +4838,7 @@ wire_struct! {
 
 wire_struct! {
     /// Read-only preparation of one owned Skill removal under fresh selected-session authority.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillPlanUninstallRequest {
         /// Required authenticated bound installation contract.
         "contract" => pub contract: CatalogClientContract,
@@ -6393,13 +4851,7 @@ wire_struct! {
 
 wire_struct! {
     /// Authoritative catalog metadata for one SDK-provided skill. The skill's SKILL.md text is fetched separately and lazily.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillProviderDescriptor {
         /// Optional freeform argument hint used by slash-command catalogs.
         "argumentHint" if is_none => pub argument_hint: Option<String>,
@@ -6418,13 +4870,7 @@ wire_struct! {
 
 wire_struct! {
     /// Catalog metadata returned by an SDK session's skill provider. Catalogs are limited to 1024 descriptors and 1 MiB of aggregate metadata.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct SkillProviderListResult {
         /// Skill descriptors in provider order. Invocation names must be unique under case-insensitive comparison.
         "skills" => pub skills: Vec<SkillProviderDescriptor>,
@@ -6433,13 +4879,7 @@ wire_struct! {
 
 wire_struct! {
     /// Identifies one SDK-provided skill by invocation name.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct SkillProviderReadRequest {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -6450,13 +4890,7 @@ wire_struct! {
 
 wire_struct! {
     /// SKILL.md content returned by an SDK session's skill provider. YAML frontmatter is optional: fields it omits come from the catalog descriptor, fields it declares must match the descriptor, and `allowed-tools` is read only from frontmatter. Supporting files come from the descriptor's `directory`.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct SkillProviderReadResult {
         /// SKILL.md text, with or without YAML frontmatter, or null when the provider has no skill with the requested name. The runtime enforces a 1 MiB UTF-8 byte limit.
         "markdown" => pub markdown: Option<String>,
@@ -6465,13 +4899,7 @@ wire_struct! {
 
 wire_struct! {
     /// One discovered local skill, without its content.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillRemoveSourceEntry {
         /// Discovery directory that owns the skill file.
         "baseDir" => pub base_dir: String,
@@ -6484,13 +4912,7 @@ wire_struct! {
 
 wire_struct! {
     /// Host-owned paths and environment for standalone skill management.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct SkillResourceContext {
         /// Settings paths and hook environment for the original host.
         "context" => pub context: UserSettingsHostContext,
@@ -6501,13 +4923,7 @@ wire_struct! {
 
 wire_struct! {
     /// Loads full local skill records, including disabled records and command metadata.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct SkillResourceDiscoverRequest {
         /// Host paths and working directory.
         #[doc(hidden)]
@@ -6519,13 +4935,7 @@ wire_struct! {
 
 wire_struct! {
     /// Full local skill inventory and report-and-ignore source diagnostics.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillResourceDiscoverResult {
         /// Sources that failed to load; the remaining inventory is incomplete.
         "errors" => pub errors: Vec<String>,
@@ -6540,13 +4950,7 @@ wire_struct! {
 
 wire_struct! {
     /// Registers a skill directory or installs a local or HTTPS skill definition.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct SkillResourceInstallRequest {
         /// Host paths and working directory.
         #[doc(hidden)]
@@ -6562,13 +4966,7 @@ wire_struct! {
 
 wire_struct! {
     /// The persisted result of a skill source installation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillResourceInstallResult {
         /// Source classification.
         "kind" => pub kind: SkillResourceInstallKind,
@@ -6583,13 +4981,7 @@ wire_struct! {
 
 wire_struct! {
     /// Removes a personal or project skill, or unregisters a custom directory.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct SkillResourceRemoveRequest {
         /// Host paths and working directory.
         #[doc(hidden)]
@@ -6601,13 +4993,7 @@ wire_struct! {
 
 wire_struct! {
     /// The completed skill removal, with conservative disabled-state cleanup.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillResourceRemoveResult {
         /// Removed storage tier.
         "kind" => pub kind: SkillResourceRemoveKind,
@@ -6620,13 +5006,7 @@ wire_struct! {
 
 wire_struct! {
     /// Atomically changes only one user's disabled skill entry under explicit host paths.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct SkillResourceSetEnabledRequest {
         /// Desired user-scope enablement.
         "enabled" => pub enabled: bool,
@@ -6640,13 +5020,7 @@ wire_struct! {
 
 wire_struct! {
     /// Current runtime skill cache generation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillsCacheGeneration {
         /// Monotonic runtime cache invalidation generation.
         "generation" => pub generation: i64,
@@ -6655,13 +5029,7 @@ wire_struct! {
 
 wire_struct! {
     /// A skill or command directory supplied explicitly by a client.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillScanSource {
         /// Absolute directory to scan.
         "path" => pub path: String,
@@ -6680,13 +5048,7 @@ wire_struct! {
 
 wire_struct! {
     /// Explicit discovery inputs for clients that compose their own source set.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillScanInputs {
         /// Explicit command directories and their source metadata.
         "commandSources" => pub command_sources: Vec<SkillScanSource>,
@@ -6703,13 +5065,7 @@ wire_struct! {
 
 wire_struct! {
     /// Skill names to mark as disabled in global configuration, replacing any previous list.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillsConfigSetDisabledSkillsRequest {
         /// List of skill names to disable
         "disabledSkills" => pub disabled_skills: Vec<String>,
@@ -6718,13 +5074,7 @@ wire_struct! {
 
 wire_struct! {
     /// Adds or removes a single skill from the global disabled list, leaving every other entry untouched.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillsConfigSetSkillDisabledRequest {
         /// True to disable the skill, false to enable it
         "disabled" => pub disabled: bool,
@@ -6736,13 +5086,7 @@ wire_struct! {
 /// Extensible [`SkillsConfigSetSkillDisabledRequest`], including inputs added after it was published.
 ///
 /// Required inputs are [`SkillsConfigSetSkillDisabledOptions::new`] arguments; optional inputs have fluent setters.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SkillsConfigSetSkillDisabledOptions {
@@ -6773,13 +5117,7 @@ impl SkillsConfigSetSkillDisabledOptions {
 
 wire_struct! {
     /// Name of the skill to disable for the session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillsDisableRequest {
         /// Name of the skill to disable
         "name" => pub name: String,
@@ -6788,13 +5126,7 @@ wire_struct! {
 
 wire_struct! {
     /// Optional project paths and additional skill directories to include in discovery.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillsDiscoverRequest {
         /// When true, omit skills from the host's global sources (personal, custom, plugin, and built-in), returning only project-scoped skills. For multitenant deployments.
         "excludeHostSkills" if is_none => pub exclude_host_skills: Option<bool>,
@@ -6810,13 +5142,7 @@ wire_struct! {
 /// Extensible [`SkillsDiscoverRequest`], including inputs added after it was published.
 ///
 /// Required inputs are [`SkillsDiscoverOptions::new`] arguments; optional inputs have fluent setters.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SkillsDiscoverOptions {
@@ -6915,13 +5241,7 @@ impl Default for SkillsDiscoverOptions {
 
 wire_struct! {
     /// Name of the skill to enable for the session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillsEnableRequest {
         /// Name of the skill to enable
         "name" => pub name: String,
@@ -6930,13 +5250,7 @@ wire_struct! {
 
 wire_struct! {
     /// Persisted enablement update for one owned Skill installation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillSetEnabledRequest {
         /// Required authenticated bound Skill installation capability.
         "contract" => pub contract: CatalogClientContract,
@@ -6950,29 +5264,8 @@ wire_struct! {
 }
 
 wire_struct! {
-    /// Reads skill diagnostics through the original authenticated local attachment.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct SkillsGetAttachedDiagnosticsRequest {
-        /// Identity of the active local attachment to the owning session.
-        "attachId" => pub attach_id: i64,
-    }
-}
-
-wire_struct! {
     /// Optional project paths to enumerate.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillsGetDiscoveryPathsRequest {
         /// When true, omit the host's personal and custom skill directories, leaving only project directories. For multitenant deployments.
         "excludeHostSkills" if is_none => pub exclude_host_skills: Option<bool>,
@@ -6988,13 +5281,7 @@ wire_struct! {
 /// Extensible [`SkillsGetDiscoveryPathsRequest`], including inputs added after it was published.
 ///
 /// Required inputs are [`SkillsGetDiscoveryPathsOptions::new`] arguments; optional inputs have fluent setters.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SkillsGetDiscoveryPathsOptions {
@@ -7066,13 +5353,7 @@ impl Default for SkillsGetDiscoveryPathsOptions {
 
 wire_struct! {
     /// Skills invoked during this session, ordered by invocation time (most recent last).
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillsGetInvokedResult {
         /// Skills invoked during this session, ordered by invocation time (most recent last)
         "skills" => pub skills: Vec<SkillsInvokedSkill>,
@@ -7081,13 +5362,7 @@ wire_struct! {
 
 wire_struct! {
     /// Installs a user-selected skill source without catalog plan semantics.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillsInstallSourceRequest {
         /// Working directory for relative source paths.
         "cwd" => pub cwd: String,
@@ -7108,13 +5383,7 @@ wire_struct! {
 
 wire_struct! {
     /// Result of direct source installation. Catalog consent and defaults remain separate.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillsInstallSourceResult {
         /// Source acquisition used by this operation.
         "kind" => pub kind: SkillInstallSourceKind,
@@ -7131,13 +5400,7 @@ wire_struct! {
 
 wire_struct! {
     /// Diagnostics from reloading skill definitions, with warnings and errors as separate lists.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillsLoadDiagnostics {
         /// Errors emitted while loading skills (e.g. skills that failed to load entirely)
         "errors" => pub errors: Vec<String>,
@@ -7147,13 +5410,7 @@ wire_struct! {
 }
 
 /// Local discovery options. The runtime owns configuration, parsing, and caches.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SkillsLoadRequest {
@@ -7213,13 +5470,7 @@ pub struct SkillsLoadRequest {
 
 wire_struct! {
     /// Parsed definitions and source diagnostics from one canonical runtime load.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillsLoadResult {
         /// Monotonic runtime cache invalidation generation.
         "cacheGeneration" => pub cache_generation: i64,
@@ -7240,13 +5491,7 @@ wire_struct! {
 
 wire_struct! {
     /// Caller-owned inventory and storage roots for direct file removal.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillsRemoveSourceInventory {
         /// Personal storage roots that the existing removal rules recognize.
         "personalSkillsDirs" => pub personal_skills_dirs: Vec<String>,
@@ -7269,13 +5514,7 @@ wire_struct! {
 
 wire_struct! {
     /// Direct removal result. The caller persists discovery and disabled settings.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillsRemoveSourceResult {
         /// Resource removed by this operation.
         "kind" => pub kind: SkillRemoveSourceKind,
@@ -7300,13 +5539,7 @@ wire_struct! {
 
 wire_struct! {
     /// Removes a user-selected source without changing verified catalog removal.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillsRemoveSourceRequest {
         /// Working directory for relative removal paths.
         "cwd" => pub cwd: String,
@@ -7321,13 +5554,7 @@ wire_struct! {
 
 wire_struct! {
     /// Explicit host approval for account-authenticated MCP endpoints.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpGitHubAuthPrepareRequest {
         /// Additional MCP configuration before approved servers leave ordinary configuration.
         "additionalConfigJson" => pub additional_config_json: String,
@@ -7338,13 +5565,7 @@ wire_struct! {
 
 wire_struct! {
     /// Configuration after the original engine retains approved account-authenticated servers.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpGitHubAuthPrepareResult {
         /// Remaining ordinary MCP configuration. Approval grants never leave the engine.
         "additionalConfigJson" => pub additional_config_json: String,
@@ -7353,13 +5574,7 @@ wire_struct! {
 
 wire_struct! {
     /// Resolved plugin policy and authoritative failure posture. Fresh successful resolutions retain the original policy layers for mutation guards; cache-only inspection never changes retained policy.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginsPolicyResolveForInvocationResult {
         /// Resolution diagnostics in source order.
         #[doc(hidden)]
@@ -7387,13 +5602,7 @@ wire_struct! {
 
 wire_struct! {
     /// Persisted, live, built-in, and host-directory plugins with canonical shadowing and scan diagnostics.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginsInspectInventoryResult {
         /// Merged inventory in canonical precedence order.
         #[doc(hidden)]
@@ -7405,13 +5614,7 @@ wire_struct! {
 
 wire_struct! {
     /// Plugins installed in user/global state.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsListResult {
         /// Installed plugins
         "plugins" => pub plugins: Vec<InstalledPluginInfo>,
@@ -7422,13 +5625,7 @@ wire_struct! {
 
 wire_struct! {
     /// Result of installing a plugin.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsInstallResult {
         /// Set when the install path is deprecated (e.g. direct repo / URL / local installs). Callers should surface this to end users.
         "deprecationWarning" if is_none => pub deprecation_warning: Option<String>,
@@ -7447,13 +5644,7 @@ wire_struct! {
 
 wire_struct! {
     /// Result of updating a single plugin.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsUpdateResult {
         /// Whether the plugin's installed content or persisted metadata actually changed. Absent on older runtimes.
         "changed" if is_none => pub changed: Option<bool>,
@@ -7470,13 +5661,7 @@ wire_struct! {
 
 wire_struct! {
     /// Result of updating all installed plugins.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsUpdateAllResult {
         /// Per-plugin update results in deterministic order.
         "results" => pub results: Vec<PluginUpdateAllEntry>,
@@ -7485,13 +5670,7 @@ wire_struct! {
 
 wire_struct! {
     /// Bundled plugin records and diagnostics from the original manifest scanner.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsBuiltinDiscoverResult {
         /// Scanned bundled records in host precedence order.
         "plugins" => pub plugins: Vec<serde_json::Value>,
@@ -7502,13 +5681,7 @@ wire_struct! {
 
 wire_struct! {
     /// All registered marketplaces, including built-in defaults.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsMarketplacesListResult {
         /// Registered marketplaces
         "marketplaces" => pub marketplaces: Vec<MarketplaceInfo>,
@@ -7517,13 +5690,7 @@ wire_struct! {
 
 wire_struct! {
     /// The retired marketplace migration result for the runtime's configured profile.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsMarketplacesMigrateRetiredDefaultResult {
         /// The marketplace registered by this call. Present only when status is migrated.
         "marketplace" if is_none => pub marketplace: Option<String>,
@@ -7534,13 +5701,7 @@ wire_struct! {
 
 wire_struct! {
     /// Result of registering a new marketplace.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsMarketplacesAddResult {
         /// Final name of the marketplace as resolved from its manifest
         "name" => pub name: String,
@@ -7549,13 +5710,7 @@ wire_struct! {
 
 wire_struct! {
     /// Outcome of the remove attempt, including dependent-plugin info when applicable.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsMarketplacesRemoveResult {
         /// Names of installed plugins that prevented removal. Populated only when `removed=false`.
         "dependentPlugins" if is_none => pub dependent_plugins: Option<Vec<String>>,
@@ -7566,13 +5721,7 @@ wire_struct! {
 
 wire_struct! {
     /// Plugins advertised by the marketplace.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsMarketplacesBrowseResult {
         /// Plugins advertised by the marketplace
         "plugins" => pub plugins: Vec<MarketplacePluginInfo>,
@@ -7581,13 +5730,7 @@ wire_struct! {
 
 wire_struct! {
     /// Result of refreshing one or more marketplace catalogs.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PluginsMarketplacesRefreshResult {
         /// Per-marketplace refresh results in deterministic order.
         "results" => pub results: Vec<MarketplaceRefreshEntry>,
@@ -7596,13 +5739,7 @@ wire_struct! {
 
 wire_struct! {
     /// Active plugins and the separate persisted inventory, without persisting live directory records.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginsSourcesResolveResult {
         /// Registered builtins with activation from this configuration root and managed policy.
         "builtinPlugins" if is_none => pub builtin_plugins: Option<Vec<serde_json::Value>>,
@@ -7621,13 +5758,7 @@ wire_struct! {
 
 wire_struct! {
     /// Full local skill inventory and report-and-ignore source diagnostics.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillsResourcesDiscoverResult {
         /// Sources that failed to load; the remaining inventory is incomplete.
         "errors" => pub errors: Vec<String>,
@@ -7642,13 +5773,7 @@ wire_struct! {
 
 wire_struct! {
     /// The persisted result of a skill source installation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillsResourcesInstallResult {
         /// Source classification.
         "kind" => pub kind: SkillResourceInstallKind,
@@ -7663,13 +5788,7 @@ wire_struct! {
 
 wire_struct! {
     /// The completed skill removal, with conservative disabled-state cleanup.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillsResourcesRemoveResult {
         /// Removed storage tier.
         "kind" => pub kind: SkillResourceRemoveKind,
@@ -7682,13 +5801,7 @@ wire_struct! {
 
 wire_struct! {
     /// Current runtime skill cache generation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillsInvalidateResult {
         /// Monotonic runtime cache invalidation generation.
         "generation" => pub generation: i64,
@@ -7697,13 +5810,7 @@ wire_struct! {
 
 wire_struct! {
     /// Current runtime skill cache generation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillsGetCacheGenerationResult {
         /// Monotonic runtime cache invalidation generation.
         "generation" => pub generation: i64,
@@ -7712,13 +5819,7 @@ wire_struct! {
 
 wire_struct! {
     /// Skills discovered across global and project sources.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillsDiscoverResult {
         /// Messages for skills that failed to load (e.g. malformed SKILL.md). Empty when host skills are excluded so host-local paths are not disclosed to multitenant callers.
         "errors" if is_none => pub errors: Option<Vec<String>>,
@@ -7729,13 +5830,7 @@ wire_struct! {
 
 wire_struct! {
     /// Canonical locations where skills can be created so the runtime will recognize them.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillsGetDiscoveryPathsResult {
         /// Canonical skill create/discovery directories, in priority order
         "paths" => pub paths: Vec<SkillDiscoveryPath>,
@@ -7744,13 +5839,7 @@ wire_struct! {
 
 wire_struct! {
     /// User-configured MCP servers, keyed by server name.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpConfigListResult {
         /// All MCP servers from user config, keyed by name
         "servers" => pub servers: HashMap<String, serde_json::Value>,
@@ -7759,13 +5848,7 @@ wire_struct! {
 
 wire_struct! {
     /// Fresh user MCP server names, including invalid entries but excluding installation-owned entries. This read does not change the validated configuration cache.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigUserServerNamesForConfigDirResult {
         /// User-owned persisted server names, including entries that validation skips.
         "names" => pub names: Vec<String>,
@@ -7774,13 +5857,7 @@ wire_struct! {
 
 wire_struct! {
     /// Request id naming a cancellable registry search.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegistryAllocateRequestIdResult {
         /// Request ID for `mcp.registry.search` and `mcp.registry.cancel`. It serves one search. Allocation can reclaim unused IDs at the 1,024-ID reservation limit.
         "requestId" => pub request_id: i64,
@@ -7789,13 +5866,7 @@ wire_struct! {
 
 wire_struct! {
     /// MCP server configurations keyed by server name.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpDiscoverPluginServersResult {
         /// Server names explicitly disabled by configuration.
         "disabledServers" if is_none => pub disabled_servers: Option<Vec<String>>,
@@ -7808,13 +5879,7 @@ wire_struct! {
 
 wire_struct! {
     /// A secret-free GitHub descriptor, an ordinary signed-out result, or a bounded degraded result.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpGitHubResolveForInvocationResult {
         /// Built-in descriptor without authentication headers; absent when unavailable.
         "server" if is_none => pub server: Option<serde_json::Value>,
@@ -7827,13 +5892,7 @@ wire_struct! {
 
 wire_struct! {
     /// Extensions discovered from persisted Copilot home state and their effective loading mode. Launch-scoped additional plugins are not included.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ExtensionsDiscoverResult {
         /// Discovered user and enabled installed-plugin extensions from persisted Copilot home state
         "extensions" => pub extensions: Vec<DiscoveredExtension>,
@@ -7844,13 +5903,7 @@ wire_struct! {
 
 wire_struct! {
     /// Configuration after the original engine retains approved account-authenticated servers.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct McpSourcePrepareGitHubAuthResult {
         /// Remaining ordinary MCP configuration. Approval grants never leave the engine.
         "additionalConfigJson" => pub additional_config_json: String,
@@ -7859,13 +5912,7 @@ wire_struct! {
 
 wire_struct! {
     /// Identifies the target session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SkillProviderListParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -7874,13 +5921,7 @@ wire_struct! {
 
 wire_struct! {
     /// Canvas open result returned by the provider.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CanvasOpenResult {
         /// Provider-supplied status text
         "status" if is_none => pub status: Option<String>,
@@ -7892,54 +5933,24 @@ wire_struct! {
 }
 
 /// A standard MCP tool result, or null when the IDE is disconnected.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 pub type McpCallToolResult = Option<McpToolResult>;
 
 /// A runtime-assigned secret placeholder. The identifier is carried once, inside the placeholder, so it cannot contradict a separate secret-id field.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 pub type McpPlanSecretReference = String;
 
 /// Whether the OS keychain accepted the saved MCP credential.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 pub type McpSecretsSaveResult = McpSecretSaveResult;
 
 /// Number of extension hosts signaled across the process.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 pub(crate) type ExtensionsBeginProcessShutdownResult = i64;
 
 closed_enum! {
     /// Which kind of opaque handle was presented
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum CatalogHandleType {
         /// A search candidate handle.
         Candidate => "candidate",
@@ -7957,13 +5968,7 @@ constant_enum! {
 
 closed_enum! {
     /// Why a presented handle was rejected
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum CatalogHandleRejectionReason {
         /// The handle is unparseable or unknown.
         Invalid => "invalid",
@@ -7987,13 +5992,7 @@ constant_enum! {
 
 closed_enum! {
     /// Why a discoverable candidate cannot be installed
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum CatalogNotInstallableReason {
         /// This kind of resource is not installable through this surface.
         KindNotInstallable => "kind-not-installable",
@@ -8011,13 +6010,7 @@ constant_enum! {
 
 closed_enum! {
     /// Why no usable transport could be offered
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum CatalogUnavailableTransportReason {
         /// The card advertises no transport this runtime can use.
         NoEligibleTransport => "no-eligible-transport",
@@ -8030,13 +6023,7 @@ closed_enum! {
 
 closed_enum! {
     /// Server transport type: stdio, http, sse (deprecated), or memory
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum DiscoveredMcpServerType {
         /// Server communicates over stdio with a local child process.
         Stdio => "stdio",
@@ -8066,13 +6053,7 @@ constant_enum! {
 
 closed_enum! {
     /// Explicit backend selection is part of the final review; failures never switch backends.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum McpInstallationSecretStorage {
         /// The selected operating-system keychain, without fallback to file storage.
         Keychain => "keychain",
@@ -8141,13 +6122,7 @@ constant_enum! {
 }
 
 /// An additional MCP document supplied as JSON text or a host file.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum McpAdditionalConfigSource {
@@ -8157,13 +6132,7 @@ pub enum McpAdditionalConfigSource {
 
 closed_enum! {
     /// Allowed values for the `McpAppsSetHostContextDetailsAvailableDisplayMode` enumeration.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum McpAppsSetHostContextDetailsAvailableDisplayMode {
         /// Rendered inline within the host conversation surface
         Inline => "inline",
@@ -8176,13 +6145,7 @@ closed_enum! {
 
 closed_enum! {
     /// Current display mode (SEP-1865)
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum McpAppsSetHostContextDetailsDisplayMode {
         /// Rendered inline within the host conversation surface
         Inline => "inline",
@@ -8195,13 +6158,7 @@ closed_enum! {
 
 closed_enum! {
     /// Platform type for responsive design
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum McpAppsSetHostContextDetailsPlatform {
         /// Host runs in a web browser
         Web => "web",
@@ -8214,13 +6171,7 @@ closed_enum! {
 
 closed_enum! {
     /// UI theme preference per SEP-1865
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum McpAppsSetHostContextDetailsTheme {
         /// Light UI theme
         Light => "light",
@@ -8231,13 +6182,7 @@ closed_enum! {
 
 closed_enum! {
     /// Persisted MCP configuration projection. The default document view returns persisted JSON.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) enum McpConfigReadView {
         /// Return the persisted MCP document.
         Document => "document",
@@ -8248,13 +6193,7 @@ closed_enum! {
 
 closed_enum! {
     /// Controls if tools provided by this server can be loaded on demand via tool search (auto) or always included in the initial tool list (never)
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum McpServerConfigDeferTools {
         /// Tools may be deferred under certain conditions
         Auto => "auto",
@@ -8284,13 +6223,7 @@ constant_enum! {
 }
 
 /// Host response: supply dynamic headers or decline this refresh.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum McpHeadersHandlePendingHeadersRefreshRequest {
@@ -8301,13 +6234,7 @@ pub enum McpHeadersHandlePendingHeadersRefreshRequest {
 
 closed_enum! {
     /// Bounded refusal categories, without echoing handles, credentials or configuration.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum McpInstallationFailureReason {
         /// The selected choice or request is unsupported or malformed.
         InvalidRequest => "invalid-request",
@@ -8370,13 +6297,7 @@ constant_enum! {
 
 closed_enum! {
     /// Configuration ownership and setup observations, distinct from tool permissions.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum McpInstallationState {
         /// Owned configuration exists; inventory alone does not grant activation.
         NeedsSetup => "needs-setup",
@@ -8474,13 +6395,7 @@ constant_enum! {
 }
 
 /// Terminal mutation result. Uncertainty is not approval, rollback or permission to replay.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum McpInstallationOutcome {
@@ -8499,13 +6414,7 @@ constant_enum! {
 }
 
 /// Status snapshot from the original connection, independent of new-work account availability.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum McpInstallationOperationStatus {
@@ -8523,13 +6432,7 @@ constant_enum! {
 }
 
 /// Read-only or recovery management result, never permission to activate or replay.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum McpInstallationManagementOutcome {
@@ -8548,13 +6451,7 @@ constant_enum! {
 }
 
 /// Management result with contract receipt, or a typed request/negotiation refusal.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum McpInstallationManagementResult {
@@ -8569,13 +6466,7 @@ constant_enum! {
 }
 
 /// An installation result together with the exact honoured contract, or a negotiation refusal.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum McpInstallationResult {
@@ -8600,13 +6491,7 @@ constant_enum! {
 }
 
 /// Host response to the pending OAuth request.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum McpOauthPendingRequestResponse {
@@ -8617,13 +6502,7 @@ pub enum McpOauthPendingRequestResponse {
 
 closed_enum! {
     /// Why a passive MCP OAuth probe determined authentication is needed.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum McpOauthProbeNeedsAuthReason {
         /// No token was sent and the server requires authentication.
         Initial => "initial",
@@ -8655,13 +6534,7 @@ constant_enum! {
 }
 
 /// Passive MCP OAuth probe result. `authenticated` means the server accepted the probe request while an OAuth-origin access token was attached; it does not prove the server required or independently validated that token. The probe does not make a second unauthenticated request. Failed is an expected probe-domain outcome; JSON-RPC errors are reserved for API-call failures.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum McpOauthProbeResult {
@@ -8673,13 +6546,7 @@ pub enum McpOauthProbeResult {
 
 closed_enum! {
     /// OAuth grant type to use when authenticating to the remote MCP server.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum McpServerConfigHttpOauthGrantType {
         /// Interactive browser-based authorization code flow with PKCE.
         AuthorizationCode => "authorization_code",
@@ -8701,13 +6568,7 @@ constant_enum! {
 }
 
 /// Outcome of the tokenless handshake, with the original challenge when available.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub(crate) enum McpOauthTestConnectionResult {
@@ -8723,13 +6584,7 @@ constant_enum! {
 
 closed_enum! {
     /// Discriminator for a candidate-backed install-plan source
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum McpPlanInstallSourceCandidateKind {
         /// Plan from a candidate returned by catalog search.
         Candidate => "candidate",
@@ -8738,13 +6593,7 @@ closed_enum! {
 
 closed_enum! {
     /// Discriminator for a caller-supplied-card install-plan source
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum McpPlanInstallSourceCardKind {
         /// Plan directly from a caller-supplied card.
         Card => "card",
@@ -8752,13 +6601,7 @@ closed_enum! {
 }
 
 /// What an install plan is computed from: a candidate handle from a previous search, or a card supplied directly.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum McpPlanInstallSource {
@@ -8767,13 +6610,7 @@ pub enum McpPlanInstallSource {
 }
 
 /// Outcome of an mcp.planInstall call: either a normalised plan, or one typed refusal. Nothing is written in either case.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum McpPlanInstallResult {
@@ -8794,13 +6631,7 @@ pub enum McpPlanInstallResult {
 
 closed_enum! {
     /// How a resolved MCP registry policy filters servers.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) enum McpRegistryPolicyFilterKind {
         /// The policy allows every server.
         Noop => "noop",
@@ -8813,13 +6644,7 @@ closed_enum! {
 
 closed_enum! {
     /// Severity of an MCP registry policy log message.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) enum McpRegistryPolicyLogLevel {
         /// Diagnostic detail.
         Debug => "debug",
@@ -8830,13 +6655,7 @@ closed_enum! {
 
 closed_enum! {
     /// Remote transport type. Defaults to "http" when omitted.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum McpServerConfigHttpType {
         /// Streamable HTTP transport.
         Http => "http",
@@ -8847,13 +6666,7 @@ closed_enum! {
 
 closed_enum! {
     /// Local transport for a session-owned IDE endpoint.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum McpServerConfigLocalType {
         /// Existing Unix socket or Windows named pipe.
         LocalHttp => "local-http",
@@ -8862,13 +6675,7 @@ closed_enum! {
 
 closed_enum! {
     /// In-process MCP transport type.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) enum McpServerConfigMemoryType {
         Memory => "memory",
     }
@@ -8876,13 +6683,7 @@ closed_enum! {
 
 closed_enum! {
     /// Local MCP transport type.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum McpServerConfigStdioType {
         /// Legacy alias for the local stdio transport.
         Local => "local",
@@ -8893,13 +6694,7 @@ closed_enum! {
 
 closed_enum! {
     /// The result of a built-in plugin activation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum PluginActivationStatus {
         /// Every enabled sessionStart hook of the plugin completed.
         Activated => "activated",
@@ -8918,13 +6713,7 @@ closed_enum! {
 
 closed_enum! {
     /// Bounded refusal categories for verified Agent Plugin installation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum PluginInstallationFailureReason {
         /// The selected session does not have the Agent Finder plugin installation feature flag enabled.
         FeatureDisabled => "feature-disabled",
@@ -9002,13 +6791,7 @@ constant_enum! {
 }
 
 /// Management outcome for verified Agent Plugin installation planning.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum PluginInstallationManagementOutcome {
@@ -9022,13 +6805,7 @@ constant_enum! {
 }
 
 /// Agent Plugin installation planning result with the honoured contract, or a typed refusal.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum PluginInstallationManagementResult {
@@ -9059,13 +6836,7 @@ constant_enum! {
 }
 
 /// Terminal verified Agent Plugin installation result.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum PluginInstallationOutcome {
@@ -9081,13 +6852,7 @@ constant_enum! {
 }
 
 /// Agent Plugin installation result with the honoured contract, or a typed request/negotiation refusal.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum PluginInstallationResult {
@@ -9104,13 +6869,7 @@ constant_enum! {
 
 closed_enum! {
     /// Which tier this directory belongs to
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum SkillDiscoveryScope {
         /// A project's repository skill directory.
         Project => "project",
@@ -9125,13 +6884,7 @@ closed_enum! {
 
 closed_enum! {
     /// Bounded refusal categories for verified Skill installation management.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum SkillInstallationFailureReason {
         /// The selected session does not have the Agent Finder Skill installation feature flag enabled for acquisition.
         FeatureDisabled => "feature-disabled",
@@ -9293,13 +7046,7 @@ constant_enum! {
 }
 
 /// Terminal verified Skill mutation result.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum SkillInstallationOutcome {
@@ -9317,13 +7064,7 @@ constant_enum! {
 }
 
 /// Status snapshot from the original connection, independent of new-work account availability.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum SkillInstallationOperationStatus {
@@ -9346,13 +7087,7 @@ constant_enum! {
 }
 
 /// Management outcome for verified Skill inventory, planning and removal.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum SkillInstallationManagementOutcome {
@@ -9373,13 +7108,7 @@ constant_enum! {
 }
 
 /// Skill installation management result with the honoured contract, or a typed refusal.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum SkillInstallationManagementResult {
@@ -9395,13 +7124,7 @@ constant_enum! {
 }
 
 /// Skill installation result with the honoured contract, or a typed request/negotiation refusal.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum SkillInstallationResult {
@@ -9413,13 +7136,7 @@ pub enum SkillInstallationResult {
 
 closed_enum! {
     /// Source acquisition used by a direct skill installation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum SkillInstallSourceKind {
         /// A skill file retrieved through HTTPS.
         Url => "url",
@@ -9432,13 +7149,7 @@ closed_enum! {
 
 closed_enum! {
     /// Destination scope for a directly installed skill file.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum SkillInstallSourceScope {
         /// Personal skill storage.
         Personal => "personal",
@@ -9449,13 +7160,7 @@ closed_enum! {
 
 closed_enum! {
     /// Resource removed by a direct-source operation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum SkillRemoveSourceKind {
         /// A discovery registration removed without deleting its contents.
         Directory => "directory",
@@ -9477,13 +7182,7 @@ constant_enum! {
 }
 
 /// Direct removal or a request for the inventory needed to resolve a file.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum SkillsRemoveSourceOutcome {

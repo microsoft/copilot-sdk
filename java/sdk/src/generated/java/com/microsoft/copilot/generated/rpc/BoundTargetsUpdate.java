@@ -73,8 +73,7 @@ public record BoundTargetsUpdate(
          * @since 2.0.0
          */
         public BoundTargetsUpdate build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: targets");
-            return new BoundTargetsUpdate(targets);
+            return new BoundTargetsUpdate(WireJson.required(targets, "targets", $presence0));
         }
     }
 }

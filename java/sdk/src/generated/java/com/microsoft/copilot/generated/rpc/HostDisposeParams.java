@@ -69,8 +69,7 @@ public record HostDisposeParams(
          * @since 2.0.0
          */
         public HostDisposeParams build() {
-            if (hostId == null) throw new IllegalStateException("Missing required property: hostId");
-            return new HostDisposeParams(hostId);
+            return new HostDisposeParams(WireJson.required(hostId, "hostId"));
         }
     }
 }

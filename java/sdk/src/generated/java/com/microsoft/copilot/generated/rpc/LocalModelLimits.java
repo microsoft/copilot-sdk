@@ -91,10 +91,8 @@ public record LocalModelLimits(
          * @since 2.0.0
          */
         public LocalModelLimits build() {
-            if (maxPromptTokens == null) throw new IllegalStateException("Missing required property: maxPromptTokens");
-            if (maxContextWindowTokens == null) throw new IllegalStateException("Missing required property: maxContextWindowTokens");
-            if (maxOutputTokens == null) throw new IllegalStateException("Missing required property: maxOutputTokens");
-            return new LocalModelLimits(maxPromptTokens, maxContextWindowTokens, maxOutputTokens);
+            return new LocalModelLimits(WireJson.required(maxPromptTokens, "maxPromptTokens"), WireJson.required(maxContextWindowTokens, "maxContextWindowTokens"),
+                    WireJson.required(maxOutputTokens, "maxOutputTokens"));
         }
     }
 }

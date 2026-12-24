@@ -95,11 +95,9 @@ record RemoteHostResourceAuthentication(
          * @since 2.0.0
          */
         public RemoteHostResourceAuthentication build() {
-            if (resource == null) throw new IllegalStateException("Missing required property: resource");
-            if (ok == null) throw new IllegalStateException("Missing required property: ok");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && error == null) $explicitNulls.add("error");
-            return new RemoteHostResourceAuthentication(resource, ok, error, $explicitNulls);
+            return new RemoteHostResourceAuthentication(WireJson.required(resource, "resource"), WireJson.required(ok, "ok"), error, $explicitNulls);
         }
     }
 

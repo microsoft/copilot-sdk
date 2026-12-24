@@ -88,8 +88,6 @@ public final class SessionRpc {
     public final SessionTasksApi tasks;
     /** API methods for the {@code skills} namespace. */
     public final SessionSkillsApi skills;
-    /** API methods for the {@code skillsSource} namespace. */
-    final SessionSkillsSourceApi skillsSource;
     /** API methods for the {@code diagnostics} namespace. */
     public final SessionDiagnosticsApi diagnostics;
     /** API methods for the {@code connectors} namespace. */
@@ -132,8 +130,6 @@ public final class SessionRpc {
     public final SessionShellApi shell;
     /** API methods for the {@code history} namespace. */
     public final SessionHistoryApi history;
-    /** API methods for the {@code memoryPressure} namespace. */
-    final SessionMemoryPressureApi memoryPressure;
     /** API methods for the {@code queue} namespace. */
     public final SessionQueueApi queue;
     /** API methods for the {@code usage} namespace. */
@@ -197,7 +193,6 @@ public final class SessionRpc {
         this.agent = new SessionAgentApi(caller, sessionId);
         this.tasks = new SessionTasksApi(caller, sessionId);
         this.skills = new SessionSkillsApi(caller, sessionId);
-        this.skillsSource = new SessionSkillsSourceApi(caller, sessionId);
         this.diagnostics = new SessionDiagnosticsApi(caller, sessionId);
         this.connectors = new SessionConnectorsApi(caller, sessionId);
         this.managedSettings = new SessionManagedSettingsApi(caller, sessionId);
@@ -219,7 +214,6 @@ public final class SessionRpc {
         this.contentExclusion = new SessionContentExclusionApi(caller, sessionId);
         this.shell = new SessionShellApi(caller, sessionId);
         this.history = new SessionHistoryApi(caller, sessionId);
-        this.memoryPressure = new SessionMemoryPressureApi(caller, sessionId);
         this.queue = new SessionQueueApi(caller, sessionId);
         this.usage = new SessionUsageApi(caller, sessionId);
         this.limitPrediction = new SessionLimitPredictionApi(caller, sessionId);

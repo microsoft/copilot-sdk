@@ -77,9 +77,7 @@ record SandboxProxySecretLocation(
          * @since 2.0.0
          */
         public SandboxProxySecretLocation build() {
-            if (configDir == null) throw new IllegalStateException("Missing required property: configDir");
-            if (secretId == null) throw new IllegalStateException("Missing required property: secretId");
-            return new SandboxProxySecretLocation(configDir, secretId);
+            return new SandboxProxySecretLocation(WireJson.required(configDir, "configDir"), WireJson.required(secretId, "secretId"));
         }
     }
 }

@@ -225,16 +225,10 @@ The owned remote resource requires it before issuing confirmation. */
          * @since 2.0.0
          */
         public McpInstallationReviewInstall build() {
-            if (identity == null) throw new IllegalStateException("Missing required property: identity");
-            if (provenance == null) throw new IllegalStateException("Missing required property: provenance");
-            if (target == null) throw new IllegalStateException("Missing required property: target");
-            if (policy == null) throw new IllegalStateException("Missing required property: policy");
-            if (selectedChoice == null) throw new IllegalStateException("Missing required property: selectedChoice");
-            if (configurationChange == null) throw new IllegalStateException("Missing required property: configurationChange");
-            if (inputs == null) throw new IllegalStateException("Missing required property: inputs");
-            if (suppliedSecrets == null) throw new IllegalStateException("Missing required property: suppliedSecrets");
-            if (secretStorage == null) throw new IllegalStateException("Missing required property: secretStorage");
-            return new McpInstallationReviewInstall(identity, provenance, catalogueTrust, catalogue, target, policy, selectedChoice, configurationChange, inputs, suppliedSecrets, secretStorage, effectiveConfiguration, "install");
+            return new McpInstallationReviewInstall(WireJson.required(identity, "identity"), WireJson.required(provenance, "provenance"), catalogueTrust, catalogue,
+                    WireJson.required(target, "target"), WireJson.required(policy, "policy"), WireJson.required(selectedChoice, "selectedChoice"),
+                    WireJson.required(configurationChange, "configurationChange"), WireJson.required(inputs, "inputs"), WireJson.required(suppliedSecrets, "suppliedSecrets"),
+                    WireJson.required(secretStorage, "secretStorage"), effectiveConfiguration, "install");
         }
     }
 }

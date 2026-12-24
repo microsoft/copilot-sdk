@@ -85,9 +85,7 @@ record SessionConnectedIdeInfo(
          * @since 2.0.0
          */
         public SessionConnectedIdeInfo build() {
-            if (ideName == null) throw new IllegalStateException("Missing required property: ideName");
-            if (workspaceFolder == null) throw new IllegalStateException("Missing required property: workspaceFolder");
-            return new SessionConnectedIdeInfo(ideName, workspaceFolder);
+            return new SessionConnectedIdeInfo(WireJson.required(ideName, "ideName"), WireJson.required(workspaceFolder, "workspaceFolder"));
         }
     }
 }

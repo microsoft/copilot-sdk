@@ -69,8 +69,7 @@ public record ProvidersConfigAddModelResult(
          * @since 2.0.0
          */
         public ProvidersConfigAddModelResult build() {
-            if (providerAdded == null) throw new IllegalStateException("Missing required property: providerAdded");
-            return new ProvidersConfigAddModelResult(providerAdded);
+            return new ProvidersConfigAddModelResult(WireJson.required(providerAdded, "providerAdded"));
         }
     }
 }

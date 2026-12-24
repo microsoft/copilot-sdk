@@ -68,9 +68,8 @@ public final class CatalogFeedFilteredEntry extends CatalogFeedEntry {
          * @since 2.0.0
          */
         public CatalogFeedFilteredEntry build() {
-            if (identifier == null) throw new IllegalStateException("Missing required property: identifier");
             CatalogFeedFilteredEntry instance = new CatalogFeedFilteredEntry();
-            instance.setIdentifier(identifier);
+            instance.setIdentifier(WireJson.required(identifier, "identifier"));
             return instance;
         }
     }

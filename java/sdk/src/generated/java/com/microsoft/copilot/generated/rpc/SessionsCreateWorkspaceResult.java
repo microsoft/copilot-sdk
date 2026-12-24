@@ -63,8 +63,7 @@ record SessionsCreateWorkspaceResult(
          * @since 2.0.0
          */
         public SessionsCreateWorkspaceResult build() {
-            if (workspaceJson == null) throw new IllegalStateException("Missing required property: workspaceJson");
-            return new SessionsCreateWorkspaceResult(workspaceJson);
+            return new SessionsCreateWorkspaceResult(WireJson.required(workspaceJson, "workspaceJson"));
         }
     }
 }

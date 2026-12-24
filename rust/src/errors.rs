@@ -628,13 +628,7 @@ impl std::error::Error for ModelSwitchConfirmationRequired {}
 /// retry delay.
 ///
 /// Obtain one from a failed request with [`Error::decision_error`].
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone)]
 pub struct DecisionError {
     message: String,

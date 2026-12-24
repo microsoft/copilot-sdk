@@ -77,8 +77,7 @@ record SandboxLearningModeStartResult(
          * @since 2.0.0
          */
         public SandboxLearningModeStartResult build() {
-            if (relaxed == null) throw new IllegalStateException("Missing required property: relaxed");
-            return new SandboxLearningModeStartResult(relaxed, notice);
+            return new SandboxLearningModeStartResult(WireJson.required(relaxed, "relaxed"), notice);
         }
     }
 }

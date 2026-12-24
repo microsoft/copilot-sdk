@@ -114,8 +114,7 @@ public record SessionCommandsInvokeParams(
          * @since 2.0.0
          */
         public SessionCommandsInvokeParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new SessionCommandsInvokeParams(sessionId, name, input, origin);
+            return new SessionCommandsInvokeParams(sessionId, WireJson.required(name, "name"), input, origin);
         }
     }
 }

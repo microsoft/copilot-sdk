@@ -126,9 +126,8 @@ final class RemoteHostCommandStartTurn extends RemoteHostCommand {
          * @since 2.0.0
          */
         public RemoteHostCommandStartTurn build() {
-            if (text == null) throw new IllegalStateException("Missing required property: text");
             RemoteHostCommandStartTurn instance = new RemoteHostCommandStartTurn();
-            instance.setText(text);
+            instance.setText(WireJson.required(text, "text"));
             instance.setModelText(modelText);
             instance.setTurnId(turnId);
             instance.setAttachments(attachments);

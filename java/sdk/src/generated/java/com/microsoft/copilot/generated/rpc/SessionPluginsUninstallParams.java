@@ -98,10 +98,9 @@ public record SessionPluginsUninstallParams(
          * @since 2.0.0
          */
         public SessionPluginsUninstallParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && directSourceId == null) $explicitNulls.add("directSourceId");
-            return new SessionPluginsUninstallParams(sessionId, name, directSourceId, $explicitNulls);
+            return new SessionPluginsUninstallParams(sessionId, WireJson.required(name, "name"), directSourceId, $explicitNulls);
         }
     }
 

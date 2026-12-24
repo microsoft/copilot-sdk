@@ -66,8 +66,7 @@ public record SessionShellExecResult(
          * @since 2.0.0
          */
         public SessionShellExecResult build() {
-            if (processId == null) throw new IllegalStateException("Missing required property: processId");
-            return new SessionShellExecResult(processId);
+            return new SessionShellExecResult(WireJson.required(processId, "processId"));
         }
     }
 }

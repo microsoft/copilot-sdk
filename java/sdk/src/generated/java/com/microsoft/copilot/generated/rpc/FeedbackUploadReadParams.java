@@ -80,8 +80,7 @@ record FeedbackUploadReadParams(
          * @since 2.0.0
          */
         public FeedbackUploadReadParams build() {
-            if (operationId == null) throw new IllegalStateException("Missing required property: operationId");
-            return new FeedbackUploadReadParams(operationId, afterRevision);
+            return new FeedbackUploadReadParams(WireJson.required(operationId, "operationId"), afterRevision);
         }
     }
 }

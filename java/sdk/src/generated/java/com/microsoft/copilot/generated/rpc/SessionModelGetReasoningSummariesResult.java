@@ -174,14 +174,10 @@ public record SessionModelGetReasoningSummariesResult(
          * @since 2.0.0
          */
         public SessionModelGetReasoningSummariesResult build() {
-            if (ready == null) throw new IllegalStateException("Missing required property: ready");
-            if (experimentSettled == null) throw new IllegalStateException("Missing required property: experimentSettled");
-            if (sessionShowsSummaries == null) throw new IllegalStateException("Missing required property: sessionShowsSummaries");
-            if (modelDefaultShowsSummaries == null) throw new IllegalStateException("Missing required property: modelDefaultShowsSummaries");
-            if (showReasoningHeaders == null) throw new IllegalStateException("Missing required property: showReasoningHeaders");
-            if (showHiddenHint == null) throw new IllegalStateException("Missing required property: showHiddenHint");
-            if (clearRedundantSetting == null) throw new IllegalStateException("Missing required property: clearRedundantSetting");
-            return new SessionModelGetReasoningSummariesResult(ready, experimentSettled, sessionShowsSummaries, modelDefaultShowsSummaries, showReasoningHeaders, visibility, showHiddenHint, clearRedundantSetting);
+            return new SessionModelGetReasoningSummariesResult(WireJson.required(ready, "ready"), WireJson.required(experimentSettled, "experimentSettled"),
+                    WireJson.required(sessionShowsSummaries, "sessionShowsSummaries"), WireJson.required(modelDefaultShowsSummaries, "modelDefaultShowsSummaries"),
+                    WireJson.required(showReasoningHeaders, "showReasoningHeaders"), visibility, WireJson.required(showHiddenHint, "showHiddenHint"),
+                    WireJson.required(clearRedundantSetting, "clearRedundantSetting"));
         }
     }
 }

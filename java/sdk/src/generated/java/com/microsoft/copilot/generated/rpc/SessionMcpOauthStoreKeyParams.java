@@ -136,8 +136,7 @@ record SessionMcpOauthStoreKeyParams(
          * @since 2.0.0
          */
         public SessionMcpOauthStoreKeyParams build() {
-            if (serverUrl == null) throw new IllegalStateException("Missing required property: serverUrl");
-            return new SessionMcpOauthStoreKeyParams(sessionId, serverUrl, clientId, clientIdMetadataUrl, store, sessionless);
+            return new SessionMcpOauthStoreKeyParams(sessionId, WireJson.required(serverUrl, "serverUrl"), clientId, clientIdMetadataUrl, store, sessionless);
         }
     }
 }

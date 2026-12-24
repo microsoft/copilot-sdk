@@ -99,9 +99,7 @@ record SessionScheduleRearmSelfPacedParams(
          * @since 2.0.0
          */
         public SessionScheduleRearmSelfPacedParams build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (at == null) throw new IllegalStateException("Missing required property: at");
-            return new SessionScheduleRearmSelfPacedParams(sessionId, id, at);
+            return new SessionScheduleRearmSelfPacedParams(sessionId, WireJson.required(id, "id"), WireJson.required(at, "at"));
         }
     }
 }

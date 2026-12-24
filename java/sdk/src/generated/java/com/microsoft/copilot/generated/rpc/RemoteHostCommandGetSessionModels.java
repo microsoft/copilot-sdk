@@ -68,9 +68,8 @@ final class RemoteHostCommandGetSessionModels extends RemoteHostCommand {
          * @since 2.0.0
          */
         public RemoteHostCommandGetSessionModels build() {
-            if (skipCache == null) throw new IllegalStateException("Missing required property: skipCache");
             RemoteHostCommandGetSessionModels instance = new RemoteHostCommandGetSessionModels();
-            instance.setSkipCache(skipCache);
+            instance.setSkipCache(WireJson.required(skipCache, "skipCache"));
             return instance;
         }
     }

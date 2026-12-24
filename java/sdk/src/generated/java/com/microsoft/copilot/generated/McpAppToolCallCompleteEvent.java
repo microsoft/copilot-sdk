@@ -175,11 +175,8 @@ public final class McpAppToolCallCompleteEvent extends SessionEvent {
              * @since 2.0.0
              */
             public McpAppToolCallCompleteEventData build() {
-                if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-                if (toolName == null) throw new IllegalStateException("Missing required property: toolName");
-                if (success == null) throw new IllegalStateException("Missing required property: success");
-                if (durationMs == null) throw new IllegalStateException("Missing required property: durationMs");
-                return new McpAppToolCallCompleteEventData(serverName, toolName, arguments, success, durationMs, result, error, toolMeta);
+                return new McpAppToolCallCompleteEventData(WireJson.required(serverName, "serverName"), WireJson.required(toolName, "toolName"), arguments, WireJson.required(success, "success"),
+                        WireJson.required(durationMs, "durationMs"), result, error, toolMeta);
             }
         }
     }

@@ -78,9 +78,7 @@ record PluginBuiltinDiscoverResult(
          * @since 2.0.0
          */
         public PluginBuiltinDiscoverResult build() {
-            if (plugins == null) throw new IllegalStateException("Missing required property: plugins");
-            if (warnings == null) throw new IllegalStateException("Missing required property: warnings");
-            return new PluginBuiltinDiscoverResult(plugins, warnings);
+            return new PluginBuiltinDiscoverResult(WireJson.required(plugins, "plugins"), WireJson.required(warnings, "warnings"));
         }
     }
 }

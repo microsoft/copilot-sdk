@@ -66,8 +66,7 @@ public record FetchCreateResult(
          * @since 2.0.0
          */
         public FetchCreateResult build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            return new FetchCreateResult(requestId);
+            return new FetchCreateResult(WireJson.required(requestId, "requestId"));
         }
     }
 }

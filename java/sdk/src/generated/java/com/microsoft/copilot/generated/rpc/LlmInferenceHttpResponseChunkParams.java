@@ -122,9 +122,7 @@ public record LlmInferenceHttpResponseChunkParams(
          * @since 2.0.0
          */
         public LlmInferenceHttpResponseChunkParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (data == null) throw new IllegalStateException("Missing required property: data");
-            return new LlmInferenceHttpResponseChunkParams(requestId, data, binary, end, error);
+            return new LlmInferenceHttpResponseChunkParams(WireJson.required(requestId, "requestId"), WireJson.required(data, "data"), binary, end, error);
         }
     }
 }

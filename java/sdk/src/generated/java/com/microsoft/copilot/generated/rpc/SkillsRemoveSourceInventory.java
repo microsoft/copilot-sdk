@@ -106,10 +106,8 @@ public record SkillsRemoveSourceInventory(
          * @since 2.0.0
          */
         public SkillsRemoveSourceInventory build() {
-            if (skills == null) throw new IllegalStateException("Missing required property: skills");
-            if (personalSkillsDirs == null) throw new IllegalStateException("Missing required property: personalSkillsDirs");
-            if (projectSkillsDir == null) throw new IllegalStateException("Missing required property: projectSkillsDir");
-            return new SkillsRemoveSourceInventory(skills, personalSkillsDirs, projectSkillsDir, projectSkillsDirs);
+            return new SkillsRemoveSourceInventory(WireJson.required(skills, "skills"), WireJson.required(personalSkillsDirs, "personalSkillsDirs"),
+                    WireJson.required(projectSkillsDir, "projectSkillsDir"), projectSkillsDirs);
         }
     }
 }

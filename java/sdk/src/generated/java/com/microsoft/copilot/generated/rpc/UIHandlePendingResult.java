@@ -63,8 +63,7 @@ public record UIHandlePendingResult(
          * @since 2.0.0
          */
         public UIHandlePendingResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new UIHandlePendingResult(success);
+            return new UIHandlePendingResult(WireJson.required(success, "success"));
         }
     }
 }

@@ -70,8 +70,7 @@ public record HostListSessionsResult(
          * @since 2.0.0
          */
         public HostListSessionsResult build() {
-            if (sessions == null) throw new IllegalStateException("Missing required property: sessions");
-            return new HostListSessionsResult(sessions);
+            return new HostListSessionsResult(WireJson.required(sessions, "sessions"));
         }
     }
 }

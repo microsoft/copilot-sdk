@@ -115,9 +115,7 @@ record CloudTasksLookupCloudHistoryIdResult(
          * @since 2.0.0
          */
         public CloudTasksLookupCloudHistoryIdResult build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new CloudTasksLookupCloudHistoryIdResult(kind, sessionId, taskId, diagnostic);
+            return new CloudTasksLookupCloudHistoryIdResult(WireJson.required(kind, "kind"), WireJson.required(sessionId, "sessionId"), taskId, diagnostic);
         }
     }
 }

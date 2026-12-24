@@ -81,8 +81,7 @@ public record SessionMcpResourcesListTemplatesResult(
          * @since 2.0.0
          */
         public SessionMcpResourcesListTemplatesResult build() {
-            if (resourceTemplates == null) throw new IllegalStateException("Missing required property: resourceTemplates");
-            return new SessionMcpResourcesListTemplatesResult(resourceTemplates, nextCursor);
+            return new SessionMcpResourcesListTemplatesResult(WireJson.required(resourceTemplates, "resourceTemplates"), nextCursor);
         }
     }
 }

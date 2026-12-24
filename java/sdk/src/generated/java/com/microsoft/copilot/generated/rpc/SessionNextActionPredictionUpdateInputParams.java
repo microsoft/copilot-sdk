@@ -174,11 +174,8 @@ public record SessionNextActionPredictionUpdateInputParams(
          * @since 2.0.0
          */
         public SessionNextActionPredictionUpdateInputParams build() {
-            if (inputId == null) throw new IllegalStateException("Missing required property: inputId");
-            if (version == null) throw new IllegalStateException("Missing required property: version");
-            if (length == null) throw new IllegalStateException("Missing required property: length");
-            if (focused == null) throw new IllegalStateException("Missing required property: focused");
-            return new SessionNextActionPredictionUpdateInputParams(sessionId, inputId, version, requestId, questionId, text, length, focused);
+            return new SessionNextActionPredictionUpdateInputParams(sessionId, WireJson.required(inputId, "inputId"), WireJson.required(version, "version"), requestId, questionId, text,
+                    WireJson.required(length, "length"), WireJson.required(focused, "focused"));
         }
     }
 }

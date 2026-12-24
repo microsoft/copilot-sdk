@@ -63,8 +63,7 @@ record UserSettingsWriteKeysResult(
          * @since 2.0.0
          */
         public UserSettingsWriteKeysResult build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new UserSettingsWriteKeysResult(status);
+            return new UserSettingsWriteKeysResult(WireJson.required(status, "status"));
         }
     }
 }

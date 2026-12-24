@@ -68,9 +68,8 @@ public final class SkillsRemoveSourceOutcomeRemoved extends SkillsRemoveSourceOu
          * @since 2.0.0
          */
         public SkillsRemoveSourceOutcomeRemoved build() {
-            if (result == null) throw new IllegalStateException("Missing required property: result");
             SkillsRemoveSourceOutcomeRemoved instance = new SkillsRemoveSourceOutcomeRemoved();
-            instance.setResult(result);
+            instance.setResult(WireJson.required(result, "result"));
             return instance;
         }
     }

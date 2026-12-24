@@ -80,9 +80,7 @@ record AgentsCustomAgentInitialModelDecisionParams(
          * @since 2.0.0
          */
         public AgentsCustomAgentInitialModelDecisionParams build() {
-            if (agentModelsJson == null) throw new IllegalStateException("Missing required property: agentModelsJson");
-            if (availableModelsJson == null) throw new IllegalStateException("Missing required property: availableModelsJson");
-            return new AgentsCustomAgentInitialModelDecisionParams(agentModelsJson, availableModelsJson);
+            return new AgentsCustomAgentInitialModelDecisionParams(WireJson.required(agentModelsJson, "agentModelsJson"), WireJson.required(availableModelsJson, "availableModelsJson"));
         }
     }
 }

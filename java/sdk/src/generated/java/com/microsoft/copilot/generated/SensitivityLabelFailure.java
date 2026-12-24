@@ -100,9 +100,7 @@ public record SensitivityLabelFailure(
          * @since 2.0.0
          */
         public SensitivityLabelFailure build() {
-            if (category == null) throw new IllegalStateException("Missing required property: category");
-            if (retryable == null) throw new IllegalStateException("Missing required property: retryable");
-            return new SensitivityLabelFailure(category, status, retryable);
+            return new SensitivityLabelFailure(WireJson.required(category, "category"), status, WireJson.required(retryable, "retryable"));
         }
     }
 }

@@ -175,7 +175,8 @@ record SessionSettingsValidationSnapshot(
          * @since 2.0.0
          */
         public SessionSettingsValidationSnapshot build() {
-            return new SessionSettingsValidationSnapshot(timeout, dependabotTimeout, codeqlEnabled, codeReviewEnabled, codeReviewModel, advisoryEnabled, secretScanningEnabled, memoryStoreEnabled, memoryVoteEnabled);
+            return new SessionSettingsValidationSnapshot(timeout, dependabotTimeout, codeqlEnabled, codeReviewEnabled, codeReviewModel, advisoryEnabled, secretScanningEnabled, memoryStoreEnabled,
+                    memoryVoteEnabled);
         }
     }
 }

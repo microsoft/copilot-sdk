@@ -135,9 +135,7 @@ public record UsageMetricsModelMetric(
          * @since 2.0.0
          */
         public UsageMetricsModelMetric build() {
-            if (requests == null) throw new IllegalStateException("Missing required property: requests");
-            if (usage == null) throw new IllegalStateException("Missing required property: usage");
-            return new UsageMetricsModelMetric(aiCreditsStatus, requests, usage, cacheExpiresAt, totalNanoAiu, tokenDetails);
+            return new UsageMetricsModelMetric(aiCreditsStatus, WireJson.required(requests, "requests"), WireJson.required(usage, "usage"), cacheExpiresAt, totalNanoAiu, tokenDetails);
         }
     }
 }

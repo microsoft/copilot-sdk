@@ -84,8 +84,7 @@ public record SessionPermissionsPathsIsPathWithinWorkspaceParams(
          * @since 2.0.0
          */
         public SessionPermissionsPathsIsPathWithinWorkspaceParams build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            return new SessionPermissionsPathsIsPathWithinWorkspaceParams(sessionId, path);
+            return new SessionPermissionsPathsIsPathWithinWorkspaceParams(sessionId, WireJson.required(path, "path"));
         }
     }
 }

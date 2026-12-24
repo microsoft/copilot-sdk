@@ -81,9 +81,7 @@ record SandboxCheckEnforcementCommandParams(
          * @since 2.0.0
          */
         public SandboxCheckEnforcementCommandParams build() {
-            if (commandName == null) throw new IllegalStateException("Missing required property: commandName");
-            if (args == null) throw new IllegalStateException("Missing required property: args");
-            return new SandboxCheckEnforcementCommandParams(commandName, args);
+            return new SandboxCheckEnforcementCommandParams(WireJson.required(commandName, "commandName"), WireJson.required(args, "args"));
         }
     }
 }

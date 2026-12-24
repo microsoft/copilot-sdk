@@ -116,10 +116,7 @@ public record McpServerConfigLocal(
          * @since 2.0.0
          */
         public McpServerConfigLocal build() {
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            if (socketPath == null) throw new IllegalStateException("Missing required property: socketPath");
-            if (ide == null) throw new IllegalStateException("Missing required property: ide");
-            return new McpServerConfigLocal(type, socketPath, headers, ide);
+            return new McpServerConfigLocal(WireJson.required(type, "type"), WireJson.required(socketPath, "socketPath"), headers, WireJson.required(ide, "ide"));
         }
     }
 }

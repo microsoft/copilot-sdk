@@ -114,10 +114,7 @@ record SessionWorkflowPauseAtCheckpointParams(
          * @since 2.0.0
          */
         public SessionWorkflowPauseAtCheckpointParams build() {
-            if (runId == null) throw new IllegalStateException("Missing required property: runId");
-            if (executionToken == null) throw new IllegalStateException("Missing required property: executionToken");
-            if (key == null) throw new IllegalStateException("Missing required property: key");
-            return new SessionWorkflowPauseAtCheckpointParams(sessionId, runId, executionToken, key);
+            return new SessionWorkflowPauseAtCheckpointParams(sessionId, WireJson.required(runId, "runId"), WireJson.required(executionToken, "executionToken"), WireJson.required(key, "key"));
         }
     }
 }

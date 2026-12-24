@@ -151,10 +151,8 @@ public record SessionProviderGetEndpointResult(
          * @since 2.0.0
          */
         public SessionProviderGetEndpointResult build() {
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            if (baseUrl == null) throw new IllegalStateException("Missing required property: baseUrl");
-            if (headers == null) throw new IllegalStateException("Missing required property: headers");
-            return new SessionProviderGetEndpointResult(type, wireApi, transport, baseUrl, apiKey, headers, sessionToken);
+            return new SessionProviderGetEndpointResult(WireJson.required(type, "type"), wireApi, transport, WireJson.required(baseUrl, "baseUrl"), apiKey, WireJson.required(headers, "headers"),
+                    sessionToken);
         }
     }
 }

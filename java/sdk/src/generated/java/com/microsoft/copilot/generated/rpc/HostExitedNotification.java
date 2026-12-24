@@ -121,12 +121,10 @@ public record HostExitedNotification(
          * @since 2.0.0
          */
         public HostExitedNotification build() {
-            if (hostId == null) throw new IllegalStateException("Missing required property: hostId");
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && exitCode == null) $explicitNulls.add("exitCode");
             if ($presence3 && error == null) $explicitNulls.add("error");
-            return new HostExitedNotification(hostId, reason, exitCode, error, $explicitNulls);
+            return new HostExitedNotification(WireJson.required(hostId, "hostId"), WireJson.required(reason, "reason"), exitCode, error, $explicitNulls);
         }
     }
 

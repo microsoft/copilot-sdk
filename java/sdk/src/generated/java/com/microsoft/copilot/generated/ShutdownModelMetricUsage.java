@@ -119,11 +119,8 @@ public record ShutdownModelMetricUsage(
          * @since 2.0.0
          */
         public ShutdownModelMetricUsage build() {
-            if (inputTokens == null) throw new IllegalStateException("Missing required property: inputTokens");
-            if (outputTokens == null) throw new IllegalStateException("Missing required property: outputTokens");
-            if (cacheReadTokens == null) throw new IllegalStateException("Missing required property: cacheReadTokens");
-            if (cacheWriteTokens == null) throw new IllegalStateException("Missing required property: cacheWriteTokens");
-            return new ShutdownModelMetricUsage(inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens, reasoningTokens);
+            return new ShutdownModelMetricUsage(WireJson.required(inputTokens, "inputTokens"), WireJson.required(outputTokens, "outputTokens"), WireJson.required(cacheReadTokens, "cacheReadTokens"),
+                    WireJson.required(cacheWriteTokens, "cacheWriteTokens"), reasoningTokens);
         }
     }
 }

@@ -77,9 +77,7 @@ public record CatalogSearchPage(
          * @since 2.0.0
          */
         public CatalogSearchPage build() {
-            if (token == null) throw new IllegalStateException("Missing required property: token");
-            if (number == null) throw new IllegalStateException("Missing required property: number");
-            return new CatalogSearchPage(token, number);
+            return new CatalogSearchPage(WireJson.required(token, "token"), WireJson.required(number, "number"));
         }
     }
 }

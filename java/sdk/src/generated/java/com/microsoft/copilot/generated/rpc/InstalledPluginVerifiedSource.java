@@ -77,9 +77,7 @@ public record InstalledPluginVerifiedSource(
          * @since 2.0.0
          */
         public InstalledPluginVerifiedSource build() {
-            if (repository == null) throw new IllegalStateException("Missing required property: repository");
-            if (revision == null) throw new IllegalStateException("Missing required property: revision");
-            return new InstalledPluginVerifiedSource(repository, revision);
+            return new InstalledPluginVerifiedSource(WireJson.required(repository, "repository"), WireJson.required(revision, "revision"));
         }
     }
 }

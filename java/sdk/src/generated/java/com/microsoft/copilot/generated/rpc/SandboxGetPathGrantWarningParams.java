@@ -80,8 +80,7 @@ record SandboxGetPathGrantWarningParams(
          * @since 2.0.0
          */
         public SandboxGetPathGrantWarningParams build() {
-            if (resolvedPath == null) throw new IllegalStateException("Missing required property: resolvedPath");
-            return new SandboxGetPathGrantWarningParams(resolvedPath, readOnly);
+            return new SandboxGetPathGrantWarningParams(WireJson.required(resolvedPath, "resolvedPath"), readOnly);
         }
     }
 }

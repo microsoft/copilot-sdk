@@ -99,8 +99,7 @@ record SessionNameGenerateParams(
          * @since 2.0.0
          */
         public SessionNameGenerateParams build() {
-            if (userMessage == null) throw new IllegalStateException("Missing required property: userMessage");
-            return new SessionNameGenerateParams(sessionId, userMessage, manual);
+            return new SessionNameGenerateParams(sessionId, WireJson.required(userMessage, "userMessage"), manual);
         }
     }
 }

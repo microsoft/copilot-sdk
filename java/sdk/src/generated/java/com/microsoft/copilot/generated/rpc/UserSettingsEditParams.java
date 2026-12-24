@@ -119,11 +119,9 @@ record UserSettingsEditParams(
          * @since 2.0.0
          */
         public UserSettingsEditParams build() {
-            if (canonicalPath == null) throw new IllegalStateException("Missing required property: canonicalPath");
-            if (operation == null) throw new IllegalStateException("Missing required property: operation");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && value == null) $explicitNulls.add("value");
-            return new UserSettingsEditParams(configDir, canonicalPath, operation, value, $explicitNulls);
+            return new UserSettingsEditParams(configDir, WireJson.required(canonicalPath, "canonicalPath"), WireJson.required(operation, "operation"), value, $explicitNulls);
         }
     }
 

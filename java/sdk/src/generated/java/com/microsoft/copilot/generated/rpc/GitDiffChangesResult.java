@@ -64,8 +64,7 @@ record GitDiffChangesResult(
          * @since 2.0.0
          */
         public GitDiffChangesResult build() {
-            if (changes == null) throw new IllegalStateException("Missing required property: changes");
-            return new GitDiffChangesResult(changes);
+            return new GitDiffChangesResult(WireJson.required(changes, "changes"));
         }
     }
 }

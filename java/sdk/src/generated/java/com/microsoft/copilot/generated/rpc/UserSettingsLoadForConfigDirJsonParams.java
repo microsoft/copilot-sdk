@@ -66,8 +66,7 @@ record UserSettingsLoadForConfigDirJsonParams(
          * @since 2.0.0
          */
         public UserSettingsLoadForConfigDirJsonParams build() {
-            if (context == null) throw new IllegalStateException("Missing required property: context");
-            return new UserSettingsLoadForConfigDirJsonParams(context);
+            return new UserSettingsLoadForConfigDirJsonParams(WireJson.required(context, "context"));
         }
     }
 }

@@ -69,8 +69,7 @@ public record SessionNameGetResult(
          * @since 2.0.0
          */
         public SessionNameGetResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: name");
-            return new SessionNameGetResult(name);
+            return new SessionNameGetResult(WireJson.required(name, "name", $presence0));
         }
     }
 }

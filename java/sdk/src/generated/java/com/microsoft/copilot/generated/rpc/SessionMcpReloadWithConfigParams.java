@@ -80,8 +80,7 @@ record SessionMcpReloadWithConfigParams(
          * @since 2.0.0
          */
         public SessionMcpReloadWithConfigParams build() {
-            if (config == null) throw new IllegalStateException("Missing required property: config");
-            return new SessionMcpReloadWithConfigParams(sessionId, config);
+            return new SessionMcpReloadWithConfigParams(sessionId, WireJson.required(config, "config"));
         }
     }
 }

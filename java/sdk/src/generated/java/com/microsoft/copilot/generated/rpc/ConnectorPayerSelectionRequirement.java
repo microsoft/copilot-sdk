@@ -85,8 +85,7 @@ public record ConnectorPayerSelectionRequirement(
          * @since 2.0.0
          */
         public ConnectorPayerSelectionRequirement build() {
-            if (accountId == null) throw new IllegalStateException("Missing required property: accountId");
-            return new ConnectorPayerSelectionRequirement(accountId, settingsUrl);
+            return new ConnectorPayerSelectionRequirement(WireJson.required(accountId, "accountId"), settingsUrl);
         }
     }
 }

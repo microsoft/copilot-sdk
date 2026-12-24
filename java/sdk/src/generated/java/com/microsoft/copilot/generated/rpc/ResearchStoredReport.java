@@ -115,11 +115,7 @@ record ResearchStoredReport(
          * @since 2.0.0
          */
         public ResearchStoredReport build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (topic == null) throw new IllegalStateException("Missing required property: topic");
-            if (timestamp == null) throw new IllegalStateException("Missing required property: timestamp");
-            if (filePath == null) throw new IllegalStateException("Missing required property: filePath");
-            return new ResearchStoredReport(id, topic, timestamp, filePath);
+            return new ResearchStoredReport(WireJson.required(id, "id"), WireJson.required(topic, "topic"), WireJson.required(timestamp, "timestamp"), WireJson.required(filePath, "filePath"));
         }
     }
 }

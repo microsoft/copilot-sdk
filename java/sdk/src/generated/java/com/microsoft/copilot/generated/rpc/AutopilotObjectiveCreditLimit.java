@@ -100,9 +100,7 @@ public record AutopilotObjectiveCreditLimit(
          * @since 2.0.0
          */
         public AutopilotObjectiveCreditLimit build() {
-            if (creditsUsed == null) throw new IllegalStateException("Missing required property: creditsUsed");
-            if (creditsUsedNanoAiu == null) throw new IllegalStateException("Missing required property: creditsUsedNanoAiu");
-            return new AutopilotObjectiveCreditLimit(credits, creditsUsed, creditsUsedNanoAiu);
+            return new AutopilotObjectiveCreditLimit(credits, WireJson.required(creditsUsed, "creditsUsed"), WireJson.required(creditsUsedNanoAiu, "creditsUsedNanoAiu"));
         }
     }
 }

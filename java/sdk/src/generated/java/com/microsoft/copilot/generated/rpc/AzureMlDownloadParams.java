@@ -148,14 +148,10 @@ public record AzureMlDownloadParams(
          * @since 2.0.0
          */
         public AzureMlDownloadParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (registry == null) throw new IllegalStateException("Missing required property: registry");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (version == null) throw new IllegalStateException("Missing required property: version");
-            if (destination == null) throw new IllegalStateException("Missing required property: destination");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence5 && leaseId == null) $explicitNulls.add("leaseId");
-            return new AzureMlDownloadParams(requestId, registry, name, version, destination, leaseId, $explicitNulls);
+            return new AzureMlDownloadParams(WireJson.required(requestId, "requestId"), WireJson.required(registry, "registry"), WireJson.required(name, "name"),
+                    WireJson.required(version, "version"), WireJson.required(destination, "destination"), leaseId, $explicitNulls);
         }
     }
 

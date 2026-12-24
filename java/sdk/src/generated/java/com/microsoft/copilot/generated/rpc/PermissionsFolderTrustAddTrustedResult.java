@@ -66,8 +66,7 @@ public record PermissionsFolderTrustAddTrustedResult(
          * @since 2.0.0
          */
         public PermissionsFolderTrustAddTrustedResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new PermissionsFolderTrustAddTrustedResult(success);
+            return new PermissionsFolderTrustAddTrustedResult(WireJson.required(success, "success"));
         }
     }
 }

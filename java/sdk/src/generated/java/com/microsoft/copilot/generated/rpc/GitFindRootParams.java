@@ -84,10 +84,9 @@ record GitFindRootParams(
          * @since 2.0.0
          */
         public GitFindRootParams build() {
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && resolveWorktrees == null) $explicitNulls.add("resolveWorktrees");
-            return new GitFindRootParams(cwd, resolveWorktrees, $explicitNulls);
+            return new GitFindRootParams(WireJson.required(cwd, "cwd"), resolveWorktrees, $explicitNulls);
         }
     }
 

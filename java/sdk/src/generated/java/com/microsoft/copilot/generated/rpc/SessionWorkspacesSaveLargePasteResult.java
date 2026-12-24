@@ -102,10 +102,7 @@ public record SessionWorkspacesSaveLargePasteResult(
              * @since 2.0.0
              */
             public SessionWorkspacesSaveLargePasteResultSaved build() {
-                if (filePath == null) throw new IllegalStateException("Missing required property: filePath");
-                if (filename == null) throw new IllegalStateException("Missing required property: filename");
-                if (sizeBytes == null) throw new IllegalStateException("Missing required property: sizeBytes");
-                return new SessionWorkspacesSaveLargePasteResultSaved(filePath, filename, sizeBytes);
+                return new SessionWorkspacesSaveLargePasteResultSaved(WireJson.required(filePath, "filePath"), WireJson.required(filename, "filename"), WireJson.required(sizeBytes, "sizeBytes"));
             }
         }
     }
@@ -151,8 +148,7 @@ public record SessionWorkspacesSaveLargePasteResult(
          * @since 2.0.0
          */
         public SessionWorkspacesSaveLargePasteResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: saved");
-            return new SessionWorkspacesSaveLargePasteResult(saved);
+            return new SessionWorkspacesSaveLargePasteResult(WireJson.required(saved, "saved", $presence0));
         }
     }
 }

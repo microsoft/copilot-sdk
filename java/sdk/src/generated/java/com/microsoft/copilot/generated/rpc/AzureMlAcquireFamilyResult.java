@@ -69,8 +69,7 @@ public record AzureMlAcquireFamilyResult(
          * @since 2.0.0
          */
         public AzureMlAcquireFamilyResult build() {
-            if (leaseId == null) throw new IllegalStateException("Missing required property: leaseId");
-            return new AzureMlAcquireFamilyResult(leaseId);
+            return new AzureMlAcquireFamilyResult(WireJson.required(leaseId, "leaseId"));
         }
     }
 }

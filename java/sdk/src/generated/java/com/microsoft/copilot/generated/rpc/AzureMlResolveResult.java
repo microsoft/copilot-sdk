@@ -133,12 +133,8 @@ public record AzureMlResolveResult(
          * @since 2.0.0
          */
         public AzureMlResolveResult build() {
-            if (totalBytes == null) throw new IllegalStateException("Missing required property: totalBytes");
-            if (primaryPath == null) throw new IllegalStateException("Missing required property: primaryPath");
-            if (extraFiles == null) throw new IllegalStateException("Missing required property: extraFiles");
-            if (!$presence3) throw new IllegalStateException("Missing required property: serveOptions");
-            if (maxConcurrent == null) throw new IllegalStateException("Missing required property: maxConcurrent");
-            return new AzureMlResolveResult(totalBytes, primaryPath, extraFiles, serveOptions, maxConcurrent);
+            return new AzureMlResolveResult(WireJson.required(totalBytes, "totalBytes"), WireJson.required(primaryPath, "primaryPath"), WireJson.required(extraFiles, "extraFiles"),
+                    WireJson.required(serveOptions, "serveOptions", $presence3), WireJson.required(maxConcurrent, "maxConcurrent"));
         }
     }
 }

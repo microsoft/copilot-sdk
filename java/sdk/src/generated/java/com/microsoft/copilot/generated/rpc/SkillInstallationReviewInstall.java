@@ -241,26 +241,17 @@ when this exceeds 262144 UTF-8 bytes; it is never truncated. */
          * @since 2.0.0
          */
         public SkillInstallationReviewInstall build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (catalogue == null) throw new IllegalStateException("Missing required property: catalogue");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (target == null) throw new IllegalStateException("Missing required property: target");
-            if (installsDisabled == null) throw new IllegalStateException("Missing required property: installsDisabled");
-            if (files == null) throw new IllegalStateException("Missing required property: files");
-            if (totalBytes == null) throw new IllegalStateException("Missing required property: totalBytes");
-            if (entrypointPath == null) throw new IllegalStateException("Missing required property: entrypointPath");
-            if (entrypointContent == null) throw new IllegalStateException("Missing required property: entrypointContent");
             SkillInstallationReviewInstall instance = new SkillInstallationReviewInstall();
-            instance.setName(name);
+            instance.setName(WireJson.required(name, "name"));
             instance.setDescription(description);
-            instance.setCatalogue(catalogue);
-            instance.setSource(source);
-            instance.setTarget(target);
-            instance.setInstallsDisabled(installsDisabled);
-            instance.setFiles(files);
-            instance.setTotalBytes(totalBytes);
-            instance.setEntrypointPath(entrypointPath);
-            instance.setEntrypointContent(entrypointContent);
+            instance.setCatalogue(WireJson.required(catalogue, "catalogue"));
+            instance.setSource(WireJson.required(source, "source"));
+            instance.setTarget(WireJson.required(target, "target"));
+            instance.setInstallsDisabled(WireJson.required(installsDisabled, "installsDisabled"));
+            instance.setFiles(WireJson.required(files, "files"));
+            instance.setTotalBytes(WireJson.required(totalBytes, "totalBytes"));
+            instance.setEntrypointPath(WireJson.required(entrypointPath, "entrypointPath"));
+            instance.setEntrypointContent(WireJson.required(entrypointContent, "entrypointContent"));
             return instance;
         }
     }

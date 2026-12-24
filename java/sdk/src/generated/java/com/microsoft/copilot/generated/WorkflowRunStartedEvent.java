@@ -114,10 +114,7 @@ public final class WorkflowRunStartedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public WorkflowRunStartedEventData build() {
-                if (runId == null) throw new IllegalStateException("Missing required property: runId");
-                if (workflowName == null) throw new IllegalStateException("Missing required property: workflowName");
-                if (attempt == null) throw new IllegalStateException("Missing required property: attempt");
-                return new WorkflowRunStartedEventData(runId, workflowName, attempt);
+                return new WorkflowRunStartedEventData(WireJson.required(runId, "runId"), WireJson.required(workflowName, "workflowName"), WireJson.required(attempt, "attempt"));
             }
         }
     }

@@ -73,8 +73,7 @@ record SandboxInvokeOwnedResult(
          * @since 2.0.0
          */
         public SandboxInvokeOwnedResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: value");
-            return new SandboxInvokeOwnedResult(value);
+            return new SandboxInvokeOwnedResult(WireJson.required(value, "value", $presence0));
         }
     }
 }

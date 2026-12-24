@@ -77,8 +77,7 @@ public final class CommandsChangedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public CommandsChangedEventData build() {
-                if (commands == null) throw new IllegalStateException("Missing required property: commands");
-                return new CommandsChangedEventData(commands);
+                return new CommandsChangedEventData(WireJson.required(commands, "commands"));
             }
         }
     }

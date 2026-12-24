@@ -66,8 +66,7 @@ public record SessionUiEphemeralQueryResult(
          * @since 2.0.0
          */
         public SessionUiEphemeralQueryResult build() {
-            if (answer == null) throw new IllegalStateException("Missing required property: answer");
-            return new SessionUiEphemeralQueryResult(answer);
+            return new SessionUiEphemeralQueryResult(WireJson.required(answer, "answer"));
         }
     }
 }

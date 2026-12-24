@@ -299,14 +299,12 @@ record ManagedSettingsIngestAndRetainParams(
          * @since 2.0.0
          */
         public ManagedSettingsIngestAndRetainParams build() {
-            if (userAgent == null) throw new IllegalStateException("Missing required property: userAgent");
-            if (!$presence14) throw new IllegalStateException("Missing required property: environment");
-            if (platform == null) throw new IllegalStateException("Missing required property: platform");
-            if (homeDirectory == null) throw new IllegalStateException("Missing required property: homeDirectory");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && authInfo == null) $explicitNulls.add("authInfo");
             if ($presence6 && deviceResponse == null) $explicitNulls.add("deviceResponse");
-            return new ManagedSettingsIngestAndRetainParams(policyHelperClientName, policyHelperReason, selfFetch, authInfo, authTokenEnvVar, sessionId, deviceResponse, hasDeviceResponse, bypassCacheRead, serverPolicyCacheMode, policyHelperEnabled, policyHelperWorkingDirectory, userAgent, clientName, environment, platform, homeDirectory, $explicitNulls);
+            return new ManagedSettingsIngestAndRetainParams(policyHelperClientName, policyHelperReason, selfFetch, authInfo, authTokenEnvVar, sessionId, deviceResponse, hasDeviceResponse,
+                    bypassCacheRead, serverPolicyCacheMode, policyHelperEnabled, policyHelperWorkingDirectory, WireJson.required(userAgent, "userAgent"), clientName,
+                    WireJson.required(environment, "environment", $presence14), WireJson.required(platform, "platform"), WireJson.required(homeDirectory, "homeDirectory"), $explicitNulls);
         }
     }
 

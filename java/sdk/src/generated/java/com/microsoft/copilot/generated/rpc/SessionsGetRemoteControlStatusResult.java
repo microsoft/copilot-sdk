@@ -66,8 +66,7 @@ public record SessionsGetRemoteControlStatusResult(
          * @since 2.0.0
          */
         public SessionsGetRemoteControlStatusResult build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new SessionsGetRemoteControlStatusResult(status);
+            return new SessionsGetRemoteControlStatusResult(WireJson.required(status, "status"));
         }
     }
 }

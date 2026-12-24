@@ -66,8 +66,7 @@ public record ProviderTokenGetTokenResult(
          * @since 2.0.0
          */
         public ProviderTokenGetTokenResult build() {
-            if (token == null) throw new IllegalStateException("Missing required property: token");
-            return new ProviderTokenGetTokenResult(token);
+            return new ProviderTokenGetTokenResult(WireJson.required(token, "token"));
         }
     }
 }

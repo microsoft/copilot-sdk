@@ -120,12 +120,8 @@ record GitMovedWorktree(
          * @since 2.0.0
          */
         public GitMovedWorktree build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (branch == null) throw new IllegalStateException("Missing required property: branch");
-            if (movedChanges == null) throw new IllegalStateException("Missing required property: movedChanges");
-            if (leftBehindSubmodules == null) throw new IllegalStateException("Missing required property: leftBehindSubmodules");
-            if (leftBehindRepositories == null) throw new IllegalStateException("Missing required property: leftBehindRepositories");
-            return new GitMovedWorktree(path, branch, movedChanges, leftBehindSubmodules, leftBehindRepositories);
+            return new GitMovedWorktree(WireJson.required(path, "path"), WireJson.required(branch, "branch"), WireJson.required(movedChanges, "movedChanges"),
+                    WireJson.required(leftBehindSubmodules, "leftBehindSubmodules"), WireJson.required(leftBehindRepositories, "leftBehindRepositories"));
         }
     }
 }

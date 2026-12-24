@@ -69,8 +69,7 @@ record ModelClearStartupSeedResult(
          * @since 2.0.0
          */
         public ModelClearStartupSeedResult build() {
-            if (cleared == null) throw new IllegalStateException("Missing required property: cleared");
-            return new ModelClearStartupSeedResult(cleared);
+            return new ModelClearStartupSeedResult(WireJson.required(cleared, "cleared"));
         }
     }
 }

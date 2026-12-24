@@ -77,9 +77,7 @@ record SessionExtensionsInspectServiceResult(
          * @since 2.0.0
          */
         public SessionExtensionsInspectServiceResult build() {
-            if (configured == null) throw new IllegalStateException("Missing required property: configured");
-            if (inventory == null) throw new IllegalStateException("Missing required property: inventory");
-            return new SessionExtensionsInspectServiceResult(configured, inventory);
+            return new SessionExtensionsInspectServiceResult(WireJson.required(configured, "configured"), WireJson.required(inventory, "inventory"));
         }
     }
 }

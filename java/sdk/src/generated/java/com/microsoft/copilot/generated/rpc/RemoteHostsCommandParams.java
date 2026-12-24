@@ -98,11 +98,9 @@ record RemoteHostsCommandParams(
          * @since 2.0.0
          */
         public RemoteHostsCommandParams build() {
-            if (hostId == null) throw new IllegalStateException("Missing required property: hostId");
-            if (command == null) throw new IllegalStateException("Missing required property: command");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && sessionUri == null) $explicitNulls.add("sessionUri");
-            return new RemoteHostsCommandParams(hostId, sessionUri, command, $explicitNulls);
+            return new RemoteHostsCommandParams(WireJson.required(hostId, "hostId"), sessionUri, WireJson.required(command, "command"), $explicitNulls);
         }
     }
 

@@ -241,8 +241,7 @@ public record SessionMetadataSnapshot(
              * @since 2.0.0
              */
             public SessionMetadataSnapshotWorkspace build() {
-                if (id == null) throw new IllegalStateException("Missing required property: id");
-                return new SessionMetadataSnapshotWorkspace(id, cwd, gitRoot, repository, hostType, branch, name, userNamed, createdAt, updatedAt);
+                return new SessionMetadataSnapshotWorkspace(WireJson.required(id, "id"), cwd, gitRoot, repository, hostType, branch, name, userNamed, createdAt, updatedAt);
             }
         }
     }
@@ -532,17 +531,11 @@ public record SessionMetadataSnapshot(
          * @since 2.0.0
          */
         public SessionMetadataSnapshot build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (startTime == null) throw new IllegalStateException("Missing required property: startTime");
-            if (modifiedTime == null) throw new IllegalStateException("Missing required property: modifiedTime");
-            if (isRemote == null) throw new IllegalStateException("Missing required property: isRemote");
-            if (alreadyInUse == null) throw new IllegalStateException("Missing required property: alreadyInUse");
-            if (!$presence6) throw new IllegalStateException("Missing required property: workspacePath");
-            if (workingDirectory == null) throw new IllegalStateException("Missing required property: workingDirectory");
-            if (currentMode == null) throw new IllegalStateException("Missing required property: currentMode");
-            if (!$presence15) throw new IllegalStateException("Missing required property: sessionLimits");
-            if (!$presence17) throw new IllegalStateException("Missing required property: workspace");
-            return new SessionMetadataSnapshot(sessionId, runtimeInstanceId, startTime, modifiedTime, isRemote, alreadyInUse, workspacePath, initialName, clientName, remoteMetadata, summary, workingDirectory, executionWorkingDirectory, currentMode, selectedModel, sessionLimits, indexedSearch, workspace, authoritativeWorkspaceTrust, enableConfigDiscovery, mcp3pEnabled);
+            return new SessionMetadataSnapshot(WireJson.required(sessionId, "sessionId"), runtimeInstanceId, WireJson.required(startTime, "startTime"),
+                    WireJson.required(modifiedTime, "modifiedTime"), WireJson.required(isRemote, "isRemote"), WireJson.required(alreadyInUse, "alreadyInUse"),
+                    WireJson.required(workspacePath, "workspacePath", $presence6), initialName, clientName, remoteMetadata, summary, WireJson.required(workingDirectory, "workingDirectory"),
+                    executionWorkingDirectory, WireJson.required(currentMode, "currentMode"), selectedModel, WireJson.required(sessionLimits, "sessionLimits", $presence15), indexedSearch,
+                    WireJson.required(workspace, "workspace", $presence17), authoritativeWorkspaceTrust, enableConfigDiscovery, mcp3pEnabled);
         }
     }
 }

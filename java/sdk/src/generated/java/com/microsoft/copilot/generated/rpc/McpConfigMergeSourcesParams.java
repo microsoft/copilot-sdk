@@ -170,11 +170,10 @@ Other clients must omit this field and use runtime folder-trust discovery. */
          * @since 2.0.0
          */
         public McpConfigMergeSourcesParams build() {
-            if (workingDirectory == null) throw new IllegalStateException("Missing required property: workingDirectory");
-            if (configDir == null) throw new IllegalStateException("Missing required property: configDir");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence5 && additionalConfig == null) $explicitNulls.add("additionalConfig");
-            return new McpConfigMergeSourcesParams(workingDirectory, configDir, repoRoot, installedPlugins, builtinPlugins, additionalConfig, includeWorkspaceSources, resolvedWorkspaceTrust, $explicitNulls);
+            return new McpConfigMergeSourcesParams(WireJson.required(workingDirectory, "workingDirectory"), WireJson.required(configDir, "configDir"), repoRoot, installedPlugins, builtinPlugins,
+                    additionalConfig, includeWorkspaceSources, resolvedWorkspaceTrust, $explicitNulls);
         }
     }
 

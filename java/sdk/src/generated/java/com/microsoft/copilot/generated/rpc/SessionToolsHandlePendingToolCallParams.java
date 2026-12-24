@@ -118,10 +118,9 @@ public record SessionToolsHandlePendingToolCallParams(
          * @since 2.0.0
          */
         public SessionToolsHandlePendingToolCallParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && result == null) $explicitNulls.add("result");
-            return new SessionToolsHandlePendingToolCallParams(sessionId, requestId, result, error, $explicitNulls);
+            return new SessionToolsHandlePendingToolCallParams(sessionId, WireJson.required(requestId, "requestId"), result, error, $explicitNulls);
         }
     }
 

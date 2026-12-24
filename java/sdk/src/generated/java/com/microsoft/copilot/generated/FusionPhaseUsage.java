@@ -145,12 +145,8 @@ public record FusionPhaseUsage(
          * @since 2.0.0
          */
         public FusionPhaseUsage build() {
-            if (requestCount == null) throw new IllegalStateException("Missing required property: requestCount");
-            if (inputTokens == null) throw new IllegalStateException("Missing required property: inputTokens");
-            if (outputTokens == null) throw new IllegalStateException("Missing required property: outputTokens");
-            if (cachedTokens == null) throw new IllegalStateException("Missing required property: cachedTokens");
-            if (totalNanoAiu == null) throw new IllegalStateException("Missing required property: totalNanoAiu");
-            return new FusionPhaseUsage(requestCount, inputTokens, outputTokens, cachedTokens, cacheWriteTokens, totalNanoAiu);
+            return new FusionPhaseUsage(WireJson.required(requestCount, "requestCount"), WireJson.required(inputTokens, "inputTokens"), WireJson.required(outputTokens, "outputTokens"),
+                    WireJson.required(cachedTokens, "cachedTokens"), cacheWriteTokens, WireJson.required(totalNanoAiu, "totalNanoAiu"));
         }
     }
 }

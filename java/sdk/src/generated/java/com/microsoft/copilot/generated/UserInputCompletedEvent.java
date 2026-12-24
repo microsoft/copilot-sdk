@@ -121,8 +121,7 @@ in the associated canonical tool.execution_complete result. */
              * @since 2.0.0
              */
             public UserInputCompletedEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                return new UserInputCompletedEventData(requestId, answer, wasFreeform, attachments);
+                return new UserInputCompletedEventData(WireJson.required(requestId, "requestId"), answer, wasFreeform, attachments);
             }
         }
     }

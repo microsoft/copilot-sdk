@@ -70,8 +70,7 @@ public record SessionMcpGetToolTokenBreakdownResult(
          * @since 2.0.0
          */
         public SessionMcpGetToolTokenBreakdownResult build() {
-            if (servers == null) throw new IllegalStateException("Missing required property: servers");
-            return new SessionMcpGetToolTokenBreakdownResult(servers);
+            return new SessionMcpGetToolTokenBreakdownResult(WireJson.required(servers, "servers"));
         }
     }
 }

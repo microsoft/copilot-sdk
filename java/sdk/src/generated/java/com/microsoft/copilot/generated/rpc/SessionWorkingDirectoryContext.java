@@ -161,8 +161,7 @@ public record SessionWorkingDirectoryContext(
          * @since 2.0.0
          */
         public SessionWorkingDirectoryContext build() {
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
-            return new SessionWorkingDirectoryContext(cwd, gitRoot, repository, hostType, repositoryHost, branch, headCommit, baseCommit);
+            return new SessionWorkingDirectoryContext(WireJson.required(cwd, "cwd"), gitRoot, repository, hostType, repositoryHost, branch, headCommit, baseCommit);
         }
     }
 }

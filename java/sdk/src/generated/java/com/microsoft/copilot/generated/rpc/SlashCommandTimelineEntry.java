@@ -100,9 +100,7 @@ public record SlashCommandTimelineEntry(
          * @since 2.0.0
          */
         public SlashCommandTimelineEntry build() {
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            if (text == null) throw new IllegalStateException("Missing required property: text");
-            return new SlashCommandTimelineEntry(type, text, url, remediation);
+            return new SlashCommandTimelineEntry(WireJson.required(type, "type"), WireJson.required(text, "text"), url, remediation);
         }
     }
 }

@@ -84,9 +84,7 @@ public record SessionConnectorsDisconnectResult(
          * @since 2.0.0
          */
         public SessionConnectorsDisconnectResult build() {
-            if (disconnected == null) throw new IllegalStateException("Missing required property: disconnected");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new SessionConnectorsDisconnectResult(disconnected, status);
+            return new SessionConnectorsDisconnectResult(WireJson.required(disconnected, "disconnected"), WireJson.required(status, "status"));
         }
     }
 }

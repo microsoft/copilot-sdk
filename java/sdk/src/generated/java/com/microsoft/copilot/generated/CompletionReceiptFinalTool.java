@@ -105,9 +105,7 @@ public record CompletionReceiptFinalTool(
          * @since 2.0.0
          */
         public CompletionReceiptFinalTool build() {
-            if (toolCallId == null) throw new IllegalStateException("Missing required property: toolCallId");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new CompletionReceiptFinalTool(toolCallId, toolName, status, exitCode);
+            return new CompletionReceiptFinalTool(WireJson.required(toolCallId, "toolCallId"), toolName, WireJson.required(status, "status"), exitCode);
         }
     }
 }

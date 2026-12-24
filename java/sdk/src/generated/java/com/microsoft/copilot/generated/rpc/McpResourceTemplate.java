@@ -179,9 +179,8 @@ public record McpResourceTemplate(
          * @since 2.0.0
          */
         public McpResourceTemplate build() {
-            if (uriTemplate == null) throw new IllegalStateException("Missing required property: uriTemplate");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new McpResourceTemplate(uriTemplate, name, title, description, mimeType, icons, annotations, meta, additionalProperties);
+            return new McpResourceTemplate(WireJson.required(uriTemplate, "uriTemplate"), WireJson.required(name, "name"), title, description, mimeType, icons, annotations, meta,
+                    additionalProperties);
         }
     }
 }

@@ -134,10 +134,8 @@ public record UsageMetricsAgentMetric(
          * @since 2.0.0
          */
         public UsageMetricsAgentMetric build() {
-            if (totalApiDurationMs == null) throw new IllegalStateException("Missing required property: totalApiDurationMs");
-            if (totalNanoAiu == null) throw new IllegalStateException("Missing required property: totalNanoAiu");
-            if (modelMetrics == null) throw new IllegalStateException("Missing required property: modelMetrics");
-            return new UsageMetricsAgentMetric(agentName, agentDisplayName, invocationCount, totalApiDurationMs, totalNanoAiu, modelMetrics);
+            return new UsageMetricsAgentMetric(agentName, agentDisplayName, invocationCount, WireJson.required(totalApiDurationMs, "totalApiDurationMs"),
+                    WireJson.required(totalNanoAiu, "totalNanoAiu"), WireJson.required(modelMetrics, "modelMetrics"));
         }
     }
 }

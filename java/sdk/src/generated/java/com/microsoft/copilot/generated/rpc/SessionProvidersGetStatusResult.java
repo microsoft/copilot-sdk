@@ -114,10 +114,7 @@ public record SessionProvidersGetStatusResult(
          * @since 2.0.0
          */
         public SessionProvidersGetStatusResult build() {
-            if (outcome == null) throw new IllegalStateException("Missing required property: outcome");
-            if (instance == null) throw new IllegalStateException("Missing required property: instance");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new SessionProvidersGetStatusResult(outcome, instance, status, version);
+            return new SessionProvidersGetStatusResult(WireJson.required(outcome, "outcome"), WireJson.required(instance, "instance"), WireJson.required(status, "status"), version);
         }
     }
 }

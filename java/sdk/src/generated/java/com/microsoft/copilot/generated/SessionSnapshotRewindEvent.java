@@ -105,9 +105,7 @@ public final class SessionSnapshotRewindEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionSnapshotRewindEventData build() {
-                if (upToEventId == null) throw new IllegalStateException("Missing required property: upToEventId");
-                if (eventsRemoved == null) throw new IllegalStateException("Missing required property: eventsRemoved");
-                return new SessionSnapshotRewindEventData(upToEventId, eventsRemoved, eventIds);
+                return new SessionSnapshotRewindEventData(WireJson.required(upToEventId, "upToEventId"), WireJson.required(eventsRemoved, "eventsRemoved"), eventIds);
             }
         }
     }

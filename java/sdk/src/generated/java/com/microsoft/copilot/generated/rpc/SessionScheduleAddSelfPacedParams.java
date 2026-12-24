@@ -99,8 +99,7 @@ record SessionScheduleAddSelfPacedParams(
          * @since 2.0.0
          */
         public SessionScheduleAddSelfPacedParams build() {
-            if (prompt == null) throw new IllegalStateException("Missing required property: prompt");
-            return new SessionScheduleAddSelfPacedParams(sessionId, prompt, displayPrompt);
+            return new SessionScheduleAddSelfPacedParams(sessionId, WireJson.required(prompt, "prompt"), displayPrompt);
         }
     }
 }

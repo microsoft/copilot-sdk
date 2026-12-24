@@ -126,9 +126,7 @@ record UserSettingsUpdateParams(
          * @since 2.0.0
          */
         public UserSettingsUpdateParams build() {
-            if (key == null) throw new IllegalStateException("Missing required property: key");
-            if (!$presence1) throw new IllegalStateException("Missing required property: value");
-            return new UserSettingsUpdateParams(key, value, ifFieldsMatch, configDir, subDir);
+            return new UserSettingsUpdateParams(WireJson.required(key, "key"), WireJson.required(value, "value", $presence1), ifFieldsMatch, configDir, subDir);
         }
     }
 }

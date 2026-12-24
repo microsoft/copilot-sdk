@@ -108,9 +108,8 @@ record ManagedSettingsResolveBypassDisableTransitionParams(
          * @since 2.0.0
          */
         public ManagedSettingsResolveBypassDisableTransitionParams build() {
-            if (activeIdentity == null) throw new IllegalStateException("Missing required property: activeIdentity");
-            if (policy == null) throw new IllegalStateException("Missing required property: policy");
-            return new ManagedSettingsResolveBypassDisableTransitionParams(currentSource, currentManagedIdentity, activeIdentity, policy);
+            return new ManagedSettingsResolveBypassDisableTransitionParams(currentSource, currentManagedIdentity, WireJson.required(activeIdentity, "activeIdentity"),
+                    WireJson.required(policy, "policy"));
         }
     }
 }

@@ -77,9 +77,7 @@ public record PermissionApprovalPolicy(
          * @since 2.0.0
          */
         public PermissionApprovalPolicy build() {
-            if (hostAutoApprovalAllowed == null) throw new IllegalStateException("Missing required property: hostAutoApprovalAllowed");
-            if (canAcceptAssistedApproval == null) throw new IllegalStateException("Missing required property: canAcceptAssistedApproval");
-            return new PermissionApprovalPolicy(hostAutoApprovalAllowed, canAcceptAssistedApproval);
+            return new PermissionApprovalPolicy(WireJson.required(hostAutoApprovalAllowed, "hostAutoApprovalAllowed"), WireJson.required(canAcceptAssistedApproval, "canAcceptAssistedApproval"));
         }
     }
 }

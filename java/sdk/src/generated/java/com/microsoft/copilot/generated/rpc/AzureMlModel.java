@@ -133,12 +133,8 @@ public record AzureMlModel(
          * @since 2.0.0
          */
         public AzureMlModel build() {
-            if (registry == null) throw new IllegalStateException("Missing required property: registry");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (version == null) throw new IllegalStateException("Missing required property: version");
-            if (profile == null) throw new IllegalStateException("Missing required property: profile");
-            if (!$presence4) throw new IllegalStateException("Missing required property: metadata");
-            return new AzureMlModel(registry, name, version, profile, metadata);
+            return new AzureMlModel(WireJson.required(registry, "registry"), WireJson.required(name, "name"), WireJson.required(version, "version"), WireJson.required(profile, "profile"),
+                    WireJson.required(metadata, "metadata", $presence4));
         }
     }
 }

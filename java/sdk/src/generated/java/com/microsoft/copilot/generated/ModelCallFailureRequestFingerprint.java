@@ -231,13 +231,10 @@ public record ModelCallFailureRequestFingerprint(
          * @since 2.0.0
          */
         public ModelCallFailureRequestFingerprint build() {
-            if (messageCount == null) throw new IllegalStateException("Missing required property: messageCount");
-            if (toolResultMessageCount == null) throw new IllegalStateException("Missing required property: toolResultMessageCount");
-            if (toolCallCount == null) throw new IllegalStateException("Missing required property: toolCallCount");
-            if (namelessToolCallCount == null) throw new IllegalStateException("Missing required property: namelessToolCallCount");
-            if (imagePartCount == null) throw new IllegalStateException("Missing required property: imagePartCount");
-            if (imagePartsMissingMediaType == null) throw new IllegalStateException("Missing required property: imagePartsMissingMediaType");
-            return new ModelCallFailureRequestFingerprint(messageCount, toolResultMessageCount, toolCallCount, namelessToolCallCount, customToolCallCount, unmatchedToolResultCount, orphanToolCallCount, imagePartCount, imagePartsMissingMediaType, imageBytes, reasoningItemCount, encryptedContentBytes, lastMessageRole);
+            return new ModelCallFailureRequestFingerprint(WireJson.required(messageCount, "messageCount"), WireJson.required(toolResultMessageCount, "toolResultMessageCount"),
+                    WireJson.required(toolCallCount, "toolCallCount"), WireJson.required(namelessToolCallCount, "namelessToolCallCount"), customToolCallCount, unmatchedToolResultCount,
+                    orphanToolCallCount, WireJson.required(imagePartCount, "imagePartCount"), WireJson.required(imagePartsMissingMediaType, "imagePartsMissingMediaType"), imageBytes,
+                    reasoningItemCount, encryptedContentBytes, lastMessageRole);
         }
     }
 }

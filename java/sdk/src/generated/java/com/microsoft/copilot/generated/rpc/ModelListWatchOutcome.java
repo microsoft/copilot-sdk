@@ -197,11 +197,11 @@ record ModelListWatchOutcome(
          * @since 2.0.0
          */
         public ModelListWatchOutcome build() {
-            if (type == null) throw new IllegalStateException("Missing required property: type");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && quotaSnapshots == null) $explicitNulls.add("quotaSnapshots");
             if ($presence4 && auto == null) $explicitNulls.add("auto");
-            return new ModelListWatchOutcome(type, list, modelPriceCategories, quotaSnapshots, auto, dynamicAutoTiers, resolvedAuthLogin, awaitingCopilotAuth, error, $explicitNulls);
+            return new ModelListWatchOutcome(WireJson.required(type, "type"), list, modelPriceCategories, quotaSnapshots, auto, dynamicAutoTiers, resolvedAuthLogin, awaitingCopilotAuth, error,
+                    $explicitNulls);
         }
     }
 

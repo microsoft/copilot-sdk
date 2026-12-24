@@ -84,8 +84,7 @@ public record SessionQueueRemoveAtParams(
          * @since 2.0.0
          */
         public SessionQueueRemoveAtParams build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            return new SessionQueueRemoveAtParams(sessionId, id);
+            return new SessionQueueRemoveAtParams(sessionId, WireJson.required(id, "id"));
         }
     }
 }

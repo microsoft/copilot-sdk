@@ -130,9 +130,7 @@ public record DecisionUsage(
          * @since 2.0.0
          */
         public DecisionUsage build() {
-            if (inputTokens == null) throw new IllegalStateException("Missing required property: inputTokens");
-            if (outputTokens == null) throw new IllegalStateException("Missing required property: outputTokens");
-            return new DecisionUsage(inputTokens, cachedInputTokens, cacheWriteTokens, outputTokens, reasoningTokens);
+            return new DecisionUsage(WireJson.required(inputTokens, "inputTokens"), cachedInputTokens, cacheWriteTokens, WireJson.required(outputTokens, "outputTokens"), reasoningTokens);
         }
     }
 }

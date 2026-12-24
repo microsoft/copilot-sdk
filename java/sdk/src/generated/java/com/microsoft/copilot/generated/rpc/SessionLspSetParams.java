@@ -99,9 +99,7 @@ public record SessionLspSetParams(
          * @since 2.0.0
          */
         public SessionLspSetParams build() {
-            if (serverId == null) throw new IllegalStateException("Missing required property: serverId");
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            return new SessionLspSetParams(sessionId, serverId, enabled);
+            return new SessionLspSetParams(sessionId, WireJson.required(serverId, "serverId"), WireJson.required(enabled, "enabled"));
         }
     }
 }

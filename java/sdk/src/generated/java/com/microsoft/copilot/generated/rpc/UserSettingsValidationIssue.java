@@ -78,9 +78,7 @@ record UserSettingsValidationIssue(
          * @since 2.0.0
          */
         public UserSettingsValidationIssue build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new UserSettingsValidationIssue(path, message);
+            return new UserSettingsValidationIssue(WireJson.required(path, "path"), WireJson.required(message, "message"));
         }
     }
 }

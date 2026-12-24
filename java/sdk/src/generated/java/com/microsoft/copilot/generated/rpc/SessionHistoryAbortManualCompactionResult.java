@@ -66,8 +66,7 @@ public record SessionHistoryAbortManualCompactionResult(
          * @since 2.0.0
          */
         public SessionHistoryAbortManualCompactionResult build() {
-            if (aborted == null) throw new IllegalStateException("Missing required property: aborted");
-            return new SessionHistoryAbortManualCompactionResult(aborted);
+            return new SessionHistoryAbortManualCompactionResult(WireJson.required(aborted, "aborted"));
         }
     }
 }

@@ -80,9 +80,7 @@ public record PermissionRule(
          * @since 2.0.0
          */
         public PermissionRule build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (!$presence1) throw new IllegalStateException("Missing required property: argument");
-            return new PermissionRule(kind, argument);
+            return new PermissionRule(WireJson.required(kind, "kind"), WireJson.required(argument, "argument", $presence1));
         }
     }
 }

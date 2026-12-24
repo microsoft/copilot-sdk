@@ -85,8 +85,7 @@ public record SessionNextActionPredictionReportSessionsParams(
          * @since 2.0.0
          */
         public SessionNextActionPredictionReportSessionsParams build() {
-            if (sessions == null) throw new IllegalStateException("Missing required property: sessions");
-            return new SessionNextActionPredictionReportSessionsParams(sessionId, sessions);
+            return new SessionNextActionPredictionReportSessionsParams(sessionId, WireJson.required(sessions, "sessions"));
         }
     }
 }

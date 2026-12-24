@@ -64,8 +64,7 @@ record GitRemotesResult(
          * @since 2.0.0
          */
         public GitRemotesResult build() {
-            if (remotes == null) throw new IllegalStateException("Missing required property: remotes");
-            return new GitRemotesResult(remotes);
+            return new GitRemotesResult(WireJson.required(remotes, "remotes"));
         }
     }
 }

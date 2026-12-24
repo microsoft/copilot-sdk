@@ -66,8 +66,7 @@ public record SessionsConnectParams(
          * @since 2.0.0
          */
         public SessionsConnectParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new SessionsConnectParams(sessionId);
+            return new SessionsConnectParams(WireJson.required(sessionId, "sessionId"));
         }
     }
 }

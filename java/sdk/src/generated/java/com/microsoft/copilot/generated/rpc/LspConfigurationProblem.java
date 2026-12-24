@@ -77,9 +77,7 @@ public record LspConfigurationProblem(
          * @since 2.0.0
          */
         public LspConfigurationProblem build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (error == null) throw new IllegalStateException("Missing required property: error");
-            return new LspConfigurationProblem(path, error);
+            return new LspConfigurationProblem(WireJson.required(path, "path"), WireJson.required(error, "error"));
         }
     }
 }

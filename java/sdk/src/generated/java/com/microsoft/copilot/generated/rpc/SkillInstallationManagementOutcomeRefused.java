@@ -82,8 +82,7 @@ public record SkillInstallationManagementOutcomeRefused(
          * @since 2.0.0
          */
         public SkillInstallationManagementOutcomeRefused build() {
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            return new SkillInstallationManagementOutcomeRefused(reason, retryAfterSeconds, "refused");
+            return new SkillInstallationManagementOutcomeRefused(WireJson.required(reason, "reason"), retryAfterSeconds, "refused");
         }
     }
 }

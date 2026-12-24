@@ -108,10 +108,7 @@ public record LoggingFileWriteParams(
          * @since 2.0.0
          */
         public LoggingFileWriteParams build() {
-            if (logId == null) throw new IllegalStateException("Missing required property: logId");
-            if (operation == null) throw new IllegalStateException("Missing required property: operation");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new LoggingFileWriteParams(logId, operation, message, groupLevel);
+            return new LoggingFileWriteParams(WireJson.required(logId, "logId"), WireJson.required(operation, "operation"), WireJson.required(message, "message"), groupLevel);
         }
     }
 }

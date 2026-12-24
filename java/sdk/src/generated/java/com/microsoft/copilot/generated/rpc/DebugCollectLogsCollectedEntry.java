@@ -91,10 +91,7 @@ public record DebugCollectLogsCollectedEntry(
          * @since 2.0.0
          */
         public DebugCollectLogsCollectedEntry build() {
-            if (bundlePath == null) throw new IllegalStateException("Missing required property: bundlePath");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (sizeBytes == null) throw new IllegalStateException("Missing required property: sizeBytes");
-            return new DebugCollectLogsCollectedEntry(bundlePath, source, sizeBytes);
+            return new DebugCollectLogsCollectedEntry(WireJson.required(bundlePath, "bundlePath"), WireJson.required(source, "source"), WireJson.required(sizeBytes, "sizeBytes"));
         }
     }
 }

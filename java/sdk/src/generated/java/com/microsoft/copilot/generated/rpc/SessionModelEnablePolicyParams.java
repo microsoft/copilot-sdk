@@ -84,8 +84,7 @@ record SessionModelEnablePolicyParams(
          * @since 2.0.0
          */
         public SessionModelEnablePolicyParams build() {
-            if (modelId == null) throw new IllegalStateException("Missing required property: modelId");
-            return new SessionModelEnablePolicyParams(sessionId, modelId);
+            return new SessionModelEnablePolicyParams(sessionId, WireJson.required(modelId, "modelId"));
         }
     }
 }

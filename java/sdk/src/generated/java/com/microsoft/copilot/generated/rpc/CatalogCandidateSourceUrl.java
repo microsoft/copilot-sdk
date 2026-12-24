@@ -68,9 +68,8 @@ public final class CatalogCandidateSourceUrl extends CatalogCandidateSource {
          * @since 2.0.0
          */
         public CatalogCandidateSourceUrl build() {
-            if (url == null) throw new IllegalStateException("Missing required property: url");
             CatalogCandidateSourceUrl instance = new CatalogCandidateSourceUrl();
-            instance.setUrl(url);
+            instance.setUrl(WireJson.required(url, "url"));
             return instance;
         }
     }

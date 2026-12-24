@@ -99,9 +99,7 @@ record SessionSandboxInvokeOwnedParams(
          * @since 2.0.0
          */
         public SessionSandboxInvokeOwnedParams build() {
-            if (owner == null) throw new IllegalStateException("Missing required property: owner");
-            if (operation == null) throw new IllegalStateException("Missing required property: operation");
-            return new SessionSandboxInvokeOwnedParams(sessionId, owner, operation);
+            return new SessionSandboxInvokeOwnedParams(sessionId, WireJson.required(owner, "owner"), WireJson.required(operation, "operation"));
         }
     }
 }

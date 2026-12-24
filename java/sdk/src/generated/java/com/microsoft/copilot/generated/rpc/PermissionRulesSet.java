@@ -78,9 +78,7 @@ public record PermissionRulesSet(
          * @since 2.0.0
          */
         public PermissionRulesSet build() {
-            if (approved == null) throw new IllegalStateException("Missing required property: approved");
-            if (denied == null) throw new IllegalStateException("Missing required property: denied");
-            return new PermissionRulesSet(approved, denied);
+            return new PermissionRulesSet(WireJson.required(approved, "approved"), WireJson.required(denied, "denied"));
         }
     }
 }

@@ -165,13 +165,8 @@ public final class PermissionContextualAuthorizationEvent extends SessionEvent {
              * @since 2.0.0
              */
             public PermissionContextualAuthorizationEventData build() {
-                if (recordId == null) throw new IllegalStateException("Missing required property: recordId");
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                if (turnIndex == null) throw new IllegalStateException("Missing required property: turnIndex");
-                if (polarity == null) throw new IllegalStateException("Missing required property: polarity");
-                if (spanStart == null) throw new IllegalStateException("Missing required property: spanStart");
-                if (spanEnd == null) throw new IllegalStateException("Missing required property: spanEnd");
-                return new PermissionContextualAuthorizationEventData(recordId, requestId, turnIndex, polarity, spanStart, spanEnd);
+                return new PermissionContextualAuthorizationEventData(WireJson.required(recordId, "recordId"), WireJson.required(requestId, "requestId"), WireJson.required(turnIndex, "turnIndex"),
+                        WireJson.required(polarity, "polarity"), WireJson.required(spanStart, "spanStart"), WireJson.required(spanEnd, "spanEnd"));
             }
         }
     }

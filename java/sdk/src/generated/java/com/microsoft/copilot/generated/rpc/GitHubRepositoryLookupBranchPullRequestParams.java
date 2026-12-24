@@ -133,12 +133,8 @@ record GitHubRepositoryLookupBranchPullRequestParams(
          * @since 2.0.0
          */
         public GitHubRepositoryLookupBranchPullRequestParams build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: authInfo");
-            if (headOwner == null) throw new IllegalStateException("Missing required property: headOwner");
-            if (baseRepositories == null) throw new IllegalStateException("Missing required property: baseRepositories");
-            if (branch == null) throw new IllegalStateException("Missing required property: branch");
-            if (includeClosed == null) throw new IllegalStateException("Missing required property: includeClosed");
-            return new GitHubRepositoryLookupBranchPullRequestParams(authInfo, headOwner, baseRepositories, branch, includeClosed);
+            return new GitHubRepositoryLookupBranchPullRequestParams(WireJson.required(authInfo, "authInfo", $presence0), WireJson.required(headOwner, "headOwner"),
+                    WireJson.required(baseRepositories, "baseRepositories"), WireJson.required(branch, "branch"), WireJson.required(includeClosed, "includeClosed"));
         }
     }
 }

@@ -70,8 +70,7 @@ record CloudTasksAssembleSessionEventsParams(
          * @since 2.0.0
          */
         public CloudTasksAssembleSessionEventsParams build() {
-            if (sessions == null) throw new IllegalStateException("Missing required property: sessions");
-            return new CloudTasksAssembleSessionEventsParams(sessions);
+            return new CloudTasksAssembleSessionEventsParams(WireJson.required(sessions, "sessions"));
         }
     }
 }

@@ -85,9 +85,7 @@ public record FetchHeader(
          * @since 2.0.0
          */
         public FetchHeader build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (value == null) throw new IllegalStateException("Missing required property: value");
-            return new FetchHeader(name, value);
+            return new FetchHeader(WireJson.required(name, "name"), WireJson.required(value, "value"));
         }
     }
 }

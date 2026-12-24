@@ -66,8 +66,7 @@ record LoggingFileAhpPathParams(
          * @since 2.0.0
          */
         public LoggingFileAhpPathParams build() {
-            if (logId == null) throw new IllegalStateException("Missing required property: logId");
-            return new LoggingFileAhpPathParams(logId);
+            return new LoggingFileAhpPathParams(WireJson.required(logId, "logId"));
         }
     }
 }

@@ -90,10 +90,9 @@ record AgentAvailableSnapshotResult(
          * @since 2.0.0
          */
         public AgentAvailableSnapshotResult build() {
-            if (agents == null) throw new IllegalStateException("Missing required property: agents");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && selectedAgent == null) $explicitNulls.add("selectedAgent");
-            return new AgentAvailableSnapshotResult(agents, selectedAgent, $explicitNulls);
+            return new AgentAvailableSnapshotResult(WireJson.required(agents, "agents"), selectedAgent, $explicitNulls);
         }
     }
 

@@ -91,9 +91,7 @@ record SkillResourceRemoveResult(
          * @since 2.0.0
          */
         public SkillResourceRemoveResult build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            return new SkillResourceRemoveResult(kind, path, name);
+            return new SkillResourceRemoveResult(WireJson.required(kind, "kind"), WireJson.required(path, "path"), name);
         }
     }
 }

@@ -77,9 +77,7 @@ public record McpPreparedInstall(
          * @since 2.0.0
          */
         public McpPreparedInstall build() {
-            if (operationId == null) throw new IllegalStateException("Missing required property: operationId");
-            if (expiresAtEpochMs == null) throw new IllegalStateException("Missing required property: expiresAtEpochMs");
-            return new McpPreparedInstall(operationId, expiresAtEpochMs);
+            return new McpPreparedInstall(WireJson.required(operationId, "operationId"), WireJson.required(expiresAtEpochMs, "expiresAtEpochMs"));
         }
     }
 }

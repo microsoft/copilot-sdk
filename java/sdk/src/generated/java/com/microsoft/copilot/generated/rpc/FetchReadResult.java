@@ -94,10 +94,7 @@ public record FetchReadResult(
          * @since 2.0.0
          */
         public FetchReadResult build() {
-            if (done == null) throw new IllegalStateException("Missing required property: done");
-            if (body == null) throw new IllegalStateException("Missing required property: body");
-            if (endedAtUnverifiedEof == null) throw new IllegalStateException("Missing required property: endedAtUnverifiedEof");
-            return new FetchReadResult(done, body, endedAtUnverifiedEof);
+            return new FetchReadResult(WireJson.required(done, "done"), WireJson.required(body, "body"), WireJson.required(endedAtUnverifiedEof, "endedAtUnverifiedEof"));
         }
     }
 }

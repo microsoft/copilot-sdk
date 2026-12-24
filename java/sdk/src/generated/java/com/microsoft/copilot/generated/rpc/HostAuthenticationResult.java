@@ -85,9 +85,7 @@ record HostAuthenticationResult(
          * @since 2.0.0
          */
         public HostAuthenticationResult build() {
-            if (identity == null) throw new IllegalStateException("Missing required property: identity");
-            if (expiresAt == null) throw new IllegalStateException("Missing required property: expiresAt");
-            return new HostAuthenticationResult(identity, expiresAt);
+            return new HostAuthenticationResult(WireJson.required(identity, "identity"), WireJson.required(expiresAt, "expiresAt"));
         }
     }
 }

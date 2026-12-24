@@ -70,8 +70,7 @@ public record SessionCanvasListOpenResult(
          * @since 2.0.0
          */
         public SessionCanvasListOpenResult build() {
-            if (openCanvases == null) throw new IllegalStateException("Missing required property: openCanvases");
-            return new SessionCanvasListOpenResult(openCanvases);
+            return new SessionCanvasListOpenResult(WireJson.required(openCanvases, "openCanvases"));
         }
     }
 }

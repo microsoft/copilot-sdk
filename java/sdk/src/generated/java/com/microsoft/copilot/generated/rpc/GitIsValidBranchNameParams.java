@@ -80,9 +80,7 @@ record GitIsValidBranchNameParams(
          * @since 2.0.0
          */
         public GitIsValidBranchNameParams build() {
-            if (gitRoot == null) throw new IllegalStateException("Missing required property: gitRoot");
-            if (branch == null) throw new IllegalStateException("Missing required property: branch");
-            return new GitIsValidBranchNameParams(gitRoot, branch);
+            return new GitIsValidBranchNameParams(WireJson.required(gitRoot, "gitRoot"), WireJson.required(branch, "branch"));
         }
     }
 }

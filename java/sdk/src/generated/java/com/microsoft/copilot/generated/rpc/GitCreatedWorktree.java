@@ -91,10 +91,7 @@ record GitCreatedWorktree(
          * @since 2.0.0
          */
         public GitCreatedWorktree build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (branch == null) throw new IllegalStateException("Missing required property: branch");
-            if (baseRef == null) throw new IllegalStateException("Missing required property: baseRef");
-            return new GitCreatedWorktree(path, branch, baseRef);
+            return new GitCreatedWorktree(WireJson.required(path, "path"), WireJson.required(branch, "branch"), WireJson.required(baseRef, "baseRef"));
         }
     }
 }

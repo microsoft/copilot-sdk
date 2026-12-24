@@ -80,8 +80,7 @@ record AccountWebReauthorizeAdvanceParams(
          * @since 2.0.0
          */
         public AccountWebReauthorizeAdvanceParams build() {
-            if (flowId == null) throw new IllegalStateException("Missing required property: flowId");
-            return new AccountWebReauthorizeAdvanceParams(flowId, allowPlaintext);
+            return new AccountWebReauthorizeAdvanceParams(WireJson.required(flowId, "flowId"), allowPlaintext);
         }
     }
 }

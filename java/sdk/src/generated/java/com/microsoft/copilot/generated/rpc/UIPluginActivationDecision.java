@@ -119,11 +119,8 @@ public record UIPluginActivationDecision(
          * @since 2.0.0
          */
         public UIPluginActivationDecision build() {
-            if (plugin == null) throw new IllegalStateException("Missing required property: plugin");
-            if (active == null) throw new IllegalStateException("Missing required property: active");
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            if (persisted == null) throw new IllegalStateException("Missing required property: persisted");
-            return new UIPluginActivationDecision(plugin, active, source, reason, persisted);
+            return new UIPluginActivationDecision(WireJson.required(plugin, "plugin"), WireJson.required(active, "active"), source, WireJson.required(reason, "reason"),
+                    WireJson.required(persisted, "persisted"));
         }
     }
 }

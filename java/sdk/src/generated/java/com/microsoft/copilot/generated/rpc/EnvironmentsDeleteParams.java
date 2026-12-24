@@ -69,8 +69,7 @@ public record EnvironmentsDeleteParams(
          * @since 2.0.0
          */
         public EnvironmentsDeleteParams build() {
-            if (environmentId == null) throw new IllegalStateException("Missing required property: environmentId");
-            return new EnvironmentsDeleteParams(environmentId);
+            return new EnvironmentsDeleteParams(WireJson.required(environmentId, "environmentId"));
         }
     }
 }

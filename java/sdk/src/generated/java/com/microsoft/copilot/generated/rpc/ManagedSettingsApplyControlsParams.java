@@ -87,10 +87,9 @@ record ManagedSettingsApplyControlsParams(
          * @since 2.0.0
          */
         public ManagedSettingsApplyControlsParams build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: settings");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && managed == null) $explicitNulls.add("managed");
-            return new ManagedSettingsApplyControlsParams(settings, managed, $explicitNulls);
+            return new ManagedSettingsApplyControlsParams(WireJson.required(settings, "settings", $presence0), managed, $explicitNulls);
         }
     }
 

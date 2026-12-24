@@ -122,8 +122,7 @@ public record McpPromptArgument(
          * @since 2.0.0
          */
         public McpPromptArgument build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new McpPromptArgument(name, description, required, meta, additionalProperties);
+            return new McpPromptArgument(WireJson.required(name, "name"), description, required, meta, additionalProperties);
         }
     }
 }

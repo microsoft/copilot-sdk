@@ -114,9 +114,7 @@ public record SessionTasksSendMessageParams(
          * @since 2.0.0
          */
         public SessionTasksSendMessageParams build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new SessionTasksSendMessageParams(sessionId, id, message, fromAgentId);
+            return new SessionTasksSendMessageParams(sessionId, WireJson.required(id, "id"), WireJson.required(message, "message"), fromAgentId);
         }
     }
 }

@@ -146,9 +146,8 @@ record HostRegisterSessionRequest(
          * @since 2.0.0
          */
         public HostRegisterSessionRequest build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (workingDirectory == null) throw new IllegalStateException("Missing required property: workingDirectory");
-            return new HostRegisterSessionRequest(sessionId, workingDirectory, additionalDirectories, title, createdAtUnixMs, modifiedAtUnixMs);
+            return new HostRegisterSessionRequest(WireJson.required(sessionId, "sessionId"), WireJson.required(workingDirectory, "workingDirectory"), additionalDirectories, title, createdAtUnixMs,
+                    modifiedAtUnixMs);
         }
     }
 }

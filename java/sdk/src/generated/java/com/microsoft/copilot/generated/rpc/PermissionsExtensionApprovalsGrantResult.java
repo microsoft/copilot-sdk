@@ -84,8 +84,7 @@ public record PermissionsExtensionApprovalsGrantResult(
          * @since 2.0.0
          */
         public PermissionsExtensionApprovalsGrantResult build() {
-            if (granted == null) throw new IllegalStateException("Missing required property: granted");
-            return new PermissionsExtensionApprovalsGrantResult(granted, approval);
+            return new PermissionsExtensionApprovalsGrantResult(WireJson.required(granted, "granted"), approval);
         }
     }
 }

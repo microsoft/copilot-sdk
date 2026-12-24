@@ -99,9 +99,7 @@ public record SessionShellExecuteUserRequestedParams(
          * @since 2.0.0
          */
         public SessionShellExecuteUserRequestedParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (command == null) throw new IllegalStateException("Missing required property: command");
-            return new SessionShellExecuteUserRequestedParams(sessionId, requestId, command);
+            return new SessionShellExecuteUserRequestedParams(sessionId, WireJson.required(requestId, "requestId"), WireJson.required(command, "command"));
         }
     }
 }

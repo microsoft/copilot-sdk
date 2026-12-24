@@ -207,14 +207,9 @@ public record CustomAgentsUpdatedAgent(
          * @since 2.0.0
          */
         public CustomAgentsUpdatedAgent build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (displayName == null) throw new IllegalStateException("Missing required property: displayName");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (!$presence5) throw new IllegalStateException("Missing required property: tools");
-            if (userInvocable == null) throw new IllegalStateException("Missing required property: userInvocable");
-            return new CustomAgentsUpdatedAgent(id, name, displayName, description, source, tools, userInvocable, disableModelInvocation, model, models, modelPolicy);
+            return new CustomAgentsUpdatedAgent(WireJson.required(id, "id"), WireJson.required(name, "name"), WireJson.required(displayName, "displayName"),
+                    WireJson.required(description, "description"), WireJson.required(source, "source"), WireJson.required(tools, "tools", $presence5),
+                    WireJson.required(userInvocable, "userInvocable"), disableModelInvocation, model, models, modelPolicy);
         }
     }
 }

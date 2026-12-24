@@ -161,10 +161,8 @@ public record ManagedSettingsResolveResult(
          * @since 2.0.0
          */
         public ManagedSettingsResolveResult build() {
-            if (resolved == null) throw new IllegalStateException("Missing required property: resolved");
-            if (layers == null) throw new IllegalStateException("Missing required property: layers");
-            if (diagnostics == null) throw new IllegalStateException("Missing required property: diagnostics");
-            return new ManagedSettingsResolveResult(permissionsContext, account, resolved, values, meta, layers, diagnostics);
+            return new ManagedSettingsResolveResult(permissionsContext, account, WireJson.required(resolved, "resolved"), values, meta, WireJson.required(layers, "layers"),
+                    WireJson.required(diagnostics, "diagnostics"));
         }
     }
 }

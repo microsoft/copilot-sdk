@@ -87,11 +87,9 @@ public final class McpPlanInstallResultCatalogPolicyRejectedError extends McpPla
          * @since 2.0.0
          */
         public McpPlanInstallResultCatalogPolicyRejectedError build() {
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             McpPlanInstallResultCatalogPolicyRejectedError instance = new McpPlanInstallResultCatalogPolicyRejectedError();
-            instance.setSource(source);
-            instance.setMessage(message);
+            instance.setSource(WireJson.required(source, "source"));
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

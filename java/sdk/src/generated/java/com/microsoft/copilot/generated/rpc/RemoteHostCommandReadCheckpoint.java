@@ -68,9 +68,8 @@ final class RemoteHostCommandReadCheckpoint extends RemoteHostCommand {
          * @since 2.0.0
          */
         public RemoteHostCommandReadCheckpoint build() {
-            if (number == null) throw new IllegalStateException("Missing required property: number");
             RemoteHostCommandReadCheckpoint instance = new RemoteHostCommandReadCheckpoint();
-            instance.setNumber(number);
+            instance.setNumber(WireJson.required(number, "number"));
             return instance;
         }
     }

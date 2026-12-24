@@ -91,10 +91,7 @@ public record MetadataSnapshotRemoteMetadataRepository(
          * @since 2.0.0
          */
         public MetadataSnapshotRemoteMetadataRepository build() {
-            if (owner == null) throw new IllegalStateException("Missing required property: owner");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (branch == null) throw new IllegalStateException("Missing required property: branch");
-            return new MetadataSnapshotRemoteMetadataRepository(owner, name, branch);
+            return new MetadataSnapshotRemoteMetadataRepository(WireJson.required(owner, "owner"), WireJson.required(name, "name"), WireJson.required(branch, "branch"));
         }
     }
 }

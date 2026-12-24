@@ -66,8 +66,7 @@ public record SessionUiHandlePendingExitPlanModeResult(
          * @since 2.0.0
          */
         public SessionUiHandlePendingExitPlanModeResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new SessionUiHandlePendingExitPlanModeResult(success);
+            return new SessionUiHandlePendingExitPlanModeResult(WireJson.required(success, "success"));
         }
     }
 }

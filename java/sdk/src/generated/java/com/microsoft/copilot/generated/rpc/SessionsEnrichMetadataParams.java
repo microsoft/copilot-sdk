@@ -67,8 +67,7 @@ public record SessionsEnrichMetadataParams(
          * @since 2.0.0
          */
         public SessionsEnrichMetadataParams build() {
-            if (sessions == null) throw new IllegalStateException("Missing required property: sessions");
-            return new SessionsEnrichMetadataParams(sessions);
+            return new SessionsEnrichMetadataParams(WireJson.required(sessions, "sessions"));
         }
     }
 }

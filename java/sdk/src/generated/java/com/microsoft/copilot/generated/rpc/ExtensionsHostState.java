@@ -121,12 +121,11 @@ record ExtensionsHostState(
          * @since 2.0.0
          */
         public ExtensionsHostState build() {
-            if (userOptedOut == null) throw new IllegalStateException("Missing required property: userOptedOut");
-            if (initialStartupPending == null) throw new IllegalStateException("Missing required property: initialStartupPending");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence0 && configDir == null) $explicitNulls.add("configDir");
             if ($presence3 && reconciliation == null) $explicitNulls.add("reconciliation");
-            return new ExtensionsHostState(configDir, userOptedOut, initialStartupPending, reconciliation, $explicitNulls);
+            return new ExtensionsHostState(configDir, WireJson.required(userOptedOut, "userOptedOut"), WireJson.required(initialStartupPending, "initialStartupPending"), reconciliation,
+                    $explicitNulls);
         }
     }
 

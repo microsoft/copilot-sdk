@@ -100,9 +100,7 @@ public record ManagedSettingMeta(
          * @since 2.0.0
          */
         public ManagedSettingMeta build() {
-            if (overridable == null) throw new IllegalStateException("Missing required property: overridable");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            return new ManagedSettingMeta(overridable, source, requested);
+            return new ManagedSettingMeta(WireJson.required(overridable, "overridable"), WireJson.required(source, "source"), requested);
         }
     }
 }

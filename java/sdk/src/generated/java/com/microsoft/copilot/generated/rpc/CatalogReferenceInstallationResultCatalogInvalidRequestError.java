@@ -87,11 +87,9 @@ public final class CatalogReferenceInstallationResultCatalogInvalidRequestError 
          * @since 2.0.0
          */
         public CatalogReferenceInstallationResultCatalogInvalidRequestError build() {
-            if (field == null) throw new IllegalStateException("Missing required property: field");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             CatalogReferenceInstallationResultCatalogInvalidRequestError instance = new CatalogReferenceInstallationResultCatalogInvalidRequestError();
-            instance.setField(field);
-            instance.setMessage(message);
+            instance.setField(WireJson.required(field, "field"));
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

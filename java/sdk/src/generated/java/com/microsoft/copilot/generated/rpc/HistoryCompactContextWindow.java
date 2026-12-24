@@ -133,10 +133,8 @@ public record HistoryCompactContextWindow(
          * @since 2.0.0
          */
         public HistoryCompactContextWindow build() {
-            if (tokenLimit == null) throw new IllegalStateException("Missing required property: tokenLimit");
-            if (currentTokens == null) throw new IllegalStateException("Missing required property: currentTokens");
-            if (messagesLength == null) throw new IllegalStateException("Missing required property: messagesLength");
-            return new HistoryCompactContextWindow(tokenLimit, currentTokens, messagesLength, systemTokens, conversationTokens, toolDefinitionsTokens);
+            return new HistoryCompactContextWindow(WireJson.required(tokenLimit, "tokenLimit"), WireJson.required(currentTokens, "currentTokens"), WireJson.required(messagesLength, "messagesLength"),
+                    systemTokens, conversationTokens, toolDefinitionsTokens);
         }
     }
 }

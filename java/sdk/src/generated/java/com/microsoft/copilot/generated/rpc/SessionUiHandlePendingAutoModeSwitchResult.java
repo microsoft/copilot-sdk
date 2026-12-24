@@ -66,8 +66,7 @@ public record SessionUiHandlePendingAutoModeSwitchResult(
          * @since 2.0.0
          */
         public SessionUiHandlePendingAutoModeSwitchResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new SessionUiHandlePendingAutoModeSwitchResult(success);
+            return new SessionUiHandlePendingAutoModeSwitchResult(WireJson.required(success, "success"));
         }
     }
 }

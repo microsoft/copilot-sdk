@@ -106,11 +106,8 @@ record McpGitHubWorkspace(
          * @since 2.0.0
          */
         public McpGitHubWorkspace build() {
-            if (hasAzureDevOps == null) throw new IllegalStateException("Missing required property: hasAzureDevOps");
-            if (hasGitHub == null) throw new IllegalStateException("Missing required property: hasGithub");
-            if (userConfiguredGitHubMcp == null) throw new IllegalStateException("Missing required property: userConfiguredGithubMcp");
-            if (alreadyDisabled == null) throw new IllegalStateException("Missing required property: alreadyDisabled");
-            return new McpGitHubWorkspace(hasAzureDevOps, hasGitHub, userConfiguredGitHubMcp, alreadyDisabled);
+            return new McpGitHubWorkspace(WireJson.required(hasAzureDevOps, "hasAzureDevOps"), WireJson.required(hasGitHub, "hasGithub"),
+                    WireJson.required(userConfiguredGitHubMcp, "userConfiguredGithubMcp"), WireJson.required(alreadyDisabled, "alreadyDisabled"));
         }
     }
 }

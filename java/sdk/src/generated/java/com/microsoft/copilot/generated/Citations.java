@@ -86,9 +86,7 @@ public record Citations(
          * @since 2.0.0
          */
         public Citations build() {
-            if (sources == null) throw new IllegalStateException("Missing required property: sources");
-            if (spans == null) throw new IllegalStateException("Missing required property: spans");
-            return new Citations(sources, spans);
+            return new Citations(WireJson.required(sources, "sources"), WireJson.required(spans, "spans"));
         }
     }
 }

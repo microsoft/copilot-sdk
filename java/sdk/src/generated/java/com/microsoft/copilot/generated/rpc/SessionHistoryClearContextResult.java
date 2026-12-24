@@ -66,8 +66,7 @@ public record SessionHistoryClearContextResult(
          * @since 2.0.0
          */
         public SessionHistoryClearContextResult build() {
-            if (messagesCleared == null) throw new IllegalStateException("Missing required property: messagesCleared");
-            return new SessionHistoryClearContextResult(messagesCleared);
+            return new SessionHistoryClearContextResult(WireJson.required(messagesCleared, "messagesCleared"));
         }
     }
 }

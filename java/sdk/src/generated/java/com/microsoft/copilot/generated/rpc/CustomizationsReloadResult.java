@@ -95,10 +95,7 @@ public record CustomizationsReloadResult(
          * @since 2.0.0
          */
         public CustomizationsReloadResult build() {
-            if (warnings == null) throw new IllegalStateException("Missing required property: warnings");
-            if (errors == null) throw new IllegalStateException("Missing required property: errors");
-            if (outcomes == null) throw new IllegalStateException("Missing required property: outcomes");
-            return new CustomizationsReloadResult(warnings, errors, outcomes);
+            return new CustomizationsReloadResult(WireJson.required(warnings, "warnings"), WireJson.required(errors, "errors"), WireJson.required(outcomes, "outcomes"));
         }
     }
 }

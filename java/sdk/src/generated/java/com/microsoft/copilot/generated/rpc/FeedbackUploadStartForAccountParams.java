@@ -94,10 +94,8 @@ record FeedbackUploadStartForAccountParams(
          * @since 2.0.0
          */
         public FeedbackUploadStartForAccountParams build() {
-            if (archivePath == null) throw new IllegalStateException("Missing required property: archivePath");
-            if (selectionId == null) throw new IllegalStateException("Missing required property: selectionId");
-            if (affirmativeConsent == null) throw new IllegalStateException("Missing required property: affirmativeConsent");
-            return new FeedbackUploadStartForAccountParams(archivePath, selectionId, affirmativeConsent);
+            return new FeedbackUploadStartForAccountParams(WireJson.required(archivePath, "archivePath"), WireJson.required(selectionId, "selectionId"),
+                    WireJson.required(affirmativeConsent, "affirmativeConsent"));
         }
     }
 }

@@ -84,8 +84,7 @@ public record SessionMcpIsServerRunningParams(
          * @since 2.0.0
          */
         public SessionMcpIsServerRunningParams build() {
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-            return new SessionMcpIsServerRunningParams(sessionId, serverName);
+            return new SessionMcpIsServerRunningParams(sessionId, WireJson.required(serverName, "serverName"));
         }
     }
 }

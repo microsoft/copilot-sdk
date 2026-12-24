@@ -66,8 +66,7 @@ public record SessionFsSqliteExistsParams(
          * @since 2.0.0
          */
         public SessionFsSqliteExistsParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new SessionFsSqliteExistsParams(sessionId);
+            return new SessionFsSqliteExistsParams(WireJson.required(sessionId, "sessionId"));
         }
     }
 }

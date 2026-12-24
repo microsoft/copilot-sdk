@@ -69,8 +69,7 @@ public record SessionManagementCloseResult(
          * @since 2.0.0
          */
         public SessionManagementCloseResult build() {
-            if (closed == null) throw new IllegalStateException("Missing required property: closed");
-            return new SessionManagementCloseResult(closed);
+            return new SessionManagementCloseResult(WireJson.required(closed, "closed"));
         }
     }
 }

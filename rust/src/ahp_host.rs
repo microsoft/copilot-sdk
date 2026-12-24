@@ -1154,15 +1154,10 @@ impl HostSessions {
                 }
             });
             let factory = state.factories.remove(host_id);
-            let ids: Vec<_> = state
+            let handoffs: Vec<_> = state
                 .handoffs
-                .iter()
-                .filter(|(_, h)| h.host_id == host_id)
-                .map(|(id, _)| id.clone())
-                .collect();
-            let handoffs: Vec<_> = ids
-                .iter()
-                .filter_map(|id| state.handoffs.remove(id))
+                .extract_if(|_, h| h.host_id == host_id)
+                .map(|(_, h)| h)
                 .collect();
             (factory, handoffs)
         };

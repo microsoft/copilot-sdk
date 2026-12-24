@@ -102,9 +102,7 @@ record CloudTasksGetSessionLogsParams(
          * @since 2.0.0
          */
         public CloudTasksGetSessionLogsParams build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: authInfo");
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new CloudTasksGetSessionLogsParams(authInfo, authContextId, sessionId);
+            return new CloudTasksGetSessionLogsParams(WireJson.required(authInfo, "authInfo", $presence0), authContextId, WireJson.required(sessionId, "sessionId"));
         }
     }
 }

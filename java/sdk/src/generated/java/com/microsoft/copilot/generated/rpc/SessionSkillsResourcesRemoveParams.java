@@ -84,8 +84,7 @@ record SessionSkillsResourcesRemoveParams(
          * @since 2.0.0
          */
         public SessionSkillsResourcesRemoveParams build() {
-            if (target == null) throw new IllegalStateException("Missing required property: target");
-            return new SessionSkillsResourcesRemoveParams(sessionId, target);
+            return new SessionSkillsResourcesRemoveParams(sessionId, WireJson.required(target, "target"));
         }
     }
 }

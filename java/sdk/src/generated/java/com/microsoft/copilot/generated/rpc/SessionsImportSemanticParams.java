@@ -182,12 +182,10 @@ record SessionsImportSemanticParams(
          * @since 2.0.0
          */
         public SessionsImportSemanticParams build() {
-            if (jsonl == null) throw new IllegalStateException("Missing required property: jsonl");
-            if (inputPath == null) throw new IllegalStateException("Missing required property: inputPath");
-            if (defaultWorkingDirectory == null) throw new IllegalStateException("Missing required property: defaultWorkingDirectory");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence0 && settings == null) $explicitNulls.add("settings");
-            return new SessionsImportSemanticParams(settings, jsonl, inputPath, defaultWorkingDirectory, dryRun, workingDirectory, name, clientName, clientKind, $explicitNulls);
+            return new SessionsImportSemanticParams(settings, WireJson.required(jsonl, "jsonl"), WireJson.required(inputPath, "inputPath"),
+                    WireJson.required(defaultWorkingDirectory, "defaultWorkingDirectory"), dryRun, workingDirectory, name, clientName, clientKind, $explicitNulls);
         }
     }
 

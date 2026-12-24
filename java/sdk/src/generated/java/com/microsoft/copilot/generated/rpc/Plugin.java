@@ -273,10 +273,8 @@ public record Plugin(
          * @since 2.0.0
          */
         public Plugin build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (marketplace == null) throw new IllegalStateException("Missing required property: marketplace");
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            return new Plugin(assignment, name, displayName, marketplace, version, enabled, directSourceId, rootPath, installedFrom, source, verifiedSource, managed, team, managedDesiredEnabled, installed, id);
+            return new Plugin(assignment, WireJson.required(name, "name"), displayName, WireJson.required(marketplace, "marketplace"), version, WireJson.required(enabled, "enabled"), directSourceId,
+                    rootPath, installedFrom, source, verifiedSource, managed, team, managedDesiredEnabled, installed, id);
         }
     }
 }

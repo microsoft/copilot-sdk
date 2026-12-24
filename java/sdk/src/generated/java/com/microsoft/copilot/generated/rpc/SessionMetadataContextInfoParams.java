@@ -144,9 +144,8 @@ public record SessionMetadataContextInfoParams(
          * @since 2.0.0
          */
         public SessionMetadataContextInfoParams build() {
-            if (promptTokenLimit == null) throw new IllegalStateException("Missing required property: promptTokenLimit");
-            if (outputTokenLimit == null) throw new IllegalStateException("Missing required property: outputTokenLimit");
-            return new SessionMetadataContextInfoParams(sessionId, promptTokenLimit, outputTokenLimit, resolveOutputTokenLimit, selectedModel, providerId);
+            return new SessionMetadataContextInfoParams(sessionId, WireJson.required(promptTokenLimit, "promptTokenLimit"), WireJson.required(outputTokenLimit, "outputTokenLimit"),
+                    resolveOutputTokenLimit, selectedModel, providerId);
         }
     }
 }

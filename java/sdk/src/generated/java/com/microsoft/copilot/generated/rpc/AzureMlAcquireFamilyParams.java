@@ -84,9 +84,7 @@ public record AzureMlAcquireFamilyParams(
          * @since 2.0.0
          */
         public AzureMlAcquireFamilyParams build() {
-            if (registry == null) throw new IllegalStateException("Missing required property: registry");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new AzureMlAcquireFamilyParams(registry, name);
+            return new AzureMlAcquireFamilyParams(WireJson.required(registry, "registry"), WireJson.required(name, "name"));
         }
     }
 }

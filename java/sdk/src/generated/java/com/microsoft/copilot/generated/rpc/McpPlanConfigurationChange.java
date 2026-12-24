@@ -120,12 +120,8 @@ public record McpPlanConfigurationChange(
          * @since 2.0.0
          */
         public McpPlanConfigurationChange build() {
-            if (operation == null) throw new IllegalStateException("Missing required property: operation");
-            if (scope == null) throw new IllegalStateException("Missing required property: scope");
-            if (configKey == null) throw new IllegalStateException("Missing required property: configKey");
-            if (changedFields == null) throw new IllegalStateException("Missing required property: changedFields");
-            if (secretReferences == null) throw new IllegalStateException("Missing required property: secretReferences");
-            return new McpPlanConfigurationChange(operation, scope, configKey, changedFields, secretReferences);
+            return new McpPlanConfigurationChange(WireJson.required(operation, "operation"), WireJson.required(scope, "scope"), WireJson.required(configKey, "configKey"),
+                    WireJson.required(changedFields, "changedFields"), WireJson.required(secretReferences, "secretReferences"));
         }
     }
 }

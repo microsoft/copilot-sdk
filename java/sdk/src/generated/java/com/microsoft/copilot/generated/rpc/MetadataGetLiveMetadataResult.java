@@ -170,13 +170,13 @@ record MetadataGetLiveMetadataResult(
          * @since 2.0.0
          */
         public MetadataGetLiveMetadataResult build() {
-            if (startTime == null) throw new IllegalStateException("Missing required property: startTime");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && summary == null) $explicitNulls.add("summary");
             if ($presence2 && clientName == null) $explicitNulls.add("clientName");
             if ($presence3 && repositoryName == null) $explicitNulls.add("repositoryName");
             if ($presence4 && detachedFromSpawningParentSessionId == null) $explicitNulls.add("detachedFromSpawningParentSessionId");
-            return new MetadataGetLiveMetadataResult(startTime, summary, clientName, repositoryName, detachedFromSpawningParentSessionId, authoritativeWorkspaceTrust, enableConfigDiscovery, $explicitNulls);
+            return new MetadataGetLiveMetadataResult(WireJson.required(startTime, "startTime"), summary, clientName, repositoryName, detachedFromSpawningParentSessionId, authoritativeWorkspaceTrust,
+                    enableConfigDiscovery, $explicitNulls);
         }
     }
 

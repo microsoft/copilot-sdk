@@ -69,8 +69,7 @@ public record HostTransportsStopParams(
          * @since 2.0.0
          */
         public HostTransportsStopParams build() {
-            if (transportId == null) throw new IllegalStateException("Missing required property: transportId");
-            return new HostTransportsStopParams(transportId);
+            return new HostTransportsStopParams(WireJson.required(transportId, "transportId"));
         }
     }
 }

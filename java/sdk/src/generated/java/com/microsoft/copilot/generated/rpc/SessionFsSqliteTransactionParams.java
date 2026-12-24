@@ -85,9 +85,7 @@ public record SessionFsSqliteTransactionParams(
          * @since 2.0.0
          */
         public SessionFsSqliteTransactionParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (statements == null) throw new IllegalStateException("Missing required property: statements");
-            return new SessionFsSqliteTransactionParams(sessionId, statements);
+            return new SessionFsSqliteTransactionParams(WireJson.required(sessionId, "sessionId"), WireJson.required(statements, "statements"));
         }
     }
 }

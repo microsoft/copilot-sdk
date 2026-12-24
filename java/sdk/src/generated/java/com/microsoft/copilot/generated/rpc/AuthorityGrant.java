@@ -115,11 +115,7 @@ public record AuthorityGrant(
          * @since 2.0.0
          */
         public AuthorityGrant build() {
-            if (grantId == null) throw new IllegalStateException("Missing required property: grantId");
-            if (matcher == null) throw new IllegalStateException("Missing required property: matcher");
-            if (caveats == null) throw new IllegalStateException("Missing required property: caveats");
-            if (effect == null) throw new IllegalStateException("Missing required property: effect");
-            return new AuthorityGrant(grantId, matcher, caveats, effect);
+            return new AuthorityGrant(WireJson.required(grantId, "grantId"), WireJson.required(matcher, "matcher"), WireJson.required(caveats, "caveats"), WireJson.required(effect, "effect"));
         }
     }
 }

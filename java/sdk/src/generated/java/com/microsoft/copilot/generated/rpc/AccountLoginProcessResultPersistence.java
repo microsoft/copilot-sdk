@@ -68,9 +68,8 @@ final class AccountLoginProcessResultPersistence extends AccountLoginProcessResu
          * @since 2.0.0
          */
         public AccountLoginProcessResultPersistence build() {
-            if (result == null) throw new IllegalStateException("Missing required property: result");
             AccountLoginProcessResultPersistence instance = new AccountLoginProcessResultPersistence();
-            instance.setResult(result);
+            instance.setResult(WireJson.required(result, "result"));
             return instance;
         }
     }

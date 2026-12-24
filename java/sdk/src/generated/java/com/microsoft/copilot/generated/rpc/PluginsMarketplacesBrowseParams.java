@@ -66,8 +66,7 @@ public record PluginsMarketplacesBrowseParams(
          * @since 2.0.0
          */
         public PluginsMarketplacesBrowseParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new PluginsMarketplacesBrowseParams(name);
+            return new PluginsMarketplacesBrowseParams(WireJson.required(name, "name"));
         }
     }
 }

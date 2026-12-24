@@ -91,9 +91,7 @@ public record NetworkAuthenticateBasicRequest(
          * @since 2.0.0
          */
         public NetworkAuthenticateBasicRequest build() {
-            if (proxy == null) throw new IllegalStateException("Missing required property: proxy");
-            if (previousRejected == null) throw new IllegalStateException("Missing required property: previousRejected");
-            return new NetworkAuthenticateBasicRequest(proxy, realm, previousRejected);
+            return new NetworkAuthenticateBasicRequest(WireJson.required(proxy, "proxy"), realm, WireJson.required(previousRejected, "previousRejected"));
         }
     }
 }

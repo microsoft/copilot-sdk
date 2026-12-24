@@ -177,9 +177,7 @@ public final class AssistantReasoningEvent extends SessionEvent {
              * @since 2.0.0
              */
             public AssistantReasoningEventData build() {
-                if (reasoningId == null) throw new IllegalStateException("Missing required property: reasoningId");
-                if (content == null) throw new IllegalStateException("Missing required property: content");
-                return new AssistantReasoningEventData(reasoningId, content, rte, turnId, apiCallId, model, isByok, fusion);
+                return new AssistantReasoningEventData(WireJson.required(reasoningId, "reasoningId"), WireJson.required(content, "content"), rte, turnId, apiCallId, model, isByok, fusion);
             }
         }
     }

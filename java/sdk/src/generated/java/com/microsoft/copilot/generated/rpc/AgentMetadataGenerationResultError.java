@@ -75,9 +75,8 @@ final class AgentMetadataGenerationResultError extends AgentMetadataGenerationRe
          * @since 2.0.0
          */
         public AgentMetadataGenerationResultError build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             AgentMetadataGenerationResultError instance = new AgentMetadataGenerationResultError();
-            instance.setMessage(message);
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

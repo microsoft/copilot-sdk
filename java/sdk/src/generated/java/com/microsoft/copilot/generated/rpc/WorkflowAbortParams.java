@@ -99,10 +99,7 @@ public record WorkflowAbortParams(
          * @since 2.0.0
          */
         public WorkflowAbortParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (runId == null) throw new IllegalStateException("Missing required property: runId");
-            if (executionToken == null) throw new IllegalStateException("Missing required property: executionToken");
-            return new WorkflowAbortParams(sessionId, runId, executionToken);
+            return new WorkflowAbortParams(WireJson.required(sessionId, "sessionId"), WireJson.required(runId, "runId"), WireJson.required(executionToken, "executionToken"));
         }
     }
 }

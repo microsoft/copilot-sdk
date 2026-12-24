@@ -77,9 +77,7 @@ public record SessionLimitPredictionBaselineData(
          * @since 2.0.0
          */
         public SessionLimitPredictionBaselineData build() {
-            if (windowStart == null) throw new IllegalStateException("Missing required property: windowStart");
-            if (windowEnd == null) throw new IllegalStateException("Missing required property: windowEnd");
-            return new SessionLimitPredictionBaselineData(windowStart, windowEnd);
+            return new SessionLimitPredictionBaselineData(WireJson.required(windowStart, "windowStart"), WireJson.required(windowEnd, "windowEnd"));
         }
     }
 }

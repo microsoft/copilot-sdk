@@ -77,9 +77,7 @@ public record SessionNameMatch(
          * @since 2.0.0
          */
         public SessionNameMatch build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new SessionNameMatch(sessionId, name);
+            return new SessionNameMatch(WireJson.required(sessionId, "sessionId"), WireJson.required(name, "name"));
         }
     }
 }

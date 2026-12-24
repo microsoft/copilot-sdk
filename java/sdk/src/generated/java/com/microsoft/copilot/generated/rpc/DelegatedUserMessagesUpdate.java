@@ -86,9 +86,7 @@ public record DelegatedUserMessagesUpdate(
          * @since 2.0.0
          */
         public DelegatedUserMessagesUpdate build() {
-            if (revision == null) throw new IllegalStateException("Missing required property: revision");
-            if (messages == null) throw new IllegalStateException("Missing required property: messages");
-            return new DelegatedUserMessagesUpdate(revision, messages);
+            return new DelegatedUserMessagesUpdate(WireJson.required(revision, "revision"), WireJson.required(messages, "messages"));
         }
     }
 }

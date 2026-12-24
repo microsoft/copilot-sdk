@@ -316,23 +316,16 @@ public final class CatalogAiSkillCandidate extends CatalogCandidate {
          * @since 2.0.0
          */
         public CatalogAiSkillCandidate build() {
-            if (handle == null) throw new IllegalStateException("Missing required property: handle");
-            if (handleExpiresAt == null) throw new IllegalStateException("Missing required property: handleExpiresAt");
-            if (mediaType == null) throw new IllegalStateException("Missing required property: mediaType");
-            if (installability == null) throw new IllegalStateException("Missing required property: installability");
-            if (displayName == null) throw new IllegalStateException("Missing required property: displayName");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (provenance == null) throw new IllegalStateException("Missing required property: provenance");
             CatalogAiSkillCandidate instance = new CatalogAiSkillCandidate();
-            instance.setHandle(handle);
-            instance.setHandleExpiresAt(handleExpiresAt);
-            instance.setMediaType(mediaType);
-            instance.setInstallability(installability);
-            instance.setDisplayName(displayName);
+            instance.setHandle(WireJson.required(handle, "handle"));
+            instance.setHandleExpiresAt(WireJson.required(handleExpiresAt, "handleExpiresAt"));
+            instance.setMediaType(WireJson.required(mediaType, "mediaType"));
+            instance.setInstallability(WireJson.required(installability, "installability"));
+            instance.setDisplayName(WireJson.required(displayName, "displayName"));
             instance.setDescription(description);
             instance.setPublisher(publisher);
-            instance.setSource(source);
-            instance.setProvenance(provenance);
+            instance.setSource(WireJson.required(source, "source"));
+            instance.setProvenance(WireJson.required(provenance, "provenance"));
             instance.setInstallCount(installCount);
             instance.setIconUrl(iconUrl);
             instance.setConnectorIds(connectorIds);

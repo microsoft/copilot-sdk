@@ -150,12 +150,9 @@ record HostPolicyPreCheckParams(
          * @since 2.0.0
          */
         public HostPolicyPreCheckParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (!$presence2) throw new IllegalStateException("Missing required property: permissionRequest");
-            if (!$presence3) throw new IllegalStateException("Missing required property: promptRequest");
-            if (policyRevision == null) throw new IllegalStateException("Missing required property: policyRevision");
-            return new HostPolicyPreCheckParams(sessionId, requestId, permissionRequest, promptRequest, agentMode, policyRevision);
+            return new HostPolicyPreCheckParams(WireJson.required(sessionId, "sessionId"), WireJson.required(requestId, "requestId"),
+                    WireJson.required(permissionRequest, "permissionRequest", $presence2), WireJson.required(promptRequest, "promptRequest", $presence3), agentMode,
+                    WireJson.required(policyRevision, "policyRevision"));
         }
     }
 }

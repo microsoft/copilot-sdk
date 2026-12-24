@@ -75,9 +75,8 @@ final class AgentMetadataGenerationResultSuccess extends AgentMetadataGeneration
          * @since 2.0.0
          */
         public AgentMetadataGenerationResultSuccess build() {
-            if (agent == null) throw new IllegalStateException("Missing required property: agent");
             AgentMetadataGenerationResultSuccess instance = new AgentMetadataGenerationResultSuccess();
-            instance.setAgent(agent);
+            instance.setAgent(WireJson.required(agent, "agent"));
             return instance;
         }
     }

@@ -72,9 +72,8 @@ final class SessionGitHubAuthRefreshCopilotUserResultRefreshed extends SessionGi
          * @since 2.0.0
          */
         public SessionGitHubAuthRefreshCopilotUserResultRefreshed build() {
-            if (authInfo == null) throw new IllegalStateException("Missing required property: authInfo");
             SessionGitHubAuthRefreshCopilotUserResultRefreshed instance = new SessionGitHubAuthRefreshCopilotUserResultRefreshed();
-            instance.setAuthInfo(authInfo);
+            instance.setAuthInfo(WireJson.required(authInfo, "authInfo"));
             return instance;
         }
     }

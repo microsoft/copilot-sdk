@@ -99,9 +99,7 @@ public record SessionWorkspacesAddSummaryParams(
          * @since 2.0.0
          */
         public SessionWorkspacesAddSummaryParams build() {
-            if (title == null) throw new IllegalStateException("Missing required property: title");
-            if (content == null) throw new IllegalStateException("Missing required property: content");
-            return new SessionWorkspacesAddSummaryParams(sessionId, title, content);
+            return new SessionWorkspacesAddSummaryParams(sessionId, WireJson.required(title, "title"), WireJson.required(content, "content"));
         }
     }
 }

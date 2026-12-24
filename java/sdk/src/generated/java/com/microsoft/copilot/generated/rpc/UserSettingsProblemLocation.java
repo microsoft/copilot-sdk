@@ -91,10 +91,7 @@ record UserSettingsProblemLocation(
          * @since 2.0.0
          */
         public UserSettingsProblemLocation build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (label == null) throw new IllegalStateException("Missing required property: label");
-            if (filePath == null) throw new IllegalStateException("Missing required property: filePath");
-            return new UserSettingsProblemLocation(kind, label, filePath);
+            return new UserSettingsProblemLocation(WireJson.required(kind, "kind"), WireJson.required(label, "label"), WireJson.required(filePath, "filePath"));
         }
     }
 }

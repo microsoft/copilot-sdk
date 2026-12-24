@@ -66,8 +66,7 @@ public record SessionPermissionsPathsIsPathWithinWorkspaceResult(
          * @since 2.0.0
          */
         public SessionPermissionsPathsIsPathWithinWorkspaceResult build() {
-            if (allowed == null) throw new IllegalStateException("Missing required property: allowed");
-            return new SessionPermissionsPathsIsPathWithinWorkspaceResult(allowed);
+            return new SessionPermissionsPathsIsPathWithinWorkspaceResult(WireJson.required(allowed, "allowed"));
         }
     }
 }

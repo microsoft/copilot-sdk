@@ -70,8 +70,7 @@ record QueueBeginDeferredIdleDrainResult(
          * @since 2.0.0
          */
         public QueueBeginDeferredIdleDrainResult build() {
-            if (shouldDrain == null) throw new IllegalStateException("Missing required property: shouldDrain");
-            return new QueueBeginDeferredIdleDrainResult(shouldDrain);
+            return new QueueBeginDeferredIdleDrainResult(WireJson.required(shouldDrain, "shouldDrain"));
         }
     }
 }

@@ -63,8 +63,7 @@ record SandboxDocsUrlResult(
          * @since 2.0.0
          */
         public SandboxDocsUrlResult build() {
-            if (url == null) throw new IllegalStateException("Missing required property: url");
-            return new SandboxDocsUrlResult(url);
+            return new SandboxDocsUrlResult(WireJson.required(url, "url"));
         }
     }
 }

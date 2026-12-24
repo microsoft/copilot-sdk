@@ -144,12 +144,8 @@ public record SessionPermissionsGetAllowAllResult(
          * @since 2.0.0
          */
         public SessionPermissionsGetAllowAllResult build() {
-            if (active == null) throw new IllegalStateException("Missing required property: active");
-            if (autoApproval == null) throw new IllegalStateException("Missing required property: autoApproval");
-            if (storedAutoApproval == null) throw new IllegalStateException("Missing required property: storedAutoApproval");
-            if (runtimeOverride == null) throw new IllegalStateException("Missing required property: runtimeOverride");
-            if (baseline == null) throw new IllegalStateException("Missing required property: baseline");
-            return new SessionPermissionsGetAllowAllResult(active, approveAllTools, autoApproval, storedAutoApproval, runtimeOverride, baseline);
+            return new SessionPermissionsGetAllowAllResult(WireJson.required(active, "active"), approveAllTools, WireJson.required(autoApproval, "autoApproval"),
+                    WireJson.required(storedAutoApproval, "storedAutoApproval"), WireJson.required(runtimeOverride, "runtimeOverride"), WireJson.required(baseline, "baseline"));
         }
     }
 }

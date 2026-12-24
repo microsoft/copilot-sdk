@@ -91,8 +91,7 @@ public record HookEndError(
          * @since 2.0.0
          */
         public HookEndError build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new HookEndError(message, stack, source);
+            return new HookEndError(WireJson.required(message, "message"), stack, source);
         }
     }
 }

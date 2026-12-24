@@ -219,8 +219,7 @@ public record QueueInsertMessage(
          * @since 2.0.0
          */
         public QueueInsertMessage build() {
-            if (prompt == null) throw new IllegalStateException("Missing required property: prompt");
-            return new QueueInsertMessage(prompt, displayPrompt, attachments, agentMode, source, billable, requiredTool, requestHeaders, mode, prepend, wait_, delivery);
+            return new QueueInsertMessage(WireJson.required(prompt, "prompt"), displayPrompt, attachments, agentMode, source, billable, requiredTool, requestHeaders, mode, prepend, wait_, delivery);
         }
     }
 }

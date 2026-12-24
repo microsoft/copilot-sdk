@@ -147,10 +147,8 @@ record CloudTasksDeleteParams(
          * @since 2.0.0
          */
         public CloudTasksDeleteParams build() {
-            if (!$presence1) throw new IllegalStateException("Missing required property: authInfo");
-            if (integrationId == null) throw new IllegalStateException("Missing required property: integrationId");
-            if (taskId == null) throw new IllegalStateException("Missing required property: taskId");
-            return new CloudTasksDeleteParams(baseUrl, authInfo, authContextId, requireCredential, integrationId, taskId);
+            return new CloudTasksDeleteParams(baseUrl, WireJson.required(authInfo, "authInfo", $presence1), authContextId, requireCredential, WireJson.required(integrationId, "integrationId"),
+                    WireJson.required(taskId, "taskId"));
         }
     }
 }

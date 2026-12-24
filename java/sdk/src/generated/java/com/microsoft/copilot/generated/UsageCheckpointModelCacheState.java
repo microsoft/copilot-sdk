@@ -92,10 +92,8 @@ public record UsageCheckpointModelCacheState(
          * @since 2.0.0
          */
         public UsageCheckpointModelCacheState build() {
-            if (modelId == null) throw new IllegalStateException("Missing required property: modelId");
-            if (cacheExpiresAt == null) throw new IllegalStateException("Missing required property: cacheExpiresAt");
-            if (cacheTtlSeconds == null) throw new IllegalStateException("Missing required property: cacheTtlSeconds");
-            return new UsageCheckpointModelCacheState(modelId, cacheExpiresAt, cacheTtlSeconds);
+            return new UsageCheckpointModelCacheState(WireJson.required(modelId, "modelId"), WireJson.required(cacheExpiresAt, "cacheExpiresAt"),
+                    WireJson.required(cacheTtlSeconds, "cacheTtlSeconds"));
         }
     }
 }

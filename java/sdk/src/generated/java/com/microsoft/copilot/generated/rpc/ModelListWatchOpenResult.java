@@ -70,8 +70,7 @@ record ModelListWatchOpenResult(
          * @since 2.0.0
          */
         public ModelListWatchOpenResult build() {
-            if (watchId == null) throw new IllegalStateException("Missing required property: watchId");
-            return new ModelListWatchOpenResult(watchId);
+            return new ModelListWatchOpenResult(WireJson.required(watchId, "watchId"));
         }
     }
 }

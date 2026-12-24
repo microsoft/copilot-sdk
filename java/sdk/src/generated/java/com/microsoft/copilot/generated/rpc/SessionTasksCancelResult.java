@@ -66,8 +66,7 @@ public record SessionTasksCancelResult(
          * @since 2.0.0
          */
         public SessionTasksCancelResult build() {
-            if (cancelled == null) throw new IllegalStateException("Missing required property: cancelled");
-            return new SessionTasksCancelResult(cancelled);
+            return new SessionTasksCancelResult(WireJson.required(cancelled, "cancelled"));
         }
     }
 }

@@ -202,17 +202,12 @@ public final class HumanResponseRecordedResponseExitPlanMode extends HumanRespon
          * @since 2.0.0
          */
         public HumanResponseRecordedResponseExitPlanMode build() {
-            if (summary == null) throw new IllegalStateException("Missing required property: summary");
-            if (planContent == null) throw new IllegalStateException("Missing required property: planContent");
-            if (actions == null) throw new IllegalStateException("Missing required property: actions");
-            if (recommendedAction == null) throw new IllegalStateException("Missing required property: recommendedAction");
-            if (approved == null) throw new IllegalStateException("Missing required property: approved");
             HumanResponseRecordedResponseExitPlanMode instance = new HumanResponseRecordedResponseExitPlanMode();
-            instance.setSummary(summary);
-            instance.setPlanContent(planContent);
-            instance.setActions(actions);
-            instance.setRecommendedAction(recommendedAction);
-            instance.setApproved(approved);
+            instance.setSummary(WireJson.required(summary, "summary"));
+            instance.setPlanContent(WireJson.required(planContent, "planContent"));
+            instance.setActions(WireJson.required(actions, "actions"));
+            instance.setRecommendedAction(WireJson.required(recommendedAction, "recommendedAction"));
+            instance.setApproved(WireJson.required(approved, "approved"));
             instance.setSelectedAction(selectedAction);
             instance.setAutoApproveEdits(autoApproveEdits);
             instance.setFeedback(feedback);

@@ -221,16 +221,10 @@ public record SessionLspListResult(
          * @since 2.0.0
          */
         public SessionLspListResult build() {
-            if (configs == null) throw new IllegalStateException("Missing required property: configs");
-            if (userServers == null) throw new IllegalStateException("Missing required property: userServers");
-            if (pluginServers == null) throw new IllegalStateException("Missing required property: pluginServers");
-            if (projectServers == null) throw new IllegalStateException("Missing required property: projectServers");
-            if (userConfigPath == null) throw new IllegalStateException("Missing required property: userConfigPath");
-            if (projectProblems == null) throw new IllegalStateException("Missing required property: projectProblems");
-            if (userDisabledServers == null) throw new IllegalStateException("Missing required property: userDisabledServers");
-            if (warnings == null) throw new IllegalStateException("Missing required property: warnings");
-            if (pluginWarnings == null) throw new IllegalStateException("Missing required property: pluginWarnings");
-            return new SessionLspListResult(configs, userServers, pluginServers, projectServers, userConfigPath, projectConfigPath, userConfigError, projectProblems, projectInspectionError, userDisabledServers, warnings, pluginWarnings);
+            return new SessionLspListResult(WireJson.required(configs, "configs"), WireJson.required(userServers, "userServers"), WireJson.required(pluginServers, "pluginServers"),
+                    WireJson.required(projectServers, "projectServers"), WireJson.required(userConfigPath, "userConfigPath"), projectConfigPath, userConfigError,
+                    WireJson.required(projectProblems, "projectProblems"), projectInspectionError, WireJson.required(userDisabledServers, "userDisabledServers"),
+                    WireJson.required(warnings, "warnings"), WireJson.required(pluginWarnings, "pluginWarnings"));
         }
     }
 }

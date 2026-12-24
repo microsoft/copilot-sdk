@@ -204,12 +204,8 @@ public record ConnectedRemoteSessionMetadata(
          * @since 2.0.0
          */
         public ConnectedRemoteSessionMetadata build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (startTime == null) throw new IllegalStateException("Missing required property: startTime");
-            if (modifiedTime == null) throw new IllegalStateException("Missing required property: modifiedTime");
-            if (repository == null) throw new IllegalStateException("Missing required property: repository");
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            return new ConnectedRemoteSessionMetadata(sessionId, name, summary, startTime, modifiedTime, repository, pullRequestNumber, resourceId, kind, staleAt, state);
+            return new ConnectedRemoteSessionMetadata(WireJson.required(sessionId, "sessionId"), name, summary, WireJson.required(startTime, "startTime"),
+                    WireJson.required(modifiedTime, "modifiedTime"), WireJson.required(repository, "repository"), pullRequestNumber, resourceId, WireJson.required(kind, "kind"), staleAt, state);
         }
     }
 }

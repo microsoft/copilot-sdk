@@ -63,8 +63,7 @@ record UserSettingsPathResult(
          * @since 2.0.0
          */
         public UserSettingsPathResult build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            return new UserSettingsPathResult(path);
+            return new UserSettingsPathResult(WireJson.required(path, "path"));
         }
     }
 }

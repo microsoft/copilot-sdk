@@ -84,8 +84,7 @@ public record SessionTasksGetProgressParams(
          * @since 2.0.0
          */
         public SessionTasksGetProgressParams build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            return new SessionTasksGetProgressParams(sessionId, id);
+            return new SessionTasksGetProgressParams(sessionId, WireJson.required(id, "id"));
         }
     }
 }

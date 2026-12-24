@@ -84,10 +84,9 @@ public record SessionWorkflowJournalGetResult(
          * @since 2.0.0
          */
         public SessionWorkflowJournalGetResult build() {
-            if (hit == null) throw new IllegalStateException("Missing required property: hit");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && resultJson == null) $explicitNulls.add("resultJson");
-            return new SessionWorkflowJournalGetResult(hit, resultJson, $explicitNulls);
+            return new SessionWorkflowJournalGetResult(WireJson.required(hit, "hit"), resultJson, $explicitNulls);
         }
     }
 

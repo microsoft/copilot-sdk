@@ -92,8 +92,7 @@ record McpStartServersResult(
          * @since 2.0.0
          */
         public McpStartServersResult build() {
-            if (filteredServers == null) throw new IllegalStateException("Missing required property: filteredServers");
-            return new McpStartServersResult(filteredServers, allowedServers, failedServers);
+            return new McpStartServersResult(WireJson.required(filteredServers, "filteredServers"), allowedServers, failedServers);
         }
     }
 }

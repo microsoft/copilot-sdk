@@ -70,8 +70,7 @@ record ForgeProposalTransitionResult(
          * @since 2.0.0
          */
         public ForgeProposalTransitionResult build() {
-            if (transitioned == null) throw new IllegalStateException("Missing required property: transitioned");
-            return new ForgeProposalTransitionResult(transitioned);
+            return new ForgeProposalTransitionResult(WireJson.required(transitioned, "transitioned"));
         }
     }
 }

@@ -84,8 +84,7 @@ public record SessionExtensionsDisableParams(
          * @since 2.0.0
          */
         public SessionExtensionsDisableParams build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            return new SessionExtensionsDisableParams(sessionId, id);
+            return new SessionExtensionsDisableParams(sessionId, WireJson.required(id, "id"));
         }
     }
 }

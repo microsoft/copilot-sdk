@@ -77,9 +77,7 @@ public record SlashCommandInputChoice(
          * @since 2.0.0
          */
         public SlashCommandInputChoice build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            return new SlashCommandInputChoice(name, description);
+            return new SlashCommandInputChoice(WireJson.required(name, "name"), WireJson.required(description, "description"));
         }
     }
 }

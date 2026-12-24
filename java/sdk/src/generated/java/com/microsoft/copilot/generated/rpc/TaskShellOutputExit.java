@@ -85,8 +85,7 @@ public record TaskShellOutputExit(
          * @since 2.0.0
          */
         public TaskShellOutputExit build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new TaskShellOutputExit(status, exitCode);
+            return new TaskShellOutputExit(WireJson.required(status, "status"), exitCode);
         }
     }
 }

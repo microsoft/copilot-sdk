@@ -84,9 +84,7 @@ public record SessionsReadBinaryAssetParams(
          * @since 2.0.0
          */
         public SessionsReadBinaryAssetParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (assetId == null) throw new IllegalStateException("Missing required property: assetId");
-            return new SessionsReadBinaryAssetParams(sessionId, assetId);
+            return new SessionsReadBinaryAssetParams(WireJson.required(sessionId, "sessionId"), WireJson.required(assetId, "assetId"));
         }
     }
 }

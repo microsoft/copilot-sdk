@@ -80,8 +80,7 @@ record SessionsGetMetadataParams(
          * @since 2.0.0
          */
         public SessionsGetMetadataParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new SessionsGetMetadataParams(fileMetadataOnly, sessionId);
+            return new SessionsGetMetadataParams(fileMetadataOnly, WireJson.required(sessionId, "sessionId"));
         }
     }
 }

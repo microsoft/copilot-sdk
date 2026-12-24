@@ -244,11 +244,9 @@ public final class SubagentStartedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SubagentStartedEventData build() {
-                if (toolCallId == null) throw new IllegalStateException("Missing required property: toolCallId");
-                if (agentName == null) throw new IllegalStateException("Missing required property: agentName");
-                if (agentDisplayName == null) throw new IllegalStateException("Missing required property: agentDisplayName");
-                if (agentDescription == null) throw new IllegalStateException("Missing required property: agentDescription");
-                return new SubagentStartedEventData(toolCallId, agentName, agentDisplayName, agentDescription, model, taskModelSource, modelSelectionSource, workflowRunId, parentId, resumable, agentType, executionMode, interactionId);
+                return new SubagentStartedEventData(WireJson.required(toolCallId, "toolCallId"), WireJson.required(agentName, "agentName"), WireJson.required(agentDisplayName, "agentDisplayName"),
+                        WireJson.required(agentDescription, "agentDescription"), model, taskModelSource, modelSelectionSource, workflowRunId, parentId, resumable, agentType, executionMode,
+                        interactionId);
             }
         }
     }

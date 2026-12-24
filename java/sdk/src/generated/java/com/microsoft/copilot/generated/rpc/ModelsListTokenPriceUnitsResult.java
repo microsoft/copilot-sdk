@@ -70,8 +70,7 @@ public record ModelsListTokenPriceUnitsResult(
          * @since 2.0.0
          */
         public ModelsListTokenPriceUnitsResult build() {
-            if (units == null) throw new IllegalStateException("Missing required property: units");
-            return new ModelsListTokenPriceUnitsResult(units);
+            return new ModelsListTokenPriceUnitsResult(WireJson.required(units, "units"));
         }
     }
 }

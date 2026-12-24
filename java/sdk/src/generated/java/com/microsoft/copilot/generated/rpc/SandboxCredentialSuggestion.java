@@ -86,9 +86,7 @@ public record SandboxCredentialSuggestion(
          * @since 2.0.0
          */
         public SandboxCredentialSuggestion build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (suggestedInjectHosts == null) throw new IllegalStateException("Missing required property: suggestedInjectHosts");
-            return new SandboxCredentialSuggestion(name, suggestedInjectHosts);
+            return new SandboxCredentialSuggestion(WireJson.required(name, "name"), WireJson.required(suggestedInjectHosts, "suggestedInjectHosts"));
         }
     }
 }

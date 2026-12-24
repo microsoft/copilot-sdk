@@ -114,10 +114,8 @@ record CafeMetricsStartParams(
          * @since 2.0.0
          */
         public CafeMetricsStartParams build() {
-            if (appVersion == null) throw new IllegalStateException("Missing required property: appVersion");
-            if (buildVersion == null) throw new IllegalStateException("Missing required property: buildVersion");
-            if (customProviderConfigured == null) throw new IllegalStateException("Missing required property: customProviderConfigured");
-            return new CafeMetricsStartParams(appVersion, buildVersion, embeddedPackageIdentity, customProviderConfigured);
+            return new CafeMetricsStartParams(WireJson.required(appVersion, "appVersion"), WireJson.required(buildVersion, "buildVersion"), embeddedPackageIdentity,
+                    WireJson.required(customProviderConfigured, "customProviderConfigured"));
         }
     }
 }

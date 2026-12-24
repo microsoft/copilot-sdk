@@ -219,11 +219,8 @@ public record LlmInferenceHttpRequestStartRequest(
          * @since 2.0.0
          */
         public LlmInferenceHttpRequestStartRequest build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (method == null) throw new IllegalStateException("Missing required property: method");
-            if (url == null) throw new IllegalStateException("Missing required property: url");
-            if (headers == null) throw new IllegalStateException("Missing required property: headers");
-            return new LlmInferenceHttpRequestStartRequest(requestId, sessionId, method, url, headers, transport, agentId, parentAgentId, agentInvocationId, interactionType, traceparent, tracestate);
+            return new LlmInferenceHttpRequestStartRequest(WireJson.required(requestId, "requestId"), sessionId, WireJson.required(method, "method"), WireJson.required(url, "url"),
+                    WireJson.required(headers, "headers"), transport, agentId, parentAgentId, agentInvocationId, interactionType, traceparent, tracestate);
         }
     }
 }

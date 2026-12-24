@@ -85,9 +85,7 @@ public record ModelTokenPriceUnit(
          * @since 2.0.0
          */
         public ModelTokenPriceUnit build() {
-            if (modelId == null) throw new IllegalStateException("Missing required property: modelId");
-            if (unit == null) throw new IllegalStateException("Missing required property: unit");
-            return new ModelTokenPriceUnit(modelId, unit);
+            return new ModelTokenPriceUnit(WireJson.required(modelId, "modelId"), WireJson.required(unit, "unit"));
         }
     }
 }

@@ -139,14 +139,11 @@ record McpConfigState(
          * @since 2.0.0
          */
         public McpConfigState build() {
-            if (reloadRevision == null) throw new IllegalStateException("Missing required property: reloadRevision");
-            if (ensured == null) throw new IllegalStateException("Missing required property: ensured");
-            if (ownsHost == null) throw new IllegalStateException("Missing required property: ownsHost");
-            if (gitHubMcpUserOverride == null) throw new IllegalStateException("Missing required property: githubMcpUserOverride");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && mcpServers == null) $explicitNulls.add("mcpServers");
             if ($presence5 && gitHubMcpToolConfig == null) $explicitNulls.add("githubMcpToolConfig");
-            return new McpConfigState(reloadRevision, ensured, ownsHost, mcpServers, gitHubMcpUserOverride, gitHubMcpToolConfig, $explicitNulls);
+            return new McpConfigState(WireJson.required(reloadRevision, "reloadRevision"), WireJson.required(ensured, "ensured"), WireJson.required(ownsHost, "ownsHost"), mcpServers,
+                    WireJson.required(gitHubMcpUserOverride, "githubMcpUserOverride"), gitHubMcpToolConfig, $explicitNulls);
         }
     }
 

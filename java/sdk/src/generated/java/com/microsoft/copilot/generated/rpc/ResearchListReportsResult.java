@@ -71,8 +71,7 @@ record ResearchListReportsResult(
          * @since 2.0.0
          */
         public ResearchListReportsResult build() {
-            if (reports == null) throw new IllegalStateException("Missing required property: reports");
-            return new ResearchListReportsResult(reports);
+            return new ResearchListReportsResult(WireJson.required(reports, "reports"));
         }
     }
 }

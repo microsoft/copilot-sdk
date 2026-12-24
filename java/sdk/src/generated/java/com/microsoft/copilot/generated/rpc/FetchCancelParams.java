@@ -66,8 +66,7 @@ public record FetchCancelParams(
          * @since 2.0.0
          */
         public FetchCancelParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            return new FetchCancelParams(requestId);
+            return new FetchCancelParams(WireJson.required(requestId, "requestId"));
         }
     }
 }

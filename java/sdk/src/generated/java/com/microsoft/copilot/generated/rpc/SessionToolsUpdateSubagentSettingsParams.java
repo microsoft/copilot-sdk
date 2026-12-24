@@ -87,8 +87,7 @@ public record SessionToolsUpdateSubagentSettingsParams(
          * @since 2.0.0
          */
         public SessionToolsUpdateSubagentSettingsParams build() {
-            if (!$presence1) throw new IllegalStateException("Missing required property: subagents");
-            return new SessionToolsUpdateSubagentSettingsParams(sessionId, subagents);
+            return new SessionToolsUpdateSubagentSettingsParams(sessionId, WireJson.required(subagents, "subagents", $presence1));
         }
     }
 }

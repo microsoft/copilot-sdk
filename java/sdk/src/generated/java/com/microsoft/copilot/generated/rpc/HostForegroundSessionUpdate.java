@@ -85,8 +85,7 @@ record HostForegroundSessionUpdate(
          * @since 2.0.0
          */
         public HostForegroundSessionUpdate build() {
-            if (applied == null) throw new IllegalStateException("Missing required property: applied");
-            return new HostForegroundSessionUpdate(applied, publication);
+            return new HostForegroundSessionUpdate(WireJson.required(applied, "applied"), publication);
         }
     }
 }

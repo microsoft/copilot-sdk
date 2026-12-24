@@ -119,12 +119,9 @@ public record AzureMlCatalogWarning(
          * @since 2.0.0
          */
         public AzureMlCatalogWarning build() {
-            if (registry == null) throw new IllegalStateException("Missing required property: registry");
-            if (modelName == null) throw new IllegalStateException("Missing required property: modelName");
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && version == null) $explicitNulls.add("version");
-            return new AzureMlCatalogWarning(registry, modelName, version, kind, $explicitNulls);
+            return new AzureMlCatalogWarning(WireJson.required(registry, "registry"), WireJson.required(modelName, "modelName"), version, WireJson.required(kind, "kind"), $explicitNulls);
         }
     }
 

@@ -96,11 +96,9 @@ public record LocalModelMachineView(
          * @since 2.0.0
          */
         public LocalModelMachineView build() {
-            if (modelsDirectory == null) throw new IllegalStateException("Missing required property: modelsDirectory");
-            if (rows == null) throw new IllegalStateException("Missing required property: rows");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence0 && llamaServerPath == null) $explicitNulls.add("llamaServerPath");
-            return new LocalModelMachineView(llamaServerPath, modelsDirectory, rows, $explicitNulls);
+            return new LocalModelMachineView(llamaServerPath, WireJson.required(modelsDirectory, "modelsDirectory"), WireJson.required(rows, "rows"), $explicitNulls);
         }
     }
 

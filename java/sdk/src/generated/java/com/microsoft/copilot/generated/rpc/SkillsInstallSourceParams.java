@@ -151,14 +151,9 @@ public record SkillsInstallSourceParams(
          * @since 2.0.0
          */
         public SkillsInstallSourceParams build() {
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
-            if (personalSkillsDir == null) throw new IllegalStateException("Missing required property: personalSkillsDir");
-            if (projectSkillsDir == null) throw new IllegalStateException("Missing required property: projectSkillsDir");
-            if (project == null) throw new IllegalStateException("Missing required property: project");
-            if (skillDirectories == null) throw new IllegalStateException("Missing required property: skillDirectories");
-            if (userAgent == null) throw new IllegalStateException("Missing required property: userAgent");
-            return new SkillsInstallSourceParams(source, cwd, personalSkillsDir, projectSkillsDir, project, skillDirectories, userAgent);
+            return new SkillsInstallSourceParams(WireJson.required(source, "source"), WireJson.required(cwd, "cwd"), WireJson.required(personalSkillsDir, "personalSkillsDir"),
+                    WireJson.required(projectSkillsDir, "projectSkillsDir"), WireJson.required(project, "project"), WireJson.required(skillDirectories, "skillDirectories"),
+                    WireJson.required(userAgent, "userAgent"));
         }
     }
 }

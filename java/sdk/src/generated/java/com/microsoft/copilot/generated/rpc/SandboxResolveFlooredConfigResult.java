@@ -66,8 +66,7 @@ record SandboxResolveFlooredConfigResult(
          * @since 2.0.0
          */
         public SandboxResolveFlooredConfigResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: sandboxJson");
-            return new SandboxResolveFlooredConfigResult(sandboxJson);
+            return new SandboxResolveFlooredConfigResult(WireJson.required(sandboxJson, "sandboxJson", $presence0));
         }
     }
 }

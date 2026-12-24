@@ -223,11 +223,11 @@ public record ToolExecutionCompleteResult(
          * @since 2.0.0
          */
         public ToolExecutionCompleteResult build() {
-            if (content == null) throw new IllegalStateException("Missing required property: content");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence6 && structuredContent == null) $explicitNulls.add("structuredContent");
             if ($presence9 && mcpMeta == null) $explicitNulls.add("mcpMeta");
-            return new ToolExecutionCompleteResult(content, detailedContent, toolReferences, contents, binaryResultsForLlm, uiResource, structuredContent, mcpResultMeta, citableSources, mcpMeta, sensitivityLabel, $explicitNulls);
+            return new ToolExecutionCompleteResult(WireJson.required(content, "content"), detailedContent, toolReferences, contents, binaryResultsForLlm, uiResource, structuredContent, mcpResultMeta,
+                    citableSources, mcpMeta, sensitivityLabel, $explicitNulls);
         }
     }
 

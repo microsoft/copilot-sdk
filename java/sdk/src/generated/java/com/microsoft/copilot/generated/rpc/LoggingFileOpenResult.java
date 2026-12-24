@@ -66,8 +66,7 @@ public record LoggingFileOpenResult(
          * @since 2.0.0
          */
         public LoggingFileOpenResult build() {
-            if (logId == null) throw new IllegalStateException("Missing required property: logId");
-            return new LoggingFileOpenResult(logId);
+            return new LoggingFileOpenResult(WireJson.required(logId, "logId"));
         }
     }
 }

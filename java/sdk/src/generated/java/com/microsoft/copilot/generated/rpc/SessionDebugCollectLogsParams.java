@@ -115,8 +115,7 @@ public record SessionDebugCollectLogsParams(
          * @since 2.0.0
          */
         public SessionDebugCollectLogsParams build() {
-            if (destination == null) throw new IllegalStateException("Missing required property: destination");
-            return new SessionDebugCollectLogsParams(sessionId, destination, include, additionalEntries);
+            return new SessionDebugCollectLogsParams(sessionId, WireJson.required(destination, "destination"), include, additionalEntries);
         }
     }
 }

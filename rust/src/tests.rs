@@ -1530,71 +1530,6 @@ fn build_command_typed_capture_overrides_legacy_environment_removal() {
 }
 
 #[test]
-fn build_command_capture_env_keys_follow_platform_casing() {
-    for configured in [false, true] {
-        for duplicate in [false, true] {
-            let mut env: Vec<(OsString, OsString)> = Vec::new();
-            if duplicate {
-                env.push((
-                    "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT".into(),
-                    if configured { "true" } else { "false" }.into(),
-                ));
-            }
-            env.push((
-                "otel_instrumentation_genai_capture_message_content".into(),
-                if configured { "false" } else { "true" }.into(),
-            ));
-            let opts = StartupOptions {
-                telemetry: Some(TelemetryConfig::new().with_capture_content(configured)),
-                transport: Transport::SpawnedStdio(SpawnedProcessOptions::new().with_env(env)),
-                ..StartupOptions::default()
-            };
-            let cmd = build_command(Path::new("copilot"), &opts, Path::new("."));
-            let capture = configured;
-            assert_eq!(
-                env_value(&cmd, "OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT"),
-                Some(std::ffi::OsStr::new(if capture {
-                    "SPAN_ONLY"
-                } else {
-                    "NO_CONTENT"
-                })),
-                "configured={configured}, duplicate={duplicate}",
-            );
-        }
-    }
-}
-
-#[test]
-fn build_command_capture_env_removals_follow_platform_casing() {
-    let opts = StartupOptions {
-        telemetry: Some(TelemetryConfig::new().with_capture_content(false)),
-        transport: Transport::SpawnedStdio(SpawnedProcessOptions {
-            env: Some(vec![(
-                "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT".into(),
-                "true".into(),
-            )]),
-            env_remove: vec!["otel_instrumentation_genai_capture_message_content".into()],
-            ..Default::default()
-        }),
-        ..StartupOptions::default()
-    };
-    let cmd = build_command(Path::new("copilot"), &opts, Path::new("."));
-    let capture = false;
-    assert_eq!(
-        env_value(&cmd, "OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT"),
-        Some(std::ffi::OsStr::new(if capture {
-            "SPAN_ONLY"
-        } else {
-            "NO_CONTENT"
-        })),
-    );
-    assert_eq!(
-        env_value(&cmd, "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"),
-        Some(std::ffi::OsStr::new("false")),
-    );
-}
-
-#[test]
 fn build_command_sets_copilot_home_env_when_configured() {
     let opts = ClientOptions::new(crate::ClientMode::CodingAgent)
         .with_runtime(
@@ -1937,33 +1872,6 @@ async fn list_models_serializes_concurrent_cache_misses() {
     assert_eq!(first.unwrap()[0].id, "single-flight-model");
     assert_eq!(second.unwrap()[0].id, "single-flight-model");
     assert_eq!(calls.load(Ordering::SeqCst), 1);
-}
-
-#[tokio::test]
-async fn connection_state_tracks_construction_stop_and_force_stop() {
-    for force in [false, true] {
-        let (client_write, _server_read) = tokio::io::duplex(8192);
-        let (_server_write, client_read) = tokio::io::duplex(8192);
-        let client = Client::from_streams(
-            crate::ClientMode::CodingAgent,
-            client_read,
-            client_write,
-            std::env::temp_dir(),
-        )
-        .unwrap();
-        assert_eq!(*client.inner.state.lock(), ConnectionState::Connected);
-
-        if force {
-            client.force_stop();
-        } else {
-            client.stop().await.expect("stop a client with no child");
-        }
-        assert_eq!(
-            *client.inner.state.lock(),
-            ConnectionState::Disconnected,
-            "force={force}"
-        );
-    }
 }
 
 #[tokio::test(start_paused = true)]

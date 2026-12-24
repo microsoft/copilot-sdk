@@ -160,8 +160,8 @@ public record ToolExecutionCompleteSandboxEnforcement(
          * @since 2.0.0
          */
         public ToolExecutionCompleteSandboxEnforcement build() {
-            if (decisionCount == null) throw new IllegalStateException("Missing required property: decisionCount");
-            return new ToolExecutionCompleteSandboxEnforcement(decisionCount, engagedCount, permissiveCount, inactiveCount, failedCount, deniedCount, outcomeObserved);
+            return new ToolExecutionCompleteSandboxEnforcement(WireJson.required(decisionCount, "decisionCount"), engagedCount, permissiveCount, inactiveCount, failedCount, deniedCount,
+                    outcomeObserved);
         }
     }
 }

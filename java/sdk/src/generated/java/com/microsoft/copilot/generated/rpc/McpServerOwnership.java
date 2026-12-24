@@ -63,8 +63,7 @@ public record McpServerOwnership(
          * @since 2.0.0
          */
         public McpServerOwnership build() {
-            if (installationId == null) throw new IllegalStateException("Missing required property: installationId");
-            return new McpServerOwnership(installationId);
+            return new McpServerOwnership(WireJson.required(installationId, "installationId"));
         }
     }
 }

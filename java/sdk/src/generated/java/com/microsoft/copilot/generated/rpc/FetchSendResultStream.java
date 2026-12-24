@@ -130,15 +130,11 @@ public final class FetchSendResultStream extends FetchSendResult {
          * @since 2.0.0
          */
         public FetchSendResultStream build() {
-            if (url == null) throw new IllegalStateException("Missing required property: url");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (statusText == null) throw new IllegalStateException("Missing required property: statusText");
-            if (headers == null) throw new IllegalStateException("Missing required property: headers");
             FetchSendResultStream instance = new FetchSendResultStream();
-            instance.setUrl(url);
-            instance.setStatus(status);
-            instance.setStatusText(statusText);
-            instance.setHeaders(headers);
+            instance.setUrl(WireJson.required(url, "url"));
+            instance.setStatus(WireJson.required(status, "status"));
+            instance.setStatusText(WireJson.required(statusText, "statusText"));
+            instance.setHeaders(WireJson.required(headers, "headers"));
             return instance;
         }
     }

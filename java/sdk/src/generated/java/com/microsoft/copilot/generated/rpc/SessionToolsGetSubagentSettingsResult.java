@@ -69,8 +69,7 @@ public record SessionToolsGetSubagentSettingsResult(
          * @since 2.0.0
          */
         public SessionToolsGetSubagentSettingsResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: subagents");
-            return new SessionToolsGetSubagentSettingsResult(subagents);
+            return new SessionToolsGetSubagentSettingsResult(WireJson.required(subagents, "subagents", $presence0));
         }
     }
 }

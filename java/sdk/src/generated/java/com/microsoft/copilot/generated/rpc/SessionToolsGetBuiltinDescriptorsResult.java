@@ -70,8 +70,7 @@ public record SessionToolsGetBuiltinDescriptorsResult(
          * @since 2.0.0
          */
         public SessionToolsGetBuiltinDescriptorsResult build() {
-            if (tools == null) throw new IllegalStateException("Missing required property: tools");
-            return new SessionToolsGetBuiltinDescriptorsResult(tools);
+            return new SessionToolsGetBuiltinDescriptorsResult(WireJson.required(tools, "tools"));
         }
     }
 }

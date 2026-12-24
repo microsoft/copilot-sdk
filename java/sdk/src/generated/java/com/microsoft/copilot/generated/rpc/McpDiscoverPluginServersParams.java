@@ -110,8 +110,7 @@ Preview does not activate plugins. Requests cannot attest builtin roots. */
          * @since 2.0.0
          */
         public McpDiscoverPluginServersParams build() {
-            if (installedPlugins == null) throw new IllegalStateException("Missing required property: installedPlugins");
-            return new McpDiscoverPluginServersParams(installedPlugins, builtinPluginNames, configDir, homeDirectory);
+            return new McpDiscoverPluginServersParams(WireJson.required(installedPlugins, "installedPlugins"), builtinPluginNames, configDir, homeDirectory);
         }
     }
 }

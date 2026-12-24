@@ -163,9 +163,8 @@ public final class SlashCommandTextResult extends SlashCommandInvocationResult {
          * @since 2.0.0
          */
         public SlashCommandTextResult build() {
-            if (text == null) throw new IllegalStateException("Missing required property: text");
             SlashCommandTextResult instance = new SlashCommandTextResult();
-            instance.setText(text);
+            instance.setText(WireJson.required(text, "text"));
             instance.setMarkdown(markdown);
             instance.setPreserveAnsi(preserveAnsi);
             instance.setRuntimeSettingsChanged(runtimeSettingsChanged);

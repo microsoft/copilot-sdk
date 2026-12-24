@@ -161,15 +161,9 @@ public record CatalogSearchPagination(
          * @since 2.0.0
          */
         public CatalogSearchPagination build() {
-            if (token == null) throw new IllegalStateException("Missing required property: token");
-            if (currentPage == null) throw new IllegalStateException("Missing required property: currentPage");
-            if (pageSize == null) throw new IllegalStateException("Missing required property: pageSize");
-            if (totalCount == null) throw new IllegalStateException("Missing required property: totalCount");
-            if (totalCountRelation == null) throw new IllegalStateException("Missing required property: totalCountRelation");
-            if (pageCount == null) throw new IllegalStateException("Missing required property: pageCount");
-            if (maxPage == null) throw new IllegalStateException("Missing required property: maxPage");
-            if (hasNextPage == null) throw new IllegalStateException("Missing required property: hasNextPage");
-            return new CatalogSearchPagination(token, currentPage, pageSize, totalCount, totalCountRelation, pageCount, maxPage, hasNextPage);
+            return new CatalogSearchPagination(WireJson.required(token, "token"), WireJson.required(currentPage, "currentPage"), WireJson.required(pageSize, "pageSize"),
+                    WireJson.required(totalCount, "totalCount"), WireJson.required(totalCountRelation, "totalCountRelation"), WireJson.required(pageCount, "pageCount"),
+                    WireJson.required(maxPage, "maxPage"), WireJson.required(hasNextPage, "hasNextPage"));
         }
     }
 }

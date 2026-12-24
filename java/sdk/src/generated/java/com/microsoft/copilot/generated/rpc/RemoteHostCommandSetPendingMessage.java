@@ -145,13 +145,10 @@ final class RemoteHostCommandSetPendingMessage extends RemoteHostCommand {
          * @since 2.0.0
          */
         public RemoteHostCommandSetPendingMessage build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (text == null) throw new IllegalStateException("Missing required property: text");
             RemoteHostCommandSetPendingMessage instance = new RemoteHostCommandSetPendingMessage();
-            instance.setKind(kind);
-            instance.setId(id);
-            instance.setText(text);
+            instance.setKind(WireJson.required(kind, "kind"));
+            instance.setId(WireJson.required(id, "id"));
+            instance.setText(WireJson.required(text, "text"));
             instance.setModelText(modelText);
             instance.setAttachments(attachments);
             return instance;

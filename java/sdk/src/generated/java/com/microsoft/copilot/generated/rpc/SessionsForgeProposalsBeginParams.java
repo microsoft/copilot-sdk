@@ -115,9 +115,7 @@ record SessionsForgeProposalsBeginParams(
          * @since 2.0.0
          */
         public SessionsForgeProposalsBeginParams build() {
-            if (scope == null) throw new IllegalStateException("Missing required property: scope");
-            if (triggerMode == null) throw new IllegalStateException("Missing required property: triggerMode");
-            return new SessionsForgeProposalsBeginParams(scope, triggerMode, workspaceBeforeByPath, workspaceBinaryBeforeByPath);
+            return new SessionsForgeProposalsBeginParams(WireJson.required(scope, "scope"), WireJson.required(triggerMode, "triggerMode"), workspaceBeforeByPath, workspaceBinaryBeforeByPath);
         }
     }
 }

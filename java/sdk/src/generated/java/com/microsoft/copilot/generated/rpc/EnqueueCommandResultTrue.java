@@ -68,9 +68,8 @@ public final class EnqueueCommandResultTrue extends EnqueueCommandResult {
          * @since 2.0.0
          */
         public EnqueueCommandResultTrue build() {
-            if (queueId == null) throw new IllegalStateException("Missing required property: queueId");
             EnqueueCommandResultTrue instance = new EnqueueCommandResultTrue();
-            instance.setQueueId(queueId);
+            instance.setQueueId(WireJson.required(queueId, "queueId"));
             return instance;
         }
     }

@@ -84,8 +84,7 @@ public record SessionWorkspacesReadFileParams(
          * @since 2.0.0
          */
         public SessionWorkspacesReadFileParams build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            return new SessionWorkspacesReadFileParams(sessionId, path);
+            return new SessionWorkspacesReadFileParams(sessionId, WireJson.required(path, "path"));
         }
     }
 }

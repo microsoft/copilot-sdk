@@ -70,8 +70,7 @@ record AhpSessionAdmissionCallbackResult(
          * @since 2.0.0
          */
         public AhpSessionAdmissionCallbackResult build() {
-            if (allowed == null) throw new IllegalStateException("Missing required property: allowed");
-            return new AhpSessionAdmissionCallbackResult(allowed);
+            return new AhpSessionAdmissionCallbackResult(WireJson.required(allowed, "allowed"));
         }
     }
 }

@@ -67,8 +67,7 @@ public record SessionLogResult(
          * @since 2.0.0
          */
         public SessionLogResult build() {
-            if (eventId == null) throw new IllegalStateException("Missing required property: eventId");
-            return new SessionLogResult(eventId);
+            return new SessionLogResult(WireJson.required(eventId, "eventId"));
         }
     }
 }

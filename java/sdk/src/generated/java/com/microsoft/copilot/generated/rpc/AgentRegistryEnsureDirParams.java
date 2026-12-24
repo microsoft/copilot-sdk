@@ -80,8 +80,7 @@ record AgentRegistryEnsureDirParams(
          * @since 2.0.0
          */
         public AgentRegistryEnsureDirParams build() {
-            if (homeDir == null) throw new IllegalStateException("Missing required property: homeDir");
-            return new AgentRegistryEnsureDirParams(copilotHome, homeDir);
+            return new AgentRegistryEnsureDirParams(copilotHome, WireJson.required(homeDir, "homeDir"));
         }
     }
 }

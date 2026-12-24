@@ -342,8 +342,8 @@ public final class SessionAutoModeResolvedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionAutoModeResolvedEventData build() {
-                if (chosenModel == null) throw new IllegalStateException("Missing required property: chosenModel");
-                return new SessionAutoModeResolvedEventData(chosenModel, autoTier, reasoningBucket, categoryScores, predictedLabel, confidence, candidateModels, routingMethod, availableModels, fallback, fallbackReason, selectionReason, stickyOverride, routerLatencyMs, endToEndLatencyMs, chosenShortfall, hasImage, escalation);
+                return new SessionAutoModeResolvedEventData(WireJson.required(chosenModel, "chosenModel"), autoTier, reasoningBucket, categoryScores, predictedLabel, confidence, candidateModels,
+                        routingMethod, availableModels, fallback, fallbackReason, selectionReason, stickyOverride, routerLatencyMs, endToEndLatencyMs, chosenShortfall, hasImage, escalation);
             }
         }
     }

@@ -77,9 +77,7 @@ public record McpSkillOrigin(
          * @since 2.0.0
          */
         public McpSkillOrigin build() {
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-            if (uri == null) throw new IllegalStateException("Missing required property: uri");
-            return new McpSkillOrigin(serverName, uri);
+            return new McpSkillOrigin(WireJson.required(serverName, "serverName"), WireJson.required(uri, "uri"));
         }
     }
 }

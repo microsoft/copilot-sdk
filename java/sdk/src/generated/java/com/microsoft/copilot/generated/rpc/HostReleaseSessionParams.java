@@ -69,8 +69,7 @@ record HostReleaseSessionParams(
          * @since 2.0.0
          */
         public HostReleaseSessionParams build() {
-            if (handoffId == null) throw new IllegalStateException("Missing required property: handoffId");
-            return new HostReleaseSessionParams(handoffId);
+            return new HostReleaseSessionParams(WireJson.required(handoffId, "handoffId"));
         }
     }
 }

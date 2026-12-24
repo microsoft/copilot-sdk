@@ -147,9 +147,8 @@ public final class UserInputRequestedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public UserInputRequestedEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                if (question == null) throw new IllegalStateException("Missing required property: question");
-                return new UserInputRequestedEventData(requestId, question, choices, allowFreeform, toolCallId, imageAttachmentConstraints);
+                return new UserInputRequestedEventData(WireJson.required(requestId, "requestId"), WireJson.required(question, "question"), choices, allowFreeform, toolCallId,
+                        imageAttachmentConstraints);
             }
         }
     }

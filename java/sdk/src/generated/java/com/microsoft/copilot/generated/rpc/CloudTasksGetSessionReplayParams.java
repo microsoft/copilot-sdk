@@ -132,10 +132,8 @@ record CloudTasksGetSessionReplayParams(
          * @since 2.0.0
          */
         public CloudTasksGetSessionReplayParams build() {
-            if (!$presence1) throw new IllegalStateException("Missing required property: authInfo");
-            if (integrationId == null) throw new IllegalStateException("Missing required property: integrationId");
-            if (taskId == null) throw new IllegalStateException("Missing required property: taskId");
-            return new CloudTasksGetSessionReplayParams(baseUrl, authInfo, authContextId, integrationId, taskId);
+            return new CloudTasksGetSessionReplayParams(baseUrl, WireJson.required(authInfo, "authInfo", $presence1), authContextId, WireJson.required(integrationId, "integrationId"),
+                    WireJson.required(taskId, "taskId"));
         }
     }
 }

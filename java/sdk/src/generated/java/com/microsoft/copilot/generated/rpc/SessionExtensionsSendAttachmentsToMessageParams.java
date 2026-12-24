@@ -100,8 +100,7 @@ public record SessionExtensionsSendAttachmentsToMessageParams(
          * @since 2.0.0
          */
         public SessionExtensionsSendAttachmentsToMessageParams build() {
-            if (attachments == null) throw new IllegalStateException("Missing required property: attachments");
-            return new SessionExtensionsSendAttachmentsToMessageParams(sessionId, instanceId, attachments);
+            return new SessionExtensionsSendAttachmentsToMessageParams(sessionId, instanceId, WireJson.required(attachments, "attachments"));
         }
     }
 }

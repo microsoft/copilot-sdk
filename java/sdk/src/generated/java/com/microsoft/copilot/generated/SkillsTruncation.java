@@ -91,10 +91,7 @@ public record SkillsTruncation(
          * @since 2.0.0
          */
         public SkillsTruncation build() {
-            if (charBudget == null) throw new IllegalStateException("Missing required property: charBudget");
-            if (totalChars == null) throw new IllegalStateException("Missing required property: totalChars");
-            if (truncatedCount == null) throw new IllegalStateException("Missing required property: truncatedCount");
-            return new SkillsTruncation(charBudget, totalChars, truncatedCount);
+            return new SkillsTruncation(WireJson.required(charBudget, "charBudget"), WireJson.required(totalChars, "totalChars"), WireJson.required(truncatedCount, "truncatedCount"));
         }
     }
 }

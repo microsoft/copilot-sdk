@@ -104,10 +104,7 @@ public final class AssistantServerToolProgressEvent extends SessionEvent {
              * @since 2.0.0
              */
             public AssistantServerToolProgressEventData build() {
-                if (outputIndex == null) throw new IllegalStateException("Missing required property: outputIndex");
-                if (kind == null) throw new IllegalStateException("Missing required property: kind");
-                if (status == null) throw new IllegalStateException("Missing required property: status");
-                return new AssistantServerToolProgressEventData(outputIndex, kind, status);
+                return new AssistantServerToolProgressEventData(WireJson.required(outputIndex, "outputIndex"), WireJson.required(kind, "kind"), WireJson.required(status, "status"));
             }
         }
     }

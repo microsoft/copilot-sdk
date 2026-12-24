@@ -161,11 +161,8 @@ An unavailable catalog must be an empty array, not a cached session catalog. */
          * @since 2.0.0
          */
         public ModelsResolveDefaultParams build() {
-            if (settingsContext == null) throw new IllegalStateException("Missing required property: settingsContext");
-            if (models == null) throw new IllegalStateException("Missing required property: models");
-            if (autoAvailable == null) throw new IllegalStateException("Missing required property: autoAvailable");
-            if (gptDefaultEnabled == null) throw new IllegalStateException("Missing required property: gptDefaultEnabled");
-            return new ModelsResolveDefaultParams(attachId, settingsContext, cliModel, models, isStaff, autoAvailable, gptDefaultEnabled);
+            return new ModelsResolveDefaultParams(attachId, WireJson.required(settingsContext, "settingsContext"), cliModel, WireJson.required(models, "models"), isStaff,
+                    WireJson.required(autoAvailable, "autoAvailable"), WireJson.required(gptDefaultEnabled, "gptDefaultEnabled"));
         }
     }
 }

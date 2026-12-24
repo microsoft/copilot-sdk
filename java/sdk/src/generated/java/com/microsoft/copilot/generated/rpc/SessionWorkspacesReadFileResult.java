@@ -66,8 +66,7 @@ public record SessionWorkspacesReadFileResult(
          * @since 2.0.0
          */
         public SessionWorkspacesReadFileResult build() {
-            if (content == null) throw new IllegalStateException("Missing required property: content");
-            return new SessionWorkspacesReadFileResult(content);
+            return new SessionWorkspacesReadFileResult(WireJson.required(content, "content"));
         }
     }
 }

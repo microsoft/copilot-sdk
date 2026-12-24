@@ -92,10 +92,7 @@ record UserSettingsGovernanceKeysResult(
          * @since 2.0.0
          */
         public UserSettingsGovernanceKeysResult build() {
-            if (repo == null) throw new IllegalStateException("Missing required property: repo");
-            if (claudeRepo == null) throw new IllegalStateException("Missing required property: claudeRepo");
-            if (managed == null) throw new IllegalStateException("Missing required property: managed");
-            return new UserSettingsGovernanceKeysResult(repo, claudeRepo, managed);
+            return new UserSettingsGovernanceKeysResult(WireJson.required(repo, "repo"), WireJson.required(claudeRepo, "claudeRepo"), WireJson.required(managed, "managed"));
         }
     }
 }

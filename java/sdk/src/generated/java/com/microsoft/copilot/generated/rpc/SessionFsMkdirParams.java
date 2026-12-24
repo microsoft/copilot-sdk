@@ -114,9 +114,7 @@ public record SessionFsMkdirParams(
          * @since 2.0.0
          */
         public SessionFsMkdirParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            return new SessionFsMkdirParams(sessionId, path, recursive, mode);
+            return new SessionFsMkdirParams(WireJson.required(sessionId, "sessionId"), WireJson.required(path, "path"), recursive, mode);
         }
     }
 }

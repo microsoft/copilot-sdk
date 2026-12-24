@@ -114,9 +114,7 @@ public record SessionUiHandlePendingUserInputParams(
          * @since 2.0.0
          */
         public SessionUiHandlePendingUserInputParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (response == null) throw new IllegalStateException("Missing required property: response");
-            return new SessionUiHandlePendingUserInputParams(sessionId, requestId, response, decisionContext);
+            return new SessionUiHandlePendingUserInputParams(sessionId, WireJson.required(requestId, "requestId"), WireJson.required(response, "response"), decisionContext);
         }
     }
 }

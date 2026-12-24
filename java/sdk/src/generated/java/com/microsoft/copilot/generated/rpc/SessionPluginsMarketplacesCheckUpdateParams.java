@@ -84,8 +84,7 @@ public record SessionPluginsMarketplacesCheckUpdateParams(
          * @since 2.0.0
          */
         public SessionPluginsMarketplacesCheckUpdateParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new SessionPluginsMarketplacesCheckUpdateParams(sessionId, name);
+            return new SessionPluginsMarketplacesCheckUpdateParams(sessionId, WireJson.required(name, "name"));
         }
     }
 }

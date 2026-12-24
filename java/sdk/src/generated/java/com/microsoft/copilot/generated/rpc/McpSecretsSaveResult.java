@@ -66,8 +66,7 @@ public record McpSecretsSaveResult(
          * @since 2.0.0
          */
         public McpSecretsSaveResult build() {
-            if (usedKeychain == null) throw new IllegalStateException("Missing required property: usedKeychain");
-            return new McpSecretsSaveResult(usedKeychain);
+            return new McpSecretsSaveResult(WireJson.required(usedKeychain, "usedKeychain"));
         }
     }
 }

@@ -195,12 +195,11 @@ public record AssistantMessageToolRequest(
          * @since 2.0.0
          */
         public AssistantMessageToolRequest build() {
-            if (toolCallId == null) throw new IllegalStateException("Missing required property: toolCallId");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && arguments == null) $explicitNulls.add("arguments");
             if ($presence7 && intentionSummary == null) $explicitNulls.add("intentionSummary");
-            return new AssistantMessageToolRequest(toolCallId, name, arguments, type, toolTitle, mcpServerName, mcpToolName, intentionSummary, caller, mcpServerDisplayName, $explicitNulls);
+            return new AssistantMessageToolRequest(WireJson.required(toolCallId, "toolCallId"), WireJson.required(name, "name"), arguments, type, toolTitle, mcpServerName, mcpToolName,
+                    intentionSummary, caller, mcpServerDisplayName, $explicitNulls);
         }
     }
 

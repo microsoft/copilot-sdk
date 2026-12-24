@@ -117,9 +117,7 @@ public record SessionSandboxResetSessionChoicesParams(
          * @since 2.0.0
          */
         public SessionSandboxResetSessionChoicesParams build() {
-            if (!$presence1) throw new IllegalStateException("Missing required property: config");
-            if (configSource == null) throw new IllegalStateException("Missing required property: configSource");
-            return new SessionSandboxResetSessionChoicesParams(sessionId, config, configSource, expectedChoice);
+            return new SessionSandboxResetSessionChoicesParams(sessionId, WireJson.required(config, "config", $presence1), WireJson.required(configSource, "configSource"), expectedChoice);
         }
     }
 }

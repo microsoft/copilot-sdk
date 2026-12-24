@@ -220,11 +220,8 @@ record CloudTasksListResult(
          * @since 2.0.0
          */
         public CloudTasksListResult build() {
-            if (ok == null) throw new IllegalStateException("Missing required property: ok");
-            if (hasMore == null) throw new IllegalStateException("Missing required property: hasMore");
-            if (recordCount == null) throw new IllegalStateException("Missing required property: recordCount");
-            if (timedOut == null) throw new IllegalStateException("Missing required property: timedOut");
-            return new CloudTasksListResult(ok, hasMore, recordCount, retryAfterMs, sessionsJson, archivedFailure, timedOut, statusCode, errorMessage, errorKind, errorPayloadJson);
+            return new CloudTasksListResult(WireJson.required(ok, "ok"), WireJson.required(hasMore, "hasMore"), WireJson.required(recordCount, "recordCount"), retryAfterMs, sessionsJson,
+                    archivedFailure, WireJson.required(timedOut, "timedOut"), statusCode, errorMessage, errorKind, errorPayloadJson);
         }
     }
 }

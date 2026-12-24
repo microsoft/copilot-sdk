@@ -84,10 +84,9 @@ record GitDefaultBranchParams(
          * @since 2.0.0
          */
         public GitDefaultBranchParams build() {
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && remote == null) $explicitNulls.add("remote");
-            return new GitDefaultBranchParams(cwd, remote, $explicitNulls);
+            return new GitDefaultBranchParams(WireJson.required(cwd, "cwd"), remote, $explicitNulls);
         }
     }
 

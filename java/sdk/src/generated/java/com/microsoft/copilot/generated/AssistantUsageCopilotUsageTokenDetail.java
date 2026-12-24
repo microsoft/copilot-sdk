@@ -119,11 +119,8 @@ public record AssistantUsageCopilotUsageTokenDetail(
          * @since 2.0.0
          */
         public AssistantUsageCopilotUsageTokenDetail build() {
-            if (batchSize == null) throw new IllegalStateException("Missing required property: batchSize");
-            if (costPerBatch == null) throw new IllegalStateException("Missing required property: costPerBatch");
-            if (tokenCount == null) throw new IllegalStateException("Missing required property: tokenCount");
-            if (tokenType == null) throw new IllegalStateException("Missing required property: tokenType");
-            return new AssistantUsageCopilotUsageTokenDetail(batchSize, costPerBatch, model, tokenCount, tokenType);
+            return new AssistantUsageCopilotUsageTokenDetail(WireJson.required(batchSize, "batchSize"), WireJson.required(costPerBatch, "costPerBatch"), model,
+                    WireJson.required(tokenCount, "tokenCount"), WireJson.required(tokenType, "tokenType"));
         }
     }
 }

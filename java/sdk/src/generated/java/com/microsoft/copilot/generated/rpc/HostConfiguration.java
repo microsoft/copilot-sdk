@@ -145,9 +145,8 @@ record HostConfiguration(
          * @since 2.0.0
          */
         public HostConfiguration build() {
-            if (sessionFactory == null) throw new IllegalStateException("Missing required property: sessionFactory");
-            if (resumeFactory == null) throw new IllegalStateException("Missing required property: resumeFactory");
-            return new HostConfiguration(authentication, localServer, gitHubEnvironment, sessionFactory, resumeFactory, allowCreatingNewSessions);
+            return new HostConfiguration(authentication, localServer, gitHubEnvironment, WireJson.required(sessionFactory, "sessionFactory"), WireJson.required(resumeFactory, "resumeFactory"),
+                    allowCreatingNewSessions);
         }
     }
 }

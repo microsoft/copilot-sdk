@@ -100,8 +100,7 @@ public record ModelProviderAttribution(
          * @since 2.0.0
          */
         public ModelProviderAttribution build() {
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            return new ModelProviderAttribution(source, ownerId, ownerDisplayName);
+            return new ModelProviderAttribution(WireJson.required(source, "source"), ownerId, ownerDisplayName);
         }
     }
 }

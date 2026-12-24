@@ -68,9 +68,8 @@ public final class SessionLimitPredictionResultAvailable extends SessionLimitPre
          * @since 2.0.0
          */
         public SessionLimitPredictionResultAvailable build() {
-            if (prediction == null) throw new IllegalStateException("Missing required property: prediction");
             SessionLimitPredictionResultAvailable instance = new SessionLimitPredictionResultAvailable();
-            instance.setPrediction(prediction);
+            instance.setPrediction(WireJson.required(prediction, "prediction"));
             return instance;
         }
     }

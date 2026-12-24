@@ -104,9 +104,7 @@ public final class AutoModeRecoveryConsentCompletedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public AutoModeRecoveryConsentCompletedEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                if (reason == null) throw new IllegalStateException("Missing required property: reason");
-                return new AutoModeRecoveryConsentCompletedEventData(requestId, reason, response);
+                return new AutoModeRecoveryConsentCompletedEventData(WireJson.required(requestId, "requestId"), WireJson.required(reason, "reason"), response);
             }
         }
     }

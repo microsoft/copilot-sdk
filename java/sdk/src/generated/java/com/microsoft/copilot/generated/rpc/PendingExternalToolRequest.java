@@ -137,12 +137,10 @@ public record PendingExternalToolRequest(
          * @since 2.0.0
          */
         public PendingExternalToolRequest build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (toolCallId == null) throw new IllegalStateException("Missing required property: toolCallId");
-            if (toolName == null) throw new IllegalStateException("Missing required property: toolName");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && arguments == null) $explicitNulls.add("arguments");
-            return new PendingExternalToolRequest(requestId, toolCallId, toolName, arguments, providerId, agentId, $explicitNulls);
+            return new PendingExternalToolRequest(WireJson.required(requestId, "requestId"), WireJson.required(toolCallId, "toolCallId"), WireJson.required(toolName, "toolName"), arguments,
+                    providerId, agentId, $explicitNulls);
         }
     }
 

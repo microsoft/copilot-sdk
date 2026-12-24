@@ -70,8 +70,7 @@ public record SessionPluginsRetryManagedResult(
          * @since 2.0.0
          */
         public SessionPluginsRetryManagedResult build() {
-            if (plugins == null) throw new IllegalStateException("Missing required property: plugins");
-            return new SessionPluginsRetryManagedResult(plugins);
+            return new SessionPluginsRetryManagedResult(WireJson.required(plugins, "plugins"));
         }
     }
 }

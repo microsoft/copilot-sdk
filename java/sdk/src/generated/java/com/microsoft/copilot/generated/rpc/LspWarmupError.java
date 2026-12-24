@@ -77,9 +77,7 @@ public record LspWarmupError(
          * @since 2.0.0
          */
         public LspWarmupError build() {
-            if (serverId == null) throw new IllegalStateException("Missing required property: serverId");
-            if (error == null) throw new IllegalStateException("Missing required property: error");
-            return new LspWarmupError(serverId, error);
+            return new LspWarmupError(WireJson.required(serverId, "serverId"), WireJson.required(error, "error"));
         }
     }
 }

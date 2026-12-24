@@ -152,14 +152,12 @@ public record SessionsImportParams(
          * @since 2.0.0
          */
         public SessionsImportParams build() {
-            if (jsonl == null) throw new IllegalStateException("Missing required property: jsonl");
-            if (inputPath == null) throw new IllegalStateException("Missing required property: inputPath");
-            if (defaultWorkingDirectory == null) throw new IllegalStateException("Missing required property: defaultWorkingDirectory");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && workingDirectory == null) $explicitNulls.add("workingDirectory");
             if ($presence4 && name == null) $explicitNulls.add("name");
             if ($presence5 && dryRun == null) $explicitNulls.add("dryRun");
-            return new SessionsImportParams(jsonl, inputPath, defaultWorkingDirectory, workingDirectory, name, dryRun, $explicitNulls);
+            return new SessionsImportParams(WireJson.required(jsonl, "jsonl"), WireJson.required(inputPath, "inputPath"), WireJson.required(defaultWorkingDirectory, "defaultWorkingDirectory"),
+                    workingDirectory, name, dryRun, $explicitNulls);
         }
     }
 

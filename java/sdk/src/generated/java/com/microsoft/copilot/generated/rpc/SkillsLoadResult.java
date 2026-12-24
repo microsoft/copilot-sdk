@@ -151,13 +151,8 @@ public record SkillsLoadResult(
          * @since 2.0.0
          */
         public SkillsLoadResult build() {
-            if (skills == null) throw new IllegalStateException("Missing required property: skills");
-            if (warnings == null) throw new IllegalStateException("Missing required property: warnings");
-            if (errors == null) throw new IllegalStateException("Missing required property: errors");
-            if (displayCwd == null) throw new IllegalStateException("Missing required property: displayCwd");
-            if (cacheGeneration == null) throw new IllegalStateException("Missing required property: cacheGeneration");
-            if (sourcesChanged == null) throw new IllegalStateException("Missing required property: sourcesChanged");
-            return new SkillsLoadResult(skills, warnings, errors, configurationWarnings, displayCwd, cacheGeneration, sourcesChanged);
+            return new SkillsLoadResult(WireJson.required(skills, "skills"), WireJson.required(warnings, "warnings"), WireJson.required(errors, "errors"), configurationWarnings,
+                    WireJson.required(displayCwd, "displayCwd"), WireJson.required(cacheGeneration, "cacheGeneration"), WireJson.required(sourcesChanged, "sourcesChanged"));
         }
     }
 }

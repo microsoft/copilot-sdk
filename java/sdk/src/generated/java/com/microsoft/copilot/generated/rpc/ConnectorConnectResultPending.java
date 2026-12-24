@@ -75,9 +75,8 @@ public final class ConnectorConnectResultPending extends ConnectorConnectResult 
          * @since 2.0.0
          */
         public ConnectorConnectResultPending build() {
-            if (continuationId == null) throw new IllegalStateException("Missing required property: continuationId");
             ConnectorConnectResultPending instance = new ConnectorConnectResultPending();
-            instance.setContinuationId(continuationId);
+            instance.setContinuationId(WireJson.required(continuationId, "continuationId"));
             return instance;
         }
     }

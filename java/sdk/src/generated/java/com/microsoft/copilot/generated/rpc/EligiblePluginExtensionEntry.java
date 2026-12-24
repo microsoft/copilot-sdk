@@ -85,9 +85,7 @@ public record EligiblePluginExtensionEntry(
          * @since 2.0.0
          */
         public EligiblePluginExtensionEntry build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (modulePath == null) throw new IllegalStateException("Missing required property: modulePath");
-            return new EligiblePluginExtensionEntry(id, modulePath);
+            return new EligiblePluginExtensionEntry(WireJson.required(id, "id"), WireJson.required(modulePath, "modulePath"));
         }
     }
 }

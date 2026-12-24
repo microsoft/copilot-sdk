@@ -94,8 +94,7 @@ public record SessionPluginsMarketplacesAddParams(
          * @since 2.0.0
          */
         public SessionPluginsMarketplacesAddParams build() {
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            return new SessionPluginsMarketplacesAddParams(sessionId, source, workingDirectory);
+            return new SessionPluginsMarketplacesAddParams(sessionId, WireJson.required(source, "source"), workingDirectory);
         }
     }
 }

@@ -159,11 +159,8 @@ record SessionPrAutoStartParams(
          * @since 2.0.0
          */
         public SessionPrAutoStartParams build() {
-            if (owner == null) throw new IllegalStateException("Missing required property: owner");
-            if (repo == null) throw new IllegalStateException("Missing required property: repo");
-            if (number == null) throw new IllegalStateException("Missing required property: number");
-            if (goal == null) throw new IllegalStateException("Missing required property: goal");
-            return new SessionPrAutoStartParams(sessionId, owner, repo, number, goal, host, instructions);
+            return new SessionPrAutoStartParams(sessionId, WireJson.required(owner, "owner"), WireJson.required(repo, "repo"), WireJson.required(number, "number"), WireJson.required(goal, "goal"),
+                    host, instructions);
         }
     }
 }

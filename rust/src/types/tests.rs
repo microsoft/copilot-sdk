@@ -525,16 +525,18 @@ fn mcp_servers_serialize_defer_tools() {
 }
 
 #[test]
-fn custom_agent_serializes_typed_mcp_and_parsed_hooks_on_create_and_resume() {
-    let hooks = std::collections::HashMap::from([(
+fn custom_agent_serializes_typed_mcp_and_hooks_on_create_and_resume() {
+    use indexmap::IndexMap;
+
+    let hooks = IndexMap::from([(
         "postToolUse".into(),
-        vec![std::collections::HashMap::from([(
+        vec![IndexMap::from([(
             "revision".into(),
             json!(9007199254740993_u64),
         )])],
     )]);
     let agent = super::CustomAgentConfig::new("authored", "Review")
-        .with_parsed_hooks(Some(hooks))
+        .with_hooks(hooks)
         .with_mcp_servers(
             [(
                 "typed".into(),

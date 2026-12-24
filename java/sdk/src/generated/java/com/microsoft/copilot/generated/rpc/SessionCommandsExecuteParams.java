@@ -99,9 +99,7 @@ public record SessionCommandsExecuteParams(
          * @since 2.0.0
          */
         public SessionCommandsExecuteParams build() {
-            if (commandName == null) throw new IllegalStateException("Missing required property: commandName");
-            if (args == null) throw new IllegalStateException("Missing required property: args");
-            return new SessionCommandsExecuteParams(sessionId, commandName, args);
+            return new SessionCommandsExecuteParams(sessionId, WireJson.required(commandName, "commandName"), WireJson.required(args, "args"));
         }
     }
 }

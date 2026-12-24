@@ -66,8 +66,7 @@ public record SessionPermissionsLocationsAddToolApprovalResult(
          * @since 2.0.0
          */
         public SessionPermissionsLocationsAddToolApprovalResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new SessionPermissionsLocationsAddToolApprovalResult(success);
+            return new SessionPermissionsLocationsAddToolApprovalResult(WireJson.required(success, "success"));
         }
     }
 }

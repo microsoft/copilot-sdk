@@ -84,8 +84,7 @@ record SessionAgentGetMetadataGenerationResultParams(
          * @since 2.0.0
          */
         public SessionAgentGetMetadataGenerationResultParams build() {
-            if (generationId == null) throw new IllegalStateException("Missing required property: generationId");
-            return new SessionAgentGetMetadataGenerationResultParams(sessionId, generationId);
+            return new SessionAgentGetMetadataGenerationResultParams(sessionId, WireJson.required(generationId, "generationId"));
         }
     }
 }

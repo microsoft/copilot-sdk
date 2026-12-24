@@ -67,8 +67,7 @@ public record SessionsBulkDeleteResult(
          * @since 2.0.0
          */
         public SessionsBulkDeleteResult build() {
-            if (freedBytes == null) throw new IllegalStateException("Missing required property: freedBytes");
-            return new SessionsBulkDeleteResult(freedBytes);
+            return new SessionsBulkDeleteResult(WireJson.required(freedBytes, "freedBytes"));
         }
     }
 }

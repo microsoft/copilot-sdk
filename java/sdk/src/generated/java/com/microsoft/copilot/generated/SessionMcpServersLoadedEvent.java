@@ -77,8 +77,7 @@ public final class SessionMcpServersLoadedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionMcpServersLoadedEventData build() {
-                if (servers == null) throw new IllegalStateException("Missing required property: servers");
-                return new SessionMcpServersLoadedEventData(servers);
+                return new SessionMcpServersLoadedEventData(WireJson.required(servers, "servers"));
             }
         }
     }

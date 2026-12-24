@@ -91,8 +91,7 @@ record AccountGetGistSupportResult(
          * @since 2.0.0
          */
         public AccountGetGistSupportResult build() {
-            if (supported == null) throw new IllegalStateException("Missing required property: supported");
-            return new AccountGetGistSupportResult(supported, kind, reason);
+            return new AccountGetGistSupportResult(WireJson.required(supported, "supported"), kind, reason);
         }
     }
 }

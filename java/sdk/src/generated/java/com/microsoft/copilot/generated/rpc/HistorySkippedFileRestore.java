@@ -77,9 +77,7 @@ public record HistorySkippedFileRestore(
          * @since 2.0.0
          */
         public HistorySkippedFileRestore build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            return new HistorySkippedFileRestore(path, reason);
+            return new HistorySkippedFileRestore(WireJson.required(path, "path"), WireJson.required(reason, "reason"));
         }
     }
 }

@@ -148,12 +148,8 @@ public record UIPluginActivationSnapshot(
          * @since 2.0.0
          */
         public UIPluginActivationSnapshot build() {
-            if (plugins == null) throw new IllegalStateException("Missing required property: plugins");
-            if (inventory == null) throw new IllegalStateException("Missing required property: inventory");
-            if (warnings == null) throw new IllegalStateException("Missing required property: warnings");
-            if (context == null) throw new IllegalStateException("Missing required property: context");
-            if (fingerprint == null) throw new IllegalStateException("Missing required property: fingerprint");
-            return new UIPluginActivationSnapshot(plugins, inventory, warnings, context, fingerprint, repositoryLivePluginPaths, resolutionFailure);
+            return new UIPluginActivationSnapshot(WireJson.required(plugins, "plugins"), WireJson.required(inventory, "inventory"), WireJson.required(warnings, "warnings"),
+                    WireJson.required(context, "context"), WireJson.required(fingerprint, "fingerprint"), repositoryLivePluginPaths, resolutionFailure);
         }
     }
 }

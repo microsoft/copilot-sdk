@@ -77,8 +77,7 @@ public record ModelPolicy(
          * @since 2.0.0
          */
         public ModelPolicy build() {
-            if (state == null) throw new IllegalStateException("Missing required property: state");
-            return new ModelPolicy(state, terms);
+            return new ModelPolicy(WireJson.required(state, "state"), terms);
         }
     }
 }

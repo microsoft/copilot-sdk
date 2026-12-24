@@ -163,13 +163,10 @@ public record CanvasOpenParams(
          * @since 2.0.0
          */
         public CanvasOpenParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (extensionId == null) throw new IllegalStateException("Missing required property: extensionId");
-            if (canvasId == null) throw new IllegalStateException("Missing required property: canvasId");
-            if (instanceId == null) throw new IllegalStateException("Missing required property: instanceId");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence4 && input == null) $explicitNulls.add("input");
-            return new CanvasOpenParams(sessionId, extensionId, canvasId, instanceId, input, host, session, $explicitNulls);
+            return new CanvasOpenParams(WireJson.required(sessionId, "sessionId"), WireJson.required(extensionId, "extensionId"), WireJson.required(canvasId, "canvasId"),
+                    WireJson.required(instanceId, "instanceId"), input, host, session, $explicitNulls);
         }
     }
 

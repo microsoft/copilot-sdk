@@ -404,10 +404,6 @@ pub const SESSION_METHOD_PATHS: &[(&str, &[&str])] = &[
     ("session.eventLog.tail", &["eventLog", "tail"]),
     ("session.eventLog.evict", &["eventLog", "evict"]),
     (
-        "session.eventLog.resolveBinaryReferences",
-        &["eventLog", "resolveBinaryReferences"],
-    ),
-    (
         "session.eventLog.registerInterest",
         &["eventLog", "registerInterest"],
     ),
@@ -828,10 +824,6 @@ pub const SESSION_METHOD_PATHS: &[(&str, &[&str])] = &[
     (
         "session.skills.resources.remove",
         &["skills", "resources", "remove"],
-    ),
-    (
-        "session.skillsSource.getDiagnostics",
-        &["skillsSource", "getDiagnostics"],
     ),
     (
         "session.diagnostics.configure",
@@ -1322,18 +1314,6 @@ pub const SESSION_METHOD_PATHS: &[(&str, &[&str])] = &[
         &["history", "summarizeForHandoff"],
     ),
     ("session.history.clearContext", &["history", "clearContext"]),
-    (
-        "session.memoryPressure.respond",
-        &["memoryPressure", "respond"],
-    ),
-    (
-        "session.memoryPressure.finishCompaction",
-        &["memoryPressure", "finishCompaction"],
-    ),
-    (
-        "session.memoryPressure.reportRelief",
-        &["memoryPressure", "reportRelief"],
-    ),
     ("session.queue.pendingItems", &["queue", "pendingItems"]),
     ("session.queue.snapshot", &["queue", "snapshot"]),
     ("session.queue.moveItem", &["queue", "moveItem"]),
@@ -1734,13 +1714,6 @@ impl<'a> ClientRpc<'a> {
     /// `providers.*` sub-namespace.
     pub fn providers(&self) -> ClientRpcProviders<'a> {
         ClientRpcProviders {
-            client: self.client,
-        }
-    }
-
-    /// `providersSource.*` sub-namespace.
-    pub(crate) fn providers_source(&self) -> ClientRpcProvidersSource<'a> {
-        ClientRpcProvidersSource {
             client: self.client,
         }
     }
@@ -11804,40 +11777,6 @@ impl<'a> ClientRpcProvidersConfig<'a> {
     }
 }
 
-/// `providersSource.*` RPCs.
-#[derive(Clone, Copy)]
-pub(crate) struct ClientRpcProvidersSource<'a> {
-    pub(crate) client: &'a Client,
-}
-
-impl<'a> ClientRpcProvidersSource<'a> {
-    /// Forwards a saved-model addition over the original authenticated local attachment to its owning server. Requires private CLI-host admission and fails if that attachment is no longer active; never saves to the controller as a fallback.
-    ///
-    /// Wire method: `providersSource.addModel`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Saves through the exact authenticated local attachment that discovered a model.
-    ///
-    /// # Returns
-    ///
-    /// Result of adding a model to the saved provider configuration.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub(crate) async fn add_model(
-        &self,
-        params: AttachedProviderConfigurationAddModelRequest,
-    ) -> Result<SavedProviderConfigurationAddModelResult, Error> {
-        call_client(self.client, PROVIDERSSOURCE_ADDMODEL, params).await
-    }
-}
-
 /// `remote.*` RPCs.
 #[derive(Clone, Copy)]
 pub(crate) struct ClientRpcRemote<'a> {
@@ -17430,13 +17369,6 @@ impl<'a> SessionRpc<'a> {
         }
     }
 
-    /// `session.memoryPressure.*` sub-namespace.
-    pub(crate) fn memory_pressure(&self) -> SessionRpcMemoryPressure<'a> {
-        SessionRpcMemoryPressure {
-            session: self.session,
-        }
-    }
-
     /// `session.metadata.*` sub-namespace.
     pub fn metadata(&self) -> SessionRpcMetadata<'a> {
         SessionRpcMetadata {
@@ -17580,13 +17512,6 @@ impl<'a> SessionRpc<'a> {
     /// `session.skills.*` sub-namespace.
     pub fn skills(&self) -> SessionRpcSkills<'a> {
         SessionRpcSkills {
-            session: self.session,
-        }
-    }
-
-    /// `session.skillsSource.*` sub-namespace.
-    pub(crate) fn skills_source(&self) -> SessionRpcSkillsSource<'a> {
-        SessionRpcSkillsSource {
             session: self.session,
         }
     }
@@ -20140,37 +20065,6 @@ impl<'a> SessionRpcEventLog<'a> {
         call_session(self.session, SESSION_EVENTLOG_EVICT, EmptyParams {})
             .await
             .map(|_: serde::de::IgnoredAny| ())
-    }
-
-    /// Resolves the binary-asset references in one session event payload to inline data, from the session's asset registry. A user message's blob attachments regain their data, and its file attachments lose internal asset metadata. The result omits the payload when the event carries no reference.
-    ///
-    /// Wire method: `session.eventLog.resolveBinaryReferences`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Type and payload of a session event whose binary-asset references to resolve.
-    ///
-    /// # Returns
-    ///
-    /// Event payload with its binary-asset references resolved to inline data.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub(crate) async fn resolve_binary_references(
-        &self,
-        params: EventLogResolveBinaryReferencesRequest,
-    ) -> Result<EventLogResolveBinaryReferencesResult, Error> {
-        call_session(
-            self.session,
-            SESSION_EVENTLOG_RESOLVEBINARYREFERENCES,
-            params,
-        )
-        .await
     }
 
     /// Registers consumer interest in an event type for runtime gating purposes.
@@ -23747,95 +23641,6 @@ impl<'a> SessionRpcMemory<'a> {
         params: SessionMemoryImportRecordParams,
     ) -> Result<MemoryImportRecordResult, Error> {
         call_session(self.session, SESSION_MEMORY_IMPORTRECORD, params).await
-    }
-}
-
-/// `session.memoryPressure.*` RPCs.
-#[derive(Clone, Copy)]
-pub(crate) struct SessionRpcMemoryPressure<'a> {
-    pub(crate) session: &'a dyn SessionRpcTarget,
-}
-
-impl<'a> SessionRpcMemoryPressure<'a> {
-    /// Decides whether host memory pressure that the host's own relief did not clear warrants an emergency compaction of this session. Retires delivered idle agents first, then applies the session's compaction eligibility and cooldown and the process-wide gate that admits one emergency compaction at a time. A returned attempt holds the gate until the host reports it with `memoryPressure.finishCompaction`. Requires the trusted in-process CLI host.
-    ///
-    /// Wire method: `session.memoryPressure.respond`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Host heap reading for a memory-pressure response that host relief did not clear.
-    ///
-    /// # Returns
-    ///
-    /// The runtime's decision for a memory-pressure response.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub(crate) async fn respond(
-        &self,
-        params: SessionMemoryPressureRespondParams,
-    ) -> Result<MemoryPressureRespondResult, Error> {
-        call_session(self.session, SESSION_MEMORYPRESSURE_RESPOND, params).await
-    }
-
-    /// Records how an emergency compaction attempt from `memoryPressure.respond` ended, releases the process-wide gate, and reports the outcome to telemetry. Requires the trusted in-process CLI host.
-    ///
-    /// Wire method: `session.memoryPressure.finishCompaction`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Outcome of an emergency compaction attempt that `memoryPressure.respond` started.
-    ///
-    /// # Returns
-    ///
-    /// Result of finishing an emergency compaction attempt.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub(crate) async fn finish_compaction(
-        &self,
-        params: SessionMemoryPressureFinishCompactionParams,
-    ) -> Result<MemoryPressureFinishCompactionResult, Error> {
-        call_session(
-            self.session,
-            SESSION_MEMORYPRESSURE_FINISHCOMPACTION,
-            params,
-        )
-        .await
-    }
-
-    /// Reports to telemetry a memory-pressure response that the host ended before it called `memoryPressure.respond`. Repeated outcomes are thinned. Requires the trusted in-process CLI host.
-    ///
-    /// Wire method: `session.memoryPressure.reportRelief`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - A memory-pressure response that the host ended before it asked for a runtime decision.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub(crate) async fn report_relief(
-        &self,
-        params: SessionMemoryPressureReportReliefParams,
-    ) -> Result<(), Error> {
-        call_session(self.session, SESSION_MEMORYPRESSURE_REPORTRELIEF, params)
-            .await
-            .map(|_: serde::de::IgnoredAny| ())
     }
 }
 
@@ -29644,40 +29449,6 @@ impl<'a> SessionRpcSkillsResources<'a> {
         params: SessionSkillResourceRemoveRequest,
     ) -> Result<SkillResourceRemoveResult, Error> {
         call_session(self.session, SESSION_SKILLS_RESOURCES_REMOVE, params).await
-    }
-}
-
-/// `session.skillsSource.*` RPCs.
-#[derive(Clone, Copy)]
-pub(crate) struct SessionRpcSkillsSource<'a> {
-    pub(crate) session: &'a dyn SessionRpcTarget,
-}
-
-impl<'a> SessionRpcSkillsSource<'a> {
-    /// Reads skill diagnostics from the original authenticated local attachment without reloading definitions.
-    ///
-    /// Wire method: `session.skillsSource.getDiagnostics`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Reads skill diagnostics through the original authenticated local attachment.
-    ///
-    /// # Returns
-    ///
-    /// Diagnostics from reloading skill definitions, with warnings and errors as separate lists.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
-    pub(crate) async fn get_diagnostics(
-        &self,
-        params: SessionSkillsSourceGetDiagnosticsParams,
-    ) -> Result<SkillsLoadDiagnostics, Error> {
-        call_session(self.session, SESSION_SKILLSSOURCE_GETDIAGNOSTICS, params).await
     }
 }
 

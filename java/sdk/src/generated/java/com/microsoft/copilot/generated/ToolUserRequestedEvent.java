@@ -108,11 +108,9 @@ public final class ToolUserRequestedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public ToolUserRequestedEventData build() {
-                if (toolCallId == null) throw new IllegalStateException("Missing required property: toolCallId");
-                if (toolName == null) throw new IllegalStateException("Missing required property: toolName");
                 java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
                 if ($presence2 && arguments == null) $explicitNulls.add("arguments");
-                return new ToolUserRequestedEventData(toolCallId, toolName, arguments, $explicitNulls);
+                return new ToolUserRequestedEventData(WireJson.required(toolCallId, "toolCallId"), WireJson.required(toolName, "toolName"), arguments, $explicitNulls);
             }
         }
 

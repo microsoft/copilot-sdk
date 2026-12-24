@@ -253,17 +253,9 @@ them. Omitted when the plugin declares none. */
              * @since 2.0.0
              */
             public InstallationReviewPluginReview build() {
-                if (name == null) throw new IllegalStateException("Missing required property: name");
-                if (catalogue == null) throw new IllegalStateException("Missing required property: catalogue");
-                if (source == null) throw new IllegalStateException("Missing required property: source");
-                if (target == null) throw new IllegalStateException("Missing required property: target");
-                if (installsDisabled == null) throw new IllegalStateException("Missing required property: installsDisabled");
-                if (files == null) throw new IllegalStateException("Missing required property: files");
-                if (totalBytes == null) throw new IllegalStateException("Missing required property: totalBytes");
-                if (manifestPath == null) throw new IllegalStateException("Missing required property: manifestPath");
-                if (manifestContent == null) throw new IllegalStateException("Missing required property: manifestContent");
-                if (action == null) throw new IllegalStateException("Missing required property: action");
-                return new InstallationReviewPluginReview(name, description, version, catalogue, source, target, installsDisabled, files, totalBytes, manifestPath, manifestContent, mcpServers, action);
+                return new InstallationReviewPluginReview(WireJson.required(name, "name"), description, version, WireJson.required(catalogue, "catalogue"), WireJson.required(source, "source"),
+                        WireJson.required(target, "target"), WireJson.required(installsDisabled, "installsDisabled"), WireJson.required(files, "files"), WireJson.required(totalBytes, "totalBytes"),
+                        WireJson.required(manifestPath, "manifestPath"), WireJson.required(manifestContent, "manifestContent"), mcpServers, WireJson.required(action, "action"));
             }
         }
     }
@@ -301,9 +293,8 @@ them. Omitted when the plugin declares none. */
          * @since 2.0.0
          */
         public InstallationReviewPlugin build() {
-            if (review == null) throw new IllegalStateException("Missing required property: review");
             InstallationReviewPlugin instance = new InstallationReviewPlugin();
-            instance.setReview(review);
+            instance.setReview(WireJson.required(review, "review"));
             return instance;
         }
     }

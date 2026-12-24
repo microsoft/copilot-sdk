@@ -80,9 +80,7 @@ public record SessionsStopRemoteControlResult(
          * @since 2.0.0
          */
         public SessionsStopRemoteControlResult build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (stopped == null) throw new IllegalStateException("Missing required property: stopped");
-            return new SessionsStopRemoteControlResult(status, stopped);
+            return new SessionsStopRemoteControlResult(WireJson.required(status, "status"), WireJson.required(stopped, "stopped"));
         }
     }
 }

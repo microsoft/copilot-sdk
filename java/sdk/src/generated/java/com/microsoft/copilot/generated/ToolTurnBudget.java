@@ -72,9 +72,7 @@ public record ToolTurnBudget(
          * @since 2.0.0
          */
         public ToolTurnBudget build() {
-            if (limit == null) throw new IllegalStateException("Missing required property: limit");
-            if (used == null) throw new IllegalStateException("Missing required property: used");
-            return new ToolTurnBudget(limit, used);
+            return new ToolTurnBudget(WireJson.required(limit, "limit"), WireJson.required(used, "used"));
         }
     }
 }

@@ -69,8 +69,7 @@ public record ConnectorsListParams(
          * @since 2.0.0
          */
         public ConnectorsListParams build() {
-            if (accountId == null) throw new IllegalStateException("Missing required property: accountId");
-            return new ConnectorsListParams(accountId);
+            return new ConnectorsListParams(WireJson.required(accountId, "accountId"));
         }
     }
 }

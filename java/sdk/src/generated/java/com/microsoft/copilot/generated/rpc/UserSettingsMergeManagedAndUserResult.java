@@ -66,8 +66,7 @@ record UserSettingsMergeManagedAndUserResult(
          * @since 2.0.0
          */
         public UserSettingsMergeManagedAndUserResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: settingsJson");
-            return new UserSettingsMergeManagedAndUserResult(settingsJson);
+            return new UserSettingsMergeManagedAndUserResult(WireJson.required(settingsJson, "settingsJson", $presence0));
         }
     }
 }

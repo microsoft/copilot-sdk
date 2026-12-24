@@ -99,8 +99,7 @@ public record SessionMcpOauthProbeParams(
          * @since 2.0.0
          */
         public SessionMcpOauthProbeParams build() {
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-            return new SessionMcpOauthProbeParams(sessionId, expectedInstallationId, serverName);
+            return new SessionMcpOauthProbeParams(sessionId, expectedInstallationId, WireJson.required(serverName, "serverName"));
         }
     }
 }

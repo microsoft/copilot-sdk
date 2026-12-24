@@ -95,9 +95,7 @@ record SandboxConsumeOnboardingParams(
          * @since 2.0.0
          */
         public SandboxConsumeOnboardingParams build() {
-            if (homeDirectory == null) throw new IllegalStateException("Missing required property: homeDirectory");
-            if (environment == null) throw new IllegalStateException("Missing required property: environment");
-            return new SandboxConsumeOnboardingParams(configDir, homeDirectory, environment);
+            return new SandboxConsumeOnboardingParams(configDir, WireJson.required(homeDirectory, "homeDirectory"), WireJson.required(environment, "environment"));
         }
     }
 }

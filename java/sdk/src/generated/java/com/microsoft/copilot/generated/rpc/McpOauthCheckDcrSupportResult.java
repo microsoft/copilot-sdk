@@ -85,8 +85,7 @@ record McpOauthCheckDcrSupportResult(
          * @since 2.0.0
          */
         public McpOauthCheckDcrSupportResult build() {
-            if (supportsDcr == null) throw new IllegalStateException("Missing required property: supportsDcr");
-            return new McpOauthCheckDcrSupportResult(supportsDcr, authorizationServerUrl);
+            return new McpOauthCheckDcrSupportResult(WireJson.required(supportsDcr, "supportsDcr"), authorizationServerUrl);
         }
     }
 }

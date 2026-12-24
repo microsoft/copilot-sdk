@@ -87,11 +87,9 @@ public final class McpPlanInstallResultCatalogUnavailableError extends McpPlanIn
          * @since 2.0.0
          */
         public McpPlanInstallResultCatalogUnavailableError build() {
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             McpPlanInstallResultCatalogUnavailableError instance = new McpPlanInstallResultCatalogUnavailableError();
-            instance.setReason(reason);
-            instance.setMessage(message);
+            instance.setReason(WireJson.required(reason, "reason"));
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

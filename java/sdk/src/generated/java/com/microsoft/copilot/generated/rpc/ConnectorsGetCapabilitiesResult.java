@@ -114,11 +114,8 @@ public record ConnectorsGetCapabilitiesResult(
          * @since 2.0.0
          */
         public ConnectorsGetCapabilitiesResult build() {
-            if (apiVersion == null) throw new IllegalStateException("Missing required property: apiVersion");
-            if (availability == null) throw new IllegalStateException("Missing required property: availability");
-            if (opaqueAccountSelection == null) throw new IllegalStateException("Missing required property: opaqueAccountSelection");
-            if (conditionalCache == null) throw new IllegalStateException("Missing required property: conditionalCache");
-            return new ConnectorsGetCapabilitiesResult(apiVersion, availability, opaqueAccountSelection, conditionalCache);
+            return new ConnectorsGetCapabilitiesResult(WireJson.required(apiVersion, "apiVersion"), WireJson.required(availability, "availability"),
+                    WireJson.required(opaqueAccountSelection, "opaqueAccountSelection"), WireJson.required(conditionalCache, "conditionalCache"));
         }
     }
 }

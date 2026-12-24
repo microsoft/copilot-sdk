@@ -111,12 +111,10 @@ record PluginsResolveActivationResult(
          * @since 2.0.0
          */
         public PluginsResolveActivationResult build() {
-            if (workingDirectory == null) throw new IllegalStateException("Missing required property: workingDirectory");
-            if (trusted == null) throw new IllegalStateException("Missing required property: trusted");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && workspaceRoot == null) $explicitNulls.add("workspaceRoot");
             if ($presence3 && snapshot == null) $explicitNulls.add("snapshot");
-            return new PluginsResolveActivationResult(workingDirectory, workspaceRoot, trusted, snapshot, $explicitNulls);
+            return new PluginsResolveActivationResult(WireJson.required(workingDirectory, "workingDirectory"), workspaceRoot, WireJson.required(trusted, "trusted"), snapshot, $explicitNulls);
         }
     }
 

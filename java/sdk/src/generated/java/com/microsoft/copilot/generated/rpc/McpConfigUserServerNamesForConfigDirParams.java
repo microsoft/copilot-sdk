@@ -66,8 +66,7 @@ record McpConfigUserServerNamesForConfigDirParams(
          * @since 2.0.0
          */
         public McpConfigUserServerNamesForConfigDirParams build() {
-            if (configDir == null) throw new IllegalStateException("Missing required property: configDir");
-            return new McpConfigUserServerNamesForConfigDirParams(configDir);
+            return new McpConfigUserServerNamesForConfigDirParams(WireJson.required(configDir, "configDir"));
         }
     }
 }

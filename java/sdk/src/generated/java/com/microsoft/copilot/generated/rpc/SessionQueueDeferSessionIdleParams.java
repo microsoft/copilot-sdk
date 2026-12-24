@@ -84,8 +84,7 @@ record SessionQueueDeferSessionIdleParams(
          * @since 2.0.0
          */
         public SessionQueueDeferSessionIdleParams build() {
-            if (aborted == null) throw new IllegalStateException("Missing required property: aborted");
-            return new SessionQueueDeferSessionIdleParams(sessionId, aborted);
+            return new SessionQueueDeferSessionIdleParams(sessionId, WireJson.required(aborted, "aborted"));
         }
     }
 }

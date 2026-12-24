@@ -935,8 +935,14 @@ public final class ModelCallFailureEvent extends SessionEvent {
              * @since 2.0.0
              */
             public ModelCallFailureEventData build() {
-                if (source == null) throw new IllegalStateException("Missing required property: source");
-                return new ModelCallFailureEventData(model, parentToolCallId, initiator, apiCallId, providerCallId, serviceRequestId, instructionUpdateDeliveryId, instructionUpdateLatestEventId, rte, statusCode, durationMs, apiEndpoint, transport, inferenceGateway, failureKind, transportErrorKind, transportErrorPhase, transportErrorOrigin, transportProtocolReason, transportFailureClass, transportFailureOperation, transportNetworkErrorCode, transportConnectStage, requestBodyBytes, requestBodyWireBytes, requestBodyEncoding, requestBodyCompressionFallback, requestBodyCompressionFallbackFrom, requestBodyCompressionRejectedStatus, retryAttempt, incompleteStreamReason, streamDoneReceived, websocketFallbackReason, websocketFallbackAfterMs, websocketFallbackErrorKind, websocketFallbackStatusCode, websocketFallbackCloseCode, websocketFallbackReconnectAttempted, websocketFallbackStartedThisCall, websocketAttemptDisposition, websocketConnectionReused, websocketSawResponseCreated, websocketStreamedToConsumer, maxPromptTokens, maxOutputTokens, isByok, byokKind, modelProvider, providerType, isAuto, reasoningEffort, interactionType, source, errorMessage, badRequestKind, errorCode, errorType, productStateError, quota, quotaSnapshots, requestFingerprint, fusion);
+                return new ModelCallFailureEventData(model, parentToolCallId, initiator, apiCallId, providerCallId, serviceRequestId, instructionUpdateDeliveryId, instructionUpdateLatestEventId, rte,
+                        statusCode, durationMs, apiEndpoint, transport, inferenceGateway, failureKind, transportErrorKind, transportErrorPhase, transportErrorOrigin, transportProtocolReason,
+                        transportFailureClass, transportFailureOperation, transportNetworkErrorCode, transportConnectStage, requestBodyBytes, requestBodyWireBytes, requestBodyEncoding,
+                        requestBodyCompressionFallback, requestBodyCompressionFallbackFrom, requestBodyCompressionRejectedStatus, retryAttempt, incompleteStreamReason, streamDoneReceived,
+                        websocketFallbackReason, websocketFallbackAfterMs, websocketFallbackErrorKind, websocketFallbackStatusCode, websocketFallbackCloseCode, websocketFallbackReconnectAttempted,
+                        websocketFallbackStartedThisCall, websocketAttemptDisposition, websocketConnectionReused, websocketSawResponseCreated, websocketStreamedToConsumer, maxPromptTokens,
+                        maxOutputTokens, isByok, byokKind, modelProvider, providerType, isAuto, reasoningEffort, interactionType, WireJson.required(source, "source"), errorMessage, badRequestKind,
+                        errorCode, errorType, productStateError, quota, quotaSnapshots, requestFingerprint, fusion);
             }
         }
     }

@@ -190,11 +190,8 @@ public record ScheduleEntry(
          * @since 2.0.0
          */
         public ScheduleEntry build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (prompt == null) throw new IllegalStateException("Missing required property: prompt");
-            if (recurring == null) throw new IllegalStateException("Missing required property: recurring");
-            if (nextRunAt == null) throw new IllegalStateException("Missing required property: nextRunAt");
-            return new ScheduleEntry(id, intervalMs, cron, tz, at, prompt, recurring, selfPaced, displayPrompt, nextRunAt);
+            return new ScheduleEntry(WireJson.required(id, "id"), intervalMs, cron, tz, at, WireJson.required(prompt, "prompt"), WireJson.required(recurring, "recurring"), selfPaced, displayPrompt,
+                    WireJson.required(nextRunAt, "nextRunAt"));
         }
     }
 }

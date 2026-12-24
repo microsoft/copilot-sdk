@@ -361,11 +361,11 @@ public final class ToolExecutionCompleteEvent extends SessionEvent {
              * @since 2.0.0
              */
             public ToolExecutionCompleteEventData build() {
-                if (toolCallId == null) throw new IllegalStateException("Missing required property: toolCallId");
-                if (success == null) throw new IllegalStateException("Missing required property: success");
                 java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
                 if ($presence6 && mcpMeta == null) $explicitNulls.add("mcpMeta");
-                return new ToolExecutionCompleteEventData(causalDependencies, programToolCallId, toolCallId, success, model, toolUsage, mcpMeta, interactionId, rte, isUserRequested, result, error, toolTelemetry, turnId, toolDescription, sandboxed, sandboxEnforcement, shellExecution, fileEdits, fusion, $explicitNulls);
+                return new ToolExecutionCompleteEventData(causalDependencies, programToolCallId, WireJson.required(toolCallId, "toolCallId"), WireJson.required(success, "success"), model, toolUsage,
+                        mcpMeta, interactionId, rte, isUserRequested, result, error, toolTelemetry, turnId, toolDescription, sandboxed, sandboxEnforcement, shellExecution, fileEdits, fusion,
+                        $explicitNulls);
             }
         }
 

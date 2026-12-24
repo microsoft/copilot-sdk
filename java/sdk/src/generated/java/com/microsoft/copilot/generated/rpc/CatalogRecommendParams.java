@@ -108,11 +108,8 @@ public record CatalogRecommendParams(
          * @since 2.0.0
          */
         public CatalogRecommendParams build() {
-            if (contract == null) throw new IllegalStateException("Missing required property: contract");
-            if (policySessionId == null) throw new IllegalStateException("Missing required property: policySessionId");
-            if (query == null) throw new IllegalStateException("Missing required property: query");
-            if (product == null) throw new IllegalStateException("Missing required property: product");
-            return new CatalogRecommendParams(contract, policySessionId, query, product);
+            return new CatalogRecommendParams(WireJson.required(contract, "contract"), WireJson.required(policySessionId, "policySessionId"), WireJson.required(query, "query"),
+                    WireJson.required(product, "product"));
         }
     }
 }

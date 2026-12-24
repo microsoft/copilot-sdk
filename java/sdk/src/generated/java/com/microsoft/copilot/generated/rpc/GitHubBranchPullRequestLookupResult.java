@@ -81,10 +81,9 @@ record GitHubBranchPullRequestLookupResult(
          * @since 2.0.0
          */
         public GitHubBranchPullRequestLookupResult build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && pullRequest == null) $explicitNulls.add("pullRequest");
-            return new GitHubBranchPullRequestLookupResult(status, pullRequest, $explicitNulls);
+            return new GitHubBranchPullRequestLookupResult(WireJson.required(status, "status"), pullRequest, $explicitNulls);
         }
     }
 

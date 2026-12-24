@@ -12,13 +12,7 @@ use crate::{Client, Error, Result};
 
 /// Asks decision models questions about shared context. Obtain one with
 /// [`Client::decisions`].
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Clone, Copy)]
 pub struct ClientDecisions<'a> {
     pub(crate) client: &'a Client,

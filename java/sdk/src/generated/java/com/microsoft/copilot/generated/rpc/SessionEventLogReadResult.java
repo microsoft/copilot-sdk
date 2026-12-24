@@ -110,11 +110,8 @@ public record SessionEventLogReadResult(
          * @since 2.0.0
          */
         public SessionEventLogReadResult build() {
-            if (events == null) throw new IllegalStateException("Missing required property: events");
-            if (cursor == null) throw new IllegalStateException("Missing required property: cursor");
-            if (hasMore == null) throw new IllegalStateException("Missing required property: hasMore");
-            if (cursorStatus == null) throw new IllegalStateException("Missing required property: cursorStatus");
-            return new SessionEventLogReadResult(events, cursor, hasMore, cursorStatus);
+            return new SessionEventLogReadResult(WireJson.required(events, "events"), WireJson.required(cursor, "cursor"), WireJson.required(hasMore, "hasMore"),
+                    WireJson.required(cursorStatus, "cursorStatus"));
         }
     }
 }

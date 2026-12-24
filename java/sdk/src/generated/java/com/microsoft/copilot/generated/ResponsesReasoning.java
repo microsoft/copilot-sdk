@@ -91,10 +91,7 @@ public record ResponsesReasoning(
          * @since 2.0.0
          */
         public ResponsesReasoning build() {
-            if (model == null) throw new IllegalStateException("Missing required property: model");
-            if (initialEffort == null) throw new IllegalStateException("Missing required property: initialEffort");
-            if (effort == null) throw new IllegalStateException("Missing required property: effort");
-            return new ResponsesReasoning(model, initialEffort, effort);
+            return new ResponsesReasoning(WireJson.required(model, "model"), WireJson.required(initialEffort, "initialEffort"), WireJson.required(effort, "effort"));
         }
     }
 }

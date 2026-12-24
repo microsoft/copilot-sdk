@@ -66,8 +66,7 @@ public record SessionPermissionsPathsUpdatePrimaryResult(
          * @since 2.0.0
          */
         public SessionPermissionsPathsUpdatePrimaryResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new SessionPermissionsPathsUpdatePrimaryResult(success);
+            return new SessionPermissionsPathsUpdatePrimaryResult(WireJson.required(success, "success"));
         }
     }
 }

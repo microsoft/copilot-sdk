@@ -106,9 +106,8 @@ public final class SlashCommandInvocationResultAddTimelineEntry extends SlashCom
          * @since 2.0.0
          */
         public SlashCommandInvocationResultAddTimelineEntry build() {
-            if (entry == null) throw new IllegalStateException("Missing required property: entry");
             SlashCommandInvocationResultAddTimelineEntry instance = new SlashCommandInvocationResultAddTimelineEntry();
-            instance.setEntry(entry);
+            instance.setEntry(WireJson.required(entry, "entry"));
             instance.setPrefillInput(prefillInput);
             instance.setRuntimeSettingsChanged(runtimeSettingsChanged);
             return instance;

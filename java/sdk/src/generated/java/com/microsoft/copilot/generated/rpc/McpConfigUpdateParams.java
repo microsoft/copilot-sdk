@@ -83,9 +83,7 @@ public record McpConfigUpdateParams(
          * @since 2.0.0
          */
         public McpConfigUpdateParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (!$presence1) throw new IllegalStateException("Missing required property: config");
-            return new McpConfigUpdateParams(name, config);
+            return new McpConfigUpdateParams(WireJson.required(name, "name"), WireJson.required(config, "config", $presence1));
         }
     }
 }

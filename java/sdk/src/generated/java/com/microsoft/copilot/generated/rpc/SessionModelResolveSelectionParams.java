@@ -250,12 +250,9 @@ record SessionModelResolveSelectionParams(
          * @since 2.0.0
          */
         public SessionModelResolveSelectionParams build() {
-            if (autoAvailable == null) throw new IllegalStateException("Missing required property: autoAvailable");
-            if (current == null) throw new IllegalStateException("Missing required property: current");
-            if (settings == null) throw new IllegalStateException("Missing required property: settings");
-            if (gptDefaultEnabled == null) throw new IllegalStateException("Missing required property: gptDefaultEnabled");
-            if (environment == null) throw new IllegalStateException("Missing required property: environment");
-            return new SessionModelResolveSelectionParams(sessionId, cliModel, models, providerContextId, isStaff, autoAvailable, current, settings, gptDefaultEnabled, sessionModelOverride, providerDiscoveredModelIds, managedModelDefaultMode, environment);
+            return new SessionModelResolveSelectionParams(sessionId, cliModel, models, providerContextId, isStaff, WireJson.required(autoAvailable, "autoAvailable"),
+                    WireJson.required(current, "current"), WireJson.required(settings, "settings"), WireJson.required(gptDefaultEnabled, "gptDefaultEnabled"), sessionModelOverride,
+                    providerDiscoveredModelIds, managedModelDefaultMode, WireJson.required(environment, "environment"));
         }
     }
 }

@@ -80,9 +80,7 @@ public record SessionsTransferRemoteControlResult(
          * @since 2.0.0
          */
         public SessionsTransferRemoteControlResult build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (transferred == null) throw new IllegalStateException("Missing required property: transferred");
-            return new SessionsTransferRemoteControlResult(status, transferred);
+            return new SessionsTransferRemoteControlResult(WireJson.required(status, "status"), WireJson.required(transferred, "transferred"));
         }
     }
 }

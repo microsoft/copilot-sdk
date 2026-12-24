@@ -63,8 +63,7 @@ record QueueEnqueueResumePendingResult(
          * @since 2.0.0
          */
         public QueueEnqueueResumePendingResult build() {
-            if (queued == null) throw new IllegalStateException("Missing required property: queued");
-            return new QueueEnqueueResumePendingResult(queued);
+            return new QueueEnqueueResumePendingResult(WireJson.required(queued, "queued"));
         }
     }
 }

@@ -84,8 +84,7 @@ public record SessionWorkspacesStatFileParams(
          * @since 2.0.0
          */
         public SessionWorkspacesStatFileParams build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            return new SessionWorkspacesStatFileParams(sessionId, path);
+            return new SessionWorkspacesStatFileParams(sessionId, WireJson.required(path, "path"));
         }
     }
 }

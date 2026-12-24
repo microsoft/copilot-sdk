@@ -84,8 +84,7 @@ record SessionReleaseViewParams(
          * @since 2.0.0
          */
         public SessionReleaseViewParams build() {
-            if (retentionId == null) throw new IllegalStateException("Missing required property: retentionId");
-            return new SessionReleaseViewParams(sessionId, retentionId);
+            return new SessionReleaseViewParams(sessionId, WireJson.required(retentionId, "retentionId"));
         }
     }
 }

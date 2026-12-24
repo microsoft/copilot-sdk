@@ -84,8 +84,7 @@ public record SessionPlanUpdateParams(
          * @since 2.0.0
          */
         public SessionPlanUpdateParams build() {
-            if (content == null) throw new IllegalStateException("Missing required property: content");
-            return new SessionPlanUpdateParams(sessionId, content);
+            return new SessionPlanUpdateParams(sessionId, WireJson.required(content, "content"));
         }
     }
 }

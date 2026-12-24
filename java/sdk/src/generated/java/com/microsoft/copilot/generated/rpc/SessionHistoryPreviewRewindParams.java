@@ -84,8 +84,7 @@ public record SessionHistoryPreviewRewindParams(
          * @since 2.0.0
          */
         public SessionHistoryPreviewRewindParams build() {
-            if (eventId == null) throw new IllegalStateException("Missing required property: eventId");
-            return new SessionHistoryPreviewRewindParams(sessionId, eventId);
+            return new SessionHistoryPreviewRewindParams(sessionId, WireJson.required(eventId, "eventId"));
         }
     }
 }

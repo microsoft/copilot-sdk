@@ -335,10 +335,9 @@ public record Model(
          * @since 2.0.0
          */
         public Model build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (capabilities == null) throw new IllegalStateException("Missing required property: capabilities");
-            return new Model(id, name, capabilities, metadata, vendor, policy, billing, supportedReasoningEfforts, defaultReasoningEffort, supportedContextTiers, supportedServiceTiers, modelPickerCategory, modelPickerPriceCategory, warningText, infoMessages, warningMessages, provider, customModel, utility, issues);
+            return new Model(WireJson.required(id, "id"), WireJson.required(name, "name"), WireJson.required(capabilities, "capabilities"), metadata, vendor, policy, billing,
+                    supportedReasoningEfforts, defaultReasoningEffort, supportedContextTiers, supportedServiceTiers, modelPickerCategory, modelPickerPriceCategory, warningText, infoMessages,
+                    warningMessages, provider, customModel, utility, issues);
         }
     }
 }

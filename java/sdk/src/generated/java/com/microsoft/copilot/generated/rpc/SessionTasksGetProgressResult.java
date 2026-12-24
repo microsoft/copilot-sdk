@@ -69,8 +69,7 @@ public record SessionTasksGetProgressResult(
          * @since 2.0.0
          */
         public SessionTasksGetProgressResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: progress");
-            return new SessionTasksGetProgressResult(progress);
+            return new SessionTasksGetProgressResult(WireJson.required(progress, "progress", $presence0));
         }
     }
 }

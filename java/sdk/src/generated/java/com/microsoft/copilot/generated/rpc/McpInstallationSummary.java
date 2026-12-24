@@ -147,12 +147,8 @@ public record McpInstallationSummary(
          * @since 2.0.0
          */
         public McpInstallationSummary build() {
-            if (installationId == null) throw new IllegalStateException("Missing required property: installationId");
-            if (operationId == null) throw new IllegalStateException("Missing required property: operationId");
-            if (identity == null) throw new IllegalStateException("Missing required property: identity");
-            if (choiceId == null) throw new IllegalStateException("Missing required property: choiceId");
-            if (state == null) throw new IllegalStateException("Missing required property: state");
-            return new McpInstallationSummary(installationId, operationId, identity, choiceId, state, catalogue, installedAt);
+            return new McpInstallationSummary(WireJson.required(installationId, "installationId"), WireJson.required(operationId, "operationId"), WireJson.required(identity, "identity"),
+                    WireJson.required(choiceId, "choiceId"), WireJson.required(state, "state"), catalogue, installedAt);
         }
     }
 }

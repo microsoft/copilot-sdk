@@ -109,11 +109,9 @@ public record HistoryImportToolInvocation(
          * @since 2.0.0
          */
         public HistoryImportToolInvocation build() {
-            if (toolCallId == null) throw new IllegalStateException("Missing required property: toolCallId");
-            if (toolName == null) throw new IllegalStateException("Missing required property: toolName");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && arguments == null) $explicitNulls.add("arguments");
-            return new HistoryImportToolInvocation(toolCallId, toolName, arguments, turnId, $explicitNulls);
+            return new HistoryImportToolInvocation(WireJson.required(toolCallId, "toolCallId"), WireJson.required(toolName, "toolName"), arguments, turnId, $explicitNulls);
         }
     }
 

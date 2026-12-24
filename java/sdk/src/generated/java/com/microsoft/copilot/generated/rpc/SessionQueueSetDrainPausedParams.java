@@ -84,8 +84,7 @@ public record SessionQueueSetDrainPausedParams(
          * @since 2.0.0
          */
         public SessionQueueSetDrainPausedParams build() {
-            if (paused == null) throw new IllegalStateException("Missing required property: paused");
-            return new SessionQueueSetDrainPausedParams(sessionId, paused);
+            return new SessionQueueSetDrainPausedParams(sessionId, WireJson.required(paused, "paused"));
         }
     }
 }

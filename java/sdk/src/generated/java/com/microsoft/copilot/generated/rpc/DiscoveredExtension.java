@@ -148,12 +148,8 @@ public record DiscoveredExtension(
          * @since 2.0.0
          */
         public DiscoveredExtension build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            return new DiscoveredExtension(id, name, path, source, enabled, plugin, declaredCanvases);
+            return new DiscoveredExtension(WireJson.required(id, "id"), WireJson.required(name, "name"), WireJson.required(path, "path"), WireJson.required(source, "source"),
+                    WireJson.required(enabled, "enabled"), plugin, declaredCanvases);
         }
     }
 }

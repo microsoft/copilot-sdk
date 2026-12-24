@@ -94,8 +94,7 @@ public record SessionMcpExecuteSamplingResult(
          * @since 2.0.0
          */
         public SessionMcpExecuteSamplingResult build() {
-            if (action == null) throw new IllegalStateException("Missing required property: action");
-            return new SessionMcpExecuteSamplingResult(action, result, error);
+            return new SessionMcpExecuteSamplingResult(WireJson.required(action, "action"), result, error);
         }
     }
 }

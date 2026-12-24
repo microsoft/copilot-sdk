@@ -116,11 +116,8 @@ public record HostPublicIdentity(
          * @since 2.0.0
          */
         public HostPublicIdentity build() {
-            if (computeId == null) throw new IllegalStateException("Missing required property: computeId");
-            if (generation == null) throw new IllegalStateException("Missing required property: generation");
-            if (address == null) throw new IllegalStateException("Missing required property: address");
-            if (encryptionKeys == null) throw new IllegalStateException("Missing required property: encryptionKeys");
-            return new HostPublicIdentity(computeId, generation, address, encryptionKeys);
+            return new HostPublicIdentity(WireJson.required(computeId, "computeId"), WireJson.required(generation, "generation"), WireJson.required(address, "address"),
+                    WireJson.required(encryptionKeys, "encryptionKeys"));
         }
     }
 }

@@ -340,20 +340,15 @@ public record SessionUiSnapshotResult(
          * @since 2.0.0
          */
         public SessionUiSnapshotResult build() {
-            if (startupPrompts == null) throw new IllegalStateException("Missing required property: startupPrompts");
-            if (pendingUserInputRequests == null) throw new IllegalStateException("Missing required property: pendingUserInputRequests");
-            if (pendingElicitationRequests == null) throw new IllegalStateException("Missing required property: pendingElicitationRequests");
-            if (pendingExitPlanModeRequests == null) throw new IllegalStateException("Missing required property: pendingExitPlanModeRequests");
-            if (serviceTasks == null) throw new IllegalStateException("Missing required property: serviceTasks");
-            if (initializingServiceCount == null) throw new IllegalStateException("Missing required property: initializingServiceCount");
-            if (sidekickBackgroundTasks == null) throw new IllegalStateException("Missing required property: sidekickBackgroundTasks");
-            if (agentTurnActive == null) throw new IllegalStateException("Missing required property: agentTurnActive");
-            if (processing == null) throw new IllegalStateException("Missing required property: processing");
-            if (supportsMcpApps == null) throw new IllegalStateException("Missing required property: supportsMcpApps");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence18 && pluginActivationSnapshot == null) $explicitNulls.add("pluginActivationSnapshot");
             if ($presence19 && pluginActivationPolicy == null) $explicitNulls.add("pluginActivationPolicy");
-            return new SessionUiSnapshotResult(metadata, startupPrompts, hasPendingRepoHooks, repoHookRoots, pendingUserInputRequests, pendingElicitationRequests, pendingExitPlanModeRequests, serviceTasks, initializingServiceCount, sidekickBackgroundTasks, agentTurnActive, processing, isExperimentalMode, isSessionTelemetryEnabled, hasActiveResumeWork, primaryEventCounts, workingDirectoryRevision, supportsMcpApps, pluginActivationSnapshot, pluginActivationPolicy, $explicitNulls);
+            return new SessionUiSnapshotResult(metadata, WireJson.required(startupPrompts, "startupPrompts"), hasPendingRepoHooks, repoHookRoots,
+                    WireJson.required(pendingUserInputRequests, "pendingUserInputRequests"), WireJson.required(pendingElicitationRequests, "pendingElicitationRequests"),
+                    WireJson.required(pendingExitPlanModeRequests, "pendingExitPlanModeRequests"), WireJson.required(serviceTasks, "serviceTasks"),
+                    WireJson.required(initializingServiceCount, "initializingServiceCount"), WireJson.required(sidekickBackgroundTasks, "sidekickBackgroundTasks"),
+                    WireJson.required(agentTurnActive, "agentTurnActive"), WireJson.required(processing, "processing"), isExperimentalMode, isSessionTelemetryEnabled, hasActiveResumeWork,
+                    primaryEventCounts, workingDirectoryRevision, WireJson.required(supportsMcpApps, "supportsMcpApps"), pluginActivationSnapshot, pluginActivationPolicy, $explicitNulls);
         }
     }
 

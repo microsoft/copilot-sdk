@@ -91,9 +91,7 @@ public record SessionsOpenProgress(
          * @since 2.0.0
          */
         public SessionsOpenProgress build() {
-            if (step == null) throw new IllegalStateException("Missing required property: step");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new SessionsOpenProgress(step, status, message);
+            return new SessionsOpenProgress(WireJson.required(step, "step"), WireJson.required(status, "status"), message);
         }
     }
 }

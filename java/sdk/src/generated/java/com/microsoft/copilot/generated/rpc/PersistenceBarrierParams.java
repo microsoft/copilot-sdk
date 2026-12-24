@@ -129,11 +129,8 @@ record PersistenceBarrierParams(
          * @since 2.0.0
          */
         public PersistenceBarrierParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (phase == null) throw new IllegalStateException("Missing required property: phase");
-            if (operationId == null) throw new IllegalStateException("Missing required property: operationId");
-            if (force == null) throw new IllegalStateException("Missing required property: force");
-            return new PersistenceBarrierParams(sessionId, phase, operationId, force, nativeFailure);
+            return new PersistenceBarrierParams(WireJson.required(sessionId, "sessionId"), WireJson.required(phase, "phase"), WireJson.required(operationId, "operationId"),
+                    WireJson.required(force, "force"), nativeFailure);
         }
     }
 }

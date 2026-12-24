@@ -106,8 +106,7 @@ public record UIUserInputPrompt(
          * @since 2.0.0
          */
         public UIUserInputPrompt build() {
-            if (question == null) throw new IllegalStateException("Missing required property: question");
-            return new UIUserInputPrompt(question, choices, allowFreeform, toolCallId);
+            return new UIUserInputPrompt(WireJson.required(question, "question"), choices, allowFreeform, toolCallId);
         }
     }
 }

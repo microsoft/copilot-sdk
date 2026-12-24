@@ -69,8 +69,7 @@ public record HostTransportsWaitParams(
          * @since 2.0.0
          */
         public HostTransportsWaitParams build() {
-            if (transportId == null) throw new IllegalStateException("Missing required property: transportId");
-            return new HostTransportsWaitParams(transportId);
+            return new HostTransportsWaitParams(WireJson.required(transportId, "transportId"));
         }
     }
 }

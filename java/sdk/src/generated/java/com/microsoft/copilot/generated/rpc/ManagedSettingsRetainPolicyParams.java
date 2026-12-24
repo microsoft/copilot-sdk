@@ -288,24 +288,18 @@ record ManagedSettingsRetainPolicyParams(
          * @since 2.0.0
          */
         public ManagedSettingsRetainPolicyParams build() {
-            if (deviceSourceFound == null) throw new IllegalStateException("Missing required property: deviceSourceFound");
-            if (managedPolicyPresent == null) throw new IllegalStateException("Missing required property: managedPolicyPresent");
-            if (serverSourceFound == null) throw new IllegalStateException("Missing required property: serverSourceFound");
-            if (serverForcedRefreshFailure == null) throw new IllegalStateException("Missing required property: serverForcedRefreshFailure");
-            if (preserveServerState == null) throw new IllegalStateException("Missing required property: preserveServerState");
-            if (deviceSandboxUndetermined == null) throw new IllegalStateException("Missing required property: deviceSandboxUndetermined");
-            if (sandboxFloorUndetermined == null) throw new IllegalStateException("Missing required property: sandboxFloorUndetermined");
-            if (permissionPolicyUndetermined == null) throw new IllegalStateException("Missing required property: permissionPolicyUndetermined");
-            if (sandboxEnabledByUndeterminedPolicy == null) throw new IllegalStateException("Missing required property: sandboxEnabledByUndeterminedPolicy");
-            if (serverFetchFailed == null) throw new IllegalStateException("Missing required property: serverFetchFailed");
-            if (deviceLoadFailed == null) throw new IllegalStateException("Missing required property: deviceLoadFailed");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence0 && serverResponse == null) $explicitNulls.add("serverResponse");
             if ($presence1 && deviceResponse == null) $explicitNulls.add("deviceResponse");
             if ($presence2 && deviceSandboxFloor == null) $explicitNulls.add("deviceSandboxFloor");
             if ($presence12 && sharedSandboxFloor == null) $explicitNulls.add("sharedSandboxFloor");
             if ($presence15 && policyHelperResponse == null) $explicitNulls.add("policyHelperResponse");
-            return new ManagedSettingsRetainPolicyParams(serverResponse, deviceResponse, deviceSandboxFloor, deviceSourceFound, managedPolicyPresent, serverSourceFound, serverForcedRefreshFailure, preserveServerState, deviceSandboxUndetermined, sandboxFloorUndetermined, permissionPolicyUndetermined, sandboxEnabledByUndeterminedPolicy, sharedSandboxFloor, serverFetchFailed, deviceLoadFailed, policyHelperResponse, $explicitNulls);
+            return new ManagedSettingsRetainPolicyParams(serverResponse, deviceResponse, deviceSandboxFloor, WireJson.required(deviceSourceFound, "deviceSourceFound"),
+                    WireJson.required(managedPolicyPresent, "managedPolicyPresent"), WireJson.required(serverSourceFound, "serverSourceFound"),
+                    WireJson.required(serverForcedRefreshFailure, "serverForcedRefreshFailure"), WireJson.required(preserveServerState, "preserveServerState"),
+                    WireJson.required(deviceSandboxUndetermined, "deviceSandboxUndetermined"), WireJson.required(sandboxFloorUndetermined, "sandboxFloorUndetermined"),
+                    WireJson.required(permissionPolicyUndetermined, "permissionPolicyUndetermined"), WireJson.required(sandboxEnabledByUndeterminedPolicy, "sandboxEnabledByUndeterminedPolicy"),
+                    sharedSandboxFloor, WireJson.required(serverFetchFailed, "serverFetchFailed"), WireJson.required(deviceLoadFailed, "deviceLoadFailed"), policyHelperResponse, $explicitNulls);
         }
     }
 

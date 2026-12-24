@@ -81,9 +81,8 @@ public record SkillInstallationOperationStatusAwaitingConfirmation(
          * @since 2.0.0
          */
         public SkillInstallationOperationStatusAwaitingConfirmation build() {
-            if (operationId == null) throw new IllegalStateException("Missing required property: operationId");
-            if (cancellationRequested == null) throw new IllegalStateException("Missing required property: cancellationRequested");
-            return new SkillInstallationOperationStatusAwaitingConfirmation(operationId, cancellationRequested, "awaiting-confirmation");
+            return new SkillInstallationOperationStatusAwaitingConfirmation(WireJson.required(operationId, "operationId"), WireJson.required(cancellationRequested, "cancellationRequested"),
+                    "awaiting-confirmation");
         }
     }
 }

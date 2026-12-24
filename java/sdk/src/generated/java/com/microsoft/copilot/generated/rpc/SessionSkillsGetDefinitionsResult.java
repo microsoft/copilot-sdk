@@ -109,11 +109,8 @@ public record SessionSkillsGetDefinitionsResult(
          * @since 2.0.0
          */
         public SessionSkillsGetDefinitionsResult build() {
-            if (skills == null) throw new IllegalStateException("Missing required property: skills");
-            if (warnings == null) throw new IllegalStateException("Missing required property: warnings");
-            if (errors == null) throw new IllegalStateException("Missing required property: errors");
-            if (displayCwd == null) throw new IllegalStateException("Missing required property: displayCwd");
-            return new SessionSkillsGetDefinitionsResult(skills, warnings, errors, displayCwd);
+            return new SessionSkillsGetDefinitionsResult(WireJson.required(skills, "skills"), WireJson.required(warnings, "warnings"), WireJson.required(errors, "errors"),
+                    WireJson.required(displayCwd, "displayCwd"));
         }
     }
 }

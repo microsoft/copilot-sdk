@@ -193,13 +193,9 @@ record CloudTasksResolveTaskIdParams(
          * @since 2.0.0
          */
         public CloudTasksResolveTaskIdParams build() {
-            if (taskId == null) throw new IllegalStateException("Missing required property: taskId");
-            if (!$presence1) throw new IllegalStateException("Missing required property: authInfo");
-            if (integrationId == null) throw new IllegalStateException("Missing required property: integrationId");
-            if (allowEmptyCliTask == null) throw new IllegalStateException("Missing required property: allowEmptyCliTask");
-            if (hasRemoteSessionManager == null) throw new IllegalStateException("Missing required property: hasRemoteSessionManager");
-            if (ignoredLocalSessionIds == null) throw new IllegalStateException("Missing required property: ignoredLocalSessionIds");
-            return new CloudTasksResolveTaskIdParams(taskId, authInfo, authContextId, integrationId, debugGitHubApiUrl, sessionsHome, allowEmptyCliTask, hasRemoteSessionManager, ignoredLocalSessionIds);
+            return new CloudTasksResolveTaskIdParams(WireJson.required(taskId, "taskId"), WireJson.required(authInfo, "authInfo", $presence1), authContextId,
+                    WireJson.required(integrationId, "integrationId"), debugGitHubApiUrl, sessionsHome, WireJson.required(allowEmptyCliTask, "allowEmptyCliTask"),
+                    WireJson.required(hasRemoteSessionManager, "hasRemoteSessionManager"), WireJson.required(ignoredLocalSessionIds, "ignoredLocalSessionIds"));
         }
     }
 }

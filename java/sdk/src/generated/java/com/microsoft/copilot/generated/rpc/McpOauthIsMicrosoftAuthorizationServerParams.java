@@ -69,8 +69,7 @@ record McpOauthIsMicrosoftAuthorizationServerParams(
          * @since 2.0.0
          */
         public McpOauthIsMicrosoftAuthorizationServerParams build() {
-            if (authorizationServerUrl == null) throw new IllegalStateException("Missing required property: authorizationServerUrl");
-            return new McpOauthIsMicrosoftAuthorizationServerParams(authorizationServerUrl);
+            return new McpOauthIsMicrosoftAuthorizationServerParams(WireJson.required(authorizationServerUrl, "authorizationServerUrl"));
         }
     }
 }

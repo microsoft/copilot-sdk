@@ -66,8 +66,7 @@ public record LoggingFileFlushParams(
          * @since 2.0.0
          */
         public LoggingFileFlushParams build() {
-            if (logId == null) throw new IllegalStateException("Missing required property: logId");
-            return new LoggingFileFlushParams(logId);
+            return new LoggingFileFlushParams(WireJson.required(logId, "logId"));
         }
     }
 }

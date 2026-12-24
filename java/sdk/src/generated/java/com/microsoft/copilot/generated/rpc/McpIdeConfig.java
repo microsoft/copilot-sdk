@@ -160,14 +160,9 @@ public record McpIdeConfig(
          * @since 2.0.0
          */
         public McpIdeConfig build() {
-            if (ideName == null) throw new IllegalStateException("Missing required property: ideName");
-            if (workspaceFolder == null) throw new IllegalStateException("Missing required property: workspaceFolder");
-            if (pid == null) throw new IllegalStateException("Missing required property: pid");
-            if (lockFilePath == null) throw new IllegalStateException("Missing required property: lockFilePath");
-            if (clientVersion == null) throw new IllegalStateException("Missing required property: clientVersion");
-            if (clientPid == null) throw new IllegalStateException("Missing required property: clientPid");
-            if (parentPid == null) throw new IllegalStateException("Missing required property: parentPid");
-            return new McpIdeConfig(ideName, workspaceFolder, pid, lockFilePath, clientVersion, clientPid, parentPid);
+            return new McpIdeConfig(WireJson.required(ideName, "ideName"), WireJson.required(workspaceFolder, "workspaceFolder"), WireJson.required(pid, "pid"),
+                    WireJson.required(lockFilePath, "lockFilePath"), WireJson.required(clientVersion, "clientVersion"), WireJson.required(clientPid, "clientPid"),
+                    WireJson.required(parentPid, "parentPid"));
         }
     }
 }

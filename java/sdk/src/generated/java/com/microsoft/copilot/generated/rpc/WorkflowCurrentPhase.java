@@ -88,9 +88,7 @@ public record WorkflowCurrentPhase(
          * @since 2.0.0
          */
         public WorkflowCurrentPhase build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (!$presence1) throw new IllegalStateException("Missing required property: ordinal");
-            return new WorkflowCurrentPhase(id, ordinal);
+            return new WorkflowCurrentPhase(WireJson.required(id, "id"), WireJson.required(ordinal, "ordinal", $presence1));
         }
     }
 }

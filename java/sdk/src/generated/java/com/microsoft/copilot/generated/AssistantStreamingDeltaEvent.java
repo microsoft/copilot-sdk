@@ -76,8 +76,7 @@ public final class AssistantStreamingDeltaEvent extends SessionEvent {
              * @since 2.0.0
              */
             public AssistantStreamingDeltaEventData build() {
-                if (totalResponseSizeBytes == null) throw new IllegalStateException("Missing required property: totalResponseSizeBytes");
-                return new AssistantStreamingDeltaEventData(totalResponseSizeBytes);
+                return new AssistantStreamingDeltaEventData(WireJson.required(totalResponseSizeBytes, "totalResponseSizeBytes"));
             }
         }
     }

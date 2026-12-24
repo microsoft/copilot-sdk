@@ -100,9 +100,7 @@ public record HostGitHubEnvironmentOptions(
          * @since 2.0.0
          */
         public HostGitHubEnvironmentOptions build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (computeId == null) throw new IllegalStateException("Missing required property: computeId");
-            return new HostGitHubEnvironmentOptions(name, computeId, requireConnectionBinding);
+            return new HostGitHubEnvironmentOptions(WireJson.required(name, "name"), WireJson.required(computeId, "computeId"), requireConnectionBinding);
         }
     }
 }

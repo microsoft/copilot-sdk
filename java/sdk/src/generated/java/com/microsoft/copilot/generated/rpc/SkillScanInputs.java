@@ -120,10 +120,8 @@ public record SkillScanInputs(
          * @since 2.0.0
          */
         public SkillScanInputs build() {
-            if (customDirectories == null) throw new IllegalStateException("Missing required property: customDirectories");
-            if (skillSources == null) throw new IllegalStateException("Missing required property: skillSources");
-            if (commandSources == null) throw new IllegalStateException("Missing required property: commandSources");
-            return new SkillScanInputs(traversalDirectory, projectRoot, customDirectories, skillSources, commandSources);
+            return new SkillScanInputs(traversalDirectory, projectRoot, WireJson.required(customDirectories, "customDirectories"), WireJson.required(skillSources, "skillSources"),
+                    WireJson.required(commandSources, "commandSources"));
         }
     }
 }

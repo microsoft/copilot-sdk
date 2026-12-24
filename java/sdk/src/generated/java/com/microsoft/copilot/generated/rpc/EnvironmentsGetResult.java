@@ -69,8 +69,7 @@ public record EnvironmentsGetResult(
          * @since 2.0.0
          */
         public EnvironmentsGetResult build() {
-            if (environment == null) throw new IllegalStateException("Missing required property: environment");
-            return new EnvironmentsGetResult(environment);
+            return new EnvironmentsGetResult(WireJson.required(environment, "environment"));
         }
     }
 }

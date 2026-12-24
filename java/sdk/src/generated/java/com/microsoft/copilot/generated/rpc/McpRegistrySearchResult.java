@@ -73,8 +73,7 @@ record McpRegistrySearchResult(
          * @since 2.0.0
          */
         public McpRegistrySearchResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: servers");
-            return new McpRegistrySearchResult(servers);
+            return new McpRegistrySearchResult(WireJson.required(servers, "servers", $presence0));
         }
     }
 }

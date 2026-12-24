@@ -64,8 +64,7 @@ record SkillProviderListResult(
          * @since 2.0.0
          */
         public SkillProviderListResult build() {
-            if (skills == null) throw new IllegalStateException("Missing required property: skills");
-            return new SkillProviderListResult(skills);
+            return new SkillProviderListResult(WireJson.required(skills, "skills"));
         }
     }
 }

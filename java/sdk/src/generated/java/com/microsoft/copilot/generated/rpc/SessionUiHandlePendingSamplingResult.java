@@ -66,8 +66,7 @@ public record SessionUiHandlePendingSamplingResult(
          * @since 2.0.0
          */
         public SessionUiHandlePendingSamplingResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new SessionUiHandlePendingSamplingResult(success);
+            return new SessionUiHandlePendingSamplingResult(WireJson.required(success, "success"));
         }
     }
 }

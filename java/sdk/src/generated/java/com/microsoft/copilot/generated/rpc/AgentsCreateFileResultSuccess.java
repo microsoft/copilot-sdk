@@ -68,9 +68,8 @@ public final class AgentsCreateFileResultSuccess extends AgentsCreateFileResult 
          * @since 2.0.0
          */
         public AgentsCreateFileResultSuccess build() {
-            if (filePath == null) throw new IllegalStateException("Missing required property: filePath");
             AgentsCreateFileResultSuccess instance = new AgentsCreateFileResultSuccess();
-            instance.setFilePath(filePath);
+            instance.setFilePath(WireJson.required(filePath, "filePath"));
             return instance;
         }
     }

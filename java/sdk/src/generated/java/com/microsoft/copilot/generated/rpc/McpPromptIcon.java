@@ -122,8 +122,7 @@ public record McpPromptIcon(
          * @since 2.0.0
          */
         public McpPromptIcon build() {
-            if (src == null) throw new IllegalStateException("Missing required property: src");
-            return new McpPromptIcon(src, mimeType, sizes, theme, additionalProperties);
+            return new McpPromptIcon(WireJson.required(src, "src"), mimeType, sizes, theme, additionalProperties);
         }
     }
 }

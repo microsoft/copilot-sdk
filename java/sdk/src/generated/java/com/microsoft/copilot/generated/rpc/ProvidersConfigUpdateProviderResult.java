@@ -69,8 +69,7 @@ public record ProvidersConfigUpdateProviderResult(
          * @since 2.0.0
          */
         public ProvidersConfigUpdateProviderResult build() {
-            if (providerName == null) throw new IllegalStateException("Missing required property: providerName");
-            return new ProvidersConfigUpdateProviderResult(providerName);
+            return new ProvidersConfigUpdateProviderResult(WireJson.required(providerName, "providerName"));
         }
     }
 }

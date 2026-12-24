@@ -66,8 +66,7 @@ public record LoggingFileCloseParams(
          * @since 2.0.0
          */
         public LoggingFileCloseParams build() {
-            if (logId == null) throw new IllegalStateException("Missing required property: logId");
-            return new LoggingFileCloseParams(logId);
+            return new LoggingFileCloseParams(WireJson.required(logId, "logId"));
         }
     }
 }

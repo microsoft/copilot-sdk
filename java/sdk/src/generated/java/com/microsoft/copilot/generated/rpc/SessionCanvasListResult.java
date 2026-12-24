@@ -70,8 +70,7 @@ public record SessionCanvasListResult(
          * @since 2.0.0
          */
         public SessionCanvasListResult build() {
-            if (canvases == null) throw new IllegalStateException("Missing required property: canvases");
-            return new SessionCanvasListResult(canvases);
+            return new SessionCanvasListResult(WireJson.required(canvases, "canvases"));
         }
     }
 }

@@ -88,10 +88,9 @@ public record AzureMlCatalogParams(
          * @since 2.0.0
          */
         public AzureMlCatalogParams build() {
-            if (includeDev == null) throw new IllegalStateException("Missing required property: includeDev");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && retryMode == null) $explicitNulls.add("retryMode");
-            return new AzureMlCatalogParams(includeDev, retryMode, $explicitNulls);
+            return new AzureMlCatalogParams(WireJson.required(includeDev, "includeDev"), retryMode, $explicitNulls);
         }
     }
 

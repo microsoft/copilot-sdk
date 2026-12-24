@@ -81,9 +81,7 @@ public record SkillInstallationOperationStatusRevalidating(
          * @since 2.0.0
          */
         public SkillInstallationOperationStatusRevalidating build() {
-            if (operationId == null) throw new IllegalStateException("Missing required property: operationId");
-            if (cancellationRequested == null) throw new IllegalStateException("Missing required property: cancellationRequested");
-            return new SkillInstallationOperationStatusRevalidating(operationId, cancellationRequested, "revalidating");
+            return new SkillInstallationOperationStatusRevalidating(WireJson.required(operationId, "operationId"), WireJson.required(cancellationRequested, "cancellationRequested"), "revalidating");
         }
     }
 }

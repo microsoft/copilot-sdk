@@ -235,8 +235,8 @@ Set forceReauth and display options during preparation, not consumption. */
          * @since 2.0.0
          */
         public SessionMcpOauthLoginParams build() {
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-            return new SessionMcpOauthLoginParams(sessionId, serverName, forceReauth, clientName, callbackSuccessMessage, clientId, clientSecret, publicClient, grantType, redirectUri, loginId, expectedInstallationId);
+            return new SessionMcpOauthLoginParams(sessionId, WireJson.required(serverName, "serverName"), forceReauth, clientName, callbackSuccessMessage, clientId, clientSecret, publicClient,
+                    grantType, redirectUri, loginId, expectedInstallationId);
         }
     }
 }

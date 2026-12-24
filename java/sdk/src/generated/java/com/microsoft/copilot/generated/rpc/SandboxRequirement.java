@@ -205,12 +205,8 @@ public record SandboxRequirement(
          * @since 2.0.0
          */
         public SandboxRequirement build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (label == null) throw new IllegalStateException("Missing required property: label");
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (fix == null) throw new IllegalStateException("Missing required property: fix");
-            return new SandboxRequirement(id, label, kind, status, expected, actual, fix, package_, detail, fixCommand);
+            return new SandboxRequirement(WireJson.required(id, "id"), WireJson.required(label, "label"), WireJson.required(kind, "kind"), WireJson.required(status, "status"), expected, actual,
+                    WireJson.required(fix, "fix"), package_, detail, fixCommand);
         }
     }
 }

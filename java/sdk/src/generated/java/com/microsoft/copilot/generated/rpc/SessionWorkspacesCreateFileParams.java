@@ -99,9 +99,7 @@ public record SessionWorkspacesCreateFileParams(
          * @since 2.0.0
          */
         public SessionWorkspacesCreateFileParams build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (content == null) throw new IllegalStateException("Missing required property: content");
-            return new SessionWorkspacesCreateFileParams(sessionId, path, content);
+            return new SessionWorkspacesCreateFileParams(sessionId, WireJson.required(path, "path"), WireJson.required(content, "content"));
         }
     }
 }

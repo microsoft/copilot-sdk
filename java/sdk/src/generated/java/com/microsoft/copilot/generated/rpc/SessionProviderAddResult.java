@@ -70,8 +70,7 @@ public record SessionProviderAddResult(
          * @since 2.0.0
          */
         public SessionProviderAddResult build() {
-            if (models == null) throw new IllegalStateException("Missing required property: models");
-            return new SessionProviderAddResult(models);
+            return new SessionProviderAddResult(WireJson.required(models, "models"));
         }
     }
 }

@@ -70,8 +70,7 @@ public record ManagedSettingsComposeParams(
          * @since 2.0.0
          */
         public ManagedSettingsComposeParams build() {
-            if (layers == null) throw new IllegalStateException("Missing required property: layers");
-            return new ManagedSettingsComposeParams(layers);
+            return new ManagedSettingsComposeParams(WireJson.required(layers, "layers"));
         }
     }
 }

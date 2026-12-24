@@ -99,9 +99,7 @@ public record SandboxProxyCaRotateResult(
          * @since 2.0.0
          */
         public SandboxProxyCaRotateResult build() {
-            if (state == null) throw new IllegalStateException("Missing required property: state");
-            if (canInstall == null) throw new IllegalStateException("Missing required property: canInstall");
-            return new SandboxProxyCaRotateResult(state, detail, canInstall);
+            return new SandboxProxyCaRotateResult(WireJson.required(state, "state"), detail, WireJson.required(canInstall, "canInstall"));
         }
     }
 }

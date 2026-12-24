@@ -125,9 +125,8 @@ public final class AgentRegistrySpawnSpawned extends AgentRegistrySpawnResult {
          * @since 2.0.0
          */
         public AgentRegistrySpawnSpawned build() {
-            if (entry == null) throw new IllegalStateException("Missing required property: entry");
             AgentRegistrySpawnSpawned instance = new AgentRegistrySpawnSpawned();
-            instance.setEntry(entry);
+            instance.setEntry(WireJson.required(entry, "entry"));
             instance.setInitialPromptSent(initialPromptSent);
             instance.setInitialPromptError(initialPromptError);
             instance.setLogCapture(logCapture);

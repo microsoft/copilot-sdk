@@ -123,10 +123,8 @@ public record SessionHistoryRewindResult(
          * @since 2.0.0
          */
         public SessionHistoryRewindResult build() {
-            if (outcome == null) throw new IllegalStateException("Missing required property: outcome");
-            if (restoredFiles == null) throw new IllegalStateException("Missing required property: restoredFiles");
-            if (skippedFiles == null) throw new IllegalStateException("Missing required property: skippedFiles");
-            return new SessionHistoryRewindResult(outcome, eventsRemoved, restoredFiles, skippedFiles, error);
+            return new SessionHistoryRewindResult(WireJson.required(outcome, "outcome"), eventsRemoved, WireJson.required(restoredFiles, "restoredFiles"),
+                    WireJson.required(skippedFiles, "skippedFiles"), error);
         }
     }
 }

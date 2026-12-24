@@ -99,8 +99,7 @@ record SessionSkillsResourcesInstallParams(
          * @since 2.0.0
          */
         public SessionSkillsResourcesInstallParams build() {
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            return new SessionSkillsResourcesInstallParams(sessionId, source, project);
+            return new SessionSkillsResourcesInstallParams(sessionId, WireJson.required(source, "source"), project);
         }
     }
 }

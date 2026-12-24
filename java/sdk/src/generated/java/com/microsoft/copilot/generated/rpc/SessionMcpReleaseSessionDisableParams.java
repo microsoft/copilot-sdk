@@ -80,8 +80,7 @@ record SessionMcpReleaseSessionDisableParams(
          * @since 2.0.0
          */
         public SessionMcpReleaseSessionDisableParams build() {
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-            return new SessionMcpReleaseSessionDisableParams(sessionId, serverName);
+            return new SessionMcpReleaseSessionDisableParams(sessionId, WireJson.required(serverName, "serverName"));
         }
     }
 }

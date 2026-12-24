@@ -119,8 +119,7 @@ public final class ElicitationCompletedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public ElicitationCompletedEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                return new ElicitationCompletedEventData(requestId, action, content, meta);
+                return new ElicitationCompletedEventData(WireJson.required(requestId, "requestId"), action, content, meta);
             }
         }
     }

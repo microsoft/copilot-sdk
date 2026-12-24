@@ -133,10 +133,8 @@ record FeatureFlagMetadata(
          * @since 2.0.0
          */
         public FeatureFlagMetadata build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (availability == null) throw new IllegalStateException("Missing required property: availability");
-            if (capiSanity == null) throw new IllegalStateException("Missing required property: capiSanity");
-            return new FeatureFlagMetadata(name, availability, capiSanity, experimentalDescription, expFlag, expFlagEnvVar);
+            return new FeatureFlagMetadata(WireJson.required(name, "name"), WireJson.required(availability, "availability"), WireJson.required(capiSanity, "capiSanity"), experimentalDescription,
+                    expFlag, expFlagEnvVar);
         }
     }
 }

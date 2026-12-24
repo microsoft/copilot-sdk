@@ -202,9 +202,8 @@ public final class SlashCommandInvocationResultSetModel extends SlashCommandInvo
          * @since 2.0.0
          */
         public SlashCommandInvocationResultSetModel build() {
-            if (model == null) throw new IllegalStateException("Missing required property: model");
             SlashCommandInvocationResultSetModel instance = new SlashCommandInvocationResultSetModel();
-            instance.setModel(model);
+            instance.setModel(WireJson.required(model, "model"));
             instance.setAutoTier(autoTier);
             instance.setScope(scope);
             instance.setWarning(warning);

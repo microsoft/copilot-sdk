@@ -190,11 +190,8 @@ public record SessionConnectorsReconcileResult(
          * @since 2.0.0
          */
         public SessionConnectorsReconcileResult build() {
-            if (apiVersion == null) throw new IllegalStateException("Missing required property: apiVersion");
-            if (availability == null) throw new IllegalStateException("Missing required property: availability");
-            if (runtimeServers == null) throw new IllegalStateException("Missing required property: runtimeServers");
-            if (pendingConnections == null) throw new IllegalStateException("Missing required property: pendingConnections");
-            return new SessionConnectorsReconcileResult(apiVersion, availability, accountId, catalog, authorizationRequirement, ssoRequirement, payerSelectionRequirement, runtimeServers, pendingConnections);
+            return new SessionConnectorsReconcileResult(WireJson.required(apiVersion, "apiVersion"), WireJson.required(availability, "availability"), accountId, catalog, authorizationRequirement,
+                    ssoRequirement, payerSelectionRequirement, WireJson.required(runtimeServers, "runtimeServers"), WireJson.required(pendingConnections, "pendingConnections"));
         }
     }
 }

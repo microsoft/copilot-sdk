@@ -90,9 +90,7 @@ public final class SessionMcpServerToolsLoadedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionMcpServerToolsLoadedEventData build() {
-                if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-                if (toolCount == null) throw new IllegalStateException("Missing required property: toolCount");
-                return new SessionMcpServerToolsLoadedEventData(serverName, toolCount);
+                return new SessionMcpServerToolsLoadedEventData(WireJson.required(serverName, "serverName"), WireJson.required(toolCount, "toolCount"));
             }
         }
     }

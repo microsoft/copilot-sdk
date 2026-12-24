@@ -160,11 +160,8 @@ record McpInvocationAudience(
          * @since 2.0.0
          */
         public McpInvocationAudience build() {
-            if (isStaff == null) throw new IllegalStateException("Missing required property: isStaff");
-            if (isExperimental == null) throw new IllegalStateException("Missing required property: isExperimental");
-            if (isTeam == null) throw new IllegalStateException("Missing required property: isTeam");
-            if (streamerMode == null) throw new IllegalStateException("Missing required property: streamerMode");
-            return new McpInvocationAudience(isStaff, isStaffGitHub, isStaffMicrosoft, isExperimental, isTeam, streamerMode, firstLaunchAtMillis);
+            return new McpInvocationAudience(WireJson.required(isStaff, "isStaff"), isStaffGitHub, isStaffMicrosoft, WireJson.required(isExperimental, "isExperimental"),
+                    WireJson.required(isTeam, "isTeam"), WireJson.required(streamerMode, "streamerMode"), firstLaunchAtMillis);
         }
     }
 }

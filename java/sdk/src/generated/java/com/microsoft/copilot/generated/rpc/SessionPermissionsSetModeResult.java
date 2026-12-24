@@ -99,9 +99,7 @@ public record SessionPermissionsSetModeResult(
          * @since 2.0.0
          */
         public SessionPermissionsSetModeResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            if (mode == null) throw new IllegalStateException("Missing required property: mode");
-            return new SessionPermissionsSetModeResult(success, mode, reason);
+            return new SessionPermissionsSetModeResult(WireJson.required(success, "success"), WireJson.required(mode, "mode"), reason);
         }
     }
 }

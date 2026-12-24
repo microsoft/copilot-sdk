@@ -265,17 +265,10 @@ public final class AssistantFusionPhaseFailedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public AssistantFusionPhaseFailedEventData build() {
-                if (fusionId == null) throw new IllegalStateException("Missing required property: fusionId");
-                if (phaseId == null) throw new IllegalStateException("Missing required property: phaseId");
-                if (phaseKind == null) throw new IllegalStateException("Missing required property: phaseKind");
-                if (role == null) throw new IllegalStateException("Missing required property: role");
-                if (conversationScope == null) throw new IllegalStateException("Missing required property: conversationScope");
-                if (model == null) throw new IllegalStateException("Missing required property: model");
-                if (status == null) throw new IllegalStateException("Missing required property: status");
-                if (reason == null) throw new IllegalStateException("Missing required property: reason");
-                if (durationMs == null) throw new IllegalStateException("Missing required property: durationMs");
-                if (usage == null) throw new IllegalStateException("Missing required property: usage");
-                return new AssistantFusionPhaseFailedEventData(fusionId, phaseId, phaseKind, role, conversationScope, model, reasoningEffort, status, reason, durationMs, usage, errorMessage, degradedToPhaseId);
+                return new AssistantFusionPhaseFailedEventData(WireJson.required(fusionId, "fusionId"), WireJson.required(phaseId, "phaseId"), WireJson.required(phaseKind, "phaseKind"),
+                        WireJson.required(role, "role"), WireJson.required(conversationScope, "conversationScope"), WireJson.required(model, "model"), reasoningEffort,
+                        WireJson.required(status, "status"), WireJson.required(reason, "reason"), WireJson.required(durationMs, "durationMs"), WireJson.required(usage, "usage"), errorMessage,
+                        degradedToPhaseId);
             }
         }
     }

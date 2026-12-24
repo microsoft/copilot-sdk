@@ -95,10 +95,8 @@ public record OptionsUpdateAdditionalContentExclusionPolicy(
          * @since 2.0.0
          */
         public OptionsUpdateAdditionalContentExclusionPolicy build() {
-            if (rules == null) throw new IllegalStateException("Missing required property: rules");
-            if (!$presence1) throw new IllegalStateException("Missing required property: last_updated_at");
-            if (scope == null) throw new IllegalStateException("Missing required property: scope");
-            return new OptionsUpdateAdditionalContentExclusionPolicy(rules, lastUpdatedAt, scope);
+            return new OptionsUpdateAdditionalContentExclusionPolicy(WireJson.required(rules, "rules"), WireJson.required(lastUpdatedAt, "last_updated_at", $presence1),
+                    WireJson.required(scope, "scope"));
         }
     }
 }

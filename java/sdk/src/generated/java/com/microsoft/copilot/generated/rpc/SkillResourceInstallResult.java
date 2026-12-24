@@ -105,9 +105,7 @@ record SkillResourceInstallResult(
          * @since 2.0.0
          */
         public SkillResourceInstallResult build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            return new SkillResourceInstallResult(kind, path, name, scope);
+            return new SkillResourceInstallResult(WireJson.required(kind, "kind"), WireJson.required(path, "path"), name, scope);
         }
     }
 }

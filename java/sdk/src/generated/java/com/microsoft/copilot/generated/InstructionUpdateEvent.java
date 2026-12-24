@@ -160,12 +160,8 @@ public final class InstructionUpdateEvent extends SessionEvent {
              * @since 2.0.0
              */
             public InstructionUpdateEventData build() {
-                if (content == null) throw new IllegalStateException("Missing required property: content");
-                if (authority == null) throw new IllegalStateException("Missing required property: authority");
-                if (lifetime == null) throw new IllegalStateException("Missing required property: lifetime");
-                if (boundary == null) throw new IllegalStateException("Missing required property: boundary");
-                if (fallback == null) throw new IllegalStateException("Missing required property: fallback");
-                return new InstructionUpdateEventData(content, authority, lifetime, boundary, fallback, name, postInitial);
+                return new InstructionUpdateEventData(WireJson.required(content, "content"), WireJson.required(authority, "authority"), WireJson.required(lifetime, "lifetime"),
+                        WireJson.required(boundary, "boundary"), WireJson.required(fallback, "fallback"), name, postInitial);
             }
         }
     }

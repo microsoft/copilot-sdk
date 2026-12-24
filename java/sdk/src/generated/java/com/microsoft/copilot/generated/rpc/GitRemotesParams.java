@@ -66,8 +66,7 @@ record GitRemotesParams(
          * @since 2.0.0
          */
         public GitRemotesParams build() {
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
-            return new GitRemotesParams(cwd);
+            return new GitRemotesParams(WireJson.required(cwd, "cwd"));
         }
     }
 }

@@ -66,8 +66,7 @@ record AccountWebReauthorizeOpenBrowserParams(
          * @since 2.0.0
          */
         public AccountWebReauthorizeOpenBrowserParams build() {
-            if (flowId == null) throw new IllegalStateException("Missing required property: flowId");
-            return new AccountWebReauthorizeOpenBrowserParams(flowId);
+            return new AccountWebReauthorizeOpenBrowserParams(WireJson.required(flowId, "flowId"));
         }
     }
 }

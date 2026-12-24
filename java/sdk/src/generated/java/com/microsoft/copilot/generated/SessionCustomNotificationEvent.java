@@ -136,10 +136,8 @@ public final class SessionCustomNotificationEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionCustomNotificationEventData build() {
-                if (source == null) throw new IllegalStateException("Missing required property: source");
-                if (name == null) throw new IllegalStateException("Missing required property: name");
-                if (!$presence4) throw new IllegalStateException("Missing required property: payload");
-                return new SessionCustomNotificationEventData(source, name, version, subject, payload);
+                return new SessionCustomNotificationEventData(WireJson.required(source, "source"), WireJson.required(name, "name"), version, subject,
+                        WireJson.required(payload, "payload", $presence4));
             }
         }
     }

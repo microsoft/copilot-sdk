@@ -137,13 +137,10 @@ record McpResolveGitHubConfigResult(
          * @since 2.0.0
          */
         public McpResolveGitHubConfigResult build() {
-            if (options == null) throw new IllegalStateException("Missing required property: options");
-            if (userOverrode == null) throw new IllegalStateException("Missing required property: userOverrode");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (restrictToAdoWebSearch == null) throw new IllegalStateException("Missing required property: restrictToAdoWebSearch");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence4 && session == null) $explicitNulls.add("session");
-            return new McpResolveGitHubConfigResult(options, userOverrode, source, restrictToAdoWebSearch, session, configJson, $explicitNulls);
+            return new McpResolveGitHubConfigResult(WireJson.required(options, "options"), WireJson.required(userOverrode, "userOverrode"), WireJson.required(source, "source"),
+                    WireJson.required(restrictToAdoWebSearch, "restrictToAdoWebSearch"), session, configJson, $explicitNulls);
         }
     }
 

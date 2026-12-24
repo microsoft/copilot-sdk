@@ -64,8 +64,7 @@ record AgentsGetAvailableBuiltinsResult(
          * @since 2.0.0
          */
         public AgentsGetAvailableBuiltinsResult build() {
-            if (agents == null) throw new IllegalStateException("Missing required property: agents");
-            return new AgentsGetAvailableBuiltinsResult(agents);
+            return new AgentsGetAvailableBuiltinsResult(WireJson.required(agents, "agents"));
         }
     }
 }

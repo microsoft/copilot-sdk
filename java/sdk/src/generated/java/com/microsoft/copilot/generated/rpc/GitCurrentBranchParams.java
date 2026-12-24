@@ -66,8 +66,7 @@ record GitCurrentBranchParams(
          * @since 2.0.0
          */
         public GitCurrentBranchParams build() {
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
-            return new GitCurrentBranchParams(cwd);
+            return new GitCurrentBranchParams(WireJson.required(cwd, "cwd"));
         }
     }
 }

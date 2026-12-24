@@ -85,9 +85,7 @@ record SessionSendAdmissionRequest(
          * @since 2.0.0
          */
         public SessionSendAdmissionRequest build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (admissionId == null) throw new IllegalStateException("Missing required property: admissionId");
-            return new SessionSendAdmissionRequest(sessionId, admissionId);
+            return new SessionSendAdmissionRequest(WireJson.required(sessionId, "sessionId"), WireJson.required(admissionId, "admissionId"));
         }
     }
 }

@@ -66,8 +66,7 @@ public record LlmInferenceSetProviderResult(
          * @since 2.0.0
          */
         public LlmInferenceSetProviderResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new LlmInferenceSetProviderResult(success);
+            return new LlmInferenceSetProviderResult(WireJson.required(success, "success"));
         }
     }
 }

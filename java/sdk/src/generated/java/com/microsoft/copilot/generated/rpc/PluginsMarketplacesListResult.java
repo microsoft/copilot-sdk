@@ -67,8 +67,7 @@ public record PluginsMarketplacesListResult(
          * @since 2.0.0
          */
         public PluginsMarketplacesListResult build() {
-            if (marketplaces == null) throw new IllegalStateException("Missing required property: marketplaces");
-            return new PluginsMarketplacesListResult(marketplaces);
+            return new PluginsMarketplacesListResult(WireJson.required(marketplaces, "marketplaces"));
         }
     }
 }

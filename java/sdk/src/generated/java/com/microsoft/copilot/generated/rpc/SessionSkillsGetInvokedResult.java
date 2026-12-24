@@ -67,8 +67,7 @@ public record SessionSkillsGetInvokedResult(
          * @since 2.0.0
          */
         public SessionSkillsGetInvokedResult build() {
-            if (skills == null) throw new IllegalStateException("Missing required property: skills");
-            return new SessionSkillsGetInvokedResult(skills);
+            return new SessionSkillsGetInvokedResult(WireJson.required(skills, "skills"));
         }
     }
 }

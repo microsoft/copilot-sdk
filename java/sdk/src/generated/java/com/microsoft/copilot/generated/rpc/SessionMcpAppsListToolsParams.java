@@ -99,9 +99,7 @@ public record SessionMcpAppsListToolsParams(
          * @since 2.0.0
          */
         public SessionMcpAppsListToolsParams build() {
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-            if (originServerName == null) throw new IllegalStateException("Missing required property: originServerName");
-            return new SessionMcpAppsListToolsParams(sessionId, serverName, originServerName);
+            return new SessionMcpAppsListToolsParams(sessionId, WireJson.required(serverName, "serverName"), WireJson.required(originServerName, "originServerName"));
         }
     }
 }

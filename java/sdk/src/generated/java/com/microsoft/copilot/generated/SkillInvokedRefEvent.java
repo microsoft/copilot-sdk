@@ -300,14 +300,12 @@ public final class SkillInvokedRefEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SkillInvokedRefEventData build() {
-                if (name == null) throw new IllegalStateException("Missing required property: name");
-                if (path == null) throw new IllegalStateException("Missing required property: path");
-                if (contentId == null) throw new IllegalStateException("Missing required property: contentId");
-                if (contentLength == null) throw new IllegalStateException("Missing required property: contentLength");
                 java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
                 if ($presence10 && mcpOrigin == null) $explicitNulls.add("mcpOrigin");
                 if ($presence11 && mcpMeta == null) $explicitNulls.add("mcpMeta");
-                return new SkillInvokedRefEventData(name, invokedAtTurn, model, path, contentId, contentLength, arguments, allowedTools, disableModelInvocation, source, mcpOrigin, mcpMeta, pluginName, pluginVersion, description, trigger, $explicitNulls);
+                return new SkillInvokedRefEventData(WireJson.required(name, "name"), invokedAtTurn, model, WireJson.required(path, "path"), WireJson.required(contentId, "contentId"),
+                        WireJson.required(contentLength, "contentLength"), arguments, allowedTools, disableModelInvocation, source, mcpOrigin, mcpMeta, pluginName, pluginVersion, description,
+                        trigger, $explicitNulls);
             }
         }
 

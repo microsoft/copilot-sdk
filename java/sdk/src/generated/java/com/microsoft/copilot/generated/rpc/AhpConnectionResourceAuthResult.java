@@ -95,11 +95,9 @@ record AhpConnectionResourceAuthResult(
          * @since 2.0.0
          */
         public AhpConnectionResourceAuthResult build() {
-            if (resource == null) throw new IllegalStateException("Missing required property: resource");
-            if (ok == null) throw new IllegalStateException("Missing required property: ok");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && error == null) $explicitNulls.add("error");
-            return new AhpConnectionResourceAuthResult(resource, ok, error, $explicitNulls);
+            return new AhpConnectionResourceAuthResult(WireJson.required(resource, "resource"), WireJson.required(ok, "ok"), error, $explicitNulls);
         }
     }
 

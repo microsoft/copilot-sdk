@@ -91,10 +91,7 @@ record LocalSessionUICapabilities(
          * @since 2.0.0
          */
         public LocalSessionUICapabilities build() {
-            if (elicitation == null) throw new IllegalStateException("Missing required property: elicitation");
-            if (mcpApps == null) throw new IllegalStateException("Missing required property: mcpApps");
-            if (canvases == null) throw new IllegalStateException("Missing required property: canvases");
-            return new LocalSessionUICapabilities(elicitation, mcpApps, canvases);
+            return new LocalSessionUICapabilities(WireJson.required(elicitation, "elicitation"), WireJson.required(mcpApps, "mcpApps"), WireJson.required(canvases, "canvases"));
         }
     }
 }

@@ -63,8 +63,7 @@ record GitBooleanResult(
          * @since 2.0.0
          */
         public GitBooleanResult build() {
-            if (value == null) throw new IllegalStateException("Missing required property: value");
-            return new GitBooleanResult(value);
+            return new GitBooleanResult(WireJson.required(value, "value"));
         }
     }
 }

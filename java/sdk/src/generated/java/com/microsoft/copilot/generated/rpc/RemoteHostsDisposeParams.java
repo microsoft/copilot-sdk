@@ -66,8 +66,7 @@ record RemoteHostsDisposeParams(
          * @since 2.0.0
          */
         public RemoteHostsDisposeParams build() {
-            if (hostId == null) throw new IllegalStateException("Missing required property: hostId");
-            return new RemoteHostsDisposeParams(hostId);
+            return new RemoteHostsDisposeParams(WireJson.required(hostId, "hostId"));
         }
     }
 }

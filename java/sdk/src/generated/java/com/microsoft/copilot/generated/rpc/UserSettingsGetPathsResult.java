@@ -97,11 +97,10 @@ record UserSettingsGetPathsResult(
          * @since 2.0.0
          */
         public UserSettingsGetPathsResult build() {
-            if (userSettings == null) throw new IllegalStateException("Missing required property: userSettings");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && repoSettings == null) $explicitNulls.add("repoSettings");
             if ($presence2 && repoLocalSettings == null) $explicitNulls.add("repoLocalSettings");
-            return new UserSettingsGetPathsResult(userSettings, repoSettings, repoLocalSettings, $explicitNulls);
+            return new UserSettingsGetPathsResult(WireJson.required(userSettings, "userSettings"), repoSettings, repoLocalSettings, $explicitNulls);
         }
     }
 

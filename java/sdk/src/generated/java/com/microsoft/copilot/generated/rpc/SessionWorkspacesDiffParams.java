@@ -114,8 +114,7 @@ public record SessionWorkspacesDiffParams(
          * @since 2.0.0
          */
         public SessionWorkspacesDiffParams build() {
-            if (mode == null) throw new IllegalStateException("Missing required property: mode");
-            return new SessionWorkspacesDiffParams(sessionId, mode, ignoreWhitespace, includeContents);
+            return new SessionWorkspacesDiffParams(sessionId, WireJson.required(mode, "mode"), ignoreWhitespace, includeContents);
         }
     }
 }

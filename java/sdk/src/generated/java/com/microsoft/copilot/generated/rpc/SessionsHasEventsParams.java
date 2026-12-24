@@ -66,8 +66,7 @@ public record SessionsHasEventsParams(
          * @since 2.0.0
          */
         public SessionsHasEventsParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new SessionsHasEventsParams(sessionId);
+            return new SessionsHasEventsParams(WireJson.required(sessionId, "sessionId"));
         }
     }
 }

@@ -108,11 +108,8 @@ record RemoteHostCreateResult(
          * @since 2.0.0
          */
         public RemoteHostCreateResult build() {
-            if (hostId == null) throw new IllegalStateException("Missing required property: hostId");
-            if (relayId == null) throw new IllegalStateException("Missing required property: relayId");
-            if (!$presence2) throw new IllegalStateException("Missing required property: state");
-            if (clientId == null) throw new IllegalStateException("Missing required property: clientId");
-            return new RemoteHostCreateResult(hostId, relayId, state, clientId);
+            return new RemoteHostCreateResult(WireJson.required(hostId, "hostId"), WireJson.required(relayId, "relayId"), WireJson.required(state, "state", $presence2),
+                    WireJson.required(clientId, "clientId"));
         }
     }
 }

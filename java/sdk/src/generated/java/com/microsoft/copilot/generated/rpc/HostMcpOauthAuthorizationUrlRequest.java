@@ -100,10 +100,7 @@ record HostMcpOauthAuthorizationUrlRequest(
          * @since 2.0.0
          */
         public HostMcpOauthAuthorizationUrlRequest build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (flowId == null) throw new IllegalStateException("Missing required property: flowId");
-            if (authorizationUrl == null) throw new IllegalStateException("Missing required property: authorizationUrl");
-            return new HostMcpOauthAuthorizationUrlRequest(sessionId, flowId, authorizationUrl);
+            return new HostMcpOauthAuthorizationUrlRequest(WireJson.required(sessionId, "sessionId"), WireJson.required(flowId, "flowId"), WireJson.required(authorizationUrl, "authorizationUrl"));
         }
     }
 }

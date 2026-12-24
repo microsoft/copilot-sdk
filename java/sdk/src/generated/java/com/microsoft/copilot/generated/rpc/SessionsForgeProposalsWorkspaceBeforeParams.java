@@ -66,8 +66,7 @@ record SessionsForgeProposalsWorkspaceBeforeParams(
          * @since 2.0.0
          */
         public SessionsForgeProposalsWorkspaceBeforeParams build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            return new SessionsForgeProposalsWorkspaceBeforeParams(id);
+            return new SessionsForgeProposalsWorkspaceBeforeParams(WireJson.required(id, "id"));
         }
     }
 }

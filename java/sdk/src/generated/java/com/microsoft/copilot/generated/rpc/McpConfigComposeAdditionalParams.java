@@ -67,8 +67,7 @@ record McpConfigComposeAdditionalParams(
          * @since 2.0.0
          */
         public McpConfigComposeAdditionalParams build() {
-            if (sources == null) throw new IllegalStateException("Missing required property: sources");
-            return new McpConfigComposeAdditionalParams(sources);
+            return new McpConfigComposeAdditionalParams(WireJson.required(sources, "sources"));
         }
     }
 }

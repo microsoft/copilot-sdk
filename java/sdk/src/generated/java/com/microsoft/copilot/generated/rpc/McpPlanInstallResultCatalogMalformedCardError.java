@@ -106,12 +106,10 @@ public final class McpPlanInstallResultCatalogMalformedCardError extends McpPlan
          * @since 2.0.0
          */
         public McpPlanInstallResultCatalogMalformedCardError build() {
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             McpPlanInstallResultCatalogMalformedCardError instance = new McpPlanInstallResultCatalogMalformedCardError();
-            instance.setReason(reason);
+            instance.setReason(WireJson.required(reason, "reason"));
             instance.setMediaType(mediaType);
-            instance.setMessage(message);
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

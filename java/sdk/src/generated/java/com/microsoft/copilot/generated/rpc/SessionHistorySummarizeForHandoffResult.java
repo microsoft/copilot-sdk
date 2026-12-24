@@ -66,8 +66,7 @@ public record SessionHistorySummarizeForHandoffResult(
          * @since 2.0.0
          */
         public SessionHistorySummarizeForHandoffResult build() {
-            if (summary == null) throw new IllegalStateException("Missing required property: summary");
-            return new SessionHistorySummarizeForHandoffResult(summary);
+            return new SessionHistorySummarizeForHandoffResult(WireJson.required(summary, "summary"));
         }
     }
 }

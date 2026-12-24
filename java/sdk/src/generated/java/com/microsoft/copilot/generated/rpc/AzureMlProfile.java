@@ -218,18 +218,14 @@ public record AzureMlProfile(
          * @since 2.0.0
          */
         public AzureMlProfile build() {
-            if (displayName == null) throw new IllegalStateException("Missing required property: displayName");
-            if (maxPromptTokens == null) throw new IllegalStateException("Missing required property: maxPromptTokens");
-            if (maxContextWindowTokens == null) throw new IllegalStateException("Missing required property: maxContextWindowTokens");
-            if (maxOutputTokens == null) throw new IllegalStateException("Missing required property: maxOutputTokens");
-            if (supportsToolCalls == null) throw new IllegalStateException("Missing required property: supportsToolCalls");
-            if (!$presence8) throw new IllegalStateException("Missing required property: serveOptions");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && downloadBytes == null) $explicitNulls.add("downloadBytes");
             if ($presence2 && peakDiskBytes == null) $explicitNulls.add("peakDiskBytes");
             if ($presence3 && recommendedVramBytes == null) $explicitNulls.add("recommendedVramBytes");
             if ($presence9 && license == null) $explicitNulls.add("license");
-            return new AzureMlProfile(displayName, downloadBytes, peakDiskBytes, recommendedVramBytes, maxPromptTokens, maxContextWindowTokens, maxOutputTokens, supportsToolCalls, serveOptions, license, $explicitNulls);
+            return new AzureMlProfile(WireJson.required(displayName, "displayName"), downloadBytes, peakDiskBytes, recommendedVramBytes, WireJson.required(maxPromptTokens, "maxPromptTokens"),
+                    WireJson.required(maxContextWindowTokens, "maxContextWindowTokens"), WireJson.required(maxOutputTokens, "maxOutputTokens"),
+                    WireJson.required(supportsToolCalls, "supportsToolCalls"), WireJson.required(serveOptions, "serveOptions", $presence8), license, $explicitNulls);
         }
     }
 

@@ -99,9 +99,7 @@ public record SessionQueueWithdrawMessageParams(
          * @since 2.0.0
          */
         public SessionQueueWithdrawMessageParams build() {
-            if (messageId == null) throw new IllegalStateException("Missing required property: messageId");
-            if (expectedPrompt == null) throw new IllegalStateException("Missing required property: expectedPrompt");
-            return new SessionQueueWithdrawMessageParams(sessionId, messageId, expectedPrompt);
+            return new SessionQueueWithdrawMessageParams(sessionId, WireJson.required(messageId, "messageId"), WireJson.required(expectedPrompt, "expectedPrompt"));
         }
     }
 }

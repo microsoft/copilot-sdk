@@ -87,9 +87,7 @@ public record ManagedPermissionOperation(
          * @since 2.0.0
          */
         public ManagedPermissionOperation build() {
-            if (url == null) throw new IllegalStateException("Missing required property: url");
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            return new ManagedPermissionOperation(url, kind);
+            return new ManagedPermissionOperation(WireJson.required(url, "url"), WireJson.required(kind, "kind"));
         }
     }
 }

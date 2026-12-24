@@ -85,9 +85,7 @@ record ModelInitializeReasoningSummariesResult(
          * @since 2.0.0
          */
         public ModelInitializeReasoningSummariesResult build() {
-            if (ready == null) throw new IllegalStateException("Missing required property: ready");
-            if (configCleared == null) throw new IllegalStateException("Missing required property: configCleared");
-            return new ModelInitializeReasoningSummariesResult(ready, configCleared);
+            return new ModelInitializeReasoningSummariesResult(WireJson.required(ready, "ready"), WireJson.required(configCleared, "configCleared"));
         }
     }
 }

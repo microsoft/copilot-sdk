@@ -119,9 +119,7 @@ public record ToolExecutionCompleteUIResource(
          * @since 2.0.0
          */
         public ToolExecutionCompleteUIResource build() {
-            if (uri == null) throw new IllegalStateException("Missing required property: uri");
-            if (mimeType == null) throw new IllegalStateException("Missing required property: mimeType");
-            return new ToolExecutionCompleteUIResource(uri, mimeType, text, blob, meta);
+            return new ToolExecutionCompleteUIResource(WireJson.required(uri, "uri"), WireJson.required(mimeType, "mimeType"), text, blob, meta);
         }
     }
 }

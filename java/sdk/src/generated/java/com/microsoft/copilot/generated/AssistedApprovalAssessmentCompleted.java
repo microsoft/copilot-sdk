@@ -95,9 +95,8 @@ public final class AssistedApprovalAssessmentCompleted extends AssistedApprovalA
          * @since 2.0.0
          */
         public AssistedApprovalAssessmentCompleted build() {
-            if (recommendation == null) throw new IllegalStateException("Missing required property: recommendation");
             AssistedApprovalAssessmentCompleted instance = new AssistedApprovalAssessmentCompleted();
-            instance.setRecommendation(recommendation);
+            instance.setRecommendation(WireJson.required(recommendation, "recommendation"));
             instance.setRationale(rationale);
             return instance;
         }

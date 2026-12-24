@@ -99,9 +99,7 @@ public record SessionUiSubmitFusionFeedbackDetailParams(
          * @since 2.0.0
          */
         public SessionUiSubmitFusionFeedbackDetailParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (detail == null) throw new IllegalStateException("Missing required property: detail");
-            return new SessionUiSubmitFusionFeedbackDetailParams(sessionId, requestId, detail);
+            return new SessionUiSubmitFusionFeedbackDetailParams(sessionId, WireJson.required(requestId, "requestId"), WireJson.required(detail, "detail"));
         }
     }
 }

@@ -77,8 +77,7 @@ public record LlmInferenceHttpResponseChunkError(
          * @since 2.0.0
          */
         public LlmInferenceHttpResponseChunkError build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new LlmInferenceHttpResponseChunkError(message, code);
+            return new LlmInferenceHttpResponseChunkError(WireJson.required(message, "message"), code);
         }
     }
 }

@@ -84,8 +84,7 @@ public record SessionPermissionsUrlsSetUnrestrictedModeParams(
          * @since 2.0.0
          */
         public SessionPermissionsUrlsSetUnrestrictedModeParams build() {
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            return new SessionPermissionsUrlsSetUnrestrictedModeParams(sessionId, enabled);
+            return new SessionPermissionsUrlsSetUnrestrictedModeParams(sessionId, WireJson.required(enabled, "enabled"));
         }
     }
 }

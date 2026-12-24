@@ -66,8 +66,7 @@ public record PluginsUpdateParams(
          * @since 2.0.0
          */
         public PluginsUpdateParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new PluginsUpdateParams(name);
+            return new PluginsUpdateParams(WireJson.required(name, "name"));
         }
     }
 }

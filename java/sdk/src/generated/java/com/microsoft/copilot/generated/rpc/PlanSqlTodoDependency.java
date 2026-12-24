@@ -77,9 +77,7 @@ public record PlanSqlTodoDependency(
          * @since 2.0.0
          */
         public PlanSqlTodoDependency build() {
-            if (todoId == null) throw new IllegalStateException("Missing required property: todoId");
-            if (dependsOn == null) throw new IllegalStateException("Missing required property: dependsOn");
-            return new PlanSqlTodoDependency(todoId, dependsOn);
+            return new PlanSqlTodoDependency(WireJson.required(todoId, "todoId"), WireJson.required(dependsOn, "dependsOn"));
         }
     }
 }

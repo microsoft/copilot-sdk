@@ -85,8 +85,7 @@ record RemoteWaitForStartResult(
          * @since 2.0.0
          */
         public RemoteWaitForStartResult build() {
-            if (started == null) throw new IllegalStateException("Missing required property: started");
-            return new RemoteWaitForStartResult(started, errorMessage);
+            return new RemoteWaitForStartResult(WireJson.required(started, "started"), errorMessage);
         }
     }
 }

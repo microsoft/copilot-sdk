@@ -84,8 +84,7 @@ public record SessionHistoryTruncateParams(
          * @since 2.0.0
          */
         public SessionHistoryTruncateParams build() {
-            if (eventId == null) throw new IllegalStateException("Missing required property: eventId");
-            return new SessionHistoryTruncateParams(sessionId, eventId);
+            return new SessionHistoryTruncateParams(sessionId, WireJson.required(eventId, "eventId"));
         }
     }
 }

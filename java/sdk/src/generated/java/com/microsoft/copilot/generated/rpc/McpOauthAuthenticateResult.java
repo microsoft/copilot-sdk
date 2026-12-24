@@ -91,9 +91,7 @@ record McpOauthAuthenticateResult(
          * @since 2.0.0
          */
         public McpOauthAuthenticateResult build() {
-            if (accessToken == null) throw new IllegalStateException("Missing required property: accessToken");
-            if (tokenType == null) throw new IllegalStateException("Missing required property: tokenType");
-            return new McpOauthAuthenticateResult(accessToken, tokenType, expiresIn);
+            return new McpOauthAuthenticateResult(WireJson.required(accessToken, "accessToken"), WireJson.required(tokenType, "tokenType"), expiresIn);
         }
     }
 }

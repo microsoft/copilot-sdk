@@ -95,9 +95,7 @@ public record ToolExecutionStartShellToolInfo(
          * @since 2.0.0
          */
         public ToolExecutionStartShellToolInfo build() {
-            if (possiblePaths == null) throw new IllegalStateException("Missing required property: possiblePaths");
-            if (hasWriteFileRedirection == null) throw new IllegalStateException("Missing required property: hasWriteFileRedirection");
-            return new ToolExecutionStartShellToolInfo(possiblePaths, hasWriteFileRedirection, displayCommand);
+            return new ToolExecutionStartShellToolInfo(WireJson.required(possiblePaths, "possiblePaths"), WireJson.required(hasWriteFileRedirection, "hasWriteFileRedirection"), displayCommand);
         }
     }
 }

@@ -147,11 +147,7 @@ public record Extension(
          * @since 2.0.0
          */
         public Extension build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new Extension(id, name, source, status, pid, modulePath, logPath);
+            return new Extension(WireJson.required(id, "id"), WireJson.required(name, "name"), WireJson.required(source, "source"), WireJson.required(status, "status"), pid, modulePath, logPath);
         }
     }
 }

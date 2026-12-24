@@ -127,10 +127,10 @@ record SessionMcpInspectConfigurationParams(
          * @since 2.0.0
          */
         public SessionMcpInspectConfigurationParams build() {
-            if (workingDirectory == null) throw new IllegalStateException("Missing required property: workingDirectory");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence4 && additionalConfig == null) $explicitNulls.add("additionalConfig");
-            return new SessionMcpInspectConfigurationParams(sessionId, workingDirectory, includeSessionSources, explicitPlugins, additionalConfig, $explicitNulls);
+            return new SessionMcpInspectConfigurationParams(sessionId, WireJson.required(workingDirectory, "workingDirectory"), includeSessionSources, explicitPlugins, additionalConfig,
+                    $explicitNulls);
         }
     }
 

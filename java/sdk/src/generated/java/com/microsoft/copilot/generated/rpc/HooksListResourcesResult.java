@@ -64,8 +64,7 @@ record HooksListResourcesResult(
          * @since 2.0.0
          */
         public HooksListResourcesResult build() {
-            if (hooks == null) throw new IllegalStateException("Missing required property: hooks");
-            return new HooksListResourcesResult(hooks);
+            return new HooksListResourcesResult(WireJson.required(hooks, "hooks"));
         }
     }
 }

@@ -84,8 +84,7 @@ public record ProvidersConfigUpdateProviderParams(
          * @since 2.0.0
          */
         public ProvidersConfigUpdateProviderParams build() {
-            if (provider == null) throw new IllegalStateException("Missing required property: provider");
-            return new ProvidersConfigUpdateProviderParams(provider, credential);
+            return new ProvidersConfigUpdateProviderParams(WireJson.required(provider, "provider"), credential);
         }
     }
 }

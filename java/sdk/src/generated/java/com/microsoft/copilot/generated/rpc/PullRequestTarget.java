@@ -100,9 +100,7 @@ public record PullRequestTarget(
          * @since 2.0.0
          */
         public PullRequestTarget build() {
-            if (repository == null) throw new IllegalStateException("Missing required property: repository");
-            if (number == null) throw new IllegalStateException("Missing required property: number");
-            return new PullRequestTarget(repository, number, url);
+            return new PullRequestTarget(WireJson.required(repository, "repository"), WireJson.required(number, "number"), url);
         }
     }
 }

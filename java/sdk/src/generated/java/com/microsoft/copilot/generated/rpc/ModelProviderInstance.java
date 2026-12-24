@@ -160,10 +160,8 @@ public record ModelProviderInstance(
          * @since 2.0.0
          */
         public ModelProviderInstance build() {
-            if (reference == null) throw new IllegalStateException("Missing required property: reference");
-            if (displayName == null) throw new IllegalStateException("Missing required property: displayName");
-            if (provenance == null) throw new IllegalStateException("Missing required property: provenance");
-            return new ModelProviderInstance(reference, displayName, provenance, inferenceEndpoint, inferenceType, inferenceWireApi, inferenceTransport);
+            return new ModelProviderInstance(WireJson.required(reference, "reference"), WireJson.required(displayName, "displayName"), WireJson.required(provenance, "provenance"), inferenceEndpoint,
+                    inferenceType, inferenceWireApi, inferenceTransport);
         }
     }
 }

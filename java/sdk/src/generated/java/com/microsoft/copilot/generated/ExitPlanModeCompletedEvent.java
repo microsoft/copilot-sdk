@@ -132,8 +132,7 @@ public final class ExitPlanModeCompletedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public ExitPlanModeCompletedEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                return new ExitPlanModeCompletedEventData(requestId, approved, selectedAction, autoApproveEdits, feedback);
+                return new ExitPlanModeCompletedEventData(WireJson.required(requestId, "requestId"), approved, selectedAction, autoApproveEdits, feedback);
             }
         }
     }

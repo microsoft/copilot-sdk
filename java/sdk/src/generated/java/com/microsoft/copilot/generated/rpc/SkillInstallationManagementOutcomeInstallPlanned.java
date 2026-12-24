@@ -68,8 +68,7 @@ public record SkillInstallationManagementOutcomeInstallPlanned(
          * @since 2.0.0
          */
         public SkillInstallationManagementOutcomeInstallPlanned build() {
-            if (plan == null) throw new IllegalStateException("Missing required property: plan");
-            return new SkillInstallationManagementOutcomeInstallPlanned(plan, "install-planned");
+            return new SkillInstallationManagementOutcomeInstallPlanned(WireJson.required(plan, "plan"), "install-planned");
         }
     }
 }

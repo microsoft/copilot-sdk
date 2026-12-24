@@ -176,10 +176,8 @@ This path does not grant filesystem access. */
          * @since 2.0.0
          */
         public SessionPluginInventoryEntry build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (marketplace == null) throw new IllegalStateException("Missing required property: marketplace");
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            return new SessionPluginInventoryEntry(name, marketplace, enabled, version, source, description, installedFrom, rootPath, external);
+            return new SessionPluginInventoryEntry(WireJson.required(name, "name"), WireJson.required(marketplace, "marketplace"), WireJson.required(enabled, "enabled"), version, source, description,
+                    installedFrom, rootPath, external);
         }
     }
 }

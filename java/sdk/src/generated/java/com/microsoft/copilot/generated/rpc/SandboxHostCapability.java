@@ -91,9 +91,7 @@ public record SandboxHostCapability(
          * @since 2.0.0
          */
         public SandboxHostCapability build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (supported == null) throw new IllegalStateException("Missing required property: supported");
-            return new SandboxHostCapability(name, supported, reason);
+            return new SandboxHostCapability(WireJson.required(name, "name"), WireJson.required(supported, "supported"), reason);
         }
     }
 }

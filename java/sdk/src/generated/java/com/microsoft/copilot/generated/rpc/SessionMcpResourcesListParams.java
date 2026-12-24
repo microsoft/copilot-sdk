@@ -99,8 +99,7 @@ public record SessionMcpResourcesListParams(
          * @since 2.0.0
          */
         public SessionMcpResourcesListParams build() {
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-            return new SessionMcpResourcesListParams(sessionId, serverName, cursor);
+            return new SessionMcpResourcesListParams(sessionId, WireJson.required(serverName, "serverName"), cursor);
         }
     }
 }

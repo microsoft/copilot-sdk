@@ -181,16 +181,11 @@ public record SessionsImportResult(
          * @since 2.0.0
          */
         public SessionsImportResult build() {
-            if (ok == null) throw new IllegalStateException("Missing required property: ok");
-            if (code == null) throw new IllegalStateException("Missing required property: code");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            if (dryRun == null) throw new IllegalStateException("Missing required property: dryRun");
-            if (imported == null) throw new IllegalStateException("Missing required property: imported");
-            if (diagnostics == null) throw new IllegalStateException("Missing required property: diagnostics");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && externalId == null) $explicitNulls.add("externalId");
             if ($presence4 && sessionId == null) $explicitNulls.add("sessionId");
-            return new SessionsImportResult(ok, code, message, externalId, sessionId, dryRun, imported, diagnostics, $explicitNulls);
+            return new SessionsImportResult(WireJson.required(ok, "ok"), WireJson.required(code, "code"), WireJson.required(message, "message"), externalId, sessionId,
+                    WireJson.required(dryRun, "dryRun"), WireJson.required(imported, "imported"), WireJson.required(diagnostics, "diagnostics"), $explicitNulls);
         }
     }
 

@@ -105,10 +105,8 @@ record PermissionsEvaluateManagedPolicyResult(
          * @since 2.0.0
          */
         public PermissionsEvaluateManagedPolicyResult build() {
-            if (bypassPermissionsDisabled == null) throw new IllegalStateException("Missing required property: bypassPermissionsDisabled");
-            if (policyUndetermined == null) throw new IllegalStateException("Missing required property: policyUndetermined");
-            if (permissionRulesActive == null) throw new IllegalStateException("Missing required property: permissionRulesActive");
-            return new PermissionsEvaluateManagedPolicyResult(bypassPermissionsDisabled, policyUndetermined, permissionRulesActive, assistedPermissionsDisabled);
+            return new PermissionsEvaluateManagedPolicyResult(WireJson.required(bypassPermissionsDisabled, "bypassPermissionsDisabled"), WireJson.required(policyUndetermined, "policyUndetermined"),
+                    WireJson.required(permissionRulesActive, "permissionRulesActive"), assistedPermissionsDisabled);
         }
     }
 }

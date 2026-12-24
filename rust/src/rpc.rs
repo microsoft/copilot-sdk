@@ -22,13 +22,7 @@ mod compat {
     /// with `"session.prAuto.stop"`. To pass an optional `expectedGoal`, send a raw
     /// JSON object through [`crate::Client::call`], for example
     /// `client.call("session.prAuto.stop", Some(serde_json::json!({ "sessionId": session_id, "expectedGoal": "changed" }))).await`.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[deprecated(
         note = "use `client.call(\"session.prAuto.stop\", Some(serde_json::json!({ \"sessionId\": ..., \"expectedGoal\": ... }))).await` for raw JSON-RPC calls"
     )]

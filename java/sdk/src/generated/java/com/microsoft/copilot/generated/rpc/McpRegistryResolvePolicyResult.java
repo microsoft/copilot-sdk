@@ -191,11 +191,8 @@ record McpRegistryResolvePolicyResult(
          * @since 2.0.0
          */
         public McpRegistryResolvePolicyResult build() {
-            if (policy == null) throw new IllegalStateException("Missing required property: policy");
-            if (hasGitHubToken == null) throw new IllegalStateException("Missing required property: hasGitHubToken");
-            if (durationMs == null) throw new IllegalStateException("Missing required property: durationMs");
-            if (logs == null) throw new IllegalStateException("Missing required property: logs");
-            return new McpRegistryResolvePolicyResult(policy, hasGitHubToken, registryCount, orgCount, durationMs, errorType, statusCode, errorMessage, logs);
+            return new McpRegistryResolvePolicyResult(WireJson.required(policy, "policy"), WireJson.required(hasGitHubToken, "hasGitHubToken"), registryCount, orgCount,
+                    WireJson.required(durationMs, "durationMs"), errorType, statusCode, errorMessage, WireJson.required(logs, "logs"));
         }
     }
 }

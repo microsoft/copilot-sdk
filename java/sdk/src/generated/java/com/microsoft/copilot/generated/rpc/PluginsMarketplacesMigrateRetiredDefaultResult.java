@@ -80,8 +80,7 @@ public record PluginsMarketplacesMigrateRetiredDefaultResult(
          * @since 2.0.0
          */
         public PluginsMarketplacesMigrateRetiredDefaultResult build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new PluginsMarketplacesMigrateRetiredDefaultResult(status, marketplace);
+            return new PluginsMarketplacesMigrateRetiredDefaultResult(WireJson.required(status, "status"), marketplace);
         }
     }
 }

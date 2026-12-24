@@ -106,9 +106,7 @@ record SandboxPathListEdit(
          * @since 2.0.0
          */
         public SandboxPathListEdit build() {
-            if (branch == null) throw new IllegalStateException("Missing required property: branch");
-            if (list == null) throw new IllegalStateException("Missing required property: list");
-            return new SandboxPathListEdit(branch, list, remove, add);
+            return new SandboxPathListEdit(WireJson.required(branch, "branch"), WireJson.required(list, "list"), remove, add);
         }
     }
 }

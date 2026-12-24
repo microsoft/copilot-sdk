@@ -84,8 +84,7 @@ public record SessionNameSetAutoParams(
          * @since 2.0.0
          */
         public SessionNameSetAutoParams build() {
-            if (summary == null) throw new IllegalStateException("Missing required property: summary");
-            return new SessionNameSetAutoParams(sessionId, summary);
+            return new SessionNameSetAutoParams(sessionId, WireJson.required(summary, "summary"));
         }
     }
 }

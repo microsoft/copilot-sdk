@@ -299,15 +299,12 @@ public final class SessionManagedSettingsResolvedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionManagedSettingsResolvedEventData build() {
-                if (source == null) throw new IllegalStateException("Missing required property: source");
-                if (serverManaged == null) throw new IllegalStateException("Missing required property: serverManaged");
-                if (deviceManaged == null) throw new IllegalStateException("Missing required property: deviceManaged");
-                if (failClosed == null) throw new IllegalStateException("Missing required property: failClosed");
-                if (bypassPermissionsDisabled == null) throw new IllegalStateException("Missing required property: bypassPermissionsDisabled");
-                if (managedKeys == null) throw new IllegalStateException("Missing required property: managedKeys");
                 java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
                 if ($presence14 && settings == null) $explicitNulls.add("settings");
-                return new SessionManagedSettingsResolvedEventData(permissionsContext, source, serverManaged, deviceManaged, clientManaged, policyHelperManaged, policyHelperFailure, policyHelperDiagnostics, policyHelperCapabilities, failClosed, sandboxEnabledByUndeterminedPolicy, bypassPermissionsDisabled, permissionsAllowIntersected, managedKeys, settings, $explicitNulls);
+                return new SessionManagedSettingsResolvedEventData(permissionsContext, WireJson.required(source, "source"), WireJson.required(serverManaged, "serverManaged"),
+                        WireJson.required(deviceManaged, "deviceManaged"), clientManaged, policyHelperManaged, policyHelperFailure, policyHelperDiagnostics, policyHelperCapabilities,
+                        WireJson.required(failClosed, "failClosed"), sandboxEnabledByUndeterminedPolicy, WireJson.required(bypassPermissionsDisabled, "bypassPermissionsDisabled"),
+                        permissionsAllowIntersected, WireJson.required(managedKeys, "managedKeys"), settings, $explicitNulls);
             }
         }
 

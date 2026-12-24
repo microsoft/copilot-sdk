@@ -91,9 +91,7 @@ public final class ToolSearchActivatedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public ToolSearchActivatedEventData build() {
-                if (strategy == null) throw new IllegalStateException("Missing required property: strategy");
-                if (toolNames == null) throw new IllegalStateException("Missing required property: toolNames");
-                return new ToolSearchActivatedEventData(strategy, toolNames);
+                return new ToolSearchActivatedEventData(WireJson.required(strategy, "strategy"), WireJson.required(toolNames, "toolNames"));
             }
         }
     }

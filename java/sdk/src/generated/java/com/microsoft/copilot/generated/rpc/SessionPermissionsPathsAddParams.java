@@ -84,8 +84,7 @@ public record SessionPermissionsPathsAddParams(
          * @since 2.0.0
          */
         public SessionPermissionsPathsAddParams build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            return new SessionPermissionsPathsAddParams(sessionId, path);
+            return new SessionPermissionsPathsAddParams(sessionId, WireJson.required(path, "path"));
         }
     }
 }

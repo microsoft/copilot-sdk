@@ -85,9 +85,7 @@ public record ToolResultNewMessage(
          * @since 2.0.0
          */
         public ToolResultNewMessage build() {
-            if (content == null) throw new IllegalStateException("Missing required property: content");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            return new ToolResultNewMessage(content, source);
+            return new ToolResultNewMessage(WireJson.required(content, "content"), WireJson.required(source, "source"));
         }
     }
 }

@@ -71,8 +71,7 @@ record McpListBuiltinServerNamesResult(
          * @since 2.0.0
          */
         public McpListBuiltinServerNamesResult build() {
-            if (names == null) throw new IllegalStateException("Missing required property: names");
-            return new McpListBuiltinServerNamesResult(names);
+            return new McpListBuiltinServerNamesResult(WireJson.required(names, "names"));
         }
     }
 }

@@ -114,9 +114,7 @@ record SessionUiHandleHumanAskUserParams(
          * @since 2.0.0
          */
         public SessionUiHandleHumanAskUserParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (result == null) throw new IllegalStateException("Missing required property: result");
-            return new SessionUiHandleHumanAskUserParams(sessionId, requestId, result, decisionContext);
+            return new SessionUiHandleHumanAskUserParams(sessionId, WireJson.required(requestId, "requestId"), WireJson.required(result, "result"), decisionContext);
         }
     }
 }

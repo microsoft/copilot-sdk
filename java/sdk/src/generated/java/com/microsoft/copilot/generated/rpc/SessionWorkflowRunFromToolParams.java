@@ -132,9 +132,7 @@ record SessionWorkflowRunFromToolParams(
          * @since 2.0.0
          */
         public SessionWorkflowRunFromToolParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (!$presence2) throw new IllegalStateException("Missing required property: args");
-            return new SessionWorkflowRunFromToolParams(sessionId, name, args, options, toolCallId);
+            return new SessionWorkflowRunFromToolParams(sessionId, WireJson.required(name, "name"), WireJson.required(args, "args", $presence2), options, toolCallId);
         }
     }
 }

@@ -69,8 +69,7 @@ public record SkillInstallationManagementOutcomeRecovered(
          * @since 2.0.0
          */
         public SkillInstallationManagementOutcomeRecovered build() {
-            if (installations == null) throw new IllegalStateException("Missing required property: installations");
-            return new SkillInstallationManagementOutcomeRecovered(installations, "recovered");
+            return new SkillInstallationManagementOutcomeRecovered(WireJson.required(installations, "installations"), "recovered");
         }
     }
 }

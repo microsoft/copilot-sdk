@@ -99,10 +99,7 @@ public record SessionFsRenameParams(
          * @since 2.0.0
          */
         public SessionFsRenameParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (src == null) throw new IllegalStateException("Missing required property: src");
-            if (dest == null) throw new IllegalStateException("Missing required property: dest");
-            return new SessionFsRenameParams(sessionId, src, dest);
+            return new SessionFsRenameParams(WireJson.required(sessionId, "sessionId"), WireJson.required(src, "src"), WireJson.required(dest, "dest"));
         }
     }
 }

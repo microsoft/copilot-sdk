@@ -70,8 +70,7 @@ record SessionManagementCreateResult(
          * @since 2.0.0
          */
         public SessionManagementCreateResult build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new SessionManagementCreateResult(sessionId);
+            return new SessionManagementCreateResult(WireJson.required(sessionId, "sessionId"));
         }
     }
 }

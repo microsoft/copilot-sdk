@@ -66,8 +66,7 @@ public record SessionsReleaseLockParams(
          * @since 2.0.0
          */
         public SessionsReleaseLockParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new SessionsReleaseLockParams(sessionId);
+            return new SessionsReleaseLockParams(WireJson.required(sessionId, "sessionId"));
         }
     }
 }

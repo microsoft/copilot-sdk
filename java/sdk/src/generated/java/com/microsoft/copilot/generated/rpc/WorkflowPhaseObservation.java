@@ -253,17 +253,10 @@ public record WorkflowPhaseObservation(
          * @since 2.0.0
          */
         public WorkflowPhaseObservation build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (!$presence1) throw new IllegalStateException("Missing required property: ordinal");
-            if (title == null) throw new IllegalStateException("Missing required property: title");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (lastEnteredRunAttempt == null) throw new IllegalStateException("Missing required property: lastEnteredRunAttempt");
-            if (entryCount == null) throw new IllegalStateException("Missing required property: entryCount");
-            if (accumulatedActiveMs == null) throw new IllegalStateException("Missing required property: accumulatedActiveMs");
-            if (currentActiveMs == null) throw new IllegalStateException("Missing required property: currentActiveMs");
-            if (totalAgentCount == null) throw new IllegalStateException("Missing required property: totalAgentCount");
-            if (liveAgentCount == null) throw new IllegalStateException("Missing required property: liveAgentCount");
-            return new WorkflowPhaseObservation(id, ordinal, title, detail, status, lastEnteredRunAttempt, entryCount, startedAt, completedAt, accumulatedActiveMs, currentActiveMs, totalAgentCount, liveAgentCount);
+            return new WorkflowPhaseObservation(WireJson.required(id, "id"), WireJson.required(ordinal, "ordinal", $presence1), WireJson.required(title, "title"), detail,
+                    WireJson.required(status, "status"), WireJson.required(lastEnteredRunAttempt, "lastEnteredRunAttempt"), WireJson.required(entryCount, "entryCount"), startedAt, completedAt,
+                    WireJson.required(accumulatedActiveMs, "accumulatedActiveMs"), WireJson.required(currentActiveMs, "currentActiveMs"), WireJson.required(totalAgentCount, "totalAgentCount"),
+                    WireJson.required(liveAgentCount, "liveAgentCount"));
         }
     }
 }

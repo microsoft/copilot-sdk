@@ -133,11 +133,9 @@ record GitHubReleaseLookupParams(
          * @since 2.0.0
          */
         public GitHubReleaseLookupParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (query == null) throw new IllegalStateException("Missing required property: query");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && authInfo == null) $explicitNulls.add("authInfo");
-            return new GitHubReleaseLookupParams(requestId, query, authInfo, value, connectionAccount, $explicitNulls);
+            return new GitHubReleaseLookupParams(WireJson.required(requestId, "requestId"), WireJson.required(query, "query"), authInfo, value, connectionAccount, $explicitNulls);
         }
     }
 

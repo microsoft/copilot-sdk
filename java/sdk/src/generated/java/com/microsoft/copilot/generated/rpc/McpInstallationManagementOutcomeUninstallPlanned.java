@@ -68,8 +68,7 @@ public record McpInstallationManagementOutcomeUninstallPlanned(
          * @since 2.0.0
          */
         public McpInstallationManagementOutcomeUninstallPlanned build() {
-            if (plan == null) throw new IllegalStateException("Missing required property: plan");
-            return new McpInstallationManagementOutcomeUninstallPlanned(plan, "uninstall-planned");
+            return new McpInstallationManagementOutcomeUninstallPlanned(WireJson.required(plan, "plan"), "uninstall-planned");
         }
     }
 }

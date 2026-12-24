@@ -69,9 +69,8 @@ public final class McpOauthProbeResultAuthenticated extends McpOauthProbeResult 
          * @since 2.0.0
          */
         public McpOauthProbeResultAuthenticated build() {
-            if (httpResponse == null) throw new IllegalStateException("Missing required property: httpResponse");
             McpOauthProbeResultAuthenticated instance = new McpOauthProbeResultAuthenticated();
-            instance.setHttpResponse(httpResponse);
+            instance.setHttpResponse(WireJson.required(httpResponse, "httpResponse"));
             return instance;
         }
     }

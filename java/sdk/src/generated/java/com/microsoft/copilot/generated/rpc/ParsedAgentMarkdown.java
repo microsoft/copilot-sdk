@@ -305,14 +305,10 @@ record ParsedAgentMarkdown(
          * @since 2.0.0
          */
         public ParsedAgentMarkdown build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (displayName == null) throw new IllegalStateException("Missing required property: displayName");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            if (tools == null) throw new IllegalStateException("Missing required property: tools");
-            if (prompt == null) throw new IllegalStateException("Missing required property: prompt");
-            if (disableModelInvocation == null) throw new IllegalStateException("Missing required property: disableModelInvocation");
-            if (userInvocable == null) throw new IllegalStateException("Missing required property: userInvocable");
-            return new ParsedAgentMarkdown(name, displayName, description, tools, prompt, mcpServers, disableModelInvocation, userInvocable, model, models, modelPolicy, reasoningEffort, gitHub, skills, deferredToolLoading, strictToolsList, includeCustomInstructions, hooks);
+            return new ParsedAgentMarkdown(WireJson.required(name, "name"), WireJson.required(displayName, "displayName"), WireJson.required(description, "description"),
+                    WireJson.required(tools, "tools"), WireJson.required(prompt, "prompt"), mcpServers, WireJson.required(disableModelInvocation, "disableModelInvocation"),
+                    WireJson.required(userInvocable, "userInvocable"), model, models, modelPolicy, reasoningEffort, gitHub, skills, deferredToolLoading, strictToolsList, includeCustomInstructions,
+                    hooks);
         }
     }
 }

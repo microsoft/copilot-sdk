@@ -133,9 +133,7 @@ public final class SystemNotificationEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SystemNotificationEventData build() {
-                if (content == null) throw new IllegalStateException("Missing required property: content");
-                if (kind == null) throw new IllegalStateException("Missing required property: kind");
-                return new SystemNotificationEventData(content, kind, causalDependencies, responsesReasoning, responsesTextFormat);
+                return new SystemNotificationEventData(WireJson.required(content, "content"), WireJson.required(kind, "kind"), causalDependencies, responsesReasoning, responsesTextFormat);
             }
         }
     }

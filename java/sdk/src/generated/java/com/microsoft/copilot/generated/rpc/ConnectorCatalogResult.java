@@ -101,10 +101,7 @@ public record ConnectorCatalogResult(
          * @since 2.0.0
          */
         public ConnectorCatalogResult build() {
-            if (revision == null) throw new IllegalStateException("Missing required property: revision");
-            if (refreshedAtMs == null) throw new IllegalStateException("Missing required property: refreshedAtMs");
-            if (connectors == null) throw new IllegalStateException("Missing required property: connectors");
-            return new ConnectorCatalogResult(revision, refreshedAtMs, connectors);
+            return new ConnectorCatalogResult(WireJson.required(revision, "revision"), WireJson.required(refreshedAtMs, "refreshedAtMs"), WireJson.required(connectors, "connectors"));
         }
     }
 }

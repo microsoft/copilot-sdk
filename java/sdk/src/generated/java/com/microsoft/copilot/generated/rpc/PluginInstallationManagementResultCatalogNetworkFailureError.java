@@ -125,13 +125,11 @@ public final class PluginInstallationManagementResultCatalogNetworkFailureError 
          * @since 2.0.0
          */
         public PluginInstallationManagementResultCatalogNetworkFailureError build() {
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             PluginInstallationManagementResultCatalogNetworkFailureError instance = new PluginInstallationManagementResultCatalogNetworkFailureError();
-            instance.setReason(reason);
+            instance.setReason(WireJson.required(reason, "reason"));
             instance.setStatusCode(statusCode);
             instance.setRetryAfterSeconds(retryAfterSeconds);
-            instance.setMessage(message);
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

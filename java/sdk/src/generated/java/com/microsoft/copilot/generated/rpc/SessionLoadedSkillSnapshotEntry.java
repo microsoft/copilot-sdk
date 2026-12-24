@@ -386,13 +386,10 @@ record SessionLoadedSkillSnapshotEntry(
          * @since 2.0.0
          */
         public SessionLoadedSkillSnapshotEntry build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (userInvocable == null) throw new IllegalStateException("Missing required property: userInvocable");
-            if (disableModelInvocation == null) throw new IllegalStateException("Missing required property: disableModelInvocation");
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            return new SessionLoadedSkillSnapshotEntry(name, description, source, userInvocable, disableModelInvocation, enabled, allowedTools, isCommand, filePath, baseDir, content, pluginId, pluginName, pluginVersion, invocationName, commandName, argumentHint, mcpOrigin, originalName, relativePath, relativeDir, repositoryBoundary);
+            return new SessionLoadedSkillSnapshotEntry(WireJson.required(name, "name"), WireJson.required(description, "description"), WireJson.required(source, "source"),
+                    WireJson.required(userInvocable, "userInvocable"), WireJson.required(disableModelInvocation, "disableModelInvocation"), WireJson.required(enabled, "enabled"), allowedTools,
+                    isCommand, filePath, baseDir, content, pluginId, pluginName, pluginVersion, invocationName, commandName, argumentHint, mcpOrigin, originalName, relativePath, relativeDir,
+                    repositoryBoundary);
         }
     }
 }

@@ -115,11 +115,8 @@ public record ExtensionLaunchProviderResolveRequest(
          * @since 2.0.0
          */
         public ExtensionLaunchProviderResolveRequest build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (modulePath == null) throw new IllegalStateException("Missing required property: modulePath");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            return new ExtensionLaunchProviderResolveRequest(id, name, modulePath, source);
+            return new ExtensionLaunchProviderResolveRequest(WireJson.required(id, "id"), WireJson.required(name, "name"), WireJson.required(modulePath, "modulePath"),
+                    WireJson.required(source, "source"));
         }
     }
 }

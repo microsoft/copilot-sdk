@@ -212,17 +212,13 @@ record PluginPolicyResolveInvocationResult(
          * @since 2.0.0
          */
         public PluginPolicyResolveInvocationResult build() {
-            if (serverFetchFailed == null) throw new IllegalStateException("Missing required property: serverFetchFailed");
-            if (serverTokenUnavailable == null) throw new IllegalStateException("Missing required property: serverTokenUnavailable");
-            if (serverForcedRefreshFailure == null) throw new IllegalStateException("Missing required property: serverForcedRefreshFailure");
-            if (policyHelperLoadFailed == null) throw new IllegalStateException("Missing required property: policyHelperLoadFailed");
-            if (policyHelperFailClosed == null) throw new IllegalStateException("Missing required property: policyHelperFailClosed");
-            if (policyHelperConfigured == null) throw new IllegalStateException("Missing required property: policyHelperConfigured");
-            if (diagnostics == null) throw new IllegalStateException("Missing required property: diagnostics");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence0 && settings == null) $explicitNulls.add("settings");
             if ($presence1 && serverResponse == null) $explicitNulls.add("serverResponse");
-            return new PluginPolicyResolveInvocationResult(settings, serverResponse, serverFetchFailed, serverTokenUnavailable, serverForcedRefreshFailure, serverFetchError, policyHelperLoadFailed, policyHelperFailClosed, policyHelperConfigured, diagnostics, $explicitNulls);
+            return new PluginPolicyResolveInvocationResult(settings, serverResponse, WireJson.required(serverFetchFailed, "serverFetchFailed"),
+                    WireJson.required(serverTokenUnavailable, "serverTokenUnavailable"), WireJson.required(serverForcedRefreshFailure, "serverForcedRefreshFailure"), serverFetchError,
+                    WireJson.required(policyHelperLoadFailed, "policyHelperLoadFailed"), WireJson.required(policyHelperFailClosed, "policyHelperFailClosed"),
+                    WireJson.required(policyHelperConfigured, "policyHelperConfigured"), WireJson.required(diagnostics, "diagnostics"), $explicitNulls);
         }
     }
 

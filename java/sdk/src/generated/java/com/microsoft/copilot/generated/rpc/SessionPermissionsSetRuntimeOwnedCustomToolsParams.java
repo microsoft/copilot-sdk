@@ -84,8 +84,7 @@ record SessionPermissionsSetRuntimeOwnedCustomToolsParams(
          * @since 2.0.0
          */
         public SessionPermissionsSetRuntimeOwnedCustomToolsParams build() {
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            return new SessionPermissionsSetRuntimeOwnedCustomToolsParams(sessionId, enabled);
+            return new SessionPermissionsSetRuntimeOwnedCustomToolsParams(sessionId, WireJson.required(enabled, "enabled"));
         }
     }
 }

@@ -203,7 +203,8 @@ public record CompactionCompleteCompactionTokensUsed(
          * @since 2.0.0
          */
         public CompactionCompleteCompactionTokensUsed build() {
-            return new CompactionCompleteCompactionTokensUsed(requestCount, aiCreditsStatus, provider, modelDisplayName, inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens, copilotUsage, duration, model);
+            return new CompactionCompleteCompactionTokensUsed(requestCount, aiCreditsStatus, provider, modelDisplayName, inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens, copilotUsage,
+                    duration, model);
         }
     }
 }

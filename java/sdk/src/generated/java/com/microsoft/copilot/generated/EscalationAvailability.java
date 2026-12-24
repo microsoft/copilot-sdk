@@ -100,8 +100,7 @@ public record EscalationAvailability(
          * @since 2.0.0
          */
         public EscalationAvailability build() {
-            if (available == null) throw new IllegalStateException("Missing required property: available");
-            return new EscalationAvailability(available, target, unavailableReason);
+            return new EscalationAvailability(WireJson.required(available, "available"), target, unavailableReason);
         }
     }
 }

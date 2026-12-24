@@ -82,8 +82,7 @@ public record CatalogReferenceInstallationOutcomeRefused(
          * @since 2.0.0
          */
         public CatalogReferenceInstallationOutcomeRefused build() {
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            return new CatalogReferenceInstallationOutcomeRefused(reason, retryAfterSeconds, "refused");
+            return new CatalogReferenceInstallationOutcomeRefused(WireJson.required(reason, "reason"), retryAfterSeconds, "refused");
         }
     }
 }

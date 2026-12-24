@@ -114,9 +114,7 @@ public record SessionFsRmParams(
          * @since 2.0.0
          */
         public SessionFsRmParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            return new SessionFsRmParams(sessionId, path, recursive, force);
+            return new SessionFsRmParams(WireJson.required(sessionId, "sessionId"), WireJson.required(path, "path"), recursive, force);
         }
     }
 }

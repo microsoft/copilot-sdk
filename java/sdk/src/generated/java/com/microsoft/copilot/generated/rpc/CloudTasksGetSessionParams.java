@@ -130,10 +130,8 @@ The identity must match that session. Cannot be combined with authContextId. */
          * @since 2.0.0
          */
         public CloudTasksGetSessionParams build() {
-            if (authInfo == null) throw new IllegalStateException("Missing required property: authInfo");
-            if (integrationId == null) throw new IllegalStateException("Missing required property: integrationId");
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new CloudTasksGetSessionParams(authInfo, authContextId, credentialSessionId, integrationId, sessionId);
+            return new CloudTasksGetSessionParams(WireJson.required(authInfo, "authInfo"), authContextId, credentialSessionId, WireJson.required(integrationId, "integrationId"),
+                    WireJson.required(sessionId, "sessionId"));
         }
     }
 }

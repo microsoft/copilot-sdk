@@ -100,10 +100,7 @@ public record ConnectorRuntimeStatus(
          * @since 2.0.0
          */
         public ConnectorRuntimeStatus build() {
-            if (runtimeServerId == null) throw new IllegalStateException("Missing required property: runtimeServerId");
-            if (connectorName == null) throw new IllegalStateException("Missing required property: connectorName");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new ConnectorRuntimeStatus(runtimeServerId, connectorName, status);
+            return new ConnectorRuntimeStatus(WireJson.required(runtimeServerId, "runtimeServerId"), WireJson.required(connectorName, "connectorName"), WireJson.required(status, "status"));
         }
     }
 }

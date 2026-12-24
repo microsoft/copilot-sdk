@@ -58,8 +58,7 @@ record WorkflowPauseCheckpointResult(
          * @since 2.0.0
          */
         public WorkflowPauseCheckpointResult build() {
-            if (action == null) throw new IllegalStateException("Missing required property: action");
-            return new WorkflowPauseCheckpointResult(action);
+            return new WorkflowPauseCheckpointResult(WireJson.required(action, "action"));
         }
     }
 }

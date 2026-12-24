@@ -115,11 +115,7 @@ public record ModelProviderDescriptor(
          * @since 2.0.0
          */
         public ModelProviderDescriptor build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (label == null) throw new IllegalStateException("Missing required property: label");
-            if (ordering == null) throw new IllegalStateException("Missing required property: ordering");
-            return new ModelProviderDescriptor(kind, id, label, ordering);
+            return new ModelProviderDescriptor(WireJson.required(kind, "kind"), WireJson.required(id, "id"), WireJson.required(label, "label"), WireJson.required(ordering, "ordering"));
         }
     }
 }

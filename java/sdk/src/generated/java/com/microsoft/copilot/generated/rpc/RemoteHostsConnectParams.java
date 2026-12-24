@@ -66,8 +66,7 @@ record RemoteHostsConnectParams(
          * @since 2.0.0
          */
         public RemoteHostsConnectParams build() {
-            if (hostId == null) throw new IllegalStateException("Missing required property: hostId");
-            return new RemoteHostsConnectParams(hostId);
+            return new RemoteHostsConnectParams(WireJson.required(hostId, "hostId"));
         }
     }
 }

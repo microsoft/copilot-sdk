@@ -68,9 +68,8 @@ final class McpOauthTestConnectionResultFailed extends McpOauthTestConnectionRes
          * @since 2.0.0
          */
         public McpOauthTestConnectionResultFailed build() {
-            if (error == null) throw new IllegalStateException("Missing required property: error");
             McpOauthTestConnectionResultFailed instance = new McpOauthTestConnectionResultFailed();
-            instance.setError(error);
+            instance.setError(WireJson.required(error, "error"));
             return instance;
         }
     }

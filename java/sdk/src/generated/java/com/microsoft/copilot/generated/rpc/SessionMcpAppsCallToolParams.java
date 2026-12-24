@@ -147,10 +147,8 @@ public record SessionMcpAppsCallToolParams(
          * @since 2.0.0
          */
         public SessionMcpAppsCallToolParams build() {
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-            if (toolName == null) throw new IllegalStateException("Missing required property: toolName");
-            if (originServerName == null) throw new IllegalStateException("Missing required property: originServerName");
-            return new SessionMcpAppsCallToolParams(sessionId, serverName, toolName, arguments, meta, originServerName);
+            return new SessionMcpAppsCallToolParams(sessionId, WireJson.required(serverName, "serverName"), WireJson.required(toolName, "toolName"), arguments, meta,
+                    WireJson.required(originServerName, "originServerName"));
         }
     }
 }

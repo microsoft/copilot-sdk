@@ -66,8 +66,7 @@ public record TasksCancelResult(
          * @since 2.0.0
          */
         public TasksCancelResult build() {
-            if (cancelled == null) throw new IllegalStateException("Missing required property: cancelled");
-            return new TasksCancelResult(cancelled);
+            return new TasksCancelResult(WireJson.required(cancelled, "cancelled"));
         }
     }
 }

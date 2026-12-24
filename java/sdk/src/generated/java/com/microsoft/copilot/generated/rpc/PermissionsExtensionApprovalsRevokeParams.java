@@ -103,11 +103,9 @@ public record PermissionsExtensionApprovalsRevokeParams(
          * @since 2.0.0
          */
         public PermissionsExtensionApprovalsRevokeParams build() {
-            if (extensionName == null) throw new IllegalStateException("Missing required property: extensionName");
-            if (installationKey == null) throw new IllegalStateException("Missing required property: installationKey");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && sessionId == null) $explicitNulls.add("sessionId");
-            return new PermissionsExtensionApprovalsRevokeParams(extensionName, installationKey, sessionId, $explicitNulls);
+            return new PermissionsExtensionApprovalsRevokeParams(WireJson.required(extensionName, "extensionName"), WireJson.required(installationKey, "installationKey"), sessionId, $explicitNulls);
         }
     }
 

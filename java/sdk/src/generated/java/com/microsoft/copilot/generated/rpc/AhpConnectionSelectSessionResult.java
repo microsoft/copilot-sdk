@@ -66,8 +66,7 @@ record AhpConnectionSelectSessionResult(
          * @since 2.0.0
          */
         public AhpConnectionSelectSessionResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: summaryJson");
-            return new AhpConnectionSelectSessionResult(summaryJson);
+            return new AhpConnectionSelectSessionResult(WireJson.required(summaryJson, "summaryJson", $presence0));
         }
     }
 }

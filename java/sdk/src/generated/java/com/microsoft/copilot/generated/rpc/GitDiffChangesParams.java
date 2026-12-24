@@ -84,10 +84,9 @@ record GitDiffChangesParams(
          * @since 2.0.0
          */
         public GitDiffChangesParams build() {
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && ignoreWhitespace == null) $explicitNulls.add("ignoreWhitespace");
-            return new GitDiffChangesParams(cwd, ignoreWhitespace, $explicitNulls);
+            return new GitDiffChangesParams(WireJson.required(cwd, "cwd"), ignoreWhitespace, $explicitNulls);
         }
     }
 

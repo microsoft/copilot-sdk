@@ -87,9 +87,8 @@ public final class CopilotApiTokenAuthInfo extends AuthInfo {
          * @since 2.0.0
          */
         public CopilotApiTokenAuthInfo build() {
-            if (host == null) throw new IllegalStateException("Missing required property: host");
             CopilotApiTokenAuthInfo instance = new CopilotApiTokenAuthInfo();
-            instance.setHost(host);
+            instance.setHost(WireJson.required(host, "host"));
             instance.setCopilotUser(copilotUser);
             return instance;
         }

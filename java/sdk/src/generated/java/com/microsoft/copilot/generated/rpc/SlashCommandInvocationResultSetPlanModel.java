@@ -106,10 +106,9 @@ public final class SlashCommandInvocationResultSetPlanModel extends SlashCommand
          * @since 2.0.0
          */
         public SlashCommandInvocationResultSetPlanModel build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             SlashCommandInvocationResultSetPlanModel instance = new SlashCommandInvocationResultSetPlanModel();
             instance.setPlanModel(planModel);
-            instance.setMessage(message);
+            instance.setMessage(WireJson.required(message, "message"));
             instance.setRuntimeSettingsChanged(runtimeSettingsChanged);
             return instance;
         }

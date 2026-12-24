@@ -205,12 +205,8 @@ public record AutopilotObjectiveState(
          * @since 2.0.0
          */
         public AutopilotObjectiveState build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (objective == null) throw new IllegalStateException("Missing required property: objective");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (turnCount == null) throw new IllegalStateException("Missing required property: turnCount");
-            if (creditCountNanoAiu == null) throw new IllegalStateException("Missing required property: creditCountNanoAiu");
-            return new AutopilotObjectiveState(id, objective, status, turnCount, createdAt, resumeCount, pauseReason, completionSummary, creditCountNanoAiu, creditLimit);
+            return new AutopilotObjectiveState(WireJson.required(id, "id"), WireJson.required(objective, "objective"), WireJson.required(status, "status"), WireJson.required(turnCount, "turnCount"),
+                    createdAt, resumeCount, pauseReason, completionSummary, WireJson.required(creditCountNanoAiu, "creditCountNanoAiu"), creditLimit);
         }
     }
 }

@@ -91,10 +91,7 @@ public record LocalModelAzureMlIdentity(
          * @since 2.0.0
          */
         public LocalModelAzureMlIdentity build() {
-            if (registry == null) throw new IllegalStateException("Missing required property: registry");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (version == null) throw new IllegalStateException("Missing required property: version");
-            return new LocalModelAzureMlIdentity(registry, name, version);
+            return new LocalModelAzureMlIdentity(WireJson.required(registry, "registry"), WireJson.required(name, "name"), WireJson.required(version, "version"));
         }
     }
 }

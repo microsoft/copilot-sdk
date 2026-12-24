@@ -115,10 +115,8 @@ record HostLocalServerConfiguration(
          * @since 2.0.0
          */
         public HostLocalServerConfiguration build() {
-            if (hostname == null) throw new IllegalStateException("Missing required property: hostname");
-            if (port == null) throw new IllegalStateException("Missing required property: port");
-            if (requireConnectionToken == null) throw new IllegalStateException("Missing required property: requireConnectionToken");
-            return new HostLocalServerConfiguration(hostname, port, token, requireConnectionToken);
+            return new HostLocalServerConfiguration(WireJson.required(hostname, "hostname"), WireJson.required(port, "port"), token,
+                    WireJson.required(requireConnectionToken, "requireConnectionToken"));
         }
     }
 }

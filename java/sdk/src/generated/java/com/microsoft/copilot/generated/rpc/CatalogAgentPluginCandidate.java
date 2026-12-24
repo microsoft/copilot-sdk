@@ -392,25 +392,20 @@ public final class CatalogAgentPluginCandidate extends CatalogCandidate {
          * @since 2.0.0
          */
         public CatalogAgentPluginCandidate build() {
-            if (mediaType == null) throw new IllegalStateException("Missing required property: mediaType");
-            if (identity == null) throw new IllegalStateException("Missing required property: identity");
-            if (displayName == null) throw new IllegalStateException("Missing required property: displayName");
-            if (compatibilityTags == null) throw new IllegalStateException("Missing required property: compatibilityTags");
-            if (provenance == null) throw new IllegalStateException("Missing required property: provenance");
             CatalogAgentPluginCandidate instance = new CatalogAgentPluginCandidate();
-            instance.setMediaType(mediaType);
-            instance.setIdentity(identity);
+            instance.setMediaType(WireJson.required(mediaType, "mediaType"));
+            instance.setIdentity(WireJson.required(identity, "identity"));
             instance.setVersion(version);
-            instance.setDisplayName(displayName);
+            instance.setDisplayName(WireJson.required(displayName, "displayName"));
             instance.setDescription(description);
             instance.setPublisher(publisher);
             instance.setSource(source);
-            instance.setCompatibilityTags(compatibilityTags);
+            instance.setCompatibilityTags(WireJson.required(compatibilityTags, "compatibilityTags"));
             instance.setInstallability(installability);
             instance.setInstallPlan(installPlan);
             instance.setHandle(handle);
             instance.setHandleExpiresAt(handleExpiresAt);
-            instance.setProvenance(provenance);
+            instance.setProvenance(WireJson.required(provenance, "provenance"));
             instance.setInstallCount(installCount);
             instance.setIconUrl(iconUrl);
             instance.setConnectorIds(connectorIds);

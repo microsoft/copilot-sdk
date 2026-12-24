@@ -147,12 +147,8 @@ public record UIPluginActivationWarning(
          * @since 2.0.0
          */
         public UIPluginActivationWarning build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (layer == null) throw new IllegalStateException("Missing required property: layer");
-            if (marketplace == null) throw new IllegalStateException("Missing required property: marketplace");
-            if (marketplaceDir == null) throw new IllegalStateException("Missing required property: marketplaceDir");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new UIPluginActivationWarning(kind, layer, marketplace, marketplaceDir, plugin, expectedDir, message);
+            return new UIPluginActivationWarning(WireJson.required(kind, "kind"), WireJson.required(layer, "layer"), WireJson.required(marketplace, "marketplace"),
+                    WireJson.required(marketplaceDir, "marketplaceDir"), plugin, expectedDir, WireJson.required(message, "message"));
         }
     }
 }

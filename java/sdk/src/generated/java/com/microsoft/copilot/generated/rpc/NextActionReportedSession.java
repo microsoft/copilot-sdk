@@ -146,11 +146,8 @@ public record NextActionReportedSession(
          * @since 2.0.0
          */
         public NextActionReportedSession build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (title == null) throw new IllegalStateException("Missing required property: title");
-            if (updatedAt == null) throw new IllegalStateException("Missing required property: updatedAt");
-            if (turns == null) throw new IllegalStateException("Missing required property: turns");
-            return new NextActionReportedSession(id, title, updatedAt, repository, branch, turns);
+            return new NextActionReportedSession(WireJson.required(id, "id"), WireJson.required(title, "title"), WireJson.required(updatedAt, "updatedAt"), repository, branch,
+                    WireJson.required(turns, "turns"));
         }
     }
 }

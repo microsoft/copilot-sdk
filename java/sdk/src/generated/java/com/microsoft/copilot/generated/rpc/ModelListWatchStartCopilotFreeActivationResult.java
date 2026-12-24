@@ -70,8 +70,7 @@ record ModelListWatchStartCopilotFreeActivationResult(
          * @since 2.0.0
          */
         public ModelListWatchStartCopilotFreeActivationResult build() {
-            if (started == null) throw new IllegalStateException("Missing required property: started");
-            return new ModelListWatchStartCopilotFreeActivationResult(started);
+            return new ModelListWatchStartCopilotFreeActivationResult(WireJson.required(started, "started"));
         }
     }
 }

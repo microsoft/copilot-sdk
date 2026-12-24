@@ -161,12 +161,8 @@ record ProviderContextResolveResult(
          * @since 2.0.0
          */
         public ProviderContextResolveResult build() {
-            if (configured == null) throw new IllegalStateException("Missing required property: configured");
-            if (warnings == null) throw new IllegalStateException("Missing required property: warnings");
-            if (errors == null) throw new IllegalStateException("Missing required property: errors");
-            if (isGhes == null) throw new IllegalStateException("Missing required property: isGhes");
-            if (ghesCredentialsIgnoredOfflineOff == null) throw new IllegalStateException("Missing required property: ghesCredentialsIgnoredOfflineOff");
-            return new ProviderContextResolveResult(contextId, configured, modelId, warnings, errors, isGhes, ghesCredentialsIgnoredOfflineOff);
+            return new ProviderContextResolveResult(contextId, WireJson.required(configured, "configured"), modelId, WireJson.required(warnings, "warnings"), WireJson.required(errors, "errors"),
+                    WireJson.required(isGhes, "isGhes"), WireJson.required(ghesCredentialsIgnoredOfflineOff, "ghesCredentialsIgnoredOfflineOff"));
         }
     }
 }

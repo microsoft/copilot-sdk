@@ -102,10 +102,7 @@ public record ExtensionLaunchProfile(
          * @since 2.0.0
          */
         public ExtensionLaunchProfile build() {
-            if (executable == null) throw new IllegalStateException("Missing required property: executable");
-            if (args == null) throw new IllegalStateException("Missing required property: args");
-            if (env == null) throw new IllegalStateException("Missing required property: env");
-            return new ExtensionLaunchProfile(executable, args, env);
+            return new ExtensionLaunchProfile(WireJson.required(executable, "executable"), WireJson.required(args, "args"), WireJson.required(env, "env"));
         }
     }
 }

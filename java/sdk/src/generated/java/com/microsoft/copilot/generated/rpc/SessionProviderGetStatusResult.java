@@ -69,8 +69,7 @@ public record SessionProviderGetStatusResult(
          * @since 2.0.0
          */
         public SessionProviderGetStatusResult build() {
-            if (hasCustomProvider == null) throw new IllegalStateException("Missing required property: hasCustomProvider");
-            return new SessionProviderGetStatusResult(hasCustomProvider);
+            return new SessionProviderGetStatusResult(WireJson.required(hasCustomProvider, "hasCustomProvider"));
         }
     }
 }

@@ -78,8 +78,7 @@ record ProcessLoginContext(
          * @since 2.0.0
          */
         public ProcessLoginContext build() {
-            if (environment == null) throw new IllegalStateException("Missing required property: environment");
-            return new ProcessLoginContext(configDir, environment);
+            return new ProcessLoginContext(configDir, WireJson.required(environment, "environment"));
         }
     }
 }

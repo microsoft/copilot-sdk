@@ -66,8 +66,7 @@ record AhpConnectionsDisposeParams(
          * @since 2.0.0
          */
         public AhpConnectionsDisposeParams build() {
-            if (connectionId == null) throw new IllegalStateException("Missing required property: connectionId");
-            return new AhpConnectionsDisposeParams(connectionId);
+            return new AhpConnectionsDisposeParams(WireJson.required(connectionId, "connectionId"));
         }
     }
 }

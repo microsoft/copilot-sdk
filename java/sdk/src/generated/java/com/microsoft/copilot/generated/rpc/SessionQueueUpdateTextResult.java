@@ -66,8 +66,7 @@ public record SessionQueueUpdateTextResult(
          * @since 2.0.0
          */
         public SessionQueueUpdateTextResult build() {
-            if (updated == null) throw new IllegalStateException("Missing required property: updated");
-            return new SessionQueueUpdateTextResult(updated);
+            return new SessionQueueUpdateTextResult(WireJson.required(updated, "updated"));
         }
     }
 }

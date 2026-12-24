@@ -68,9 +68,8 @@ public final class HistoryImportConversationEventUserMessage extends HistoryImpo
          * @since 2.0.0
          */
         public HistoryImportConversationEventUserMessage build() {
-            if (data == null) throw new IllegalStateException("Missing required property: data");
             HistoryImportConversationEventUserMessage instance = new HistoryImportConversationEventUserMessage();
-            instance.setData(data);
+            instance.setData(WireJson.required(data, "data"));
             return instance;
         }
     }

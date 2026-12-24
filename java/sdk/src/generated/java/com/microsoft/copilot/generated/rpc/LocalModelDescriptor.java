@@ -365,20 +365,6 @@ public record LocalModelDescriptor(
          * @since 2.0.0
          */
         public LocalModelDescriptor build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (displayName == null) throw new IllegalStateException("Missing required property: displayName");
-            if (azureMl == null) throw new IllegalStateException("Missing required property: azureMl");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (fileName == null) throw new IllegalStateException("Missing required property: fileName");
-            if (provider == null) throw new IllegalStateException("Missing required property: provider");
-            if (license == null) throw new IllegalStateException("Missing required property: license");
-            if (sourceLabel == null) throw new IllegalStateException("Missing required property: sourceLabel");
-            if (runtime == null) throw new IllegalStateException("Missing required property: runtime");
-            if (providerName == null) throw new IllegalStateException("Missing required property: providerName");
-            if (!$presence16) throw new IllegalStateException("Missing required property: serveOptions");
-            if (limits == null) throw new IllegalStateException("Missing required property: limits");
-            if (supportsToolCalls == null) throw new IllegalStateException("Missing required property: supportsToolCalls");
-            if (!$presence20) throw new IllegalStateException("Missing required property: metadata");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence8 && approximateBytes == null) $explicitNulls.add("approximateBytes");
             if ($presence9 && peakDiskBytes == null) $explicitNulls.add("peakDiskBytes");
@@ -387,7 +373,11 @@ public record LocalModelDescriptor(
             if ($presence14 && selectionId == null) $explicitNulls.add("selectionId");
             if ($presence15 && lifecycle == null) $explicitNulls.add("lifecycle");
             if ($presence19 && autoLocal == null) $explicitNulls.add("autoLocal");
-            return new LocalModelDescriptor(id, displayName, azureMl, source, fileName, provider, license, sourceLabel, approximateBytes, peakDiskBytes, approximateVramBytes, runtime, runtimeProvisioned, providerName, selectionId, lifecycle, serveOptions, limits, supportsToolCalls, autoLocal, metadata, $explicitNulls);
+            return new LocalModelDescriptor(WireJson.required(id, "id"), WireJson.required(displayName, "displayName"), WireJson.required(azureMl, "azureMl"), WireJson.required(source, "source"),
+                    WireJson.required(fileName, "fileName"), WireJson.required(provider, "provider"), WireJson.required(license, "license"), WireJson.required(sourceLabel, "sourceLabel"),
+                    approximateBytes, peakDiskBytes, approximateVramBytes, WireJson.required(runtime, "runtime"), runtimeProvisioned, WireJson.required(providerName, "providerName"), selectionId,
+                    lifecycle, WireJson.required(serveOptions, "serveOptions", $presence16), WireJson.required(limits, "limits"), WireJson.required(supportsToolCalls, "supportsToolCalls"), autoLocal,
+                    WireJson.required(metadata, "metadata", $presence20), $explicitNulls);
         }
     }
 

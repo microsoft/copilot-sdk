@@ -67,8 +67,7 @@ public record CommandsListResult(
          * @since 2.0.0
          */
         public CommandsListResult build() {
-            if (commands == null) throw new IllegalStateException("Missing required property: commands");
-            return new CommandsListResult(commands);
+            return new CommandsListResult(WireJson.required(commands, "commands"));
         }
     }
 }

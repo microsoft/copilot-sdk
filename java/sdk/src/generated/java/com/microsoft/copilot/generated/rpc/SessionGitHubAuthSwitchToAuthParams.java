@@ -99,8 +99,7 @@ record SessionGitHubAuthSwitchToAuthParams(
          * @since 2.0.0
          */
         public SessionGitHubAuthSwitchToAuthParams build() {
-            if (authInfo == null) throw new IllegalStateException("Missing required property: authInfo");
-            return new SessionGitHubAuthSwitchToAuthParams(sessionId, authInfo, token);
+            return new SessionGitHubAuthSwitchToAuthParams(sessionId, WireJson.required(authInfo, "authInfo"), token);
         }
     }
 }

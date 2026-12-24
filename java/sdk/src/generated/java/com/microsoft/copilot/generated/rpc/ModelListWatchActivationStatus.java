@@ -130,10 +130,7 @@ record ModelListWatchActivationStatus(
          * @since 2.0.0
          */
         public ModelListWatchActivationStatus build() {
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            if (durationMs == null) throw new IllegalStateException("Missing required property: durationMs");
-            if (attempts == null) throw new IllegalStateException("Missing required property: attempts");
-            return new ModelListWatchActivationStatus(type, durationMs, attempts, modelId, settingsUrl);
+            return new ModelListWatchActivationStatus(WireJson.required(type, "type"), WireJson.required(durationMs, "durationMs"), WireJson.required(attempts, "attempts"), modelId, settingsUrl);
         }
     }
 }

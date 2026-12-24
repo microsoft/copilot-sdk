@@ -85,8 +85,7 @@ record GitHubReleaseDownloadProgressResult(
          * @since 2.0.0
          */
         public GitHubReleaseDownloadProgressResult build() {
-            if (receivedBytes == null) throw new IllegalStateException("Missing required property: receivedBytes");
-            return new GitHubReleaseDownloadProgressResult(receivedBytes, totalBytes);
+            return new GitHubReleaseDownloadProgressResult(WireJson.required(receivedBytes, "receivedBytes"), totalBytes);
         }
     }
 }

@@ -66,8 +66,7 @@ public record SessionMcpMoveLoadingToBackgroundResult(
          * @since 2.0.0
          */
         public SessionMcpMoveLoadingToBackgroundResult build() {
-            if (movedToBackground == null) throw new IllegalStateException("Missing required property: movedToBackground");
-            return new SessionMcpMoveLoadingToBackgroundResult(movedToBackground);
+            return new SessionMcpMoveLoadingToBackgroundResult(WireJson.required(movedToBackground, "movedToBackground"));
         }
     }
 }

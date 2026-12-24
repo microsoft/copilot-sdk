@@ -67,8 +67,7 @@ public record SessionInstructionsGetSourcesResult(
          * @since 2.0.0
          */
         public SessionInstructionsGetSourcesResult build() {
-            if (sources == null) throw new IllegalStateException("Missing required property: sources");
-            return new SessionInstructionsGetSourcesResult(sources);
+            return new SessionInstructionsGetSourcesResult(WireJson.required(sources, "sources"));
         }
     }
 }

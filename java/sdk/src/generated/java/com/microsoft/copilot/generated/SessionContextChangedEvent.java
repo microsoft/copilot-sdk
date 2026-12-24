@@ -188,8 +188,7 @@ public final class SessionContextChangedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionContextChangedEventData build() {
-                if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
-                return new SessionContextChangedEventData(cwd, gitRoot, repository, hostType, repositoryHost, branch, headCommit, baseCommit, pendingGitContext);
+                return new SessionContextChangedEventData(WireJson.required(cwd, "cwd"), gitRoot, repository, hostType, repositoryHost, branch, headCommit, baseCommit, pendingGitContext);
             }
         }
     }

@@ -77,8 +77,7 @@ record McpFailedServer(
          * @since 2.0.0
          */
         public McpFailedServer build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new McpFailedServer(name, error);
+            return new McpFailedServer(WireJson.required(name, "name"), error);
         }
     }
 }

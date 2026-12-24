@@ -84,8 +84,7 @@ public record SessionQueueSendNowParams(
          * @since 2.0.0
          */
         public SessionQueueSendNowParams build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            return new SessionQueueSendNowParams(sessionId, id);
+            return new SessionQueueSendNowParams(sessionId, WireJson.required(id, "id"));
         }
     }
 }

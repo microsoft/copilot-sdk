@@ -70,8 +70,7 @@ record SessionViewRetainResult(
          * @since 2.0.0
          */
         public SessionViewRetainResult build() {
-            if (retentionId == null) throw new IllegalStateException("Missing required property: retentionId");
-            return new SessionViewRetainResult(retentionId);
+            return new SessionViewRetainResult(WireJson.required(retentionId, "retentionId"));
         }
     }
 }

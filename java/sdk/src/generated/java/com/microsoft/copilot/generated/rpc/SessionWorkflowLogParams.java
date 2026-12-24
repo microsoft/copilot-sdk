@@ -115,10 +115,7 @@ public record SessionWorkflowLogParams(
          * @since 2.0.0
          */
         public SessionWorkflowLogParams build() {
-            if (runId == null) throw new IllegalStateException("Missing required property: runId");
-            if (executionToken == null) throw new IllegalStateException("Missing required property: executionToken");
-            if (lines == null) throw new IllegalStateException("Missing required property: lines");
-            return new SessionWorkflowLogParams(sessionId, runId, executionToken, lines);
+            return new SessionWorkflowLogParams(sessionId, WireJson.required(runId, "runId"), WireJson.required(executionToken, "executionToken"), WireJson.required(lines, "lines"));
         }
     }
 }

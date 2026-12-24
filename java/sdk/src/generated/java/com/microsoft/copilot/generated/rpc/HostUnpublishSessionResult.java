@@ -69,8 +69,7 @@ public record HostUnpublishSessionResult(
          * @since 2.0.0
          */
         public HostUnpublishSessionResult build() {
-            if (unpublished == null) throw new IllegalStateException("Missing required property: unpublished");
-            return new HostUnpublishSessionResult(unpublished);
+            return new HostUnpublishSessionResult(WireJson.required(unpublished, "unpublished"));
         }
     }
 }

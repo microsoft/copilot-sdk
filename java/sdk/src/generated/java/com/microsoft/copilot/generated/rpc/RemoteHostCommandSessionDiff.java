@@ -68,9 +68,8 @@ final class RemoteHostCommandSessionDiff extends RemoteHostCommand {
          * @since 2.0.0
          */
         public RemoteHostCommandSessionDiff build() {
-            if (mode == null) throw new IllegalStateException("Missing required property: mode");
             RemoteHostCommandSessionDiff instance = new RemoteHostCommandSessionDiff();
-            instance.setMode(mode);
+            instance.setMode(WireJson.required(mode, "mode"));
             return instance;
         }
     }

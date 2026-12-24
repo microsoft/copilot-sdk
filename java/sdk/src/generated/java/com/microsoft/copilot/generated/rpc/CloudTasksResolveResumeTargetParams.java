@@ -239,16 +239,12 @@ record CloudTasksResolveResumeTargetParams(
          * @since 2.0.0
          */
         public CloudTasksResolveResumeTargetParams build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (integrationId == null) throw new IllegalStateException("Missing required property: integrationId");
-            if (allowEmptyCliTask == null) throw new IllegalStateException("Missing required property: allowEmptyCliTask");
-            if (hasRemoteSessionManager == null) throw new IllegalStateException("Missing required property: hasRemoteSessionManager");
-            if (skipExactLocal == null) throw new IllegalStateException("Missing required property: skipExactLocal");
-            if (skipTaskLocal == null) throw new IllegalStateException("Missing required property: skipTaskLocal");
-            if (ignoredLocalSessionIds == null) throw new IllegalStateException("Missing required property: ignoredLocalSessionIds");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && authInfo == null) $explicitNulls.add("authInfo");
-            return new CloudTasksResolveResumeTargetParams(id, authInfo, authContextId, integrationId, debugGitHubApiUrl, sessionsHome, allowEmptyCliTask, hasRemoteSessionManager, workingDirectory, skipExactLocal, skipTaskLocal, ignoredLocalSessionIds, $explicitNulls);
+            return new CloudTasksResolveResumeTargetParams(WireJson.required(id, "id"), authInfo, authContextId, WireJson.required(integrationId, "integrationId"), debugGitHubApiUrl, sessionsHome,
+                    WireJson.required(allowEmptyCliTask, "allowEmptyCliTask"), WireJson.required(hasRemoteSessionManager, "hasRemoteSessionManager"), workingDirectory,
+                    WireJson.required(skipExactLocal, "skipExactLocal"), WireJson.required(skipTaskLocal, "skipTaskLocal"), WireJson.required(ignoredLocalSessionIds, "ignoredLocalSessionIds"),
+                    $explicitNulls);
         }
     }
 

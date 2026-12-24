@@ -77,8 +77,7 @@ public record AuthValidationError(
          * @since 2.0.0
          */
         public AuthValidationError build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new AuthValidationError(message, gitHubMessage);
+            return new AuthValidationError(WireJson.required(message, "message"), gitHubMessage);
         }
     }
 }

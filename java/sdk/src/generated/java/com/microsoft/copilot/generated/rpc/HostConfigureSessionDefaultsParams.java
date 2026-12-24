@@ -632,7 +632,12 @@ extension and hook environments, and redacts their values. Applied before host s
             if ($presence16 && experimentalFeatureFlags == null) $explicitNulls.add("experimentalFeatureFlags");
             if ($presence17 && nonExperimentalFeatureFlags == null) $explicitNulls.add("nonExperimentalFeatureFlags");
             if ($presence23 && managedMcpExpOverride == null) $explicitNulls.add("managedMcpExpOverride");
-            return new HostConfigureSessionDefaultsParams(configDirectory, workingDirectory, integrationId, applicationTelemetry, sessionCapabilities, useCliSessionCapabilities, extensionSdkPath, bundledExtensionSdkPath, mcpAppsRequestEnabled, allowAllMcpServerInstructions, requireManagedSettings, sessionLifecycleMode, persistUnnamedSessions, claimSessionOnResume, rejectResumeOfSessionInUse, featureFlags, experimentalFeatureFlags, nonExperimentalFeatureFlags, featureFlagConfiguration, contextManagementToolsConfigPreference, contextManagementToolsSubagentsConfigPreference, expAudience, connectorsHostOverride, managedMcpExpOverride, managedMcpHostOverride, connectorsHostConfigPreference, connectorFlagEnvironment, modelFamily, builtinPlugins, additionalPlugins, additionalMcpServers, builtinSkillsDirectory, eventsLogDirectory, eventsLogIncludesSubagents, powerShellPromptPrewarm, expectManagedMcpPolicy, additionalEnvVarNamesToFilterFromShellsAndMcp, $explicitNulls);
+            return new HostConfigureSessionDefaultsParams(configDirectory, workingDirectory, integrationId, applicationTelemetry, sessionCapabilities, useCliSessionCapabilities, extensionSdkPath,
+                    bundledExtensionSdkPath, mcpAppsRequestEnabled, allowAllMcpServerInstructions, requireManagedSettings, sessionLifecycleMode, persistUnnamedSessions, claimSessionOnResume,
+                    rejectResumeOfSessionInUse, featureFlags, experimentalFeatureFlags, nonExperimentalFeatureFlags, featureFlagConfiguration, contextManagementToolsConfigPreference,
+                    contextManagementToolsSubagentsConfigPreference, expAudience, connectorsHostOverride, managedMcpExpOverride, managedMcpHostOverride, connectorsHostConfigPreference,
+                    connectorFlagEnvironment, modelFamily, builtinPlugins, additionalPlugins, additionalMcpServers, builtinSkillsDirectory, eventsLogDirectory, eventsLogIncludesSubagents,
+                    powerShellPromptPrewarm, expectManagedMcpPolicy, additionalEnvVarNamesToFilterFromShellsAndMcp, $explicitNulls);
         }
     }
 

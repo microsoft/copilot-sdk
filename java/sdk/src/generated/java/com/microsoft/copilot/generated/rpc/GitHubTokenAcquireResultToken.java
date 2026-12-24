@@ -110,12 +110,10 @@ public final class GitHubTokenAcquireResultToken extends GitHubTokenAcquireResul
          * @since 2.0.0
          */
         public GitHubTokenAcquireResultToken build() {
-            if (accessToken == null) throw new IllegalStateException("Missing required property: accessToken");
-            if (expiresIn == null) throw new IllegalStateException("Missing required property: expiresIn");
             GitHubTokenAcquireResultToken instance = new GitHubTokenAcquireResultToken();
-            instance.setAccessToken(accessToken);
+            instance.setAccessToken(WireJson.required(accessToken, "accessToken"));
             instance.setTokenType(tokenType);
-            instance.setExpiresIn(expiresIn);
+            instance.setExpiresIn(WireJson.required(expiresIn, "expiresIn"));
             return instance;
         }
     }

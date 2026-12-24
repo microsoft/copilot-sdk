@@ -87,11 +87,9 @@ public final class CatalogResourceGeneratedFeedResultCatalogAuthenticationRequir
          * @since 2.0.0
          */
         public CatalogResourceGeneratedFeedResultCatalogAuthenticationRequiredError build() {
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             CatalogResourceGeneratedFeedResultCatalogAuthenticationRequiredError instance = new CatalogResourceGeneratedFeedResultCatalogAuthenticationRequiredError();
-            instance.setReason(reason);
-            instance.setMessage(message);
+            instance.setReason(WireJson.required(reason, "reason"));
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

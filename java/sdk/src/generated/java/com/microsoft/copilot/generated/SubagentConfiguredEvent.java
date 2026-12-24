@@ -118,9 +118,7 @@ public final class SubagentConfiguredEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SubagentConfiguredEventData build() {
-                if (model == null) throw new IllegalStateException("Missing required property: model");
-                if (multiTurn == null) throw new IllegalStateException("Missing required property: multiTurn");
-                return new SubagentConfiguredEventData(model, reasoningEffort, contextTier, multiTurn);
+                return new SubagentConfiguredEventData(WireJson.required(model, "model"), reasoningEffort, contextTier, WireJson.required(multiTurn, "multiTurn"));
             }
         }
     }

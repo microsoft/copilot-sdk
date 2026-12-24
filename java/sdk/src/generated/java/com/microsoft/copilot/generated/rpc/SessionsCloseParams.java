@@ -84,10 +84,9 @@ public record SessionsCloseParams(
          * @since 2.0.0
          */
         public SessionsCloseParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && detachSessionEndHooks == null) $explicitNulls.add("detachSessionEndHooks");
-            return new SessionsCloseParams(sessionId, detachSessionEndHooks, $explicitNulls);
+            return new SessionsCloseParams(WireJson.required(sessionId, "sessionId"), detachSessionEndHooks, $explicitNulls);
         }
     }
 

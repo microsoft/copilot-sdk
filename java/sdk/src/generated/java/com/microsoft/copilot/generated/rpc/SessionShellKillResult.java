@@ -66,8 +66,7 @@ public record SessionShellKillResult(
          * @since 2.0.0
          */
         public SessionShellKillResult build() {
-            if (killed == null) throw new IllegalStateException("Missing required property: killed");
-            return new SessionShellKillResult(killed);
+            return new SessionShellKillResult(WireJson.required(killed, "killed"));
         }
     }
 }

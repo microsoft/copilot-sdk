@@ -77,8 +77,7 @@ public record PolicyHelperHelpLink(
          * @since 2.0.0
          */
         public PolicyHelperHelpLink build() {
-            if (url == null) throw new IllegalStateException("Missing required property: url");
-            return new PolicyHelperHelpLink(url, label);
+            return new PolicyHelperHelpLink(WireJson.required(url, "url"), label);
         }
     }
 }

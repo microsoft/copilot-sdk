@@ -69,8 +69,7 @@ record SandboxSettingsApplyDefaultsParams(
          * @since 2.0.0
          */
         public SandboxSettingsApplyDefaultsParams build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: stored");
-            return new SandboxSettingsApplyDefaultsParams(stored);
+            return new SandboxSettingsApplyDefaultsParams(WireJson.required(stored, "stored", $presence0));
         }
     }
 }

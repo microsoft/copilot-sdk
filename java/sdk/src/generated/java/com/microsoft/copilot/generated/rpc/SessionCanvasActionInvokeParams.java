@@ -118,11 +118,9 @@ public record SessionCanvasActionInvokeParams(
          * @since 2.0.0
          */
         public SessionCanvasActionInvokeParams build() {
-            if (instanceId == null) throw new IllegalStateException("Missing required property: instanceId");
-            if (actionName == null) throw new IllegalStateException("Missing required property: actionName");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && input == null) $explicitNulls.add("input");
-            return new SessionCanvasActionInvokeParams(sessionId, instanceId, actionName, input, $explicitNulls);
+            return new SessionCanvasActionInvokeParams(sessionId, WireJson.required(instanceId, "instanceId"), WireJson.required(actionName, "actionName"), input, $explicitNulls);
         }
     }
 

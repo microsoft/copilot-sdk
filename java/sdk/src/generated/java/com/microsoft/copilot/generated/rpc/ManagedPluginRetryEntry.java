@@ -100,9 +100,7 @@ public record ManagedPluginRetryEntry(
          * @since 2.0.0
          */
         public ManagedPluginRetryEntry build() {
-            if (spec == null) throw new IllegalStateException("Missing required property: spec");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new ManagedPluginRetryEntry(spec, status, error);
+            return new ManagedPluginRetryEntry(WireJson.required(spec, "spec"), WireJson.required(status, "status"), error);
         }
     }
 }

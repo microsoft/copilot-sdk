@@ -75,9 +75,8 @@ final class AuthLoginStepCompleted extends AuthLoginStep {
          * @since 2.0.0
          */
         public AuthLoginStepCompleted build() {
-            if (result == null) throw new IllegalStateException("Missing required property: result");
             AuthLoginStepCompleted instance = new AuthLoginStepCompleted();
-            instance.setResult(result);
+            instance.setResult(WireJson.required(result, "result"));
             return instance;
         }
     }

@@ -142,11 +142,9 @@ public record Tool(
          * @since 2.0.0
          */
         public Tool build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence5 && safeForTelemetry == null) $explicitNulls.add("safeForTelemetry");
-            return new Tool(name, namespacedName, description, parameters, instructions, safeForTelemetry, $explicitNulls);
+            return new Tool(WireJson.required(name, "name"), namespacedName, WireJson.required(description, "description"), parameters, instructions, safeForTelemetry, $explicitNulls);
         }
     }
 

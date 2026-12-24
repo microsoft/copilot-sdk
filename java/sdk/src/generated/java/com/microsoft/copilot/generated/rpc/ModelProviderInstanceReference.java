@@ -115,11 +115,8 @@ public record ModelProviderInstanceReference(
          * @since 2.0.0
          */
         public ModelProviderInstanceReference build() {
-            if (adapterId == null) throw new IllegalStateException("Missing required property: adapterId");
-            if (providerKind == null) throw new IllegalStateException("Missing required property: providerKind");
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (managementEndpoint == null) throw new IllegalStateException("Missing required property: managementEndpoint");
-            return new ModelProviderInstanceReference(adapterId, providerKind, id, managementEndpoint);
+            return new ModelProviderInstanceReference(WireJson.required(adapterId, "adapterId"), WireJson.required(providerKind, "providerKind"), WireJson.required(id, "id"),
+                    WireJson.required(managementEndpoint, "managementEndpoint"));
         }
     }
 }

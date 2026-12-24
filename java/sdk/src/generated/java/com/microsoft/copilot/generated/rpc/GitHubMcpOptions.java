@@ -176,7 +176,8 @@ record GitHubMcpOptions(
          * @since 2.0.0
          */
         public GitHubMcpOptions build() {
-            return new GitHubMcpOptions(enableAllTools, additionalToolsets, additionalTools, excludeGhReplaceableTools, enableInsidersMode, enableFidesIfc, enableMcpApps, disableFormDeferral, copilotIntegrationId);
+            return new GitHubMcpOptions(enableAllTools, additionalToolsets, additionalTools, excludeGhReplaceableTools, enableInsidersMode, enableFidesIfc, enableMcpApps, disableFormDeferral,
+                    copilotIntegrationId);
         }
     }
 }

@@ -66,8 +66,7 @@ public record SessionMcpRemoveGitHubResult(
          * @since 2.0.0
          */
         public SessionMcpRemoveGitHubResult build() {
-            if (removed == null) throw new IllegalStateException("Missing required property: removed");
-            return new SessionMcpRemoveGitHubResult(removed);
+            return new SessionMcpRemoveGitHubResult(WireJson.required(removed, "removed"));
         }
     }
 }

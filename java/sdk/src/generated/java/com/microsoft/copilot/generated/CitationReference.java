@@ -119,10 +119,9 @@ public record CitationReference(
          * @since 2.0.0
          */
         public CitationReference build() {
-            if (sourceId == null) throw new IllegalStateException("Missing required property: sourceId");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && providerMetadata == null) $explicitNulls.add("providerMetadata");
-            return new CitationReference(sourceId, citedText, location, providerMetadata, $explicitNulls);
+            return new CitationReference(WireJson.required(sourceId, "sourceId"), citedText, location, providerMetadata, $explicitNulls);
         }
     }
 

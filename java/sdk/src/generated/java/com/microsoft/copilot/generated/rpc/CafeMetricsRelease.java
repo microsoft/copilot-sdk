@@ -100,9 +100,7 @@ record CafeMetricsRelease(
          * @since 2.0.0
          */
         public CafeMetricsRelease build() {
-            if (tagName == null) throw new IllegalStateException("Missing required property: tagName");
-            if (prerelease == null) throw new IllegalStateException("Missing required property: prerelease");
-            return new CafeMetricsRelease(tagName, prerelease, draft);
+            return new CafeMetricsRelease(WireJson.required(tagName, "tagName"), WireJson.required(prerelease, "prerelease"), draft);
         }
     }
 }

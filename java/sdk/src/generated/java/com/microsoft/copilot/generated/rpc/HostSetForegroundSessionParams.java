@@ -102,8 +102,7 @@ record HostSetForegroundSessionParams(
          * @since 2.0.0
          */
         public HostSetForegroundSessionParams build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: sessionId");
-            return new HostSetForegroundSessionParams(sessionId, returnPublication, expectedPublication);
+            return new HostSetForegroundSessionParams(WireJson.required(sessionId, "sessionId", $presence0), returnPublication, expectedPublication);
         }
     }
 }

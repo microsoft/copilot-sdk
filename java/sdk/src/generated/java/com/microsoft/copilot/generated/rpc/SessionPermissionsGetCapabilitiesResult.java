@@ -166,9 +166,8 @@ declarations. */
          * @since 2.0.0
          */
         public SessionPermissionsGetCapabilitiesResult build() {
-            if (assistedApproval == null) throw new IllegalStateException("Missing required property: assistedApproval");
-            if (bypassPermissions == null) throw new IllegalStateException("Missing required property: bypassPermissions");
-            return new SessionPermissionsGetCapabilitiesResult(assistedApproval, bypassPermissions, hostPolicyPreCheck, boundTargets, delegatedUserMessages, authorityGrants, authorityGrantsOpenCanvas);
+            return new SessionPermissionsGetCapabilitiesResult(WireJson.required(assistedApproval, "assistedApproval"), WireJson.required(bypassPermissions, "bypassPermissions"), hostPolicyPreCheck,
+                    boundTargets, delegatedUserMessages, authorityGrants, authorityGrantsOpenCanvas);
         }
     }
 }

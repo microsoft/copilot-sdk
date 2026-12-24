@@ -99,9 +99,7 @@ public record SessionQueueMoveItemParams(
          * @since 2.0.0
          */
         public SessionQueueMoveItemParams build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (toPosition == null) throw new IllegalStateException("Missing required property: toPosition");
-            return new SessionQueueMoveItemParams(sessionId, id, toPosition);
+            return new SessionQueueMoveItemParams(sessionId, WireJson.required(id, "id"), WireJson.required(toPosition, "toPosition"));
         }
     }
 }

@@ -108,11 +108,7 @@ public record SessionMemoryImportRecordResult(
          * @since 2.0.0
          */
         public SessionMemoryImportRecordResult build() {
-            if (ok == null) throw new IllegalStateException("Missing required property: ok");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (code == null) throw new IllegalStateException("Missing required property: code");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new SessionMemoryImportRecordResult(ok, status, code, message);
+            return new SessionMemoryImportRecordResult(WireJson.required(ok, "ok"), WireJson.required(status, "status"), WireJson.required(code, "code"), WireJson.required(message, "message"));
         }
     }
 }

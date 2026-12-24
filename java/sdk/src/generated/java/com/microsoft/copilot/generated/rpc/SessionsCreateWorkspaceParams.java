@@ -122,10 +122,8 @@ record SessionsCreateWorkspaceParams(
          * @since 2.0.0
          */
         public SessionsCreateWorkspaceParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (sessionStatePath == null) throw new IllegalStateException("Missing required property: sessionStatePath");
-            if (convention == null) throw new IllegalStateException("Missing required property: convention");
-            return new SessionsCreateWorkspaceParams(sessionId, sessionStatePath, convention, context, name);
+            return new SessionsCreateWorkspaceParams(WireJson.required(sessionId, "sessionId"), WireJson.required(sessionStatePath, "sessionStatePath"), WireJson.required(convention, "convention"),
+                    context, name);
         }
     }
 }

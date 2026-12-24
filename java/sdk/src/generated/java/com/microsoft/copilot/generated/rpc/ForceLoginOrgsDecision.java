@@ -148,11 +148,8 @@ record ForceLoginOrgsDecision(
          * @since 2.0.0
          */
         public ForceLoginOrgsDecision build() {
-            if (allowed == null) throw new IllegalStateException("Missing required property: allowed");
-            if (enforced == null) throw new IllegalStateException("Missing required property: enforced");
-            if (requiredOrgs == null) throw new IllegalStateException("Missing required property: requiredOrgs");
-            if (policyDiagnostics == null) throw new IllegalStateException("Missing required property: policyDiagnostics");
-            return new ForceLoginOrgsDecision(allowed, enforced, requiredOrgs, matchedOrg, denial, message, policyDiagnostics);
+            return new ForceLoginOrgsDecision(WireJson.required(allowed, "allowed"), WireJson.required(enforced, "enforced"), WireJson.required(requiredOrgs, "requiredOrgs"), matchedOrg, denial,
+                    message, WireJson.required(policyDiagnostics, "policyDiagnostics"));
         }
     }
 }

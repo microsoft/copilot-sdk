@@ -91,10 +91,7 @@ public record RemoteSessionMetadataRepository(
          * @since 2.0.0
          */
         public RemoteSessionMetadataRepository build() {
-            if (owner == null) throw new IllegalStateException("Missing required property: owner");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (branch == null) throw new IllegalStateException("Missing required property: branch");
-            return new RemoteSessionMetadataRepository(owner, name, branch);
+            return new RemoteSessionMetadataRepository(WireJson.required(owner, "owner"), WireJson.required(name, "name"), WireJson.required(branch, "branch"));
         }
     }
 }

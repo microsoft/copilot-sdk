@@ -204,15 +204,9 @@ record PluginsPolicyResolveForInvocationParams(
          * @since 2.0.0
          */
         public PluginsPolicyResolveForInvocationParams build() {
-            if (workingDirectory == null) throw new IllegalStateException("Missing required property: workingDirectory");
-            if (policyHelperEnabled == null) throw new IllegalStateException("Missing required property: policyHelperEnabled");
-            if (cacheOnly == null) throw new IllegalStateException("Missing required property: cacheOnly");
-            if (strict == null) throw new IllegalStateException("Missing required property: strict");
-            if (clientName == null) throw new IllegalStateException("Missing required property: clientName");
-            if (userAgent == null) throw new IllegalStateException("Missing required property: userAgent");
-            if (platform == null) throw new IllegalStateException("Missing required property: platform");
-            if (homeDirectory == null) throw new IllegalStateException("Missing required property: homeDirectory");
-            return new PluginsPolicyResolveForInvocationParams(workingDirectory, policyHelperEnabled, cacheOnly, retainPolicy, strict, clientName, userAgent, platform, homeDirectory, authInfo);
+            return new PluginsPolicyResolveForInvocationParams(WireJson.required(workingDirectory, "workingDirectory"), WireJson.required(policyHelperEnabled, "policyHelperEnabled"),
+                    WireJson.required(cacheOnly, "cacheOnly"), retainPolicy, WireJson.required(strict, "strict"), WireJson.required(clientName, "clientName"),
+                    WireJson.required(userAgent, "userAgent"), WireJson.required(platform, "platform"), WireJson.required(homeDirectory, "homeDirectory"), authInfo);
         }
     }
 }

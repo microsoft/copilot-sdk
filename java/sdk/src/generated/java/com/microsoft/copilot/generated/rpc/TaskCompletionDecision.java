@@ -146,10 +146,10 @@ public record TaskCompletionDecision(
          * @since 2.0.0
          */
         public TaskCompletionDecision build() {
-            if (outcome == null) throw new IllegalStateException("Missing required property: outcome");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && reviewerResultMeta == null) $explicitNulls.add("reviewerResultMeta");
-            return new TaskCompletionDecision(outcome, reason, reviewerDerived, reviewerResultMeta, objectiveId, completionRejectionBudgetExhausted, completionEligibilityToken, $explicitNulls);
+            return new TaskCompletionDecision(WireJson.required(outcome, "outcome"), reason, reviewerDerived, reviewerResultMeta, objectiveId, completionRejectionBudgetExhausted,
+                    completionEligibilityToken, $explicitNulls);
         }
     }
 

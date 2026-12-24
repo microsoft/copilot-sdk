@@ -126,13 +126,10 @@ public final class HumanResponseRecordedResponseAskUser extends HumanResponseRec
          * @since 2.0.0
          */
         public HumanResponseRecordedResponseAskUser build() {
-            if (content == null) throw new IllegalStateException("Missing required property: content");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            if (requestedSchema == null) throw new IllegalStateException("Missing required property: requestedSchema");
             HumanResponseRecordedResponseAskUser instance = new HumanResponseRecordedResponseAskUser();
-            instance.setContent(content);
-            instance.setMessage(message);
-            instance.setRequestedSchema(requestedSchema);
+            instance.setContent(WireJson.required(content, "content"));
+            instance.setMessage(WireJson.required(message, "message"));
+            instance.setRequestedSchema(WireJson.required(requestedSchema, "requestedSchema"));
             instance.setAction(action);
             return instance;
         }

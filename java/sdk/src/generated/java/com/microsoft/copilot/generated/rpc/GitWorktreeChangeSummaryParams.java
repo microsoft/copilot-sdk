@@ -80,9 +80,7 @@ record GitWorktreeChangeSummaryParams(
          * @since 2.0.0
          */
         public GitWorktreeChangeSummaryParams build() {
-            if (gitRoot == null) throw new IllegalStateException("Missing required property: gitRoot");
-            if (maxFiles == null) throw new IllegalStateException("Missing required property: maxFiles");
-            return new GitWorktreeChangeSummaryParams(gitRoot, maxFiles);
+            return new GitWorktreeChangeSummaryParams(WireJson.required(gitRoot, "gitRoot"), WireJson.required(maxFiles, "maxFiles"));
         }
     }
 }

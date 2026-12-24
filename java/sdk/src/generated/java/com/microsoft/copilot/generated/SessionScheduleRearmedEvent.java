@@ -90,9 +90,7 @@ public final class SessionScheduleRearmedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionScheduleRearmedEventData build() {
-                if (id == null) throw new IllegalStateException("Missing required property: id");
-                if (nextRunAt == null) throw new IllegalStateException("Missing required property: nextRunAt");
-                return new SessionScheduleRearmedEventData(id, nextRunAt);
+                return new SessionScheduleRearmedEventData(WireJson.required(id, "id"), WireJson.required(nextRunAt, "nextRunAt"));
             }
         }
     }

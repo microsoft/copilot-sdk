@@ -206,11 +206,8 @@ public record ConnectorCatalogEntry(
          * @since 2.0.0
          */
         public ConnectorCatalogEntry build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (displayName == null) throw new IllegalStateException("Missing required property: displayName");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (runtimeServerIds == null) throw new IllegalStateException("Missing required property: runtimeServerIds");
-            return new ConnectorCatalogEntry(name, displayName, description, logo, tier, releaseTag, documentation, endpoints, status, runtimeServerIds);
+            return new ConnectorCatalogEntry(WireJson.required(name, "name"), WireJson.required(displayName, "displayName"), description, logo, tier, releaseTag, documentation, endpoints,
+                    WireJson.required(status, "status"), WireJson.required(runtimeServerIds, "runtimeServerIds"));
         }
     }
 }

@@ -129,11 +129,8 @@ public record SessionWorkflowAgentParams(
          * @since 2.0.0
          */
         public SessionWorkflowAgentParams build() {
-            if (workflowRunId == null) throw new IllegalStateException("Missing required property: workflowRunId");
-            if (executionToken == null) throw new IllegalStateException("Missing required property: executionToken");
-            if (prompt == null) throw new IllegalStateException("Missing required property: prompt");
-            if (opts == null) throw new IllegalStateException("Missing required property: opts");
-            return new SessionWorkflowAgentParams(sessionId, workflowRunId, executionToken, prompt, opts);
+            return new SessionWorkflowAgentParams(sessionId, WireJson.required(workflowRunId, "workflowRunId"), WireJson.required(executionToken, "executionToken"),
+                    WireJson.required(prompt, "prompt"), WireJson.required(opts, "opts"));
         }
     }
 }

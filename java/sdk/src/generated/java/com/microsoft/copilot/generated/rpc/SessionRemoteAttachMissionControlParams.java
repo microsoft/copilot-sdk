@@ -264,14 +264,9 @@ record SessionRemoteAttachMissionControlParams(
          * @since 2.0.0
          */
         public SessionRemoteAttachMissionControlParams build() {
-            if (publicSessionId == null) throw new IllegalStateException("Missing required property: publicSessionId");
-            if (authInfo == null) throw new IllegalStateException("Missing required property: authInfo");
-            if (integrationId == null) throw new IllegalStateException("Missing required property: integrationId");
-            if (taskId == null) throw new IllegalStateException("Missing required property: taskId");
-            if (observedEventsJson == null) throw new IllegalStateException("Missing required property: observedEventsJson");
-            if (remoteSteerable == null) throw new IllegalStateException("Missing required property: remoteSteerable");
-            if (rpcEnabled == null) throw new IllegalStateException("Missing required property: rpcEnabled");
-            return new SessionRemoteAttachMissionControlParams(sessionId, publicSessionId, baseUrl, frontendBaseUrl, authInfo, authContextId, integrationId, taskId, repositoryOwner, repositoryName, observedEventsJson, remoteSteerable, pollIntervalMs, rpcEnabled);
+            return new SessionRemoteAttachMissionControlParams(sessionId, WireJson.required(publicSessionId, "publicSessionId"), baseUrl, frontendBaseUrl, WireJson.required(authInfo, "authInfo"),
+                    authContextId, WireJson.required(integrationId, "integrationId"), WireJson.required(taskId, "taskId"), repositoryOwner, repositoryName,
+                    WireJson.required(observedEventsJson, "observedEventsJson"), WireJson.required(remoteSteerable, "remoteSteerable"), pollIntervalMs, WireJson.required(rpcEnabled, "rpcEnabled"));
         }
     }
 }

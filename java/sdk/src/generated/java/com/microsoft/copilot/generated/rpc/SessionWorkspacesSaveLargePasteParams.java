@@ -84,8 +84,7 @@ public record SessionWorkspacesSaveLargePasteParams(
          * @since 2.0.0
          */
         public SessionWorkspacesSaveLargePasteParams build() {
-            if (content == null) throw new IllegalStateException("Missing required property: content");
-            return new SessionWorkspacesSaveLargePasteParams(sessionId, content);
+            return new SessionWorkspacesSaveLargePasteParams(sessionId, WireJson.required(content, "content"));
         }
     }
 }

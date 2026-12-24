@@ -66,8 +66,7 @@ public record SessionQueueMoveItemResult(
          * @since 2.0.0
          */
         public SessionQueueMoveItemResult build() {
-            if (changed == null) throw new IllegalStateException("Missing required property: changed");
-            return new SessionQueueMoveItemResult(changed);
+            return new SessionQueueMoveItemResult(WireJson.required(changed, "changed"));
         }
     }
 }

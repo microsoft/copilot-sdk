@@ -69,8 +69,7 @@ public record SessionSandboxGrantPathForRequestResult(
          * @since 2.0.0
          */
         public SessionSandboxGrantPathForRequestResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new SessionSandboxGrantPathForRequestResult(success);
+            return new SessionSandboxGrantPathForRequestResult(WireJson.required(success, "success"));
         }
     }
 }

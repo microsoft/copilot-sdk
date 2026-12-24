@@ -70,8 +70,7 @@ record McpRegistryCancelResult(
          * @since 2.0.0
          */
         public McpRegistryCancelResult build() {
-            if (canceled == null) throw new IllegalStateException("Missing required property: canceled");
-            return new McpRegistryCancelResult(canceled);
+            return new McpRegistryCancelResult(WireJson.required(canceled, "canceled"));
         }
     }
 }

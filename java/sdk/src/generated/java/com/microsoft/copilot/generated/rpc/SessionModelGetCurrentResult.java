@@ -217,7 +217,8 @@ public record SessionModelGetCurrentResult(
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence8 && pendingAutoTier == null) $explicitNulls.add("pendingAutoTier");
             if ($presence9 && activatingAutoTier == null) $explicitNulls.add("activatingAutoTier");
-            return new SessionModelGetCurrentResult(modelId, providerId, planBaseModelId, planBaseProviderId, reasoningEffort, contextTier, autoTier, fusionTier, pendingAutoTier, activatingAutoTier, serviceTier, $explicitNulls);
+            return new SessionModelGetCurrentResult(modelId, providerId, planBaseModelId, planBaseProviderId, reasoningEffort, contextTier, autoTier, fusionTier, pendingAutoTier, activatingAutoTier,
+                    serviceTier, $explicitNulls);
         }
     }
 

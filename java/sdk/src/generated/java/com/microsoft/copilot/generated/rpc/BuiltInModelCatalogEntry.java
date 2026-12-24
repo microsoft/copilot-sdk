@@ -63,8 +63,7 @@ public record BuiltInModelCatalogEntry(
          * @since 2.0.0
          */
         public BuiltInModelCatalogEntry build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            return new BuiltInModelCatalogEntry(id);
+            return new BuiltInModelCatalogEntry(WireJson.required(id, "id"));
         }
     }
 }

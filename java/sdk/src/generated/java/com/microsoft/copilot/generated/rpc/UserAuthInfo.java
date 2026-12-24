@@ -106,11 +106,9 @@ public final class UserAuthInfo extends AuthInfo {
          * @since 2.0.0
          */
         public UserAuthInfo build() {
-            if (host == null) throw new IllegalStateException("Missing required property: host");
-            if (login == null) throw new IllegalStateException("Missing required property: login");
             UserAuthInfo instance = new UserAuthInfo();
-            instance.setHost(host);
-            instance.setLogin(login);
+            instance.setHost(WireJson.required(host, "host"));
+            instance.setLogin(WireJson.required(login, "login"));
             instance.setCopilotUser(copilotUser);
             return instance;
         }

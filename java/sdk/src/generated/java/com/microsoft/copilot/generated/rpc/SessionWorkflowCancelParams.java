@@ -84,8 +84,7 @@ public record SessionWorkflowCancelParams(
          * @since 2.0.0
          */
         public SessionWorkflowCancelParams build() {
-            if (runId == null) throw new IllegalStateException("Missing required property: runId");
-            return new SessionWorkflowCancelParams(sessionId, runId);
+            return new SessionWorkflowCancelParams(sessionId, WireJson.required(runId, "runId"));
         }
     }
 }

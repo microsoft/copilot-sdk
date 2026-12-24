@@ -63,8 +63,7 @@ public record ShutdownTokenDetail(
          * @since 2.0.0
          */
         public ShutdownTokenDetail build() {
-            if (tokenCount == null) throw new IllegalStateException("Missing required property: tokenCount");
-            return new ShutdownTokenDetail(tokenCount);
+            return new ShutdownTokenDetail(WireJson.required(tokenCount, "tokenCount"));
         }
     }
 }

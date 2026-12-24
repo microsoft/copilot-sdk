@@ -67,8 +67,7 @@ public record ModelsGetBuiltInCatalogResult(
          * @since 2.0.0
          */
         public ModelsGetBuiltInCatalogResult build() {
-            if (models == null) throw new IllegalStateException("Missing required property: models");
-            return new ModelsGetBuiltInCatalogResult(models);
+            return new ModelsGetBuiltInCatalogResult(WireJson.required(models, "models"));
         }
     }
 }

@@ -78,8 +78,7 @@ record RepositoryDisabledNamesResult(
          * @since 2.0.0
          */
         public RepositoryDisabledNamesResult build() {
-            if (names == null) throw new IllegalStateException("Missing required property: names");
-            return new RepositoryDisabledNamesResult(names, warning);
+            return new RepositoryDisabledNamesResult(WireJson.required(names, "names"), warning);
         }
     }
 }

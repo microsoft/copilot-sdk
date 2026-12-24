@@ -104,11 +104,10 @@ record UserSettingsMergeRepoValueParams(
          * @since 2.0.0
          */
         public UserSettingsMergeRepoValueParams build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: userSettings");
-            if (!$presence1) throw new IllegalStateException("Missing required property: repoSettings");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && repoRoot == null) $explicitNulls.add("repoRoot");
-            return new UserSettingsMergeRepoValueParams(userSettings, repoSettings, repoRoot, $explicitNulls);
+            return new UserSettingsMergeRepoValueParams(WireJson.required(userSettings, "userSettings", $presence0), WireJson.required(repoSettings, "repoSettings", $presence1), repoRoot,
+                    $explicitNulls);
         }
     }
 

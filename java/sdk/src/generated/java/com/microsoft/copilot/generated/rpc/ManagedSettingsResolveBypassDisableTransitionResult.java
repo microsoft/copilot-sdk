@@ -105,8 +105,7 @@ record ManagedSettingsResolveBypassDisableTransitionResult(
          * @since 2.0.0
          */
         public ManagedSettingsResolveBypassDisableTransitionResult build() {
-            if (suppressRuntimeAllowAll == null) throw new IllegalStateException("Missing required property: suppressRuntimeAllowAll");
-            return new ManagedSettingsResolveBypassDisableTransitionResult(source, managedIdentity, setDisabledState, suppressRuntimeAllowAll);
+            return new ManagedSettingsResolveBypassDisableTransitionResult(source, managedIdentity, setDisabledState, WireJson.required(suppressRuntimeAllowAll, "suppressRuntimeAllowAll"));
         }
     }
 }

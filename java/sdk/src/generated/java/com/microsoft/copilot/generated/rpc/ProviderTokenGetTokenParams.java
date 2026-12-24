@@ -84,9 +84,7 @@ public record ProviderTokenGetTokenParams(
          * @since 2.0.0
          */
         public ProviderTokenGetTokenParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (providerName == null) throw new IllegalStateException("Missing required property: providerName");
-            return new ProviderTokenGetTokenParams(sessionId, providerName);
+            return new ProviderTokenGetTokenParams(WireJson.required(sessionId, "sessionId"), WireJson.required(providerName, "providerName"));
         }
     }
 }

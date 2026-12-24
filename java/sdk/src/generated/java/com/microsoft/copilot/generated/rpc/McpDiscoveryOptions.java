@@ -190,7 +190,8 @@ public record McpDiscoveryOptions(
          * @since 2.0.0
          */
         public McpDiscoveryOptions build() {
-            return new McpDiscoveryOptions(additionalConfig, disabledServers, enabledServers, disableBuiltinServers, experimental, enableAllGitHubTools, gitHubToolsets, gitHubTools, availableTools, excludedTools);
+            return new McpDiscoveryOptions(additionalConfig, disabledServers, enabledServers, disableBuiltinServers, experimental, enableAllGitHubTools, gitHubToolsets, gitHubTools, availableTools,
+                    excludedTools);
         }
     }
 

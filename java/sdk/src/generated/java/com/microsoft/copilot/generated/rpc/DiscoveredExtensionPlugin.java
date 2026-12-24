@@ -77,8 +77,7 @@ public record DiscoveredExtensionPlugin(
          * @since 2.0.0
          */
         public DiscoveredExtensionPlugin build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new DiscoveredExtensionPlugin(id, name);
+            return new DiscoveredExtensionPlugin(id, WireJson.required(name, "name"));
         }
     }
 }

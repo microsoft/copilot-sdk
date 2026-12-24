@@ -195,8 +195,7 @@ public record McpTools(
          * @since 2.0.0
          */
         public McpTools build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new McpTools(name, title, description, inputSchema, outputSchema, annotations, icons, meta, ui, additionalProperties);
+            return new McpTools(WireJson.required(name, "name"), title, description, inputSchema, outputSchema, annotations, icons, meta, ui, additionalProperties);
         }
     }
 }

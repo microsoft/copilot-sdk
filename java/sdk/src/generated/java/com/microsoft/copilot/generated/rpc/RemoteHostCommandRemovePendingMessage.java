@@ -87,11 +87,9 @@ final class RemoteHostCommandRemovePendingMessage extends RemoteHostCommand {
          * @since 2.0.0
          */
         public RemoteHostCommandRemovePendingMessage build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (id == null) throw new IllegalStateException("Missing required property: id");
             RemoteHostCommandRemovePendingMessage instance = new RemoteHostCommandRemovePendingMessage();
-            instance.setKind(kind);
-            instance.setId(id);
+            instance.setKind(WireJson.required(kind, "kind"));
+            instance.setId(WireJson.required(id, "id"));
             return instance;
         }
     }

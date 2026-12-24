@@ -160,11 +160,8 @@ public record ManagedSessionInfo(
          * @since 2.0.0
          */
         public ManagedSessionInfo build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
-            if (state == null) throw new IllegalStateException("Missing required property: state");
-            return new ManagedSessionInfo(sessionId, name, cwd, sessionStatePath, state, model, parentSessionId);
+            return new ManagedSessionInfo(WireJson.required(sessionId, "sessionId"), WireJson.required(name, "name"), WireJson.required(cwd, "cwd"), sessionStatePath,
+                    WireJson.required(state, "state"), model, parentSessionId);
         }
     }
 }

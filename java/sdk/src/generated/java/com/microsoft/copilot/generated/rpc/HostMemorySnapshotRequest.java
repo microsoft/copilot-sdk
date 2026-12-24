@@ -70,8 +70,7 @@ record HostMemorySnapshotRequest(
          * @since 2.0.0
          */
         public HostMemorySnapshotRequest build() {
-            if (captureFullMemory == null) throw new IllegalStateException("Missing required property: captureFullMemory");
-            return new HostMemorySnapshotRequest(captureFullMemory);
+            return new HostMemorySnapshotRequest(WireJson.required(captureFullMemory, "captureFullMemory"));
         }
     }
 }

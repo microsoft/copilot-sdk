@@ -80,8 +80,7 @@ record SessionsForgeProposalsFailStaleParams(
          * @since 2.0.0
          */
         public SessionsForgeProposalsFailStaleParams build() {
-            if (scope == null) throw new IllegalStateException("Missing required property: scope");
-            return new SessionsForgeProposalsFailStaleParams(scope, timeoutMs);
+            return new SessionsForgeProposalsFailStaleParams(WireJson.required(scope, "scope"), timeoutMs);
         }
     }
 }

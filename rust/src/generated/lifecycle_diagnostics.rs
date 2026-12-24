@@ -6,13 +6,7 @@ use crate::types::SessionId;
 
 closed_enum! {
     /// How a settled lifecycle operation or progress record ended.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) enum RuntimeLifecycleDisposition {
         /// The work completed.
         Succeeded => "succeeded",
@@ -30,26 +24,14 @@ closed_enum! {
 }
 wire_struct! {
     /// Timing of one real dependency wait.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct RuntimeLifecycleBlockerTiming {
         /// ISO 8601 timestamp when this dependency began blocking its owner.
         "blockingSince" => pub blocking_since: String,
     }
 }
 /// Exact lifecycle operation awaited by a real dependency wait.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct RuntimeLifecycleBlocker {
@@ -75,13 +57,7 @@ pub(crate) struct RuntimeLifecycleBlocker {
 }
 wire_struct! {
     /// Fixed timestamps for one observed operation revision.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct RuntimeLifecycleOperationTiming {
         /// ISO 8601 timestamp when the operation began.
         "startedAt" => pub started_at: String,
@@ -93,13 +69,7 @@ wire_struct! {
 }
 wire_struct! {
     /// Observed state of one readiness or convergence operation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct RuntimeLifecycleOperation {
         /// Opaque operation identifier, unique within the lifecycle incarnation and system.
         "operationId" => pub operation_id: String,
@@ -121,13 +91,7 @@ wire_struct! {
 }
 wire_struct! {
     /// Immutable causal origin of a progress record with independent identity and settlement.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct RuntimeLifecycleProgressOrigin {
         /// Kind of the originating progress record.
         "kind" => pub kind: String,
@@ -137,13 +101,7 @@ wire_struct! {
 }
 wire_struct! {
     /// Fixed timestamps for one observed progress revision.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct RuntimeLifecycleProgressTiming {
         /// ISO 8601 timestamp when the progress record began.
         "startedAt" => pub started_at: String,
@@ -154,13 +112,7 @@ wire_struct! {
     }
 }
 /// Experimental, observational-only state of runtime progress and the lifecycle operations that block it. Observation and delivery never control runtime or model behavior. Process death, diagnostic projection loss, transport loss, or serialization failure can prevent external delivery.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct RuntimeLifecycleProgressStateData {
@@ -192,13 +144,7 @@ pub(crate) struct RuntimeLifecycleProgressStateData {
 }
 wire_struct! {
     /// Experimental, observational-only state of one runtime system after an operation transition. Observation and delivery never control runtime work. Process death, diagnostic projection loss, transport loss, or serialization failure can prevent external delivery.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct RuntimeLifecycleSystemStateData {
         /// Session whose lifecycle owns this system.
         "sessionId" => pub session_id: SessionId,

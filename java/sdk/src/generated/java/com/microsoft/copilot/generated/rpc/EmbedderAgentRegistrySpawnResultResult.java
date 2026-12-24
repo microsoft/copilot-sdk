@@ -68,9 +68,8 @@ final class EmbedderAgentRegistrySpawnResultResult extends EmbedderAgentRegistry
          * @since 2.0.0
          */
         public EmbedderAgentRegistrySpawnResultResult build() {
-            if (result == null) throw new IllegalStateException("Missing required property: result");
             EmbedderAgentRegistrySpawnResultResult instance = new EmbedderAgentRegistrySpawnResultResult();
-            instance.setResult(result);
+            instance.setResult(WireJson.required(result, "result"));
             return instance;
         }
     }

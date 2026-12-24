@@ -110,9 +110,7 @@ The runtime never creates, resumes or reconfigures a session to honour this sele
          * @since 2.0.0
          */
         public CatalogGetSavedFeedParams build() {
-            if (contract == null) throw new IllegalStateException("Missing required property: contract");
-            if (feedId == null) throw new IllegalStateException("Missing required property: feedId");
-            return new CatalogGetSavedFeedParams(contract, policySessionId, feedId, trustTiers);
+            return new CatalogGetSavedFeedParams(WireJson.required(contract, "contract"), policySessionId, WireJson.required(feedId, "feedId"), trustTiers);
         }
     }
 }

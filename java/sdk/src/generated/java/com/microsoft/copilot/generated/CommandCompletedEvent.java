@@ -76,8 +76,7 @@ public final class CommandCompletedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public CommandCompletedEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                return new CommandCompletedEventData(requestId);
+                return new CommandCompletedEventData(WireJson.required(requestId, "requestId"));
             }
         }
     }

@@ -222,9 +222,8 @@ public record ToolExecutionUsage(
          * @since 2.0.0
          */
         public ToolExecutionUsage build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (model == null) throw new IllegalStateException("Missing required property: model");
-            return new ToolExecutionUsage(requestId, model, provider, accounting, inputTokens, outputTokens, totalTokens, inputTokensDetails, outputTokensDetails, copilotUsage, quotaSnapshots);
+            return new ToolExecutionUsage(WireJson.required(requestId, "requestId"), WireJson.required(model, "model"), provider, accounting, inputTokens, outputTokens, totalTokens,
+                    inputTokensDetails, outputTokensDetails, copilotUsage, quotaSnapshots);
         }
     }
 }

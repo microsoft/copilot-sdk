@@ -250,11 +250,8 @@ record HostManagedSessionOptions(
          * @since 2.0.0
          */
         public HostManagedSessionOptions build() {
-            if (startedAt == null) throw new IllegalStateException("Missing required property: startedAt");
-            if (workingDirectory == null) throw new IllegalStateException("Missing required property: workingDirectory");
-            if (homeDirectory == null) throw new IllegalStateException("Missing required property: homeDirectory");
-            if (version == null) throw new IllegalStateException("Missing required property: version");
-            return new HostManagedSessionOptions(startedAt, model, limits, agent, name, workingDirectory, allowAll, allowAllTools, allowAllPaths, allowAllUrls, homeDirectory, copilotHome, version);
+            return new HostManagedSessionOptions(WireJson.required(startedAt, "startedAt"), model, limits, agent, name, WireJson.required(workingDirectory, "workingDirectory"), allowAll,
+                    allowAllTools, allowAllPaths, allowAllUrls, WireJson.required(homeDirectory, "homeDirectory"), copilotHome, WireJson.required(version, "version"));
         }
     }
 }

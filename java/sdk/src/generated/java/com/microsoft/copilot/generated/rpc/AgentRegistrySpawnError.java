@@ -87,9 +87,8 @@ public final class AgentRegistrySpawnError extends AgentRegistrySpawnResult {
          * @since 2.0.0
          */
         public AgentRegistrySpawnError build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             AgentRegistrySpawnError instance = new AgentRegistrySpawnError();
-            instance.setMessage(message);
+            instance.setMessage(WireJson.required(message, "message"));
             instance.setCode(code);
             return instance;
         }

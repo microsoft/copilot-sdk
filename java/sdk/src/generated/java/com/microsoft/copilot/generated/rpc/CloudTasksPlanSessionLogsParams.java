@@ -103,9 +103,7 @@ record CloudTasksPlanSessionLogsParams(
          * @since 2.0.0
          */
         public CloudTasksPlanSessionLogsParams build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: task");
-            if (resourceId == null) throw new IllegalStateException("Missing required property: resourceId");
-            return new CloudTasksPlanSessionLogsParams(task, sessionIds, resourceId);
+            return new CloudTasksPlanSessionLogsParams(WireJson.required(task, "task", $presence0), sessionIds, WireJson.required(resourceId, "resourceId"));
         }
     }
 }

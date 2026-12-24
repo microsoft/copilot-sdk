@@ -93,8 +93,7 @@ public record UIElicitationResponse(
          * @since 2.0.0
          */
         public UIElicitationResponse build() {
-            if (action == null) throw new IllegalStateException("Missing required property: action");
-            return new UIElicitationResponse(action, content, meta);
+            return new UIElicitationResponse(WireJson.required(action, "action"), content, meta);
         }
     }
 }

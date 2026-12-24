@@ -159,12 +159,8 @@ public final class WorkflowRunSettledEvent extends SessionEvent {
              * @since 2.0.0
              */
             public WorkflowRunSettledEventData build() {
-                if (runId == null) throw new IllegalStateException("Missing required property: runId");
-                if (status == null) throw new IllegalStateException("Missing required property: status");
-                if (consumedSubagents == null) throw new IllegalStateException("Missing required property: consumedSubagents");
-                if (consumedNanoAiu == null) throw new IllegalStateException("Missing required property: consumedNanoAiu");
-                if (elapsedMs == null) throw new IllegalStateException("Missing required property: elapsedMs");
-                return new WorkflowRunSettledEventData(runId, status, consumedSubagents, consumedNanoAiu, elapsedMs, failureType);
+                return new WorkflowRunSettledEventData(WireJson.required(runId, "runId"), WireJson.required(status, "status"), WireJson.required(consumedSubagents, "consumedSubagents"),
+                        WireJson.required(consumedNanoAiu, "consumedNanoAiu"), WireJson.required(elapsedMs, "elapsedMs"), failureType);
             }
         }
     }

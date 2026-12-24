@@ -99,9 +99,7 @@ public record SessionWorkspacesRenamePathParams(
          * @since 2.0.0
          */
         public SessionWorkspacesRenamePathParams build() {
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (destination == null) throw new IllegalStateException("Missing required property: destination");
-            return new SessionWorkspacesRenamePathParams(sessionId, source, destination);
+            return new SessionWorkspacesRenamePathParams(sessionId, WireJson.required(source, "source"), WireJson.required(destination, "destination"));
         }
     }
 }

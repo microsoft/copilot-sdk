@@ -196,19 +196,14 @@ public final class EntraTokenAcquireRequestToken extends EntraTokenAcquireReques
          * @since 2.0.0
          */
         public EntraTokenAcquireRequestToken build() {
-            if (clientId == null) throw new IllegalStateException("Missing required property: clientId");
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            if (accountId == null) throw new IllegalStateException("Missing required property: accountId");
-            if (scopes == null) throw new IllegalStateException("Missing required property: scopes");
-            if (skipCachedAccessToken == null) throw new IllegalStateException("Missing required property: skipCachedAccessToken");
             EntraTokenAcquireRequestToken instance = new EntraTokenAcquireRequestToken();
-            instance.setClientId(clientId);
-            instance.setReason(reason);
-            instance.setAccountId(accountId);
-            instance.setScopes(scopes);
+            instance.setClientId(WireJson.required(clientId, "clientId"));
+            instance.setReason(WireJson.required(reason, "reason"));
+            instance.setAccountId(WireJson.required(accountId, "accountId"));
+            instance.setScopes(WireJson.required(scopes, "scopes"));
             instance.setAudience(audience);
             instance.setTenant(tenant);
-            instance.setSkipCachedAccessToken(skipCachedAccessToken);
+            instance.setSkipCachedAccessToken(WireJson.required(skipCachedAccessToken, "skipCachedAccessToken"));
             return instance;
         }
     }

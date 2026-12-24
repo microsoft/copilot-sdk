@@ -100,9 +100,7 @@ record CloudTasksSharingStatusResult(
          * @since 2.0.0
          */
         public CloudTasksSharingStatusResult build() {
-            if (credentialResolved == null) throw new IllegalStateException("Missing required property: credentialResolved");
-            if (ok == null) throw new IllegalStateException("Missing required property: ok");
-            return new CloudTasksSharingStatusResult(credentialResolved, ok, sharingStatus);
+            return new CloudTasksSharingStatusResult(WireJson.required(credentialResolved, "credentialResolved"), WireJson.required(ok, "ok"), sharingStatus);
         }
     }
 }

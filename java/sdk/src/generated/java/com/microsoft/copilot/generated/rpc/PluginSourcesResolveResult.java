@@ -134,10 +134,8 @@ record PluginSourcesResolveResult(
          * @since 2.0.0
          */
         public PluginSourcesResolveResult build() {
-            if (plugins == null) throw new IllegalStateException("Missing required property: plugins");
-            if (persistedPlugins == null) throw new IllegalStateException("Missing required property: persistedPlugins");
-            if (warnings == null) throw new IllegalStateException("Missing required property: warnings");
-            return new PluginSourcesResolveResult(plugins, builtinPlugins, persistedPlugins, livePlugins, liveTierKnown, warnings);
+            return new PluginSourcesResolveResult(WireJson.required(plugins, "plugins"), builtinPlugins, WireJson.required(persistedPlugins, "persistedPlugins"), livePlugins, liveTierKnown,
+                    WireJson.required(warnings, "warnings"));
         }
     }
 }

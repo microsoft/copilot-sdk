@@ -2586,18 +2586,6 @@ type AhpSessionSendAdmissionRequest struct {
 	RequestJSON string `json:"requestJson"`
 }
 
-// Saves through the exact authenticated local attachment that discovered a model.
-// Experimental: AttachedProviderConfigurationAddModelRequest is part of an experimental API
-// and may change or be removed.
-type AttachedProviderConfigurationAddModelRequest struct {
-	// Original authenticated local attachment, not a replacement with the same session id.
-	AttachID int64 `json:"attachId"`
-	// The ordinary server-owned save request, without a caller-selected destination.
-	Configuration SavedProviderConfigurationAddModelRequest `json:"configuration"`
-	// Session whose owning server receives the save.
-	SessionID string `json:"sessionId"`
-}
-
 // A user message attachment — a file, directory, code selection, blob, GitHub-anchored
 // pointer, or extension-supplied context payload
 // Experimental: Attachment is part of an experimental API and may change or be removed.
@@ -9636,25 +9624,6 @@ type EventLogReadRequest struct {
 type EventLogReleaseInterestResult struct {
 	// Whether the operation succeeded
 	Success bool `json:"success"`
-}
-
-// Type and payload of a session event whose binary-asset references to resolve.
-// Experimental: EventLogResolveBinaryReferencesRequest is part of an experimental API and
-// may change or be removed.
-type EventLogResolveBinaryReferencesRequest struct {
-	// Session event `data` payload, as the session recorded it.
-	Data any `json:"data"`
-	// Session event type, for example `tool.execution_complete`.
-	EventType string `json:"eventType"`
-}
-
-// Event payload with its binary-asset references resolved to inline data.
-// Experimental: EventLogResolveBinaryReferencesResult is part of an experimental API and
-// may change or be removed.
-type EventLogResolveBinaryReferencesResult struct {
-	// Resolved event `data` payload. Omitted when the event carries no binary-asset reference,
-	// so the original payload is already external.
-	Data any `json:"data,omitempty"`
 }
 
 // Snapshot of the current tail cursor without returning any events. Use this when a
@@ -23498,72 +23467,6 @@ type MemoryImportResult struct {
 	Records []MemoryImportItemResult `json:"records"`
 }
 
-// Outcome of an emergency compaction attempt that `memoryPressure.respond` started.
-// Experimental: MemoryPressureFinishCompactionRequest is part of an experimental API and
-// may change or be removed.
-// Internal: MemoryPressureFinishCompactionRequest is an internal SDK API and is not part of
-// the public surface.
-type MemoryPressureFinishCompactionRequest struct {
-	// Attempt that `memoryPressure.respond` returned.
-	Attempt int64 `json:"attempt"`
-	// Why the attempt failed. Allowed only with a `failure` outcome.
-	// Internal: FailureKind is part of the SDK's internal API surface and is not intended for
-	// external use.
-	FailureKind *MemoryPressureFailureKind `json:"failureKind,omitempty"`
-	// How the attempt ended.
-	// Internal: Outcome is part of the SDK's internal API surface and is not intended for
-	// external use.
-	Outcome MemoryPressureCompactionOutcome `json:"outcome"`
-}
-
-// Result of finishing an emergency compaction attempt.
-// Experimental: MemoryPressureFinishCompactionResult is part of an experimental API and may
-// change or be removed.
-// Internal: MemoryPressureFinishCompactionResult is an internal SDK API and is not part of
-// the public surface.
-type MemoryPressureFinishCompactionResult struct {
-	// Outcome the session's governor recorded.
-	// Internal: RecordedOutcome is part of the SDK's internal API surface and is not intended
-	// for external use.
-	RecordedOutcome MemoryPressureRecordedOutcome `json:"recordedOutcome"`
-}
-
-// A memory-pressure response that the host ended before it asked for a runtime decision.
-// Experimental: MemoryPressureReportReliefRequest is part of an experimental API and may
-// change or be removed.
-// Internal: MemoryPressureReportReliefRequest is an internal SDK API and is not part of the
-// public surface.
-type MemoryPressureReportReliefRequest struct {
-	// How the host ended the response.
-	// Internal: Outcome is part of the SDK's internal API surface and is not intended for
-	// external use.
-	Outcome MemoryPressureReliefOutcome `json:"outcome"`
-	// Number of host cache items released, for a `relieved_by_host` outcome.
-	ReleasedCount *int64 `json:"releasedCount,omitempty"`
-}
-
-// Host heap reading for a memory-pressure response that host relief did not clear.
-// Experimental: MemoryPressureRespondRequest is part of an experimental API and may change
-// or be removed.
-// Internal: MemoryPressureRespondRequest is an internal SDK API and is not part of the
-// public surface.
-type MemoryPressureRespondRequest struct {
-	// Whether the host heap is at or above its critical threshold. Critical pressure skips the
-	// wait for retired agents to finish tearing down and the session's compaction cooldown.
-	CriticalPressure bool `json:"criticalPressure"`
-}
-
-// The runtime's decision for a memory-pressure response.
-// Experimental: MemoryPressureRespondResult is part of an experimental API and may change
-// or be removed.
-// Internal: MemoryPressureRespondResult is an internal SDK API and is not part of the
-// public surface.
-type MemoryPressureRespondResult struct {
-	// Emergency compaction attempt the host must run and then finish with
-	// `memoryPressure.finishCompaction`. Absent when the runtime started no compaction.
-	Attempt *int64 `json:"attempt,omitempty"`
-}
-
 // A memory the agent stored after validation, secret filtering and approval.
 // Experimental: MemoryStoreRequest is part of an experimental API and may change or be
 // removed.
@@ -30471,14 +30374,6 @@ type ProvidersResolveContextResult struct {
 	ModelID *string `json:"modelId,omitempty"`
 	// Nonfatal diagnostics.
 	Warnings []string `json:"warnings"`
-}
-
-// Result of adding a model to the saved provider configuration.
-// Experimental: ProvidersSourceAddModelResult is part of an experimental API and may change
-// or be removed.
-type ProvidersSourceAddModelResult struct {
-	// True when this operation created the provider row.
-	ProviderAdded bool `json:"providerAdded"`
 }
 
 // Credential-free provider configuration status for the selected model.
@@ -38100,73 +37995,6 @@ type SessionMemoryImportRecordResult struct {
 	Status MemoryImportStatus `json:"status"`
 }
 
-// Outcome of an emergency compaction attempt that `memoryPressure.respond` started.
-// Experimental: SessionMemoryPressureFinishCompactionRequest is part of an experimental API
-// and may change or be removed.
-// Internal: SessionMemoryPressureFinishCompactionRequest is an internal SDK API and is not
-// part of the public surface.
-type SessionMemoryPressureFinishCompactionRequest struct {
-	// Attempt that `memoryPressure.respond` returned.
-	Attempt int64 `json:"attempt"`
-	// Why the attempt failed. Allowed only with a `failure` outcome.
-	FailureKind *MemoryPressureFailureKind `json:"failureKind,omitempty"`
-	// How the attempt ended.
-	Outcome MemoryPressureCompactionOutcome `json:"outcome"`
-}
-
-// Result of finishing an emergency compaction attempt.
-// Experimental: SessionMemoryPressureFinishCompactionResult is part of an experimental API
-// and may change or be removed.
-// Internal: SessionMemoryPressureFinishCompactionResult is an internal SDK API and is not
-// part of the public surface.
-type SessionMemoryPressureFinishCompactionResult struct {
-	// Outcome the session's governor recorded.
-	// Internal: RecordedOutcome is part of the SDK's internal API surface and is not intended
-	// for external use.
-	RecordedOutcome MemoryPressureRecordedOutcome `json:"recordedOutcome"`
-}
-
-// A memory-pressure response that the host ended before it asked for a runtime decision.
-// Experimental: SessionMemoryPressureReportReliefRequest is part of an experimental API and
-// may change or be removed.
-// Internal: SessionMemoryPressureReportReliefRequest is an internal SDK API and is not part
-// of the public surface.
-type SessionMemoryPressureReportReliefRequest struct {
-	// How the host ended the response.
-	Outcome MemoryPressureReliefOutcome `json:"outcome"`
-	// Number of host cache items released, for a `relieved_by_host` outcome.
-	ReleasedCount *int64 `json:"releasedCount,omitempty"`
-}
-
-// Experimental: SessionMemoryPressureReportReliefResult is part of an experimental API and
-// may change or be removed.
-// Internal: SessionMemoryPressureReportReliefResult is an internal SDK API and is not part
-// of the public surface.
-type SessionMemoryPressureReportReliefResult struct {
-}
-
-// Host heap reading for a memory-pressure response that host relief did not clear.
-// Experimental: SessionMemoryPressureRespondRequest is part of an experimental API and may
-// change or be removed.
-// Internal: SessionMemoryPressureRespondRequest is an internal SDK API and is not part of
-// the public surface.
-type SessionMemoryPressureRespondRequest struct {
-	// Whether the host heap is at or above its critical threshold. Critical pressure skips the
-	// wait for retired agents to finish tearing down and the session's compaction cooldown.
-	CriticalPressure bool `json:"criticalPressure"`
-}
-
-// The runtime's decision for a memory-pressure response.
-// Experimental: SessionMemoryPressureRespondResult is part of an experimental API and may
-// change or be removed.
-// Internal: SessionMemoryPressureRespondResult is an internal SDK API and is not part of
-// the public surface.
-type SessionMemoryPressureRespondResult struct {
-	// Emergency compaction attempt the host must run and then finish with
-	// `memoryPressure.finishCompaction`. Absent when the runtime started no compaction.
-	Attempt *int64 `json:"attempt,omitempty"`
-}
-
 // Working directory context options. Git access follows the original session host's
 // authority.
 // Experimental: SessionMetadataGetWorkingDirectoryContextRequest is part of an experimental
@@ -41221,14 +41049,6 @@ type SessionSkillsLoadedSnapshotResult struct {
 	Skills []SessionLoadedSkillSnapshotEntry `json:"skills"`
 }
 
-// Reads skill diagnostics through the original authenticated local attachment.
-// Experimental: SessionSkillsSourceGetDiagnosticsRequest is part of an experimental API and
-// may change or be removed.
-type SessionSkillsSourceGetDiagnosticsRequest struct {
-	// Identity of the active local attachment to the owning session.
-	AttachID int64 `json:"attachId"`
-}
-
 // Cheap activity flags from one canonical local session.
 // Experimental: SessionsListActiveActivity is part of an experimental API and may change or
 // be removed.
@@ -43607,14 +43427,6 @@ type SkillSetEnabledRequest struct {
 	InstallationID string `json:"installationId"`
 	// Existing selected local session to reconcile after persistence.
 	PolicySessionID string `json:"policySessionId"`
-}
-
-// Reads skill diagnostics through the original authenticated local attachment.
-// Experimental: SkillsGetAttachedDiagnosticsRequest is part of an experimental API and may
-// change or be removed.
-type SkillsGetAttachedDiagnosticsRequest struct {
-	// Identity of the active local attachment to the owning session.
-	AttachID int64 `json:"attachId"`
 }
 
 // Current runtime skill cache generation.
@@ -53830,70 +53642,6 @@ const (
 	MemoryModeSystemPrompt MemoryMode = "system-prompt"
 	// Include memories in user messages.
 	MemoryModeUserPrompt MemoryMode = "user-prompt"
-)
-
-// How the host's emergency compaction attempt ended.
-// Experimental: MemoryPressureCompactionOutcome is part of an experimental API and may
-// change or be removed.
-// Internal: MemoryPressureCompactionOutcome is an internal SDK API and is not part of the
-// public surface.
-type MemoryPressureCompactionOutcome string
-
-const (
-	// The compaction was cancelled.
-	MemoryPressureCompactionOutcomeCancelled MemoryPressureCompactionOutcome = "cancelled"
-	// The compaction failed or left the heap under pressure.
-	MemoryPressureCompactionOutcomeFailure MemoryPressureCompactionOutcome = "failure"
-	// The compaction completed and relieved the heap.
-	MemoryPressureCompactionOutcomeSuccess MemoryPressureCompactionOutcome = "success"
-)
-
-// Why the host reports an emergency compaction attempt as failed.
-// Experimental: MemoryPressureFailureKind is part of an experimental API and may change or
-// be removed.
-// Internal: MemoryPressureFailureKind is an internal SDK API and is not part of the public
-// surface.
-type MemoryPressureFailureKind string
-
-const (
-	// The compaction threw an error.
-	MemoryPressureFailureKindCompactionError MemoryPressureFailureKind = "compaction_error"
-	// The compaction completed but the heap stayed under pressure.
-	MemoryPressureFailureKindHeapStillUnderPressure MemoryPressureFailureKind = "heap_still_under_pressure"
-)
-
-// Outcome the session's memory-pressure governor recorded for an attempt.
-// Experimental: MemoryPressureRecordedOutcome is part of an experimental API and may change
-// or be removed.
-// Internal: MemoryPressureRecordedOutcome is an internal SDK API and is not part of the
-// public surface.
-type MemoryPressureRecordedOutcome string
-
-const (
-	// The governor recorded a cancellation.
-	MemoryPressureRecordedOutcomeCancelled MemoryPressureRecordedOutcome = "cancelled"
-	// The governor recorded a failure and applied its backoff.
-	MemoryPressureRecordedOutcomeFailure MemoryPressureRecordedOutcome = "failure"
-	// The governor recorded a success.
-	MemoryPressureRecordedOutcomeSuccess MemoryPressureRecordedOutcome = "success"
-	// A newer attempt replaced this one, so the governor ignored the report.
-	MemoryPressureRecordedOutcomeSuperseded MemoryPressureRecordedOutcome = "superseded"
-)
-
-// How the host ended a memory-pressure response before it asked for a runtime decision.
-// Experimental: MemoryPressureReliefOutcome is part of an experimental API and may change
-// or be removed.
-// Internal: MemoryPressureReliefOutcome is an internal SDK API and is not part of the
-// public surface.
-type MemoryPressureReliefOutcome string
-
-const (
-	// A recent forced garbage collection throttled this response.
-	MemoryPressureReliefOutcomeGcThrottled MemoryPressureReliefOutcome = "gc_throttled"
-	// A forced garbage collection cleared the pressure.
-	MemoryPressureReliefOutcomeRelievedByGc MemoryPressureReliefOutcome = "relieved_by_gc"
-	// Releasing host caches cleared the pressure.
-	MemoryPressureReliefOutcomeRelievedByHost MemoryPressureReliefOutcome = "relieved_by_host"
 )
 
 // The current agent mode for this session (e.g., 'interactive', 'plan', 'autopilot')
@@ -65399,26 +65147,6 @@ func (a *InternalServerProvidersAPI) ResolveContext(ctx context.Context, params 
 	return requestRPCResult[ProvidersResolveContextResult](ctx, a.client, "providers.resolveContext", params)
 }
 
-// Experimental: InternalServerProvidersSourceAPI contains experimental APIs that may change
-// or be removed.
-type InternalServerProvidersSourceAPI internalServerAPI
-
-// AddModel forwards a saved-model addition over the original authenticated local attachment
-// to its owning server. Requires private CLI-host admission and fails if that attachment is
-// no longer active; never saves to the controller as a fallback.
-//
-// RPC method: providersSource.addModel.
-//
-// Parameters: Saves through the exact authenticated local attachment that discovered a
-// model.
-//
-// Returns: Result of adding a model to the saved provider configuration.
-// Internal: AddModel is part of the SDK's internal handshake/plumbing; external callers
-// should not use it.
-func (a *InternalServerProvidersSourceAPI) AddModel(ctx context.Context, params *AttachedProviderConfigurationAddModelRequest) (*ProvidersSourceAddModelResult, error) {
-	return requestRPCResult[ProvidersSourceAddModelResult](ctx, a.client, "providersSource.addModel", params)
-}
-
 // Experimental: InternalServerRemoteAPI contains experimental APIs that may change or be
 // removed.
 type InternalServerRemoteAPI internalServerAPI
@@ -67493,7 +67221,6 @@ type InternalServerRPC struct {
 	Persistence      *InternalServerPersistenceAPI
 	Plugins          *InternalServerPluginsAPI
 	Providers        *InternalServerProvidersAPI
-	ProvidersSource  *InternalServerProvidersSourceAPI
 	Remote           *InternalServerRemoteAPI
 	RemoteHosts      *InternalServerRemoteHostsAPI
 	Repo             *InternalServerRepoAPI
@@ -67564,7 +67291,6 @@ func NewInternalServerRPC(client *jsonrpc2.Client) *InternalServerRPC {
 	r.Persistence = (*InternalServerPersistenceAPI)(&r.common)
 	r.Plugins = (*InternalServerPluginsAPI)(&r.common)
 	r.Providers = (*InternalServerProvidersAPI)(&r.common)
-	r.ProvidersSource = (*InternalServerProvidersSourceAPI)(&r.common)
 	r.Remote = (*InternalServerRemoteAPI)(&r.common)
 	r.RemoteHosts = (*InternalServerRemoteHostsAPI)(&r.common)
 	r.Repo = (*InternalServerRepoAPI)(&r.common)
@@ -74580,27 +74306,6 @@ func (a *InternalEventLogAPI) Publish(ctx context.Context, params *SessionEventL
 	return requestRPCResult[SessionEventLogPublishResult](ctx, a.client, "session.eventLog.publish", req)
 }
 
-// ResolveBinaryReferences resolves the binary-asset references in one session event payload
-// to inline data, from the session's asset registry. A user message's blob attachments
-// regain their data, and its file attachments lose internal asset metadata. The result
-// omits the payload when the event carries no reference.
-//
-// RPC method: session.eventLog.resolveBinaryReferences.
-//
-// Parameters: Type and payload of a session event whose binary-asset references to resolve.
-//
-// Returns: Event payload with its binary-asset references resolved to inline data.
-// Internal: ResolveBinaryReferences is part of the SDK's internal handshake/plumbing;
-// external callers should not use it.
-func (a *InternalEventLogAPI) ResolveBinaryReferences(ctx context.Context, params *EventLogResolveBinaryReferencesRequest) (*EventLogResolveBinaryReferencesResult, error) {
-	req := map[string]any{"sessionId": a.sessionID}
-	if params != nil {
-		req["data"] = params.Data
-		req["eventType"] = params.EventType
-	}
-	return requestRPCResult[EventLogResolveBinaryReferencesResult](ctx, a.client, "session.eventLog.resolveBinaryReferences", req)
-}
-
 // Experimental: InternalExtensionsAPI contains experimental APIs that may change or be
 // removed.
 type InternalExtensionsAPI internalSessionAPI
@@ -75583,74 +75288,6 @@ func (a *InternalMCPSourceAPI) IdeClient(ctx context.Context, params *SessionMCP
 		req["operation"] = params.Operation
 	}
 	return requestRPCResult[SessionMCPSourceIdeClientResult](ctx, a.client, "session.mcpSource.ideClient", req)
-}
-
-// Experimental: InternalMemoryPressureAPI contains experimental APIs that may change or be
-// removed.
-type InternalMemoryPressureAPI internalSessionAPI
-
-// FinishCompaction records how an emergency compaction attempt from
-// `memoryPressure.respond` ended, releases the process-wide gate, and reports the outcome
-// to telemetry. Requires the trusted in-process CLI host.
-//
-// RPC method: session.memoryPressure.finishCompaction.
-//
-// Parameters: Outcome of an emergency compaction attempt that `memoryPressure.respond`
-// started.
-//
-// Returns: Result of finishing an emergency compaction attempt.
-// Internal: FinishCompaction is part of the SDK's internal handshake/plumbing; external
-// callers should not use it.
-func (a *InternalMemoryPressureAPI) FinishCompaction(ctx context.Context, params *SessionMemoryPressureFinishCompactionRequest) (*SessionMemoryPressureFinishCompactionResult, error) {
-	req := map[string]any{"sessionId": a.sessionID}
-	if params != nil {
-		req["attempt"] = params.Attempt
-		putOptional(req, "failureKind", params.FailureKind)
-		req["outcome"] = params.Outcome
-	}
-	return requestRPCResult[SessionMemoryPressureFinishCompactionResult](ctx, a.client, "session.memoryPressure.finishCompaction", req)
-}
-
-// ReportRelief reports to telemetry a memory-pressure response that the host ended before
-// it called `memoryPressure.respond`. Repeated outcomes are thinned. Requires the trusted
-// in-process CLI host.
-//
-// RPC method: session.memoryPressure.reportRelief.
-//
-// Parameters: A memory-pressure response that the host ended before it asked for a runtime
-// decision.
-// Internal: ReportRelief is part of the SDK's internal handshake/plumbing; external callers
-// should not use it.
-func (a *InternalMemoryPressureAPI) ReportRelief(ctx context.Context, params *SessionMemoryPressureReportReliefRequest) (*SessionMemoryPressureReportReliefResult, error) {
-	req := map[string]any{"sessionId": a.sessionID}
-	if params != nil {
-		req["outcome"] = params.Outcome
-		putOptional(req, "releasedCount", params.ReleasedCount)
-	}
-	return requestRPCResult[SessionMemoryPressureReportReliefResult](ctx, a.client, "session.memoryPressure.reportRelief", req)
-}
-
-// Respond decides whether host memory pressure that the host's own relief did not clear
-// warrants an emergency compaction of this session. Retires delivered idle agents first,
-// then applies the session's compaction eligibility and cooldown and the process-wide gate
-// that admits one emergency compaction at a time. A returned attempt holds the gate until
-// the host reports it with `memoryPressure.finishCompaction`. Requires the trusted
-// in-process CLI host.
-//
-// RPC method: session.memoryPressure.respond.
-//
-// Parameters: Host heap reading for a memory-pressure response that host relief did not
-// clear.
-//
-// Returns: The runtime's decision for a memory-pressure response.
-// Internal: Respond is part of the SDK's internal handshake/plumbing; external callers
-// should not use it.
-func (a *InternalMemoryPressureAPI) Respond(ctx context.Context, params *SessionMemoryPressureRespondRequest) (*SessionMemoryPressureRespondResult, error) {
-	req := map[string]any{"sessionId": a.sessionID}
-	if params != nil {
-		req["criticalPressure"] = params.CriticalPressure
-	}
-	return requestRPCResult[SessionMemoryPressureRespondResult](ctx, a.client, "session.memoryPressure.respond", req)
 }
 
 // Experimental: InternalMetadataAPI contains experimental APIs that may change or be
@@ -77104,29 +76741,6 @@ func (s *InternalSkillsAPI) Resources() *InternalSkillsResourcesAPI {
 	return (*InternalSkillsResourcesAPI)(s)
 }
 
-// Experimental: InternalSkillsSourceAPI contains experimental APIs that may change or be
-// removed.
-type InternalSkillsSourceAPI internalSessionAPI
-
-// GetDiagnostics reads skill diagnostics from the original authenticated local attachment
-// without reloading definitions.
-//
-// RPC method: session.skillsSource.getDiagnostics.
-//
-// Parameters: Reads skill diagnostics through the original authenticated local attachment.
-//
-// Returns: Diagnostics from reloading skill definitions, with warnings and errors as
-// separate lists.
-// Internal: GetDiagnostics is part of the SDK's internal handshake/plumbing; external
-// callers should not use it.
-func (a *InternalSkillsSourceAPI) GetDiagnostics(ctx context.Context, params *SessionSkillsSourceGetDiagnosticsRequest) (*SkillsLoadDiagnostics, error) {
-	req := map[string]any{"sessionId": a.sessionID}
-	if params != nil {
-		req["attachId"] = params.AttachID
-	}
-	return requestRPCResult[SkillsLoadDiagnostics](ctx, a.client, "session.skillsSource.getDiagnostics", req)
-}
-
 // Experimental: InternalTaskAnalyticsAPI contains experimental APIs that may change or be
 // removed.
 type InternalTaskAnalyticsAPI internalSessionAPI
@@ -77338,7 +76952,6 @@ type InternalSessionRPC struct {
 	ManagedSettings *InternalManagedSettingsAPI
 	MCP             *InternalMCPAPI
 	MCPSource       *InternalMCPSourceAPI
-	MemoryPressure  *InternalMemoryPressureAPI
 	Metadata        *InternalMetadataAPI
 	Model           *InternalModelAPI
 	Name            *InternalNameAPI
@@ -77354,7 +76967,6 @@ type InternalSessionRPC struct {
 	Schedule        *InternalScheduleAPI
 	Settings        *InternalSettingsAPI
 	Skills          *InternalSkillsAPI
-	SkillsSource    *InternalSkillsSourceAPI
 	TaskAnalytics   *InternalTaskAnalyticsAPI
 	UI              *InternalUIAPI
 	Usage           *InternalUsageAPI
@@ -77490,7 +77102,6 @@ func NewInternalSessionRPC(client *jsonrpc2.Client, sessionID string) *InternalS
 	r.ManagedSettings = (*InternalManagedSettingsAPI)(&r.common)
 	r.MCP = (*InternalMCPAPI)(&r.common)
 	r.MCPSource = (*InternalMCPSourceAPI)(&r.common)
-	r.MemoryPressure = (*InternalMemoryPressureAPI)(&r.common)
 	r.Metadata = (*InternalMetadataAPI)(&r.common)
 	r.Model = (*InternalModelAPI)(&r.common)
 	r.Name = (*InternalNameAPI)(&r.common)
@@ -77506,7 +77117,6 @@ func NewInternalSessionRPC(client *jsonrpc2.Client, sessionID string) *InternalS
 	r.Schedule = (*InternalScheduleAPI)(&r.common)
 	r.Settings = (*InternalSettingsAPI)(&r.common)
 	r.Skills = (*InternalSkillsAPI)(&r.common)
-	r.SkillsSource = (*InternalSkillsSourceAPI)(&r.common)
 	r.TaskAnalytics = (*InternalTaskAnalyticsAPI)(&r.common)
 	r.UI = (*InternalUIAPI)(&r.common)
 	r.Usage = (*InternalUsageAPI)(&r.common)

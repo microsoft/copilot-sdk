@@ -68,9 +68,8 @@ final class AccountLoginProcessResultOpened extends AccountLoginProcessResult {
          * @since 2.0.0
          */
         public AccountLoginProcessResultOpened build() {
-            if (ownerId == null) throw new IllegalStateException("Missing required property: ownerId");
             AccountLoginProcessResultOpened instance = new AccountLoginProcessResultOpened();
-            instance.setOwnerId(ownerId);
+            instance.setOwnerId(WireJson.required(ownerId, "ownerId"));
             return instance;
         }
     }

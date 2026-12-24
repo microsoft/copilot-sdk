@@ -87,11 +87,9 @@ final class AccountLoginProcessParamsContinue extends AccountLoginProcessParams 
          * @since 2.0.0
          */
         public AccountLoginProcessParamsContinue build() {
-            if (ownerId == null) throw new IllegalStateException("Missing required property: ownerId");
-            if (allowPlaintext == null) throw new IllegalStateException("Missing required property: allowPlaintext");
             AccountLoginProcessParamsContinue instance = new AccountLoginProcessParamsContinue();
-            instance.setOwnerId(ownerId);
-            instance.setAllowPlaintext(allowPlaintext);
+            instance.setOwnerId(WireJson.required(ownerId, "ownerId"));
+            instance.setAllowPlaintext(WireJson.required(allowPlaintext, "allowPlaintext"));
             return instance;
         }
     }

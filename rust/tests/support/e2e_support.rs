@@ -1,6 +1,4 @@
-use copilot_sdk::{
-    InProcessRuntimeOptions, OwnedRuntimeOptions, RuntimeConnection, SpawnedTcpRuntimeOptions,
-};
+use copilot_sdk::{InProcessRuntimeOptions, OwnedRuntimeOptions, RuntimeConnection};
 use std::ffi::OsString;
 use std::future::Future;
 use std::io::{BufRead, BufReader, Read, Write};
@@ -17,7 +15,6 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use copilot_sdk::handler::ApproveAllHandler;
-use copilot_sdk::session::Session;
 use copilot_sdk::subscription::{EventSubscription, LifecycleSubscription};
 use copilot_sdk::test_support::default_test_timeout;
 use copilot_sdk::{
@@ -589,21 +586,6 @@ impl E2eContext {
         Client::start(options).await.expect("start E2E LLM client")
     }
 
-    #[expect(dead_code, reason = "used by follow-on E2E ports")]
-    pub async fn start_tcp_client(&self, port: u16, token: &str) -> Client {
-        Client::start(
-            self.client_options_with_transport(RuntimeConnection::SpawnedTcp(
-                SpawnedTcpRuntimeOptions {
-                    process: Default::default(),
-                    port,
-                    connection_token: Some(token.to_string()),
-                },
-            )),
-        )
-        .await
-        .expect("start TCP E2E client")
-    }
-
     pub fn approve_all_session_config(&self) -> CreateSessionOptions {
         CreateSessionOptions::default()
             .with_working_directory(self.work_dir())
@@ -1173,34 +1155,6 @@ pub fn capi_meta_body(models: serde_json::Value) -> serde_json::Value {
             ],
         },
     })
-}
-
-#[allow(dead_code, reason = "used by follow-on E2E ports")]
-pub async fn wait_for_idle(session: &Session) -> SessionEvent {
-    wait_for_event(session.subscribe(), "session.idle event", |event| {
-        event.parsed_type() == copilot_sdk::session_events::SessionEventType::SessionIdle
-    })
-    .await
-}
-
-#[allow(dead_code, reason = "used by follow-on E2E ports")]
-pub async fn wait_for_final_assistant_message(session: &Session) -> SessionEvent {
-    wait_for_idle(session).await;
-    last_assistant_message(session).await
-}
-
-#[allow(dead_code, reason = "used by follow-on E2E ports")]
-pub async fn last_assistant_message(session: &Session) -> SessionEvent {
-    session
-        .get_events()
-        .await
-        .expect("get session messages")
-        .into_iter()
-        .rev()
-        .find(|event| {
-            event.parsed_type() == copilot_sdk::session_events::SessionEventType::AssistantMessage
-        })
-        .expect("assistant.message event")
 }
 
 pub fn assistant_message_content(event: &SessionEvent) -> String {

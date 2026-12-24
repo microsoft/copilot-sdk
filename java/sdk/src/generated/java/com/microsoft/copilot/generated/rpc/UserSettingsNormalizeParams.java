@@ -69,8 +69,7 @@ record UserSettingsNormalizeParams(
          * @since 2.0.0
          */
         public UserSettingsNormalizeParams build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: settings");
-            return new UserSettingsNormalizeParams(settings);
+            return new UserSettingsNormalizeParams(WireJson.required(settings, "settings", $presence0));
         }
     }
 }

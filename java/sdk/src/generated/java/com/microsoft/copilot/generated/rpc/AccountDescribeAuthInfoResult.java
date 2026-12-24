@@ -77,9 +77,7 @@ record AccountDescribeAuthInfoResult(
          * @since 2.0.0
          */
         public AccountDescribeAuthInfoResult build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            return new AccountDescribeAuthInfoResult(message, description);
+            return new AccountDescribeAuthInfoResult(WireJson.required(message, "message"), WireJson.required(description, "description"));
         }
     }
 }

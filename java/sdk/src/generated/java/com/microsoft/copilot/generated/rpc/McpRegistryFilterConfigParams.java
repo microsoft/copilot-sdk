@@ -87,9 +87,7 @@ record McpRegistryFilterConfigParams(
          * @since 2.0.0
          */
         public McpRegistryFilterConfigParams build() {
-            if (policy == null) throw new IllegalStateException("Missing required property: policy");
-            if (!$presence1) throw new IllegalStateException("Missing required property: config");
-            return new McpRegistryFilterConfigParams(policy, config);
+            return new McpRegistryFilterConfigParams(WireJson.required(policy, "policy"), WireJson.required(config, "config", $presence1));
         }
     }
 }

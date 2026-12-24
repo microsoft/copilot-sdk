@@ -106,11 +106,9 @@ public final class ApiKeyAuthInfo extends AuthInfo {
          * @since 2.0.0
          */
         public ApiKeyAuthInfo build() {
-            if (apiKey == null) throw new IllegalStateException("Missing required property: apiKey");
-            if (host == null) throw new IllegalStateException("Missing required property: host");
             ApiKeyAuthInfo instance = new ApiKeyAuthInfo();
-            instance.setApiKey(apiKey);
-            instance.setHost(host);
+            instance.setApiKey(WireJson.required(apiKey, "apiKey"));
+            instance.setHost(WireJson.required(host, "host"));
             instance.setCopilotUser(copilotUser);
             return instance;
         }

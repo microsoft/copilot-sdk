@@ -147,10 +147,8 @@ record CloudTasksLookupCloudHistoryIdParams(
          * @since 2.0.0
          */
         public CloudTasksLookupCloudHistoryIdParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (!$presence1) throw new IllegalStateException("Missing required property: authInfo");
-            if (integrationId == null) throw new IllegalStateException("Missing required property: integrationId");
-            return new CloudTasksLookupCloudHistoryIdParams(sessionId, authInfo, authSessionId, authContextId, integrationId, copilotApiUrl);
+            return new CloudTasksLookupCloudHistoryIdParams(WireJson.required(sessionId, "sessionId"), WireJson.required(authInfo, "authInfo", $presence1), authSessionId, authContextId,
+                    WireJson.required(integrationId, "integrationId"), copilotApiUrl);
         }
     }
 }

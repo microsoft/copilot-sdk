@@ -80,8 +80,7 @@ record SessionMcpOauthCancelFlowParams(
          * @since 2.0.0
          */
         public SessionMcpOauthCancelFlowParams build() {
-            if (flowId == null) throw new IllegalStateException("Missing required property: flowId");
-            return new SessionMcpOauthCancelFlowParams(sessionId, flowId);
+            return new SessionMcpOauthCancelFlowParams(sessionId, WireJson.required(flowId, "flowId"));
         }
     }
 }

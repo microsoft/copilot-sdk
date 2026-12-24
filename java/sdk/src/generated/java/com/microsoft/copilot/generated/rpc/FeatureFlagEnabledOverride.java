@@ -88,9 +88,7 @@ public record FeatureFlagEnabledOverride(
          * @since 2.0.0
          */
         public FeatureFlagEnabledOverride build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (!$presence1) throw new IllegalStateException("Missing required property: enabled");
-            return new FeatureFlagEnabledOverride(name, enabled);
+            return new FeatureFlagEnabledOverride(WireJson.required(name, "name"), WireJson.required(enabled, "enabled", $presence1));
         }
     }
 }

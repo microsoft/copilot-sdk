@@ -100,10 +100,7 @@ public record PermissionsAllowAllBaseline(
          * @since 2.0.0
          */
         public PermissionsAllowAllBaseline build() {
-            if (tools == null) throw new IllegalStateException("Missing required property: tools");
-            if (paths == null) throw new IllegalStateException("Missing required property: paths");
-            if (urls == null) throw new IllegalStateException("Missing required property: urls");
-            return new PermissionsAllowAllBaseline(tools, paths, urls);
+            return new PermissionsAllowAllBaseline(WireJson.required(tools, "tools"), WireJson.required(paths, "paths"), WireJson.required(urls, "urls"));
         }
     }
 }

@@ -94,8 +94,7 @@ record UserSettingsResetStaffModelSelectionOnceParams(
          * @since 2.0.0
          */
         public UserSettingsResetStaffModelSelectionOnceParams build() {
-            if (context == null) throw new IllegalStateException("Missing required property: context");
-            return new UserSettingsResetStaffModelSelectionOnceParams(context, staff, staffModelResetAt);
+            return new UserSettingsResetStaffModelSelectionOnceParams(WireJson.required(context, "context"), staff, staffModelResetAt);
         }
     }
 }

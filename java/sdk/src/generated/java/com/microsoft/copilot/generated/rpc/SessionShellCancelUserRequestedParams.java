@@ -84,8 +84,7 @@ public record SessionShellCancelUserRequestedParams(
          * @since 2.0.0
          */
         public SessionShellCancelUserRequestedParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            return new SessionShellCancelUserRequestedParams(sessionId, requestId);
+            return new SessionShellCancelUserRequestedParams(sessionId, WireJson.required(requestId, "requestId"));
         }
     }
 }

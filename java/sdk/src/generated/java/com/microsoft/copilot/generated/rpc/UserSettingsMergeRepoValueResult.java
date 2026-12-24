@@ -66,8 +66,7 @@ record UserSettingsMergeRepoValueResult(
          * @since 2.0.0
          */
         public UserSettingsMergeRepoValueResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: settingsJson");
-            return new UserSettingsMergeRepoValueResult(settingsJson);
+            return new UserSettingsMergeRepoValueResult(WireJson.required(settingsJson, "settingsJson", $presence0));
         }
     }
 }

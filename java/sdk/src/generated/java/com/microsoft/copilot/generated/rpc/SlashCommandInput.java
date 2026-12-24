@@ -120,8 +120,7 @@ public record SlashCommandInput(
          * @since 2.0.0
          */
         public SlashCommandInput build() {
-            if (hint == null) throw new IllegalStateException("Missing required property: hint");
-            return new SlashCommandInput(hint, choices, required, completion, preserveMultilineInput);
+            return new SlashCommandInput(WireJson.required(hint, "hint"), choices, required, completion, preserveMultilineInput);
         }
     }
 }

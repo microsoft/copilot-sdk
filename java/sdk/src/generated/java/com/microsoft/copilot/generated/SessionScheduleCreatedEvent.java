@@ -202,9 +202,7 @@ public final class SessionScheduleCreatedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionScheduleCreatedEventData build() {
-                if (id == null) throw new IllegalStateException("Missing required property: id");
-                if (prompt == null) throw new IllegalStateException("Missing required property: prompt");
-                return new SessionScheduleCreatedEventData(id, intervalMs, cron, tz, at, prompt, recurring, selfPaced, displayPrompt, origin);
+                return new SessionScheduleCreatedEventData(WireJson.required(id, "id"), intervalMs, cron, tz, at, WireJson.required(prompt, "prompt"), recurring, selfPaced, displayPrompt, origin);
             }
         }
     }

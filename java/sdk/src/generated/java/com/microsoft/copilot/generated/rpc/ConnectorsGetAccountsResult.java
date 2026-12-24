@@ -85,9 +85,7 @@ public record ConnectorsGetAccountsResult(
          * @since 2.0.0
          */
         public ConnectorsGetAccountsResult build() {
-            if (availability == null) throw new IllegalStateException("Missing required property: availability");
-            if (accounts == null) throw new IllegalStateException("Missing required property: accounts");
-            return new ConnectorsGetAccountsResult(availability, accounts);
+            return new ConnectorsGetAccountsResult(WireJson.required(availability, "availability"), WireJson.required(accounts, "accounts"));
         }
     }
 }

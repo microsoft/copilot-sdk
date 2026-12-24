@@ -92,9 +92,7 @@ public record UIUserInputResponse(
          * @since 2.0.0
          */
         public UIUserInputResponse build() {
-            if (answer == null) throw new IllegalStateException("Missing required property: answer");
-            if (wasFreeform == null) throw new IllegalStateException("Missing required property: wasFreeform");
-            return new UIUserInputResponse(answer, wasFreeform, attachments);
+            return new UIUserInputResponse(WireJson.required(answer, "answer"), WireJson.required(wasFreeform, "wasFreeform"), attachments);
         }
     }
 }

@@ -106,9 +106,8 @@ public final class SessionsOpenRemote extends SessionsOpenParams {
          * @since 2.0.0
          */
         public SessionsOpenRemote build() {
-            if (remoteSessionId == null) throw new IllegalStateException("Missing required property: remoteSessionId");
             SessionsOpenRemote instance = new SessionsOpenRemote();
-            instance.setRemoteSessionId(remoteSessionId);
+            instance.setRemoteSessionId(WireJson.required(remoteSessionId, "remoteSessionId"));
             instance.setRepository(repository);
             instance.setOptions(options);
             return instance;

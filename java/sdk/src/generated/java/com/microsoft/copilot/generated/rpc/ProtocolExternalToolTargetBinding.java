@@ -87,8 +87,7 @@ tool's input schema. Omit when no argument can name a target. */
          * @since 2.0.0
          */
         public ProtocolExternalToolTargetBinding build() {
-            if (target == null) throw new IllegalStateException("Missing required property: target");
-            return new ProtocolExternalToolTargetBinding(target, arguments);
+            return new ProtocolExternalToolTargetBinding(WireJson.required(target, "target"), arguments);
         }
     }
 }

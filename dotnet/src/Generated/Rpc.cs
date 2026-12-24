@@ -22164,50 +22164,6 @@ internal sealed class RemoteGetRegisteredFrontendUrlRequest
     public string PublicSessionId { get; set; } = string.Empty;
 }
 
-/// <summary>Result of adding a model to the saved provider configuration.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class ProvidersSourceAddModelResult
-{
-    /// <summary>True when this operation created the provider row.</summary>
-    [JsonPropertyName("providerAdded")]
-    public bool ProviderAdded { get; set; }
-}
-
-/// <summary>Request to add a model to the server-owned saved provider configuration.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed class SavedProviderConfigurationAddModelRequest
-{
-    /// <summary>Optional replacement API key. Stored in the OS keychain and never returned.</summary>
-    [JsonPropertyName("credential")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? Credential { get; set; }
-
-    /// <summary>Model to add to the provider.</summary>
-    [JsonPropertyName("model")]
-    public ProviderModelConfig Model { get => field ??= new(); set; }
-
-    /// <summary>Provider settings to create when this provider is not already saved.</summary>
-    [JsonPropertyName("provider")]
-    public SavedProviderConfigurationProviderInput Provider { get => field ??= new(); set; }
-}
-
-/// <summary>Saves through the exact authenticated local attachment that discovered a model.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class ProvidersSourceAddModelRequest
-{
-    /// <summary>Original authenticated local attachment, not a replacement with the same session id.</summary>
-    [JsonPropertyName("attachId")]
-    public long AttachId { get; set; }
-
-    /// <summary>The ordinary server-owned save request, without a caller-selected destination.</summary>
-    [JsonPropertyName("configuration")]
-    public SavedProviderConfigurationAddModelRequest Configuration { get => field ??= new(); set; }
-
-    /// <summary>Session whose owning server receives the save.</summary>
-    [JsonPropertyName("sessionId")]
-    public string SessionId { get; set; } = string.Empty;
-}
-
 /// <summary>The accepted policies, parsed and normalized. A rejected input is reported as an error rather than in this result.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 public sealed class ContentExclusionValidatePoliciesResult
@@ -40648,33 +40604,6 @@ public sealed class EventLogTailResult
     public string Cursor { get; set; } = string.Empty;
 }
 
-/// <summary>Event payload with its binary-asset references resolved to inline data.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class EventLogResolveBinaryReferencesResult
-{
-    /// <summary>Resolved event `data` payload. Omitted when the event carries no binary-asset reference, so the original payload is already external.</summary>
-    [JsonPropertyName("data")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public IDictionary<string, JsonElement>? Data { get; set; }
-}
-
-/// <summary>Type and payload of a session event whose binary-asset references to resolve.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class EventLogResolveBinaryReferencesRequest
-{
-    /// <summary>Session event `data` payload, as the session recorded it.</summary>
-    [JsonPropertyName("data")]
-    public IDictionary<string, JsonElement> Data { get => field ??= new Dictionary<string, JsonElement>(); set; }
-
-    /// <summary>Session event type, for example `tool.execution_complete`.</summary>
-    [JsonPropertyName("eventType")]
-    public string EventType { get; set; } = string.Empty;
-
-    /// <summary>Target session identifier.</summary>
-    [JsonPropertyName("sessionId")]
-    public string SessionId { get; set; } = string.Empty;
-}
-
 /// <summary>Opaque handle representing an event-type interest registration.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 public sealed class RegisterEventInterestResult
@@ -47362,19 +47291,6 @@ internal sealed class SessionSkillResourceRemoveRequest
     /// <summary>Skill name or registered directory.</summary>
     [JsonPropertyName("target")]
     public string Target { get; set; } = string.Empty;
-}
-
-/// <summary>Reads skill diagnostics through the original authenticated local attachment.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionSkillsSourceGetDiagnosticsRequest
-{
-    /// <summary>Identity of the active local attachment to the owning session.</summary>
-    [JsonPropertyName("attachId")]
-    public long AttachId { get; set; }
-
-    /// <summary>Target session identifier.</summary>
-    [JsonPropertyName("sessionId")]
-    public string SessionId { get; set; } = string.Empty;
 }
 
 /// <summary>MCP diagnostic source configuration.</summary>
@@ -56444,78 +56360,6 @@ internal sealed class HistoryClearContextRequest
     /// <summary>First user message of the fresh context window. Required: a cleared window holding only system and developer messages is not a conversation a model can answer, so every clear seeds the window it creates. Delivered by the enclosing turn driver once the agentic loop exits, which is why the call must be made from inside a tool handler.</summary>
     [JsonPropertyName("prompt")]
     public string Prompt { get; set; } = string.Empty;
-
-    /// <summary>Target session identifier.</summary>
-    [JsonPropertyName("sessionId")]
-    public string SessionId { get; set; } = string.Empty;
-}
-
-/// <summary>The runtime's decision for a memory-pressure response.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionMemoryPressureRespondResult
-{
-    /// <summary>Emergency compaction attempt the host must run and then finish with `memoryPressure.finishCompaction`. Absent when the runtime started no compaction.</summary>
-    [JsonPropertyName("attempt")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public long? Attempt { get; set; }
-}
-
-/// <summary>Host heap reading for a memory-pressure response that host relief did not clear.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionMemoryPressureRespondRequest
-{
-    /// <summary>Whether the host heap is at or above its critical threshold. Critical pressure skips the wait for retired agents to finish tearing down and the session's compaction cooldown.</summary>
-    [JsonPropertyName("criticalPressure")]
-    public bool CriticalPressure { get; set; }
-
-    /// <summary>Target session identifier.</summary>
-    [JsonPropertyName("sessionId")]
-    public string SessionId { get; set; } = string.Empty;
-}
-
-/// <summary>Result of finishing an emergency compaction attempt.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionMemoryPressureFinishCompactionResult
-{
-    /// <summary>Outcome the session's governor recorded.</summary>
-    [JsonPropertyName("recordedOutcome")]
-    public MemoryPressureRecordedOutcome RecordedOutcome { get; set; }
-}
-
-/// <summary>Outcome of an emergency compaction attempt that `memoryPressure.respond` started.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionMemoryPressureFinishCompactionRequest
-{
-    /// <summary>Attempt that `memoryPressure.respond` returned.</summary>
-    [JsonPropertyName("attempt")]
-    public long Attempt { get; set; }
-
-    /// <summary>Why the attempt failed. Allowed only with a `failure` outcome.</summary>
-    [JsonPropertyName("failureKind")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public MemoryPressureFailureKind? FailureKind { get; set; }
-
-    /// <summary>How the attempt ended.</summary>
-    [JsonPropertyName("outcome")]
-    public MemoryPressureCompactionOutcome Outcome { get; set; }
-
-    /// <summary>Target session identifier.</summary>
-    [JsonPropertyName("sessionId")]
-    public string SessionId { get; set; } = string.Empty;
-}
-
-/// <summary>A memory-pressure response that the host ended before it asked for a runtime decision.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SessionMemoryPressureReportReliefRequest
-{
-    /// <summary>How the host ended the response.</summary>
-    [JsonPropertyName("outcome")]
-    public MemoryPressureReliefOutcome Outcome { get; set; }
-
-    /// <summary>Number of host cache items released, for a `relieved_by_host` outcome.</summary>
-    [JsonPropertyName("releasedCount")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public long? ReleasedCount { get; set; }
 
     /// <summary>Target session identifier.</summary>
     [JsonPropertyName("sessionId")]
@@ -84705,270 +84549,6 @@ public readonly struct HistoryRewindMode : IEquatable<HistoryRewindMode>
 }
 
 
-/// <summary>Outcome the session's memory-pressure governor recorded for an attempt.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-internal readonly struct MemoryPressureRecordedOutcome : IEquatable<MemoryPressureRecordedOutcome>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="MemoryPressureRecordedOutcome"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="MemoryPressureRecordedOutcome"/>.</param>
-    [JsonConstructor]
-    public MemoryPressureRecordedOutcome(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="MemoryPressureRecordedOutcome"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>The governor recorded a success.</summary>
-    public static MemoryPressureRecordedOutcome Success { get; } = new("success");
-
-    /// <summary>The governor recorded a cancellation.</summary>
-    public static MemoryPressureRecordedOutcome Cancelled { get; } = new("cancelled");
-
-    /// <summary>The governor recorded a failure and applied its backoff.</summary>
-    public static MemoryPressureRecordedOutcome Failure { get; } = new("failure");
-
-    /// <summary>A newer attempt replaced this one, so the governor ignored the report.</summary>
-    public static MemoryPressureRecordedOutcome Superseded { get; } = new("superseded");
-
-    /// <summary>Returns a value indicating whether two <see cref="MemoryPressureRecordedOutcome"/> instances are equivalent.</summary>
-    public static bool operator ==(MemoryPressureRecordedOutcome left, MemoryPressureRecordedOutcome right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="MemoryPressureRecordedOutcome"/> instances are not equivalent.</summary>
-    public static bool operator !=(MemoryPressureRecordedOutcome left, MemoryPressureRecordedOutcome right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is MemoryPressureRecordedOutcome other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(MemoryPressureRecordedOutcome other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{MemoryPressureRecordedOutcome}"/> for serializing <see cref="MemoryPressureRecordedOutcome"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<MemoryPressureRecordedOutcome>
-    {
-        /// <inheritdoc />
-        public override MemoryPressureRecordedOutcome Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, MemoryPressureRecordedOutcome value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(MemoryPressureRecordedOutcome));
-        }
-    }
-}
-
-
-/// <summary>Why the host reports an emergency compaction attempt as failed.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-internal readonly struct MemoryPressureFailureKind : IEquatable<MemoryPressureFailureKind>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="MemoryPressureFailureKind"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="MemoryPressureFailureKind"/>.</param>
-    [JsonConstructor]
-    public MemoryPressureFailureKind(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="MemoryPressureFailureKind"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>The compaction completed but the heap stayed under pressure.</summary>
-    public static MemoryPressureFailureKind HeapStillUnderPressure { get; } = new("heap_still_under_pressure");
-
-    /// <summary>The compaction threw an error.</summary>
-    public static MemoryPressureFailureKind CompactionError { get; } = new("compaction_error");
-
-    /// <summary>Returns a value indicating whether two <see cref="MemoryPressureFailureKind"/> instances are equivalent.</summary>
-    public static bool operator ==(MemoryPressureFailureKind left, MemoryPressureFailureKind right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="MemoryPressureFailureKind"/> instances are not equivalent.</summary>
-    public static bool operator !=(MemoryPressureFailureKind left, MemoryPressureFailureKind right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is MemoryPressureFailureKind other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(MemoryPressureFailureKind other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{MemoryPressureFailureKind}"/> for serializing <see cref="MemoryPressureFailureKind"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<MemoryPressureFailureKind>
-    {
-        /// <inheritdoc />
-        public override MemoryPressureFailureKind Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, MemoryPressureFailureKind value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(MemoryPressureFailureKind));
-        }
-    }
-}
-
-
-/// <summary>How the host's emergency compaction attempt ended.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-internal readonly struct MemoryPressureCompactionOutcome : IEquatable<MemoryPressureCompactionOutcome>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="MemoryPressureCompactionOutcome"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="MemoryPressureCompactionOutcome"/>.</param>
-    [JsonConstructor]
-    public MemoryPressureCompactionOutcome(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="MemoryPressureCompactionOutcome"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>The compaction completed and relieved the heap.</summary>
-    public static MemoryPressureCompactionOutcome Success { get; } = new("success");
-
-    /// <summary>The compaction was cancelled.</summary>
-    public static MemoryPressureCompactionOutcome Cancelled { get; } = new("cancelled");
-
-    /// <summary>The compaction failed or left the heap under pressure.</summary>
-    public static MemoryPressureCompactionOutcome Failure { get; } = new("failure");
-
-    /// <summary>Returns a value indicating whether two <see cref="MemoryPressureCompactionOutcome"/> instances are equivalent.</summary>
-    public static bool operator ==(MemoryPressureCompactionOutcome left, MemoryPressureCompactionOutcome right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="MemoryPressureCompactionOutcome"/> instances are not equivalent.</summary>
-    public static bool operator !=(MemoryPressureCompactionOutcome left, MemoryPressureCompactionOutcome right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is MemoryPressureCompactionOutcome other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(MemoryPressureCompactionOutcome other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{MemoryPressureCompactionOutcome}"/> for serializing <see cref="MemoryPressureCompactionOutcome"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<MemoryPressureCompactionOutcome>
-    {
-        /// <inheritdoc />
-        public override MemoryPressureCompactionOutcome Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, MemoryPressureCompactionOutcome value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(MemoryPressureCompactionOutcome));
-        }
-    }
-}
-
-
-/// <summary>How the host ended a memory-pressure response before it asked for a runtime decision.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-[JsonConverter(typeof(Converter))]
-[DebuggerDisplay("{Value,nq}")]
-internal readonly struct MemoryPressureReliefOutcome : IEquatable<MemoryPressureReliefOutcome>
-{
-    private readonly string? _value;
-
-    /// <summary>Initializes a new instance of the <see cref="MemoryPressureReliefOutcome"/> struct.</summary>
-    /// <param name="value">The value to associate with this <see cref="MemoryPressureReliefOutcome"/>.</param>
-    [JsonConstructor]
-    public MemoryPressureReliefOutcome(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        _value = value;
-    }
-
-    /// <summary>Gets the value associated with this <see cref="MemoryPressureReliefOutcome"/>.</summary>
-    public string Value => _value ?? string.Empty;
-
-    /// <summary>A recent forced garbage collection throttled this response.</summary>
-    public static MemoryPressureReliefOutcome GcThrottled { get; } = new("gc_throttled");
-
-    /// <summary>A forced garbage collection cleared the pressure.</summary>
-    public static MemoryPressureReliefOutcome RelievedByGc { get; } = new("relieved_by_gc");
-
-    /// <summary>Releasing host caches cleared the pressure.</summary>
-    public static MemoryPressureReliefOutcome RelievedByHost { get; } = new("relieved_by_host");
-
-    /// <summary>Returns a value indicating whether two <see cref="MemoryPressureReliefOutcome"/> instances are equivalent.</summary>
-    public static bool operator ==(MemoryPressureReliefOutcome left, MemoryPressureReliefOutcome right) => left.Equals(right);
-
-    /// <summary>Returns a value indicating whether two <see cref="MemoryPressureReliefOutcome"/> instances are not equivalent.</summary>
-    public static bool operator !=(MemoryPressureReliefOutcome left, MemoryPressureReliefOutcome right) => !(left == right);
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is MemoryPressureReliefOutcome other && Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(MemoryPressureReliefOutcome other) => string.Equals(Value, other.Value, StringComparison.OrdinalIgnoreCase);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
-
-    /// <inheritdoc />
-    public override string ToString() => Value;
-
-    /// <summary>Provides a <see cref="JsonConverter{MemoryPressureReliefOutcome}"/> for serializing <see cref="MemoryPressureReliefOutcome"/> instances.</summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public sealed class Converter : JsonConverter<MemoryPressureReliefOutcome>
-    {
-        /// <inheritdoc />
-        public override MemoryPressureReliefOutcome Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            return new(GeneratedStringEnumJson.ReadValue(ref reader, typeToConvert));
-        }
-
-        /// <inheritdoc />
-        public override void Write(Utf8JsonWriter writer, MemoryPressureReliefOutcome value, JsonSerializerOptions options)
-        {
-            GeneratedStringEnumJson.WriteValue(writer, value.Value, typeof(MemoryPressureReliefOutcome));
-        }
-    }
-}
-
-
 /// <summary>Whether this item is a queued user message or a queued slash command / model change.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 [JsonConverter(typeof(Converter))]
@@ -86566,12 +86146,6 @@ public sealed class ServerRpc
 
     /// <summary>Remote APIs.</summary>
     public ServerRemoteApi Remote =>
-        field ??
-        Interlocked.CompareExchange(ref field, new(_rpc), null) ??
-        field;
-
-    /// <summary>ProvidersSource APIs.</summary>
-    public ServerProvidersSourceApi ProvidersSource =>
         field ??
         Interlocked.CompareExchange(ref field, new(_rpc), null) ??
         field;
@@ -92929,33 +92503,6 @@ public sealed class ServerRemoteApi
     }
 }
 
-/// <summary>Provides server-scoped ProvidersSource APIs.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-public sealed class ServerProvidersSourceApi
-{
-    private readonly JsonRpc _rpc;
-
-    internal ServerProvidersSourceApi(JsonRpc rpc)
-    {
-        _rpc = rpc;
-    }
-
-    /// <summary>Forwards a saved-model addition over the original authenticated local attachment to its owning server. Requires private CLI-host admission and fails if that attachment is no longer active; never saves to the controller as a fallback.</summary>
-    /// <param name="sessionId">Session whose owning server receives the save.</param>
-    /// <param name="attachId">Original authenticated local attachment, not a replacement with the same session id.</param>
-    /// <param name="configuration">The ordinary server-owned save request, without a caller-selected destination.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Result of adding a model to the saved provider configuration.</returns>
-    internal async Task<ProvidersSourceAddModelResult> AddModelAsync(string sessionId, long attachId, SavedProviderConfigurationAddModelRequest configuration, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(sessionId);
-        ArgumentNullException.ThrowIfNull(configuration);
-
-        var request = new ProvidersSourceAddModelRequest { SessionId = sessionId, AttachId = attachId, Configuration = configuration };
-        return await CopilotClient.InvokeRpcAsync<ProvidersSourceAddModelResult>(_rpc, "providersSource.addModel", [request], cancellationToken);
-    }
-}
-
 /// <summary>Provides server-scoped ContentExclusion APIs.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 public sealed class ServerContentExclusionApi
@@ -95807,12 +95354,6 @@ public sealed class SessionRpc
         Interlocked.CompareExchange(ref field, new(_session), null) ??
         field;
 
-    /// <summary>SkillsSource APIs.</summary>
-    internal SkillsSourceApi SkillsSource =>
-        field ??
-        Interlocked.CompareExchange(ref field, new(_session), null) ??
-        field;
-
     /// <summary>Diagnostics APIs.</summary>
     public DiagnosticsApi Diagnostics =>
         field ??
@@ -95935,12 +95476,6 @@ public sealed class SessionRpc
 
     /// <summary>History APIs.</summary>
     public HistoryApi History =>
-        field ??
-        Interlocked.CompareExchange(ref field, new(_session), null) ??
-        field;
-
-    /// <summary>MemoryPressure APIs.</summary>
-    internal MemoryPressureApi MemoryPressure =>
         field ??
         Interlocked.CompareExchange(ref field, new(_session), null) ??
         field;
@@ -98424,21 +97959,6 @@ public sealed class EventLogApi
         await SessionRpc.InvokeSessionOnlyAsync<object>(_session, "session.eventLog.evict", cancellationToken);
     }
 
-    /// <summary>Resolves the binary-asset references in one session event payload to inline data, from the session's asset registry. A user message's blob attachments regain their data, and its file attachments lose internal asset metadata. The result omits the payload when the event carries no reference.</summary>
-    /// <param name="eventType">Session event type, for example `tool.execution_complete`.</param>
-    /// <param name="data">Session event `data` payload, as the session recorded it.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Event payload with its binary-asset references resolved to inline data.</returns>
-    internal async Task<EventLogResolveBinaryReferencesResult> ResolveBinaryReferencesAsync(string eventType, IDictionary<string, JsonElement> data, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(eventType);
-        ArgumentNullException.ThrowIfNull(data);
-        _session.ThrowIfDisposed();
-
-        var request = new EventLogResolveBinaryReferencesRequest { SessionId = _session.SessionId, EventType = eventType, Data = data };
-        return await CopilotClient.InvokeRpcAsync<EventLogResolveBinaryReferencesResult>(_session.Rpc, "session.eventLog.resolveBinaryReferences", [request], cancellationToken);
-    }
-
     /// <summary>Registers consumer interest in an event type for runtime gating purposes.</summary>
     /// <param name="eventType">The event type the consumer wants the runtime to treat as 'observed' for behavior-switching gating. Some runtime code paths inspect whether any consumer is interested in a specific event type and choose a different implementation accordingly (e.g. `mcp.oauth_required`: when interest is registered the runtime delegates interactive OAuth token acquisition to the consumer via `mcp.oauth_required` events; when no interest is registered the runtime still attempts non-interactive reconnect from cached or refreshable tokens, and only marks the server `needs-auth` if usable credentials are unavailable — it does not open a browser or start interactive OAuth without a consumer). SDK clients that long-poll events do NOT automatically appear as listeners to these gating checks — they must explicitly call `registerInterest` for each event type they want the runtime to count as having a consumer. Multiple registrations for the same event type from the same or different consumers are tracked independently and must each be released. See: `mcp.oauth_required`, `sampling.requested`, `auto_mode_switch.requested`, `session_limits_exhausted.requested`, `user_input.requested`, `elicitation.requested`, `command.queued`, `exit_plan_mode.requested`.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
@@ -100710,30 +100230,6 @@ internal sealed class SkillsResourcesApi
 
         var request = new SessionSkillResourceRemoveRequest { SessionId = _session.SessionId, Target = target };
         return await CopilotClient.InvokeRpcAsync<SkillResourceRemoveResult>(_session.Rpc, "session.skills.resources.remove", [request], cancellationToken);
-    }
-}
-
-/// <summary>Provides session-scoped SkillsSource APIs.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class SkillsSourceApi
-{
-    private readonly CopilotSession _session;
-
-    internal SkillsSourceApi(CopilotSession session)
-    {
-        _session = session;
-    }
-
-    /// <summary>Reads skill diagnostics from the original authenticated local attachment without reloading definitions.</summary>
-    /// <param name="attachId">Identity of the active local attachment to the owning session.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Diagnostics from reloading skill definitions, with warnings and errors as separate lists.</returns>
-    internal async Task<SkillsLoadDiagnostics> GetDiagnosticsAsync(long attachId, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new SessionSkillsSourceGetDiagnosticsRequest { SessionId = _session.SessionId, AttachId = attachId };
-        return await CopilotClient.InvokeRpcAsync<SkillsLoadDiagnostics>(_session.Rpc, "session.skillsSource.getDiagnostics", [request], cancellationToken);
     }
 }
 
@@ -103085,56 +102581,6 @@ public sealed class HistoryApi
     }
 }
 
-/// <summary>Provides session-scoped MemoryPressure APIs.</summary>
-[Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-internal sealed class MemoryPressureApi
-{
-    private readonly CopilotSession _session;
-
-    internal MemoryPressureApi(CopilotSession session)
-    {
-        _session = session;
-    }
-
-    /// <summary>Decides whether host memory pressure that the host's own relief did not clear warrants an emergency compaction of this session. Retires delivered idle agents first, then applies the session's compaction eligibility and cooldown and the process-wide gate that admits one emergency compaction at a time. A returned attempt holds the gate until the host reports it with `memoryPressure.finishCompaction`. Requires the trusted in-process CLI host.</summary>
-    /// <param name="criticalPressure">Whether the host heap is at or above its critical threshold. Critical pressure skips the wait for retired agents to finish tearing down and the session's compaction cooldown.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The runtime's decision for a memory-pressure response.</returns>
-    internal async Task<SessionMemoryPressureRespondResult> RespondAsync(bool criticalPressure, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new SessionMemoryPressureRespondRequest { SessionId = _session.SessionId, CriticalPressure = criticalPressure };
-        return await CopilotClient.InvokeRpcAsync<SessionMemoryPressureRespondResult>(_session.Rpc, "session.memoryPressure.respond", [request], cancellationToken);
-    }
-
-    /// <summary>Records how an emergency compaction attempt from `memoryPressure.respond` ended, releases the process-wide gate, and reports the outcome to telemetry. Requires the trusted in-process CLI host.</summary>
-    /// <param name="attempt">Attempt that `memoryPressure.respond` returned.</param>
-    /// <param name="outcome">How the attempt ended.</param>
-    /// <param name="failureKind">Why the attempt failed. Allowed only with a `failure` outcome.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Result of finishing an emergency compaction attempt.</returns>
-    internal async Task<SessionMemoryPressureFinishCompactionResult> FinishCompactionAsync(long attempt, MemoryPressureCompactionOutcome outcome, MemoryPressureFailureKind? failureKind = null, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new SessionMemoryPressureFinishCompactionRequest { SessionId = _session.SessionId, Attempt = attempt, Outcome = outcome, FailureKind = failureKind };
-        return await CopilotClient.InvokeRpcAsync<SessionMemoryPressureFinishCompactionResult>(_session.Rpc, "session.memoryPressure.finishCompaction", [request], cancellationToken);
-    }
-
-    /// <summary>Reports to telemetry a memory-pressure response that the host ended before it called `memoryPressure.respond`. Repeated outcomes are thinned. Requires the trusted in-process CLI host.</summary>
-    /// <param name="outcome">How the host ended the response.</param>
-    /// <param name="releasedCount">Number of host cache items released, for a `relieved_by_host` outcome.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task ReportReliefAsync(MemoryPressureReliefOutcome outcome, long? releasedCount = null, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new SessionMemoryPressureReportReliefRequest { SessionId = _session.SessionId, Outcome = outcome, ReleasedCount = releasedCount };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.memoryPressure.reportRelief", [request], cancellationToken);
-    }
-}
-
 /// <summary>Provides session-scoped Queue APIs.</summary>
 [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
 public sealed class QueueApi
@@ -105415,8 +104861,6 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(EventLogReadRequest))]
 [JsonSerializable(typeof(EventLogReadRequestWithSession))]
 [JsonSerializable(typeof(EventLogReleaseInterestResult))]
-[JsonSerializable(typeof(EventLogResolveBinaryReferencesRequest))]
-[JsonSerializable(typeof(EventLogResolveBinaryReferencesResult))]
 [JsonSerializable(typeof(EventLogTailResult))]
 [JsonSerializable(typeof(EventsReadResult))]
 [JsonSerializable(typeof(ExactArgValue))]
@@ -106376,8 +105820,6 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(ProvidersConfigUpdateProviderResult))]
 [JsonSerializable(typeof(ProvidersResolveContextRequest))]
 [JsonSerializable(typeof(ProvidersResolveContextResult))]
-[JsonSerializable(typeof(ProvidersSourceAddModelRequest))]
-[JsonSerializable(typeof(ProvidersSourceAddModelResult))]
 [JsonSerializable(typeof(PullRequestTarget))]
 [JsonSerializable(typeof(PushAttachment))]
 [JsonSerializable(typeof(PushAttachmentFileLineRange))]
@@ -106561,7 +106003,6 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(SandboxUnsupportedStartupNoticeParams))]
 [JsonSerializable(typeof(SandboxUnsupportedStartupNoticeResult))]
 [JsonSerializable(typeof(SandboxVerificationCheck))]
-[JsonSerializable(typeof(SavedProviderConfigurationAddModelRequest))]
 [JsonSerializable(typeof(SavedProviderConfigurationProvider))]
 [JsonSerializable(typeof(SavedProviderConfigurationProviderInput))]
 [JsonSerializable(typeof(ScheduleAddAtRequest))]
@@ -106745,11 +106186,6 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(SessionMcpStopPluginServersResult))]
 [JsonSerializable(typeof(SessionMemoryImportRecordRequest))]
 [JsonSerializable(typeof(SessionMemoryImportRecordResult))]
-[JsonSerializable(typeof(SessionMemoryPressureFinishCompactionRequest))]
-[JsonSerializable(typeof(SessionMemoryPressureFinishCompactionResult))]
-[JsonSerializable(typeof(SessionMemoryPressureReportReliefRequest))]
-[JsonSerializable(typeof(SessionMemoryPressureRespondRequest))]
-[JsonSerializable(typeof(SessionMemoryPressureRespondResult))]
 [JsonSerializable(typeof(SessionMetadataGetWorkingDirectoryContextRequest))]
 [JsonSerializable(typeof(SessionMetadataGetWorkingDirectoryContextResult))]
 [JsonSerializable(typeof(SessionMetadataSnapshot))]
@@ -106899,7 +106335,6 @@ internal static class ClientGlobalApiRegistration
 [JsonSerializable(typeof(SessionSkillsGetDefinitionsResult))]
 [JsonSerializable(typeof(SessionSkillsInspectInventoryResult))]
 [JsonSerializable(typeof(SessionSkillsLoadedSnapshotResult))]
-[JsonSerializable(typeof(SessionSkillsSourceGetDiagnosticsRequest))]
 [JsonSerializable(typeof(SessionSuspendRequest))]
 [JsonSerializable(typeof(SessionSuspendRequestWithSession))]
 [JsonSerializable(typeof(SessionTelemetryEngagement))]

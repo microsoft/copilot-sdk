@@ -90,8 +90,7 @@ public final class SessionAutopilotStoppedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionAutopilotStoppedEventData build() {
-                if (reason == null) throw new IllegalStateException("Missing required property: reason");
-                return new SessionAutopilotStoppedEventData(reason, requestId);
+                return new SessionAutopilotStoppedEventData(WireJson.required(reason, "reason"), requestId);
             }
         }
     }

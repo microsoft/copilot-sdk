@@ -67,8 +67,7 @@ public record SkillsGetDiscoveryPathsResult(
          * @since 2.0.0
          */
         public SkillsGetDiscoveryPathsResult build() {
-            if (paths == null) throw new IllegalStateException("Missing required property: paths");
-            return new SkillsGetDiscoveryPathsResult(paths);
+            return new SkillsGetDiscoveryPathsResult(WireJson.required(paths, "paths"));
         }
     }
 }

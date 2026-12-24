@@ -77,9 +77,7 @@ record SandboxPickerCandidate(
          * @since 2.0.0
          */
         public SandboxPickerCandidate build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (isDirectory == null) throw new IllegalStateException("Missing required property: isDirectory");
-            return new SandboxPickerCandidate(path, isDirectory);
+            return new SandboxPickerCandidate(WireJson.required(path, "path"), WireJson.required(isDirectory, "isDirectory"));
         }
     }
 }

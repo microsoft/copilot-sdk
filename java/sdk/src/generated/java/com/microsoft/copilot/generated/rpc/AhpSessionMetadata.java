@@ -109,12 +109,10 @@ record AhpSessionMetadata(
          * @since 2.0.0
          */
         public AhpSessionMetadata build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (startTime == null) throw new IllegalStateException("Missing required property: startTime");
-            if (modifiedTime == null) throw new IllegalStateException("Missing required property: modifiedTime");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && summary == null) $explicitNulls.add("summary");
-            return new AhpSessionMetadata(sessionId, startTime, modifiedTime, summary, $explicitNulls);
+            return new AhpSessionMetadata(WireJson.required(sessionId, "sessionId"), WireJson.required(startTime, "startTime"), WireJson.required(modifiedTime, "modifiedTime"), summary,
+                    $explicitNulls);
         }
     }
 

@@ -114,9 +114,7 @@ public record SessionUiHandlePendingExitPlanModeParams(
          * @since 2.0.0
          */
         public SessionUiHandlePendingExitPlanModeParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (response == null) throw new IllegalStateException("Missing required property: response");
-            return new SessionUiHandlePendingExitPlanModeParams(sessionId, requestId, response, decisionContext);
+            return new SessionUiHandlePendingExitPlanModeParams(sessionId, WireJson.required(requestId, "requestId"), WireJson.required(response, "response"), decisionContext);
         }
     }
 }

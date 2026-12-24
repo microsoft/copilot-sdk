@@ -81,10 +81,9 @@ record UserSettingsLoadForEditResult(
          * @since 2.0.0
          */
         public UserSettingsLoadForEditResult build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && settings == null) $explicitNulls.add("settings");
-            return new UserSettingsLoadForEditResult(status, settings, $explicitNulls);
+            return new UserSettingsLoadForEditResult(WireJson.required(status, "status"), settings, $explicitNulls);
         }
     }
 

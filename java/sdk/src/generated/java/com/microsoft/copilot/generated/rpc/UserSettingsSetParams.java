@@ -69,8 +69,7 @@ public record UserSettingsSetParams(
          * @since 2.0.0
          */
         public UserSettingsSetParams build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: settings");
-            return new UserSettingsSetParams(settings);
+            return new UserSettingsSetParams(WireJson.required(settings, "settings", $presence0));
         }
     }
 }

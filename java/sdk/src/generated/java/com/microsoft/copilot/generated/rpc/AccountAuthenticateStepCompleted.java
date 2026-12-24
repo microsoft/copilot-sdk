@@ -75,9 +75,8 @@ public final class AccountAuthenticateStepCompleted extends AccountAuthenticateS
          * @since 2.0.0
          */
         public AccountAuthenticateStepCompleted build() {
-            if (account == null) throw new IllegalStateException("Missing required property: account");
             AccountAuthenticateStepCompleted instance = new AccountAuthenticateStepCompleted();
-            instance.setAccount(account);
+            instance.setAccount(WireJson.required(account, "account"));
             return instance;
         }
     }

@@ -100,9 +100,7 @@ public record SandboxVerificationCheck(
          * @since 2.0.0
          */
         public SandboxVerificationCheck build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (passed == null) throw new IllegalStateException("Missing required property: passed");
-            return new SandboxVerificationCheck(id, passed, detail);
+            return new SandboxVerificationCheck(WireJson.required(id, "id"), WireJson.required(passed, "passed"), detail);
         }
     }
 }

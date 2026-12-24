@@ -95,9 +95,7 @@ public record SessionPermissionsPathsListResult(
          * @since 2.0.0
          */
         public SessionPermissionsPathsListResult build() {
-            if (directories == null) throw new IllegalStateException("Missing required property: directories");
-            if (primary == null) throw new IllegalStateException("Missing required property: primary");
-            return new SessionPermissionsPathsListResult(directories, sessionApprovedPaths, primary);
+            return new SessionPermissionsPathsListResult(WireJson.required(directories, "directories"), sessionApprovedPaths, WireJson.required(primary, "primary"));
         }
     }
 }

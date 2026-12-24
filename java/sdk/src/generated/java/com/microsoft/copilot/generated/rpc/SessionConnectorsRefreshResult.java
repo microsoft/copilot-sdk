@@ -100,10 +100,7 @@ public record SessionConnectorsRefreshResult(
          * @since 2.0.0
          */
         public SessionConnectorsRefreshResult build() {
-            if (revision == null) throw new IllegalStateException("Missing required property: revision");
-            if (refreshedAtMs == null) throw new IllegalStateException("Missing required property: refreshedAtMs");
-            if (connectors == null) throw new IllegalStateException("Missing required property: connectors");
-            return new SessionConnectorsRefreshResult(revision, refreshedAtMs, connectors);
+            return new SessionConnectorsRefreshResult(WireJson.required(revision, "revision"), WireJson.required(refreshedAtMs, "refreshedAtMs"), WireJson.required(connectors, "connectors"));
         }
     }
 }

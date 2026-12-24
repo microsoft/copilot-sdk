@@ -109,8 +109,7 @@ public record SessionsPruneOldParams(
          * @since 2.0.0
          */
         public SessionsPruneOldParams build() {
-            if (olderThanDays == null) throw new IllegalStateException("Missing required property: olderThanDays");
-            return new SessionsPruneOldParams(olderThanDays, dryRun, includeNamed, excludeSessionIds);
+            return new SessionsPruneOldParams(WireJson.required(olderThanDays, "olderThanDays"), dryRun, includeNamed, excludeSessionIds);
         }
     }
 }

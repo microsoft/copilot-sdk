@@ -310,12 +310,10 @@ record ModelsResolveHeadlessConfigurationParams(
          * @since 2.0.0
          */
         public ModelsResolveHeadlessConfigurationParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (providerConfigured == null) throw new IllegalStateException("Missing required property: providerConfigured");
-            if (altProvidersEnabled == null) throw new IllegalStateException("Missing required property: altProvidersEnabled");
-            if (selectedModel == null) throw new IllegalStateException("Missing required property: selectedModel");
-            if (tokenBasedBilling == null) throw new IllegalStateException("Missing required property: tokenBasedBilling");
-            return new ModelsResolveHeadlessConfigurationParams(sessionId, providerConfigured, altProvidersEnabled, agentModel, cliModel, initialModel, selectedModel, sessionReasoningEffort, cliReasoningEffort, configReasoningEffort, modelFamily, models, tokenBasedBilling, initialAgentMode, planModel, planReasoningEffort, planContextTier);
+            return new ModelsResolveHeadlessConfigurationParams(WireJson.required(sessionId, "sessionId"), WireJson.required(providerConfigured, "providerConfigured"),
+                    WireJson.required(altProvidersEnabled, "altProvidersEnabled"), agentModel, cliModel, initialModel, WireJson.required(selectedModel, "selectedModel"), sessionReasoningEffort,
+                    cliReasoningEffort, configReasoningEffort, modelFamily, models, WireJson.required(tokenBasedBilling, "tokenBasedBilling"), initialAgentMode, planModel, planReasoningEffort,
+                    planContextTier);
         }
     }
 }

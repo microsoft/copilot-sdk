@@ -77,8 +77,7 @@ public record McpSourceFile(
          * @since 2.0.0
          */
         public McpSourceFile build() {
-            if (uri == null) throw new IllegalStateException("Missing required property: uri");
-            return new McpSourceFile(uri, jsonPointer);
+            return new McpSourceFile(WireJson.required(uri, "uri"), jsonPointer);
         }
     }
 }

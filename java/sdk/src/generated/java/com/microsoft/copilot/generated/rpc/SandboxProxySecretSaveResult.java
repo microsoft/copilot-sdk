@@ -63,8 +63,7 @@ record SandboxProxySecretSaveResult(
          * @since 2.0.0
          */
         public SandboxProxySecretSaveResult build() {
-            if (storedInKeychain == null) throw new IllegalStateException("Missing required property: storedInKeychain");
-            return new SandboxProxySecretSaveResult(storedInKeychain);
+            return new SandboxProxySecretSaveResult(WireJson.required(storedInKeychain, "storedInKeychain"));
         }
     }
 }

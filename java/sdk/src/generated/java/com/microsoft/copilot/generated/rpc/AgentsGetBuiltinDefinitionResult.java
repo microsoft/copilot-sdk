@@ -63,8 +63,7 @@ record AgentsGetBuiltinDefinitionResult(
          * @since 2.0.0
          */
         public AgentsGetBuiltinDefinitionResult build() {
-            if (definitionJson == null) throw new IllegalStateException("Missing required property: definitionJson");
-            return new AgentsGetBuiltinDefinitionResult(definitionJson);
+            return new AgentsGetBuiltinDefinitionResult(WireJson.required(definitionJson, "definitionJson"));
         }
     }
 }

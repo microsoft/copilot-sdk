@@ -301,10 +301,8 @@ public record InstalledPluginInfo(
          * @since 2.0.0
          */
         public InstalledPluginInfo build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (marketplace == null) throw new IllegalStateException("Missing required property: marketplace");
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            return new InstalledPluginInfo(assignment, name, displayName, marketplace, directSourceId, version, enabled, rootPath, installedFrom, source, managed, team, managedDesiredEnabled, installed, description, verifiedSource, iconUrl, id);
+            return new InstalledPluginInfo(assignment, WireJson.required(name, "name"), displayName, WireJson.required(marketplace, "marketplace"), directSourceId, version,
+                    WireJson.required(enabled, "enabled"), rootPath, installedFrom, source, managed, team, managedDesiredEnabled, installed, description, verifiedSource, iconUrl, id);
         }
     }
 }

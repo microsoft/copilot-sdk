@@ -84,8 +84,7 @@ public record SessionTasksRemoveParams(
          * @since 2.0.0
          */
         public SessionTasksRemoveParams build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            return new SessionTasksRemoveParams(sessionId, id);
+            return new SessionTasksRemoveParams(sessionId, WireJson.required(id, "id"));
         }
     }
 }

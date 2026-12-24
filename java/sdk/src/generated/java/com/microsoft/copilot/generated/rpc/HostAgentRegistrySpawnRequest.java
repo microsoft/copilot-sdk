@@ -117,11 +117,8 @@ public record HostAgentRegistrySpawnRequest(
          * @since 2.0.0
          */
         public HostAgentRegistrySpawnRequest build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (request == null) throw new IllegalStateException("Missing required property: request");
-            if (controllerSessionId == null) throw new IllegalStateException("Missing required property: controllerSessionId");
-            if (caller == null) throw new IllegalStateException("Missing required property: caller");
-            return new HostAgentRegistrySpawnRequest(requestId, request, controllerSessionId, caller);
+            return new HostAgentRegistrySpawnRequest(WireJson.required(requestId, "requestId"), WireJson.required(request, "request"), WireJson.required(controllerSessionId, "controllerSessionId"),
+                    WireJson.required(caller, "caller"));
         }
     }
 }

@@ -66,8 +66,7 @@ public record McpServerMetadata(
          * @since 2.0.0
          */
         public McpServerMetadata build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: instructions");
-            return new McpServerMetadata(instructions);
+            return new McpServerMetadata(WireJson.required(instructions, "instructions", $presence0));
         }
     }
 }

@@ -77,9 +77,7 @@ record GitHubRepositoryOwnerName(
          * @since 2.0.0
          */
         public GitHubRepositoryOwnerName build() {
-            if (owner == null) throw new IllegalStateException("Missing required property: owner");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new GitHubRepositoryOwnerName(owner, name);
+            return new GitHubRepositoryOwnerName(WireJson.required(owner, "owner"), WireJson.required(name, "name"));
         }
     }
 }

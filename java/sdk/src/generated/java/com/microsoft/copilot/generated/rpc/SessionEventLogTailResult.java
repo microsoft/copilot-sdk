@@ -66,8 +66,7 @@ public record SessionEventLogTailResult(
          * @since 2.0.0
          */
         public SessionEventLogTailResult build() {
-            if (cursor == null) throw new IllegalStateException("Missing required property: cursor");
-            return new SessionEventLogTailResult(cursor);
+            return new SessionEventLogTailResult(WireJson.required(cursor, "cursor"));
         }
     }
 }

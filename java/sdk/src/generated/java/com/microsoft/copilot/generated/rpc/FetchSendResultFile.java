@@ -187,21 +187,14 @@ public final class FetchSendResultFile extends FetchSendResult {
          * @since 2.0.0
          */
         public FetchSendResultFile build() {
-            if (url == null) throw new IllegalStateException("Missing required property: url");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (statusText == null) throw new IllegalStateException("Missing required property: statusText");
-            if (headers == null) throw new IllegalStateException("Missing required property: headers");
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (sizeBytes == null) throw new IllegalStateException("Missing required property: sizeBytes");
-            if (endedAtUnverifiedEof == null) throw new IllegalStateException("Missing required property: endedAtUnverifiedEof");
             FetchSendResultFile instance = new FetchSendResultFile();
-            instance.setUrl(url);
-            instance.setStatus(status);
-            instance.setStatusText(statusText);
-            instance.setHeaders(headers);
-            instance.setPath(path);
-            instance.setSizeBytes(sizeBytes);
-            instance.setEndedAtUnverifiedEof(endedAtUnverifiedEof);
+            instance.setUrl(WireJson.required(url, "url"));
+            instance.setStatus(WireJson.required(status, "status"));
+            instance.setStatusText(WireJson.required(statusText, "statusText"));
+            instance.setHeaders(WireJson.required(headers, "headers"));
+            instance.setPath(WireJson.required(path, "path"));
+            instance.setSizeBytes(WireJson.required(sizeBytes, "sizeBytes"));
+            instance.setEndedAtUnverifiedEof(WireJson.required(endedAtUnverifiedEof, "endedAtUnverifiedEof"));
             return instance;
         }
     }

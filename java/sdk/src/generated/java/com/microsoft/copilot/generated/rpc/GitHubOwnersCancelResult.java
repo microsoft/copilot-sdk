@@ -70,8 +70,7 @@ record GitHubOwnersCancelResult(
          * @since 2.0.0
          */
         public GitHubOwnersCancelResult build() {
-            if (canceled == null) throw new IllegalStateException("Missing required property: canceled");
-            return new GitHubOwnersCancelResult(canceled);
+            return new GitHubOwnersCancelResult(WireJson.required(canceled, "canceled"));
         }
     }
 }

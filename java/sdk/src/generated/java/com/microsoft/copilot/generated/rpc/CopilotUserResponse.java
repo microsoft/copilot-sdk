@@ -495,7 +495,9 @@ public record CopilotUserResponse(
             if ($presence10 && organizationList == null) $explicitNulls.add("organization_list");
             if ($presence11 && enterpriseList == null) $explicitNulls.add("enterprise_list");
             if ($presence13 && isMcpEnabled == null) $explicitNulls.add("is_mcp_enabled");
-            return new CopilotUserResponse(login, accessTypeSku, analyticsTrackingId, assignedDate, canSignupForLimited, chatEnabled, copilotPlan, copilotignoreEnabled, endpoints, organizationLoginList, organizationList, enterpriseList, codexAgentEnabled, isMcpEnabled, quotaResetDate, quotaSnapshots, restrictedTelemetry, isStaff, te, tokenBasedBilling, canUpgradePlan, quotaResetDateUtc, limitedUserQuotas, limitedUserResetDate, monthlyQuotas, cloudSessionStorageEnabled, cliRemoteControlEnabled, $explicitNulls);
+            return new CopilotUserResponse(login, accessTypeSku, analyticsTrackingId, assignedDate, canSignupForLimited, chatEnabled, copilotPlan, copilotignoreEnabled, endpoints,
+                    organizationLoginList, organizationList, enterpriseList, codexAgentEnabled, isMcpEnabled, quotaResetDate, quotaSnapshots, restrictedTelemetry, isStaff, te, tokenBasedBilling,
+                    canUpgradePlan, quotaResetDateUtc, limitedUserQuotas, limitedUserResetDate, monthlyQuotas, cloudSessionStorageEnabled, cliRemoteControlEnabled, $explicitNulls);
         }
     }
 

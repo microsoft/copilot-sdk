@@ -63,8 +63,7 @@ record UserSettingsMigrateObsoleteOnDiskResult(
          * @since 2.0.0
          */
         public UserSettingsMigrateObsoleteOnDiskResult build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new UserSettingsMigrateObsoleteOnDiskResult(status);
+            return new UserSettingsMigrateObsoleteOnDiskResult(WireJson.required(status, "status"));
         }
     }
 }

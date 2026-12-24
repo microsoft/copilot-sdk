@@ -87,11 +87,9 @@ final class RemoteHostTransportMissionControl extends RemoteHostTransport {
          * @since 2.0.0
          */
         public RemoteHostTransportMissionControl build() {
-            if (baseUrl == null) throw new IllegalStateException("Missing required property: baseUrl");
-            if (environmentId == null) throw new IllegalStateException("Missing required property: environmentId");
             RemoteHostTransportMissionControl instance = new RemoteHostTransportMissionControl();
-            instance.setBaseUrl(baseUrl);
-            instance.setEnvironmentId(environmentId);
+            instance.setBaseUrl(WireJson.required(baseUrl, "baseUrl"));
+            instance.setEnvironmentId(WireJson.required(environmentId, "environmentId"));
             return instance;
         }
     }

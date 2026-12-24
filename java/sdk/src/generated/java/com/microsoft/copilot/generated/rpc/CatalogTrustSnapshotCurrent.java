@@ -125,15 +125,11 @@ public final class CatalogTrustSnapshotCurrent extends CatalogTrustSnapshot {
          * @since 2.0.0
          */
         public CatalogTrustSnapshotCurrent build() {
-            if (schemaVersion == null) throw new IllegalStateException("Missing required property: schemaVersion");
-            if (tier == null) throw new IllegalStateException("Missing required property: tier");
-            if (eligibility == null) throw new IllegalStateException("Missing required property: eligibility");
-            if (provenance == null) throw new IllegalStateException("Missing required property: provenance");
             CatalogTrustSnapshotCurrent instance = new CatalogTrustSnapshotCurrent();
-            instance.setSchemaVersion(schemaVersion);
-            instance.setTier(tier);
-            instance.setEligibility(eligibility);
-            instance.setProvenance(provenance);
+            instance.setSchemaVersion(WireJson.required(schemaVersion, "schemaVersion"));
+            instance.setTier(WireJson.required(tier, "tier"));
+            instance.setEligibility(WireJson.required(eligibility, "eligibility"));
+            instance.setProvenance(WireJson.required(provenance, "provenance"));
             return instance;
         }
     }

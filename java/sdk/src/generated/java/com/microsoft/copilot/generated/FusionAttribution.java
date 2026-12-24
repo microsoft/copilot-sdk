@@ -265,11 +265,8 @@ public record FusionAttribution(
          * @since 2.0.0
          */
         public FusionAttribution build() {
-            if (fusionId == null) throw new IllegalStateException("Missing required property: fusionId");
-            if (syntheticModel == null) throw new IllegalStateException("Missing required property: syntheticModel");
-            if (policy == null) throw new IllegalStateException("Missing required property: policy");
-            if (pattern == null) throw new IllegalStateException("Missing required property: pattern");
-            return new FusionAttribution(hasUserSteering, fusionId, commitId, syntheticModel, policy, pattern, phaseId, phaseKind, role, sourceModel, conversationScope, turnId, sourcePhaseId, occurredAt);
+            return new FusionAttribution(hasUserSteering, WireJson.required(fusionId, "fusionId"), commitId, WireJson.required(syntheticModel, "syntheticModel"), WireJson.required(policy, "policy"),
+                    WireJson.required(pattern, "pattern"), phaseId, phaseKind, role, sourceModel, conversationScope, turnId, sourcePhaseId, occurredAt);
         }
     }
 }

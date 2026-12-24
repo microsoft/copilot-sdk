@@ -163,9 +163,8 @@ public final class QuotaDetailsM365 extends QuotaDetails {
          * @since 2.0.0
          */
         public QuotaDetailsM365 build() {
-            if (providerId == null) throw new IllegalStateException("Missing required property: providerId");
             QuotaDetailsM365 instance = new QuotaDetailsM365();
-            instance.setProviderId(providerId);
+            instance.setProviderId(WireJson.required(providerId, "providerId"));
             instance.setSnapshot(snapshot);
             instance.setAdmission(admission);
             instance.setAcquisitionStatus(acquisitionStatus);

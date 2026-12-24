@@ -80,9 +80,7 @@ record RemoteHostStateResult(
          * @since 2.0.0
          */
         public RemoteHostStateResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: state");
-            if (clientId == null) throw new IllegalStateException("Missing required property: clientId");
-            return new RemoteHostStateResult(state, clientId);
+            return new RemoteHostStateResult(WireJson.required(state, "state", $presence0), WireJson.required(clientId, "clientId"));
         }
     }
 }

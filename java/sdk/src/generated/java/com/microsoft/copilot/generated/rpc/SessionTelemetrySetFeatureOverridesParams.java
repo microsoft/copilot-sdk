@@ -85,8 +85,7 @@ public record SessionTelemetrySetFeatureOverridesParams(
          * @since 2.0.0
          */
         public SessionTelemetrySetFeatureOverridesParams build() {
-            if (features == null) throw new IllegalStateException("Missing required property: features");
-            return new SessionTelemetrySetFeatureOverridesParams(sessionId, features);
+            return new SessionTelemetrySetFeatureOverridesParams(sessionId, WireJson.required(features, "features"));
         }
     }
 }

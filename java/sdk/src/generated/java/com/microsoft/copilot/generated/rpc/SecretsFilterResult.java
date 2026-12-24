@@ -80,9 +80,7 @@ public record SecretsFilterResult(
          * @since 2.0.0
          */
         public SecretsFilterResult build() {
-            if (value == null) throw new IllegalStateException("Missing required property: value");
-            if (changed == null) throw new IllegalStateException("Missing required property: changed");
-            return new SecretsFilterResult(value, changed);
+            return new SecretsFilterResult(WireJson.required(value, "value"), WireJson.required(changed, "changed"));
         }
     }
 }

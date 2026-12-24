@@ -80,9 +80,7 @@ record RemoteHostsDeleteSessionParams(
          * @since 2.0.0
          */
         public RemoteHostsDeleteSessionParams build() {
-            if (hostId == null) throw new IllegalStateException("Missing required property: hostId");
-            if (sessionUri == null) throw new IllegalStateException("Missing required property: sessionUri");
-            return new RemoteHostsDeleteSessionParams(hostId, sessionUri);
+            return new RemoteHostsDeleteSessionParams(WireJson.required(hostId, "hostId"), WireJson.required(sessionUri, "sessionUri"));
         }
     }
 }

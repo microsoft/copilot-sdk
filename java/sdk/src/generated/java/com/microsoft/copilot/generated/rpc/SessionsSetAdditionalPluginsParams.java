@@ -67,8 +67,7 @@ public record SessionsSetAdditionalPluginsParams(
          * @since 2.0.0
          */
         public SessionsSetAdditionalPluginsParams build() {
-            if (plugins == null) throw new IllegalStateException("Missing required property: plugins");
-            return new SessionsSetAdditionalPluginsParams(plugins);
+            return new SessionsSetAdditionalPluginsParams(WireJson.required(plugins, "plugins"));
         }
     }
 }

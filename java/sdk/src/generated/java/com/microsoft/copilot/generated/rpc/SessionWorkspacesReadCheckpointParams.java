@@ -84,8 +84,7 @@ public record SessionWorkspacesReadCheckpointParams(
          * @since 2.0.0
          */
         public SessionWorkspacesReadCheckpointParams build() {
-            if (number == null) throw new IllegalStateException("Missing required property: number");
-            return new SessionWorkspacesReadCheckpointParams(sessionId, number);
+            return new SessionWorkspacesReadCheckpointParams(sessionId, WireJson.required(number, "number"));
         }
     }
 }

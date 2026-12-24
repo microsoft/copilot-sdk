@@ -190,14 +190,9 @@ public final class AssistantFusionPhaseStartedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public AssistantFusionPhaseStartedEventData build() {
-                if (fusionId == null) throw new IllegalStateException("Missing required property: fusionId");
-                if (phaseId == null) throw new IllegalStateException("Missing required property: phaseId");
-                if (phaseKind == null) throw new IllegalStateException("Missing required property: phaseKind");
-                if (pattern == null) throw new IllegalStateException("Missing required property: pattern");
-                if (role == null) throw new IllegalStateException("Missing required property: role");
-                if (conversationScope == null) throw new IllegalStateException("Missing required property: conversationScope");
-                if (model == null) throw new IllegalStateException("Missing required property: model");
-                return new AssistantFusionPhaseStartedEventData(fusionId, phaseId, phaseKind, pattern, role, conversationScope, model, reasoningEffort);
+                return new AssistantFusionPhaseStartedEventData(WireJson.required(fusionId, "fusionId"), WireJson.required(phaseId, "phaseId"), WireJson.required(phaseKind, "phaseKind"),
+                        WireJson.required(pattern, "pattern"), WireJson.required(role, "role"), WireJson.required(conversationScope, "conversationScope"), WireJson.required(model, "model"),
+                        reasoningEffort);
             }
         }
     }

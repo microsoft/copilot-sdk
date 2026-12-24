@@ -89,9 +89,7 @@ record McpComputerUseApplyConfigurationResult(
          * @since 2.0.0
          */
         public McpComputerUseApplyConfigurationResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: servers");
-            if (disabledServers == null) throw new IllegalStateException("Missing required property: disabledServers");
-            return new McpComputerUseApplyConfigurationResult(servers, disabledServers);
+            return new McpComputerUseApplyConfigurationResult(WireJson.required(servers, "servers", $presence0), WireJson.required(disabledServers, "disabledServers"));
         }
     }
 }

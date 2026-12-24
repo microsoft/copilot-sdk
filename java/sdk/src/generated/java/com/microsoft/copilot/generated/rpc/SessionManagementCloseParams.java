@@ -84,8 +84,7 @@ public record SessionManagementCloseParams(
          * @since 2.0.0
          */
         public SessionManagementCloseParams build() {
-            if (targetSessionId == null) throw new IllegalStateException("Missing required property: targetSessionId");
-            return new SessionManagementCloseParams(sessionId, targetSessionId);
+            return new SessionManagementCloseParams(sessionId, WireJson.required(targetSessionId, "targetSessionId"));
         }
     }
 }

@@ -115,9 +115,7 @@ record SessionsForgeProposalsTransitionParams(
          * @since 2.0.0
          */
         public SessionsForgeProposalsTransitionParams build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new SessionsForgeProposalsTransitionParams(id, status, expectedStatuses, failureReason);
+            return new SessionsForgeProposalsTransitionParams(WireJson.required(id, "id"), WireJson.required(status, "status"), expectedStatuses, failureReason);
         }
     }
 }

@@ -114,8 +114,7 @@ public record SessionShellExecParams(
          * @since 2.0.0
          */
         public SessionShellExecParams build() {
-            if (command == null) throw new IllegalStateException("Missing required property: command");
-            return new SessionShellExecParams(sessionId, command, cwd, timeout);
+            return new SessionShellExecParams(sessionId, WireJson.required(command, "command"), cwd, timeout);
         }
     }
 }

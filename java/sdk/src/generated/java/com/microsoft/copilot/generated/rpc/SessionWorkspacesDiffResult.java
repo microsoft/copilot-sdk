@@ -137,11 +137,8 @@ public record SessionWorkspacesDiffResult(
          * @since 2.0.0
          */
         public SessionWorkspacesDiffResult build() {
-            if (requestedMode == null) throw new IllegalStateException("Missing required property: requestedMode");
-            if (mode == null) throw new IllegalStateException("Missing required property: mode");
-            if (changes == null) throw new IllegalStateException("Missing required property: changes");
-            if (isFallback == null) throw new IllegalStateException("Missing required property: isFallback");
-            return new SessionWorkspacesDiffResult(requestedMode, mode, changes, baseBranch, isFallback, unavailableReason);
+            return new SessionWorkspacesDiffResult(WireJson.required(requestedMode, "requestedMode"), WireJson.required(mode, "mode"), WireJson.required(changes, "changes"), baseBranch,
+                    WireJson.required(isFallback, "isFallback"), unavailableReason);
         }
     }
 }

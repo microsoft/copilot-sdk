@@ -95,11 +95,9 @@ record GitRemoteHostDetection(
          * @since 2.0.0
          */
         public GitRemoteHostDetection build() {
-            if (hasAzureDevOps == null) throw new IllegalStateException("Missing required property: hasAzureDevOps");
-            if (hasGitHub == null) throw new IllegalStateException("Missing required property: hasGitHub");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && azureDevOpsUrl == null) $explicitNulls.add("azureDevOpsUrl");
-            return new GitRemoteHostDetection(hasAzureDevOps, azureDevOpsUrl, hasGitHub, $explicitNulls);
+            return new GitRemoteHostDetection(WireJson.required(hasAzureDevOps, "hasAzureDevOps"), azureDevOpsUrl, WireJson.required(hasGitHub, "hasGitHub"), $explicitNulls);
         }
     }
 

@@ -66,8 +66,7 @@ public record SessionMcpIsServerRunningResult(
          * @since 2.0.0
          */
         public SessionMcpIsServerRunningResult build() {
-            if (running == null) throw new IllegalStateException("Missing required property: running");
-            return new SessionMcpIsServerRunningResult(running);
+            return new SessionMcpIsServerRunningResult(WireJson.required(running, "running"));
         }
     }
 }

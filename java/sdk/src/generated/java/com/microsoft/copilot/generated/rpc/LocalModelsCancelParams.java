@@ -69,8 +69,7 @@ public record LocalModelsCancelParams(
          * @since 2.0.0
          */
         public LocalModelsCancelParams build() {
-            if (modelId == null) throw new IllegalStateException("Missing required property: modelId");
-            return new LocalModelsCancelParams(modelId);
+            return new LocalModelsCancelParams(WireJson.required(modelId, "modelId"));
         }
     }
 }

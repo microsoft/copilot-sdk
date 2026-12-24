@@ -181,17 +181,12 @@ public record LocalModelMachineRow(
          * @since 2.0.0
          */
         public LocalModelMachineRow build() {
-            if (descriptor == null) throw new IllegalStateException("Missing required property: descriptor");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (stagedBytes == null) throw new IllegalStateException("Missing required property: stagedBytes");
-            if (leftoverBytes == null) throw new IllegalStateException("Missing required property: leftoverBytes");
-            if (disk == null) throw new IllegalStateException("Missing required property: disk");
-            if (gpu == null) throw new IllegalStateException("Missing required property: gpu");
-            if (diskMet == null) throw new IllegalStateException("Missing required property: diskMet");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence6 && diskRequiredBytes == null) $explicitNulls.add("diskRequiredBytes");
             if ($presence8 && gpuRequiredBytes == null) $explicitNulls.add("gpuRequiredBytes");
-            return new LocalModelMachineRow(descriptor, status, stagedBytes, leftoverBytes, disk, gpu, diskRequiredBytes, diskMet, gpuRequiredBytes, $explicitNulls);
+            return new LocalModelMachineRow(WireJson.required(descriptor, "descriptor"), WireJson.required(status, "status"), WireJson.required(stagedBytes, "stagedBytes"),
+                    WireJson.required(leftoverBytes, "leftoverBytes"), WireJson.required(disk, "disk"), WireJson.required(gpu, "gpu"), diskRequiredBytes, WireJson.required(diskMet, "diskMet"),
+                    gpuRequiredBytes, $explicitNulls);
         }
     }
 

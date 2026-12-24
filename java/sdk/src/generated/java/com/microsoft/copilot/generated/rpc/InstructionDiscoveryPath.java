@@ -119,11 +119,8 @@ public record InstructionDiscoveryPath(
          * @since 2.0.0
          */
         public InstructionDiscoveryPath build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (location == null) throw new IllegalStateException("Missing required property: location");
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (preferredForCreation == null) throw new IllegalStateException("Missing required property: preferredForCreation");
-            return new InstructionDiscoveryPath(path, location, kind, preferredForCreation, projectPath);
+            return new InstructionDiscoveryPath(WireJson.required(path, "path"), WireJson.required(location, "location"), WireJson.required(kind, "kind"),
+                    WireJson.required(preferredForCreation, "preferredForCreation"), projectPath);
         }
     }
 }

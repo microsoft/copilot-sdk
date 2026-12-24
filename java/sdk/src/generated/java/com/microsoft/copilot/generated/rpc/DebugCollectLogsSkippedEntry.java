@@ -91,9 +91,7 @@ public record DebugCollectLogsSkippedEntry(
          * @since 2.0.0
          */
         public DebugCollectLogsSkippedEntry build() {
-            if (bundlePath == null) throw new IllegalStateException("Missing required property: bundlePath");
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            return new DebugCollectLogsSkippedEntry(bundlePath, path, reason);
+            return new DebugCollectLogsSkippedEntry(WireJson.required(bundlePath, "bundlePath"), path, WireJson.required(reason, "reason"));
         }
     }
 }

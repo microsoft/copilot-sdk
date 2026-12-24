@@ -67,8 +67,7 @@ public record PermissionsAdditionalDirectoriesListResult(
          * @since 2.0.0
          */
         public PermissionsAdditionalDirectoriesListResult build() {
-            if (directories == null) throw new IllegalStateException("Missing required property: directories");
-            return new PermissionsAdditionalDirectoriesListResult(directories);
+            return new PermissionsAdditionalDirectoriesListResult(WireJson.required(directories, "directories"));
         }
     }
 }

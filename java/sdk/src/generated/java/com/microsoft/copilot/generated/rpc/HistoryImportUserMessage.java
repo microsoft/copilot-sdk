@@ -78,8 +78,7 @@ public record HistoryImportUserMessage(
          * @since 2.0.0
          */
         public HistoryImportUserMessage build() {
-            if (content == null) throw new IllegalStateException("Missing required property: content");
-            return new HistoryImportUserMessage(content, attachments);
+            return new HistoryImportUserMessage(WireJson.required(content, "content"), attachments);
         }
     }
 }

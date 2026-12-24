@@ -84,8 +84,7 @@ public record SessionProvidersGetStatusParams(
          * @since 2.0.0
          */
         public SessionProvidersGetStatusParams build() {
-            if (instance == null) throw new IllegalStateException("Missing required property: instance");
-            return new SessionProvidersGetStatusParams(sessionId, instance);
+            return new SessionProvidersGetStatusParams(sessionId, WireJson.required(instance, "instance"));
         }
     }
 }

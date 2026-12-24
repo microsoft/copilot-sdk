@@ -96,10 +96,9 @@ record UserSettingsApplyTopKeyResult(
          * @since 2.0.0
          */
         public UserSettingsApplyTopKeyResult build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && error == null) $explicitNulls.add("error");
-            return new UserSettingsApplyTopKeyResult(status, issues, error, $explicitNulls);
+            return new UserSettingsApplyTopKeyResult(WireJson.required(status, "status"), issues, error, $explicitNulls);
         }
     }
 

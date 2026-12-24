@@ -270,16 +270,12 @@ record FeatureFlagsResolveStartupGatesParams(
          * @since 2.0.0
          */
         public FeatureFlagsResolveStartupGatesParams build() {
-            if (flags == null) throw new IllegalStateException("Missing required property: flags");
-            if (isStaff == null) throw new IllegalStateException("Missing required property: isStaff");
-            if (isExperimental == null) throw new IllegalStateException("Missing required property: isExperimental");
-            if (isTeam == null) throw new IllegalStateException("Missing required property: isTeam");
-            if (streamerMode == null) throw new IllegalStateException("Missing required property: streamerMode");
-            if (refreshWithoutSession == null) throw new IllegalStateException("Missing required property: refreshWithoutSession");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && expFlagOverrides == null) $explicitNulls.add("expFlagOverrides");
             if ($presence10 && config == null) $explicitNulls.add("config");
-            return new FeatureFlagsResolveStartupGatesParams(workingDirectory, flagOverrides, expFlagOverrides, flags, isStaff, isExperimental, isTeam, isStaffGitHub, isStaffMicrosoft, environment, config, streamerMode, firstLaunchAtMillis, refreshWithoutSession, includeTeamMembership, $explicitNulls);
+            return new FeatureFlagsResolveStartupGatesParams(workingDirectory, flagOverrides, expFlagOverrides, WireJson.required(flags, "flags"), WireJson.required(isStaff, "isStaff"),
+                    WireJson.required(isExperimental, "isExperimental"), WireJson.required(isTeam, "isTeam"), isStaffGitHub, isStaffMicrosoft, environment, config,
+                    WireJson.required(streamerMode, "streamerMode"), firstLaunchAtMillis, WireJson.required(refreshWithoutSession, "refreshWithoutSession"), includeTeamMembership, $explicitNulls);
         }
     }
 

@@ -67,8 +67,7 @@ public record AgentsListToolCategoriesResult(
          * @since 2.0.0
          */
         public AgentsListToolCategoriesResult build() {
-            if (categories == null) throw new IllegalStateException("Missing required property: categories");
-            return new AgentsListToolCategoriesResult(categories);
+            return new AgentsListToolCategoriesResult(WireJson.required(categories, "categories"));
         }
     }
 }

@@ -84,8 +84,7 @@ record SessionModelApplyRequestedSessionLimitsParams(
          * @since 2.0.0
          */
         public SessionModelApplyRequestedSessionLimitsParams build() {
-            if (maxAiCredits == null) throw new IllegalStateException("Missing required property: maxAiCredits");
-            return new SessionModelApplyRequestedSessionLimitsParams(sessionId, maxAiCredits);
+            return new SessionModelApplyRequestedSessionLimitsParams(sessionId, WireJson.required(maxAiCredits, "maxAiCredits"));
         }
     }
 }

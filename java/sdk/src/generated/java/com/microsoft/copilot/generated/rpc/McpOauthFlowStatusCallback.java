@@ -125,12 +125,8 @@ record McpOauthFlowStatusCallback(
          * @since 2.0.0
          */
         public McpOauthFlowStatusCallback build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (flowId == null) throw new IllegalStateException("Missing required property: flowId");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (!$presence3) throw new IllegalStateException("Missing required property: message");
-            if (!$presence4) throw new IllegalStateException("Missing required property: payloadJson");
-            return new McpOauthFlowStatusCallback(sessionId, flowId, status, message, payloadJson);
+            return new McpOauthFlowStatusCallback(WireJson.required(sessionId, "sessionId"), WireJson.required(flowId, "flowId"), WireJson.required(status, "status"),
+                    WireJson.required(message, "message", $presence3), WireJson.required(payloadJson, "payloadJson", $presence4));
         }
     }
 }

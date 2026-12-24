@@ -140,11 +140,9 @@ public final class UIElicitationPromptForm extends UIElicitationPrompt {
          * @since 2.0.0
          */
         public UIElicitationPromptForm build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            if (requestedSchema == null) throw new IllegalStateException("Missing required property: requestedSchema");
             UIElicitationPromptForm instance = new UIElicitationPromptForm();
-            instance.setMessage(message);
-            instance.setRequestedSchema(requestedSchema);
+            instance.setMessage(WireJson.required(message, "message"));
+            instance.setRequestedSchema(WireJson.required(requestedSchema, "requestedSchema"));
             instance.setMeta(meta);
             instance.setTask(task);
             return instance;

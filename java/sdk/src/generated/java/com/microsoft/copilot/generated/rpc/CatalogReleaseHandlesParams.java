@@ -67,8 +67,7 @@ record CatalogReleaseHandlesParams(
          * @since 2.0.0
          */
         public CatalogReleaseHandlesParams build() {
-            if (handles == null) throw new IllegalStateException("Missing required property: handles");
-            return new CatalogReleaseHandlesParams(handles);
+            return new CatalogReleaseHandlesParams(WireJson.required(handles, "handles"));
         }
     }
 }

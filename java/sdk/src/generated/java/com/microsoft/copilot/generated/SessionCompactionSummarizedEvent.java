@@ -160,12 +160,8 @@ public final class SessionCompactionSummarizedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionCompactionSummarizedEventData build() {
-                if (compactionAttemptId == null) throw new IllegalStateException("Missing required property: compactionAttemptId");
-                if (success == null) throw new IllegalStateException("Missing required property: success");
-                if (outcome == null) throw new IllegalStateException("Missing required property: outcome");
-                if (execution == null) throw new IllegalStateException("Missing required property: execution");
-                if (applyPending == null) throw new IllegalStateException("Missing required property: applyPending");
-                return new SessionCompactionSummarizedEventData(compactionAttemptId, success, outcome, failureReason, error, execution, applyPending);
+                return new SessionCompactionSummarizedEventData(WireJson.required(compactionAttemptId, "compactionAttemptId"), WireJson.required(success, "success"),
+                        WireJson.required(outcome, "outcome"), failureReason, error, WireJson.required(execution, "execution"), WireJson.required(applyPending, "applyPending"));
             }
         }
     }

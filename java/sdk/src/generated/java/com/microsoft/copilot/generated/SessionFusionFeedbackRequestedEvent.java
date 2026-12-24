@@ -175,9 +175,8 @@ before the next prompt applied that tier. */
              * @since 2.0.0
              */
             public SessionFusionFeedbackRequestedEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                if (reason == null) throw new IllegalStateException("Missing required property: reason");
-                return new SessionFusionFeedbackRequestedEventData(requestId, reason, modelChangeEventId, previousAutoTier, autoTier, newModel, resolvedModel);
+                return new SessionFusionFeedbackRequestedEventData(WireJson.required(requestId, "requestId"), WireJson.required(reason, "reason"), modelChangeEventId, previousAutoTier, autoTier,
+                        newModel, resolvedModel);
             }
         }
     }

@@ -68,9 +68,8 @@ final class AccountLoginProcessParamsClose extends AccountLoginProcessParams {
          * @since 2.0.0
          */
         public AccountLoginProcessParamsClose build() {
-            if (ownerId == null) throw new IllegalStateException("Missing required property: ownerId");
             AccountLoginProcessParamsClose instance = new AccountLoginProcessParamsClose();
-            instance.setOwnerId(ownerId);
+            instance.setOwnerId(WireJson.required(ownerId, "ownerId"));
             return instance;
         }
     }

@@ -94,8 +94,7 @@ record UserSettingsLoadRepoParams(
          * @since 2.0.0
          */
         public UserSettingsLoadRepoParams build() {
-            if (repoRoot == null) throw new IllegalStateException("Missing required property: repoRoot");
-            return new UserSettingsLoadRepoParams(repoRoot, context, hookSourcesOnly);
+            return new UserSettingsLoadRepoParams(WireJson.required(repoRoot, "repoRoot"), context, hookSourcesOnly);
         }
     }
 }

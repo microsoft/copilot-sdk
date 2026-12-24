@@ -100,11 +100,10 @@ record RemoteHostsCreateSessionParams(
          * @since 2.0.0
          */
         public RemoteHostsCreateSessionParams build() {
-            if (hostId == null) throw new IllegalStateException("Missing required property: hostId");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && text == null) $explicitNulls.add("text");
             if ($presence2 && options == null) $explicitNulls.add("options");
-            return new RemoteHostsCreateSessionParams(hostId, text, options, $explicitNulls);
+            return new RemoteHostsCreateSessionParams(WireJson.required(hostId, "hostId"), text, options, $explicitNulls);
         }
     }
 

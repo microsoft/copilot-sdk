@@ -141,13 +141,11 @@ record ForgeProposalManifestEntry(
          * @since 2.0.0
          */
         public ForgeProposalManifestEntry build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (changeType == null) throw new IllegalStateException("Missing required property: change_type");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && beforeHash == null) $explicitNulls.add("before_hash");
             if ($presence4 && afterHash == null) $explicitNulls.add("after_hash");
             if ($presence5 && beforeContent == null) $explicitNulls.add("before_content");
-            return new ForgeProposalManifestEntry(path, oldPath, changeType, beforeHash, afterHash, beforeContent, $explicitNulls);
+            return new ForgeProposalManifestEntry(WireJson.required(path, "path"), oldPath, WireJson.required(changeType, "change_type"), beforeHash, afterHash, beforeContent, $explicitNulls);
         }
     }
 

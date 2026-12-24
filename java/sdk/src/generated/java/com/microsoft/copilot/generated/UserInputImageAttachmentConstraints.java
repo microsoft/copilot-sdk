@@ -93,10 +93,8 @@ dimensions; GIF and WebP images must not exceed 2,000 pixels per side. */
          * @since 2.0.0
          */
         public UserInputImageAttachmentConstraints build() {
-            if (allowedMimeTypes == null) throw new IllegalStateException("Missing required property: allowedMimeTypes");
-            if (maxCount == null) throw new IllegalStateException("Missing required property: maxCount");
-            if (maxBytesPerImage == null) throw new IllegalStateException("Missing required property: maxBytesPerImage");
-            return new UserInputImageAttachmentConstraints(allowedMimeTypes, maxCount, maxBytesPerImage);
+            return new UserInputImageAttachmentConstraints(WireJson.required(allowedMimeTypes, "allowedMimeTypes"), WireJson.required(maxCount, "maxCount"),
+                    WireJson.required(maxBytesPerImage, "maxBytesPerImage"));
         }
     }
 }

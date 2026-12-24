@@ -123,8 +123,7 @@ public record PluginsUpdateResult(
          * @since 2.0.0
          */
         public PluginsUpdateResult build() {
-            if (skillsInstalled == null) throw new IllegalStateException("Missing required property: skillsInstalled");
-            return new PluginsUpdateResult(previousVersion, newVersion, skillsInstalled, changed, warnings);
+            return new PluginsUpdateResult(previousVersion, newVersion, WireJson.required(skillsInstalled, "skillsInstalled"), changed, warnings);
         }
     }
 }

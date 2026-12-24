@@ -106,9 +106,7 @@ record UserSettingsResetStaffModelSelectionOnceResult(
          * @since 2.0.0
          */
         public UserSettingsResetStaffModelSelectionOnceResult build() {
-            if (didReset == null) throw new IllegalStateException("Missing required property: didReset");
-            if (cutoff == null) throw new IllegalStateException("Missing required property: cutoff");
-            return new UserSettingsResetStaffModelSelectionOnceResult(didReset, resetAt, cutoff, settings);
+            return new UserSettingsResetStaffModelSelectionOnceResult(WireJson.required(didReset, "didReset"), resetAt, WireJson.required(cutoff, "cutoff"), settings);
         }
     }
 }

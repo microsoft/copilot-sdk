@@ -107,8 +107,7 @@ public final class AssistantMessageStartEvent extends SessionEvent {
              * @since 2.0.0
              */
             public AssistantMessageStartEventData build() {
-                if (messageId == null) throw new IllegalStateException("Missing required property: messageId");
-                return new AssistantMessageStartEventData(messageId, phase, fusion);
+                return new AssistantMessageStartEventData(WireJson.required(messageId, "messageId"), phase, fusion);
             }
         }
     }

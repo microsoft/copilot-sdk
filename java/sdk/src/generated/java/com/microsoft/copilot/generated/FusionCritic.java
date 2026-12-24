@@ -103,9 +103,7 @@ public record FusionCritic(
          * @since 2.0.0
          */
         public FusionCritic build() {
-            if (phaseId == null) throw new IllegalStateException("Missing required property: phaseId");
-            if (model == null) throw new IllegalStateException("Missing required property: model");
-            return new FusionCritic(phaseId, model, reasoningEffort);
+            return new FusionCritic(WireJson.required(phaseId, "phaseId"), WireJson.required(model, "model"), reasoningEffort);
         }
     }
 }

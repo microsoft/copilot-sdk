@@ -80,8 +80,7 @@ record SecretsFilterForHostParams(
          * @since 2.0.0
          */
         public SecretsFilterForHostParams build() {
-            if (text == null) throw new IllegalStateException("Missing required property: text");
-            return new SecretsFilterForHostParams(text, format);
+            return new SecretsFilterForHostParams(WireJson.required(text, "text"), format);
         }
     }
 }

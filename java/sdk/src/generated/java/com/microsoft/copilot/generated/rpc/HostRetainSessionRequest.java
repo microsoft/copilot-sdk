@@ -70,8 +70,7 @@ record HostRetainSessionRequest(
          * @since 2.0.0
          */
         public HostRetainSessionRequest build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new HostRetainSessionRequest(sessionId);
+            return new HostRetainSessionRequest(WireJson.required(sessionId, "sessionId"));
         }
     }
 }

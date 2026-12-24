@@ -161,15 +161,9 @@ public record PluginInstallationSource(
          * @since 2.0.0
          */
         public PluginInstallationSource build() {
-            if (resourceId == null) throw new IllegalStateException("Missing required property: resourceId");
-            if (catalogRevisionId == null) throw new IllegalStateException("Missing required property: catalogRevisionId");
-            if (repositoryId == null) throw new IllegalStateException("Missing required property: repositoryId");
-            if (repository == null) throw new IllegalStateException("Missing required property: repository");
-            if (revision == null) throw new IllegalStateException("Missing required property: revision");
-            if (root == null) throw new IllegalStateException("Missing required property: root");
-            if (descriptorDigest == null) throw new IllegalStateException("Missing required property: descriptorDigest");
-            if (bundleDigest == null) throw new IllegalStateException("Missing required property: bundleDigest");
-            return new PluginInstallationSource(resourceId, catalogRevisionId, repositoryId, repository, revision, root, descriptorDigest, bundleDigest);
+            return new PluginInstallationSource(WireJson.required(resourceId, "resourceId"), WireJson.required(catalogRevisionId, "catalogRevisionId"),
+                    WireJson.required(repositoryId, "repositoryId"), WireJson.required(repository, "repository"), WireJson.required(revision, "revision"), WireJson.required(root, "root"),
+                    WireJson.required(descriptorDigest, "descriptorDigest"), WireJson.required(bundleDigest, "bundleDigest"));
         }
     }
 }

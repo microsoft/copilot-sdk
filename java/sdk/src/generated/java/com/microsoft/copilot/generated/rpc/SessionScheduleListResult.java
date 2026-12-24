@@ -67,8 +67,7 @@ public record SessionScheduleListResult(
          * @since 2.0.0
          */
         public SessionScheduleListResult build() {
-            if (entries == null) throw new IllegalStateException("Missing required property: entries");
-            return new SessionScheduleListResult(entries);
+            return new SessionScheduleListResult(WireJson.required(entries, "entries"));
         }
     }
 }

@@ -68,9 +68,8 @@ public final class AgentsCreateFileResultError extends AgentsCreateFileResult {
          * @since 2.0.0
          */
         public AgentsCreateFileResultError build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             AgentsCreateFileResultError instance = new AgentsCreateFileResultError();
-            instance.setMessage(message);
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

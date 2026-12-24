@@ -304,9 +304,8 @@ only when `session.permissions.getCapabilities()` reports `boundTargets`. */
          * @since 2.0.0
          */
         public ProtocolExternalToolDefinition build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            return new ProtocolExternalToolDefinition(name, description, title, parameters, overridesBuiltInTool, onlyOverridesBuiltInTool, skipPermission, hasHandler, defer, exposure, isTerminal, idempotent, metadata, namespace, targetBinding);
+            return new ProtocolExternalToolDefinition(WireJson.required(name, "name"), WireJson.required(description, "description"), title, parameters, overridesBuiltInTool,
+                    onlyOverridesBuiltInTool, skipPermission, hasHandler, defer, exposure, isTerminal, idempotent, metadata, namespace, targetBinding);
         }
     }
 }

@@ -64,8 +64,7 @@ record AhpConnectionReadEventsResult(
          * @since 2.0.0
          */
         public AhpConnectionReadEventsResult build() {
-            if (events == null) throw new IllegalStateException("Missing required property: events");
-            return new AhpConnectionReadEventsResult(events);
+            return new AhpConnectionReadEventsResult(WireJson.required(events, "events"));
         }
     }
 }

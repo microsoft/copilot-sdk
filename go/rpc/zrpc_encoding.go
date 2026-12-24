@@ -1007,158 +1007,6 @@ func (r *AhpSessionLeaseRequest) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func unmarshalProtocolMarkerSectionOverride(data []byte) (ProtocolMarkerSectionOverride, error) {
-	if string(data) == "null" {
-		return nil, nil
-	}
-	type rawUnion struct {
-		Action ProtocolMarkerSectionOverrideAction `json:"action"`
-	}
-	var raw rawUnion
-	if err := json.Unmarshal(data, &raw); err != nil {
-		return nil, err
-	}
-
-	switch raw.Action {
-	case ProtocolMarkerSectionOverrideActionPreserve:
-		return unmarshalRpcUnionVariant[ProtocolMarkerSectionOverride](data, &ProtocolMarkerSectionOverridePreserve{})
-	case ProtocolMarkerSectionOverrideActionTransform:
-		return unmarshalRpcUnionVariant[ProtocolMarkerSectionOverride](data, &ProtocolMarkerSectionOverrideTransform{})
-	default:
-		return &RawProtocolMarkerSectionOverrideData{Discriminator: raw.Action, Raw: data}, nil
-	}
-}
-
-func (r RawProtocolMarkerSectionOverrideData) MarshalJSON() ([]byte, error) {
-	return marshalRawRpcUnion(r.Raw, "action", r.Discriminator)
-}
-
-func (r ProtocolMarkerSectionOverridePreserve) MarshalJSON() ([]byte, error) {
-	type alias ProtocolMarkerSectionOverridePreserve
-	return json.Marshal(struct {
-		Action ProtocolMarkerSectionOverrideAction `json:"action"`
-		alias
-	}{
-		Action: r.Action(),
-		alias:  alias(r),
-	})
-}
-
-func (r ProtocolMarkerSectionOverrideTransform) MarshalJSON() ([]byte, error) {
-	type alias ProtocolMarkerSectionOverrideTransform
-	return json.Marshal(struct {
-		Action ProtocolMarkerSectionOverrideAction `json:"action"`
-		alias
-	}{
-		Action: r.Action(),
-		alias:  alias(r),
-	})
-}
-
-func matchesProtocolSectionOverrideProtocolStaticSectionOverride(data []byte) bool {
-	var rawObject map[string]json.RawMessage
-	if err := json.Unmarshal(data, &rawObject); err != nil {
-		return false
-	}
-	if _, ok := rawObject["action"]; !ok {
-		return false
-	}
-	for key := range rawObject {
-		switch key {
-		case "action", "content":
-		default:
-			return false
-		}
-	}
-	if rawAction, ok := rawObject["action"]; ok {
-		var rawActionString string
-		if err := json.Unmarshal(rawAction, &rawActionString); err != nil {
-			return false
-		}
-		switch rawActionString {
-		case "append", "prepend", "remove", "replace":
-		default:
-			return false
-		}
-	}
-	return true
-}
-
-func (r ProtocolSectionOverride) MarshalJSON() ([]byte, error) {
-	if r.ProtocolMarkerSectionOverride != nil {
-		return json.Marshal(r.ProtocolMarkerSectionOverride)
-	}
-	if r.ProtocolStaticSectionOverride != nil {
-		return json.Marshal(r.ProtocolStaticSectionOverride)
-	}
-	return []byte("null"), nil
-}
-
-func (r *ProtocolSectionOverride) UnmarshalJSON(data []byte) error {
-	if string(data) == "null" {
-		*r = ProtocolSectionOverride{}
-		return nil
-	}
-	if matchesProtocolSectionOverrideProtocolStaticSectionOverride(data) {
-		var value ProtocolStaticSectionOverride
-		if err := json.Unmarshal(data, &value); err != nil {
-			return err
-		}
-		*r = ProtocolSectionOverride{ProtocolStaticSectionOverride: &value}
-		return nil
-	}
-	{
-		value, err := unmarshalProtocolMarkerSectionOverride(data)
-		if err == nil {
-			*r = ProtocolSectionOverride{ProtocolMarkerSectionOverride: value}
-			return nil
-		}
-	}
-	return errors.New("data did not match any union variant for ProtocolSectionOverride")
-}
-
-func (r *ProviderModelConfig) UnmarshalJSON(data []byte) error {
-	type wire ProviderModelConfig
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	if err := decoder.Decode((*wire)(r)); err != nil {
-		return err
-	}
-	for key, value := range r.Metadata {
-		r.Metadata[key] = compatibleMetadataNumbers(value)
-	}
-	return nil
-}
-
-// Keep existing float64 access unless encoding it would change the saved number.
-func compatibleMetadataNumbers(value any) any {
-	switch v := value.(type) {
-	case json.Number:
-		number, err := v.Float64()
-		if err != nil {
-			return v
-		}
-		encoded, err := json.Marshal(number)
-		if err != nil {
-			return v
-		}
-		original, originalOK := new(big.Rat).SetString(string(v))
-		roundTrip, roundTripOK := new(big.Rat).SetString(string(encoded))
-		if originalOK && roundTripOK && original.Cmp(roundTrip) == 0 {
-			return number
-		}
-	case map[string]any:
-		for key, item := range v {
-			v[key] = compatibleMetadataNumbers(item)
-		}
-	case []any:
-		for index, item := range v {
-			v[index] = compatibleMetadataNumbers(item)
-		}
-	}
-	return value
-}
-
 func unmarshalAttachment(data []byte) (Attachment, error) {
 	if string(data) == "null" {
 		return nil, nil
@@ -1908,6 +1756,158 @@ func (r *AuthorityGrant) UnmarshalJSON(data []byte) error {
 		r.Matcher = value
 	}
 	return nil
+}
+
+func unmarshalProtocolMarkerSectionOverride(data []byte) (ProtocolMarkerSectionOverride, error) {
+	if string(data) == "null" {
+		return nil, nil
+	}
+	type rawUnion struct {
+		Action ProtocolMarkerSectionOverrideAction `json:"action"`
+	}
+	var raw rawUnion
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return nil, err
+	}
+
+	switch raw.Action {
+	case ProtocolMarkerSectionOverrideActionPreserve:
+		return unmarshalRpcUnionVariant[ProtocolMarkerSectionOverride](data, &ProtocolMarkerSectionOverridePreserve{})
+	case ProtocolMarkerSectionOverrideActionTransform:
+		return unmarshalRpcUnionVariant[ProtocolMarkerSectionOverride](data, &ProtocolMarkerSectionOverrideTransform{})
+	default:
+		return &RawProtocolMarkerSectionOverrideData{Discriminator: raw.Action, Raw: data}, nil
+	}
+}
+
+func (r RawProtocolMarkerSectionOverrideData) MarshalJSON() ([]byte, error) {
+	return marshalRawRpcUnion(r.Raw, "action", r.Discriminator)
+}
+
+func (r ProtocolMarkerSectionOverridePreserve) MarshalJSON() ([]byte, error) {
+	type alias ProtocolMarkerSectionOverridePreserve
+	return json.Marshal(struct {
+		Action ProtocolMarkerSectionOverrideAction `json:"action"`
+		alias
+	}{
+		Action: r.Action(),
+		alias:  alias(r),
+	})
+}
+
+func (r ProtocolMarkerSectionOverrideTransform) MarshalJSON() ([]byte, error) {
+	type alias ProtocolMarkerSectionOverrideTransform
+	return json.Marshal(struct {
+		Action ProtocolMarkerSectionOverrideAction `json:"action"`
+		alias
+	}{
+		Action: r.Action(),
+		alias:  alias(r),
+	})
+}
+
+func matchesProtocolSectionOverrideProtocolStaticSectionOverride(data []byte) bool {
+	var rawObject map[string]json.RawMessage
+	if err := json.Unmarshal(data, &rawObject); err != nil {
+		return false
+	}
+	if _, ok := rawObject["action"]; !ok {
+		return false
+	}
+	for key := range rawObject {
+		switch key {
+		case "action", "content":
+		default:
+			return false
+		}
+	}
+	if rawAction, ok := rawObject["action"]; ok {
+		var rawActionString string
+		if err := json.Unmarshal(rawAction, &rawActionString); err != nil {
+			return false
+		}
+		switch rawActionString {
+		case "append", "prepend", "remove", "replace":
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+func (r ProtocolSectionOverride) MarshalJSON() ([]byte, error) {
+	if r.ProtocolMarkerSectionOverride != nil {
+		return json.Marshal(r.ProtocolMarkerSectionOverride)
+	}
+	if r.ProtocolStaticSectionOverride != nil {
+		return json.Marshal(r.ProtocolStaticSectionOverride)
+	}
+	return []byte("null"), nil
+}
+
+func (r *ProtocolSectionOverride) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*r = ProtocolSectionOverride{}
+		return nil
+	}
+	if matchesProtocolSectionOverrideProtocolStaticSectionOverride(data) {
+		var value ProtocolStaticSectionOverride
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		*r = ProtocolSectionOverride{ProtocolStaticSectionOverride: &value}
+		return nil
+	}
+	{
+		value, err := unmarshalProtocolMarkerSectionOverride(data)
+		if err == nil {
+			*r = ProtocolSectionOverride{ProtocolMarkerSectionOverride: value}
+			return nil
+		}
+	}
+	return errors.New("data did not match any union variant for ProtocolSectionOverride")
+}
+
+func (r *ProviderModelConfig) UnmarshalJSON(data []byte) error {
+	type wire ProviderModelConfig
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.UseNumber()
+	if err := decoder.Decode((*wire)(r)); err != nil {
+		return err
+	}
+	for key, value := range r.Metadata {
+		r.Metadata[key] = compatibleMetadataNumbers(value)
+	}
+	return nil
+}
+
+// Keep existing float64 access unless encoding it would change the saved number.
+func compatibleMetadataNumbers(value any) any {
+	switch v := value.(type) {
+	case json.Number:
+		number, err := v.Float64()
+		if err != nil {
+			return v
+		}
+		encoded, err := json.Marshal(number)
+		if err != nil {
+			return v
+		}
+		original, originalOK := new(big.Rat).SetString(string(v))
+		roundTrip, roundTripOK := new(big.Rat).SetString(string(encoded))
+		if originalOK && roundTripOK && original.Cmp(roundTrip) == 0 {
+			return number
+		}
+	case map[string]any:
+		for key, item := range v {
+			v[key] = compatibleMetadataNumbers(item)
+		}
+	case []any:
+		for index, item := range v {
+			v[index] = compatibleMetadataNumbers(item)
+		}
+	}
+	return value
 }
 
 func unmarshalBuiltinToolSafeForTelemetry(data []byte) (BuiltinToolSafeForTelemetry, error) {

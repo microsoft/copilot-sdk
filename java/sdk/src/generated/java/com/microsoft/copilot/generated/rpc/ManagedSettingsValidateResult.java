@@ -104,11 +104,9 @@ public record ManagedSettingsValidateResult(
          * @since 2.0.0
          */
         public ManagedSettingsValidateResult build() {
-            if (valid == null) throw new IllegalStateException("Missing required property: valid");
-            if (diagnostics == null) throw new IllegalStateException("Missing required property: diagnostics");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && settings == null) $explicitNulls.add("settings");
-            return new ManagedSettingsValidateResult(valid, settings, diagnostics, $explicitNulls);
+            return new ManagedSettingsValidateResult(WireJson.required(valid, "valid"), settings, WireJson.required(diagnostics, "diagnostics"), $explicitNulls);
         }
     }
 

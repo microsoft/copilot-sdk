@@ -196,19 +196,13 @@ final class GitHubReleaseSnapshotResultSuccess extends GitHubReleaseSnapshotResu
          * @since 2.0.0
          */
         public GitHubReleaseSnapshotResultSuccess build() {
-            if (updateChannel == null) throw new IllegalStateException("Missing required property: updateChannel");
-            if (lookupDurationMs == null) throw new IllegalStateException("Missing required property: lookupDurationMs");
-            if (latestStableReleases == null) throw new IllegalStateException("Missing required property: latestStableReleases");
-            if (prereleasesNewerThanLatestStable == null) throw new IllegalStateException("Missing required property: prereleasesNewerThanLatestStable");
-            if (runningVersion == null) throw new IllegalStateException("Missing required property: runningVersion");
-            if (eligible == null) throw new IllegalStateException("Missing required property: eligible");
             GitHubReleaseSnapshotResultSuccess instance = new GitHubReleaseSnapshotResultSuccess();
-            instance.setUpdateChannel(updateChannel);
-            instance.setLookupDurationMs(lookupDurationMs);
-            instance.setLatestStableReleases(latestStableReleases);
-            instance.setPrereleasesNewerThanLatestStable(prereleasesNewerThanLatestStable);
-            instance.setRunningVersion(runningVersion);
-            instance.setEligible(eligible);
+            instance.setUpdateChannel(WireJson.required(updateChannel, "updateChannel"));
+            instance.setLookupDurationMs(WireJson.required(lookupDurationMs, "lookupDurationMs"));
+            instance.setLatestStableReleases(WireJson.required(latestStableReleases, "latestStableReleases"));
+            instance.setPrereleasesNewerThanLatestStable(WireJson.required(prereleasesNewerThanLatestStable, "prereleasesNewerThanLatestStable"));
+            instance.setRunningVersion(WireJson.required(runningVersion, "runningVersion"));
+            instance.setEligible(WireJson.required(eligible, "eligible"));
             instance.setAutomaticUpdateCandidate(automaticUpdateCandidate);
             return instance;
         }

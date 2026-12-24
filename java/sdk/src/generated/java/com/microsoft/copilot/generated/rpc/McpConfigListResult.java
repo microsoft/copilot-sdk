@@ -68,8 +68,7 @@ public record McpConfigListResult(
          * @since 2.0.0
          */
         public McpConfigListResult build() {
-            if (servers == null) throw new IllegalStateException("Missing required property: servers");
-            return new McpConfigListResult(servers);
+            return new McpConfigListResult(WireJson.required(servers, "servers"));
         }
     }
 }

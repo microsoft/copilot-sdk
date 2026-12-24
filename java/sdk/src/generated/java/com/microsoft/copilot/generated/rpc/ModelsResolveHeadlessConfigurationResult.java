@@ -176,9 +176,8 @@ record ModelsResolveHeadlessConfigurationResult(
          * @since 2.0.0
          */
         public ModelsResolveHeadlessConfigurationResult build() {
-            if (effectiveModel == null) throw new IllegalStateException("Missing required property: effectiveModel");
-            if (messages == null) throw new IllegalStateException("Missing required property: messages");
-            return new ModelsResolveHeadlessConfigurationResult(effectiveModel, switchModel, reasoningEffort, fatalError, messages, planModel, planReasoningEffort, planContextTier);
+            return new ModelsResolveHeadlessConfigurationResult(WireJson.required(effectiveModel, "effectiveModel"), switchModel, reasoningEffort, fatalError, WireJson.required(messages, "messages"),
+                    planModel, planReasoningEffort, planContextTier);
         }
     }
 }

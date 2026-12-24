@@ -100,11 +100,10 @@ record GitDetectRemoteHostsParams(
          * @since 2.0.0
          */
         public GitDetectRemoteHostsParams build() {
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && fromRoot == null) $explicitNulls.add("fromRoot");
             if ($presence2 && found == null) $explicitNulls.add("found");
-            return new GitDetectRemoteHostsParams(cwd, fromRoot, found, $explicitNulls);
+            return new GitDetectRemoteHostsParams(WireJson.required(cwd, "cwd"), fromRoot, found, $explicitNulls);
         }
     }
 

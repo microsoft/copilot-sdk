@@ -68,9 +68,8 @@ public final class HistoryImportConversationEventToolExecutionStart extends Hist
          * @since 2.0.0
          */
         public HistoryImportConversationEventToolExecutionStart build() {
-            if (data == null) throw new IllegalStateException("Missing required property: data");
             HistoryImportConversationEventToolExecutionStart instance = new HistoryImportConversationEventToolExecutionStart();
-            instance.setData(data);
+            instance.setData(WireJson.required(data, "data"));
             return instance;
         }
     }

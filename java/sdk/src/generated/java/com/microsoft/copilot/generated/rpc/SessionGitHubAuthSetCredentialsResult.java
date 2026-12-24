@@ -80,8 +80,7 @@ public record SessionGitHubAuthSetCredentialsResult(
          * @since 2.0.0
          */
         public SessionGitHubAuthSetCredentialsResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new SessionGitHubAuthSetCredentialsResult(success, copilotUserResolved);
+            return new SessionGitHubAuthSetCredentialsResult(WireJson.required(success, "success"), copilotUserResolved);
         }
     }
 }

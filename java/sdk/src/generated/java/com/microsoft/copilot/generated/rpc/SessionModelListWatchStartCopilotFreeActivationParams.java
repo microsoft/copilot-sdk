@@ -84,8 +84,7 @@ record SessionModelListWatchStartCopilotFreeActivationParams(
          * @since 2.0.0
          */
         public SessionModelListWatchStartCopilotFreeActivationParams build() {
-            if (watchId == null) throw new IllegalStateException("Missing required property: watchId");
-            return new SessionModelListWatchStartCopilotFreeActivationParams(sessionId, watchId);
+            return new SessionModelListWatchStartCopilotFreeActivationParams(sessionId, WireJson.required(watchId, "watchId"));
         }
     }
 }

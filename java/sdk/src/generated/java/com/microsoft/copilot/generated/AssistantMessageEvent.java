@@ -419,9 +419,9 @@ public final class AssistantMessageEvent extends SessionEvent {
              * @since 2.0.0
              */
             public AssistantMessageEventData build() {
-                if (messageId == null) throw new IllegalStateException("Missing required property: messageId");
-                if (content == null) throw new IllegalStateException("Missing required property: content");
-                return new AssistantMessageEventData(messageId, originatingMessageId, model, providerId, content, toolRequests, reasoningOpaque, reasoningText, reasoningWireField, encryptedContent, phase, chunkIndex, chunkCount, outputTokens, interactionId, requestId, clientRequestId, serviceRequestId, rte, apiCallId, serverTools, reasoningBlocks, turnId, citations, fusion);
+                return new AssistantMessageEventData(WireJson.required(messageId, "messageId"), originatingMessageId, model, providerId, WireJson.required(content, "content"), toolRequests,
+                        reasoningOpaque, reasoningText, reasoningWireField, encryptedContent, phase, chunkIndex, chunkCount, outputTokens, interactionId, requestId, clientRequestId, serviceRequestId,
+                        rte, apiCallId, serverTools, reasoningBlocks, turnId, citations, fusion);
             }
         }
     }

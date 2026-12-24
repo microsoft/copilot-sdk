@@ -104,10 +104,8 @@ public final class SessionLimitsExhaustedRequestedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionLimitsExhaustedRequestedEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                if (usedAiCredits == null) throw new IllegalStateException("Missing required property: usedAiCredits");
-                if (maxAiCredits == null) throw new IllegalStateException("Missing required property: maxAiCredits");
-                return new SessionLimitsExhaustedRequestedEventData(requestId, usedAiCredits, maxAiCredits);
+                return new SessionLimitsExhaustedRequestedEventData(WireJson.required(requestId, "requestId"), WireJson.required(usedAiCredits, "usedAiCredits"),
+                        WireJson.required(maxAiCredits, "maxAiCredits"));
             }
         }
     }

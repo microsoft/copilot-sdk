@@ -81,10 +81,9 @@ record GlobalStateDiagnosticsResult(
          * @since 2.0.0
          */
         public GlobalStateDiagnosticsResult build() {
-            if (hasState == null) throw new IllegalStateException("Missing required property: hasState");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && unreadablePath == null) $explicitNulls.add("unreadablePath");
-            return new GlobalStateDiagnosticsResult(hasState, unreadablePath, $explicitNulls);
+            return new GlobalStateDiagnosticsResult(WireJson.required(hasState, "hasState"), unreadablePath, $explicitNulls);
         }
     }
 

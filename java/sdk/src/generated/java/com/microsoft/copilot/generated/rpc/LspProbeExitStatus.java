@@ -97,9 +97,7 @@ public record LspProbeExitStatus(
          * @since 2.0.0
          */
         public LspProbeExitStatus build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: code");
-            if (!$presence1) throw new IllegalStateException("Missing required property: signal");
-            return new LspProbeExitStatus(code, signal, error);
+            return new LspProbeExitStatus(WireJson.required(code, "code", $presence0), WireJson.required(signal, "signal", $presence1), error);
         }
     }
 }

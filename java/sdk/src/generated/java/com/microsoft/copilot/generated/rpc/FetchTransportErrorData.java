@@ -115,10 +115,8 @@ public record FetchTransportErrorData(
          * @since 2.0.0
          */
         public FetchTransportErrorData build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (permanentRequestFailure == null) throw new IllegalStateException("Missing required property: permanentRequestFailure");
-            if (networkError == null) throw new IllegalStateException("Missing required property: networkError");
-            return new FetchTransportErrorData(kind, code, permanentRequestFailure, networkError);
+            return new FetchTransportErrorData(WireJson.required(kind, "kind"), code, WireJson.required(permanentRequestFailure, "permanentRequestFailure"),
+                    WireJson.required(networkError, "networkError"));
         }
     }
 }

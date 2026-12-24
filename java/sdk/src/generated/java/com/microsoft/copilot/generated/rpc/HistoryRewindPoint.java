@@ -175,16 +175,9 @@ public record HistoryRewindPoint(
          * @since 2.0.0
          */
         public HistoryRewindPoint build() {
-            if (eventId == null) throw new IllegalStateException("Missing required property: eventId");
-            if (userMessage == null) throw new IllegalStateException("Missing required property: userMessage");
-            if (timestamp == null) throw new IllegalStateException("Missing required property: timestamp");
-            if (canRestoreFiles == null) throw new IllegalStateException("Missing required property: canRestoreFiles");
-            if (fileCount == null) throw new IllegalStateException("Missing required property: fileCount");
-            if (turnChangedFiles == null) throw new IllegalStateException("Missing required property: turnChangedFiles");
-            if (linesAdded == null) throw new IllegalStateException("Missing required property: linesAdded");
-            if (linesRemoved == null) throw new IllegalStateException("Missing required property: linesRemoved");
-            if (isAutopilotContinuation == null) throw new IllegalStateException("Missing required property: isAutopilotContinuation");
-            return new HistoryRewindPoint(eventId, userMessage, timestamp, canRestoreFiles, fileCount, turnChangedFiles, linesAdded, linesRemoved, isAutopilotContinuation);
+            return new HistoryRewindPoint(WireJson.required(eventId, "eventId"), WireJson.required(userMessage, "userMessage"), WireJson.required(timestamp, "timestamp"),
+                    WireJson.required(canRestoreFiles, "canRestoreFiles"), WireJson.required(fileCount, "fileCount"), WireJson.required(turnChangedFiles, "turnChangedFiles"),
+                    WireJson.required(linesAdded, "linesAdded"), WireJson.required(linesRemoved, "linesRemoved"), WireJson.required(isAutopilotContinuation, "isAutopilotContinuation"));
         }
     }
 }

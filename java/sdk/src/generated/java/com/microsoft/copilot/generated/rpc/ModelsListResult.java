@@ -112,8 +112,7 @@ when CAPI returned Auto metadata; same shape and semantics as `SessionModelList.
          * @since 2.0.0
          */
         public ModelsListResult build() {
-            if (models == null) throw new IllegalStateException("Missing required property: models");
-            return new ModelsListResult(models, auto, imageModels, decisionModels);
+            return new ModelsListResult(WireJson.required(models, "models"), auto, imageModels, decisionModels);
         }
     }
 }

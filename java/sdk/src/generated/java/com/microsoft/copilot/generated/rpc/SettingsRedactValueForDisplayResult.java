@@ -66,8 +66,7 @@ record SettingsRedactValueForDisplayResult(
          * @since 2.0.0
          */
         public SettingsRedactValueForDisplayResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: value");
-            return new SettingsRedactValueForDisplayResult(value);
+            return new SettingsRedactValueForDisplayResult(WireJson.required(value, "value", $presence0));
         }
     }
 }

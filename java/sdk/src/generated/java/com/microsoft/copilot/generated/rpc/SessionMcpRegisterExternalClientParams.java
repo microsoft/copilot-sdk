@@ -122,11 +122,8 @@ record SessionMcpRegisterExternalClientParams(
          * @since 2.0.0
          */
         public SessionMcpRegisterExternalClientParams build() {
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-            if (client == null) throw new IllegalStateException("Missing required property: client");
-            if (transport == null) throw new IllegalStateException("Missing required property: transport");
-            if (config == null) throw new IllegalStateException("Missing required property: config");
-            return new SessionMcpRegisterExternalClientParams(sessionId, serverName, client, transport, config);
+            return new SessionMcpRegisterExternalClientParams(sessionId, WireJson.required(serverName, "serverName"), WireJson.required(client, "client"), WireJson.required(transport, "transport"),
+                    WireJson.required(config, "config"));
         }
     }
 }

@@ -84,8 +84,7 @@ record SessionCanvasProviderUnregisterParams(
          * @since 2.0.0
          */
         public SessionCanvasProviderUnregisterParams build() {
-            if (connectionId == null) throw new IllegalStateException("Missing required property: connectionId");
-            return new SessionCanvasProviderUnregisterParams(sessionId, connectionId);
+            return new SessionCanvasProviderUnregisterParams(sessionId, WireJson.required(connectionId, "connectionId"));
         }
     }
 }

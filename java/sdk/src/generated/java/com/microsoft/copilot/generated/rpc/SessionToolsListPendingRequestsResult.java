@@ -67,8 +67,7 @@ public record SessionToolsListPendingRequestsResult(
          * @since 2.0.0
          */
         public SessionToolsListPendingRequestsResult build() {
-            if (items == null) throw new IllegalStateException("Missing required property: items");
-            return new SessionToolsListPendingRequestsResult(items);
+            return new SessionToolsListPendingRequestsResult(WireJson.required(items, "items"));
         }
     }
 }

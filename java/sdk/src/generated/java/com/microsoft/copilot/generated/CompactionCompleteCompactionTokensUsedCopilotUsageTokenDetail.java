@@ -119,11 +119,8 @@ public record CompactionCompleteCompactionTokensUsedCopilotUsageTokenDetail(
          * @since 2.0.0
          */
         public CompactionCompleteCompactionTokensUsedCopilotUsageTokenDetail build() {
-            if (batchSize == null) throw new IllegalStateException("Missing required property: batchSize");
-            if (costPerBatch == null) throw new IllegalStateException("Missing required property: costPerBatch");
-            if (tokenCount == null) throw new IllegalStateException("Missing required property: tokenCount");
-            if (tokenType == null) throw new IllegalStateException("Missing required property: tokenType");
-            return new CompactionCompleteCompactionTokensUsedCopilotUsageTokenDetail(batchSize, costPerBatch, model, tokenCount, tokenType);
+            return new CompactionCompleteCompactionTokensUsedCopilotUsageTokenDetail(WireJson.required(batchSize, "batchSize"), WireJson.required(costPerBatch, "costPerBatch"), model,
+                    WireJson.required(tokenCount, "tokenCount"), WireJson.required(tokenType, "tokenType"));
         }
     }
 }

@@ -84,9 +84,7 @@ public record HostPublishSessionParams(
          * @since 2.0.0
          */
         public HostPublishSessionParams build() {
-            if (hostId == null) throw new IllegalStateException("Missing required property: hostId");
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new HostPublishSessionParams(hostId, sessionId);
+            return new HostPublishSessionParams(WireJson.required(hostId, "hostId"), WireJson.required(sessionId, "sessionId"));
         }
     }
 }

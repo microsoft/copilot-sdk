@@ -64,8 +64,7 @@ record FeatureFlagsMetadataResult(
          * @since 2.0.0
          */
         public FeatureFlagsMetadataResult build() {
-            if (flags == null) throw new IllegalStateException("Missing required property: flags");
-            return new FeatureFlagsMetadataResult(flags);
+            return new FeatureFlagsMetadataResult(WireJson.required(flags, "flags"));
         }
     }
 }

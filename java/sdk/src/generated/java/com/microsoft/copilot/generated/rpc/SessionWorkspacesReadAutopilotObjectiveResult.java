@@ -72,8 +72,7 @@ public record SessionWorkspacesReadAutopilotObjectiveResult(
          * @since 2.0.0
          */
         public SessionWorkspacesReadAutopilotObjectiveResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: content");
-            return new SessionWorkspacesReadAutopilotObjectiveResult(content);
+            return new SessionWorkspacesReadAutopilotObjectiveResult(WireJson.required(content, "content", $presence0));
         }
     }
 }

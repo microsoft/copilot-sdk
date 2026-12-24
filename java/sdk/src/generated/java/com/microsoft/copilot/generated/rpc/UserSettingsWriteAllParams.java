@@ -69,8 +69,7 @@ record UserSettingsWriteAllParams(
          * @since 2.0.0
          */
         public UserSettingsWriteAllParams build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: settings");
-            return new UserSettingsWriteAllParams(settings);
+            return new UserSettingsWriteAllParams(WireJson.required(settings, "settings", $presence0));
         }
     }
 }

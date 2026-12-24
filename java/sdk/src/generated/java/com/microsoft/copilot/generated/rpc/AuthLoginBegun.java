@@ -85,9 +85,7 @@ record AuthLoginBegun(
          * @since 2.0.0
          */
         public AuthLoginBegun build() {
-            if (flowId == null) throw new IllegalStateException("Missing required property: flowId");
-            if (step == null) throw new IllegalStateException("Missing required property: step");
-            return new AuthLoginBegun(flowId, step);
+            return new AuthLoginBegun(WireJson.required(flowId, "flowId"), WireJson.required(step, "step"));
         }
     }
 }

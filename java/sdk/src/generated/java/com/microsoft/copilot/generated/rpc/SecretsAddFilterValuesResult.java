@@ -66,8 +66,7 @@ public record SecretsAddFilterValuesResult(
          * @since 2.0.0
          */
         public SecretsAddFilterValuesResult build() {
-            if (ok == null) throw new IllegalStateException("Missing required property: ok");
-            return new SecretsAddFilterValuesResult(ok);
+            return new SecretsAddFilterValuesResult(WireJson.required(ok, "ok"));
         }
     }
 }

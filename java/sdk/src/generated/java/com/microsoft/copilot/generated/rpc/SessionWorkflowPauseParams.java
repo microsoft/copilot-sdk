@@ -84,8 +84,7 @@ public record SessionWorkflowPauseParams(
          * @since 2.0.0
          */
         public SessionWorkflowPauseParams build() {
-            if (runId == null) throw new IllegalStateException("Missing required property: runId");
-            return new SessionWorkflowPauseParams(sessionId, runId);
+            return new SessionWorkflowPauseParams(sessionId, WireJson.required(runId, "runId"));
         }
     }
 }

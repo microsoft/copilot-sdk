@@ -69,8 +69,7 @@ public record SessionWorkspacesWriteAutopilotObjectiveResult(
          * @since 2.0.0
          */
         public SessionWorkspacesWriteAutopilotObjectiveResult build() {
-            if (operation == null) throw new IllegalStateException("Missing required property: operation");
-            return new SessionWorkspacesWriteAutopilotObjectiveResult(operation);
+            return new SessionWorkspacesWriteAutopilotObjectiveResult(WireJson.required(operation, "operation"));
         }
     }
 }

@@ -92,9 +92,7 @@ public record ModelPickerSettingsContext(
          * @since 2.0.0
          */
         public ModelPickerSettingsContext build() {
-            if (homeDirectory == null) throw new IllegalStateException("Missing required property: homeDirectory");
-            if (environment == null) throw new IllegalStateException("Missing required property: environment");
-            return new ModelPickerSettingsContext(configDir, homeDirectory, environment);
+            return new ModelPickerSettingsContext(configDir, WireJson.required(homeDirectory, "homeDirectory"), WireJson.required(environment, "environment"));
         }
     }
 }

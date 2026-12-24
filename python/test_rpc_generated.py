@@ -287,19 +287,115 @@ def test_internal_logging_types_stay_outside_rpc_aggregate():
 
 
 @pytest.mark.parametrize(
-    ("field", "wire_name", "value"),
+    ("field", "wire_name", "value", "expected"),
     [
-        ("session_mcp_get_third_party_policy_result", "SessionMcpGetThirdPartyPolicyResult", False),
-        ("extensions_begin_process_shutdown_result", "ExtensionsBeginProcessShutdownResult", 0),
-        ("models_host_auto_availability_result", "ModelsHostAutoAvailabilityResult", False),
+        (
+            "session_mcp_get_third_party_policy_result",
+            "SessionMcpGetThirdPartyPolicyResult",
+            False,
+            False,
+        ),
+        ("extensions_begin_process_shutdown_result", "ExtensionsBeginProcessShutdownResult", 0, 0),
+        ("models_host_auto_availability_result", "ModelsHostAutoAvailabilityResult", False, False),
         (
             "session_model_is_auto_available_for_picker_result",
             "SessionModelIsAutoAvailableForPickerResult",
             True,
+            True,
+        ),
+        (
+            "model_selection_snapshot",
+            "ModelSelectionSnapshot",
+            generated_rpc._ModelSelectionSnapshot([], "model"),
+            {"catalog": [], "modelId": "model"},
+        ),
+        (
+            "model_get_selection_policy_request",
+            "ModelGetSelectionPolicyRequest",
+            generated_rpc._ModelGetSelectionPolicyRequest(),
+            {},
+        ),
+        (
+            "session_model_get_selection_policy_request",
+            "SessionModelGetSelectionPolicyRequest",
+            generated_rpc._ModelGetSelectionPolicyRequest(
+                generated_rpc._ModelSelectionSnapshot([], "m")
+            ),
+            {"snapshot": {"catalog": [], "modelId": "m"}},
+        ),
+        (
+            "provider_context_resolve_request",
+            "ProviderContextResolveRequest",
+            generated_rpc._ProviderContextResolveRequest(False, environment={}),
+            {"isExplicitSource": False, "environment": {}},
+        ),
+        (
+            "provider_context_resolve_result",
+            "ProviderContextResolveResult",
+            generated_rpc._ProviderContextResolveResult(False, [], False, False, []),
+            {
+                "configured": False,
+                "errors": [],
+                "ghesCredentialsIgnoredOfflineOff": False,
+                "isGhes": False,
+                "warnings": [],
+            },
+        ),
+        (
+            "_agent_generated_metadata",
+            "AgentGeneratedMetadata",
+            _AgentGeneratedMetadata("d", "i", "n"),
+            {"description": "d", "instructions": "i", "name": "n"},
+        ),
+        (
+            "_agent_metadata_generation",
+            "AgentMetadataGeneration",
+            generated_rpc._AgentMetadataGeneration("id"),
+            {"generationId": "id"},
+        ),
+        (
+            "_agent_metadata_generation_request",
+            "AgentMetadataGenerationRequest",
+            _AgentMetadataGenerationRequest("id"),
+            {"generationId": "id"},
+        ),
+        (
+            "_agent_metadata_generation_result",
+            "AgentMetadataGenerationResult",
+            generated_rpc._AgentMetadataGenerationResultError("failed"),
+            {"kind": "error", "message": "failed"},
+        ),
+        (
+            "_agent_metadata_generation_result_error",
+            "AgentMetadataGenerationResultError",
+            generated_rpc._AgentMetadataGenerationResultError("failed"),
+            {"kind": "error", "message": "failed"},
+        ),
+        (
+            "_agent_metadata_generation_result_success",
+            "AgentMetadataGenerationResultSuccess",
+            generated_rpc._AgentMetadataGenerationResultSuccess(
+                _AgentGeneratedMetadata("d", "i", "n")
+            ),
+            {"kind": "success", "agent": {"description": "d", "instructions": "i", "name": "n"}},
+        ),
+        (
+            "_agent_metadata_model",
+            "AgentMetadataModel",
+            generated_rpc._AgentMetadataModel("id", "model"),
+            {"id": "id", "name": "model"},
+        ),
+        (
+            "_agent_start_metadata_generation_request",
+            "AgentStartMetadataGenerationRequest",
+            generated_rpc._AgentStartMetadataGenerationRequest(
+                "d", [generated_rpc._AgentMetadataModel("id", "m")]
+            ),
+            {"description": "d", "availableModels": [{"id": "id", "name": "m"}]},
         ),
     ],
 )
-def test_rpc_optional_additions_serialization(monkeypatch, field, wire_name, value):
+def test_rpc_optional_additions_serialization(monkeypatch, field, wire_name, value, expected):
     placeholder = Mock()
     placeholder.to_dict.return_value = None
     for name in (
@@ -328,8 +424,26 @@ def test_rpc_optional_additions_serialization(monkeypatch, field, wire_name, val
     present = RPC(*arguments, **{field: value})
 
     assert getattr(omitted, field) is None
-    assert wire_name not in omitted.to_dict()
-    assert present.to_dict()[wire_name] == value
+    baseline = omitted.to_dict()
+    assert wire_name not in baseline
+    assert present.to_dict() == {**baseline, wire_name: expected}
+
+
+def test_optional_collections_validate_nested_values(monkeypatch):
+    request = generated_rpc._AgentStartMetadataGenerationRequest("d")
+    event = generated_events.AssistantMessageServerTools("provider")
+    assert request.to_dict() == {"description": "d"}
+    assert event.to_dict() == {"provider": "provider"}
+    request.available_models = []
+    event.function_call_namespaces = {"call": ""}
+    assert request.to_dict() == {"description": "d", "availableModels": []}
+    assert event.to_dict() == {"provider": "provider", "functionCallNamespaces": {"call": ""}}
+    monkeypatch.setattr(request, "available_models", [{"id": "id", "name": "m"}])
+    monkeypatch.setattr(event, "function_call_namespaces", {"call": False})
+    with pytest.raises(AssertionError):
+        request.to_dict()
+    with pytest.raises(AssertionError):
+        event.to_dict()
 
 
 def test_rpc_internal_model_list_types_stay_out_of_public_surface():

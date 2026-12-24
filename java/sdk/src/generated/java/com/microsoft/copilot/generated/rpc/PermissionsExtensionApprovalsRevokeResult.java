@@ -69,8 +69,7 @@ public record PermissionsExtensionApprovalsRevokeResult(
          * @since 2.0.0
          */
         public PermissionsExtensionApprovalsRevokeResult build() {
-            if (revoked == null) throw new IllegalStateException("Missing required property: revoked");
-            return new PermissionsExtensionApprovalsRevokeResult(revoked);
+            return new PermissionsExtensionApprovalsRevokeResult(WireJson.required(revoked, "revoked"));
         }
     }
 }

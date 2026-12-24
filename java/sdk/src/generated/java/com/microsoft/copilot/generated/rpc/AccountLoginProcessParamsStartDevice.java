@@ -87,11 +87,9 @@ final class AccountLoginProcessParamsStartDevice extends AccountLoginProcessPara
          * @since 2.0.0
          */
         public AccountLoginProcessParamsStartDevice build() {
-            if (ownerId == null) throw new IllegalStateException("Missing required property: ownerId");
-            if (host == null) throw new IllegalStateException("Missing required property: host");
             AccountLoginProcessParamsStartDevice instance = new AccountLoginProcessParamsStartDevice();
-            instance.setOwnerId(ownerId);
-            instance.setHost(host);
+            instance.setOwnerId(WireJson.required(ownerId, "ownerId"));
+            instance.setHost(WireJson.required(host, "host"));
             return instance;
         }
     }

@@ -63,8 +63,7 @@ record AccountGetHostUrlResult(
          * @since 2.0.0
          */
         public AccountGetHostUrlResult build() {
-            if (url == null) throw new IllegalStateException("Missing required property: url");
-            return new AccountGetHostUrlResult(url);
+            return new AccountGetHostUrlResult(WireJson.required(url, "url"));
         }
     }
 }

@@ -182,12 +182,9 @@ public final class AssistantServiceTierWaitEvent extends SessionEvent {
              * @since 2.0.0
              */
             public AssistantServiceTierWaitEventData build() {
-                if (turnId == null) throw new IllegalStateException("Missing required property: turnId");
-                if (serviceTier == null) throw new IllegalStateException("Missing required property: serviceTier");
-                if (retryAfterSeconds == null) throw new IllegalStateException("Missing required property: retryAfterSeconds");
-                if (remainingBudgetSeconds == null) throw new IllegalStateException("Missing required property: remainingBudgetSeconds");
-                if (attempt == null) throw new IllegalStateException("Missing required property: attempt");
-                return new AssistantServiceTierWaitEventData(turnId, model, serviceTier, retryAfterSeconds, remainingBudgetSeconds, attempt, discardedMessageIds, discardedReasoningIds);
+                return new AssistantServiceTierWaitEventData(WireJson.required(turnId, "turnId"), model, WireJson.required(serviceTier, "serviceTier"),
+                        WireJson.required(retryAfterSeconds, "retryAfterSeconds"), WireJson.required(remainingBudgetSeconds, "remainingBudgetSeconds"), WireJson.required(attempt, "attempt"),
+                        discardedMessageIds, discardedReasoningIds);
             }
         }
     }

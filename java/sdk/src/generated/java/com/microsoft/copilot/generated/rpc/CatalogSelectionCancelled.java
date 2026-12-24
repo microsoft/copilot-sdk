@@ -68,9 +68,8 @@ public final class CatalogSelectionCancelled extends CatalogSelectionResult {
          * @since 2.0.0
          */
         public CatalogSelectionCancelled build() {
-            if (searchId == null) throw new IllegalStateException("Missing required property: searchId");
             CatalogSelectionCancelled instance = new CatalogSelectionCancelled();
-            instance.setSearchId(searchId);
+            instance.setSearchId(WireJson.required(searchId, "searchId"));
             return instance;
         }
     }

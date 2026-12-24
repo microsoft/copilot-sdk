@@ -109,13 +109,10 @@ final class RemoteHostCommandCompleteToolCall extends RemoteHostCommand {
          * @since 2.0.0
          */
         public RemoteHostCommandCompleteToolCall build() {
-            if (turnId == null) throw new IllegalStateException("Missing required property: turnId");
-            if (toolCallId == null) throw new IllegalStateException("Missing required property: toolCallId");
-            if (!$presence2) throw new IllegalStateException("Missing required property: result");
             RemoteHostCommandCompleteToolCall instance = new RemoteHostCommandCompleteToolCall();
-            instance.setTurnId(turnId);
-            instance.setToolCallId(toolCallId);
-            instance.setResult(result);
+            instance.setTurnId(WireJson.required(turnId, "turnId"));
+            instance.setToolCallId(WireJson.required(toolCallId, "toolCallId"));
+            instance.setResult(WireJson.required(result, "result", $presence2));
             return instance;
         }
     }

@@ -87,9 +87,8 @@ public final class AgentRegistrySpawnRegistryTimeout extends AgentRegistrySpawnR
          * @since 2.0.0
          */
         public AgentRegistrySpawnRegistryTimeout build() {
-            if (childPid == null) throw new IllegalStateException("Missing required property: childPid");
             AgentRegistrySpawnRegistryTimeout instance = new AgentRegistrySpawnRegistryTimeout();
-            instance.setChildPid(childPid);
+            instance.setChildPid(WireJson.required(childPid, "childPid"));
             instance.setLogCapture(logCapture);
             return instance;
         }

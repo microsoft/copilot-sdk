@@ -103,10 +103,8 @@ record McpComputerUseApplyConfigurationParams(
          * @since 2.0.0
          */
         public McpComputerUseApplyConfigurationParams build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: servers");
-            if (disabledServers == null) throw new IllegalStateException("Missing required property: disabledServers");
-            if (enabledServers == null) throw new IllegalStateException("Missing required property: enabledServers");
-            return new McpComputerUseApplyConfigurationParams(servers, disabledServers, enabledServers);
+            return new McpComputerUseApplyConfigurationParams(WireJson.required(servers, "servers", $presence0), WireJson.required(disabledServers, "disabledServers"),
+                    WireJson.required(enabledServers, "enabledServers"));
         }
     }
 }

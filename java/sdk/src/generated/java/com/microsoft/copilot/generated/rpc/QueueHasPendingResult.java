@@ -63,8 +63,7 @@ record QueueHasPendingResult(
          * @since 2.0.0
          */
         public QueueHasPendingResult build() {
-            if (hasPending == null) throw new IllegalStateException("Missing required property: hasPending");
-            return new QueueHasPendingResult(hasPending);
+            return new QueueHasPendingResult(WireJson.required(hasPending, "hasPending"));
         }
     }
 }

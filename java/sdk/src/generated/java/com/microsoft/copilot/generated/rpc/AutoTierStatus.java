@@ -105,8 +105,7 @@ public record AutoTierStatus(
          * @since 2.0.0
          */
         public AutoTierStatus build() {
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            return new AutoTierStatus(enabled, pickerVisible, reason, message);
+            return new AutoTierStatus(WireJson.required(enabled, "enabled"), pickerVisible, reason, message);
         }
     }
 }

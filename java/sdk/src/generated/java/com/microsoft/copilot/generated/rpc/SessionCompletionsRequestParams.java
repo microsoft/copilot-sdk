@@ -99,9 +99,7 @@ public record SessionCompletionsRequestParams(
          * @since 2.0.0
          */
         public SessionCompletionsRequestParams build() {
-            if (text == null) throw new IllegalStateException("Missing required property: text");
-            if (offset == null) throw new IllegalStateException("Missing required property: offset");
-            return new SessionCompletionsRequestParams(sessionId, text, offset);
+            return new SessionCompletionsRequestParams(sessionId, WireJson.required(text, "text"), WireJson.required(offset, "offset"));
         }
     }
 }

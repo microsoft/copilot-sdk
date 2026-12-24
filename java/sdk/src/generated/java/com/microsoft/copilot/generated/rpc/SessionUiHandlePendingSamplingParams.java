@@ -99,8 +99,7 @@ public record SessionUiHandlePendingSamplingParams(
          * @since 2.0.0
          */
         public SessionUiHandlePendingSamplingParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            return new SessionUiHandlePendingSamplingParams(sessionId, requestId, response);
+            return new SessionUiHandlePendingSamplingParams(sessionId, WireJson.required(requestId, "requestId"), response);
         }
     }
 }

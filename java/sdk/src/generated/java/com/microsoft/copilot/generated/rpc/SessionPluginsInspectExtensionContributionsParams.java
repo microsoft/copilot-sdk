@@ -80,8 +80,7 @@ record SessionPluginsInspectExtensionContributionsParams(
          * @since 2.0.0
          */
         public SessionPluginsInspectExtensionContributionsParams build() {
-            if (changedPluginSpec == null) throw new IllegalStateException("Missing required property: changedPluginSpec");
-            return new SessionPluginsInspectExtensionContributionsParams(sessionId, changedPluginSpec);
+            return new SessionPluginsInspectExtensionContributionsParams(sessionId, WireJson.required(changedPluginSpec, "changedPluginSpec"));
         }
     }
 }

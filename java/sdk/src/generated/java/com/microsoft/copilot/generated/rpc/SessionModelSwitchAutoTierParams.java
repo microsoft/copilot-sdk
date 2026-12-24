@@ -102,8 +102,7 @@ public record SessionModelSwitchAutoTierParams(
          * @since 2.0.0
          */
         public SessionModelSwitchAutoTierParams build() {
-            if (!$presence1) throw new IllegalStateException("Missing required property: autoTier");
-            return new SessionModelSwitchAutoTierParams(sessionId, autoTier, source);
+            return new SessionModelSwitchAutoTierParams(sessionId, WireJson.required(autoTier, "autoTier", $presence1), source);
         }
     }
 }

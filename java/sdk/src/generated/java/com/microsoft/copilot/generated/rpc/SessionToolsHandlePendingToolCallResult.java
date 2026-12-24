@@ -66,8 +66,7 @@ public record SessionToolsHandlePendingToolCallResult(
          * @since 2.0.0
          */
         public SessionToolsHandlePendingToolCallResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new SessionToolsHandlePendingToolCallResult(success);
+            return new SessionToolsHandlePendingToolCallResult(WireJson.required(success, "success"));
         }
     }
 }

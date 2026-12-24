@@ -89,10 +89,9 @@ public record ManagedSettingsLayer(
          * @since 2.0.0
          */
         public ManagedSettingsLayer build() {
-            if (source == null) throw new IllegalStateException("Missing required property: source");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && settings == null) $explicitNulls.add("settings");
-            return new ManagedSettingsLayer(source, settings, $explicitNulls);
+            return new ManagedSettingsLayer(WireJson.required(source, "source"), settings, $explicitNulls);
         }
     }
 

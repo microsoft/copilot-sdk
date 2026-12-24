@@ -119,12 +119,9 @@ public record ImportDiagnostic(
          * @since 2.0.0
          */
         public ImportDiagnostic build() {
-            if (line == null) throw new IllegalStateException("Missing required property: line");
-            if (code == null) throw new IllegalStateException("Missing required property: code");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && externalId == null) $explicitNulls.add("externalId");
-            return new ImportDiagnostic(line, code, message, externalId, $explicitNulls);
+            return new ImportDiagnostic(WireJson.required(line, "line"), WireJson.required(code, "code"), WireJson.required(message, "message"), externalId, $explicitNulls);
         }
     }
 

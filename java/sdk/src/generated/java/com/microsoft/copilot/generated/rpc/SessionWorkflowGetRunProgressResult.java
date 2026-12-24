@@ -151,13 +151,9 @@ public record SessionWorkflowGetRunProgressResult(
          * @since 2.0.0
          */
         public SessionWorkflowGetRunProgressResult build() {
-            if (records == null) throw new IllegalStateException("Missing required property: records");
-            if (!$presence1) throw new IllegalStateException("Missing required property: oldestSeq");
-            if (!$presence2) throw new IllegalStateException("Missing required property: newestSeq");
-            if (hasMoreOlder == null) throw new IllegalStateException("Missing required property: hasMoreOlder");
-            if (hasMoreNewer == null) throw new IllegalStateException("Missing required property: hasMoreNewer");
-            if (revision == null) throw new IllegalStateException("Missing required property: revision");
-            return new SessionWorkflowGetRunProgressResult(records, oldestSeq, newestSeq, hasMoreOlder, hasMoreNewer, revision);
+            return new SessionWorkflowGetRunProgressResult(WireJson.required(records, "records"), WireJson.required(oldestSeq, "oldestSeq", $presence1),
+                    WireJson.required(newestSeq, "newestSeq", $presence2), WireJson.required(hasMoreOlder, "hasMoreOlder"), WireJson.required(hasMoreNewer, "hasMoreNewer"),
+                    WireJson.required(revision, "revision"));
         }
     }
 }

@@ -120,9 +120,7 @@ public record HistoryImportAssistantMessage(
          * @since 2.0.0
          */
         public HistoryImportAssistantMessage build() {
-            if (messageId == null) throw new IllegalStateException("Missing required property: messageId");
-            if (content == null) throw new IllegalStateException("Missing required property: content");
-            return new HistoryImportAssistantMessage(messageId, content, model, turnId, toolRequests);
+            return new HistoryImportAssistantMessage(WireJson.required(messageId, "messageId"), WireJson.required(content, "content"), model, turnId, toolRequests);
         }
     }
 }

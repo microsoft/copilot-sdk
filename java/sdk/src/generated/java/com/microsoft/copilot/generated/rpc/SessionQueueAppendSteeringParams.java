@@ -160,13 +160,8 @@ public record SessionQueueAppendSteeringParams(
          * @since 2.0.0
          */
         public SessionQueueAppendSteeringParams build() {
-            if (messageId == null) throw new IllegalStateException("Missing required property: messageId");
-            if (expectedPrompt == null) throw new IllegalStateException("Missing required property: expectedPrompt");
-            if (agentMode == null) throw new IllegalStateException("Missing required property: agentMode");
-            if (prompt == null) throw new IllegalStateException("Missing required property: prompt");
-            if (displayPrompt == null) throw new IllegalStateException("Missing required property: displayPrompt");
-            if (attachments == null) throw new IllegalStateException("Missing required property: attachments");
-            return new SessionQueueAppendSteeringParams(sessionId, messageId, expectedPrompt, agentMode, prompt, displayPrompt, attachments);
+            return new SessionQueueAppendSteeringParams(sessionId, WireJson.required(messageId, "messageId"), WireJson.required(expectedPrompt, "expectedPrompt"),
+                    WireJson.required(agentMode, "agentMode"), WireJson.required(prompt, "prompt"), WireJson.required(displayPrompt, "displayPrompt"), WireJson.required(attachments, "attachments"));
         }
     }
 }

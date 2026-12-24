@@ -109,10 +109,7 @@ public record AgentsGenerateFileContentParams(
          * @since 2.0.0
          */
         public AgentsGenerateFileContentParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            if (instructions == null) throw new IllegalStateException("Missing required property: instructions");
-            return new AgentsGenerateFileContentParams(name, description, tools, instructions);
+            return new AgentsGenerateFileContentParams(WireJson.required(name, "name"), WireJson.required(description, "description"), tools, WireJson.required(instructions, "instructions"));
         }
     }
 }

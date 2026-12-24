@@ -69,8 +69,7 @@ public record SessionModelSetServiceTierResult(
          * @since 2.0.0
          */
         public SessionModelSetServiceTierResult build() {
-            if (serviceTier == null) throw new IllegalStateException("Missing required property: serviceTier");
-            return new SessionModelSetServiceTierResult(serviceTier);
+            return new SessionModelSetServiceTierResult(WireJson.required(serviceTier, "serviceTier"));
         }
     }
 }

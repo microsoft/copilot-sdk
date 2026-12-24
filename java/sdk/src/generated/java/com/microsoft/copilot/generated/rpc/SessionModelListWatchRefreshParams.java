@@ -130,9 +130,7 @@ account's credentials and retries a catalog that belongs to another account. */
          * @since 2.0.0
          */
         public SessionModelListWatchRefreshParams build() {
-            if (watchId == null) throw new IllegalStateException("Missing required property: watchId");
-            if (skipCache == null) throw new IllegalStateException("Missing required property: skipCache");
-            return new SessionModelListWatchRefreshParams(sessionId, watchId, skipCache, expectedSelectionId, preserveExistingOnFailure);
+            return new SessionModelListWatchRefreshParams(sessionId, WireJson.required(watchId, "watchId"), WireJson.required(skipCache, "skipCache"), expectedSelectionId, preserveExistingOnFailure);
         }
     }
 }

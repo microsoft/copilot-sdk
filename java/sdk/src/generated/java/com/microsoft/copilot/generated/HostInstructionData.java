@@ -91,10 +91,7 @@ public record HostInstructionData(
          * @since 2.0.0
          */
         public HostInstructionData build() {
-            if (messageId == null) throw new IllegalStateException("Missing required property: messageId");
-            if (role == null) throw new IllegalStateException("Missing required property: role");
-            if (content == null) throw new IllegalStateException("Missing required property: content");
-            return new HostInstructionData(messageId, role, content);
+            return new HostInstructionData(WireJson.required(messageId, "messageId"), WireJson.required(role, "role"), WireJson.required(content, "content"));
         }
     }
 }

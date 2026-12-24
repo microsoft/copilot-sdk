@@ -87,8 +87,7 @@ public record ManagedSettingsValidateParams(
          * @since 2.0.0
          */
         public ManagedSettingsValidateParams build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: content");
-            return new ManagedSettingsValidateParams(content, layer);
+            return new ManagedSettingsValidateParams(WireJson.required(content, "content", $presence0), layer);
         }
     }
 }

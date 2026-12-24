@@ -104,8 +104,7 @@ public final class AutoModeSwitchRequestedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public AutoModeSwitchRequestedEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                return new AutoModeSwitchRequestedEventData(requestId, errorCode, retryAfterSeconds);
+                return new AutoModeSwitchRequestedEventData(WireJson.required(requestId, "requestId"), errorCode, retryAfterSeconds);
             }
         }
     }

@@ -134,12 +134,8 @@ Bound MCP confirmation always includes it; correlate it with the original pendin
          * @since 2.0.0
          */
         public InstallationConfirmationRequest build() {
-            if (confirmationId == null) throw new IllegalStateException("Missing required property: confirmationId");
-            if (operationId == null) throw new IllegalStateException("Missing required property: operationId");
-            if (expiresAt == null) throw new IllegalStateException("Missing required property: expiresAt");
-            if (reviewFingerprint == null) throw new IllegalStateException("Missing required property: reviewFingerprint");
-            if (review == null) throw new IllegalStateException("Missing required property: review");
-            return new InstallationConfirmationRequest(policySessionId, confirmationId, operationId, expiresAt, reviewFingerprint, review);
+            return new InstallationConfirmationRequest(policySessionId, WireJson.required(confirmationId, "confirmationId"), WireJson.required(operationId, "operationId"),
+                    WireJson.required(expiresAt, "expiresAt"), WireJson.required(reviewFingerprint, "reviewFingerprint"), WireJson.required(review, "review"));
         }
     }
 }

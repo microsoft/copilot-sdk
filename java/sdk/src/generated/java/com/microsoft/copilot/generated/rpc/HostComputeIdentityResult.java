@@ -63,8 +63,7 @@ record HostComputeIdentityResult(
          * @since 2.0.0
          */
         public HostComputeIdentityResult build() {
-            if (computeId == null) throw new IllegalStateException("Missing required property: computeId");
-            return new HostComputeIdentityResult(computeId);
+            return new HostComputeIdentityResult(WireJson.required(computeId, "computeId"));
         }
     }
 }

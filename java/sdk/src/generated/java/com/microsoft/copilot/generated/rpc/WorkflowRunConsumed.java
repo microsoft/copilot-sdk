@@ -100,10 +100,7 @@ public record WorkflowRunConsumed(
          * @since 2.0.0
          */
         public WorkflowRunConsumed build() {
-            if (activeMs == null) throw new IllegalStateException("Missing required property: activeMs");
-            if (subagents == null) throw new IllegalStateException("Missing required property: subagents");
-            if (nanoAiu == null) throw new IllegalStateException("Missing required property: nanoAiu");
-            return new WorkflowRunConsumed(activeMs, subagents, nanoAiu);
+            return new WorkflowRunConsumed(WireJson.required(activeMs, "activeMs"), WireJson.required(subagents, "subagents"), WireJson.required(nanoAiu, "nanoAiu"));
         }
     }
 }

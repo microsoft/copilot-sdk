@@ -249,15 +249,10 @@ record SessionExtensionsConfigureHostParams(
          * @since 2.0.0
          */
         public SessionExtensionsConfigureHostParams build() {
-            if (hostServerId == null) throw new IllegalStateException("Missing required property: hostServerId");
-            if (sdkPath == null) throw new IllegalStateException("Missing required property: sdkPath");
-            if (cliDistDir == null) throw new IllegalStateException("Missing required property: cliDistDir");
-            if (launcherProgram == null) throw new IllegalStateException("Missing required property: launcherProgram");
-            if (workingDirectory == null) throw new IllegalStateException("Missing required property: workingDirectory");
-            if (launchProcesses == null) throw new IllegalStateException("Missing required property: launchProcesses");
-            if (retainProcessesIfUnchanged == null) throw new IllegalStateException("Missing required property: retainProcessesIfUnchanged");
-            if (managementToolsEnabled == null) throw new IllegalStateException("Missing required property: managementToolsEnabled");
-            return new SessionExtensionsConfigureHostParams(sessionId, hostServerId, sdkPath, cliDistDir, launcherProgram, workingDirectory, initialStartupToken, hostValidationToken, disabledIds, includeSources, mountedPlugins, launchProcesses, retainProcessesIfUnchanged, managementToolsEnabled);
+            return new SessionExtensionsConfigureHostParams(sessionId, WireJson.required(hostServerId, "hostServerId"), WireJson.required(sdkPath, "sdkPath"),
+                    WireJson.required(cliDistDir, "cliDistDir"), WireJson.required(launcherProgram, "launcherProgram"), WireJson.required(workingDirectory, "workingDirectory"), initialStartupToken,
+                    hostValidationToken, disabledIds, includeSources, mountedPlugins, WireJson.required(launchProcesses, "launchProcesses"),
+                    WireJson.required(retainProcessesIfUnchanged, "retainProcessesIfUnchanged"), WireJson.required(managementToolsEnabled, "managementToolsEnabled"));
         }
     }
 }

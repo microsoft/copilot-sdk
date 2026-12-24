@@ -106,11 +106,8 @@ public record McpAppsDiagnoseServer(
          * @since 2.0.0
          */
         public McpAppsDiagnoseServer build() {
-            if (connected == null) throw new IllegalStateException("Missing required property: connected");
-            if (toolCount == null) throw new IllegalStateException("Missing required property: toolCount");
-            if (toolsWithUiMeta == null) throw new IllegalStateException("Missing required property: toolsWithUiMeta");
-            if (sampleToolNames == null) throw new IllegalStateException("Missing required property: sampleToolNames");
-            return new McpAppsDiagnoseServer(connected, toolCount, toolsWithUiMeta, sampleToolNames);
+            return new McpAppsDiagnoseServer(WireJson.required(connected, "connected"), WireJson.required(toolCount, "toolCount"), WireJson.required(toolsWithUiMeta, "toolsWithUiMeta"),
+                    WireJson.required(sampleToolNames, "sampleToolNames"));
         }
     }
 }

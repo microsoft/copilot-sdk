@@ -339,14 +339,14 @@ public record ToolResultExpanded(
          * @since 2.0.0
          */
         public ToolResultExpanded build() {
-            if (textResultForLlm == null) throw new IllegalStateException("Missing required property: textResultForLlm");
-            if (resultType == null) throw new IllegalStateException("Missing required property: resultType");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence5 && toolTelemetry == null) $explicitNulls.add("toolTelemetry");
             if ($presence11 && skillInvocation == null) $explicitNulls.add("skillInvocation");
             if ($presence13 && uiResource == null) $explicitNulls.add("uiResource");
             if ($presence15 && structuredContent == null) $explicitNulls.add("structuredContent");
-            return new ToolResultExpanded(textResultForLlm, resultType, binaryResultsForLlm, sessionLog, error, toolTelemetry, skipLargeOutputProcessing, newMessages, contents, toolReferences, citableSources, skillInvocation, postToolUseFailureHooksProcessed, uiResource, mcpMeta, structuredContent, taskCompletionDecision, sensitivityLabel, $explicitNulls);
+            return new ToolResultExpanded(WireJson.required(textResultForLlm, "textResultForLlm"), WireJson.required(resultType, "resultType"), binaryResultsForLlm, sessionLog, error, toolTelemetry,
+                    skipLargeOutputProcessing, newMessages, contents, toolReferences, citableSources, skillInvocation, postToolUseFailureHooksProcessed, uiResource, mcpMeta, structuredContent,
+                    taskCompletionDecision, sensitivityLabel, $explicitNulls);
         }
     }
 

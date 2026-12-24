@@ -107,9 +107,7 @@ public final class AssistantMessageDeltaEvent extends SessionEvent {
              * @since 2.0.0
              */
             public AssistantMessageDeltaEventData build() {
-                if (messageId == null) throw new IllegalStateException("Missing required property: messageId");
-                if (deltaContent == null) throw new IllegalStateException("Missing required property: deltaContent");
-                return new AssistantMessageDeltaEventData(messageId, deltaContent, fusion);
+                return new AssistantMessageDeltaEventData(WireJson.required(messageId, "messageId"), WireJson.required(deltaContent, "deltaContent"), fusion);
             }
         }
     }

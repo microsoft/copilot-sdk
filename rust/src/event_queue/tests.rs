@@ -72,12 +72,15 @@ async fn a_late_subscriber_sees_only_events_sent_after_it_attached() {
     assert_eq!(recv(&mut late).await.unwrap().id, "after");
 }
 
-#[tokio::test]
-async fn dropping_a_receiver_unsubscribes_it() {
+#[test]
+fn dropping_a_receiver_unsubscribes_it() {
     let (tx, rx) = channel();
     let kept = tx.subscribe();
     assert_eq!(tx.receiver_count(), 2);
     drop(rx);
+    let replacement = tx.subscribe();
+    assert_eq!(tx.shared.queues.lock().len(), 2);
+    drop(replacement);
     assert_eq!(tx.receiver_count(), 1);
     assert_eq!(tx.send(&event("a", "assistant.message")), Ok(1));
     drop(kept);
@@ -101,16 +104,6 @@ async fn queues_close_only_after_the_backlog_is_read_and_every_sender_is_gone() 
     drop(clone);
     assert!(weak.upgrade().is_none());
     assert!(recv(&mut rx).await.is_none());
-}
-
-#[test]
-fn idle_subscribe_drop_cycles_release_closed_channels() {
-    let tx = EventSender::new();
-    for _ in 0..100 {
-        let rx = tx.subscribe();
-        assert_eq!(tx.shared.queues.lock().len(), 1);
-        drop(rx);
-    }
 }
 
 #[test]

@@ -305,17 +305,11 @@ public record AgentRegistryLiveTargetEntry(
          * @since 2.0.0
          */
         public AgentRegistryLiveTargetEntry build() {
-            if (schemaVersion == null) throw new IllegalStateException("Missing required property: schemaVersion");
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (pid == null) throw new IllegalStateException("Missing required property: pid");
-            if (host == null) throw new IllegalStateException("Missing required property: host");
-            if (port == null) throw new IllegalStateException("Missing required property: port");
-            if (startedAt == null) throw new IllegalStateException("Missing required property: startedAt");
-            if (copilotVersion == null) throw new IllegalStateException("Missing required property: copilotVersion");
-            if (lastSeenMs == null) throw new IllegalStateException("Missing required property: lastSeenMs");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence17 && token == null) $explicitNulls.add("token");
-            return new AgentRegistryLiveTargetEntry(schemaVersion, kind, pid, host, port, sessionId, sessionName, cwd, branch, model, status, attentionKind, statusRevision, lastTerminalEvent, startedAt, copilotVersion, lastSeenMs, token, $explicitNulls);
+            return new AgentRegistryLiveTargetEntry(WireJson.required(schemaVersion, "schemaVersion"), WireJson.required(kind, "kind"), WireJson.required(pid, "pid"), WireJson.required(host, "host"),
+                    WireJson.required(port, "port"), sessionId, sessionName, cwd, branch, model, status, attentionKind, statusRevision, lastTerminalEvent, WireJson.required(startedAt, "startedAt"),
+                    WireJson.required(copilotVersion, "copilotVersion"), WireJson.required(lastSeenMs, "lastSeenMs"), token, $explicitNulls);
         }
     }
 

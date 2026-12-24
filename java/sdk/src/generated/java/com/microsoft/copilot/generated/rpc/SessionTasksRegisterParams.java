@@ -159,11 +159,8 @@ public record SessionTasksRegisterParams(
          * @since 2.0.0
          */
         public SessionTasksRegisterParams build() {
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            if (clientTaskId == null) throw new IllegalStateException("Missing required property: clientTaskId");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            if (cancellable == null) throw new IllegalStateException("Missing required property: cancellable");
-            return new SessionTasksRegisterParams(sessionId, type, clientTaskId, description, displayName, cancellable, expectedSequence);
+            return new SessionTasksRegisterParams(sessionId, WireJson.required(type, "type"), WireJson.required(clientTaskId, "clientTaskId"), WireJson.required(description, "description"),
+                    displayName, WireJson.required(cancellable, "cancellable"), expectedSequence);
         }
     }
 }

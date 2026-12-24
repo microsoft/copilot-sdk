@@ -115,10 +115,7 @@ public record GitHubTokenAcquireRequest(
          * @since 2.0.0
          */
         public GitHubTokenAcquireRequest build() {
-            if (registrationId == null) throw new IllegalStateException("Missing required property: registrationId");
-            if (host == null) throw new IllegalStateException("Missing required property: host");
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            return new GitHubTokenAcquireRequest(registrationId, host, sessionId, reason);
+            return new GitHubTokenAcquireRequest(WireJson.required(registrationId, "registrationId"), WireJson.required(host, "host"), sessionId, WireJson.required(reason, "reason"));
         }
     }
 }

@@ -144,9 +144,8 @@ public final class SessionsOpenResume extends SessionsOpenParams {
          * @since 2.0.0
          */
         public SessionsOpenResume build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
             SessionsOpenResume instance = new SessionsOpenResume();
-            instance.setSessionId(sessionId);
+            instance.setSessionId(WireJson.required(sessionId, "sessionId"));
             instance.setHostConstructionToken(hostConstructionToken);
             instance.setOptions(options);
             instance.setResume(resume);

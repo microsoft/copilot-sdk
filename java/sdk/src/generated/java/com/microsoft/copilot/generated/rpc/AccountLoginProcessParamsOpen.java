@@ -68,9 +68,8 @@ final class AccountLoginProcessParamsOpen extends AccountLoginProcessParams {
          * @since 2.0.0
          */
         public AccountLoginProcessParamsOpen build() {
-            if (context == null) throw new IllegalStateException("Missing required property: context");
             AccountLoginProcessParamsOpen instance = new AccountLoginProcessParamsOpen();
-            instance.setContext(context);
+            instance.setContext(WireJson.required(context, "context"));
             return instance;
         }
     }

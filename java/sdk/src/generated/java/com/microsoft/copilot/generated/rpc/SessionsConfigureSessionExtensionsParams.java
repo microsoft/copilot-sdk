@@ -151,8 +151,8 @@ record SessionsConfigureSessionExtensionsParams(
          * @since 2.0.0
          */
         public SessionsConfigureSessionExtensionsParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new SessionsConfigureSessionExtensionsParams(sessionId, controller, launchProcesses, retainProcessesIfUnchanged, managementToolsEnabled, exposeManagementTools, includeSources);
+            return new SessionsConfigureSessionExtensionsParams(WireJson.required(sessionId, "sessionId"), controller, launchProcesses, retainProcessesIfUnchanged, managementToolsEnabled,
+                    exposeManagementTools, includeSources);
         }
     }
 }

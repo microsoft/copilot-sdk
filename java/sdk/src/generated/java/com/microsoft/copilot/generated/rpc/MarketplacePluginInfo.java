@@ -105,8 +105,7 @@ public record MarketplacePluginInfo(
          * @since 2.0.0
          */
         public MarketplacePluginInfo build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new MarketplacePluginInfo(name, description, assignment, managedDesiredEnabled);
+            return new MarketplacePluginInfo(WireJson.required(name, "name"), description, assignment, managedDesiredEnabled);
         }
     }
 }

@@ -147,9 +147,7 @@ public record LlmInferenceHttpRequestChunkRequest(
          * @since 2.0.0
          */
         public LlmInferenceHttpRequestChunkRequest build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (data == null) throw new IllegalStateException("Missing required property: data");
-            return new LlmInferenceHttpRequestChunkRequest(requestId, data, binary, end, cancel, cancelReason, agentInvocationId);
+            return new LlmInferenceHttpRequestChunkRequest(WireJson.required(requestId, "requestId"), WireJson.required(data, "data"), binary, end, cancel, cancelReason, agentInvocationId);
         }
     }
 }

@@ -105,11 +105,8 @@ public record McpPlanProvenance(
          * @since 2.0.0
          */
         public McpPlanProvenance build() {
-            if (authority == null) throw new IllegalStateException("Missing required property: authority");
-            if (validatedAt == null) throw new IllegalStateException("Missing required property: validatedAt");
-            if (cardDigest == null) throw new IllegalStateException("Missing required property: cardDigest");
-            if (mediaType == null) throw new IllegalStateException("Missing required property: mediaType");
-            return new McpPlanProvenance(authority, validatedAt, cardDigest, mediaType);
+            return new McpPlanProvenance(WireJson.required(authority, "authority"), WireJson.required(validatedAt, "validatedAt"), WireJson.required(cardDigest, "cardDigest"),
+                    WireJson.required(mediaType, "mediaType"));
         }
     }
 }

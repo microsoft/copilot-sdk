@@ -119,12 +119,8 @@ public record SkillUninstallPlan(
          * @since 2.0.0
          */
         public SkillUninstallPlan build() {
-            if (planHandle == null) throw new IllegalStateException("Missing required property: planHandle");
-            if (operationId == null) throw new IllegalStateException("Missing required property: operationId");
-            if (expiresAt == null) throw new IllegalStateException("Missing required property: expiresAt");
-            if (installation == null) throw new IllegalStateException("Missing required property: installation");
-            if (review == null) throw new IllegalStateException("Missing required property: review");
-            return new SkillUninstallPlan(planHandle, operationId, expiresAt, installation, review);
+            return new SkillUninstallPlan(WireJson.required(planHandle, "planHandle"), WireJson.required(operationId, "operationId"), WireJson.required(expiresAt, "expiresAt"),
+                    WireJson.required(installation, "installation"), WireJson.required(review, "review"));
         }
     }
 }

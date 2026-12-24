@@ -66,8 +66,7 @@ public record SessionPermissionsNotifyPromptShownResult(
          * @since 2.0.0
          */
         public SessionPermissionsNotifyPromptShownResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new SessionPermissionsNotifyPromptShownResult(success);
+            return new SessionPermissionsNotifyPromptShownResult(WireJson.required(success, "success"));
         }
     }
 }

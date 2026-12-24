@@ -81,8 +81,7 @@ public record SessionMcpListResult(
          * @since 2.0.0
          */
         public SessionMcpListResult build() {
-            if (servers == null) throw new IllegalStateException("Missing required property: servers");
-            return new SessionMcpListResult(servers, host);
+            return new SessionMcpListResult(WireJson.required(servers, "servers"), host);
         }
     }
 }

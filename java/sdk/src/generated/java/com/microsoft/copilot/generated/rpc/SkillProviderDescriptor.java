@@ -133,9 +133,7 @@ record SkillProviderDescriptor(
          * @since 2.0.0
          */
         public SkillProviderDescriptor build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            return new SkillProviderDescriptor(name, description, userInvocable, disableModelInvocation, argumentHint, directory);
+            return new SkillProviderDescriptor(WireJson.required(name, "name"), WireJson.required(description, "description"), userInvocable, disableModelInvocation, argumentHint, directory);
         }
     }
 }

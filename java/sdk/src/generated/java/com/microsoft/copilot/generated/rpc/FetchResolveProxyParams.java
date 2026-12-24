@@ -69,8 +69,7 @@ public record FetchResolveProxyParams(
          * @since 2.0.0
          */
         public FetchResolveProxyParams build() {
-            if (url == null) throw new IllegalStateException("Missing required property: url");
-            return new FetchResolveProxyParams(url);
+            return new FetchResolveProxyParams(WireJson.required(url, "url"));
         }
     }
 }

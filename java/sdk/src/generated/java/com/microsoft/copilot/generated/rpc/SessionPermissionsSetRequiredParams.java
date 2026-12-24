@@ -99,8 +99,7 @@ public record SessionPermissionsSetRequiredParams(
          * @since 2.0.0
          */
         public SessionPermissionsSetRequiredParams build() {
-            if (required == null) throw new IllegalStateException("Missing required property: required");
-            return new SessionPermissionsSetRequiredParams(sessionId, required, providerId);
+            return new SessionPermissionsSetRequiredParams(sessionId, WireJson.required(required, "required"), providerId);
         }
     }
 }

@@ -180,13 +180,10 @@ public record CanvasRegistryChangedCanvas(
          * @since 2.0.0
          */
         public CanvasRegistryChangedCanvas build() {
-            if (extensionId == null) throw new IllegalStateException("Missing required property: extensionId");
-            if (canvasId == null) throw new IllegalStateException("Missing required property: canvasId");
-            if (displayName == null) throw new IllegalStateException("Missing required property: displayName");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence6 && inputSchema == null) $explicitNulls.add("inputSchema");
-            return new CanvasRegistryChangedCanvas(extensionId, extensionName, canvasId, displayName, description, icon, inputSchema, actions, $explicitNulls);
+            return new CanvasRegistryChangedCanvas(WireJson.required(extensionId, "extensionId"), extensionName, WireJson.required(canvasId, "canvasId"),
+                    WireJson.required(displayName, "displayName"), WireJson.required(description, "description"), icon, inputSchema, actions, $explicitNulls);
         }
     }
 

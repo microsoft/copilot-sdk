@@ -114,10 +114,7 @@ public record SessionDynamicContextSetConfigParams(
          * @since 2.0.0
          */
         public SessionDynamicContextSetConfigParams build() {
-            if (storePath == null) throw new IllegalStateException("Missing required property: storePath");
-            if (repository == null) throw new IllegalStateException("Missing required property: repository");
-            if (branch == null) throw new IllegalStateException("Missing required property: branch");
-            return new SessionDynamicContextSetConfigParams(sessionId, storePath, repository, branch);
+            return new SessionDynamicContextSetConfigParams(sessionId, WireJson.required(storePath, "storePath"), WireJson.required(repository, "repository"), WireJson.required(branch, "branch"));
         }
     }
 }

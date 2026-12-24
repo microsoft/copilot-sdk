@@ -91,10 +91,7 @@ record McpConfigSourceDiagnostic(
          * @since 2.0.0
          */
         public McpConfigSourceDiagnostic build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            return new McpConfigSourceDiagnostic(path, message, reason);
+            return new McpConfigSourceDiagnostic(WireJson.required(path, "path"), WireJson.required(message, "message"), WireJson.required(reason, "reason"));
         }
     }
 }

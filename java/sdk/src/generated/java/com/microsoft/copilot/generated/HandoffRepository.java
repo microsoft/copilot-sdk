@@ -91,9 +91,7 @@ public record HandoffRepository(
          * @since 2.0.0
          */
         public HandoffRepository build() {
-            if (owner == null) throw new IllegalStateException("Missing required property: owner");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new HandoffRepository(owner, name, branch);
+            return new HandoffRepository(WireJson.required(owner, "owner"), WireJson.required(name, "name"), branch);
         }
     }
 }

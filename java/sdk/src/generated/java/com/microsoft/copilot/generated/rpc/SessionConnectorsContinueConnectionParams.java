@@ -129,11 +129,8 @@ public record SessionConnectorsContinueConnectionParams(
          * @since 2.0.0
          */
         public SessionConnectorsContinueConnectionParams build() {
-            if (continuationId == null) throw new IllegalStateException("Missing required property: continuationId");
-            if (maxAttempts == null) throw new IllegalStateException("Missing required property: maxAttempts");
-            if (pollIntervalMs == null) throw new IllegalStateException("Missing required property: pollIntervalMs");
-            if (deadlineMs == null) throw new IllegalStateException("Missing required property: deadlineMs");
-            return new SessionConnectorsContinueConnectionParams(sessionId, continuationId, maxAttempts, pollIntervalMs, deadlineMs);
+            return new SessionConnectorsContinueConnectionParams(sessionId, WireJson.required(continuationId, "continuationId"), WireJson.required(maxAttempts, "maxAttempts"),
+                    WireJson.required(pollIntervalMs, "pollIntervalMs"), WireJson.required(deadlineMs, "deadlineMs"));
         }
     }
 }

@@ -70,8 +70,7 @@ public record SessionToolsGetCurrentMetadataResult(
          * @since 2.0.0
          */
         public SessionToolsGetCurrentMetadataResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: tools");
-            return new SessionToolsGetCurrentMetadataResult(tools);
+            return new SessionToolsGetCurrentMetadataResult(WireJson.required(tools, "tools", $presence0));
         }
     }
 }

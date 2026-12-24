@@ -68,8 +68,7 @@ public record SessionMcpAppsListToolsResult(
          * @since 2.0.0
          */
         public SessionMcpAppsListToolsResult build() {
-            if (tools == null) throw new IllegalStateException("Missing required property: tools");
-            return new SessionMcpAppsListToolsResult(tools);
+            return new SessionMcpAppsListToolsResult(WireJson.required(tools, "tools"));
         }
     }
 }

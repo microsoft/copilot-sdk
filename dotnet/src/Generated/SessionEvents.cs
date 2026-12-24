@@ -4643,6 +4643,12 @@ public sealed partial class SessionCompactionStartData
     [JsonPropertyName("execution")]
     internal string? Execution { get; set; }
 
+    /// <summary>Whether the conversation was sent to the compaction model as a single transcript message, because the provider rejected a request for carrying too many messages. Omitted when the input kept its messages.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonInclude]
+    [JsonPropertyName("inputCollapsed")]
+    internal bool? InputCollapsed { get; set; }
+
     /// <summary>Model identifier used for compaction, when known.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     [JsonPropertyName("model")]
@@ -4654,7 +4660,7 @@ public sealed partial class SessionCompactionStartData
     [JsonPropertyName("rejectedRequestTokens")]
     internal long? RejectedRequestTokens { get; set; }
 
-    /// <summary>For a context_limit_retry compaction, how the provider rejected the request that forced it: "payload_too_large" (HTTP 413) or "context_window_exceeded" (a context-limit error message). Open set; readers must tolerate other values.</summary>
+    /// <summary>For a context_limit_retry compaction, how the provider rejected the request that forced it: "payload_too_large" (HTTP 413), "context_window_exceeded" (a context-limit error message) or "message_count_exceeded" (too many messages). Open set; readers must tolerate other values.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     [JsonInclude]
     [JsonPropertyName("rejectionKind")]

@@ -145,9 +145,7 @@ public record SessionUiElicitationParams(
          * @since 2.0.0
          */
         public SessionUiElicitationParams build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            if (requestedSchema == null) throw new IllegalStateException("Missing required property: requestedSchema");
-            return new SessionUiElicitationParams(sessionId, mode, message, requestedSchema, meta, task);
+            return new SessionUiElicitationParams(sessionId, mode, WireJson.required(message, "message"), WireJson.required(requestedSchema, "requestedSchema"), meta, task);
         }
     }
 }

@@ -66,8 +66,7 @@ public record LlmInferenceHttpResponseChunkResult(
          * @since 2.0.0
          */
         public LlmInferenceHttpResponseChunkResult build() {
-            if (accepted == null) throw new IllegalStateException("Missing required property: accepted");
-            return new LlmInferenceHttpResponseChunkResult(accepted);
+            return new LlmInferenceHttpResponseChunkResult(WireJson.required(accepted, "accepted"));
         }
     }
 }

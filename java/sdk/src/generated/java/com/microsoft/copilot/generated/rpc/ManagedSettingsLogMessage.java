@@ -77,9 +77,7 @@ record ManagedSettingsLogMessage(
          * @since 2.0.0
          */
         public ManagedSettingsLogMessage build() {
-            if (level == null) throw new IllegalStateException("Missing required property: level");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new ManagedSettingsLogMessage(level, message);
+            return new ManagedSettingsLogMessage(WireJson.required(level, "level"), WireJson.required(message, "message"));
         }
     }
 }

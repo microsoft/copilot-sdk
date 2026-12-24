@@ -82,9 +82,7 @@ public record McpInstallationOperationStatusRevalidating(
          * @since 2.0.0
          */
         public McpInstallationOperationStatusRevalidating build() {
-            if (operationId == null) throw new IllegalStateException("Missing required property: operationId");
-            if (cancellationRequested == null) throw new IllegalStateException("Missing required property: cancellationRequested");
-            return new McpInstallationOperationStatusRevalidating(operationId, cancellationRequested, "revalidating");
+            return new McpInstallationOperationStatusRevalidating(WireJson.required(operationId, "operationId"), WireJson.required(cancellationRequested, "cancellationRequested"), "revalidating");
         }
     }
 }

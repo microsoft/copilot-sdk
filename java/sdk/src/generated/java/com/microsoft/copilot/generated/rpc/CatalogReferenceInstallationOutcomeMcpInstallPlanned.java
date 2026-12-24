@@ -82,9 +82,7 @@ public record CatalogReferenceInstallationOutcomeMcpInstallPlanned(
          * @since 2.0.0
          */
         public CatalogReferenceInstallationOutcomeMcpInstallPlanned build() {
-            if (plan == null) throw new IllegalStateException("Missing required property: plan");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            return new CatalogReferenceInstallationOutcomeMcpInstallPlanned(plan, source, "mcp-install-planned");
+            return new CatalogReferenceInstallationOutcomeMcpInstallPlanned(WireJson.required(plan, "plan"), WireJson.required(source, "source"), "mcp-install-planned");
         }
     }
 }

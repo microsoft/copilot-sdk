@@ -77,8 +77,7 @@ record UserSettingsMigrateStaffUpdateChannelOnceResult(
          * @since 2.0.0
          */
         public UserSettingsMigrateStaffUpdateChannelOnceResult build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new UserSettingsMigrateStaffUpdateChannelOnceResult(status, completedAt);
+            return new UserSettingsMigrateStaffUpdateChannelOnceResult(WireJson.required(status, "status"), completedAt);
         }
     }
 }

@@ -445,9 +445,10 @@ record SessionMcpOauthAuthenticateParams(
          * @since 2.0.0
          */
         public SessionMcpOauthAuthenticateParams build() {
-            if (flowId == null) throw new IllegalStateException("Missing required property: flowId");
-            if (serverUrl == null) throw new IllegalStateException("Missing required property: serverUrl");
-            return new SessionMcpOauthAuthenticateParams(sessionId, flowId, serverUrl, sessionless, store, sandboxProxy, staticClientConfig, configuredScope, forceReauth, browserless, forceDeviceCode, skipBrowserOpen, authorizationTimeoutMs, deviceCodePollIntervalMs, deviceCodeOfferTimeoutMs, clientName, clientIdMetadataUrl, callbackSuccessMessage, redirectPort, redirectPath, skipCachedAccessToken, includeExistingTokenScopes, preservePendingFlowReplacementFlags, wwwAuthenticateParams, resourceMetadata, serverName);
+            return new SessionMcpOauthAuthenticateParams(sessionId, WireJson.required(flowId, "flowId"), WireJson.required(serverUrl, "serverUrl"), sessionless, store, sandboxProxy,
+                    staticClientConfig, configuredScope, forceReauth, browserless, forceDeviceCode, skipBrowserOpen, authorizationTimeoutMs, deviceCodePollIntervalMs, deviceCodeOfferTimeoutMs,
+                    clientName, clientIdMetadataUrl, callbackSuccessMessage, redirectPort, redirectPath, skipCachedAccessToken, includeExistingTokenScopes, preservePendingFlowReplacementFlags,
+                    wwwAuthenticateParams, resourceMetadata, serverName);
         }
     }
 }

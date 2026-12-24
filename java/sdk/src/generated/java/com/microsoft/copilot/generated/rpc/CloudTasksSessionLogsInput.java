@@ -89,10 +89,9 @@ record CloudTasksSessionLogsInput(
          * @since 2.0.0
          */
         public CloudTasksSessionLogsInput build() {
-            if (logsJson == null) throw new IllegalStateException("Missing required property: logsJson");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence0 && prompt == null) $explicitNulls.add("prompt");
-            return new CloudTasksSessionLogsInput(prompt, logsJson, $explicitNulls);
+            return new CloudTasksSessionLogsInput(prompt, WireJson.required(logsJson, "logsJson"), $explicitNulls);
         }
     }
 

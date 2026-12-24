@@ -91,8 +91,7 @@ public record UIPluginTrustContext(
          * @since 2.0.0
          */
         public UIPluginTrustContext build() {
-            if (mode == null) throw new IllegalStateException("Missing required property: mode");
-            return new UIPluginTrustContext(mode, trusted, source);
+            return new UIPluginTrustContext(WireJson.required(mode, "mode"), trusted, source);
         }
     }
 }

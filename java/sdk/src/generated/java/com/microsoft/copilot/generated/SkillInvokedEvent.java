@@ -279,13 +279,11 @@ public final class SkillInvokedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SkillInvokedEventData build() {
-                if (name == null) throw new IllegalStateException("Missing required property: name");
-                if (path == null) throw new IllegalStateException("Missing required property: path");
-                if (content == null) throw new IllegalStateException("Missing required property: content");
                 java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
                 if ($presence9 && mcpOrigin == null) $explicitNulls.add("mcpOrigin");
                 if ($presence10 && mcpMeta == null) $explicitNulls.add("mcpMeta");
-                return new SkillInvokedEventData(name, invokedAtTurn, model, path, content, arguments, allowedTools, disableModelInvocation, source, mcpOrigin, mcpMeta, pluginName, pluginVersion, description, trigger, $explicitNulls);
+                return new SkillInvokedEventData(WireJson.required(name, "name"), invokedAtTurn, model, WireJson.required(path, "path"), WireJson.required(content, "content"), arguments,
+                        allowedTools, disableModelInvocation, source, mcpOrigin, mcpMeta, pluginName, pluginVersion, description, trigger, $explicitNulls);
             }
         }
 

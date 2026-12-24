@@ -129,10 +129,8 @@ record GitHubReleaseGetSnapshotParams(
          * @since 2.0.0
          */
         public GitHubReleaseGetSnapshotParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (updateChannel == null) throw new IllegalStateException("Missing required property: updateChannel");
-            if (buildVersion == null) throw new IllegalStateException("Missing required property: buildVersion");
-            return new GitHubReleaseGetSnapshotParams(requestId, updateChannel, buildVersion, cliVersionOverride, packageIdentity);
+            return new GitHubReleaseGetSnapshotParams(WireJson.required(requestId, "requestId"), WireJson.required(updateChannel, "updateChannel"), WireJson.required(buildVersion, "buildVersion"),
+                    cliVersionOverride, packageIdentity);
         }
     }
 }

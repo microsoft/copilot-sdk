@@ -189,17 +189,9 @@ public record SkillInstallationSummary(
          * @since 2.0.0
          */
         public SkillInstallationSummary build() {
-            if (installationId == null) throw new IllegalStateException("Missing required property: installationId");
-            if (operationId == null) throw new IllegalStateException("Missing required property: operationId");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (target == null) throw new IllegalStateException("Missing required property: target");
-            if (configuredEnabled == null) throw new IllegalStateException("Missing required property: configuredEnabled");
-            if (sessionState == null) throw new IllegalStateException("Missing required property: sessionState");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (catalogue == null) throw new IllegalStateException("Missing required property: catalogue");
-            if (installedAt == null) throw new IllegalStateException("Missing required property: installedAt");
-            if (ownershipState == null) throw new IllegalStateException("Missing required property: ownershipState");
-            return new SkillInstallationSummary(installationId, operationId, name, target, configuredEnabled, sessionState, source, catalogue, installedAt, ownershipState);
+            return new SkillInstallationSummary(WireJson.required(installationId, "installationId"), WireJson.required(operationId, "operationId"), WireJson.required(name, "name"),
+                    WireJson.required(target, "target"), WireJson.required(configuredEnabled, "configuredEnabled"), WireJson.required(sessionState, "sessionState"),
+                    WireJson.required(source, "source"), WireJson.required(catalogue, "catalogue"), WireJson.required(installedAt, "installedAt"), WireJson.required(ownershipState, "ownershipState"));
         }
     }
 }

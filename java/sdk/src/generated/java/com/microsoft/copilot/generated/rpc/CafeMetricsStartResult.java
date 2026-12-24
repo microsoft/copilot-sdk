@@ -85,8 +85,7 @@ record CafeMetricsStartResult(
          * @since 2.0.0
          */
         public CafeMetricsStartResult build() {
-            if (started == null) throw new IllegalStateException("Missing required property: started");
-            return new CafeMetricsStartResult(started, reason);
+            return new CafeMetricsStartResult(WireJson.required(started, "started"), reason);
         }
     }
 }

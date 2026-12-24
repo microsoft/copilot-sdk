@@ -100,8 +100,7 @@ public record SlashCommandModelPickerDialog(
          * @since 2.0.0
          */
         public SlashCommandModelPickerDialog build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            return new SlashCommandModelPickerDialog(kind, modelToEnable, scope, target);
+            return new SlashCommandModelPickerDialog(WireJson.required(kind, "kind"), modelToEnable, scope, target);
         }
     }
 }

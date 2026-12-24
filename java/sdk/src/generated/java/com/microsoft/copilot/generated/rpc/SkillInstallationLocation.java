@@ -105,10 +105,8 @@ public record SkillInstallationLocation(
          * @since 2.0.0
          */
         public SkillInstallationLocation build() {
-            if (scope == null) throw new IllegalStateException("Missing required property: scope");
-            if (relativePath == null) throw new IllegalStateException("Missing required property: relativePath");
-            if (displayLabel == null) throw new IllegalStateException("Missing required property: displayLabel");
-            return new SkillInstallationLocation(scope, relativePath, displayLabel, diagnosticsAbsolutePath);
+            return new SkillInstallationLocation(WireJson.required(scope, "scope"), WireJson.required(relativePath, "relativePath"), WireJson.required(displayLabel, "displayLabel"),
+                    diagnosticsAbsolutePath);
         }
     }
 }

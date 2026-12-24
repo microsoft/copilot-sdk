@@ -104,10 +104,9 @@ public record CanvasAction(
          * @since 2.0.0
          */
         public CanvasAction build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && inputSchema == null) $explicitNulls.add("inputSchema");
-            return new CanvasAction(name, description, inputSchema, $explicitNulls);
+            return new CanvasAction(WireJson.required(name, "name"), description, inputSchema, $explicitNulls);
         }
     }
 

@@ -192,12 +192,8 @@ public record DiscoveredModel(
          * @since 2.0.0
          */
         public DiscoveredModel build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (provenance == null) throw new IllegalStateException("Missing required property: provenance");
-            if (details == null) throw new IllegalStateException("Missing required property: details");
-            if (capabilities == null) throw new IllegalStateException("Missing required property: capabilities");
-            if (warnings == null) throw new IllegalStateException("Missing required property: warnings");
-            return new DiscoveredModel(id, name, provenance, digest, modifiedAt, sizeBytes, details, capabilities, warnings);
+            return new DiscoveredModel(WireJson.required(id, "id"), name, WireJson.required(provenance, "provenance"), digest, modifiedAt, sizeBytes, WireJson.required(details, "details"),
+                    WireJson.required(capabilities, "capabilities"), WireJson.required(warnings, "warnings"));
         }
     }
 }

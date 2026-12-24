@@ -114,10 +114,7 @@ public final class SessionCanvasClosedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionCanvasClosedEventData build() {
-                if (instanceId == null) throw new IllegalStateException("Missing required property: instanceId");
-                if (extensionId == null) throw new IllegalStateException("Missing required property: extensionId");
-                if (canvasId == null) throw new IllegalStateException("Missing required property: canvasId");
-                return new SessionCanvasClosedEventData(instanceId, extensionId, canvasId);
+                return new SessionCanvasClosedEventData(WireJson.required(instanceId, "instanceId"), WireJson.required(extensionId, "extensionId"), WireJson.required(canvasId, "canvasId"));
             }
         }
     }

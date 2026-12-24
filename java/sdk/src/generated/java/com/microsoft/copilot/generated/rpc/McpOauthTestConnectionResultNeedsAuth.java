@@ -127,9 +127,8 @@ final class McpOauthTestConnectionResultNeedsAuth extends McpOauthTestConnection
          * @since 2.0.0
          */
         public McpOauthTestConnectionResultNeedsAuth build() {
-            if (error == null) throw new IllegalStateException("Missing required property: error");
             McpOauthTestConnectionResultNeedsAuth instance = new McpOauthTestConnectionResultNeedsAuth();
-            instance.setError(error);
+            instance.setError(WireJson.required(error, "error"));
             instance.setWwwAuthenticateHeader(wwwAuthenticateHeader);
             instance.setWwwAuthenticateParams(wwwAuthenticateParams);
             instance.setHttpResponse(httpResponse);

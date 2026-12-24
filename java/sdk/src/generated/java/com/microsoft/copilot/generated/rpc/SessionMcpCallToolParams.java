@@ -117,10 +117,7 @@ public record SessionMcpCallToolParams(
          * @since 2.0.0
          */
         public SessionMcpCallToolParams build() {
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-            if (toolName == null) throw new IllegalStateException("Missing required property: toolName");
-            if (!$presence3) throw new IllegalStateException("Missing required property: arguments");
-            return new SessionMcpCallToolParams(sessionId, serverName, toolName, arguments);
+            return new SessionMcpCallToolParams(sessionId, WireJson.required(serverName, "serverName"), WireJson.required(toolName, "toolName"), WireJson.required(arguments, "arguments", $presence3));
         }
     }
 }

@@ -68,9 +68,8 @@ final class AccountLoginProcessResultWeb extends AccountLoginProcessResult {
          * @since 2.0.0
          */
         public AccountLoginProcessResultWeb build() {
-            if (url == null) throw new IllegalStateException("Missing required property: url");
             AccountLoginProcessResultWeb instance = new AccountLoginProcessResultWeb();
-            instance.setUrl(url);
+            instance.setUrl(WireJson.required(url, "url"));
             return instance;
         }
     }

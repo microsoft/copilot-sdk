@@ -89,10 +89,9 @@ public record ModelProviderAdapterOperationDescriptor(
          * @since 2.0.0
          */
         public ModelProviderAdapterOperationDescriptor build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && inputSchema == null) $explicitNulls.add("inputSchema");
-            return new ModelProviderAdapterOperationDescriptor(name, inputSchema, $explicitNulls);
+            return new ModelProviderAdapterOperationDescriptor(WireJson.required(name, "name"), inputSchema, $explicitNulls);
         }
     }
 

@@ -119,10 +119,7 @@ public record McpDiagnosticDetails(
          * @since 2.0.0
          */
         public McpDiagnosticDetails build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-            if (connectionId == null) throw new IllegalStateException("Missing required property: connectionId");
-            return new McpDiagnosticDetails(kind, serverName, connectionId, direction, data);
+            return new McpDiagnosticDetails(WireJson.required(kind, "kind"), WireJson.required(serverName, "serverName"), WireJson.required(connectionId, "connectionId"), direction, data);
         }
     }
 }

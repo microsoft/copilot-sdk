@@ -80,9 +80,7 @@ public record SessionSandboxDisableForSessionResult(
          * @since 2.0.0
          */
         public SessionSandboxDisableForSessionResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            return new SessionSandboxDisableForSessionResult(success, enabled);
+            return new SessionSandboxDisableForSessionResult(WireJson.required(success, "success"), WireJson.required(enabled, "enabled"));
         }
     }
 }

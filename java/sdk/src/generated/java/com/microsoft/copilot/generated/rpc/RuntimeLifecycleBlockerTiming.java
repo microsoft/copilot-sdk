@@ -70,8 +70,7 @@ record RuntimeLifecycleBlockerTiming(
          * @since 2.0.0
          */
         public RuntimeLifecycleBlockerTiming build() {
-            if (blockingSince == null) throw new IllegalStateException("Missing required property: blockingSince");
-            return new RuntimeLifecycleBlockerTiming(blockingSince);
+            return new RuntimeLifecycleBlockerTiming(WireJson.required(blockingSince, "blockingSince"));
         }
     }
 }

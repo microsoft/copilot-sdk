@@ -87,11 +87,9 @@ final class AccountLoginProcessParamsPolicy extends AccountLoginProcessParams {
          * @since 2.0.0
          */
         public AccountLoginProcessParamsPolicy build() {
-            if (ownerId == null) throw new IllegalStateException("Missing required property: ownerId");
-            if (context == null) throw new IllegalStateException("Missing required property: context");
             AccountLoginProcessParamsPolicy instance = new AccountLoginProcessParamsPolicy();
-            instance.setOwnerId(ownerId);
-            instance.setContext(context);
+            instance.setOwnerId(WireJson.required(ownerId, "ownerId"));
+            instance.setContext(WireJson.required(context, "context"));
             return instance;
         }
     }

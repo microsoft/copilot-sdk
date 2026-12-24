@@ -544,7 +544,9 @@ configuration takes precedence; explicit feature roots remain independent. */
          * @since 2.0.0
          */
         public SessionOpenOptions build() {
-            return new SessionOpenOptions(sessionId, name, model, clientName, clientKind, sessionLifecycleMode, lspClientName, integrationId, workingDirectory, remoteSteerable, remoteExporting, remoteDefaultedOn, detachedFromSpawningParentSessionId, detachedFromSpawningParentEngagementId, sessionCapabilities, inference, mcp, experiments, gitHub, policy, filesystem, tools, agents, permissions, skills, instructions, hooks, plugins, git, events, interaction, execution, state, configDirectory, enableConfigDiscovery);
+            return new SessionOpenOptions(sessionId, name, model, clientName, clientKind, sessionLifecycleMode, lspClientName, integrationId, workingDirectory, remoteSteerable, remoteExporting,
+                    remoteDefaultedOn, detachedFromSpawningParentSessionId, detachedFromSpawningParentEngagementId, sessionCapabilities, inference, mcp, experiments, gitHub, policy, filesystem,
+                    tools, agents, permissions, skills, instructions, hooks, plugins, git, events, interaction, execution, state, configDirectory, enableConfigDiscovery);
         }
     }
 }

@@ -78,9 +78,7 @@ record SessionPluginInventoryResult(
          * @since 2.0.0
          */
         public SessionPluginInventoryResult build() {
-            if (plugins == null) throw new IllegalStateException("Missing required property: plugins");
-            if (builtinPlugins == null) throw new IllegalStateException("Missing required property: builtinPlugins");
-            return new SessionPluginInventoryResult(plugins, builtinPlugins);
+            return new SessionPluginInventoryResult(WireJson.required(plugins, "plugins"), WireJson.required(builtinPlugins, "builtinPlugins"));
         }
     }
 }

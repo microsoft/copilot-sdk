@@ -144,13 +144,8 @@ public record SessionManagementConfigureResult(
          * @since 2.0.0
          */
         public SessionManagementConfigureResult build() {
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            if (scope == null) throw new IllegalStateException("Missing required property: scope");
-            if (list == null) throw new IllegalStateException("Missing required property: list");
-            if (create == null) throw new IllegalStateException("Missing required property: create");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            if (close == null) throw new IllegalStateException("Missing required property: close");
-            return new SessionManagementConfigureResult(enabled, scope, list, create, message, close);
+            return new SessionManagementConfigureResult(WireJson.required(enabled, "enabled"), WireJson.required(scope, "scope"), WireJson.required(list, "list"), WireJson.required(create, "create"),
+                    WireJson.required(message, "message"), WireJson.required(close, "close"));
         }
     }
 }

@@ -298,15 +298,9 @@ public record WorkflowAgentSummary(
          * @since 2.0.0
          */
         public WorkflowAgentSummary build() {
-            if (agentId == null) throw new IllegalStateException("Missing required property: agentId");
-            if (toolCallId == null) throw new IllegalStateException("Missing required property: toolCallId");
-            if (runId == null) throw new IllegalStateException("Missing required property: runId");
-            if (!$presence3) throw new IllegalStateException("Missing required property: phaseId");
-            if (label == null) throw new IllegalStateException("Missing required property: label");
-            if (agentType == null) throw new IllegalStateException("Missing required property: agentType");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (activeMs == null) throw new IllegalStateException("Missing required property: activeMs");
-            return new WorkflowAgentSummary(agentId, toolCallId, runId, phaseId, label, displayName, agentType, status, model, reasoningEffort, context, startedAt, completedAt, activeMs, consumedNanoAiu, activity);
+            return new WorkflowAgentSummary(WireJson.required(agentId, "agentId"), WireJson.required(toolCallId, "toolCallId"), WireJson.required(runId, "runId"),
+                    WireJson.required(phaseId, "phaseId", $presence3), WireJson.required(label, "label"), displayName, WireJson.required(agentType, "agentType"), WireJson.required(status, "status"),
+                    model, reasoningEffort, context, startedAt, completedAt, WireJson.required(activeMs, "activeMs"), consumedNanoAiu, activity);
         }
     }
 }

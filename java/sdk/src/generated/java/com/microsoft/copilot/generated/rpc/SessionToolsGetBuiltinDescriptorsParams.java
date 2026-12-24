@@ -174,7 +174,8 @@ public record SessionToolsGetBuiltinDescriptorsParams(
          * @since 2.0.0
          */
         public SessionToolsGetBuiltinDescriptorsParams build() {
-            return new SessionToolsGetBuiltinDescriptorsParams(sessionId, reduceUserIntervention, includeAuthor, skillEmbeddingEnabled, shellConfig, shellSupportsPowerShell7Syntax, shellTimeoutMs, backgroundTaskNotificationsEnabled);
+            return new SessionToolsGetBuiltinDescriptorsParams(sessionId, reduceUserIntervention, includeAuthor, skillEmbeddingEnabled, shellConfig, shellSupportsPowerShell7Syntax, shellTimeoutMs,
+                    backgroundTaskNotificationsEnabled);
         }
     }
 }

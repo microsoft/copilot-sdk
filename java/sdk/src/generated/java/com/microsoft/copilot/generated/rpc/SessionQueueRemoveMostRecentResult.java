@@ -66,8 +66,7 @@ public record SessionQueueRemoveMostRecentResult(
          * @since 2.0.0
          */
         public SessionQueueRemoveMostRecentResult build() {
-            if (removed == null) throw new IllegalStateException("Missing required property: removed");
-            return new SessionQueueRemoveMostRecentResult(removed);
+            return new SessionQueueRemoveMostRecentResult(WireJson.required(removed, "removed"));
         }
     }
 }

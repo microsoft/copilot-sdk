@@ -64,8 +64,7 @@ public record SandboxMaskedEnvVar(
          * @since 2.0.0
          */
         public SandboxMaskedEnvVar build() {
-            if (injectHosts == null) throw new IllegalStateException("Missing required property: injectHosts");
-            return new SandboxMaskedEnvVar(injectHosts);
+            return new SandboxMaskedEnvVar(WireJson.required(injectHosts, "injectHosts"));
         }
     }
 }

@@ -90,9 +90,7 @@ public final class SessionWorkspaceFileChangedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionWorkspaceFileChangedEventData build() {
-                if (path == null) throw new IllegalStateException("Missing required property: path");
-                if (operation == null) throw new IllegalStateException("Missing required property: operation");
-                return new SessionWorkspaceFileChangedEventData(path, operation);
+                return new SessionWorkspaceFileChangedEventData(WireJson.required(path, "path"), WireJson.required(operation, "operation"));
             }
         }
     }

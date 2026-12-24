@@ -91,9 +91,7 @@ public record McpPlanPolicyResult(
          * @since 2.0.0
          */
         public McpPlanPolicyResult build() {
-            if (decision == null) throw new IllegalStateException("Missing required property: decision");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            return new McpPlanPolicyResult(decision, source, reason);
+            return new McpPlanPolicyResult(WireJson.required(decision, "decision"), WireJson.required(source, "source"), reason);
         }
     }
 }

@@ -99,9 +99,7 @@ record SessionQueueFinishDeferredIdleDrainParams(
          * @since 2.0.0
          */
         public SessionQueueFinishDeferredIdleDrainParams build() {
-            if (activeBackgroundWork == null) throw new IllegalStateException("Missing required property: activeBackgroundWork");
-            if (hasPending == null) throw new IllegalStateException("Missing required property: hasPending");
-            return new SessionQueueFinishDeferredIdleDrainParams(sessionId, activeBackgroundWork, hasPending);
+            return new SessionQueueFinishDeferredIdleDrainParams(sessionId, WireJson.required(activeBackgroundWork, "activeBackgroundWork"), WireJson.required(hasPending, "hasPending"));
         }
     }
 }

@@ -66,8 +66,7 @@ public record SessionPermissionsClearResumeEscalationResult(
          * @since 2.0.0
          */
         public SessionPermissionsClearResumeEscalationResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new SessionPermissionsClearResumeEscalationResult(success);
+            return new SessionPermissionsClearResumeEscalationResult(WireJson.required(success, "success"));
         }
     }
 }

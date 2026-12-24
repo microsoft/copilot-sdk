@@ -150,11 +150,9 @@ public final class SessionInfoEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionInfoEventData build() {
-                if (infoType == null) throw new IllegalStateException("Missing required property: infoType");
-                if (message == null) throw new IllegalStateException("Missing required property: message");
                 java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
                 if ($presence0 && providerRouting == null) $explicitNulls.add("providerRouting");
-                return new SessionInfoEventData(providerRouting, infoType, message, url, tip, responsesReasoning, $explicitNulls);
+                return new SessionInfoEventData(providerRouting, WireJson.required(infoType, "infoType"), WireJson.required(message, "message"), url, tip, responsesReasoning, $explicitNulls);
             }
         }
 

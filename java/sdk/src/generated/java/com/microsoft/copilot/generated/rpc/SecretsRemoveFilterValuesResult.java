@@ -66,8 +66,7 @@ public record SecretsRemoveFilterValuesResult(
          * @since 2.0.0
          */
         public SecretsRemoveFilterValuesResult build() {
-            if (ok == null) throw new IllegalStateException("Missing required property: ok");
-            return new SecretsRemoveFilterValuesResult(ok);
+            return new SecretsRemoveFilterValuesResult(WireJson.required(ok, "ok"));
         }
     }
 }

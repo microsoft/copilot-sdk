@@ -87,11 +87,9 @@ public final class CatalogFeedAvailableEntry extends CatalogFeedEntry {
          * @since 2.0.0
          */
         public CatalogFeedAvailableEntry build() {
-            if (identifier == null) throw new IllegalStateException("Missing required property: identifier");
-            if (candidate == null) throw new IllegalStateException("Missing required property: candidate");
             CatalogFeedAvailableEntry instance = new CatalogFeedAvailableEntry();
-            instance.setIdentifier(identifier);
-            instance.setCandidate(candidate);
+            instance.setIdentifier(WireJson.required(identifier, "identifier"));
+            instance.setCandidate(WireJson.required(candidate, "candidate"));
             return instance;
         }
     }

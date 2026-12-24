@@ -137,12 +137,9 @@ record McpConfigMergeSourcesResult(
          * @since 2.0.0
          */
         public McpConfigMergeSourcesResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: config");
-            if (workspaceErrors == null) throw new IllegalStateException("Missing required property: workspaceErrors");
-            if (userConfigErrors == null) throw new IllegalStateException("Missing required property: userConfigErrors");
-            if (odrServerNames == null) throw new IllegalStateException("Missing required property: odrServerNames");
-            if (odrMsixDisabledServerNames == null) throw new IllegalStateException("Missing required property: odrMsixDisabledServerNames");
-            return new McpConfigMergeSourcesResult(config, workspaceErrors, userConfigErrors, pluginConfigErrors, odrServerNames, odrMsixDisabledServerNames);
+            return new McpConfigMergeSourcesResult(WireJson.required(config, "config", $presence0), WireJson.required(workspaceErrors, "workspaceErrors"),
+                    WireJson.required(userConfigErrors, "userConfigErrors"), pluginConfigErrors, WireJson.required(odrServerNames, "odrServerNames"),
+                    WireJson.required(odrMsixDisabledServerNames, "odrMsixDisabledServerNames"));
         }
     }
 }

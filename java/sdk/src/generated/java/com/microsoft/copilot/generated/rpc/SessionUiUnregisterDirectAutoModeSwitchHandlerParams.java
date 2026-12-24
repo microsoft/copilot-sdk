@@ -84,8 +84,7 @@ public record SessionUiUnregisterDirectAutoModeSwitchHandlerParams(
          * @since 2.0.0
          */
         public SessionUiUnregisterDirectAutoModeSwitchHandlerParams build() {
-            if (handle == null) throw new IllegalStateException("Missing required property: handle");
-            return new SessionUiUnregisterDirectAutoModeSwitchHandlerParams(sessionId, handle);
+            return new SessionUiUnregisterDirectAutoModeSwitchHandlerParams(sessionId, WireJson.required(handle, "handle"));
         }
     }
 }

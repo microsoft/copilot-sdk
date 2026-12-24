@@ -69,8 +69,7 @@ public record SessionWorkspacesDeleteAutopilotObjectiveResult(
          * @since 2.0.0
          */
         public SessionWorkspacesDeleteAutopilotObjectiveResult build() {
-            if (deleted == null) throw new IllegalStateException("Missing required property: deleted");
-            return new SessionWorkspacesDeleteAutopilotObjectiveResult(deleted);
+            return new SessionWorkspacesDeleteAutopilotObjectiveResult(WireJson.required(deleted, "deleted"));
         }
     }
 }

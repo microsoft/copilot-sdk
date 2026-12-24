@@ -81,8 +81,7 @@ public record SessionsGetClientMetadataParams(
          * @since 2.0.0
          */
         public SessionsGetClientMetadataParams build() {
-            if (sessionIds == null) throw new IllegalStateException("Missing required property: sessionIds");
-            return new SessionsGetClientMetadataParams(sessionIds, keys);
+            return new SessionsGetClientMetadataParams(WireJson.required(sessionIds, "sessionIds"), keys);
         }
     }
 }

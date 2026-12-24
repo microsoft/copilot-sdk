@@ -80,8 +80,7 @@ record SessionMcpUnregisterExternalClientParams(
          * @since 2.0.0
          */
         public SessionMcpUnregisterExternalClientParams build() {
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-            return new SessionMcpUnregisterExternalClientParams(sessionId, serverName);
+            return new SessionMcpUnregisterExternalClientParams(sessionId, WireJson.required(serverName, "serverName"));
         }
     }
 }

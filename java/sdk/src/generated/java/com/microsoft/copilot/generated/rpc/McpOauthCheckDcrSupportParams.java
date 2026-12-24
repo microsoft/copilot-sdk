@@ -114,8 +114,7 @@ record McpOauthCheckDcrSupportParams(
          * @since 2.0.0
          */
         public McpOauthCheckDcrSupportParams build() {
-            if (serverUrl == null) throw new IllegalStateException("Missing required property: serverUrl");
-            return new McpOauthCheckDcrSupportParams(serverUrl, resourceMetadataText, sandboxProxy, sessionId);
+            return new McpOauthCheckDcrSupportParams(WireJson.required(serverUrl, "serverUrl"), resourceMetadataText, sandboxProxy, sessionId);
         }
     }
 }

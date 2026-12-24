@@ -99,8 +99,7 @@ public record SessionShellKillParams(
          * @since 2.0.0
          */
         public SessionShellKillParams build() {
-            if (processId == null) throw new IllegalStateException("Missing required property: processId");
-            return new SessionShellKillParams(sessionId, processId, signal);
+            return new SessionShellKillParams(sessionId, WireJson.required(processId, "processId"), signal);
         }
     }
 }

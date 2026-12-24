@@ -66,8 +66,7 @@ public record AgentsValidateSpawnCwdParams(
          * @since 2.0.0
          */
         public AgentsValidateSpawnCwdParams build() {
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
-            return new AgentsValidateSpawnCwdParams(cwd);
+            return new AgentsValidateSpawnCwdParams(WireJson.required(cwd, "cwd"));
         }
     }
 }

@@ -87,11 +87,9 @@ public final class McpPlanInstallResultCatalogContractViolationError extends Mcp
          * @since 2.0.0
          */
         public McpPlanInstallResultCatalogContractViolationError build() {
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             McpPlanInstallResultCatalogContractViolationError instance = new McpPlanInstallResultCatalogContractViolationError();
-            instance.setReason(reason);
-            instance.setMessage(message);
+            instance.setReason(WireJson.required(reason, "reason"));
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

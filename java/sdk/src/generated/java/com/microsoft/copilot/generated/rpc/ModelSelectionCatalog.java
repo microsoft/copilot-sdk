@@ -303,20 +303,11 @@ Membership identifies merge survivors before selection policy; category indices 
          * @since 2.0.0
          */
         public ModelSelectionCatalog build() {
-            if (ready == null) throw new IllegalStateException("Missing required property: ready");
-            if (models == null) throw new IllegalStateException("Missing required property: models");
-            if (available == null) throw new IllegalStateException("Missing required property: available");
-            if (customModels == null) throw new IllegalStateException("Missing required property: customModels");
-            if (invalidCustomModels == null) throw new IllegalStateException("Missing required property: invalidCustomModels");
-            if (policyBlocked == null) throw new IllegalStateException("Missing required property: policyBlocked");
-            if (subscriptionUnavailable == null) throw new IllegalStateException("Missing required property: subscriptionUnavailable");
-            if (tokenBasedBilling == null) throw new IllegalStateException("Missing required property: tokenBasedBilling");
-            if (billingIdentity == null) throw new IllegalStateException("Missing required property: billingIdentity");
-            if (canUpgradePlan == null) throw new IllegalStateException("Missing required property: canUpgradePlan");
-            if (planTier == null) throw new IllegalStateException("Missing required property: planTier");
-            if (autoAvailable == null) throw new IllegalStateException("Missing required property: autoAvailable");
-            if (dynamicAutoTiers == null) throw new IllegalStateException("Missing required property: dynamicAutoTiers");
-            return new ModelSelectionCatalog(ready, models, available, customModels, invalidCustomModels, policyBlocked, subscriptionUnavailable, defaultModelId, managedModelId, tokenBasedBilling, billingIdentity, canUpgradePlan, planTier, settingsLink, autoAvailable, autoDiscountPercent, dynamicAutoTiers, autoTierMetadata);
+            return new ModelSelectionCatalog(WireJson.required(ready, "ready"), WireJson.required(models, "models"), WireJson.required(available, "available"),
+                    WireJson.required(customModels, "customModels"), WireJson.required(invalidCustomModels, "invalidCustomModels"), WireJson.required(policyBlocked, "policyBlocked"),
+                    WireJson.required(subscriptionUnavailable, "subscriptionUnavailable"), defaultModelId, managedModelId, WireJson.required(tokenBasedBilling, "tokenBasedBilling"),
+                    WireJson.required(billingIdentity, "billingIdentity"), WireJson.required(canUpgradePlan, "canUpgradePlan"), WireJson.required(planTier, "planTier"), settingsLink,
+                    WireJson.required(autoAvailable, "autoAvailable"), autoDiscountPercent, WireJson.required(dynamicAutoTiers, "dynamicAutoTiers"), autoTierMetadata);
         }
     }
 }

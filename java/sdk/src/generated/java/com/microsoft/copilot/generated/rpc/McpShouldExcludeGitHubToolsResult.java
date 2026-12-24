@@ -70,8 +70,7 @@ record McpShouldExcludeGitHubToolsResult(
          * @since 2.0.0
          */
         public McpShouldExcludeGitHubToolsResult build() {
-            if (excludeGhReplaceableTools == null) throw new IllegalStateException("Missing required property: excludeGhReplaceableTools");
-            return new McpShouldExcludeGitHubToolsResult(excludeGhReplaceableTools);
+            return new McpShouldExcludeGitHubToolsResult(WireJson.required(excludeGhReplaceableTools, "excludeGhReplaceableTools"));
         }
     }
 }

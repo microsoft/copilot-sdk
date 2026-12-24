@@ -100,8 +100,7 @@ public record EntraAuthConfig(
          * @since 2.0.0
          */
         public EntraAuthConfig build() {
-            if (clientId == null) throw new IllegalStateException("Missing required property: clientId");
-            return new EntraAuthConfig(clientId, oneAuthApplicationId, matsAppName);
+            return new EntraAuthConfig(WireJson.required(clientId, "clientId"), oneAuthApplicationId, matsAppName);
         }
     }
 }

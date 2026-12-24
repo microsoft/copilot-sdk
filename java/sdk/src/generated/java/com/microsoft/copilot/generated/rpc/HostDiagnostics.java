@@ -70,8 +70,7 @@ public record HostDiagnostics(
          * @since 2.0.0
          */
         public HostDiagnostics build() {
-            if (errorReporting == null) throw new IllegalStateException("Missing required property: errorReporting");
-            return new HostDiagnostics(errorReporting);
+            return new HostDiagnostics(WireJson.required(errorReporting, "errorReporting"));
         }
     }
 }

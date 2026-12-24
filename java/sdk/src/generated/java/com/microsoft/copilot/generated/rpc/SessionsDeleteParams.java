@@ -84,10 +84,9 @@ record SessionsDeleteParams(
          * @since 2.0.0
          */
         public SessionsDeleteParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && sessionPath == null) $explicitNulls.add("sessionPath");
-            return new SessionsDeleteParams(sessionId, sessionPath, $explicitNulls);
+            return new SessionsDeleteParams(WireJson.required(sessionId, "sessionId"), sessionPath, $explicitNulls);
         }
     }
 

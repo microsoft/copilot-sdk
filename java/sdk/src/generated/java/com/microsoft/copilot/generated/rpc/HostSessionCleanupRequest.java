@@ -85,9 +85,7 @@ record HostSessionCleanupRequest(
          * @since 2.0.0
          */
         public HostSessionCleanupRequest build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (detachSessionEndHooks == null) throw new IllegalStateException("Missing required property: detachSessionEndHooks");
-            return new HostSessionCleanupRequest(sessionId, detachSessionEndHooks);
+            return new HostSessionCleanupRequest(WireJson.required(sessionId, "sessionId"), WireJson.required(detachSessionEndHooks, "detachSessionEndHooks"));
         }
     }
 }

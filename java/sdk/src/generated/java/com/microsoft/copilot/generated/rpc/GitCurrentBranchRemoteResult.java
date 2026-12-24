@@ -63,8 +63,7 @@ record GitCurrentBranchRemoteResult(
          * @since 2.0.0
          */
         public GitCurrentBranchRemoteResult build() {
-            if (remote == null) throw new IllegalStateException("Missing required property: remote");
-            return new GitCurrentBranchRemoteResult(remote);
+            return new GitCurrentBranchRemoteResult(WireJson.required(remote, "remote"));
         }
     }
 }

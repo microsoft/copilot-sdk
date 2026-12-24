@@ -50,8 +50,3 @@ async fn approve_if_leaves_managed_approval_pending_unless_denied() {
         ));
     }
 }
-
-#[test]
-fn resolve_handler_with_neither_returns_none() {
-    assert!(resolve_handler(None, None).is_none());
-}

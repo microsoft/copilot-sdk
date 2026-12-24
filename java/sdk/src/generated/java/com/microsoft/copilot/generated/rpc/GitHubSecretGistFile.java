@@ -70,8 +70,7 @@ record GitHubSecretGistFile(
          * @since 2.0.0
          */
         public GitHubSecretGistFile build() {
-            if (content == null) throw new IllegalStateException("Missing required property: content");
-            return new GitHubSecretGistFile(content);
+            return new GitHubSecretGistFile(WireJson.required(content, "content"));
         }
     }
 }

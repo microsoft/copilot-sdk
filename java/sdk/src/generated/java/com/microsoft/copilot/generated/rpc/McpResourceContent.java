@@ -121,8 +121,7 @@ public record McpResourceContent(
          * @since 2.0.0
          */
         public McpResourceContent build() {
-            if (uri == null) throw new IllegalStateException("Missing required property: uri");
-            return new McpResourceContent(uri, mimeType, text, blob, meta);
+            return new McpResourceContent(WireJson.required(uri, "uri"), mimeType, text, blob, meta);
         }
     }
 }

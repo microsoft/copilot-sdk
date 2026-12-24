@@ -94,10 +94,7 @@ record AhpSessionAttachResult(
          * @since 2.0.0
          */
         public AhpSessionAttachResult build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (attachmentId == null) throw new IllegalStateException("Missing required property: attachmentId");
-            if (metadata == null) throw new IllegalStateException("Missing required property: metadata");
-            return new AhpSessionAttachResult(sessionId, attachmentId, metadata);
+            return new AhpSessionAttachResult(WireJson.required(sessionId, "sessionId"), WireJson.required(attachmentId, "attachmentId"), WireJson.required(metadata, "metadata"));
         }
     }
 }

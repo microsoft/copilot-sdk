@@ -80,8 +80,7 @@ record SessionExtensionsSetManagementToolsEnabledParams(
          * @since 2.0.0
          */
         public SessionExtensionsSetManagementToolsEnabledParams build() {
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            return new SessionExtensionsSetManagementToolsEnabledParams(sessionId, enabled);
+            return new SessionExtensionsSetManagementToolsEnabledParams(sessionId, WireJson.required(enabled, "enabled"));
         }
     }
 }

@@ -77,9 +77,7 @@ public record SavedProviderConfigurationProvider(
          * @since 2.0.0
          */
         public SavedProviderConfigurationProvider build() {
-            if (provider == null) throw new IllegalStateException("Missing required property: provider");
-            if (credentialStatus == null) throw new IllegalStateException("Missing required property: credentialStatus");
-            return new SavedProviderConfigurationProvider(provider, credentialStatus);
+            return new SavedProviderConfigurationProvider(WireJson.required(provider, "provider"), WireJson.required(credentialStatus, "credentialStatus"));
         }
     }
 }

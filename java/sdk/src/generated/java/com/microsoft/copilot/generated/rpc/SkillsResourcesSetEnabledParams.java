@@ -94,10 +94,7 @@ record SkillsResourcesSetEnabledParams(
          * @since 2.0.0
          */
         public SkillsResourcesSetEnabledParams build() {
-            if (host == null) throw new IllegalStateException("Missing required property: host");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            return new SkillsResourcesSetEnabledParams(host, name, enabled);
+            return new SkillsResourcesSetEnabledParams(WireJson.required(host, "host"), WireJson.required(name, "name"), WireJson.required(enabled, "enabled"));
         }
     }
 }

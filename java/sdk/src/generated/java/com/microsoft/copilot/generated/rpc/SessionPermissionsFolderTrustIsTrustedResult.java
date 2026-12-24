@@ -66,8 +66,7 @@ public record SessionPermissionsFolderTrustIsTrustedResult(
          * @since 2.0.0
          */
         public SessionPermissionsFolderTrustIsTrustedResult build() {
-            if (trusted == null) throw new IllegalStateException("Missing required property: trusted");
-            return new SessionPermissionsFolderTrustIsTrustedResult(trusted);
+            return new SessionPermissionsFolderTrustIsTrustedResult(WireJson.required(trusted, "trusted"));
         }
     }
 }

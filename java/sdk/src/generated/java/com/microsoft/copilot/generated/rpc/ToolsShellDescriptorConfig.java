@@ -148,14 +148,9 @@ public record ToolsShellDescriptorConfig(
          * @since 2.0.0
          */
         public ToolsShellDescriptorConfig build() {
-            if (shellType == null) throw new IllegalStateException("Missing required property: shellType");
-            if (displayName == null) throw new IllegalStateException("Missing required property: displayName");
-            if (shellToolName == null) throw new IllegalStateException("Missing required property: shellToolName");
-            if (readShellToolName == null) throw new IllegalStateException("Missing required property: readShellToolName");
-            if (stopShellToolName == null) throw new IllegalStateException("Missing required property: stopShellToolName");
-            if (listShellsToolName == null) throw new IllegalStateException("Missing required property: listShellsToolName");
-            if (descriptionLines == null) throw new IllegalStateException("Missing required property: descriptionLines");
-            return new ToolsShellDescriptorConfig(shellType, displayName, shellToolName, readShellToolName, stopShellToolName, listShellsToolName, descriptionLines);
+            return new ToolsShellDescriptorConfig(WireJson.required(shellType, "shellType"), WireJson.required(displayName, "displayName"), WireJson.required(shellToolName, "shellToolName"),
+                    WireJson.required(readShellToolName, "readShellToolName"), WireJson.required(stopShellToolName, "stopShellToolName"), WireJson.required(listShellsToolName, "listShellsToolName"),
+                    WireJson.required(descriptionLines, "descriptionLines"));
         }
     }
 }

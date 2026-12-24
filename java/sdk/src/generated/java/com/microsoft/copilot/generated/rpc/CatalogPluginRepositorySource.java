@@ -77,8 +77,7 @@ public record CatalogPluginRepositorySource(
          * @since 2.0.0
          */
         public CatalogPluginRepositorySource build() {
-            if (repository == null) throw new IllegalStateException("Missing required property: repository");
-            return new CatalogPluginRepositorySource(repository, path);
+            return new CatalogPluginRepositorySource(WireJson.required(repository, "repository"), path);
         }
     }
 }

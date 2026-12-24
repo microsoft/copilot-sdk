@@ -160,9 +160,7 @@ ACP accepts only loopback addresses. Non-loopback JSON-RPC requires a connection
          * @since 2.0.0
          */
         public HostTransportsStartParams build() {
-            if (protocol == null) throw new IllegalStateException("Missing required property: protocol");
-            if (transport == null) throw new IllegalStateException("Missing required property: transport");
-            return new HostTransportsStartParams(protocol, transport, hostname, port, connectionToken, acp, bootstrap);
+            return new HostTransportsStartParams(WireJson.required(protocol, "protocol"), WireJson.required(transport, "transport"), hostname, port, connectionToken, acp, bootstrap);
         }
     }
 }

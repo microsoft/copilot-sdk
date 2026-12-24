@@ -206,10 +206,8 @@ public record GitHubTelemetryEvent(
          * @since 2.0.0
          */
         public GitHubTelemetryEvent build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (properties == null) throw new IllegalStateException("Missing required property: properties");
-            if (metrics == null) throw new IllegalStateException("Missing required property: metrics");
-            return new GitHubTelemetryEvent(kind, createdAt, modelCallId, properties, metrics, expAssignmentContext, features, sessionId, copilotTrackingId, client);
+            return new GitHubTelemetryEvent(WireJson.required(kind, "kind"), createdAt, modelCallId, WireJson.required(properties, "properties"), WireJson.required(metrics, "metrics"),
+                    expAssignmentContext, features, sessionId, copilotTrackingId, client);
         }
     }
 }

@@ -80,8 +80,7 @@ public record SessionPermissionsPathsAddResult(
          * @since 2.0.0
          */
         public SessionPermissionsPathsAddResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new SessionPermissionsPathsAddResult(success, directoryGranted);
+            return new SessionPermissionsPathsAddResult(WireJson.required(success, "success"), directoryGranted);
         }
     }
 }

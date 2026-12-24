@@ -251,19 +251,11 @@ This precedes selection exclusions and allowed-model policy. */
          * @since 2.0.0
          */
         public ModelSelectionCatalogEntry build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: metadata");
-            if (includedInCatalog == null) throw new IllegalStateException("Missing required property: includedInCatalog");
-            if (admitted == null) throw new IllegalStateException("Missing required property: admitted");
-            if (modelId == null) throw new IllegalStateException("Missing required property: modelId");
-            if (multiplier == null) throw new IllegalStateException("Missing required property: multiplier");
-            if (needsEnablement == null) throw new IllegalStateException("Missing required property: needsEnablement");
-            if (reasoningEfforts == null) throw new IllegalStateException("Missing required property: reasoningEfforts");
-            if (reasoningPickerType == null) throw new IllegalStateException("Missing required property: reasoningPickerType");
-            if (routing == null) throw new IllegalStateException("Missing required property: routing");
-            if (fusion == null) throw new IllegalStateException("Missing required property: fusion");
-            if (showOneHourCacheWritePriceDefault == null) throw new IllegalStateException("Missing required property: showOneHourCacheWritePriceDefault");
-            if (showOneHourCacheWritePriceLong == null) throw new IllegalStateException("Missing required property: showOneHourCacheWritePriceLong");
-            return new ModelSelectionCatalogEntry(metadata, includedInCatalog, admitted, modelId, providerId, multiplier, needsEnablement, reasoningEfforts, defaultReasoningEffort, reasoningPickerType, routing, fusion, showOneHourCacheWritePriceDefault, showOneHourCacheWritePriceLong);
+            return new ModelSelectionCatalogEntry(WireJson.required(metadata, "metadata", $presence0), WireJson.required(includedInCatalog, "includedInCatalog"),
+                    WireJson.required(admitted, "admitted"), WireJson.required(modelId, "modelId"), providerId, WireJson.required(multiplier, "multiplier"),
+                    WireJson.required(needsEnablement, "needsEnablement"), WireJson.required(reasoningEfforts, "reasoningEfforts"), defaultReasoningEffort,
+                    WireJson.required(reasoningPickerType, "reasoningPickerType"), WireJson.required(routing, "routing"), WireJson.required(fusion, "fusion"),
+                    WireJson.required(showOneHourCacheWritePriceDefault, "showOneHourCacheWritePriceDefault"), WireJson.required(showOneHourCacheWritePriceLong, "showOneHourCacheWritePriceLong"));
         }
     }
 }

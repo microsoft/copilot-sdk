@@ -63,8 +63,7 @@ record HostUpdateControlsResult(
          * @since 2.0.0
          */
         public HostUpdateControlsResult build() {
-            if (scheduleProcessQueue == null) throw new IllegalStateException("Missing required property: scheduleProcessQueue");
-            return new HostUpdateControlsResult(scheduleProcessQueue);
+            return new HostUpdateControlsResult(WireJson.required(scheduleProcessQueue, "scheduleProcessQueue"));
         }
     }
 }

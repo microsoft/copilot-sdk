@@ -105,10 +105,7 @@ record FeedbackUploadProgress(
          * @since 2.0.0
          */
         public FeedbackUploadProgress build() {
-            if (phase == null) throw new IllegalStateException("Missing required property: phase");
-            if (uploadedBytes == null) throw new IllegalStateException("Missing required property: uploadedBytes");
-            if (terminal == null) throw new IllegalStateException("Missing required property: terminal");
-            return new FeedbackUploadProgress(phase, uploadedBytes, totalBytes, terminal);
+            return new FeedbackUploadProgress(WireJson.required(phase, "phase"), WireJson.required(uploadedBytes, "uploadedBytes"), totalBytes, WireJson.required(terminal, "terminal"));
         }
     }
 }

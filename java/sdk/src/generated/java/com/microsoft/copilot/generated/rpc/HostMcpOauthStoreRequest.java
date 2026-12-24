@@ -118,11 +118,8 @@ record HostMcpOauthStoreRequest(
          * @since 2.0.0
          */
         public HostMcpOauthStoreRequest build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (storeId == null) throw new IllegalStateException("Missing required property: storeId");
-            if (method == null) throw new IllegalStateException("Missing required property: method");
-            if (!$presence3) throw new IllegalStateException("Missing required property: args");
-            return new HostMcpOauthStoreRequest(sessionId, storeId, method, args);
+            return new HostMcpOauthStoreRequest(WireJson.required(sessionId, "sessionId"), WireJson.required(storeId, "storeId"), WireJson.required(method, "method"),
+                    WireJson.required(args, "args", $presence3));
         }
     }
 }

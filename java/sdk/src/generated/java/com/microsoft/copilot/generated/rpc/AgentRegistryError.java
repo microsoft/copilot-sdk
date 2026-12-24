@@ -91,8 +91,7 @@ record AgentRegistryError(
          * @since 2.0.0
          */
         public AgentRegistryError build() {
-            if (code == null) throw new IllegalStateException("Missing required property: code");
-            return new AgentRegistryError(code, message, path);
+            return new AgentRegistryError(WireJson.required(code, "code"), message, path);
         }
     }
 }

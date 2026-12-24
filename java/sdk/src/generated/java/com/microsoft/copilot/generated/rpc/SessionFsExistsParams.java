@@ -84,9 +84,7 @@ public record SessionFsExistsParams(
          * @since 2.0.0
          */
         public SessionFsExistsParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            return new SessionFsExistsParams(sessionId, path);
+            return new SessionFsExistsParams(WireJson.required(sessionId, "sessionId"), WireJson.required(path, "path"));
         }
     }
 }

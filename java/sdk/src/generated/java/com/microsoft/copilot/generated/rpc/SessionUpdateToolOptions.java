@@ -193,7 +193,8 @@ cold resume. */
          * @since 2.0.0
          */
         public SessionUpdateToolOptions build() {
-            return new SessionUpdateToolOptions(imageGeneration, availableTools, excludedTools, filterPrecedence, shell, shellProcessFlags, logInteractiveShells, maxInlineBinaryBytes, manageScheduleEnabled, programmaticToolCalling);
+            return new SessionUpdateToolOptions(imageGeneration, availableTools, excludedTools, filterPrecedence, shell, shellProcessFlags, logInteractiveShells, maxInlineBinaryBytes,
+                    manageScheduleEnabled, programmaticToolCalling);
         }
     }
 }

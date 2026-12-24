@@ -77,9 +77,7 @@ record AhpConnectionCreateSessionResult(
          * @since 2.0.0
          */
         public AhpConnectionCreateSessionResult build() {
-            if (uri == null) throw new IllegalStateException("Missing required property: uri");
-            if (stateJson == null) throw new IllegalStateException("Missing required property: stateJson");
-            return new AhpConnectionCreateSessionResult(uri, stateJson);
+            return new AhpConnectionCreateSessionResult(WireJson.required(uri, "uri"), WireJson.required(stateJson, "stateJson"));
         }
     }
 }

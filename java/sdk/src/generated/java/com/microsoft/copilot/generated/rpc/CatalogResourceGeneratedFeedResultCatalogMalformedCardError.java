@@ -106,12 +106,10 @@ public final class CatalogResourceGeneratedFeedResultCatalogMalformedCardError e
          * @since 2.0.0
          */
         public CatalogResourceGeneratedFeedResultCatalogMalformedCardError build() {
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             CatalogResourceGeneratedFeedResultCatalogMalformedCardError instance = new CatalogResourceGeneratedFeedResultCatalogMalformedCardError();
-            instance.setReason(reason);
+            instance.setReason(WireJson.required(reason, "reason"));
             instance.setMediaType(mediaType);
-            instance.setMessage(message);
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

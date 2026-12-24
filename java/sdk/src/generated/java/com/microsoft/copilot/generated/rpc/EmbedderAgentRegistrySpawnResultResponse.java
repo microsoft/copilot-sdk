@@ -106,11 +106,9 @@ final class EmbedderAgentRegistrySpawnResultResponse extends EmbedderAgentRegist
          * @since 2.0.0
          */
         public EmbedderAgentRegistrySpawnResultResponse build() {
-            if (code == null) throw new IllegalStateException("Missing required property: code");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             EmbedderAgentRegistrySpawnResultResponse instance = new EmbedderAgentRegistrySpawnResultResponse();
-            instance.setCode(code);
-            instance.setMessage(message);
+            instance.setCode(WireJson.required(code, "code"));
+            instance.setMessage(WireJson.required(message, "message"));
             instance.setData(data);
             return instance;
         }

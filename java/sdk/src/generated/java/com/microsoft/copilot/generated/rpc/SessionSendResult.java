@@ -66,8 +66,7 @@ public record SessionSendResult(
          * @since 2.0.0
          */
         public SessionSendResult build() {
-            if (messageId == null) throw new IllegalStateException("Missing required property: messageId");
-            return new SessionSendResult(messageId);
+            return new SessionSendResult(WireJson.required(messageId, "messageId"));
         }
     }
 }

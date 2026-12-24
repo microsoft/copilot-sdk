@@ -225,8 +225,8 @@ public record HostStartParams(
          * @since 2.0.0
          */
         public HostStartParams build() {
-            if (hostId == null) throw new IllegalStateException("Missing required property: hostId");
-            return new HostStartParams(hostId, authentication, computeId, workspace, localServer, gitHubEnvironment, sessionFactory, resumeFactory, allowCreatingNewSessions, workspaces, homeWorkingRoots);
+            return new HostStartParams(WireJson.required(hostId, "hostId"), authentication, computeId, workspace, localServer, gitHubEnvironment, sessionFactory, resumeFactory,
+                    allowCreatingNewSessions, workspaces, homeWorkingRoots);
         }
     }
 }

@@ -116,12 +116,11 @@ record AhpConnectionsCreateParams(
          * @since 2.0.0
          */
         public AhpConnectionsCreateParams build() {
-            if (transport == null) throw new IllegalStateException("Missing required property: transport");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && clientId == null) $explicitNulls.add("clientId");
             if ($presence2 && logId == null) $explicitNulls.add("logId");
             if ($presence3 && sessionId == null) $explicitNulls.add("sessionId");
-            return new AhpConnectionsCreateParams(transport, clientId, logId, sessionId, $explicitNulls);
+            return new AhpConnectionsCreateParams(WireJson.required(transport, "transport"), clientId, logId, sessionId, $explicitNulls);
         }
     }
 

@@ -91,10 +91,7 @@ record McpIdeClientCallback(
          * @since 2.0.0
          */
         public McpIdeClientCallback build() {
-            if (callbackId == null) throw new IllegalStateException("Missing required property: callbackId");
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (requestJson == null) throw new IllegalStateException("Missing required property: requestJson");
-            return new McpIdeClientCallback(callbackId, sessionId, requestJson);
+            return new McpIdeClientCallback(WireJson.required(callbackId, "callbackId"), WireJson.required(sessionId, "sessionId"), WireJson.required(requestJson, "requestJson"));
         }
     }
 }

@@ -99,9 +99,7 @@ public record SessionMcpOauthCancelLoginParams(
          * @since 2.0.0
          */
         public SessionMcpOauthCancelLoginParams build() {
-            if (expectedInstallationId == null) throw new IllegalStateException("Missing required property: expectedInstallationId");
-            if (loginId == null) throw new IllegalStateException("Missing required property: loginId");
-            return new SessionMcpOauthCancelLoginParams(sessionId, expectedInstallationId, loginId);
+            return new SessionMcpOauthCancelLoginParams(sessionId, WireJson.required(expectedInstallationId, "expectedInstallationId"), WireJson.required(loginId, "loginId"));
         }
     }
 }

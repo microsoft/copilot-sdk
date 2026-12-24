@@ -139,9 +139,7 @@ public final class SkillContextDeliveredRefEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SkillContextDeliveredRefEventData build() {
-                if (contentId == null) throw new IllegalStateException("Missing required property: contentId");
-                if (source == null) throw new IllegalStateException("Missing required property: source");
-                return new SkillContextDeliveredRefEventData(contentId, prefix, suffix, source, interactionId);
+                return new SkillContextDeliveredRefEventData(WireJson.required(contentId, "contentId"), prefix, suffix, WireJson.required(source, "source"), interactionId);
             }
         }
     }

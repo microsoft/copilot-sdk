@@ -89,9 +89,7 @@ public record FeatureFlagConfigPatch(
          * @since 2.0.0
          */
         public FeatureFlagConfigPatch build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: values");
-            if (undefinedKeys == null) throw new IllegalStateException("Missing required property: undefinedKeys");
-            return new FeatureFlagConfigPatch(values, undefinedKeys);
+            return new FeatureFlagConfigPatch(WireJson.required(values, "values", $presence0), WireJson.required(undefinedKeys, "undefinedKeys"));
         }
     }
 }

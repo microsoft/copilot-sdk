@@ -66,8 +66,7 @@ record GitHubRepositoryAtPathParams(
          * @since 2.0.0
          */
         public GitHubRepositoryAtPathParams build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            return new GitHubRepositoryAtPathParams(path);
+            return new GitHubRepositoryAtPathParams(WireJson.required(path, "path"));
         }
     }
 }

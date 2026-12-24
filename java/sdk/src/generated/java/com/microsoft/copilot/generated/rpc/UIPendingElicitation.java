@@ -105,9 +105,7 @@ public record UIPendingElicitation(
          * @since 2.0.0
          */
         public UIPendingElicitation build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (request == null) throw new IllegalStateException("Missing required property: request");
-            return new UIPendingElicitation(requestId, request, elicitationSource, elicitationSourceDisplayName);
+            return new UIPendingElicitation(WireJson.required(requestId, "requestId"), WireJson.required(request, "request"), elicitationSource, elicitationSourceDisplayName);
         }
     }
 }

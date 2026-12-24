@@ -84,8 +84,7 @@ public record SessionDiagnosticsConfigureParams(
          * @since 2.0.0
          */
         public SessionDiagnosticsConfigureParams build() {
-            if (sources == null) throw new IllegalStateException("Missing required property: sources");
-            return new SessionDiagnosticsConfigureParams(sessionId, sources);
+            return new SessionDiagnosticsConfigureParams(sessionId, WireJson.required(sources, "sources"));
         }
     }
 }

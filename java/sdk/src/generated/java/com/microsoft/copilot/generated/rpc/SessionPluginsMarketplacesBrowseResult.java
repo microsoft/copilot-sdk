@@ -67,8 +67,7 @@ public record SessionPluginsMarketplacesBrowseResult(
          * @since 2.0.0
          */
         public SessionPluginsMarketplacesBrowseResult build() {
-            if (plugins == null) throw new IllegalStateException("Missing required property: plugins");
-            return new SessionPluginsMarketplacesBrowseResult(plugins);
+            return new SessionPluginsMarketplacesBrowseResult(WireJson.required(plugins, "plugins"));
         }
     }
 }

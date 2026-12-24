@@ -78,8 +78,7 @@ record UserSettingsValidateResult(
          * @since 2.0.0
          */
         public UserSettingsValidateResult build() {
-            if (ok == null) throw new IllegalStateException("Missing required property: ok");
-            return new UserSettingsValidateResult(ok, issues);
+            return new UserSettingsValidateResult(WireJson.required(ok, "ok"), issues);
         }
     }
 }

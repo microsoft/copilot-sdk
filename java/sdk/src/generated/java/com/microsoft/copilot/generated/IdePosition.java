@@ -77,9 +77,7 @@ public record IdePosition(
          * @since 2.0.0
          */
         public IdePosition build() {
-            if (line == null) throw new IllegalStateException("Missing required property: line");
-            if (character == null) throw new IllegalStateException("Missing required property: character");
-            return new IdePosition(line, character);
+            return new IdePosition(WireJson.required(line, "line"), WireJson.required(character, "character"));
         }
     }
 }

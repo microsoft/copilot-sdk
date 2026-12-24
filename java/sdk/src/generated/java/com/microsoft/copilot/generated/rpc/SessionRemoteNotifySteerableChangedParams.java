@@ -84,8 +84,7 @@ public record SessionRemoteNotifySteerableChangedParams(
          * @since 2.0.0
          */
         public SessionRemoteNotifySteerableChangedParams build() {
-            if (remoteSteerable == null) throw new IllegalStateException("Missing required property: remoteSteerable");
-            return new SessionRemoteNotifySteerableChangedParams(sessionId, remoteSteerable);
+            return new SessionRemoteNotifySteerableChangedParams(sessionId, WireJson.required(remoteSteerable, "remoteSteerable"));
         }
     }
 }

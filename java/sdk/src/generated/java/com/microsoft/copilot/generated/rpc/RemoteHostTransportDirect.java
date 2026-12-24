@@ -87,9 +87,8 @@ final class RemoteHostTransportDirect extends RemoteHostTransport {
          * @since 2.0.0
          */
         public RemoteHostTransportDirect build() {
-            if (url == null) throw new IllegalStateException("Missing required property: url");
             RemoteHostTransportDirect instance = new RemoteHostTransportDirect();
-            instance.setUrl(url);
+            instance.setUrl(WireJson.required(url, "url"));
             instance.setAuthenticateWithGitHub(authenticateWithGitHub);
             return instance;
         }

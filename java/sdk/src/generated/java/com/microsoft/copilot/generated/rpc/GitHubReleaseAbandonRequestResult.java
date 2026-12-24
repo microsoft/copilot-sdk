@@ -70,8 +70,7 @@ record GitHubReleaseAbandonRequestResult(
          * @since 2.0.0
          */
         public GitHubReleaseAbandonRequestResult build() {
-            if (abandoned == null) throw new IllegalStateException("Missing required property: abandoned");
-            return new GitHubReleaseAbandonRequestResult(abandoned);
+            return new GitHubReleaseAbandonRequestResult(WireJson.required(abandoned, "abandoned"));
         }
     }
 }

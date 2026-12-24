@@ -63,8 +63,7 @@ record GitStringResult(
          * @since 2.0.0
          */
         public GitStringResult build() {
-            if (value == null) throw new IllegalStateException("Missing required property: value");
-            return new GitStringResult(value);
+            return new GitStringResult(WireJson.required(value, "value"));
         }
     }
 }

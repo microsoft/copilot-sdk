@@ -86,9 +86,7 @@ public record SandboxFixCommand(
          * @since 2.0.0
          */
         public SandboxFixCommand build() {
-            if (argv == null) throw new IllegalStateException("Missing required property: argv");
-            if (lowersSecurity == null) throw new IllegalStateException("Missing required property: lowersSecurity");
-            return new SandboxFixCommand(argv, lowersSecurity);
+            return new SandboxFixCommand(WireJson.required(argv, "argv"), WireJson.required(lowersSecurity, "lowersSecurity"));
         }
     }
 }

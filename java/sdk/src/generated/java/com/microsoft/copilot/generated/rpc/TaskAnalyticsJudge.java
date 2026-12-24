@@ -85,8 +85,7 @@ public record TaskAnalyticsJudge(
          * @since 2.0.0
          */
         public TaskAnalyticsJudge build() {
-            if (model == null) throw new IllegalStateException("Missing required property: model");
-            return new TaskAnalyticsJudge(model, reasoningEffort);
+            return new TaskAnalyticsJudge(WireJson.required(model, "model"), reasoningEffort);
         }
     }
 }

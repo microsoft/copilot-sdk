@@ -69,8 +69,7 @@ record ModelsHostAutoAvailabilityParams(
          * @since 2.0.0
          */
         public ModelsHostAutoAvailabilityParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new ModelsHostAutoAvailabilityParams(sessionId);
+            return new ModelsHostAutoAvailabilityParams(WireJson.required(sessionId, "sessionId"));
         }
     }
 }

@@ -85,9 +85,7 @@ public record SessionContentExclusionCheckPathsResult(
          * @since 2.0.0
          */
         public SessionContentExclusionCheckPathsResult build() {
-            if (available == null) throw new IllegalStateException("Missing required property: available");
-            if (checks == null) throw new IllegalStateException("Missing required property: checks");
-            return new SessionContentExclusionCheckPathsResult(available, checks);
+            return new SessionContentExclusionCheckPathsResult(WireJson.required(available, "available"), WireJson.required(checks, "checks"));
         }
     }
 }

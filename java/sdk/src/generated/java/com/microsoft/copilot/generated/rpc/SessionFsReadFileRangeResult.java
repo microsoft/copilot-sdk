@@ -94,9 +94,7 @@ public record SessionFsReadFileRangeResult(
          * @since 2.0.0
          */
         public SessionFsReadFileRangeResult build() {
-            if (content == null) throw new IllegalStateException("Missing required property: content");
-            if (byteLength == null) throw new IllegalStateException("Missing required property: byteLength");
-            return new SessionFsReadFileRangeResult(content, byteLength, error);
+            return new SessionFsReadFileRangeResult(WireJson.required(content, "content"), WireJson.required(byteLength, "byteLength"), error);
         }
     }
 }

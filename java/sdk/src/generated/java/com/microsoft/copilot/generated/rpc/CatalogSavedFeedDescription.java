@@ -91,10 +91,7 @@ public record CatalogSavedFeedDescription(
          * @since 2.0.0
          */
         public CatalogSavedFeedDescription build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (version == null) throw new IllegalStateException("Missing required property: version");
-            return new CatalogSavedFeedDescription(id, name, version);
+            return new CatalogSavedFeedDescription(WireJson.required(id, "id"), WireJson.required(name, "name"), WireJson.required(version, "version"));
         }
     }
 }

@@ -68,9 +68,8 @@ final class AccountLoginProcessParamsCancelFlow extends AccountLoginProcessParam
          * @since 2.0.0
          */
         public AccountLoginProcessParamsCancelFlow build() {
-            if (ownerId == null) throw new IllegalStateException("Missing required property: ownerId");
             AccountLoginProcessParamsCancelFlow instance = new AccountLoginProcessParamsCancelFlow();
-            instance.setOwnerId(ownerId);
+            instance.setOwnerId(WireJson.required(ownerId, "ownerId"));
             return instance;
         }
     }

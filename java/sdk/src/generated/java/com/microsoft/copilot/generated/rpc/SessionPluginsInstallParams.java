@@ -84,8 +84,7 @@ public record SessionPluginsInstallParams(
          * @since 2.0.0
          */
         public SessionPluginsInstallParams build() {
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            return new SessionPluginsInstallParams(sessionId, source);
+            return new SessionPluginsInstallParams(sessionId, WireJson.required(source, "source"));
         }
     }
 }

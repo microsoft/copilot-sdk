@@ -67,8 +67,7 @@ public record SecretsRemoveFilterValuesParams(
          * @since 2.0.0
          */
         public SecretsRemoveFilterValuesParams build() {
-            if (values == null) throw new IllegalStateException("Missing required property: values");
-            return new SecretsRemoveFilterValuesParams(values);
+            return new SecretsRemoveFilterValuesParams(WireJson.required(values, "values"));
         }
     }
 }

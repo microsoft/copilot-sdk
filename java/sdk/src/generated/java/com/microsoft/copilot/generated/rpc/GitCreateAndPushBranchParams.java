@@ -98,11 +98,9 @@ record GitCreateAndPushBranchParams(
          * @since 2.0.0
          */
         public GitCreateAndPushBranchParams build() {
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
-            if (branch == null) throw new IllegalStateException("Missing required property: branch");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && remote == null) $explicitNulls.add("remote");
-            return new GitCreateAndPushBranchParams(cwd, branch, remote, $explicitNulls);
+            return new GitCreateAndPushBranchParams(WireJson.required(cwd, "cwd"), WireJson.required(branch, "branch"), remote, $explicitNulls);
         }
     }
 

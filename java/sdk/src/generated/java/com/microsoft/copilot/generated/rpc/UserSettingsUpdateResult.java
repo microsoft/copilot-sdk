@@ -80,8 +80,7 @@ record UserSettingsUpdateResult(
          * @since 2.0.0
          */
         public UserSettingsUpdateResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: value");
-            return new UserSettingsUpdateResult(value, applied);
+            return new UserSettingsUpdateResult(WireJson.required(value, "value", $presence0), applied);
         }
     }
 }

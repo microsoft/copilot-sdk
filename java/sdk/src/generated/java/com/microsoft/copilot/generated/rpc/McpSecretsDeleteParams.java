@@ -80,8 +80,7 @@ public record McpSecretsDeleteParams(
          * @since 2.0.0
          */
         public McpSecretsDeleteParams build() {
-            if (secretId == null) throw new IllegalStateException("Missing required property: secretId");
-            return new McpSecretsDeleteParams(secretId, configDir);
+            return new McpSecretsDeleteParams(WireJson.required(secretId, "secretId"), configDir);
         }
     }
 }

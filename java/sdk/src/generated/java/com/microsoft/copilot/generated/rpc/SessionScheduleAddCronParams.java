@@ -144,9 +144,7 @@ record SessionScheduleAddCronParams(
          * @since 2.0.0
          */
         public SessionScheduleAddCronParams build() {
-            if (cron == null) throw new IllegalStateException("Missing required property: cron");
-            if (prompt == null) throw new IllegalStateException("Missing required property: prompt");
-            return new SessionScheduleAddCronParams(sessionId, cron, prompt, recurring, displayPrompt, tz);
+            return new SessionScheduleAddCronParams(sessionId, WireJson.required(cron, "cron"), WireJson.required(prompt, "prompt"), recurring, displayPrompt, tz);
         }
     }
 }

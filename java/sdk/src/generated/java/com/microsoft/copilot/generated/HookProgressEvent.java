@@ -90,8 +90,7 @@ public final class HookProgressEvent extends SessionEvent {
              * @since 2.0.0
              */
             public HookProgressEventData build() {
-                if (message == null) throw new IllegalStateException("Missing required property: message");
-                return new HookProgressEventData(message, temporary);
+                return new HookProgressEventData(WireJson.required(message, "message"), temporary);
             }
         }
     }

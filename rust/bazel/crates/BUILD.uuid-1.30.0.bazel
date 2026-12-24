@@ -6,10 +6,20 @@
 #     bazel run @@//src/sdk/rust/bazel:vendor
 ###############################################################################
 
+load("@copilot_agent_runtime//bazel/3rdparty:crate_inputs.bzl", "vendored_crate")
+
 package(default_visibility = ["//visibility:public"])
 
-alias(
-    name = "uuid-1.29.3",
-    actual = "@sdk_vendor__uuid-1.29.3//:uuid",
-    tags = ["manual"],
+vendored_crate(
+    name = "uuid",
+    cargo_name = "uuid",
+    crate_features = [
+        "rng",
+        "v4",
+    ],
+    edition = "2021",
+    version = "1.30.0",
+    deps = [
+        "@sdk_vendor__getrandom-0.4.4//:getrandom",
+    ],
 )

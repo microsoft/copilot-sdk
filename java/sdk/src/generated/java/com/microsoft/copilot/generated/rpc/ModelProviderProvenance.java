@@ -130,10 +130,8 @@ public record ModelProviderProvenance(
          * @since 2.0.0
          */
         public ModelProviderProvenance build() {
-            if (adapterId == null) throw new IllegalStateException("Missing required property: adapterId");
-            if (providerKind == null) throw new IllegalStateException("Missing required property: providerKind");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            return new ModelProviderProvenance(adapterId, providerKind, source, ownerId, ownerDisplayName);
+            return new ModelProviderProvenance(WireJson.required(adapterId, "adapterId"), WireJson.required(providerKind, "providerKind"), WireJson.required(source, "source"), ownerId,
+                    ownerDisplayName);
         }
     }
 }

@@ -99,9 +99,7 @@ public record SessionMcpAppsReadResourceParams(
          * @since 2.0.0
          */
         public SessionMcpAppsReadResourceParams build() {
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-            if (uri == null) throw new IllegalStateException("Missing required property: uri");
-            return new SessionMcpAppsReadResourceParams(sessionId, serverName, uri);
+            return new SessionMcpAppsReadResourceParams(sessionId, WireJson.required(serverName, "serverName"), WireJson.required(uri, "uri"));
         }
     }
 }

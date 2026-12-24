@@ -84,10 +84,9 @@ record SandboxResolveForOptionalParams(
          * @since 2.0.0
          */
         public SandboxResolveForOptionalParams build() {
-            if (routingFlag == null) throw new IllegalStateException("Missing required property: routingFlag");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence0 && sandbox == null) $explicitNulls.add("sandbox");
-            return new SandboxResolveForOptionalParams(sandbox, routingFlag, $explicitNulls);
+            return new SandboxResolveForOptionalParams(sandbox, WireJson.required(routingFlag, "routingFlag"), $explicitNulls);
         }
     }
 

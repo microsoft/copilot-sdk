@@ -66,8 +66,7 @@ public record SkillsGetCacheGenerationResult(
          * @since 2.0.0
          */
         public SkillsGetCacheGenerationResult build() {
-            if (generation == null) throw new IllegalStateException("Missing required property: generation");
-            return new SkillsGetCacheGenerationResult(generation);
+            return new SkillsGetCacheGenerationResult(WireJson.required(generation, "generation"));
         }
     }
 }

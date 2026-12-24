@@ -94,10 +94,7 @@ public record McpPlanUninstallParams(
          * @since 2.0.0
          */
         public McpPlanUninstallParams build() {
-            if (contract == null) throw new IllegalStateException("Missing required property: contract");
-            if (installationId == null) throw new IllegalStateException("Missing required property: installationId");
-            if (policySessionId == null) throw new IllegalStateException("Missing required property: policySessionId");
-            return new McpPlanUninstallParams(contract, installationId, policySessionId);
+            return new McpPlanUninstallParams(WireJson.required(contract, "contract"), WireJson.required(installationId, "installationId"), WireJson.required(policySessionId, "policySessionId"));
         }
     }
 }

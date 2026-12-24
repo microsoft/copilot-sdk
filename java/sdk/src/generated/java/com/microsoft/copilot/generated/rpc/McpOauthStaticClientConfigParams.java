@@ -72,8 +72,7 @@ record McpOauthStaticClientConfigParams(
          * @since 2.0.0
          */
         public McpOauthStaticClientConfigParams build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: config");
-            return new McpOauthStaticClientConfigParams(config);
+            return new McpOauthStaticClientConfigParams(WireJson.required(config, "config", $presence0));
         }
     }
 }

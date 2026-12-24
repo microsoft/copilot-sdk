@@ -111,11 +111,8 @@ contain owned secret references, never secret values. */
          * @since 2.0.0
          */
         public McpInstallationRemoteConfiguration build() {
-            if (transport == null) throw new IllegalStateException("Missing required property: transport");
-            if (url == null) throw new IllegalStateException("Missing required property: url");
-            if (headers == null) throw new IllegalStateException("Missing required property: headers");
-            if (tools == null) throw new IllegalStateException("Missing required property: tools");
-            return new McpInstallationRemoteConfiguration(transport, url, headers, tools);
+            return new McpInstallationRemoteConfiguration(WireJson.required(transport, "transport"), WireJson.required(url, "url"), WireJson.required(headers, "headers"),
+                    WireJson.required(tools, "tools"));
         }
     }
 }

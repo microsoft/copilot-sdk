@@ -77,9 +77,7 @@ public record SessionLimitPredictionTierOption(
          * @since 2.0.0
          */
         public SessionLimitPredictionTierOption build() {
-            if (tier == null) throw new IllegalStateException("Missing required property: tier");
-            if (cap == null) throw new IllegalStateException("Missing required property: cap");
-            return new SessionLimitPredictionTierOption(tier, cap);
+            return new SessionLimitPredictionTierOption(WireJson.required(tier, "tier"), WireJson.required(cap, "cap"));
         }
     }
 }

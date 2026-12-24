@@ -106,9 +106,7 @@ record SendAndWaitResult(
          * @since 2.0.0
          */
         public SendAndWaitResult build() {
-            if (messageId == null) throw new IllegalStateException("Missing required property: messageId");
-            if (aborted == null) throw new IllegalStateException("Missing required property: aborted");
-            return new SendAndWaitResult(messageId, response, aborted, completionEventId);
+            return new SendAndWaitResult(WireJson.required(messageId, "messageId"), response, WireJson.required(aborted, "aborted"), completionEventId);
         }
     }
 }

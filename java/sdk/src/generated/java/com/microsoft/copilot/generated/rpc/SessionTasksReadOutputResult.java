@@ -94,9 +94,7 @@ public record SessionTasksReadOutputResult(
          * @since 2.0.0
          */
         public SessionTasksReadOutputResult build() {
-            if (text == null) throw new IllegalStateException("Missing required property: text");
-            if (cursor == null) throw new IllegalStateException("Missing required property: cursor");
-            return new SessionTasksReadOutputResult(text, cursor, exit);
+            return new SessionTasksReadOutputResult(WireJson.required(text, "text"), WireJson.required(cursor, "cursor"), exit);
         }
     }
 }

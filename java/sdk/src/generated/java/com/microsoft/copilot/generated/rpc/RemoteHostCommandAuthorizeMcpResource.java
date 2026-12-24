@@ -128,15 +128,11 @@ final class RemoteHostCommandAuthorizeMcpResource extends RemoteHostCommand {
          * @since 2.0.0
          */
         public RemoteHostCommandAuthorizeMcpResource build() {
-            if (nativeSessionId == null) throw new IllegalStateException("Missing required property: nativeSessionId");
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (!$presence2) throw new IllegalStateException("Missing required property: context");
-            if (resource == null) throw new IllegalStateException("Missing required property: resource");
             RemoteHostCommandAuthorizeMcpResource instance = new RemoteHostCommandAuthorizeMcpResource();
-            instance.setNativeSessionId(nativeSessionId);
-            instance.setRequestId(requestId);
-            instance.setContext(context);
-            instance.setResource(resource);
+            instance.setNativeSessionId(WireJson.required(nativeSessionId, "nativeSessionId"));
+            instance.setRequestId(WireJson.required(requestId, "requestId"));
+            instance.setContext(WireJson.required(context, "context", $presence2));
+            instance.setResource(WireJson.required(resource, "resource"));
             return instance;
         }
     }

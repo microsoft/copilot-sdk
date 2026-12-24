@@ -91,9 +91,8 @@ public final class AccountAuthenticateBeginParamsGitHubEnterpriseCloud extends A
          * @since 2.0.0
          */
         public AccountAuthenticateBeginParamsGitHubEnterpriseCloud build() {
-            if (host == null) throw new IllegalStateException("Missing required property: host");
             AccountAuthenticateBeginParamsGitHubEnterpriseCloud instance = new AccountAuthenticateBeginParamsGitHubEnterpriseCloud();
-            instance.setHost(host);
+            instance.setHost(WireJson.required(host, "host"));
             instance.setMethod(method);
             return instance;
         }

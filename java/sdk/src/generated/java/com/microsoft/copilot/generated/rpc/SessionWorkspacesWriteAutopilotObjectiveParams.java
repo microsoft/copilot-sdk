@@ -84,8 +84,7 @@ public record SessionWorkspacesWriteAutopilotObjectiveParams(
          * @since 2.0.0
          */
         public SessionWorkspacesWriteAutopilotObjectiveParams build() {
-            if (content == null) throw new IllegalStateException("Missing required property: content");
-            return new SessionWorkspacesWriteAutopilotObjectiveParams(sessionId, content);
+            return new SessionWorkspacesWriteAutopilotObjectiveParams(sessionId, WireJson.required(content, "content"));
         }
     }
 }

@@ -130,12 +130,8 @@ public record SessionImportCounts(
          * @since 2.0.0
          */
         public SessionImportCounts build() {
-            if (sessions == null) throw new IllegalStateException("Missing required property: sessions");
-            if (messages == null) throw new IllegalStateException("Missing required property: messages");
-            if (toolCalls == null) throw new IllegalStateException("Missing required property: toolCalls");
-            if (toolResults == null) throw new IllegalStateException("Missing required property: toolResults");
-            if (attachments == null) throw new IllegalStateException("Missing required property: attachments");
-            return new SessionImportCounts(sessions, messages, toolCalls, toolResults, attachments);
+            return new SessionImportCounts(WireJson.required(sessions, "sessions"), WireJson.required(messages, "messages"), WireJson.required(toolCalls, "toolCalls"),
+                    WireJson.required(toolResults, "toolResults"), WireJson.required(attachments, "attachments"));
         }
     }
 }

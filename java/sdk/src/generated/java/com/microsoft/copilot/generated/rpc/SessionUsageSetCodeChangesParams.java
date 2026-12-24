@@ -114,9 +114,7 @@ record SessionUsageSetCodeChangesParams(
          * @since 2.0.0
          */
         public SessionUsageSetCodeChangesParams build() {
-            if (linesAdded == null) throw new IllegalStateException("Missing required property: linesAdded");
-            if (linesRemoved == null) throw new IllegalStateException("Missing required property: linesRemoved");
-            return new SessionUsageSetCodeChangesParams(sessionId, linesAdded, linesRemoved, filesCount);
+            return new SessionUsageSetCodeChangesParams(sessionId, WireJson.required(linesAdded, "linesAdded"), WireJson.required(linesRemoved, "linesRemoved"), filesCount);
         }
     }
 }

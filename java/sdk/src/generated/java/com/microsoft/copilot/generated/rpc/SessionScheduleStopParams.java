@@ -84,8 +84,7 @@ public record SessionScheduleStopParams(
          * @since 2.0.0
          */
         public SessionScheduleStopParams build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            return new SessionScheduleStopParams(sessionId, id);
+            return new SessionScheduleStopParams(sessionId, WireJson.required(id, "id"));
         }
     }
 }

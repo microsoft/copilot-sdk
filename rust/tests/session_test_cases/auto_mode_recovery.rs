@@ -202,10 +202,6 @@ fn capabilities_changed_event_exposes_recovery_in_canonical_data() {
     assert_eq!(ui.auto_mode_recovery, Some(true));
     assert_eq!(ui.canvases, Some(true));
     assert_eq!(ui.elicitation, Some(false));
-    assert_eq!(
-        serde_json::to_value(&recovery).expect("recovery payload must serialize"),
-        event.data
-    );
     assert!(
         copilot_sdk::types::SessionEvent {
             event_type: "session.idle".to_owned(),

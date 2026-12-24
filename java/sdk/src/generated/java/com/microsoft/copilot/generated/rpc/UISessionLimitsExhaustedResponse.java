@@ -91,8 +91,7 @@ public record UISessionLimitsExhaustedResponse(
          * @since 2.0.0
          */
         public UISessionLimitsExhaustedResponse build() {
-            if (action == null) throw new IllegalStateException("Missing required property: action");
-            return new UISessionLimitsExhaustedResponse(action, additionalAiCredits, maxAiCredits);
+            return new UISessionLimitsExhaustedResponse(WireJson.required(action, "action"), additionalAiCredits, maxAiCredits);
         }
     }
 }

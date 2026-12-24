@@ -147,12 +147,8 @@ record ModelSelectionCatalogUnavailable(
          * @since 2.0.0
          */
         public ModelSelectionCatalogUnavailable build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            if (reasonLabel == null) throw new IllegalStateException("Missing required property: reasonLabel");
-            if (multiplier == null) throw new IllegalStateException("Missing required property: multiplier");
-            return new ModelSelectionCatalogUnavailable(catalogIndex, id, name, reason, reasonLabel, multiplier, priceCategory);
+            return new ModelSelectionCatalogUnavailable(catalogIndex, WireJson.required(id, "id"), WireJson.required(name, "name"), WireJson.required(reason, "reason"),
+                    WireJson.required(reasonLabel, "reasonLabel"), WireJson.required(multiplier, "multiplier"), priceCategory);
         }
     }
 }

@@ -84,8 +84,7 @@ record SessionRemoteReattachParams(
          * @since 2.0.0
          */
         public SessionRemoteReattachParams build() {
-            if (phase == null) throw new IllegalStateException("Missing required property: phase");
-            return new SessionRemoteReattachParams(sessionId, phase);
+            return new SessionRemoteReattachParams(sessionId, WireJson.required(phase, "phase"));
         }
     }
 }

@@ -67,8 +67,7 @@ public record SessionsCheckInUseResult(
          * @since 2.0.0
          */
         public SessionsCheckInUseResult build() {
-            if (inUse == null) throw new IllegalStateException("Missing required property: inUse");
-            return new SessionsCheckInUseResult(inUse);
+            return new SessionsCheckInUseResult(WireJson.required(inUse, "inUse"));
         }
     }
 }

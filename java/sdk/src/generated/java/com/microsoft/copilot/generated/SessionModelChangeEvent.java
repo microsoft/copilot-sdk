@@ -383,13 +383,14 @@ public final class SessionModelChangeEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionModelChangeEventData build() {
-                if (newModel == null) throw new IllegalStateException("Missing required property: newModel");
                 java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
                 if ($presence0 && providerRouting == null) $explicitNulls.add("providerRouting");
                 if ($presence7 && reasoningEffort == null) $explicitNulls.add("reasoningEffort");
                 if ($presence14 && contextTier == null) $explicitNulls.add("contextTier");
                 if ($presence19 && autoTier == null) $explicitNulls.add("autoTier");
-                return new SessionModelChangeEventData(providerRouting, previousModel, newModel, providerId, previousProviderId, reasoningInvalidated, previousReasoningEffort, reasoningEffort, reasoningEffortModel, reasoningEffortManaged, previousReasoningSummary, reasoningSummary, previousVerbosity, verbosity, contextTier, contextTierManaged, cause, source, previousAutoTier, autoTier, autoTierManaged, serviceTier, $explicitNulls);
+                return new SessionModelChangeEventData(providerRouting, previousModel, WireJson.required(newModel, "newModel"), providerId, previousProviderId, reasoningInvalidated,
+                        previousReasoningEffort, reasoningEffort, reasoningEffortModel, reasoningEffortManaged, previousReasoningSummary, reasoningSummary, previousVerbosity, verbosity, contextTier,
+                        contextTierManaged, cause, source, previousAutoTier, autoTier, autoTierManaged, serviceTier, $explicitNulls);
             }
         }
 

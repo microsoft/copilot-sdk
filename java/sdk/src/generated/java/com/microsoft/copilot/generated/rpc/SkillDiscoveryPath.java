@@ -105,10 +105,7 @@ public record SkillDiscoveryPath(
          * @since 2.0.0
          */
         public SkillDiscoveryPath build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (scope == null) throw new IllegalStateException("Missing required property: scope");
-            if (preferredForCreation == null) throw new IllegalStateException("Missing required property: preferredForCreation");
-            return new SkillDiscoveryPath(path, scope, preferredForCreation, projectPath);
+            return new SkillDiscoveryPath(WireJson.required(path, "path"), WireJson.required(scope, "scope"), WireJson.required(preferredForCreation, "preferredForCreation"), projectPath);
         }
     }
 }

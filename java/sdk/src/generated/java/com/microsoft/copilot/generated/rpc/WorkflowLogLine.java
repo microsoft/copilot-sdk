@@ -100,10 +100,7 @@ public record WorkflowLogLine(
          * @since 2.0.0
          */
         public WorkflowLogLine build() {
-            if (seq == null) throw new IllegalStateException("Missing required property: seq");
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (text == null) throw new IllegalStateException("Missing required property: text");
-            return new WorkflowLogLine(seq, kind, text);
+            return new WorkflowLogLine(WireJson.required(seq, "seq"), WireJson.required(kind, "kind"), WireJson.required(text, "text"));
         }
     }
 }

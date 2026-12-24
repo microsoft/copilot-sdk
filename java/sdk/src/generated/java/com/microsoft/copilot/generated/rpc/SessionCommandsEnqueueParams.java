@@ -103,10 +103,9 @@ public record SessionCommandsEnqueueParams(
          * @since 2.0.0
          */
         public SessionCommandsEnqueueParams build() {
-            if (command == null) throw new IllegalStateException("Missing required property: command");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && displayText == null) $explicitNulls.add("displayText");
-            return new SessionCommandsEnqueueParams(sessionId, command, displayText, $explicitNulls);
+            return new SessionCommandsEnqueueParams(sessionId, WireJson.required(command, "command"), displayText, $explicitNulls);
         }
     }
 

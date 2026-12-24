@@ -66,8 +66,7 @@ record AgentsGetBuiltinListingDefinitionParams(
          * @since 2.0.0
          */
         public AgentsGetBuiltinListingDefinitionParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new AgentsGetBuiltinListingDefinitionParams(name);
+            return new AgentsGetBuiltinListingDefinitionParams(WireJson.required(name, "name"));
         }
     }
 }

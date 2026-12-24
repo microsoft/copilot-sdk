@@ -140,12 +140,8 @@ public record SessionLspDiagnoseResult(
          * @since 2.0.0
          */
         public SessionLspDiagnoseResult build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (availableServers == null) throw new IllegalStateException("Missing required property: availableServers");
-            if (!$presence2) throw new IllegalStateException("Missing required property: pid");
-            if (spawnTimeMs == null) throw new IllegalStateException("Missing required property: spawnTimeMs");
-            if (sandboxed == null) throw new IllegalStateException("Missing required property: sandboxed");
-            return new SessionLspDiagnoseResult(status, availableServers, pid, spawnTimeMs, immediateExit, sandboxed);
+            return new SessionLspDiagnoseResult(WireJson.required(status, "status"), WireJson.required(availableServers, "availableServers"), WireJson.required(pid, "pid", $presence2),
+                    WireJson.required(spawnTimeMs, "spawnTimeMs"), immediateExit, WireJson.required(sandboxed, "sandboxed"));
         }
     }
 }

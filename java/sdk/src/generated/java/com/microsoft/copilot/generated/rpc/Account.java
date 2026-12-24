@@ -205,12 +205,8 @@ public record Account(
          * @since 2.0.0
          */
         public Account build() {
-            if (accountId == null) throw new IllegalStateException("Missing required property: accountId");
-            if (host == null) throw new IllegalStateException("Missing required property: host");
-            if (login == null) throw new IllegalStateException("Missing required property: login");
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (supportsInference == null) throw new IllegalStateException("Missing required property: supportsInference");
-            return new Account(accountId, host, login, label, kind, supportsInference, authSource, derivedFrom, health, statusMessage);
+            return new Account(WireJson.required(accountId, "accountId"), WireJson.required(host, "host"), WireJson.required(login, "login"), label, WireJson.required(kind, "kind"),
+                    WireJson.required(supportsInference, "supportsInference"), authSource, derivedFrom, health, statusMessage);
         }
     }
 }

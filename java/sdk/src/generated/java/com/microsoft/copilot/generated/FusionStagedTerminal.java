@@ -128,12 +128,8 @@ public record FusionStagedTerminal(
          * @since 2.0.0
          */
         public FusionStagedTerminal build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: assistantMessage");
-            if (toolName == null) throw new IllegalStateException("Missing required property: toolName");
-            if (toolCallId == null) throw new IllegalStateException("Missing required property: toolCallId");
-            if (arguments == null) throw new IllegalStateException("Missing required property: arguments");
-            if (phaseId == null) throw new IllegalStateException("Missing required property: phaseId");
-            return new FusionStagedTerminal(assistantMessage, toolName, toolCallId, arguments, phaseId);
+            return new FusionStagedTerminal(WireJson.required(assistantMessage, "assistantMessage", $presence0), WireJson.required(toolName, "toolName"), WireJson.required(toolCallId, "toolCallId"),
+                    WireJson.required(arguments, "arguments"), WireJson.required(phaseId, "phaseId"));
         }
     }
 }

@@ -100,9 +100,7 @@ The runtime validates these options and owns their preparation and routing. */
          * @since 2.0.0
          */
         public SessionRemoteSendWithAdmissionParams build() {
-            if (admissionId == null) throw new IllegalStateException("Missing required property: admissionId");
-            if (requestJson == null) throw new IllegalStateException("Missing required property: requestJson");
-            return new SessionRemoteSendWithAdmissionParams(sessionId, admissionId, requestJson);
+            return new SessionRemoteSendWithAdmissionParams(sessionId, WireJson.required(admissionId, "admissionId"), WireJson.required(requestJson, "requestJson"));
         }
     }
 }

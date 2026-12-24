@@ -108,10 +108,8 @@ public record SessionFsSetProviderParams(
          * @since 2.0.0
          */
         public SessionFsSetProviderParams build() {
-            if (initialCwd == null) throw new IllegalStateException("Missing required property: initialCwd");
-            if (sessionStatePath == null) throw new IllegalStateException("Missing required property: sessionStatePath");
-            if (conventions == null) throw new IllegalStateException("Missing required property: conventions");
-            return new SessionFsSetProviderParams(initialCwd, sessionStatePath, conventions, capabilities);
+            return new SessionFsSetProviderParams(WireJson.required(initialCwd, "initialCwd"), WireJson.required(sessionStatePath, "sessionStatePath"), WireJson.required(conventions, "conventions"),
+                    capabilities);
         }
     }
 }

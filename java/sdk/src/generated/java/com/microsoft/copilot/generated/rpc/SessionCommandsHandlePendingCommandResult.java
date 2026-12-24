@@ -66,8 +66,7 @@ public record SessionCommandsHandlePendingCommandResult(
          * @since 2.0.0
          */
         public SessionCommandsHandlePendingCommandResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new SessionCommandsHandlePendingCommandResult(success);
+            return new SessionCommandsHandlePendingCommandResult(WireJson.required(success, "success"));
         }
     }
 }

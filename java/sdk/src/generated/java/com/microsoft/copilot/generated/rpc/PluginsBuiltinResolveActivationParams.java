@@ -117,11 +117,8 @@ record PluginsBuiltinResolveActivationParams(
          * @since 2.0.0
          */
         public PluginsBuiltinResolveActivationParams build() {
-            if (clientName == null) throw new IllegalStateException("Missing required property: clientName");
-            if (workingDirectory == null) throw new IllegalStateException("Missing required property: workingDirectory");
-            if (!$presence2) throw new IllegalStateException("Missing required property: userSettings");
-            if (audience == null) throw new IllegalStateException("Missing required property: audience");
-            return new PluginsBuiltinResolveActivationParams(clientName, workingDirectory, userSettings, audience);
+            return new PluginsBuiltinResolveActivationParams(WireJson.required(clientName, "clientName"), WireJson.required(workingDirectory, "workingDirectory"),
+                    WireJson.required(userSettings, "userSettings", $presence2), WireJson.required(audience, "audience"));
         }
     }
 }

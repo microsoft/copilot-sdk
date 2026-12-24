@@ -115,11 +115,7 @@ public record FusionScores(
          * @since 2.0.0
          */
         public FusionScores build() {
-            if (reasoning == null) throw new IllegalStateException("Missing required property: reasoning");
-            if (codeGen == null) throw new IllegalStateException("Missing required property: codeGen");
-            if (debugging == null) throw new IllegalStateException("Missing required property: debugging");
-            if (toolUse == null) throw new IllegalStateException("Missing required property: toolUse");
-            return new FusionScores(reasoning, codeGen, debugging, toolUse);
+            return new FusionScores(WireJson.required(reasoning, "reasoning"), WireJson.required(codeGen, "codeGen"), WireJson.required(debugging, "debugging"), WireJson.required(toolUse, "toolUse"));
         }
     }
 }

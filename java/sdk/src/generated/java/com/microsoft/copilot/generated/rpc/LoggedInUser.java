@@ -105,9 +105,7 @@ record LoggedInUser(
          * @since 2.0.0
          */
         public LoggedInUser build() {
-            if (host == null) throw new IllegalStateException("Missing required property: host");
-            if (login == null) throw new IllegalStateException("Missing required property: login");
-            return new LoggedInUser(host, login, kind, derivedFrom);
+            return new LoggedInUser(WireJson.required(host, "host"), WireJson.required(login, "login"), kind, derivedFrom);
         }
     }
 }

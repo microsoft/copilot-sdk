@@ -76,8 +76,7 @@ public final class IdeElicitationCompleteEvent extends SessionEvent {
              * @since 2.0.0
              */
             public IdeElicitationCompleteEventData build() {
-                if (elicitationId == null) throw new IllegalStateException("Missing required property: elicitationId");
-                return new IdeElicitationCompleteEventData(elicitationId);
+                return new IdeElicitationCompleteEventData(WireJson.required(elicitationId, "elicitationId"));
             }
         }
     }

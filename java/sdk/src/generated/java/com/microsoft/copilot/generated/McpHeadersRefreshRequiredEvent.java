@@ -118,11 +118,8 @@ public final class McpHeadersRefreshRequiredEvent extends SessionEvent {
              * @since 2.0.0
              */
             public McpHeadersRefreshRequiredEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-                if (serverUrl == null) throw new IllegalStateException("Missing required property: serverUrl");
-                if (reason == null) throw new IllegalStateException("Missing required property: reason");
-                return new McpHeadersRefreshRequiredEventData(requestId, serverName, serverUrl, reason);
+                return new McpHeadersRefreshRequiredEventData(WireJson.required(requestId, "requestId"), WireJson.required(serverName, "serverName"), WireJson.required(serverUrl, "serverUrl"),
+                        WireJson.required(reason, "reason"));
             }
         }
     }

@@ -67,8 +67,7 @@ public record McpConfigEnableParams(
          * @since 2.0.0
          */
         public McpConfigEnableParams build() {
-            if (names == null) throw new IllegalStateException("Missing required property: names");
-            return new McpConfigEnableParams(names);
+            return new McpConfigEnableParams(WireJson.required(names, "names"));
         }
     }
 }

@@ -84,9 +84,7 @@ record HostReleaseSessionRetentionParams(
          * @since 2.0.0
          */
         public HostReleaseSessionRetentionParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (retentionId == null) throw new IllegalStateException("Missing required property: retentionId");
-            return new HostReleaseSessionRetentionParams(sessionId, retentionId);
+            return new HostReleaseSessionRetentionParams(WireJson.required(sessionId, "sessionId"), WireJson.required(retentionId, "retentionId"));
         }
     }
 }

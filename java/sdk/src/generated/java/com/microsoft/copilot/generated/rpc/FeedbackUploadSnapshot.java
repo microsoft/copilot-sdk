@@ -105,10 +105,7 @@ record FeedbackUploadSnapshot(
          * @since 2.0.0
          */
         public FeedbackUploadSnapshot build() {
-            if (operationId == null) throw new IllegalStateException("Missing required property: operationId");
-            if (revision == null) throw new IllegalStateException("Missing required property: revision");
-            if (progress == null) throw new IllegalStateException("Missing required property: progress");
-            return new FeedbackUploadSnapshot(operationId, revision, progress, outcome);
+            return new FeedbackUploadSnapshot(WireJson.required(operationId, "operationId"), WireJson.required(revision, "revision"), WireJson.required(progress, "progress"), outcome);
         }
     }
 }

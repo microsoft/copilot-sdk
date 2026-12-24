@@ -115,8 +115,7 @@ public record TaskAnalyticsClassifyTrajectoryResult(
          * @since 2.0.0
          */
         public TaskAnalyticsClassifyTrajectoryResult build() {
-            if (classifications == null) throw new IllegalStateException("Missing required property: classifications");
-            return new TaskAnalyticsClassifyTrajectoryResult(classifications, trajectoryFingerprint, interactionId, validation);
+            return new TaskAnalyticsClassifyTrajectoryResult(WireJson.required(classifications, "classifications"), trajectoryFingerprint, interactionId, validation);
         }
     }
 }

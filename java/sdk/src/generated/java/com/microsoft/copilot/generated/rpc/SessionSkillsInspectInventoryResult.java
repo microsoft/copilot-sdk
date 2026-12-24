@@ -116,11 +116,8 @@ record SessionSkillsInspectInventoryResult(
          * @since 2.0.0
          */
         public SessionSkillsInspectInventoryResult build() {
-            if (skills == null) throw new IllegalStateException("Missing required property: skills");
-            if (disabledSkills == null) throw new IllegalStateException("Missing required property: disabledSkills");
-            if (warnings == null) throw new IllegalStateException("Missing required property: warnings");
-            if (errors == null) throw new IllegalStateException("Missing required property: errors");
-            return new SessionSkillsInspectInventoryResult(skills, disabledSkills, warnings, errors);
+            return new SessionSkillsInspectInventoryResult(WireJson.required(skills, "skills"), WireJson.required(disabledSkills, "disabledSkills"), WireJson.required(warnings, "warnings"),
+                    WireJson.required(errors, "errors"));
         }
     }
 }

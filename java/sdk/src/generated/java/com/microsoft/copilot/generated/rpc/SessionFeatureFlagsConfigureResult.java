@@ -254,17 +254,10 @@ public record SessionFeatureFlagsConfigureResult(
          * @since 2.0.0
          */
         public SessionFeatureFlagsConfigureResult build() {
-            if (serviceId == null) throw new IllegalStateException("Missing required property: serviceId");
-            if (revision == null) throw new IllegalStateException("Missing required property: revision");
-            if (active == null) throw new IllegalStateException("Missing required property: active");
-            if (expResponseResolved == null) throw new IllegalStateException("Missing required property: expResponseResolved");
-            if (flags == null) throw new IllegalStateException("Missing required property: flags");
-            if (expFlags == null) throw new IllegalStateException("Missing required property: expFlags");
-            if (!$presence6) throw new IllegalStateException("Missing required property: response");
-            if (autoApprovalTargeted == null) throw new IllegalStateException("Missing required property: autoApprovalTargeted");
-            if (reasoningSummariesArm == null) throw new IllegalStateException("Missing required property: reasoningSummariesArm");
-            if (gptDefaultModelEnabled == null) throw new IllegalStateException("Missing required property: gptDefaultModelEnabled");
-            return new SessionFeatureFlagsConfigureResult(serviceId, revision, active, expResponseResolved, flags, expFlags, response, assignmentContext, secondaryAssignmentContext, autoApprovalTargeted, reasoningSummariesArm, gptDefaultModelEnabled, dynamicInstructionsRetrievalArm);
+            return new SessionFeatureFlagsConfigureResult(WireJson.required(serviceId, "serviceId"), WireJson.required(revision, "revision"), WireJson.required(active, "active"),
+                    WireJson.required(expResponseResolved, "expResponseResolved"), WireJson.required(flags, "flags"), WireJson.required(expFlags, "expFlags"),
+                    WireJson.required(response, "response", $presence6), assignmentContext, secondaryAssignmentContext, WireJson.required(autoApprovalTargeted, "autoApprovalTargeted"),
+                    WireJson.required(reasoningSummariesArm, "reasoningSummariesArm"), WireJson.required(gptDefaultModelEnabled, "gptDefaultModelEnabled"), dynamicInstructionsRetrievalArm);
         }
     }
 }

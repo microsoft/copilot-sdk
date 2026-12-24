@@ -95,9 +95,7 @@ record PluginsSourcesResolveParams(
          * @since 2.0.0
          */
         public PluginsSourcesResolveParams build() {
-            if (configDir == null) throw new IllegalStateException("Missing required property: configDir");
-            if (workingDirectory == null) throw new IllegalStateException("Missing required property: workingDirectory");
-            return new PluginsSourcesResolveParams(configDir, workingDirectory, pluginDirectories);
+            return new PluginsSourcesResolveParams(WireJson.required(configDir, "configDir"), WireJson.required(workingDirectory, "workingDirectory"), pluginDirectories);
         }
     }
 }

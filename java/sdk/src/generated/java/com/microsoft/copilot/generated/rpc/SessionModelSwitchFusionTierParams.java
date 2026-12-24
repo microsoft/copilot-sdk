@@ -99,8 +99,7 @@ public record SessionModelSwitchFusionTierParams(
          * @since 2.0.0
          */
         public SessionModelSwitchFusionTierParams build() {
-            if (fusionTier == null) throw new IllegalStateException("Missing required property: fusionTier");
-            return new SessionModelSwitchFusionTierParams(sessionId, fusionTier, source);
+            return new SessionModelSwitchFusionTierParams(sessionId, WireJson.required(fusionTier, "fusionTier"), source);
         }
     }
 }

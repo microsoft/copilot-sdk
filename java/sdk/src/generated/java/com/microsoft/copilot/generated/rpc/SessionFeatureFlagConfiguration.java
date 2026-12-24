@@ -117,9 +117,7 @@ record SessionFeatureFlagConfiguration(
          * @since 2.0.0
          */
         public SessionFeatureFlagConfiguration build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: initOptions");
-            if (mode == null) throw new IllegalStateException("Missing required property: mode");
-            return new SessionFeatureFlagConfiguration(initOptions, mode, streamerMode, firstLaunchAtMillis, settingsAreLive);
+            return new SessionFeatureFlagConfiguration(WireJson.required(initOptions, "initOptions", $presence0), WireJson.required(mode, "mode"), streamerMode, firstLaunchAtMillis, settingsAreLive);
         }
     }
 }

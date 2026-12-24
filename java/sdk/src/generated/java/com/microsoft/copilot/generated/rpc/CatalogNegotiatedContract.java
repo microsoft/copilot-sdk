@@ -78,9 +78,7 @@ public record CatalogNegotiatedContract(
          * @since 2.0.0
          */
         public CatalogNegotiatedContract build() {
-            if (runtimeProtocolVersion == null) throw new IllegalStateException("Missing required property: runtimeProtocolVersion");
-            if (grantedCapabilities == null) throw new IllegalStateException("Missing required property: grantedCapabilities");
-            return new CatalogNegotiatedContract(runtimeProtocolVersion, grantedCapabilities);
+            return new CatalogNegotiatedContract(WireJson.required(runtimeProtocolVersion, "runtimeProtocolVersion"), WireJson.required(grantedCapabilities, "grantedCapabilities"));
         }
     }
 }

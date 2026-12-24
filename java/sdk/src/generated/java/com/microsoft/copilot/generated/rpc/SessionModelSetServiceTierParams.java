@@ -84,8 +84,7 @@ public record SessionModelSetServiceTierParams(
          * @since 2.0.0
          */
         public SessionModelSetServiceTierParams build() {
-            if (serviceTier == null) throw new IllegalStateException("Missing required property: serviceTier");
-            return new SessionModelSetServiceTierParams(sessionId, serviceTier);
+            return new SessionModelSetServiceTierParams(sessionId, WireJson.required(serviceTier, "serviceTier"));
         }
     }
 }

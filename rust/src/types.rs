@@ -1055,27 +1055,6 @@ impl CustomAgentConfig {
         self
     }
 
-    /// Use the optional hooks returned by the internal agent Markdown parser.
-    #[allow(dead_code, reason = "internal agent-authoring configuration")]
-    pub(crate) fn with_parsed_hooks(
-        mut self,
-        hooks: Option<HashMap<String, Vec<HashMap<String, Value>>>>,
-    ) -> Self {
-        self.hooks = hooks.map(|events| {
-            events
-                .into_iter()
-                .map(|(event, actions)| {
-                    let actions = actions
-                        .into_iter()
-                        .map(|action| action.into_iter().collect())
-                        .collect();
-                    (event, actions)
-                })
-                .collect()
-        });
-        self
-    }
-
     /// Construct a custom agent configuration with the required `name`
     /// and `prompt` fields populated.
     ///

@@ -139,13 +139,12 @@ public record SessionPluginsMarketplacesCheckUpdateResult(
          * @since 2.0.0
          */
         public SessionPluginsMarketplacesCheckUpdateResult build() {
-            if (updateAvailable == null) throw new IllegalStateException("Missing required property: updateAvailable");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && installedVersion == null) $explicitNulls.add("installedVersion");
             if ($presence2 && latestVersion == null) $explicitNulls.add("latestVersion");
             if ($presence3 && notFetched == null) $explicitNulls.add("notFetched");
             if ($presence4 && error == null) $explicitNulls.add("error");
-            return new SessionPluginsMarketplacesCheckUpdateResult(updateAvailable, installedVersion, latestVersion, notFetched, error, $explicitNulls);
+            return new SessionPluginsMarketplacesCheckUpdateResult(WireJson.required(updateAvailable, "updateAvailable"), installedVersion, latestVersion, notFetched, error, $explicitNulls);
         }
     }
 

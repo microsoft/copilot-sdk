@@ -85,8 +85,7 @@ record SessionsForgeProposalsListParams(
          * @since 2.0.0
          */
         public SessionsForgeProposalsListParams build() {
-            if (scope == null) throw new IllegalStateException("Missing required property: scope");
-            return new SessionsForgeProposalsListParams(scope, statuses);
+            return new SessionsForgeProposalsListParams(WireJson.required(scope, "scope"), statuses);
         }
     }
 }

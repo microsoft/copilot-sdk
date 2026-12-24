@@ -68,9 +68,8 @@ final class RemoteHostCommandSetApprovalMode extends RemoteHostCommand {
          * @since 2.0.0
          */
         public RemoteHostCommandSetApprovalMode build() {
-            if (mode == null) throw new IllegalStateException("Missing required property: mode");
             RemoteHostCommandSetApprovalMode instance = new RemoteHostCommandSetApprovalMode();
-            instance.setMode(mode);
+            instance.setMode(WireJson.required(mode, "mode"));
             return instance;
         }
     }

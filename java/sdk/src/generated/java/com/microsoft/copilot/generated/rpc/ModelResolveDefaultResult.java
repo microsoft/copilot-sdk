@@ -122,9 +122,7 @@ record ModelResolveDefaultResult(
          * @since 2.0.0
          */
         public ModelResolveDefaultResult build() {
-            if (!$presence2) throw new IllegalStateException("Missing required property: reasoningEffort");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            return new ModelResolveDefaultResult(modelId, providerId, reasoningEffort, source, warning);
+            return new ModelResolveDefaultResult(modelId, providerId, WireJson.required(reasoningEffort, "reasoningEffort", $presence2), WireJson.required(source, "source"), warning);
         }
     }
 }

@@ -67,8 +67,7 @@ public record UserSettingsGetResult(
          * @since 2.0.0
          */
         public UserSettingsGetResult build() {
-            if (settings == null) throw new IllegalStateException("Missing required property: settings");
-            return new UserSettingsGetResult(settings);
+            return new UserSettingsGetResult(WireJson.required(settings, "settings"));
         }
     }
 }

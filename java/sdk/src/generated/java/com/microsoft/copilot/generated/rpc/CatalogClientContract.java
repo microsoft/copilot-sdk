@@ -78,9 +78,7 @@ public record CatalogClientContract(
          * @since 2.0.0
          */
         public CatalogClientContract build() {
-            if (protocolVersion == null) throw new IllegalStateException("Missing required property: protocolVersion");
-            if (requiredCapabilities == null) throw new IllegalStateException("Missing required property: requiredCapabilities");
-            return new CatalogClientContract(protocolVersion, requiredCapabilities);
+            return new CatalogClientContract(WireJson.required(protocolVersion, "protocolVersion"), WireJson.required(requiredCapabilities, "requiredCapabilities"));
         }
     }
 }

@@ -176,13 +176,9 @@ public record CatalogAgentPluginInstallPlan(
          * @since 2.0.0
          */
         public CatalogAgentPluginInstallPlan build() {
-            if (sources == null) throw new IllegalStateException("Missing required property: sources");
-            if (components == null) throw new IllegalStateException("Missing required property: components");
-            if (canvasIds == null) throw new IllegalStateException("Missing required property: canvasIds");
-            if (extensionIds == null) throw new IllegalStateException("Missing required property: extensionIds");
-            if (mcpDependencies == null) throw new IllegalStateException("Missing required property: mcpDependencies");
-            if (connectorDependencies == null) throw new IllegalStateException("Missing required property: connectorDependencies");
-            return new CatalogAgentPluginInstallPlan(sources, pluginName, version, commit, components, canvasIds, extensionIds, mcpDependencies, connectorDependencies);
+            return new CatalogAgentPluginInstallPlan(WireJson.required(sources, "sources"), pluginName, version, commit, WireJson.required(components, "components"),
+                    WireJson.required(canvasIds, "canvasIds"), WireJson.required(extensionIds, "extensionIds"), WireJson.required(mcpDependencies, "mcpDependencies"),
+                    WireJson.required(connectorDependencies, "connectorDependencies"));
         }
     }
 }

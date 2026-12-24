@@ -232,7 +232,7 @@ fn directory_install_guard_preserves_active_waiters() {
 }
 
 #[test]
-fn runtime_install_dir_reuses_published_or_withdrawn_claim() {
+fn runtime_install_dir_reuses_claims_and_isolates_versions() {
     for publish in [true, false] {
         let dir = tempfile::tempdir().expect("tempdir");
         let marker = dir.path().join(RUNTIME_VERSION_MARKER);
@@ -249,6 +249,10 @@ fn runtime_install_dir_reuses_published_or_withdrawn_claim() {
         assert_eq!(
             runtime_install_dir(dir.path(), "1.0.0").expect("select directory"),
             dir.path()
+        );
+        assert_eq!(
+            runtime_install_dir(dir.path(), "2.0.0").expect("isolate directory"),
+            dir.path().join("2.0.0")
         );
         assert_eq!(fs::read_to_string(&marker).expect("marker"), "1.0.0");
     }
@@ -640,24 +644,6 @@ fn runtime_install_replaces_stale_pair() {
     assert_eq!(
         fs::read(dir.path().join(RUNTIME_BINARY_NAME)).expect("read wrapper"),
         extract_binary(build_time::RUNTIME_ARCHIVE, RUNTIME_BINARY_NAME).expect("extract wrapper")
-    );
-}
-
-#[test]
-fn custom_runtime_install_dir_isolated_by_version() {
-    let dir = tempfile::tempdir().expect("tempdir");
-
-    assert_eq!(
-        runtime_install_dir(dir.path(), "1.0.0").expect("claim directory"),
-        dir.path()
-    );
-    assert_eq!(
-        runtime_install_dir(dir.path(), "1.0.0").expect("reuse directory"),
-        dir.path()
-    );
-    assert_eq!(
-        runtime_install_dir(dir.path(), "2.0.0").expect("isolate directory"),
-        dir.path().join("2.0.0")
     );
 }
 

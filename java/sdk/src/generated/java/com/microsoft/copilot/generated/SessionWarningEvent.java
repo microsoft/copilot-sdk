@@ -132,9 +132,7 @@ public final class SessionWarningEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionWarningEventData build() {
-                if (warningType == null) throw new IllegalStateException("Missing required property: warningType");
-                if (message == null) throw new IllegalStateException("Missing required property: message");
-                return new SessionWarningEventData(warningType, message, originatingMessageId, url, remediation);
+                return new SessionWarningEventData(WireJson.required(warningType, "warningType"), WireJson.required(message, "message"), originatingMessageId, url, remediation);
             }
         }
     }

@@ -20,6 +20,15 @@ import java.util.function.Function;
 final class WireJson {
     private WireJson() {}
 
+    static <T> T required(T value, String name) {
+        return required(value, name, value != null);
+    }
+
+    static <T> T required(T value, String name, boolean present) {
+        if (!present) throw new IllegalStateException("Missing required property: " + name);
+        return value;
+    }
+
     static JsonNode readObject(JsonParser parser, DeserializationContext context, Class<?> type) throws IOException {
         JsonNode tree = context.readTree(parser);
         if (!tree.isObject()) return context.reportInputMismatch(type, "Expected a JSON object");

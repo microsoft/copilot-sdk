@@ -80,9 +80,7 @@ public record SessionsConnectResult(
          * @since 2.0.0
          */
         public SessionsConnectResult build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (metadata == null) throw new IllegalStateException("Missing required property: metadata");
-            return new SessionsConnectResult(sessionId, metadata);
+            return new SessionsConnectResult(WireJson.required(sessionId, "sessionId"), WireJson.required(metadata, "metadata"));
         }
     }
 }

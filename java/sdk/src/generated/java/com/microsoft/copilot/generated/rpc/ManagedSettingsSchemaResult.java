@@ -87,9 +87,7 @@ public record ManagedSettingsSchemaResult(
          * @since 2.0.0
          */
         public ManagedSettingsSchemaResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: schema");
-            if (runtimeVersion == null) throw new IllegalStateException("Missing required property: runtimeVersion");
-            return new ManagedSettingsSchemaResult(schema, runtimeVersion);
+            return new ManagedSettingsSchemaResult(WireJson.required(schema, "schema", $presence0), WireJson.required(runtimeVersion, "runtimeVersion"));
         }
     }
 }

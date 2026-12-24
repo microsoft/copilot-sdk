@@ -65,8 +65,7 @@ record McpConfigComposeAdditionalResult(
          * @since 2.0.0
          */
         public McpConfigComposeAdditionalResult build() {
-            if (mcpServers == null) throw new IllegalStateException("Missing required property: mcpServers");
-            return new McpConfigComposeAdditionalResult(mcpServers);
+            return new McpConfigComposeAdditionalResult(WireJson.required(mcpServers, "mcpServers"));
         }
     }
 }

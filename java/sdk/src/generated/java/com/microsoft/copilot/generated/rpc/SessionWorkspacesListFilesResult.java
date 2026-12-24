@@ -67,8 +67,7 @@ public record SessionWorkspacesListFilesResult(
          * @since 2.0.0
          */
         public SessionWorkspacesListFilesResult build() {
-            if (files == null) throw new IllegalStateException("Missing required property: files");
-            return new SessionWorkspacesListFilesResult(files);
+            return new SessionWorkspacesListFilesResult(WireJson.required(files, "files"));
         }
     }
 }

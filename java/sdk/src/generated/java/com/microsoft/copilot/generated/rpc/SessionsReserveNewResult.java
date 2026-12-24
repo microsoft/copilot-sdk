@@ -63,8 +63,7 @@ record SessionsReserveNewResult(
          * @since 2.0.0
          */
         public SessionsReserveNewResult build() {
-            if (reserved == null) throw new IllegalStateException("Missing required property: reserved");
-            return new SessionsReserveNewResult(reserved);
+            return new SessionsReserveNewResult(WireJson.required(reserved, "reserved"));
         }
     }
 }

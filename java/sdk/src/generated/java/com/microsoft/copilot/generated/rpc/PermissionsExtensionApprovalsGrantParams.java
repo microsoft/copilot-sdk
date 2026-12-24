@@ -84,9 +84,7 @@ public record PermissionsExtensionApprovalsGrantParams(
          * @since 2.0.0
          */
         public PermissionsExtensionApprovalsGrantParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            return new PermissionsExtensionApprovalsGrantParams(sessionId, requestId);
+            return new PermissionsExtensionApprovalsGrantParams(WireJson.required(sessionId, "sessionId"), WireJson.required(requestId, "requestId"));
         }
     }
 }

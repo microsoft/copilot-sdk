@@ -73,8 +73,7 @@ These include `billing.token_prices`, `capabilities.supports.tool_calls`, and sn
          * @since 2.0.0
          */
         public ModelDescribeClientCatalogResult build() {
-            if (models == null) throw new IllegalStateException("Missing required property: models");
-            return new ModelDescribeClientCatalogResult(models);
+            return new ModelDescribeClientCatalogResult(WireJson.required(models, "models"));
         }
     }
 }

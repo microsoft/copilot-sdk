@@ -85,9 +85,7 @@ public record ContentExclusionPathCheck(
          * @since 2.0.0
          */
         public ContentExclusionPathCheck build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (excluded == null) throw new IllegalStateException("Missing required property: excluded");
-            return new ContentExclusionPathCheck(path, excluded);
+            return new ContentExclusionPathCheck(WireJson.required(path, "path"), WireJson.required(excluded, "excluded"));
         }
     }
 }

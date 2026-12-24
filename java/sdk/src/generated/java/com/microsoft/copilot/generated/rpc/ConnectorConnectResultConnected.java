@@ -75,9 +75,8 @@ public final class ConnectorConnectResultConnected extends ConnectorConnectResul
          * @since 2.0.0
          */
         public ConnectorConnectResultConnected build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
             ConnectorConnectResultConnected instance = new ConnectorConnectResultConnected();
-            instance.setStatus(status);
+            instance.setStatus(WireJson.required(status, "status"));
             return instance;
         }
     }

@@ -66,8 +66,7 @@ record UserSettingsGetUnknownKeysWarningParams(
          * @since 2.0.0
          */
         public UserSettingsGetUnknownKeysWarningParams build() {
-            if (context == null) throw new IllegalStateException("Missing required property: context");
-            return new UserSettingsGetUnknownKeysWarningParams(context);
+            return new UserSettingsGetUnknownKeysWarningParams(WireJson.required(context, "context"));
         }
     }
 }

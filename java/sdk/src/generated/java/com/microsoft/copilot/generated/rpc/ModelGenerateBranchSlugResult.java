@@ -70,8 +70,7 @@ record ModelGenerateBranchSlugResult(
          * @since 2.0.0
          */
         public ModelGenerateBranchSlugResult build() {
-            if (slug == null) throw new IllegalStateException("Missing required property: slug");
-            return new ModelGenerateBranchSlugResult(slug);
+            return new ModelGenerateBranchSlugResult(WireJson.required(slug, "slug"));
         }
     }
 }

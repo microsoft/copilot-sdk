@@ -63,8 +63,7 @@ public record McpAppToolCallCompleteError(
          * @since 2.0.0
          */
         public McpAppToolCallCompleteError build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new McpAppToolCallCompleteError(message);
+            return new McpAppToolCallCompleteError(WireJson.required(message, "message"));
         }
     }
 }

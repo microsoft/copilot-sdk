@@ -135,8 +135,7 @@ public final class ModelCallStartEvent extends SessionEvent {
              * @since 2.0.0
              */
             public ModelCallStartEventData build() {
-                if (turnId == null) throw new IllegalStateException("Missing required property: turnId");
-                return new ModelCallStartEventData(turnId, model, previousResponseId, fusion, parentToolCallId);
+                return new ModelCallStartEventData(WireJson.required(turnId, "turnId"), model, previousResponseId, fusion, parentToolCallId);
             }
         }
     }

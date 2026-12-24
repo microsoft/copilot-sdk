@@ -68,9 +68,8 @@ final class RemoteHostCommandCancelTurn extends RemoteHostCommand {
          * @since 2.0.0
          */
         public RemoteHostCommandCancelTurn build() {
-            if (turnId == null) throw new IllegalStateException("Missing required property: turnId");
             RemoteHostCommandCancelTurn instance = new RemoteHostCommandCancelTurn();
-            instance.setTurnId(turnId);
+            instance.setTurnId(WireJson.required(turnId, "turnId"));
             return instance;
         }
     }

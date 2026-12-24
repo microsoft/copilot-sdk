@@ -95,8 +95,7 @@ public record SessionExtensionsReconcileResult(
          * @since 2.0.0
          */
         public SessionExtensionsReconcileResult build() {
-            if (extensions == null) throw new IllegalStateException("Missing required property: extensions");
-            return new SessionExtensionsReconcileResult(extensions, configured, explicitOptOut);
+            return new SessionExtensionsReconcileResult(WireJson.required(extensions, "extensions"), configured, explicitOptOut);
         }
     }
 }

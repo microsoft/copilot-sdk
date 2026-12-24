@@ -84,8 +84,7 @@ public record SessionAccountSetActiveParams(
          * @since 2.0.0
          */
         public SessionAccountSetActiveParams build() {
-            if (accountId == null) throw new IllegalStateException("Missing required property: accountId");
-            return new SessionAccountSetActiveParams(sessionId, accountId);
+            return new SessionAccountSetActiveParams(sessionId, WireJson.required(accountId, "accountId"));
         }
     }
 }

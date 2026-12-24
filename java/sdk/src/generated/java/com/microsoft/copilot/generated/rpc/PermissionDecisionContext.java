@@ -119,10 +119,7 @@ public record PermissionDecisionContext(
          * @since 2.0.0
          */
         public PermissionDecisionContext build() {
-            if (outcome == null) throw new IllegalStateException("Missing required property: outcome");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (surface == null) throw new IllegalStateException("Missing required property: surface");
-            return new PermissionDecisionContext(outcome, source, surface, responseCapability, userFeedback);
+            return new PermissionDecisionContext(WireJson.required(outcome, "outcome"), WireJson.required(source, "source"), WireJson.required(surface, "surface"), responseCapability, userFeedback);
         }
     }
 }

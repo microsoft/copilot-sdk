@@ -105,11 +105,7 @@ record GitRemoteRepository(
          * @since 2.0.0
          */
         public GitRemoteRepository build() {
-            if (owner == null) throw new IllegalStateException("Missing required property: owner");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (host == null) throw new IllegalStateException("Missing required property: host");
-            if (remoteName == null) throw new IllegalStateException("Missing required property: remoteName");
-            return new GitRemoteRepository(owner, name, host, remoteName);
+            return new GitRemoteRepository(WireJson.required(owner, "owner"), WireJson.required(name, "name"), WireJson.required(host, "host"), WireJson.required(remoteName, "remoteName"));
         }
     }
 }

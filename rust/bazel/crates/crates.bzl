@@ -323,8 +323,8 @@ _NORMAL_DEPENDENCIES = {
             "tokio-tungstenite": Label("@sdk_vendor//tokio-tungstenite-0.30.0"),
             "tokio-util": Label("@sdk_vendor//tokio-util-0.7.20"),
             "tracing": Label("@sdk_vendor//tracing-0.1.45"),
-            "uuid": Label("@sdk_vendor//uuid-1.29.3"),
-            "zip": Label("@sdk_vendor//zip-9.10.0"),
+            "uuid": Label("@sdk_vendor//uuid-1.30.0"),
+            "zip": Label("@sdk_vendor//zip-9.10.1"),
         },
         "aarch64-apple-darwin": {
             "rustls-platform-verifier": Label("@sdk_vendor//rustls-platform-verifier-0.7.1"),
@@ -442,7 +442,7 @@ _BUILD_DEPENDENCIES = {
             "flate2": Label("@sdk_vendor//flate2-1.1.11"),
             "serde_json": Label("@sdk_vendor//serde_json-1.0.157"),
             "tar": Label("@sdk_vendor//tar-0.4.47"),
-            "zip": Label("@sdk_vendor//zip-9.10.0"),
+            "zip": Label("@sdk_vendor//zip-9.10.1"),
         },
         "cfg(windows)": {
             "windows-sys": Label("@sdk_vendor//windows-sys-0.61.2"),
@@ -633,7 +633,7 @@ def crate_repositories():
     _crates_io_archive("cfg-if", "1.0.5", "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600")
     _crates_io_archive("cfg_aliases", "0.2.2", "f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527")
     _crates_io_archive("chacha20", "0.10.2", "65c35e4b699c7e15ccbe7ee35c005e4fc0a278d22238a2857e6ce2dadeda1b06")
-    _crates_io_archive("cipher", "0.5.2", "e8cf2a2c93cd704877c0858356ed03480ff301ee950b43f1cbe4573b088bfa6c")
+    _crates_io_archive("cipher", "0.5.3", "45b4c992923b8e9b6bbf40cbc26a6e531c07c128d8baf2ec9ff67fddbfaf88b5")
     _crates_io_archive("cmake", "0.1.58", "c0f78a02292a74a88ac736019ab962ece0bc380e3f977bf72e376c5d78ff0678")
     _crates_io_archive("cmov", "0.5.4", "0c9ea0ac24bc397ab3c98583a3c9ba74fa56b09a4449bbe172b9b1ddb016027a")
     _crates_io_archive("combine", "4.6.10", "4975c25ba6a0c525b83d1595ce81a38c8fdfe494c9d54a16d4b5509c57f8dc22")
@@ -771,7 +771,7 @@ def crate_repositories():
     _crates_io_archive("rsqlite-vfs", "0.2.0", "353b74f9810d5b085b6c42c9d86a5f0fdb795553235cdd48753b32e3809d18a7")
     _crates_io_archive("rusqlite", "0.44.0", "18c59678a9392184cbb205d0b162dd5a96950101ed44679c7afbe676dd6e2cb9")
     _crates_io_archive("rustc_version", "0.4.1", "cfcb3a22ef46e85b45de6ee7e79d063319ebb6594faafcf1c225ea92ab6e9b92")
-    _crates_io_archive("rustix", "1.1.6", "e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa")
+    _crates_io_archive("rustix", "1.1.7", "78fc28619c8989d5a51b5e9d2aa50debdfbb0ede0659b117f31a1bf800072f51")
     _crates_io_archive("rustls", "0.23.49", "4f50569e424c72a5b49c9f321ca3ecde65f8eb362d4e4c97d651575eb6bec11f")
     _crates_io_archive("rustls-native-certs", "0.8.5", "4a073f5dc7469f984c52ad2752b63b0807745133b6de880b7b64c1ac4c48aec4")
     _crates_io_archive("rustls-pki-types", "1.16.0", "102f35f7de7b06d8c61f1cff6592f5253e0dea431c74867aad5dfd70f44663fb")
@@ -815,8 +815,8 @@ def crate_repositories():
     _crates_io_archive("synstructure", "0.14.0", "901704edd0dfe137f1987838ee4f259e4e063c31371bdb423f7ae38ec6f77f02")
     _crates_io_archive("tar", "0.4.47", "371538b942cd836601a670383ddda29bd103594ebfeec5b0aa66e3de8365287c")
     _crates_io_archive("tempfile", "3.27.0", "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd")
-    _crates_io_archive("thiserror", "2.0.21", "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e")
-    _crates_io_archive("thiserror-impl", "2.0.21", "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524")
+    _crates_io_archive("thiserror", "2.0.24", "c21300cb2a837045128c2d4c73955e9e85128ad08d789c1b41c24ee1b116d8d6")
+    _crates_io_archive("thiserror-impl", "2.0.24", "a34eeede7ab47a68da2c8682932c532f95f05d48040854615b1abea0beb3f2a1")
     _crates_io_archive("tinystr", "0.8.5", "abc840c238154d58f9e86b2792261edfde565a17696e1cda1a449de27979801a")
     _crates_io_archive("tokio", "1.54.2", "f7702d3d4e86c25d85d951165f46c3ca888d603a63ed730268bec62f60d67312")
     _crates_io_archive("tokio-macros", "2.7.2", "78773a2a397f451582ce068015985c33193cf6dea8b74d2a639fe457b2f07b0e")
@@ -847,7 +847,7 @@ def crate_repositories():
     _crates_io_archive("utf8-zero", "0.8.1", "b8c0a043c9540bae7c578c88f91dda8bd82e59ae27c21baca69c8b191aaf5a6e")
     _crates_io_archive("utf8_iter", "1.1.0", "af3bd9d3e571c26fcce9d033b87ea5ab061b8d2ffe9b7a5675d810d68f03edf0")
     _crates_io_archive("utf_types", "1.0.0", "3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6")
-    _crates_io_archive("uuid", "1.29.3", "3c14b15dffa2f4bd712103e857140aa04a4f2ff6e955c77d7eb8e53ee02a3b64")
+    _crates_io_archive("uuid", "1.30.0", "22fba122fa19a06b197404c06a270ca3f71336b6be37e3caacbb1f8060bd844b")
     _crates_io_archive("vcpkg", "0.2.15", "accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426")
     _crates_io_archive("version_check", "0.9.5", "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a")
     _crates_io_archive("walkdir", "2.5.1", "b42e295b7452c4604982280d8586001fcad9b8b201cac67bca9771e7a7475403")
@@ -908,7 +908,7 @@ def crate_repositories():
     _crates_io_archive("zerotrie", "0.2.5", "4ea269c3bd32f0a32c321907a2ae912ba6f4649bb0fc764a15627e99a7095a3f")
     _crates_io_archive("zerovec", "0.11.9", "f58a2799cfe9a1670c7ea8edbd52ef8edb93cb37a7f83bf31ba9e35d9dae6a40")
     _crates_io_archive("zerovec-derive", "0.11.7", "c3743ddbf47738d929cd1ae2e199d40d0162979dfe31aef8ae646d2bf00bf97a")
-    _crates_io_archive("zip", "9.10.0", "9fffaf455379727f22cc7e9c3cbb53957829e61d7d92d8462d626e7f9114d304")
+    _crates_io_archive("zip", "9.10.1", "2818a6b0a5ec71ca380f55ac6af397b26bfdb8e3764115e2e628245e096a6611")
     _crates_io_archive("zlib-rs", "0.6.10", "7e4ed0bf7436019eef56a2c8f4a7a7b420b63852ef94040b93a82877682feb14")
     _crates_io_archive("zmij", "1.0.23", "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b")
     return [
@@ -939,9 +939,9 @@ def crate_repositories():
         struct(repo = "sdk_vendor__tokio-tungstenite-0.30.0", is_dev_dep = False),
         struct(repo = "sdk_vendor__tokio-util-0.7.20", is_dev_dep = False),
         struct(repo = "sdk_vendor__tracing-0.1.45", is_dev_dep = False),
-        struct(repo = "sdk_vendor__uuid-1.29.3", is_dev_dep = False),
+        struct(repo = "sdk_vendor__uuid-1.30.0", is_dev_dep = False),
         struct(repo = "sdk_vendor__windows-sys-0.61.2", is_dev_dep = False),
-        struct(repo = "sdk_vendor__zip-9.10.0", is_dev_dep = False),
+        struct(repo = "sdk_vendor__zip-9.10.1", is_dev_dep = False),
         struct(repo = "sdk_vendor__ahp-1.1.0", is_dev_dep = True),
         struct(repo = "sdk_vendor__ahp-types-1.1.0", is_dev_dep = True),
         struct(repo = "sdk_vendor__ahp-ws-1.1.0", is_dev_dep = True),

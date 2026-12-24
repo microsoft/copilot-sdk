@@ -115,11 +115,7 @@ public record MemoryImportCounts(
          * @since 2.0.0
          */
         public MemoryImportCounts build() {
-            if (total == null) throw new IllegalStateException("Missing required property: total");
-            if (imported == null) throw new IllegalStateException("Missing required property: imported");
-            if (skipped == null) throw new IllegalStateException("Missing required property: skipped");
-            if (failed == null) throw new IllegalStateException("Missing required property: failed");
-            return new MemoryImportCounts(total, imported, skipped, failed);
+            return new MemoryImportCounts(WireJson.required(total, "total"), WireJson.required(imported, "imported"), WireJson.required(skipped, "skipped"), WireJson.required(failed, "failed"));
         }
     }
 }

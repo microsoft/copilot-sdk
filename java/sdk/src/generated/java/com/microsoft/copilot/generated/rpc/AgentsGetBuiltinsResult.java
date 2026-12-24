@@ -92,10 +92,7 @@ record AgentsGetBuiltinsResult(
          * @since 2.0.0
          */
         public AgentsGetBuiltinsResult build() {
-            if (names == null) throw new IllegalStateException("Missing required property: names");
-            if (disableableNames == null) throw new IllegalStateException("Missing required property: disableableNames");
-            if (yamlBasedNames == null) throw new IllegalStateException("Missing required property: yamlBasedNames");
-            return new AgentsGetBuiltinsResult(names, disableableNames, yamlBasedNames);
+            return new AgentsGetBuiltinsResult(WireJson.required(names, "names"), WireJson.required(disableableNames, "disableableNames"), WireJson.required(yamlBasedNames, "yamlBasedNames"));
         }
     }
 }

@@ -83,10 +83,9 @@ record UserSettingsLoadWithWarningResult(
          * @since 2.0.0
          */
         public UserSettingsLoadWithWarningResult build() {
-            if (settings == null) throw new IllegalStateException("Missing required property: settings");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && warning == null) $explicitNulls.add("warning");
-            return new UserSettingsLoadWithWarningResult(settings, warning, $explicitNulls);
+            return new UserSettingsLoadWithWarningResult(WireJson.required(settings, "settings"), warning, $explicitNulls);
         }
     }
 

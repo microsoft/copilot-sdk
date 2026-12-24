@@ -168,17 +168,12 @@ final class GitHubFetchResultResponse extends GitHubFetchResult {
          * @since 2.0.0
          */
         public GitHubFetchResultResponse build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (statusText == null) throw new IllegalStateException("Missing required property: statusText");
-            if (url == null) throw new IllegalStateException("Missing required property: url");
-            if (headers == null) throw new IllegalStateException("Missing required property: headers");
-            if (bodyBase64 == null) throw new IllegalStateException("Missing required property: bodyBase64");
             GitHubFetchResultResponse instance = new GitHubFetchResultResponse();
-            instance.setStatus(status);
-            instance.setStatusText(statusText);
-            instance.setUrl(url);
-            instance.setHeaders(headers);
-            instance.setBodyBase64(bodyBase64);
+            instance.setStatus(WireJson.required(status, "status"));
+            instance.setStatusText(WireJson.required(statusText, "statusText"));
+            instance.setUrl(WireJson.required(url, "url"));
+            instance.setHeaders(WireJson.required(headers, "headers"));
+            instance.setBodyBase64(WireJson.required(bodyBase64, "bodyBase64"));
             instance.setHttpError(httpError);
             return instance;
         }

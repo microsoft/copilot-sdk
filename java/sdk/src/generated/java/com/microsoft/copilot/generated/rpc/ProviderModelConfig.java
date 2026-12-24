@@ -223,11 +223,10 @@ public record ProviderModelConfig(
          * @since 2.0.0
          */
         public ProviderModelConfig build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (provider == null) throw new IllegalStateException("Missing required property: provider");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && autoLocal == null) $explicitNulls.add("autoLocal");
-            return new ProviderModelConfig(id, provider, autoLocal, wireModel, modelId, name, maxPromptTokens, maxContextWindowTokens, maxOutputTokens, capabilities, systemMessage, metadata, $explicitNulls);
+            return new ProviderModelConfig(WireJson.required(id, "id"), WireJson.required(provider, "provider"), autoLocal, wireModel, modelId, name, maxPromptTokens, maxContextWindowTokens,
+                    maxOutputTokens, capabilities, systemMessage, metadata, $explicitNulls);
         }
     }
 

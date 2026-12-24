@@ -76,8 +76,7 @@ public final class McpPromptsListChangedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public McpPromptsListChangedEventData build() {
-                if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-                return new McpPromptsListChangedEventData(serverName);
+                return new McpPromptsListChangedEventData(WireJson.required(serverName, "serverName"));
             }
         }
     }

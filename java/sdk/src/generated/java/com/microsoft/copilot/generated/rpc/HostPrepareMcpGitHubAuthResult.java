@@ -70,8 +70,7 @@ record HostPrepareMcpGitHubAuthResult(
          * @since 2.0.0
          */
         public HostPrepareMcpGitHubAuthResult build() {
-            if (additionalConfigJson == null) throw new IllegalStateException("Missing required property: additionalConfigJson");
-            return new HostPrepareMcpGitHubAuthResult(additionalConfigJson);
+            return new HostPrepareMcpGitHubAuthResult(WireJson.required(additionalConfigJson, "additionalConfigJson"));
         }
     }
 }

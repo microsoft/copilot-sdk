@@ -87,11 +87,9 @@ public final class McpInstallationResultCatalogInvalidRequestError extends McpIn
          * @since 2.0.0
          */
         public McpInstallationResultCatalogInvalidRequestError build() {
-            if (field == null) throw new IllegalStateException("Missing required property: field");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             McpInstallationResultCatalogInvalidRequestError instance = new McpInstallationResultCatalogInvalidRequestError();
-            instance.setField(field);
-            instance.setMessage(message);
+            instance.setField(WireJson.required(field, "field"));
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

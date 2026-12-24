@@ -130,10 +130,8 @@ record GitHubFetchExecuteOperationParams(
          * @since 2.0.0
          */
         public GitHubFetchExecuteOperationParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (operation == null) throw new IllegalStateException("Missing required property: operation");
-            if (params == null) throw new IllegalStateException("Missing required property: params");
-            return new GitHubFetchExecuteOperationParams(requestId, sessionId, operation, params, bodyJson);
+            return new GitHubFetchExecuteOperationParams(WireJson.required(requestId, "requestId"), sessionId, WireJson.required(operation, "operation"), WireJson.required(params, "params"),
+                    bodyJson);
         }
     }
 }

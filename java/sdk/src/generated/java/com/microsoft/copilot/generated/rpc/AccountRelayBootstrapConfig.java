@@ -91,10 +91,8 @@ record AccountRelayBootstrapConfig(
          * @since 2.0.0
          */
         public AccountRelayBootstrapConfig build() {
-            if (relayHost == null) throw new IllegalStateException("Missing required property: relayHost");
-            if (missionControlUrl == null) throw new IllegalStateException("Missing required property: missionControlUrl");
-            if (tokenUpgradeable == null) throw new IllegalStateException("Missing required property: tokenUpgradeable");
-            return new AccountRelayBootstrapConfig(relayHost, missionControlUrl, tokenUpgradeable);
+            return new AccountRelayBootstrapConfig(WireJson.required(relayHost, "relayHost"), WireJson.required(missionControlUrl, "missionControlUrl"),
+                    WireJson.required(tokenUpgradeable, "tokenUpgradeable"));
         }
     }
 }

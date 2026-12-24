@@ -114,8 +114,7 @@ public record SessionTasksReadOutputParams(
          * @since 2.0.0
          */
         public SessionTasksReadOutputParams build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            return new SessionTasksReadOutputParams(sessionId, id, cursor, waitMs);
+            return new SessionTasksReadOutputParams(sessionId, WireJson.required(id, "id"), cursor, waitMs);
         }
     }
 }

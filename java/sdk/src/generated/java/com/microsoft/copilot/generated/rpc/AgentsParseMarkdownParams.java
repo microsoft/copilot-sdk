@@ -66,8 +66,7 @@ record AgentsParseMarkdownParams(
          * @since 2.0.0
          */
         public AgentsParseMarkdownParams build() {
-            if (markdown == null) throw new IllegalStateException("Missing required property: markdown");
-            return new AgentsParseMarkdownParams(markdown);
+            return new AgentsParseMarkdownParams(WireJson.required(markdown, "markdown"));
         }
     }
 }

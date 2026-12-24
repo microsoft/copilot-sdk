@@ -876,102 +876,6 @@ export type AhpSessionLeasePhase =
       generation: number;
     };
 /**
- * Provider families supported by saved configuration, including managed local models.
- */
-/** @experimental */
-export type SavedProviderConfigurationType =
-  /** Generic OpenAI-compatible API. */
-  | "openai"
-  /** Azure OpenAI Service endpoint. */
-  | "azure"
-  /** Anthropic API endpoint. */
-  | "anthropic"
-  /** Experimental: Google Gemini API endpoint, served over the native Gemini Interactions API. */
-  | "google"
-  /** Runtime-managed local model server. */
-  | "local_model"
-  /** Windows ML local model provider. */
-  | "winml";
-/**
- * Wire API format (openai/azure only). Defaults to "completions".
- */
-/** @experimental */
-export type ProviderConfigWireApi =
-  /** OpenAI Chat Completions wire format. */
-  | "completions"
-  /** OpenAI Responses API wire format. */
-  | "responses";
-/**
- * Provider transport. Defaults to "http".
- */
-/** @experimental */
-export type ProviderConfigTransport =
-  /** HTTP request/streaming transport. */
-  | "http"
-  /** WebSocket transport. */
-  | "websockets";
-/**
- * The product serving the model, reported in telemetry as `model_provider`.
- */
-/** @experimental */
-export type ProviderConfigModelProvider =
-  /** OpenAI API. */
-  | "openai"
-  /** Anthropic API. */
-  | "anthropic"
-  /** Azure OpenAI Service. */
-  | "azure_openai"
-  /** Ollama. */
-  | "ollama"
-  /** LM Studio. */
-  | "lm_studio"
-  /** Foundry Local. */
-  | "foundry_local"
-  /** llama.cpp server. */
-  | "llama_cpp";
-
-/** @experimental */
-export type ProtocolSystemMessageConfig =
-  ProtocolSystemMessageAppendConfig | ProtocolSystemMessageReplaceConfig | ProtocolSystemMessageCustomizeConfig;
-
-/** @experimental */
-export type ProtocolAppendMode = "append";
-
-/** @experimental */
-export type ProtocolReplaceMode = "replace";
-
-/** @experimental */
-export type ProtocolCustomizeMode = "customize";
-
-/** @experimental */
-export type ProtocolSectionOverride = ProtocolStaticSectionOverride | ProtocolMarkerSectionOverride;
-
-/** @experimental */
-export type ProtocolStaticSectionAction =
-  /** Replace the section content. */
-  | "replace"
-  /** Remove the section content. */
-  | "remove"
-  /** Append content to the section. */
-  | "append"
-  /** Prepend content to the section. */
-  | "prepend";
-
-/** @experimental */
-export type ProtocolMarkerSectionOverride =
-  | {
-      /**
-       * Section override action discriminator.
-       */
-      action: "transform";
-    }
-  | {
-      /**
-       * Section override action discriminator.
-       */
-      action: "preserve";
-    };
-/**
  * How the user established the host-observed action attested by an authority grant.
  */
 /** @experimental */
@@ -1345,6 +1249,85 @@ export type ProviderConfigType =
   | "google"
   /** On-device Windows ML model with a local GGUF path. */
   | "winml";
+/**
+ * Wire API format (openai/azure only). Defaults to "completions".
+ */
+/** @experimental */
+export type ProviderConfigWireApi =
+  /** OpenAI Chat Completions wire format. */
+  | "completions"
+  /** OpenAI Responses API wire format. */
+  | "responses";
+/**
+ * Provider transport. Defaults to "http".
+ */
+/** @experimental */
+export type ProviderConfigTransport =
+  /** HTTP request/streaming transport. */
+  | "http"
+  /** WebSocket transport. */
+  | "websockets";
+/**
+ * The product serving the model, reported in telemetry as `model_provider`.
+ */
+/** @experimental */
+export type ProviderConfigModelProvider =
+  /** OpenAI API. */
+  | "openai"
+  /** Anthropic API. */
+  | "anthropic"
+  /** Azure OpenAI Service. */
+  | "azure_openai"
+  /** Ollama. */
+  | "ollama"
+  /** LM Studio. */
+  | "lm_studio"
+  /** Foundry Local. */
+  | "foundry_local"
+  /** llama.cpp server. */
+  | "llama_cpp";
+
+/** @experimental */
+export type ProtocolSystemMessageConfig =
+  ProtocolSystemMessageAppendConfig | ProtocolSystemMessageReplaceConfig | ProtocolSystemMessageCustomizeConfig;
+
+/** @experimental */
+export type ProtocolAppendMode = "append";
+
+/** @experimental */
+export type ProtocolReplaceMode = "replace";
+
+/** @experimental */
+export type ProtocolCustomizeMode = "customize";
+
+/** @experimental */
+export type ProtocolSectionOverride = ProtocolStaticSectionOverride | ProtocolMarkerSectionOverride;
+
+/** @experimental */
+export type ProtocolStaticSectionAction =
+  /** Replace the section content. */
+  | "replace"
+  /** Remove the section content. */
+  | "remove"
+  /** Append content to the section. */
+  | "append"
+  /** Prepend content to the section. */
+  | "prepend";
+
+/** @experimental */
+export type ProtocolMarkerSectionOverride =
+  | {
+      /**
+       * Section override action discriminator.
+       */
+      action: "transform";
+    }
+  | {
+      /**
+       * Section override action discriminator.
+       */
+      action: "preserve";
+    };
 /**
  * Active Azure ML download progress or null.
  */
@@ -6778,54 +6761,6 @@ export type MemoryImportStatus =
   /** The service could not store the memory. */
   | "failed";
 /**
- * How the host's emergency compaction attempt ended.
- */
-/** @experimental */
-/** @internal */
-export type MemoryPressureCompactionOutcome =
-  /** The compaction completed and relieved the heap. */
-  | "success"
-  /** The compaction was cancelled. */
-  | "cancelled"
-  /** The compaction failed or left the heap under pressure. */
-  | "failure";
-/**
- * Why the host reports an emergency compaction attempt as failed.
- */
-/** @experimental */
-/** @internal */
-export type MemoryPressureFailureKind =
-  /** The compaction completed but the heap stayed under pressure. */
-  | "heap_still_under_pressure"
-  /** The compaction threw an error. */
-  | "compaction_error";
-/**
- * Outcome the session's memory-pressure governor recorded for an attempt.
- */
-/** @experimental */
-/** @internal */
-export type MemoryPressureRecordedOutcome =
-  /** The governor recorded a success. */
-  | "success"
-  /** The governor recorded a cancellation. */
-  | "cancelled"
-  /** The governor recorded a failure and applied its backoff. */
-  | "failure"
-  /** A newer attempt replaced this one, so the governor ignored the report. */
-  | "superseded";
-/**
- * How the host ended a memory-pressure response before it asked for a runtime decision.
- */
-/** @experimental */
-/** @internal */
-export type MemoryPressureReliefOutcome =
-  /** A recent forced garbage collection throttled this response. */
-  | "gc_throttled"
-  /** A forced garbage collection cleared the pressure. */
-  | "relieved_by_gc"
-  /** Releasing host caches cleared the pressure. */
-  | "relieved_by_host";
-/**
  * Per-source context-window attribution, or null if the session has not yet been initialized (no system prompt or tool metadata cached).
  */
 /** @experimental */
@@ -7728,6 +7663,23 @@ export type ProviderGetEndpointRequest =
        */
       modelId?: string;
     };
+/**
+ * Provider families supported by saved configuration, including managed local models.
+ */
+/** @experimental */
+export type SavedProviderConfigurationType =
+  /** Generic OpenAI-compatible API. */
+  | "openai"
+  /** Azure OpenAI Service endpoint. */
+  | "azure"
+  /** Anthropic API endpoint. */
+  | "anthropic"
+  /** Experimental: Google Gemini API endpoint, served over the native Gemini Interactions API. */
+  | "google"
+  /** Runtime-managed local model server. */
+  | "local_model"
+  /** Windows ML local model provider. */
+  | "winml";
 /**
  * Attachment union accepted by push input, covering files, directories, GitHub objects, blobs, snippets, and extension context.
  */
@@ -13343,300 +13295,6 @@ export interface ApiKeyAuthInfo {
   copilotUser?: CopilotUserResponse;
 }
 /**
- * Saves through the exact authenticated local attachment that discovered a model.
- */
-/** @experimental */
-export interface AttachedProviderConfigurationAddModelRequest extends AttachedProviderConfigurationAddModelRequestFields {}
-
-interface AttachedProviderConfigurationAddModelRequestFields {
-  /**
-   * Session whose owning server receives the save.
-   */
-  sessionId: string;
-  /**
-   * Original authenticated local attachment, not a replacement with the same session id.
-   */
-  attachId: number;
-  /**
-   * The ordinary server-owned save request, without a caller-selected destination.
-   */
-  configuration: SavedProviderConfigurationAddModelRequest;
-}
-/**
- * Request to add a model to the server-owned saved provider configuration.
- */
-/** @experimental */
-export interface SavedProviderConfigurationAddModelRequest extends SavedProviderConfigurationAddModelRequestFields {}
-
-interface SavedProviderConfigurationAddModelRequestFields {
-  /**
-   * Provider settings to create when this provider is not already saved.
-   */
-  provider: SavedProviderConfigurationProviderInput;
-  /**
-   * Model to add to the provider.
-   */
-  model: ProviderModelConfig;
-  /**
-   * Optional replacement API key. Stored in the OS keychain and never returned.
-   */
-  credential?: string;
-}
-/**
- * Editable provider settings, without credential values or custom headers.
- */
-/** @experimental */
-export interface SavedProviderConfigurationProviderInput {
-  /**
-   * Provider name used to qualify model selection ids.
-   */
-  name: string;
-  /**
-   * Provider protocol family.
-   */
-  type?: SavedProviderConfigurationType;
-  /**
-   * OpenAI-compatible wire API.
-   */
-  wireApi?: ProviderConfigWireApi;
-  /**
-   * HTTP or WebSocket transport.
-   */
-  transport?: ProviderConfigTransport;
-  /**
-   * Provider endpoint.
-   */
-  baseUrl: string;
-  /**
-   * Non-secret local model runtime options, such as the WinML device.
-   */
-  localModel?: JsonValue;
-  /**
-   * Safe Azure connection settings, including API version.
-   */
-  azure?: ProviderConfigAzure;
-  /**
-   * Serving product used for attribution.
-   */
-  modelProvider?: ProviderConfigModelProvider;
-}
-/**
- * Azure-specific provider options.
- */
-/** @experimental */
-export interface ProviderConfigAzure {
-  /**
-   * API version. When set, uses the versioned deployment route. When omitted, uses the GA versionless v1 route.
-   */
-  apiVersion?: string;
-}
-/**
- * A BYOK model definition referencing a named provider.
- */
-/** @experimental */
-export interface ProviderModelConfig {
-  /**
-   * Provider-local model id, unique within its provider. The session-wide selection id (shown in the model list and passed to switchTo) is the provider-qualified `provider/id`.
-   */
-  id: string;
-  /**
-   * Name of the configured provider that serves this model.
-   */
-  provider: string;
-  /**
-   * Forward-compatible persisted on-device Auto annotation. The live counterpart is metadata.autoLocal.
-   */
-  autoLocal?: JsonValue;
-  /**
-   * The model name sent to the provider API for inference. Defaults to `id`.
-   */
-  wireModel?: string;
-  /**
-   * Well-known base model id used for behavior/capability/config lookup. Defaults to `id`.
-   */
-  modelId?: string;
-  /**
-   * Display name for model pickers. Defaults to the provider-qualified selection id (`provider/id`).
-   */
-  name?: string;
-  /**
-   * Maximum prompt/input tokens for the model.
-   */
-  maxPromptTokens?: number;
-  /**
-   * Maximum context window tokens for the model.
-   */
-  maxContextWindowTokens?: number;
-  /**
-   * Maximum output tokens for the model.
-   */
-  maxOutputTokens?: number;
-  /**
-   * Optional capability overrides (vision, tool_calls, reasoning, etc.).
-   */
-  capabilities?: ModelCapabilitiesOverride;
-  /**
-   * System-message configuration used when the runtime builds the standard prompt for this provider-qualified model, including general-purpose subagents. It uses the same object hierarchy as session-level systemMessage configuration, except transform actions are rejected because the current callback protocol is not model-scoped. When present, it overrides the session-wide configuration on those prompt paths. Selected custom-agent and specialized-subagent prompts remain authoritative.
-   */
-  systemMessage?: ProtocolSystemMessageConfig;
-  /**
-   * Provider-published model metadata, preserved verbatim as the public Model.metadata object.
-   */
-  metadata?: {
-    [k: string]: JsonValue | undefined;
-  };
-}
-/**
- * Optional capability overrides (vision, tool_calls, reasoning, etc.).
- */
-/** @experimental */
-export interface ModelCapabilitiesOverride {
-  /**
-   * Feature flags indicating what the model supports
-   */
-  supports?: ModelCapabilitiesOverrideSupports;
-  /**
-   * Token limits for prompts, outputs, and context window
-   */
-  limits?: ModelCapabilitiesOverrideLimits;
-}
-/**
- * Feature flags indicating what the model supports
- */
-/** @experimental */
-export interface ModelCapabilitiesOverrideSupports {
-  /**
-   * Whether this model supports vision/image input
-   */
-  vision?: boolean;
-  /**
-   * Whether this model supports canonical tool calling
-   */
-  toolCalls?: boolean;
-  /**
-   * Whether this model supports reasoning effort configuration
-   */
-  reasoningEffort?: boolean;
-  /**
-   * Resolved Anthropic adaptive-thinking capability — unsupported / optional / required / adaptive_only. 'required' models reject thinking.type='enabled' with HTTP 400 but still accept 'disabled' (e.g. opus-4.7/4.8/5, sonnet-5); 'adaptive_only' models accept nothing but 'adaptive' (e.g. fable, mythos).
-   */
-  adaptive_thinking?: AdaptiveThinkingSupport;
-}
-/**
- * Token limits for prompts, outputs, and context window
- */
-/** @experimental */
-export interface ModelCapabilitiesOverrideLimits {
-  /**
-   * Maximum number of prompt/input tokens
-   */
-  max_prompt_tokens?: number;
-  /**
-   * Maximum number of output/completion tokens
-   */
-  max_output_tokens?: number;
-  /**
-   * Maximum total context window size in tokens
-   */
-  max_context_window_tokens?: number;
-  /**
-   * Vision-specific limits
-   */
-  vision?: ModelCapabilitiesOverrideLimitsVision;
-}
-/**
- * Vision-specific limits
- */
-/** @experimental */
-export interface ModelCapabilitiesOverrideLimitsVision {
-  /**
-   * MIME types the model accepts
-   */
-  supported_media_types?: string[];
-  /**
-   * Maximum number of images per prompt
-   */
-  max_prompt_images?: number;
-  /**
-   * Maximum image size in bytes
-   */
-  max_prompt_image_size?: number;
-}
-
-/** @experimental */
-export interface ProtocolSystemMessageAppendConfig {
-  /**
-   * Append-mode discriminator. Omission also selects append mode.
-   */
-  mode?: ProtocolAppendMode;
-  /**
-   * Text appended to the standard system prompt.
-   */
-  content?: string;
-}
-
-/** @experimental */
-export interface ProtocolSystemMessageReplaceConfig {
-  /**
-   * Replace-mode discriminator.
-   */
-  mode: ProtocolReplaceMode;
-  /**
-   * Complete replacement system-message text.
-   */
-  content: string;
-  /**
-   * Optional structured blocks corresponding to the replacement content.
-   */
-  contentBlocks?: SystemMessageBlock[];
-}
-
-/** @experimental */
-export interface SystemMessageBlock {
-  /**
-   * Text content for this system-message block.
-   */
-  content: string;
-  /**
-   * Whether the block is static and may be cached independently of dynamic prompt content.
-   */
-  isStatic?: boolean;
-  /**
-   * Whether providers with explicit prompt caching should place a cache breakpoint after this block.
-   */
-  cacheBreakpoint?: boolean;
-}
-
-/** @experimental */
-export interface ProtocolSystemMessageCustomizeConfig {
-  /**
-   * Customize-mode discriminator.
-   */
-  mode: ProtocolCustomizeMode;
-  /**
-   * Named standard-prompt section overrides.
-   */
-  sections?: {
-    [k: string]: ProtocolSectionOverride | undefined;
-  };
-  /**
-   * Text appended after the customized sections.
-   */
-  content?: string;
-}
-
-/** @experimental */
-export interface ProtocolStaticSectionOverride {
-  /**
-   * Declarative operation applied to the section.
-   */
-  action: ProtocolStaticSectionAction;
-  /**
-   * Optional content used by replace, append, and prepend operations.
-   */
-  content?: string;
-}
-/**
  * Bounded, lifecycle-fenced host authority rendered to the Assisted Permissions judge. Source-specific meaning and scope remain opaque data interpreted by the judge. The source must match the enclosing update source. At most 8 statements of up to 1,024 characters each (4,096 total), and at most 8 user messages of 16,384 characters in total; a grant needs at least one statement or user message. Scope follows the assisted-approval context JSON bounds. A session holds at most 8 active sources and 32 KiB of rendered grants, not counting user messages, and at most one active source may quote user messages.
  */
 /** @experimental */
@@ -14707,6 +14365,222 @@ export interface NamedProviderConfig {
    * Controls request recovery for this BYOK provider. Defaults to `true`. See `ProviderConfig.allowRequestRewrites`.
    */
   allowRequestRewrites?: boolean;
+}
+/**
+ * Azure-specific provider options.
+ */
+/** @experimental */
+export interface ProviderConfigAzure {
+  /**
+   * API version. When set, uses the versioned deployment route. When omitted, uses the GA versionless v1 route.
+   */
+  apiVersion?: string;
+}
+/**
+ * A BYOK model definition referencing a named provider.
+ */
+/** @experimental */
+export interface ProviderModelConfig {
+  /**
+   * Provider-local model id, unique within its provider. The session-wide selection id (shown in the model list and passed to switchTo) is the provider-qualified `provider/id`.
+   */
+  id: string;
+  /**
+   * Name of the configured provider that serves this model.
+   */
+  provider: string;
+  /**
+   * Forward-compatible persisted on-device Auto annotation. The live counterpart is metadata.autoLocal.
+   */
+  autoLocal?: JsonValue;
+  /**
+   * The model name sent to the provider API for inference. Defaults to `id`.
+   */
+  wireModel?: string;
+  /**
+   * Well-known base model id used for behavior/capability/config lookup. Defaults to `id`.
+   */
+  modelId?: string;
+  /**
+   * Display name for model pickers. Defaults to the provider-qualified selection id (`provider/id`).
+   */
+  name?: string;
+  /**
+   * Maximum prompt/input tokens for the model.
+   */
+  maxPromptTokens?: number;
+  /**
+   * Maximum context window tokens for the model.
+   */
+  maxContextWindowTokens?: number;
+  /**
+   * Maximum output tokens for the model.
+   */
+  maxOutputTokens?: number;
+  /**
+   * Optional capability overrides (vision, tool_calls, reasoning, etc.).
+   */
+  capabilities?: ModelCapabilitiesOverride;
+  /**
+   * System-message configuration used when the runtime builds the standard prompt for this provider-qualified model, including general-purpose subagents. It uses the same object hierarchy as session-level systemMessage configuration, except transform actions are rejected because the current callback protocol is not model-scoped. When present, it overrides the session-wide configuration on those prompt paths. Selected custom-agent and specialized-subagent prompts remain authoritative.
+   */
+  systemMessage?: ProtocolSystemMessageConfig;
+  /**
+   * Provider-published model metadata, preserved verbatim as the public Model.metadata object.
+   */
+  metadata?: {
+    [k: string]: JsonValue | undefined;
+  };
+}
+/**
+ * Optional capability overrides (vision, tool_calls, reasoning, etc.).
+ */
+/** @experimental */
+export interface ModelCapabilitiesOverride {
+  /**
+   * Feature flags indicating what the model supports
+   */
+  supports?: ModelCapabilitiesOverrideSupports;
+  /**
+   * Token limits for prompts, outputs, and context window
+   */
+  limits?: ModelCapabilitiesOverrideLimits;
+}
+/**
+ * Feature flags indicating what the model supports
+ */
+/** @experimental */
+export interface ModelCapabilitiesOverrideSupports {
+  /**
+   * Whether this model supports vision/image input
+   */
+  vision?: boolean;
+  /**
+   * Whether this model supports canonical tool calling
+   */
+  toolCalls?: boolean;
+  /**
+   * Whether this model supports reasoning effort configuration
+   */
+  reasoningEffort?: boolean;
+  /**
+   * Resolved Anthropic adaptive-thinking capability — unsupported / optional / required / adaptive_only. 'required' models reject thinking.type='enabled' with HTTP 400 but still accept 'disabled' (e.g. opus-4.7/4.8/5, sonnet-5); 'adaptive_only' models accept nothing but 'adaptive' (e.g. fable, mythos).
+   */
+  adaptive_thinking?: AdaptiveThinkingSupport;
+}
+/**
+ * Token limits for prompts, outputs, and context window
+ */
+/** @experimental */
+export interface ModelCapabilitiesOverrideLimits {
+  /**
+   * Maximum number of prompt/input tokens
+   */
+  max_prompt_tokens?: number;
+  /**
+   * Maximum number of output/completion tokens
+   */
+  max_output_tokens?: number;
+  /**
+   * Maximum total context window size in tokens
+   */
+  max_context_window_tokens?: number;
+  /**
+   * Vision-specific limits
+   */
+  vision?: ModelCapabilitiesOverrideLimitsVision;
+}
+/**
+ * Vision-specific limits
+ */
+/** @experimental */
+export interface ModelCapabilitiesOverrideLimitsVision {
+  /**
+   * MIME types the model accepts
+   */
+  supported_media_types?: string[];
+  /**
+   * Maximum number of images per prompt
+   */
+  max_prompt_images?: number;
+  /**
+   * Maximum image size in bytes
+   */
+  max_prompt_image_size?: number;
+}
+
+/** @experimental */
+export interface ProtocolSystemMessageAppendConfig {
+  /**
+   * Append-mode discriminator. Omission also selects append mode.
+   */
+  mode?: ProtocolAppendMode;
+  /**
+   * Text appended to the standard system prompt.
+   */
+  content?: string;
+}
+
+/** @experimental */
+export interface ProtocolSystemMessageReplaceConfig {
+  /**
+   * Replace-mode discriminator.
+   */
+  mode: ProtocolReplaceMode;
+  /**
+   * Complete replacement system-message text.
+   */
+  content: string;
+  /**
+   * Optional structured blocks corresponding to the replacement content.
+   */
+  contentBlocks?: SystemMessageBlock[];
+}
+
+/** @experimental */
+export interface SystemMessageBlock {
+  /**
+   * Text content for this system-message block.
+   */
+  content: string;
+  /**
+   * Whether the block is static and may be cached independently of dynamic prompt content.
+   */
+  isStatic?: boolean;
+  /**
+   * Whether providers with explicit prompt caching should place a cache breakpoint after this block.
+   */
+  cacheBreakpoint?: boolean;
+}
+
+/** @experimental */
+export interface ProtocolSystemMessageCustomizeConfig {
+  /**
+   * Customize-mode discriminator.
+   */
+  mode: ProtocolCustomizeMode;
+  /**
+   * Named standard-prompt section overrides.
+   */
+  sections?: {
+    [k: string]: ProtocolSectionOverride | undefined;
+  };
+  /**
+   * Text appended after the customized sections.
+   */
+  content?: string;
+}
+
+/** @experimental */
+export interface ProtocolStaticSectionOverride {
+  /**
+   * Declarative operation applied to the section.
+   */
+  action: ProtocolStaticSectionAction;
+  /**
+   * Optional content used by replace, append, and prepend operations.
+   */
+  content?: string;
 }
 /**
  * Observable outcome of a scoped registration change.
@@ -21901,30 +21775,6 @@ export interface EventLogReleaseInterestResult {
    * Whether the operation succeeded
    */
   success: boolean;
-}
-/**
- * Type and payload of a session event whose binary-asset references to resolve.
- */
-/** @experimental */
-export interface EventLogResolveBinaryReferencesRequest {
-  /**
-   * Session event type, for example `tool.execution_complete`.
-   */
-  eventType: string;
-  /**
-   * Session event `data` payload, as the session recorded it.
-   */
-  data: {};
-}
-/**
- * Event payload with its binary-asset references resolved to inline data.
- */
-/** @experimental */
-export interface EventLogResolveBinaryReferencesResult {
-  /**
-   * Resolved event `data` payload. Omitted when the event carries no binary-asset reference, so the original payload is already external.
-   */
-  data?: {};
 }
 /**
  * Snapshot of the current tail cursor without returning any events. Use this when a consumer wants to subscribe to live events going forward without first paginating through the entire persisted history (which would happen if `read` were called without a cursor on a long-lived session).
@@ -35583,79 +35433,6 @@ interface MemoryImportResultFields {
   records: MemoryImportItemResult[];
 }
 /**
- * Outcome of an emergency compaction attempt that `memoryPressure.respond` started.
- */
-/** @experimental */
-/** @internal */
-export interface MemoryPressureFinishCompactionRequest {
-  /**
-   * Attempt that `memoryPressure.respond` returned.
-   */
-  attempt: number;
-  /**
-   * How the attempt ended.
-   */
-  outcome: MemoryPressureCompactionOutcome;
-  /**
-   * Why the attempt failed. Allowed only with a `failure` outcome.
-   */
-  failureKind?: MemoryPressureFailureKind;
-}
-/**
- * Result of finishing an emergency compaction attempt.
- */
-/** @experimental */
-/** @internal */
-export interface MemoryPressureFinishCompactionResult extends MemoryPressureFinishCompactionResultFields {}
-
-/** @internal */
-interface MemoryPressureFinishCompactionResultFields {
-  /**
-   * Outcome the session's governor recorded.
-   */
-  recordedOutcome: MemoryPressureRecordedOutcome;
-}
-/**
- * A memory-pressure response that the host ended before it asked for a runtime decision.
- */
-/** @experimental */
-/** @internal */
-export interface MemoryPressureReportReliefRequest {
-  /**
-   * How the host ended the response.
-   */
-  outcome: MemoryPressureReliefOutcome;
-  /**
-   * Number of host cache items released, for a `relieved_by_host` outcome.
-   */
-  releasedCount?: number;
-}
-/**
- * Host heap reading for a memory-pressure response that host relief did not clear.
- */
-/** @experimental */
-/** @internal */
-export interface MemoryPressureRespondRequest {
-  /**
-   * Whether the host heap is at or above its critical threshold. Critical pressure skips the wait for retired agents to finish tearing down and the session's compaction cooldown.
-   */
-  criticalPressure: boolean;
-}
-/**
- * The runtime's decision for a memory-pressure response.
- */
-/** @experimental */
-/** @internal */
-export interface MemoryPressureRespondResult extends MemoryPressureRespondResultFields {}
-
-/** @internal */
-interface MemoryPressureRespondResultFields {
-  /**
-   * Emergency compaction attempt the host must run and then finish with `memoryPressure.finishCompaction`. Absent when the runtime started no compaction.
-   */
-  attempt?: number;
-}
-/**
  * A memory the agent stored after validation, secret filtering and approval.
  */
 /** @experimental */
@@ -43013,6 +42790,44 @@ export interface ProviderUpdateProviderRequest {
   provider: SavedProviderConfigurationProviderInput;
 }
 /**
+ * Editable provider settings, without credential values or custom headers.
+ */
+/** @experimental */
+export interface SavedProviderConfigurationProviderInput {
+  /**
+   * Provider name used to qualify model selection ids.
+   */
+  name: string;
+  /**
+   * Provider protocol family.
+   */
+  type?: SavedProviderConfigurationType;
+  /**
+   * OpenAI-compatible wire API.
+   */
+  wireApi?: ProviderConfigWireApi;
+  /**
+   * HTTP or WebSocket transport.
+   */
+  transport?: ProviderConfigTransport;
+  /**
+   * Provider endpoint.
+   */
+  baseUrl: string;
+  /**
+   * Non-secret local model runtime options, such as the WinML device.
+   */
+  localModel?: JsonValue;
+  /**
+   * Safe Azure connection settings, including API version.
+   */
+  azure?: ProviderConfigAzure;
+  /**
+   * Serving product used for attribution.
+   */
+  modelProvider?: ProviderConfigModelProvider;
+}
+/**
  * Host-managed model selection ids to withdraw from the session's BYOK registry.
  */
 /** @experimental */
@@ -46402,6 +46217,26 @@ export interface SandboxUnsupportedStartupNoticeResult {
    * The user-facing warning, carrying the platform remedy and the recovery the policy in force actually allows. Absent when this machine supports a sandbox, so a host can call unconditionally and print only what it gets.
    */
   notice?: string;
+}
+/**
+ * Request to add a model to the server-owned saved provider configuration.
+ */
+/** @experimental */
+export interface SavedProviderConfigurationAddModelRequest extends SavedProviderConfigurationAddModelRequestFields {}
+
+interface SavedProviderConfigurationAddModelRequestFields {
+  /**
+   * Provider settings to create when this provider is not already saved.
+   */
+  provider: SavedProviderConfigurationProviderInput;
+  /**
+   * Model to add to the provider.
+   */
+  model: ProviderModelConfig;
+  /**
+   * Optional replacement API key. Stored in the OS keychain and never returned.
+   */
+  credential?: string;
 }
 /**
  * Result of adding a model to the saved provider configuration.
@@ -53165,16 +53000,6 @@ export interface SkillSetEnabledRequest {
   policySessionId: string;
 }
 /**
- * Reads skill diagnostics through the original authenticated local attachment.
- */
-/** @experimental */
-export interface SkillsGetAttachedDiagnosticsRequest {
-  /**
-   * Identity of the active local attachment to the owning session.
-   */
-  attachId: number;
-}
-/**
  * Optional project paths to enumerate.
  */
 /** @experimental */
@@ -59652,16 +59477,6 @@ export interface AzureMlCancelRequest extends AzureMlDownloadIdRequestFields {}
 /** @experimental */
 export interface AzureMlDiscardResult {}
 /**
- * Result of adding a model to the saved provider configuration.
- */
-/** @experimental */
-export interface ProvidersSourceAddModelResult extends SavedProviderConfigurationAddModelResultFields {}
-/**
- * Saves through the exact authenticated local attachment that discovered a model.
- */
-/** @experimental */
-export interface ProvidersSourceAddModelRequest extends AttachedProviderConfigurationAddModelRequestFields {}
-/**
  * Whether the OS keychain accepted the saved MCP credential.
  */
 /** @experimental */
@@ -61093,16 +60908,6 @@ export interface SessionAgentListRequest {
 /** @experimental */
 export interface SessionSkillsGetDefinitionsResult extends LocalSkillDefinitionListFields {}
 /**
- * Reads skill diagnostics through the original authenticated local attachment.
- */
-/** @experimental */
-export interface SessionSkillsSourceGetDiagnosticsRequest {
-  /**
-   * Identity of the active local attachment to the owning session.
-   */
-  attachId: number;
-}
-/**
  * One resolved credential owner's selection and credential-free identity.
  */
 /** @experimental */
@@ -61456,63 +61261,6 @@ export interface SessionHistoryCompactRequest {
    * Context window token limit this compaction is targeting, recorded as the `tokenLimit` on the persisted `session.compaction_start` / `session.compaction_complete` events. Set it when the compaction targets a window other than the compacting model's own, e.g. switching to a model with a smaller context window: the compaction still runs on the current model, so the limit that motivated it would otherwise be lost. When absent, the events record the compacting model's own resolved limit. Attribution metadata only - it does not change how much the compaction removes.
    */
   tokenLimit?: number;
-}
-/**
- * The runtime's decision for a memory-pressure response.
- */
-/** @experimental */
-/** @internal */
-export interface SessionMemoryPressureRespondResult extends MemoryPressureRespondResultFields {}
-/**
- * Host heap reading for a memory-pressure response that host relief did not clear.
- */
-/** @experimental */
-/** @internal */
-export interface SessionMemoryPressureRespondRequest {
-  /**
-   * Whether the host heap is at or above its critical threshold. Critical pressure skips the wait for retired agents to finish tearing down and the session's compaction cooldown.
-   */
-  criticalPressure: boolean;
-}
-/**
- * Result of finishing an emergency compaction attempt.
- */
-/** @experimental */
-/** @internal */
-export interface SessionMemoryPressureFinishCompactionResult extends MemoryPressureFinishCompactionResultFields {}
-/**
- * Outcome of an emergency compaction attempt that `memoryPressure.respond` started.
- */
-/** @experimental */
-/** @internal */
-export interface SessionMemoryPressureFinishCompactionRequest {
-  /**
-   * Attempt that `memoryPressure.respond` returned.
-   */
-  attempt: number;
-  /**
-   * How the attempt ended.
-   */
-  outcome: MemoryPressureCompactionOutcome;
-  /**
-   * Why the attempt failed. Allowed only with a `failure` outcome.
-   */
-  failureKind?: MemoryPressureFailureKind;
-}
-/**
- * A memory-pressure response that the host ended before it asked for a runtime decision.
- */
-/** @experimental */
-/** @internal */
-export interface SessionMemoryPressureReportReliefRequest {
-  /**
-   * How the host ended the response.
-   */
-  outcome: MemoryPressureReliefOutcome;
-  /**
-   * Number of host cache items released, for a `relieved_by_host` outcome.
-   */
-  releasedCount?: number;
 }
 /**
  * Internal absolute code-change totals reported by the owning host.
@@ -66095,18 +65843,6 @@ export function createInternalServerRpc(connection: MessageConnection) {
                 connection.sendRequest("remote.getRegisteredFrontendUrl", params),
         },
         /** @experimental */
-        providersSource: {
-            /**
-             * Forwards a saved-model addition over the original authenticated local attachment to its owning server. Requires private CLI-host admission and fails if that attachment is no longer active; never saves to the controller as a fallback.
-             *
-             * @param params Saves through the exact authenticated local attachment that discovered a model.
-             *
-             * @returns Result of adding a model to the saved provider configuration.
-             */
-            addModel: async (params: ProvidersSourceAddModelRequest): Promise<ProvidersSourceAddModelResult> =>
-                connection.sendRequest("providersSource.addModel", params),
-        },
-        /** @experimental */
         tools: {
             /** @experimental */
             largeOutput: {
@@ -70559,15 +70295,6 @@ export function createInternalSessionRpc(connection: MessageConnection, sessionI
              */
             publish: async (params: SessionEventLogPublishRequest): Promise<SessionEventLogPublishResult> =>
                 connection.sendRequest("session.eventLog.publish", { ...params, sessionId }),
-            /**
-             * Resolves the binary-asset references in one session event payload to inline data, from the session's asset registry. A user message's blob attachments regain their data, and its file attachments lose internal asset metadata. The result omits the payload when the event carries no reference.
-             *
-             * @param params Type and payload of a session event whose binary-asset references to resolve.
-             *
-             * @returns Event payload with its binary-asset references resolved to inline data.
-             */
-            resolveBinaryReferences: async (params: EventLogResolveBinaryReferencesRequest): Promise<EventLogResolveBinaryReferencesResult> =>
-                connection.sendRequest("session.eventLog.resolveBinaryReferences", { ...params, sessionId }),
         },
         /** @experimental */
         remote: {
@@ -70948,18 +70675,6 @@ export function createInternalSessionRpc(connection: MessageConnection, sessionI
             },
         },
         /** @experimental */
-        skillsSource: {
-            /**
-             * Reads skill diagnostics from the original authenticated local attachment without reloading definitions.
-             *
-             * @param params Reads skill diagnostics through the original authenticated local attachment.
-             *
-             * @returns Diagnostics from reloading skill definitions, with warnings and errors as separate lists.
-             */
-            getDiagnostics: async (params: SessionSkillsSourceGetDiagnosticsRequest): Promise<SkillsLoadDiagnostics> =>
-                connection.sendRequest("session.skillsSource.getDiagnostics", { ...params, sessionId }),
-        },
-        /** @experimental */
         diagnostics: {
             /** @experimental */
             lifecycle: {
@@ -71261,34 +70976,6 @@ export function createInternalSessionRpc(connection: MessageConnection, sessionI
              */
             getChatMessages: async (params: HistoryGetChatMessagesRequest): Promise<HistoryGetChatMessagesResult> =>
                 connection.sendRequest("session.history.getChatMessages", { ...params, sessionId }),
-        },
-        /** @experimental */
-        memoryPressure: {
-            /**
-             * Decides whether host memory pressure that the host's own relief did not clear warrants an emergency compaction of this session. Retires delivered idle agents first, then applies the session's compaction eligibility and cooldown and the process-wide gate that admits one emergency compaction at a time. A returned attempt holds the gate until the host reports it with `memoryPressure.finishCompaction`. Requires the trusted in-process CLI host.
-             *
-             * @param params Host heap reading for a memory-pressure response that host relief did not clear.
-             *
-             * @returns The runtime's decision for a memory-pressure response.
-             */
-            respond: async (params: SessionMemoryPressureRespondRequest): Promise<SessionMemoryPressureRespondResult> =>
-                connection.sendRequest("session.memoryPressure.respond", { ...params, sessionId }),
-            /**
-             * Records how an emergency compaction attempt from `memoryPressure.respond` ended, releases the process-wide gate, and reports the outcome to telemetry. Requires the trusted in-process CLI host.
-             *
-             * @param params Outcome of an emergency compaction attempt that `memoryPressure.respond` started.
-             *
-             * @returns Result of finishing an emergency compaction attempt.
-             */
-            finishCompaction: async (params: SessionMemoryPressureFinishCompactionRequest): Promise<SessionMemoryPressureFinishCompactionResult> =>
-                connection.sendRequest("session.memoryPressure.finishCompaction", { ...params, sessionId }),
-            /**
-             * Reports to telemetry a memory-pressure response that the host ended before it called `memoryPressure.respond`. Repeated outcomes are thinned. Requires the trusted in-process CLI host.
-             *
-             * @param params A memory-pressure response that the host ended before it asked for a runtime decision.
-             */
-            reportRelief: async (params: SessionMemoryPressureReportReliefRequest): Promise<void> =>
-                connection.sendRequest("session.memoryPressure.reportRelief", { ...params, sessionId }),
         },
         /** @experimental */
         queue: {

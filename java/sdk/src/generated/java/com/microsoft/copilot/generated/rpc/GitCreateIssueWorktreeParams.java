@@ -128,13 +128,11 @@ record GitCreateIssueWorktreeParams(
          * @since 2.0.0
          */
         public GitCreateIssueWorktreeParams build() {
-            if (gitRoot == null) throw new IllegalStateException("Missing required property: gitRoot");
-            if (number == null) throw new IllegalStateException("Missing required property: number");
-            if (title == null) throw new IllegalStateException("Missing required property: title");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && remote == null) $explicitNulls.add("remote");
             if ($presence4 && pathTemplate == null) $explicitNulls.add("pathTemplate");
-            return new GitCreateIssueWorktreeParams(gitRoot, number, title, remote, pathTemplate, $explicitNulls);
+            return new GitCreateIssueWorktreeParams(WireJson.required(gitRoot, "gitRoot"), WireJson.required(number, "number"), WireJson.required(title, "title"), remote, pathTemplate,
+                    $explicitNulls);
         }
     }
 

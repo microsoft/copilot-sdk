@@ -106,13 +106,10 @@ public final class CatalogHandleRejectedError extends McpPlanInstallResult {
          * @since 2.0.0
          */
         public CatalogHandleRejectedError build() {
-            if (handleType == null) throw new IllegalStateException("Missing required property: handleType");
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             CatalogHandleRejectedError instance = new CatalogHandleRejectedError();
-            instance.setHandleType(handleType);
-            instance.setReason(reason);
-            instance.setMessage(message);
+            instance.setHandleType(WireJson.required(handleType, "handleType"));
+            instance.setReason(WireJson.required(reason, "reason"));
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

@@ -126,13 +126,10 @@ public final class SlashCommandSelectSubcommandResult extends SlashCommandInvoca
          * @since 2.0.0
          */
         public SlashCommandSelectSubcommandResult build() {
-            if (command == null) throw new IllegalStateException("Missing required property: command");
-            if (title == null) throw new IllegalStateException("Missing required property: title");
-            if (options == null) throw new IllegalStateException("Missing required property: options");
             SlashCommandSelectSubcommandResult instance = new SlashCommandSelectSubcommandResult();
-            instance.setCommand(command);
-            instance.setTitle(title);
-            instance.setOptions(options);
+            instance.setCommand(WireJson.required(command, "command"));
+            instance.setTitle(WireJson.required(title, "title"));
+            instance.setOptions(WireJson.required(options, "options"));
             instance.setRuntimeSettingsChanged(runtimeSettingsChanged);
             return instance;
         }

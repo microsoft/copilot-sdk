@@ -84,9 +84,7 @@ record SettingsRedactValueForDisplayParams(
          * @since 2.0.0
          */
         public SettingsRedactValueForDisplayParams build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: value");
-            if (basePath == null) throw new IllegalStateException("Missing required property: basePath");
-            return new SettingsRedactValueForDisplayParams(value, basePath);
+            return new SettingsRedactValueForDisplayParams(WireJson.required(value, "value", $presence0), WireJson.required(basePath, "basePath"));
         }
     }
 }

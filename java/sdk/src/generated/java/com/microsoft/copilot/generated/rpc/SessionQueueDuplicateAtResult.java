@@ -66,8 +66,7 @@ public record SessionQueueDuplicateAtResult(
          * @since 2.0.0
          */
         public SessionQueueDuplicateAtResult build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            return new SessionQueueDuplicateAtResult(id);
+            return new SessionQueueDuplicateAtResult(WireJson.required(id, "id"));
         }
     }
 }

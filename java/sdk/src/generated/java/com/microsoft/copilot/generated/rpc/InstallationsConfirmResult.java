@@ -94,10 +94,8 @@ public record InstallationsConfirmResult(
          * @since 2.0.0
          */
         public InstallationsConfirmResult build() {
-            if (confirmationId == null) throw new IllegalStateException("Missing required property: confirmationId");
-            if (reviewFingerprint == null) throw new IllegalStateException("Missing required property: reviewFingerprint");
-            if (decision == null) throw new IllegalStateException("Missing required property: decision");
-            return new InstallationsConfirmResult(confirmationId, reviewFingerprint, decision);
+            return new InstallationsConfirmResult(WireJson.required(confirmationId, "confirmationId"), WireJson.required(reviewFingerprint, "reviewFingerprint"),
+                    WireJson.required(decision, "decision"));
         }
     }
 }

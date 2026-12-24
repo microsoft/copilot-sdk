@@ -84,8 +84,7 @@ public record SessionMetadataRecordContextChangeParams(
          * @since 2.0.0
          */
         public SessionMetadataRecordContextChangeParams build() {
-            if (context == null) throw new IllegalStateException("Missing required property: context");
-            return new SessionMetadataRecordContextChangeParams(sessionId, context);
+            return new SessionMetadataRecordContextChangeParams(sessionId, WireJson.required(context, "context"));
         }
     }
 }

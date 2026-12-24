@@ -85,9 +85,7 @@ public record ToolExecutionCompleteFileEdit(
          * @since 2.0.0
          */
         public ToolExecutionCompleteFileEdit build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            return new ToolExecutionCompleteFileEdit(path, kind);
+            return new ToolExecutionCompleteFileEdit(WireJson.required(path, "path"), WireJson.required(kind, "kind"));
         }
     }
 }

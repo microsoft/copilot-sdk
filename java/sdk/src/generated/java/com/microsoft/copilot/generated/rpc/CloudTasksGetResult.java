@@ -145,8 +145,7 @@ record CloudTasksGetResult(
          * @since 2.0.0
          */
         public CloudTasksGetResult build() {
-            if (ok == null) throw new IllegalStateException("Missing required property: ok");
-            return new CloudTasksGetResult(ok, payloadJson, statusCode, errorMessage, errorKind, errorPayloadJson);
+            return new CloudTasksGetResult(WireJson.required(ok, "ok"), payloadJson, statusCode, errorMessage, errorKind, errorPayloadJson);
         }
     }
 }

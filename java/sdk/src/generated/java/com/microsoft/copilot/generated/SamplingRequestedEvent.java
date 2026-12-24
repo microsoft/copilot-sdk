@@ -121,10 +121,8 @@ public final class SamplingRequestedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SamplingRequestedEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-                if (!$presence3) throw new IllegalStateException("Missing required property: mcpRequestId");
-                return new SamplingRequestedEventData(requestId, serverName, serverDisplayName, mcpRequestId);
+                return new SamplingRequestedEventData(WireJson.required(requestId, "requestId"), WireJson.required(serverName, "serverName"), serverDisplayName,
+                        WireJson.required(mcpRequestId, "mcpRequestId", $presence3));
             }
         }
     }

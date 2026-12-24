@@ -98,10 +98,9 @@ record UserSettingsValidateParams(
          * @since 2.0.0
          */
         public UserSettingsValidateParams build() {
-            if (topKey == null) throw new IllegalStateException("Missing required property: topKey");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && value == null) $explicitNulls.add("value");
-            return new UserSettingsValidateParams(topKey, value, delete, $explicitNulls);
+            return new UserSettingsValidateParams(WireJson.required(topKey, "topKey"), value, delete, $explicitNulls);
         }
     }
 

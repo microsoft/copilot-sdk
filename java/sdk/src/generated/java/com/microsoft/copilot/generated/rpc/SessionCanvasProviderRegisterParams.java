@@ -118,10 +118,8 @@ record SessionCanvasProviderRegisterParams(
          * @since 2.0.0
          */
         public SessionCanvasProviderRegisterParams build() {
-            if (connectionId == null) throw new IllegalStateException("Missing required property: connectionId");
-            if (!$presence2) throw new IllegalStateException("Missing required property: info");
-            if (canvases == null) throw new IllegalStateException("Missing required property: canvases");
-            return new SessionCanvasProviderRegisterParams(sessionId, connectionId, info, canvases);
+            return new SessionCanvasProviderRegisterParams(sessionId, WireJson.required(connectionId, "connectionId"), WireJson.required(info, "info", $presence2),
+                    WireJson.required(canvases, "canvases"));
         }
     }
 }

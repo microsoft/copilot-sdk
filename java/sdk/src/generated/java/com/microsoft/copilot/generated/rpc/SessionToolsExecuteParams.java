@@ -117,9 +117,7 @@ public record SessionToolsExecuteParams(
          * @since 2.0.0
          */
         public SessionToolsExecuteParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (!$presence2) throw new IllegalStateException("Missing required property: arguments");
-            return new SessionToolsExecuteParams(sessionId, name, arguments, toolCallId);
+            return new SessionToolsExecuteParams(sessionId, WireJson.required(name, "name"), WireJson.required(arguments, "arguments", $presence2), toolCallId);
         }
     }
 }

@@ -195,14 +195,11 @@ public record SessionInstalledPlugin(
          * @since 2.0.0
          */
         public SessionInstalledPlugin build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (marketplace == null) throw new IllegalStateException("Missing required property: marketplace");
-            if (installedAt == null) throw new IllegalStateException("Missing required property: installed_at");
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence6 && source == null) $explicitNulls.add("source");
             if ($presence7 && installedSource == null) $explicitNulls.add("installed_source");
-            return new SessionInstalledPlugin(name, marketplace, version, installedAt, enabled, cachePath, source, installedSource, sourceSha, installedFrom, $explicitNulls);
+            return new SessionInstalledPlugin(WireJson.required(name, "name"), WireJson.required(marketplace, "marketplace"), version, WireJson.required(installedAt, "installed_at"),
+                    WireJson.required(enabled, "enabled"), cachePath, source, installedSource, sourceSha, installedFrom, $explicitNulls);
         }
     }
 

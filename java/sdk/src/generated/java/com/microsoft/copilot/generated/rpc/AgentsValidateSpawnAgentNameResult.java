@@ -94,8 +94,7 @@ public record AgentsValidateSpawnAgentNameResult(
          * @since 2.0.0
          */
         public AgentsValidateSpawnAgentNameResult build() {
-            if (ok == null) throw new IllegalStateException("Missing required property: ok");
-            return new AgentsValidateSpawnAgentNameResult(ok, reason, message);
+            return new AgentsValidateSpawnAgentNameResult(WireJson.required(ok, "ok"), reason, message);
         }
     }
 }

@@ -115,11 +115,7 @@ public record FusionPhasePlanStep(
          * @since 2.0.0
          */
         public FusionPhasePlanStep build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (role == null) throw new IllegalStateException("Missing required property: role");
-            if (scope == null) throw new IllegalStateException("Missing required property: scope");
-            if (conditional == null) throw new IllegalStateException("Missing required property: conditional");
-            return new FusionPhasePlanStep(kind, role, scope, conditional);
+            return new FusionPhasePlanStep(WireJson.required(kind, "kind"), WireJson.required(role, "role"), WireJson.required(scope, "scope"), WireJson.required(conditional, "conditional"));
         }
     }
 }

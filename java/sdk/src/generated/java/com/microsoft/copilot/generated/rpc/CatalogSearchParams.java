@@ -152,9 +152,7 @@ The runtime never creates, resumes or reconfigures a session to honour this sele
          * @since 2.0.0
          */
         public CatalogSearchParams build() {
-            if (contract == null) throw new IllegalStateException("Missing required property: contract");
-            if (query == null) throw new IllegalStateException("Missing required property: query");
-            return new CatalogSearchParams(contract, policySessionId, query, limit, kinds, categories, page);
+            return new CatalogSearchParams(WireJson.required(contract, "contract"), policySessionId, WireJson.required(query, "query"), limit, kinds, categories, page);
         }
     }
 }

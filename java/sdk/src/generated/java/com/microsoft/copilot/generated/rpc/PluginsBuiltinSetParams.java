@@ -67,8 +67,7 @@ public record PluginsBuiltinSetParams(
          * @since 2.0.0
          */
         public PluginsBuiltinSetParams build() {
-            if (paths == null) throw new IllegalStateException("Missing required property: paths");
-            return new PluginsBuiltinSetParams(paths);
+            return new PluginsBuiltinSetParams(WireJson.required(paths, "paths"));
         }
     }
 }

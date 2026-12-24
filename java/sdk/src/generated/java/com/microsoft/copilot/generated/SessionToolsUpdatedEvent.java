@@ -76,8 +76,7 @@ public final class SessionToolsUpdatedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionToolsUpdatedEventData build() {
-                if (model == null) throw new IllegalStateException("Missing required property: model");
-                return new SessionToolsUpdatedEventData(model);
+                return new SessionToolsUpdatedEventData(WireJson.required(model, "model"));
             }
         }
     }

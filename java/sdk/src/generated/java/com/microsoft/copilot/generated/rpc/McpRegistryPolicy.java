@@ -101,10 +101,7 @@ record McpRegistryPolicy(
          * @since 2.0.0
          */
         public McpRegistryPolicy build() {
-            if (filterKind == null) throw new IllegalStateException("Missing required property: filterKind");
-            if (outcome == null) throw new IllegalStateException("Missing required property: outcome");
-            if (registryUrls == null) throw new IllegalStateException("Missing required property: registryUrls");
-            return new McpRegistryPolicy(filterKind, outcome, registryUrls);
+            return new McpRegistryPolicy(WireJson.required(filterKind, "filterKind"), WireJson.required(outcome, "outcome"), WireJson.required(registryUrls, "registryUrls"));
         }
     }
 }

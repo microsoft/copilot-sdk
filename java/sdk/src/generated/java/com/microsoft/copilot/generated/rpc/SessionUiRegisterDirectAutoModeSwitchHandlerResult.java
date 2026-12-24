@@ -80,8 +80,7 @@ public record SessionUiRegisterDirectAutoModeSwitchHandlerResult(
          * @since 2.0.0
          */
         public SessionUiRegisterDirectAutoModeSwitchHandlerResult build() {
-            if (handle == null) throw new IllegalStateException("Missing required property: handle");
-            return new SessionUiRegisterDirectAutoModeSwitchHandlerResult(handle, autoModeRecovery);
+            return new SessionUiRegisterDirectAutoModeSwitchHandlerResult(WireJson.required(handle, "handle"), autoModeRecovery);
         }
     }
 }

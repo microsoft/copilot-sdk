@@ -87,11 +87,9 @@ public final class CatalogFeedUnavailableEntry extends CatalogFeedEntry {
          * @since 2.0.0
          */
         public CatalogFeedUnavailableEntry build() {
-            if (identifier == null) throw new IllegalStateException("Missing required property: identifier");
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
             CatalogFeedUnavailableEntry instance = new CatalogFeedUnavailableEntry();
-            instance.setIdentifier(identifier);
-            instance.setReason(reason);
+            instance.setIdentifier(WireJson.required(identifier, "identifier"));
+            instance.setReason(WireJson.required(reason, "reason"));
             return instance;
         }
     }

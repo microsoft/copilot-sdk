@@ -91,9 +91,7 @@ record McpFilteredServer(
          * @since 2.0.0
          */
         public McpFilteredServer build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            return new McpFilteredServer(name, reason, redactedReason);
+            return new McpFilteredServer(WireJson.required(name, "name"), WireJson.required(reason, "reason"), redactedReason);
         }
     }
 }

@@ -99,9 +99,7 @@ record HostConfigureTelemetryParams(
          * @since 2.0.0
          */
         public HostConfigureTelemetryParams build() {
-            if (options == null) throw new IllegalStateException("Missing required property: options");
-            if (hostConfigJson == null) throw new IllegalStateException("Missing required property: hostConfigJson");
-            return new HostConfigureTelemetryParams(options, hostConfigJson, nativeErrorBacktraces);
+            return new HostConfigureTelemetryParams(WireJson.required(options, "options"), WireJson.required(hostConfigJson, "hostConfigJson"), nativeErrorBacktraces);
         }
     }
 }

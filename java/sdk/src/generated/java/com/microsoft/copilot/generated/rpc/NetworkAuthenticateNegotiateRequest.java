@@ -63,8 +63,7 @@ public record NetworkAuthenticateNegotiateRequest(
          * @since 2.0.0
          */
         public NetworkAuthenticateNegotiateRequest build() {
-            if (spn == null) throw new IllegalStateException("Missing required property: spn");
-            return new NetworkAuthenticateNegotiateRequest(spn);
+            return new NetworkAuthenticateNegotiateRequest(WireJson.required(spn, "spn"));
         }
     }
 }

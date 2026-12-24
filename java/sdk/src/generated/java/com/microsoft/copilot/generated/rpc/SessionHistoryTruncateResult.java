@@ -94,8 +94,7 @@ public record SessionHistoryTruncateResult(
          * @since 2.0.0
          */
         public SessionHistoryTruncateResult build() {
-            if (eventsRemoved == null) throw new IllegalStateException("Missing required property: eventsRemoved");
-            return new SessionHistoryTruncateResult(eventsRemoved, checkpointCleanupFailed, checkpointCleanupError);
+            return new SessionHistoryTruncateResult(WireJson.required(eventsRemoved, "eventsRemoved"), checkpointCleanupFailed, checkpointCleanupError);
         }
     }
 }

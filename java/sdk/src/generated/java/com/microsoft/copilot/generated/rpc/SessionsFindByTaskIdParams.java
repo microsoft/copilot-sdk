@@ -66,8 +66,7 @@ public record SessionsFindByTaskIdParams(
          * @since 2.0.0
          */
         public SessionsFindByTaskIdParams build() {
-            if (taskId == null) throw new IllegalStateException("Missing required property: taskId");
-            return new SessionsFindByTaskIdParams(taskId);
+            return new SessionsFindByTaskIdParams(WireJson.required(taskId, "taskId"));
         }
     }
 }

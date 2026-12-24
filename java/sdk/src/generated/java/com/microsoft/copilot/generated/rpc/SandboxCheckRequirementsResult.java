@@ -100,8 +100,7 @@ public record SandboxCheckRequirementsResult(
          * @since 2.0.0
          */
         public SandboxCheckRequirementsResult build() {
-            if (requirements == null) throw new IllegalStateException("Missing required property: requirements");
-            return new SandboxCheckRequirementsResult(requirements, install, blockedReason);
+            return new SandboxCheckRequirementsResult(WireJson.required(requirements, "requirements"), install, blockedReason);
         }
     }
 }

@@ -175,15 +175,8 @@ record HookResourceRow(
          * @since 2.0.0
          */
         public HookResourceRow build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (event == null) throw new IllegalStateException("Missing required property: event");
-            if (isPolicy == null) throw new IllegalStateException("Missing required property: isPolicy");
-            if (index == null) throw new IllegalStateException("Missing required property: index");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            if (disableKey == null) throw new IllegalStateException("Missing required property: disableKey");
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            return new HookResourceRow(id, event, source, isPolicy, index, name, description, disableKey, enabled);
+            return new HookResourceRow(WireJson.required(id, "id"), WireJson.required(event, "event"), source, WireJson.required(isPolicy, "isPolicy"), WireJson.required(index, "index"),
+                    WireJson.required(name, "name"), WireJson.required(description, "description"), WireJson.required(disableKey, "disableKey"), WireJson.required(enabled, "enabled"));
         }
     }
 }

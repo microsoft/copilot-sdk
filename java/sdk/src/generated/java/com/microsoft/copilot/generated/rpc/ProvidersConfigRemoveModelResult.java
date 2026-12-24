@@ -69,8 +69,7 @@ public record ProvidersConfigRemoveModelResult(
          * @since 2.0.0
          */
         public ProvidersConfigRemoveModelResult build() {
-            if (providerRemoved == null) throw new IllegalStateException("Missing required property: providerRemoved");
-            return new ProvidersConfigRemoveModelResult(providerRemoved);
+            return new ProvidersConfigRemoveModelResult(WireJson.required(providerRemoved, "providerRemoved"));
         }
     }
 }

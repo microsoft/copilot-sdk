@@ -69,8 +69,7 @@ public record SessionWorkspacesReadCheckpointResult(
          * @since 2.0.0
          */
         public SessionWorkspacesReadCheckpointResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: content");
-            return new SessionWorkspacesReadCheckpointResult(content);
+            return new SessionWorkspacesReadCheckpointResult(WireJson.required(content, "content", $presence0));
         }
     }
 }

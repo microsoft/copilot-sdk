@@ -119,10 +119,8 @@ record FeedbackUploadOutcome(
          * @since 2.0.0
          */
         public FeedbackUploadOutcome build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (uploadedBytes == null) throw new IllegalStateException("Missing required property: uploadedBytes");
-            if (totalBytes == null) throw new IllegalStateException("Missing required property: totalBytes");
-            return new FeedbackUploadOutcome(status, uploadedBytes, totalBytes, errorMessage, httpStatus);
+            return new FeedbackUploadOutcome(WireJson.required(status, "status"), WireJson.required(uploadedBytes, "uploadedBytes"), WireJson.required(totalBytes, "totalBytes"), errorMessage,
+                    httpStatus);
         }
     }
 }

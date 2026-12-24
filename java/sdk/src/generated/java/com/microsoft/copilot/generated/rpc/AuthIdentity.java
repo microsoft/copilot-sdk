@@ -133,9 +133,7 @@ record AuthIdentity(
          * @since 2.0.0
          */
         public AuthIdentity build() {
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            if (host == null) throw new IllegalStateException("Missing required property: host");
-            return new AuthIdentity(type, host, login, envVar, registrationId, copilotUser);
+            return new AuthIdentity(WireJson.required(type, "type"), WireJson.required(host, "host"), login, envVar, registrationId, copilotUser);
         }
     }
 }

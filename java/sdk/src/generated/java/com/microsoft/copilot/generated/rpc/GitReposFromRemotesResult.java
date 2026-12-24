@@ -64,8 +64,7 @@ record GitReposFromRemotesResult(
          * @since 2.0.0
          */
         public GitReposFromRemotesResult build() {
-            if (repositories == null) throw new IllegalStateException("Missing required property: repositories");
-            return new GitReposFromRemotesResult(repositories);
+            return new GitReposFromRemotesResult(WireJson.required(repositories, "repositories"));
         }
     }
 }

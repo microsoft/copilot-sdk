@@ -85,9 +85,7 @@ public record ModelContextTierOption(
          * @since 2.0.0
          */
         public ModelContextTierOption build() {
-            if (value == null) throw new IllegalStateException("Missing required property: value");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new ModelContextTierOption(value, name);
+            return new ModelContextTierOption(WireJson.required(value, "value"), WireJson.required(name, "name"));
         }
     }
 }

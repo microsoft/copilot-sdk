@@ -129,10 +129,7 @@ record SessionGitHubAuthLoginParams(
          * @since 2.0.0
          */
         public SessionGitHubAuthLoginParams build() {
-            if (host == null) throw new IllegalStateException("Missing required property: host");
-            if (login == null) throw new IllegalStateException("Missing required property: login");
-            if (token == null) throw new IllegalStateException("Missing required property: token");
-            return new SessionGitHubAuthLoginParams(sessionId, host, login, token, persist);
+            return new SessionGitHubAuthLoginParams(sessionId, WireJson.required(host, "host"), WireJson.required(login, "login"), WireJson.required(token, "token"), persist);
         }
     }
 }

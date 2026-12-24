@@ -100,9 +100,7 @@ record SessionCommandsFinalizeInvocationEffectParams(
          * @since 2.0.0
          */
         public SessionCommandsFinalizeInvocationEffectParams build() {
-            if (effect == null) throw new IllegalStateException("Missing required property: effect");
-            if (outcome == null) throw new IllegalStateException("Missing required property: outcome");
-            return new SessionCommandsFinalizeInvocationEffectParams(sessionId, effect, outcome);
+            return new SessionCommandsFinalizeInvocationEffectParams(sessionId, WireJson.required(effect, "effect"), WireJson.required(outcome, "outcome"));
         }
     }
 }

@@ -67,8 +67,7 @@ public record SessionPluginsMarketplacesRefreshResult(
          * @since 2.0.0
          */
         public SessionPluginsMarketplacesRefreshResult build() {
-            if (results == null) throw new IllegalStateException("Missing required property: results");
-            return new SessionPluginsMarketplacesRefreshResult(results);
+            return new SessionPluginsMarketplacesRefreshResult(WireJson.required(results, "results"));
         }
     }
 }

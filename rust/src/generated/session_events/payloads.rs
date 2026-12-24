@@ -53,60 +53,24 @@ pub enum SessionEventType {
     SessionWarning,
     #[serde(rename = "session.model_change")]
     SessionModelChange,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.service_tier_changed")]
     SessionServiceTierChanged,
     #[serde(rename = "session.model_deselected")]
     SessionModelDeselected,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.auto_tier_recommendation")]
     SessionAutoTierRecommendation,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.feedback_nudge")]
     SessionFeedbackNudge,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.fusion_feedback_requested")]
     SessionFusionFeedbackRequested,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.fusion_feedback_completed")]
     SessionFusionFeedbackCompleted,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.fusion_feedback_detail_submitted")]
     SessionFusionFeedbackDetailSubmitted,
     #[serde(rename = "session.auto_tier_switch_failed")]
@@ -117,13 +81,7 @@ pub enum SessionEventType {
     SessionModeNoticeDelivered,
     #[serde(rename = "session.session_limits_changed")]
     SessionSessionLimitsChanged,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.permissions_changed")]
     SessionPermissionsChanged,
     #[serde(rename = "session.plan_changed")]
@@ -142,13 +100,7 @@ pub enum SessionEventType {
     SessionShutdown,
     #[serde(rename = "session.usage_checkpoint")]
     SessionUsageCheckpoint,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.sensitivity_label_observation")]
     SessionSensitivityLabelObservation,
     #[serde(rename = "session.context_changed")]
@@ -165,49 +117,19 @@ pub enum SessionEventType {
     SessionCompactionComplete,
     #[serde(rename = "session.task_complete")]
     SessionTaskComplete,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.completion_receipt")]
     SessionCompletionReceipt,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.fusion_route_started")]
     SessionFusionRouteStarted,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.fusion_route_failed")]
     SessionFusionRouteFailed,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.fusion_resolved")]
     SessionFusionResolved,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.fusion_completed")]
     SessionFusionCompleted,
     #[serde(rename = "session.permission_recovery")]
@@ -220,53 +142,23 @@ pub enum SessionEventType {
     AssistantTurnStart,
     #[serde(rename = "assistant.turn_retry")]
     AssistantTurnRetry,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "assistant.service_tier_wait")]
     AssistantServiceTierWait,
     #[serde(rename = "agent.interrupted")]
     AgentInterrupted,
     #[serde(rename = "assistant.intent")]
     AssistantIntent,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "assistant.fusion_phase_started")]
     AssistantFusionPhaseStarted,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "assistant.fusion_phase_activity")]
     AssistantFusionPhaseActivity,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "assistant.fusion_phase_completed")]
     AssistantFusionPhaseCompleted,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "assistant.fusion_phase_failed")]
     AssistantFusionPhaseFailed,
     #[serde(rename = "assistant.server_tool_progress")]
@@ -317,31 +209,13 @@ pub enum SessionEventType {
     ToolSearchActivated,
     #[serde(rename = "skill.invoked")]
     SkillInvoked,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "skill.invoked_ref")]
     SkillInvokedRef,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "skill.context_delivered")]
     SkillContextDelivered,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "skill.context_delivered_ref")]
     SkillContextDeliveredRef,
     #[serde(rename = "sandbox.decision")]
@@ -364,13 +238,7 @@ pub enum SessionEventType {
     HookEnd,
     #[serde(rename = "hook.progress")]
     HookProgress,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.binary_asset")]
     SessionBinaryAsset,
     #[serde(rename = "system.message")]
@@ -383,58 +251,22 @@ pub enum SessionEventType {
     PermissionRequested,
     #[serde(rename = "permission.completed")]
     PermissionCompleted,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "permission.carriedForward")]
     PermissionCarriedForward,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "permission.messageAuthorization")]
     PermissionMessageAuthorization,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "permission.messageAuthorizationRead")]
     PermissionMessageAuthorizationRead,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "permission.messageAuthorizationDegraded")]
     PermissionMessageAuthorizationDegraded,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "permission.assentDetected")]
     PermissionAssentDetected,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "permission.contextualAuthorization")]
     PermissionContextualAuthorization,
     #[serde(rename = "user_input.requested")]
@@ -461,13 +293,7 @@ pub enum SessionEventType {
     McpHeadersRefreshCompleted,
     #[serde(rename = "session.custom_notification")]
     SessionCustomNotification,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "ui.ephemeral_query")]
     UiEphemeralQuery,
     #[serde(rename = "external_tool.requested")]
@@ -494,58 +320,22 @@ pub enum SessionEventType {
     SessionLimitsExhaustedRequested,
     #[serde(rename = "session_limits_exhausted.completed")]
     SessionLimitsExhaustedCompleted,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.auto_mode_resolved")]
     SessionAutoModeResolved,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.escalated")]
     SessionEscalated,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.escalation_reset")]
     SessionEscalationReset,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.managed_plugin_progress")]
     SessionManagedPluginProgress,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.managed_settings_resolved")]
     SessionManagedSettingsResolved,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.managed_settings_enforced")]
     SessionManagedSettingsEnforced,
     #[serde(rename = "commands.changed")]
@@ -562,31 +352,13 @@ pub enum SessionEventType {
     SessionToolsUpdated,
     #[serde(rename = "session.background_tasks_changed")]
     SessionBackgroundTasksChanged,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "workflow.run_updated")]
     WorkflowRunUpdated,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "workflow.run_started")]
     WorkflowRunStarted,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "workflow.run_settled")]
     WorkflowRunSettled,
     #[serde(rename = "session.skills_loaded")]
@@ -611,71 +383,29 @@ pub enum SessionEventType {
     McpPromptsListChanged,
     #[serde(rename = "session.extensions_loaded")]
     SessionExtensionsLoaded,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.canvas.opened")]
     SessionCanvasOpened,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.canvas.registry_changed")]
     SessionCanvasRegistryChanged,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.canvas.closed")]
     SessionCanvasClosed,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.canvas.unavailable")]
     SessionCanvasUnavailable,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.canvas.recorded")]
     SessionCanvasRecorded,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.canvas.removed")]
     SessionCanvasRemoved,
     #[serde(rename = "session.extensions.attachments_pushed")]
     SessionExtensionsAttachmentsPushed,
     #[serde(rename = "mcp_app.tool_call_complete")]
     McpAppToolCallComplete,
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "next_action_prediction.changed")]
     NextActionPredictionChanged,
     /// Unknown event type for forward compatibility.
@@ -732,60 +462,24 @@ pub enum SessionEventData {
     SessionWarning(SessionWarningData),
     #[serde(rename = "session.model_change")]
     SessionModelChange(SessionModelChangeData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.service_tier_changed")]
     SessionServiceTierChanged(SessionServiceTierChangedData),
     #[serde(rename = "session.model_deselected")]
     SessionModelDeselected(SessionModelDeselectedData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.auto_tier_recommendation")]
     SessionAutoTierRecommendation(SessionAutoTierRecommendationData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.feedback_nudge")]
     SessionFeedbackNudge(SessionFeedbackNudgeData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.fusion_feedback_requested")]
     SessionFusionFeedbackRequested(SessionFusionFeedbackRequestedData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.fusion_feedback_completed")]
     SessionFusionFeedbackCompleted(SessionFusionFeedbackCompletedData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.fusion_feedback_detail_submitted")]
     SessionFusionFeedbackDetailSubmitted(SessionFusionFeedbackDetailSubmittedData),
     #[serde(rename = "session.auto_tier_switch_failed")]
@@ -796,13 +490,7 @@ pub enum SessionEventData {
     SessionModeNoticeDelivered(SessionModeNoticeDeliveredData),
     #[serde(rename = "session.session_limits_changed")]
     SessionSessionLimitsChanged(SessionSessionLimitsChangedData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.permissions_changed")]
     SessionPermissionsChanged(SessionPermissionsChangedData),
     #[serde(rename = "session.plan_changed")]
@@ -821,13 +509,7 @@ pub enum SessionEventData {
     SessionShutdown(SessionShutdownData),
     #[serde(rename = "session.usage_checkpoint")]
     SessionUsageCheckpoint(SessionUsageCheckpointData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.sensitivity_label_observation")]
     SessionSensitivityLabelObservation(SessionSensitivityLabelObservationData),
     #[serde(rename = "session.context_changed")]
@@ -844,49 +526,19 @@ pub enum SessionEventData {
     SessionCompactionComplete(SessionCompactionCompleteData),
     #[serde(rename = "session.task_complete")]
     SessionTaskComplete(SessionTaskCompleteData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.completion_receipt")]
     SessionCompletionReceipt(SessionCompletionReceiptData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.fusion_route_started")]
     SessionFusionRouteStarted(SessionFusionRouteStartedData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.fusion_route_failed")]
     SessionFusionRouteFailed(SessionFusionRouteFailedData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.fusion_resolved")]
     SessionFusionResolved(SessionFusionResolvedData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.fusion_completed")]
     SessionFusionCompleted(SessionFusionCompletedData),
     #[serde(rename = "session.permission_recovery")]
@@ -905,40 +557,16 @@ pub enum SessionEventData {
     AgentInterrupted(AgentInterruptedData),
     #[serde(rename = "assistant.intent")]
     AssistantIntent(AssistantIntentData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "assistant.fusion_phase_started")]
     AssistantFusionPhaseStarted(AssistantFusionPhaseStartedData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "assistant.fusion_phase_activity")]
     AssistantFusionPhaseActivity(AssistantFusionPhaseActivityData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "assistant.fusion_phase_completed")]
     AssistantFusionPhaseCompleted(AssistantFusionPhaseCompletedData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "assistant.fusion_phase_failed")]
     AssistantFusionPhaseFailed(AssistantFusionPhaseFailedData),
     #[serde(rename = "assistant.server_tool_progress")]
@@ -1027,58 +655,22 @@ pub enum SessionEventData {
     PermissionRequested(PermissionRequestedData),
     #[serde(rename = "permission.completed")]
     PermissionCompleted(PermissionCompletedData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "permission.carriedForward")]
     PermissionCarriedForward(PermissionCarriedForwardData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "permission.messageAuthorization")]
     PermissionMessageAuthorization(PermissionMessageAuthorizationData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "permission.messageAuthorizationRead")]
     PermissionMessageAuthorizationRead(PermissionMessageAuthorizationReadData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "permission.messageAuthorizationDegraded")]
     PermissionMessageAuthorizationDegraded(PermissionMessageAuthorizationDegradedData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "permission.assentDetected")]
     PermissionAssentDetected(PermissionAssentDetectedData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "permission.contextualAuthorization")]
     PermissionContextualAuthorization(PermissionContextualAuthorizationData),
     #[serde(rename = "user_input.requested")]
@@ -1105,13 +697,7 @@ pub enum SessionEventData {
     McpHeadersRefreshCompleted(McpHeadersRefreshCompletedData),
     #[serde(rename = "session.custom_notification")]
     SessionCustomNotification(SessionCustomNotificationData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "ui.ephemeral_query")]
     UiEphemeralQuery(UiEphemeralQueryData),
     #[serde(rename = "external_tool.requested")]
@@ -1138,58 +724,22 @@ pub enum SessionEventData {
     SessionLimitsExhaustedRequested(SessionLimitsExhaustedRequestedData),
     #[serde(rename = "session_limits_exhausted.completed")]
     SessionLimitsExhaustedCompleted(SessionLimitsExhaustedCompletedData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.auto_mode_resolved")]
     SessionAutoModeResolved(SessionAutoModeResolvedData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.escalated")]
     SessionEscalated(SessionEscalatedData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.escalation_reset")]
     SessionEscalationReset(SessionEscalationResetData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.managed_plugin_progress")]
     SessionManagedPluginProgress(SessionManagedPluginProgressData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.managed_settings_resolved")]
     SessionManagedSettingsResolved(SessionManagedSettingsResolvedData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.managed_settings_enforced")]
     SessionManagedSettingsEnforced(SessionManagedSettingsEnforcedData),
     #[serde(rename = "commands.changed")]
@@ -1206,31 +756,13 @@ pub enum SessionEventData {
     SessionToolsUpdated(SessionToolsUpdatedData),
     #[serde(rename = "session.background_tasks_changed")]
     SessionBackgroundTasksChanged(SessionBackgroundTasksChangedData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "workflow.run_updated")]
     WorkflowRunUpdated(WorkflowRunUpdatedData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "workflow.run_started")]
     WorkflowRunStarted(WorkflowRunStartedData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "workflow.run_settled")]
     WorkflowRunSettled(WorkflowRunSettledData),
     #[serde(rename = "session.skills_loaded")]
@@ -1255,71 +787,29 @@ pub enum SessionEventData {
     McpPromptsListChanged(McpPromptsListChangedData),
     #[serde(rename = "session.extensions_loaded")]
     SessionExtensionsLoaded(SessionExtensionsLoadedData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.canvas.opened")]
     SessionCanvasOpened(SessionCanvasOpenedData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.canvas.registry_changed")]
     SessionCanvasRegistryChanged(SessionCanvasRegistryChangedData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.canvas.closed")]
     SessionCanvasClosed(SessionCanvasClosedData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.canvas.unavailable")]
     SessionCanvasUnavailable(SessionCanvasUnavailableData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.canvas.recorded")]
     SessionCanvasRecorded(SessionCanvasRecordedData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "session.canvas.removed")]
     SessionCanvasRemoved(SessionCanvasRemovedData),
     #[serde(rename = "session.extensions.attachments_pushed")]
     SessionExtensionsAttachmentsPushed(SessionExtensionsAttachmentsPushedData),
     #[serde(rename = "mcp_app.tool_call_complete")]
     McpAppToolCallComplete(McpAppToolCallCompleteData),
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(rename = "next_action_prediction.changed")]
     NextActionPredictionChanged(NextActionPredictionChangedData),
 }
@@ -1562,13 +1052,7 @@ wire_struct! {
 
 wire_struct! {
     /// Service tier preference for the session's model requests. The preference persists across model switches and resume. `flex` applies only to requests whose resolved model advertises it in `supportedServiceTiers`; other requests use the standard tier and the session emits a `service_tier_unsupported` warning when the effective tier changes. Auxiliary requests such as compaction and title generation always use the standard tier.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ServiceTierOptions {
         /// Tier to retry a request on when flex capacity stays unavailable past `timeoutSeconds`. Only `default` is accepted. The runtime retries just that request on the standard tier, emits an ephemeral `session.info` with `infoType: "service_tier_fallback"` in root sessions, and continues the run; the preference stays `flex`, so later requests use flex again. When omitted, the request fails with a `capacity` error instead. Ignored for the standard tier.
         "fallbackTier" if is_none => pub fallback_tier: Option<ServiceTier>,
@@ -1629,13 +1113,7 @@ wire_struct! {
         /// Model selected at session creation time, if any
         "selectedModel" if is_none => pub selected_model: Option<String>,
         /// Service tier preference selected at session creation time. Omitted when no preference is set.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "serviceTier" if is_none => pub service_tier: Option<ServiceTierOptions>,
         /// Unique identifier for the session
         "sessionId" => pub session_id: SessionId,
@@ -1696,13 +1174,7 @@ wire_struct! {
         /// Model currently selected at resume time
         "selectedModel" if is_none => pub selected_model: Option<String>,
         /// Service tier preference in effect at resume time. Omitted when no preference is set or in older session histories.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "serviceTier" if is_none => pub service_tier: Option<ServiceTierOptions>,
         /// Session limits currently configured at resume time; null when no limits are active
         "sessionLimits" if is_none => pub session_limits: Option<SessionLimitsConfig>,
@@ -2006,13 +1478,7 @@ wire_struct! {
         /// Reasoning summary mode after the model change, if applicable
         "reasoningSummary" if is_none => pub reasoning_summary: Option<ReasoningSummary>,
         /// Service tier preference after the model configuration change. Omitted when the session has no preference or in older session histories.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "serviceTier" if is_none => pub service_tier: Option<ServiceTierOptions>,
         /// Origin of the effective model change, when known.
         "source" if is_none => pub source: Option<ModelChangeSource>,
@@ -2023,13 +1489,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "session.service_tier_changed". The session service-tier preference changed. This durable event restores the preference on resume.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionServiceTierChangedData {
         /// The new service-tier preference.
         "serviceTier" => pub service_tier: ServiceTierOptions,
@@ -2048,13 +1508,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "session.auto_tier_recommendation". Live-only Auto preference recommendation from Copilot API after a successful Auto model call.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionAutoTierRecommendationData {
         /// Recommended Auto preference.
         "recommendedAutoTier" => pub recommended_auto_tier: RecommendedAutoTier,
@@ -2063,13 +1517,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "session.feedback_nudge". Live-only suggestion that the host invite the user to share the session as feedback, emitted at most once per session when online-eval signals show the user is clearly frustrated. The runtime also caps it per user across sessions and hosts (once every 30 days, 7 for staff), so hosts can show it as received.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionFeedbackNudgeData {
         /// User aborts after the first frustrated message.
         "abortCount" => pub abort_count: i64,
@@ -2084,13 +1532,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "session.fusion_feedback_requested". Live-only invitation to rate Fusion, not evidence that a client displayed it.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionFusionFeedbackRequestedData {
         /// Auto tier after the change, when known.
         "autoTier" if is_none => pub auto_tier: Option<String>,
@@ -2112,13 +1554,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "session.fusion_feedback_completed". Live-only accepted rating with the original request's authoritative context.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionFusionFeedbackCompletedData {
         /// Auto tier after the change, when known.
         "autoTier" if is_none => pub auto_tier: Option<String>,
@@ -2142,13 +1578,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "session.fusion_feedback_detail_submitted". Live-only written detail for an accepted negative rating; never persisted or replayed.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionFusionFeedbackDetailSubmittedData {
         /// Auto tier after the change, when known.
         "autoTier" if is_none => pub auto_tier: Option<String>,
@@ -2214,40 +1644,16 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "session.permissions_changed". Permission-mode transition details.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsChangedData {
         /// Explicit LLM judge model override used by assisted mode; omitted when the provider default applies
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "assistedApprovalModel" if is_none => pub assisted_approval_model: Option<String>,
         /// Permission mode after the change
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "mode" if is_none => pub mode: Option<PermissionMode>,
         /// Permission mode before the change
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "previousMode" if is_none => pub previous_mode: Option<PermissionMode>,
     }
 }
@@ -2429,13 +1835,7 @@ wire_struct! {
 
 wire_struct! {
     /// A neutral reference to the model provider that produced a model: an opaque id, a human-readable label, and the provider kind. Carried on each enumerated Model so consumers can group by provider without reaching into a provider-shaped internal type.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ModelProviderRef {
         /// Opaque, stable id of the provider that produced this model. Matches the enumerated `ModelProviderDescriptor.id`.
         "id" => pub id: String,
@@ -2507,22 +1907,10 @@ wire_struct! {
     /// Request count and cost metrics
     pub struct ShutdownModelMetricRequests {
         /// Cumulative cost multiplier for requests to this model
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "cost" if is_none => pub cost: Option<f64>,
         /// Total number of API requests made to this model
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "count" if is_none => pub count: Option<i64>,
     }
 }
@@ -2559,13 +1947,7 @@ wire_struct! {
         /// Token count details per type
         "tokenDetails" if is_none => pub token_details: Option<HashMap<String, ShutdownModelMetricTokenDetail>>,
         /// Accumulated nano-AI units cost for this model
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "totalNanoAiu" if is_none => pub total_nano_aiu: Option<f64>,
         /// Token usage breakdown
         "usage" => pub usage: ShutdownModelMetricUsage,
@@ -2653,13 +2035,7 @@ wire_struct! {
         /// Cumulative time spent in API calls during the session, in milliseconds
         "totalApiDurationMs" => pub total_api_duration_ms: i64,
         /// Session-wide accumulated nano-AI units cost
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "totalNanoAiu" if is_none => pub total_nano_aiu: Option<f64>,
         /// Total number of premium API requests used during the session
         #[doc(hidden)]
@@ -2714,13 +2090,7 @@ wire_struct! {
 
 wire_struct! {
     /// Why the provider could not determine a sensitivity label.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SensitivityLabelFailure {
         /// Provider-defined failure category.
         "category" => pub category: String,
@@ -2733,13 +2103,7 @@ wire_struct! {
 
 wire_struct! {
     /// A Microsoft Purview sensitivity label, as applied to a model request or reported by a tool result or extension attachment.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SensitivityLabel {
         /// Display color of the label, when the provider supplied one.
         "color" if is_none => pub color: Option<String>,
@@ -2756,13 +2120,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "session.sensitivity_label_observation". A provider-reported sensitivity label observation for one model request. Each observation describes only its own request; it neither sets nor clears a session-level label.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionSensitivityLabelObservationData {
         /// Why the label could not be determined. Present only when `outcome` is `indeterminate` and the provider described the failure.
         "failure" if is_none => pub failure: Option<SensitivityLabelFailure>,
@@ -2847,12 +2205,15 @@ wire_struct! {
         /// How the compaction ran relative to the conversation: "background" (alongside the turn), "turn_blocking" (the turn waited for it), "pre_prompt" (a non-interactive run waited before recording its prompt), or "direct" (an explicit compaction request). Open set; readers must tolerate other values.
         #[doc(hidden)]
         "execution" if is_none => pub(crate) execution: Option<String>,
+        /// Whether the conversation was sent to the compaction model as a single transcript message, because the provider rejected a request for carrying too many messages. Omitted when the input kept its messages.
+        #[doc(hidden)]
+        "inputCollapsed" if is_none => pub(crate) input_collapsed: Option<bool>,
         /// Model identifier used for compaction, when known
         "model" if is_none => pub model: Option<String>,
         /// For a context_limit_retry compaction, the client's estimate of the prompt tokens in the rejected request that forced it, when known
         #[doc(hidden)]
         "rejectedRequestTokens" if is_none => pub(crate) rejected_request_tokens: Option<i64>,
-        /// For a context_limit_retry compaction, how the provider rejected the request that forced it: "payload_too_large" (HTTP 413) or "context_window_exceeded" (a context-limit error message). Open set; readers must tolerate other values.
+        /// For a context_limit_retry compaction, how the provider rejected the request that forced it: "payload_too_large" (HTTP 413), "context_window_exceeded" (a context-limit error message) or "message_count_exceeded" (too many messages). Open set; readers must tolerate other values.
         #[doc(hidden)]
         "rejectionKind" if is_none => pub(crate) rejection_kind: Option<String>,
         /// Number of trailing conversation messages (the turn's not-yet-answered input) kept verbatim after the summary instead of being compacted. Omitted when every message at compaction start is summarized.
@@ -3065,13 +2426,7 @@ wire_struct! {
 
 wire_struct! {
     /// Experimental attribution linking an ordinary event to the HydraFusion turn, phase, and concrete source that produced it.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct FusionAttribution {
         /// Idempotency identifier for the authoritative commit, when the event belongs to the selected output.
         "commitId" if is_none => pub commit_id: Option<String>,
@@ -3216,13 +2571,7 @@ pub struct SessionCompactionCompleteData {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub failure_reason: Option<String>,
     /// Experimental HydraFusion attribution for a compaction a HydraFusion turn ran before its first phase.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fusion: Option<FusionAttribution>,
     /// Model identifier at admission when routing later changed to the reported compaction model
@@ -3305,13 +2654,7 @@ pub struct SessionCompactionCompleteData {
 
 wire_struct! {
     /// Privacy-safe reference to a permission-protected action that remains blocked for the current Autopilot epoch
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct BlockedPermissionAction {
         /// Permission-recovery episode that owns this blocked action
         "episodeId" => pub episode_id: String,
@@ -3349,13 +2692,7 @@ wire_struct! {
 
 wire_struct! {
     /// Replay-safe epoch counters for Autopilot Assisted Permissions recovery
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PermissionRecoveryRunState {
         /// Number of blocked recovery episodes since the latest successful permitted effectful tool call
         "consecutiveBlockedEpisodes" => pub consecutive_blocked_episodes: i64,
@@ -3396,13 +2733,7 @@ wire_struct! {
 
 wire_struct! {
     /// Structured reason that the task cannot continue without intervention
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct TaskBlocker {
         /// Category of intervention that blocked the task
         "kind" => pub kind: TaskBlockerKind,
@@ -3461,13 +2792,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "session.completion_receipt". Behavior-neutral record of structured runtime facts present when an agent completion decision is accepted.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionCompletionReceiptData {
         /// One-based accepted completion receipt ordinal in the durable session history.
         "attempt" => pub attempt: i64,
@@ -3490,13 +2815,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "session.fusion_route_started". Experimental transient signal that HydraFusion routing has started for an eligible turn.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionFusionRouteStartedData {
         /// Identifier for this routing attempt before a durable Fusion turn exists.
         "attemptId" => pub attempt_id: String,
@@ -3511,13 +2830,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "session.fusion_route_failed". Experimental durable HydraFusion routing failure and the deterministic concrete fallback selected for the turn.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionFusionRouteFailedData {
         /// Identifier of the routing attempt that failed.
         "attemptId" => pub attempt_id: String,
@@ -3539,53 +2852,23 @@ wire_struct! {
 }
 
 wire_struct! {
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct FusionCritic {
         /// Concrete model selected for this critic.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "model" => pub model: String,
         /// Unique execution phase identifier for this critic.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "phaseId" => pub phase_id: String,
         /// Explicit reasoning effort selected for this critic, if supplied.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "reasoningEffort" if is_none => pub reasoning_effort: Option<String>,
     }
 }
 
 wire_struct! {
     /// A planned step in a multi-model Fusion escalation target.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct EscalationTargetStep {
         /// Concrete model ID assigned to this step.
         "modelId" => pub model_id: String,
@@ -3598,13 +2881,7 @@ wire_struct! {
 
 wire_struct! {
     /// Validated model or Fusion workflow plan that escalation targets.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct EscalationTarget {
         /// Concrete primary model ID for the escalated target.
         "modelId" => pub model_id: String,
@@ -3619,13 +2896,7 @@ wire_struct! {
 
 wire_struct! {
     /// Whether the user can escalate the current Auto or Fusion turn to a stronger pre-minted model or plan.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct EscalationAvailability {
         /// Whether escalation is available for this turn.
         "available" => pub available: bool,
@@ -3638,13 +2909,7 @@ wire_struct! {
 
 wire_struct! {
     /// Durable server recommendation for subsequent HydraFusion turns.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct FusionFollowUpRecommendation {
         /// Recommended routing action for the next compaction turn.
         "compactionTurn" => pub compaction_turn: FusionFollowUpAction,
@@ -3655,13 +2920,7 @@ wire_struct! {
 
 wire_struct! {
     /// Presentation-neutral phase planned for a HydraFusion turn.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct FusionPhasePlanStep {
         /// Whether the phase executes only when an earlier phase requests it.
         "conditional" => pub conditional: bool,
@@ -3676,13 +2935,7 @@ wire_struct! {
 
 wire_struct! {
     /// Validated HydraFusion routing capability scores.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct FusionScores {
         /// Code-generation capability score returned by the authenticated router.
         "codeGen" => pub code_gen: f64,
@@ -3696,36 +2949,18 @@ wire_struct! {
 }
 
 /// Session event "session.fusion_resolved". Experimental durable validated HydraFusion route and turn policy. An empty phase plan with pattern single runs an ordinary streaming turn, without phase or commit events.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionFusionResolvedData {
     /// Version of the validated HydraFusion event contract.
     pub contract_version: i64,
     /// Planned Critique phase identities, including independent critics with repeated model IDs. May be absent in older events; consumers then use secondaryModel for the legacy critic.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub critics: Option<Vec<FusionCritic>>,
     /// Pre-minted escalation availability metadata for this Fusion turn, when supplied by CAPI.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub escalation: Option<EscalationAvailability>,
     /// Concrete model used when the planned primary model cannot execute.
@@ -3738,23 +2973,11 @@ pub struct SessionFusionResolvedData {
     /// Stable identifier for the resolved HydraFusion turn.
     pub fusion_id: String,
     /// Short human-readable summary of the selected workflow, suitable for immediate client display after routing. May be absent in older durable events; omit the explanation or derive one from pattern and phasePlan. Display text, not a stable machine-readable value.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hint: Option<String>,
     /// Concrete model selected for Cascade escalation-gate calls, when required.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub judge_model: Option<String>,
     /// Version of the executable model universe used for selection.
@@ -3763,13 +2986,7 @@ pub struct SessionFusionResolvedData {
     /// Validated orchestration pattern selected for the turn.
     pub pattern: FusionPattern,
     /// Presentation-neutral phase plan for workflow progress. An empty plan with pattern single runs an ordinary streaming turn, without phase or commit events.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub phase_plan: Option<Vec<FusionPhasePlanStep>>,
     /// Version of the validated execution-plan format.
@@ -3783,33 +3000,15 @@ pub struct SessionFusionResolvedData {
     /// Concrete model selected for the primary solver phase.
     pub primary_model: String,
     /// Reasoning effort the route planned for the primary solver phase, before it is normalized to a level the model supports. Absent when the route planned none.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub primary_reasoning_effort: Option<String>,
     /// Concrete model selected for Cascade repair, when required.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub repair_model: Option<String>,
     /// Router A/B/C arm CAPI reported routing the plan with: control (CAPI prod routing), decisions (the Decisions router) or rl (the RL router). Absent when CAPI did not report a known arm, for a route not planned by CAPI, and in older events.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub router_arm: Option<String>,
     /// Router implementation that supplied the plan.
@@ -3833,13 +3032,7 @@ pub struct SessionFusionResolvedData {
     /// Concrete model selected for Critique review, or the legacy Cascade judge/repair model when role-specific fields are absent.
     pub secondary_model: Option<String>,
     /// Identifier of the server policy rule whose workflow the plan's steps describe, when CAPI's sticky root routing replaced the workflow of `ruleId`'s rule to keep the previous turn's root model. Absent when no substitution occurred.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub selected_rule_id: Option<String>,
     /// Synthetic HydraFusion model selected for the session.
@@ -3849,24 +3042,12 @@ pub struct SessionFusionResolvedData {
 }
 
 /// Session event "session.fusion_completed". Experimental durable aggregate outcome of a HydraFusion turn. Phase-free Single reports completed, degraded, failed, or cancelled; staged patterns emit this event only on successful or degraded completion.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionFusionCompletedData {
     /// True when the committed first pass ended with background work outstanding, so that work's completion notifications continue the conversation; absent otherwise.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub awaiting_background_work: Option<bool>,
     /// Total cached input tokens reported by the turn.
@@ -3881,23 +3062,11 @@ pub struct SessionFusionCompletedData {
     /// Total elapsed execution time for the HydraFusion turn in milliseconds.
     pub duration_ms: f64,
     /// Error reported by a failed ordinary Single turn, when available.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error_message: Option<String>,
     /// Failure category of an ordinary Single turn, which has no phase failure record.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub failure_reason: Option<String>,
     /// Concrete model that supplied the authoritative final content.
@@ -3919,25 +3088,13 @@ pub struct SessionFusionCompletedData {
     /// Number of concrete phases attempted by the turn.
     pub phase_count: i64,
     /// Planned reasoning effort of an ordinary Single turn, which has no phase record.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reasoning_effort: Option<String>,
     /// Total concrete model requests made by the turn.
     pub request_count: i64,
     /// Why the committed first pass was not reviewed, when the turn skipped its judge or critic: user_halted, awaiting_background_work, selection_changed or read_only_first_pass; absent when the turn ran its review or had none to run.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub review_skipped_reason: Option<String>,
     /// Synthetic HydraFusion model selected for the session.
@@ -4154,13 +3311,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "assistant.fusion_phase_started". Experimental transient HydraFusion phase/model/role signal.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AssistantFusionPhaseStartedData {
         /// Conversation scope in which the phase executes.
         "conversationScope" => pub conversation_scope: FusionConversationScope,
@@ -4175,13 +3326,7 @@ wire_struct! {
         /// Kind of phase being executed.
         "phaseKind" => pub phase_kind: FusionPhaseKind,
         /// Explicit reasoning effort selected for this phase, if supplied.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "reasoningEffort" if is_none => pub reasoning_effort: Option<String>,
         /// Semantic role assigned to the phase.
         "role" => pub role: String,
@@ -4190,13 +3335,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "assistant.fusion_phase_activity". Experimental content-safe activity signal for a running HydraFusion phase.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AssistantFusionPhaseActivityData {
         /// Kind of real activity observed.
         "activity" => pub activity: FusionPhaseActivityKind,
@@ -4221,13 +3360,7 @@ wire_struct! {
 
 wire_struct! {
     /// Internal durable terminal request staged by a HydraFusion phase until an idempotent final commit selects it.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct FusionStagedTerminal {
         "arguments" => pub arguments: String,
         "assistantMessage" => pub assistant_message: serde_json::Value,
@@ -4239,13 +3372,7 @@ wire_struct! {
 
 wire_struct! {
     /// Aggregate concrete-model usage for one HydraFusion phase.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct FusionPhaseUsage {
         /// Total cached input tokens reported for the phase.
         "cachedTokens" => pub cached_tokens: i64,
@@ -4264,13 +3391,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "assistant.fusion_phase_completed". Experimental durable HydraFusion phase output and lossless replay checkpoint.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AssistantFusionPhaseCompletedData {
         /// Provider-normalized textual output produced by the phase.
         "content" => pub content: String,
@@ -4279,13 +3400,7 @@ wire_struct! {
         /// Elapsed execution time for the phase in milliseconds.
         "durationMs" => pub duration_ms: f64,
         /// True when a first pass (Cascade primary or Critique draft) ended with background work outstanding, whether or not the turn then committed it without review; absent otherwise.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "endedWithBackgroundWork" if is_none => pub ended_with_background_work: Option<bool>,
         /// Identifier of the HydraFusion turn containing the phase.
         "fusionId" => pub fusion_id: String,
@@ -4302,22 +3417,10 @@ wire_struct! {
         #[doc(hidden)]
         "projectionMode" if is_none => pub(crate) projection_mode: Option<FusionProjectionMode>,
         /// True when every tool a first pass (Cascade primary or Critique draft) called was read-only, whether or not the turn then committed it without review; absent otherwise.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "readOnly" if is_none => pub read_only: Option<bool>,
         /// Explicit reasoning effort selected for this phase, if supplied.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "reasoningEffort" if is_none => pub reasoning_effort: Option<String>,
         /// Semantic role assigned to the completed phase.
         "role" => pub role: String,
@@ -4335,13 +3438,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "assistant.fusion_phase_failed". Experimental durable typed HydraFusion phase failure and degradation transition.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AssistantFusionPhaseFailedData {
         /// Conversation scope in which the phase executed.
         "conversationScope" => pub conversation_scope: FusionConversationScope,
@@ -4362,13 +3459,7 @@ wire_struct! {
         /// Stable machine-readable reason for the phase failure.
         "reason" => pub reason: String,
         /// Explicit reasoning effort selected for this phase, if supplied.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "reasoningEffort" if is_none => pub reasoning_effort: Option<String>,
         /// Semantic role assigned to the failed phase.
         "role" => pub role: String,
@@ -4399,13 +3490,7 @@ wire_struct! {
         /// The complete extended thinking text from the model
         "content" => pub content: String,
         /// Experimental HydraFusion phase attribution. Present without a `commitId` while a staged root phase streams provisional output that the orchestrator may still discard.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "fusion" if is_none => pub fusion: Option<FusionAttribution>,
         /// Whether the model call that produced this reasoning used a user-managed provider or an on-device model
         "isByok" if is_none => pub is_byok: Option<bool>,
@@ -4426,13 +3511,7 @@ wire_struct! {
         /// Incremental text chunk to append to the reasoning content
         "deltaContent" => pub delta_content: String,
         /// Experimental HydraFusion phase attribution. Present without a `commitId` while a staged root phase streams provisional output that the orchestrator may still discard.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "fusion" if is_none => pub fusion: Option<FusionAttribution>,
         /// Reasoning block ID this delta belongs to, matching the corresponding assistant.reasoning event
         "reasoningId" => pub reasoning_id: String,
@@ -4443,13 +3522,7 @@ wire_struct! {
     /// Session event "assistant.tool_call_delta". Streaming tool-call input delta for incremental tool-call updates
     pub struct AssistantToolCallDeltaData {
         /// Experimental HydraFusion phase attribution. Present without a `commitId` while a staged root phase streams provisional output that the orchestrator may still discard.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "fusion" if is_none => pub fusion: Option<FusionAttribution>,
         /// Raw provider tool input fragment to append for this tool call. Function/tool-use providers stream serialized JSON argument text (so newlines inside JSON string values may appear as escaped `\n` until the accumulated JSON is parsed); custom tool calls stream raw custom input.
         "inputDelta" => pub input_delta: String,
@@ -4472,13 +3545,7 @@ wire_struct! {
 
 wire_struct! {
     /// A source that backs one or more cited spans in the assistant's response.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CitationSource {
         /// Stable, turn-scoped identifier for this source, referenced by CitationReference.sourceId.
         "id" => pub id: String,
@@ -4495,13 +3562,7 @@ wire_struct! {
 
 wire_struct! {
     /// A single citation occurrence linking a span of generated text to a supporting source.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CitationReference {
         /// The exact text from the source that supports the cited span, when provided by the model.
         "citedText" if is_none => pub cited_text: Option<String>,
@@ -4516,13 +3577,7 @@ wire_struct! {
 
 wire_struct! {
     /// A contiguous span of generated assistant text and the source references that support it.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CitationSpan {
         /// End offset of the cited span within the final assistant message content (UTF-16 code units, zero-based, exclusive).
         "endIndex" => pub end_index: i64,
@@ -4535,13 +3590,7 @@ wire_struct! {
 
 wire_struct! {
     /// Provider-agnostic citations linking spans of the assistant's response to their supporting sources.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct Citations {
         /// Deduplicated set of sources referenced by the citation spans.
         "sources" => pub sources: Vec<CitationSource>,
@@ -4552,13 +3601,7 @@ wire_struct! {
 
 wire_struct! {
     /// Neutral provider-tagged reasoning content blocks preserved verbatim for round-tripping
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AssistantMessageReasoningBlocks {
         /// Provider-native reasoning items or content blocks preserved verbatim, in order. A single response can carry several, and provider signatures or identifiers may depend on their exact content and ordering.
         "blocks" if is_none => pub blocks: Option<Vec<serde_json::Value>>,
@@ -4571,13 +3614,7 @@ wire_struct! {
 
 wire_struct! {
     /// Neutral provider-tagged server-side tool-use payload (tool search, advisor) for verbatim round-tripping
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AssistantMessageServerTools {
         /// Advisor model identifier associated with the server-tool payload.
         "advisorModel" if is_none => pub advisor_model: Option<String>,
@@ -4638,13 +3675,7 @@ wire_struct! {
         /// Zero-based position of this message within its model call's response. Absent when the response was not split into chunks.
         "chunkIndex" if is_none => pub chunk_index: Option<i64>,
         /// Provider-agnostic citations linking spans of this message's content to the sources that support them. Experimental; only populated when citation emission is enabled.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "citations" if is_none => pub citations: Option<Citations>,
         /// Client-minted request id (x-request-id header) echoed by the server. Distinct from requestId (x-github-request-id) and serviceRequestId (x-copilot-service-request-id).
         "clientRequestId" if is_none => pub client_request_id: Option<String>,
@@ -4655,13 +3686,7 @@ wire_struct! {
         #[deprecated]
         "encryptedContent" if is_none => pub encrypted_content: Option<String>,
         /// Experimental HydraFusion source attribution for this ordinary authoritative assistant message.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "fusion" if is_none => pub fusion: Option<FusionAttribution>,
         /// CAPI interaction ID for correlating this message with upstream telemetry
         "interactionId" if is_none => pub interaction_id: Option<String>,
@@ -4704,13 +3729,7 @@ wire_struct! {
     /// Session event "assistant.message_start". Streaming assistant message start metadata
     pub struct AssistantMessageStartData {
         /// Experimental HydraFusion phase attribution. Present without a `commitId` while a staged root phase streams provisional output that the orchestrator may still discard.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "fusion" if is_none => pub fusion: Option<FusionAttribution>,
         /// Message ID this start event belongs to, matching subsequent deltas and assistant.message
         "messageId" => pub message_id: String,
@@ -4725,13 +3744,7 @@ wire_struct! {
         /// Incremental text chunk to append to the message content
         "deltaContent" => pub delta_content: String,
         /// Experimental HydraFusion phase attribution. Present without a `commitId` while a staged root phase streams provisional output that the orchestrator may still discard.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "fusion" if is_none => pub fusion: Option<FusionAttribution>,
         /// Message ID this delta belongs to, matching the corresponding assistant.message event
         "messageId" => pub message_id: String,
@@ -5067,13 +4080,7 @@ pub struct AssistantUsageData {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub copilot_usage: Option<AssistantUsageCopilotUsage>,
     /// Model multiplier cost for billing purposes
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cost: Option<f64>,
     /// Free-form custom tool calls in the request history before request shaping, counted apart from named function calls
@@ -5091,13 +4098,7 @@ pub struct AssistantUsageData {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) frontier_source: Option<String>,
     /// Experimental HydraFusion attribution for this concrete model call's usage.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fusion: Option<FusionAttribution>,
     /// Whether this dispatched request selected the managed inference gateway. Absent for older producers or when no request was dispatched; not proof of gateway receipt.
@@ -5471,13 +4472,7 @@ pub struct ModelCallFailureData {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub failure_kind: Option<ModelCallFailureKind>,
     /// Experimental HydraFusion attribution for this failed concrete model call.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fusion: Option<FusionAttribution>,
     /// Why a chat-completions stream that the server ended could not be assembled into a response, as a fixed snake_case reason such as `missing_finish_reason`, `missing_tool_call_id` or `no_chunks`; absent for other failures. New reasons may be added
@@ -5687,13 +4682,7 @@ wire_struct! {
     /// Session event "model.call_start". Model API dispatch metadata for internal telemetry
     pub struct ModelCallStartData {
         /// Experimental HydraFusion attribution for this concrete model call.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "fusion" if is_none => pub fusion: Option<FusionAttribution>,
         /// Model identifier used for this API call, when known
         "model" if is_none => pub model: Option<String>,
@@ -5733,13 +4722,7 @@ wire_struct! {
     /// Shell-aware path hints for a shell tool's command, captured at start time so consumers can snapshot a file's pre-image before the tool runs.
     pub struct ToolExecutionStartShellToolInfo {
         /// The command with a redundant leading `cd` into the working directory removed, present only when there was one to remove. Computed with the same routine the shell driver applies before spawning, so a surface that renders this shows the text that actually runs. Consumers that display it should keep the original tool arguments available on demand.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "displayCommand" if is_none => pub display_command: Option<String>,
         /// Whether the command includes a file write redirection (e.g., > or >>).
         "hasWriteFileRedirection" => pub has_write_file_redirection: bool,
@@ -5786,13 +4769,7 @@ wire_struct! {
         /// When true, the tool output should be displayed expanded (verbatim) in the CLI timeline
         "displayVerbatim" if is_none => pub display_verbatim: Option<bool>,
         /// Experimental HydraFusion attribution for this tool execution.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "fusion" if is_none => pub fusion: Option<FusionAttribution>,
         /// Configured MCP server key, retained for compatibility. New events write the same value as mcpServerName; on legacy events this field distinguishes the configured key from the display name in mcpServerName. Unrestricted provenance telemetry hashes this key to join with mcp_server_setup.
         "mcpConfigServerName" if is_none => pub mcp_config_server_name: Option<String>,
@@ -5831,13 +4808,7 @@ wire_struct! {
     /// Session event "tool.shell_output". Live, append-only shell output. Not persisted or replayed to late subscribers. Text is decoded and redacted per chunk; chunks need not contain complete lines.
     pub struct ToolShellOutputData {
         /// Experimental HydraFusion attribution of the staged phase whose tool call produced this output. Absent outside a staged phase.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "fusion" if is_none => pub fusion: Option<FusionAttribution>,
         /// Zero-based publication sequence across all output streams for this tool call. Not a byte offset or an OS write-order guarantee.
         "sequence" => pub sequence: i64,
@@ -5856,13 +4827,7 @@ wire_struct! {
         /// Human-readable progress status message (e.g., from an MCP server)
         "progressMessage" => pub progress_message: String,
         /// Client-only structured progress metadata. Not model-facing tool output.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "structuredContent" if is_none => pub structured_content: Option<serde_json::Value>,
         /// Tool call ID this progress notification belongs to
         "toolCallId" => pub tool_call_id: String,
@@ -5883,13 +4848,7 @@ wire_struct! {
 
 wire_struct! {
     /// A file mutation that was actually committed by a built-in file editing tool.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ToolExecutionCompleteFileEdit {
         /// Kind of mutation committed at this path.
         "kind" => pub kind: ToolExecutionCompleteFileEditKind,
@@ -5916,13 +4875,7 @@ wire_struct! {
 
 wire_struct! {
     /// A binary result whose data was omitted from persistence due to the inline size limit
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct OmittedBinaryResult {
         /// Decoded byte length of the omitted binary data
         "byteLength" => pub byte_length: i64,
@@ -5941,13 +4894,7 @@ wire_struct! {
 
 wire_struct! {
     /// A reference to binary data persisted once on a session.binary_asset event and shared by id
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct BinaryAssetReference {
         /// Content-addressed id of the session.binary_asset event that holds this binary's bytes (e.g. "sha256:...").
         "assetId" => pub asset_id: String,
@@ -5966,13 +4913,7 @@ wire_struct! {
 
 wire_struct! {
     /// A source supplied by a tool that should be made available to the model as citable content.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CitableSource {
         /// The source text made available to the model as citable content.
         "content" => pub content: String,
@@ -6202,23 +5143,11 @@ wire_struct! {
 #[serde(rename_all = "camelCase")]
 pub struct ToolExecutionCompleteResult {
     /// Model-facing binary results (base64 inline or size-omitted markers) sent to the LLM for this tool call
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub binary_results_for_llm: Option<Vec<PersistedBinaryResult>>,
     /// Provider-neutral source material this tool makes available to the model as citable content. Persisted so it survives session resume. Experimental.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub citable_sources: Option<Vec<CitableSource>>,
     /// Concise tool result text sent to the LLM for chat completion, potentially truncated for token efficiency
@@ -6230,33 +5159,15 @@ pub struct ToolExecutionCompleteResult {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub detailed_content: Option<String>,
     /// FIDES IFC label projected from tool ingress metadata (MCP `CallToolResult._meta` or synthesized built-in ingress labels) — persisted as `{ ifc: ... }` (only the `ifc` key, not the whole `_meta`). Persisted so the FIDES IFC label survives session resume: the engine rehydrates accumulated taint by replaying these on load. Populated for ingress sources when FIDES IFC is on. Experimental.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mcp_meta: Option<serde_json::Value>,
     /// MCP `CallToolResult._meta` returned verbatim by an MCP Apps tool, for delivery to the app UI only; never sent to the model. Experimental.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mcp_result_meta: Option<HashMap<String, serde_json::Value>>,
     /// Sensitivity label the tool reported for its result, for display only; never sent to the model. Absent when the tool reported no label. Experimental.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sensitivity_label: Option<SensitivityLabel>,
     /// Structured content (arbitrary JSON) returned verbatim by the MCP tool
@@ -6273,13 +5184,7 @@ pub struct ToolExecutionCompleteResult {
 
 wire_struct! {
     /// Experimental. What this tool call reported to the session's sandbox decision stream, counted when each decision was handed to the emitter. A missing count means zero. Carries no command, path, resource or identifier.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ToolExecutionCompleteSandboxEnforcement {
         /// Sandbox decisions this call produced, whether or not their delivery then succeeded. A consumer that received fewer `sandbox.decision` events for this call lost the difference. Zero when the call reported nothing, which includes tools that have no sandbox enforcement point.
         "decisionCount" => pub decision_count: i64,
@@ -6300,13 +5205,7 @@ wire_struct! {
 
 wire_struct! {
     /// Experimental shell completion facts retained independently of the full tool result.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ToolExecutionCompleteShellExecution {
         /// Process exit code reported by the shell driver.
         "exitCode" => pub exit_code: i64,
@@ -6355,13 +5254,7 @@ wire_struct! {
 
 wire_struct! {
     /// Authoritative usage reported by a separately metered runtime-owned tool operation. May be present on a failed tool when the service reported usage before local result processing failed. Missing token counts or billing mean unavailable, not zero.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ToolExecutionUsage {
         /// Runtime-owned accounting order, preserved across session checkpoints and replay.
         "accounting" if is_none => pub accounting: Option<UsageAccountingIdentity>,
@@ -6400,23 +5293,11 @@ pub struct ToolExecutionCompleteData {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<ToolExecutionCompleteError>,
     /// Experimental. File mutations actually committed by a built-in file editing tool, in execution order. Present on successful edits and on partial failures when earlier mutations were committed. Paths are absolute in the session filesystem namespace.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub file_edits: Option<Vec<ToolExecutionCompleteFileEdit>>,
     /// Experimental HydraFusion attribution for this tool completion.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fusion: Option<FusionAttribution>,
     /// CAPI interaction ID for correlating this tool execution with upstream telemetry
@@ -6426,13 +5307,7 @@ pub struct ToolExecutionCompleteData {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub is_user_requested: Option<bool>,
     /// FIDES IFC label projected from tool ingress metadata (MCP `CallToolResult._meta` or synthesized built-in ingress labels). Persisted as `{ ifc: ... }` so the label survives session resume, including model-visible failure results. Experimental.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mcp_meta: Option<serde_json::Value>,
     /// Model identifier that generated this tool call
@@ -6448,23 +5323,11 @@ pub struct ToolExecutionCompleteData {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sandboxed: Option<bool>,
     /// Experimental. What this tool call reported to the sandbox decision stream. Present on live completions whenever the session's sandbox was enabled or the call reported a decision; absent when nothing observed the call, such as a completion recovered on resume.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sandbox_enforcement: Option<ToolExecutionCompleteSandboxEnforcement>,
     /// Experimental shell completion facts captured before the persisted result contents are stripped.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub shell_execution: Option<ToolExecutionCompleteShellExecution>,
     /// Whether the tool execution completed successfully
@@ -6478,13 +5341,7 @@ pub struct ToolExecutionCompleteData {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tool_telemetry: Option<HashMap<String, serde_json::Value>>,
     /// Provider-reported usage of a separately metered runtime-owned tool operation, independent of the conversation model. Present on success or failure when usage is known. Experimental.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tool_usage: Option<Box<ToolExecutionUsage>>,
     /// Identifier for the agent loop turn this tool was invoked in, matching the corresponding assistant.turn_start event
@@ -7159,13 +6016,7 @@ wire_struct! {
 
 wire_struct! {
     /// No trusted Assisted Permissions assessment is available, including for historical events.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AssistedApprovalAssessmentUnavailable {
         /// Assisted Permissions assessment outcome discriminator.
         "status" => pub status: AssistedApprovalAssessmentUnavailableStatus,
@@ -7174,13 +6025,7 @@ wire_struct! {
 
 wire_struct! {
     /// The request did not reach the Assisted Permissions judge.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AssistedApprovalAssessmentNotRun {
         /// Machine-readable reason. Current runtimes emit `inactive` or `not-reached`; consumers must tolerate future strings.
         "reason" => pub reason: String,
@@ -7191,13 +6036,7 @@ wire_struct! {
 
 wire_struct! {
     /// A deterministic runtime or policy gate prevented automatic approval without consulting the judge.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AssistedApprovalAssessmentExcluded {
         /// Machine-readable exclusion reason. Current runtimes emit `managed-approval-required`, `sandbox-bypass`, `extension-permission-access`, `action-too-long`, `credential-minting`, `credential-exposure`, `authorization-history-incomplete`, `path-not-authorized`, `content-excluded`, or `unrepresentable-path`; consumers must tolerate future strings.
         "reason" => pub reason: String,
@@ -7208,13 +6047,7 @@ wire_struct! {
 
 wire_struct! {
     /// The Assisted Permissions judge returned a usable verdict.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AssistedApprovalAssessmentCompleted {
         /// Judge-authored human-readable rationale. A bare ALLOW or DENY verdict legitimately leaves this absent.
         "rationale" if is_none => pub rationale: Option<String>,
@@ -7227,13 +6060,7 @@ wire_struct! {
 
 wire_struct! {
     /// The judge path produced no usable verdict.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AssistedApprovalAssessmentFailed {
         /// Runtime-authored explanation of the failure when the runtime knows more than `reason`, such as the model error the judge call returned or how to make a judge model available. Absent when `reason` says everything known.
         "message" if is_none => pub message: Option<String>,
@@ -7274,13 +6101,7 @@ wire_struct! {
 
 wire_struct! {
     /// A sandbox filesystem policy edit that would let a blocked operation run inside the sandbox instead of outside it. Offered only on a sandbox escalation request whose denial adding this path lifts, and only when managed policy permits the grant. A host accepts it with session.sandbox.grantPathForRequest, which adds the path to the session's sandbox policy and re-runs the operation sandboxed. A host that persists sandbox settings must save the optional policy spelling when present; otherwise it must escape every literal `$` in the concrete path as `$$` before saving that path.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PermissionSandboxPathGrant {
         /// Which access the grant confers, and so which policy list the path is added to
         "access" => pub access: PermissionSandboxPathGrantAccess,
@@ -7336,33 +6157,15 @@ pub struct PermissionRequestShell {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub request_sandbox_permissive: Option<bool>,
     /// Runtime-resolved canonical object each possiblePaths entry names, keyed by the requested spelling, used for authorization identity checks. Internal and experimental; clients should continue to display possiblePaths.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub resolved_paths: Option<HashMap<String, String>>,
     /// Runtime-resolved canonical working directory the command runs in, used for authorization identity checks. Internal and experimental; clients should not display it.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub resolved_working_directory: Option<String>,
     /// Sandbox policy edit that would let the command run inside the sandbox. Only present when requestSandboxBypass is true.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sandbox_path_grant: Option<PermissionSandboxPathGrant>,
     /// Tool call ID that triggered this permission request
@@ -7417,22 +6220,10 @@ wire_struct! {
         /// Justification for the sandbox-bypass request. Only meaningful when requestSandboxBypass is true.
         "requestSandboxBypassReason" if is_none => pub request_sandbox_bypass_reason: Option<String>,
         /// Runtime-resolved canonical path used for authorization identity checks. Internal and experimental; clients should continue to display fileName.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "resolvedPath" if is_none => pub resolved_path: Option<String>,
         /// Sandbox policy edit that would let the write run inside the sandbox. Only present when requestSandboxBypass is true.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "sandboxPathGrant" if is_none => pub sandbox_path_grant: Option<PermissionSandboxPathGrant>,
         /// Tool call ID that triggered this permission request
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
@@ -7455,22 +6246,10 @@ wire_struct! {
         /// What the tool tells the user about the bypass on offer: which policy rule blocked the call, or why it cannot be sandboxed. Only meaningful when requestSandboxBypass is true.
         "requestSandboxBypassReason" if is_none => pub request_sandbox_bypass_reason: Option<String>,
         /// Runtime-resolved canonical path used for authorization identity checks. Internal and experimental; clients should continue to display path.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "resolvedPath" if is_none => pub resolved_path: Option<String>,
         /// Sandbox policy edit that would let the read run inside the sandbox. Only present when requestSandboxBypass is true.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "sandboxPathGrant" if is_none => pub sandbox_path_grant: Option<PermissionSandboxPathGrant>,
         /// Tool call ID that triggered this permission request
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
@@ -7487,13 +6266,7 @@ wire_struct! {
         /// When true, managed policy requires an explicit user decision and automatic approval must be bypassed.
         "managedApprovalRequired" if is_none => pub managed_approval_required: Option<bool>,
         /// Advisory runtime permission recommendation. The SDK host remains responsible for deciding the request and may reject it.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "permissionRecommendation" if is_none => pub permission_recommendation: Option<PermissionRecommendation>,
         /// Whether this MCP tool is read-only (no side effects)
         "readOnly" => pub read_only: bool,
@@ -7548,22 +6321,10 @@ wire_struct! {
 
 wire_struct! {
     /// Assisted-approval judge information attached to a permission request. Present only in assisted mode; its absence means the judge did not evaluate the request. The `recommendation` conveys the judge's disposition for this request.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PermissionAssistedApproval {
         /// Zero-based indexes into the shell request's `commandSegments` that a `requireApproval` recommendation identified as needing approval, validated by the runtime against that request. Absent when the recommendation did not attribute approval to specific segments; the whole command then needs approval.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "approvalRequiredCommandSegments" if is_none => pub approval_required_command_segments: Option<Vec<i64>>,
         /// Runtime reason and judge-call metadata. Absent on older events; missing metadata means unknown, not that the judge was skipped.
         "evaluation" if is_none => pub evaluation: Option<PermissionApprovalEvaluation>,
@@ -7578,13 +6339,7 @@ wire_struct! {
         /// The assisted-approval safety judge's outcome for this request.
         "recommendation" => pub recommendation: AssistedApprovalRecommendation,
         /// True when the runtime shares a note the user gives with their answer (`userFeedback` in the decision context) with GitHub through the feedback upload, after asking the user's consent, instead of restricted telemetry. Set only for GitHub staff whose account does not allow restricted telemetry. Hosts that collect Assisted Permissions feedback show their feedback field when this is true.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "userFeedbackUpload" if is_none => pub user_feedback_upload: Option<bool>,
     }
 }
@@ -7595,13 +6350,7 @@ wire_struct! {
         /// Whether this is a store or vote memory operation
         "action" if is_none => pub action: Option<PermissionRequestMemoryAction>,
         /// Assisted-approval judge information for this request; present only in assisted mode.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "assistedApproval" if is_none => pub assisted_approval: Option<PermissionAssistedApproval>,
         /// Source references for the stored fact (store only)
         "citations" if is_none => pub citations: Option<String>,
@@ -7768,13 +6517,7 @@ wire_struct! {
     /// Shell command permission prompt
     pub struct PermissionPromptRequestCommands {
         /// Assisted-approval judge information for this request; present only in assisted mode.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "assistedApproval" if is_none => pub assisted_approval: Option<PermissionAssistedApproval>,
         /// Whether the UI can offer session-wide approval for this command pattern
         "canOfferSessionApproval" => pub can_offer_session_approval: bool,
@@ -7797,13 +6540,7 @@ wire_struct! {
         /// True when the escalation is a permissive retry that keeps the sandbox and network policy attached while recording file and process accesses instead of blocking them.
         "requestSandboxPermissive" if is_none => pub request_sandbox_permissive: Option<bool>,
         /// Sandbox policy edit that would let the command run inside the sandbox. Only present when requestSandboxBypass is true.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "sandboxPathGrant" if is_none => pub sandbox_path_grant: Option<PermissionSandboxPathGrant>,
         /// Tool call ID that triggered this permission request
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
@@ -7816,13 +6553,7 @@ wire_struct! {
     /// File write permission prompt
     pub struct PermissionPromptRequestWrite {
         /// Assisted-approval judge information for this request; present only in assisted mode.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "assistedApproval" if is_none => pub assisted_approval: Option<PermissionAssistedApproval>,
         /// Whether the UI can offer session-wide approval for file write operations
         "canOfferSessionApproval" => pub can_offer_session_approval: bool,
@@ -7841,13 +6572,7 @@ wire_struct! {
         /// Complete new file contents for newly created files
         "newFileContents" if is_none => pub new_file_contents: Option<String>,
         /// Runtime-resolved canonical path used for authorization identity checks. Internal and experimental; clients should continue to display fileName.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "resolvedPath" if is_none => pub resolved_path: Option<String>,
         /// Tool call ID that triggered this permission request
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
@@ -7858,13 +6583,7 @@ wire_struct! {
     /// File read permission prompt
     pub struct PermissionPromptRequestRead {
         /// Assisted-approval judge information for this request; present only in assisted mode.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "assistedApproval" if is_none => pub assisted_approval: Option<PermissionAssistedApproval>,
         /// Human-readable description of why the file is being read
         "intention" => pub intention: String,
@@ -7875,13 +6594,7 @@ wire_struct! {
         /// Path of the file or directory being read
         "path" => pub path: String,
         /// Runtime-resolved canonical path used for authorization identity checks. Internal and experimental; clients should continue to display path.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "resolvedPath" if is_none => pub resolved_path: Option<String>,
         /// Tool call ID that triggered this permission request
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
@@ -7894,26 +6607,14 @@ wire_struct! {
         /// Arguments to pass to the MCP tool
         "args" if is_none => pub args: Option<serde_json::Value>,
         /// Assisted-approval judge information for this request; present only in assisted mode.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "assistedApproval" if is_none => pub assisted_approval: Option<PermissionAssistedApproval>,
         /// Whether the host may offer a server-wide "approve all tools from this server" blanket. Absent is treated as true; the runtime sends false when managed policy disables bypass-permissions mode, which forbids the server-wide escalation while still allowing per-tool approval.
         "canOfferServerWideApproval" if is_none => pub can_offer_server_wide_approval: Option<bool>,
         /// Prompt kind discriminator
         "kind" => pub kind: PermissionPromptRequestMcpKind,
         /// Advisory runtime permission recommendation. The host remains responsible for deciding the request and may reject it.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "permissionRecommendation" if is_none => pub permission_recommendation: Option<PermissionRecommendation>,
         /// Display label for a Connector-owned MCP server, from the trusted Connector catalog; absent for other servers. `serverName` stays the identity for approvals and rules.
         "serverDisplayName" if is_none => pub server_display_name: Option<String>,
@@ -7932,13 +6633,7 @@ wire_struct! {
     /// URL access permission prompt
     pub struct PermissionPromptRequestUrl {
         /// Assisted-approval judge information for this request; present only in assisted mode.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "assistedApproval" if is_none => pub assisted_approval: Option<PermissionAssistedApproval>,
         /// Human-readable description of why the URL is being accessed
         "intention" => pub intention: String,
@@ -7967,13 +6662,7 @@ wire_struct! {
         /// Whether this is a store or vote memory operation
         "action" if is_none => pub action: Option<PermissionRequestMemoryAction>,
         /// Assisted-approval judge information for this request; present only in assisted mode.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "assistedApproval" if is_none => pub assisted_approval: Option<PermissionAssistedApproval>,
         /// Source references for the stored fact (store only)
         "citations" if is_none => pub citations: Option<String>,
@@ -7998,13 +6687,7 @@ wire_struct! {
         /// Arguments to pass to the custom tool
         "args" if is_none => pub args: Option<serde_json::Value>,
         /// Assisted-approval judge information for this request; present only in assisted mode.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "assistedApproval" if is_none => pub assisted_approval: Option<PermissionAssistedApproval>,
         /// Prompt kind discriminator
         "kind" => pub kind: PermissionPromptRequestCustomToolKind,
@@ -8023,13 +6706,7 @@ wire_struct! {
         /// Underlying permission kind that needs path approval
         "accessKind" => pub access_kind: PermissionPromptRequestPathAccessKind,
         /// Assisted-approval judge information for this request; present only in assisted mode.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "assistedApproval" if is_none => pub assisted_approval: Option<PermissionAssistedApproval>,
         /// Complete shell command text that triggered this path prompt. Present only for shell path prompts.
         "fullCommandText" if is_none => pub full_command_text: Option<String>,
@@ -8040,13 +6717,7 @@ wire_struct! {
         /// File paths that require explicit approval
         "paths" => pub paths: Vec<String>,
         /// Canonical directory candidates that can be granted for file-tool read access in this logical session. Present only for read path prompts.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "readOnlyDirectories" if is_none => pub read_only_directories: Option<Vec<String>>,
         /// Tool call ID that triggered this permission request
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
@@ -8057,13 +6728,7 @@ wire_struct! {
     /// Hook confirmation permission prompt
     pub struct PermissionPromptRequestHook {
         /// Assisted-approval judge information for this request; present only in assisted mode.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "assistedApproval" if is_none => pub assisted_approval: Option<PermissionAssistedApproval>,
         /// Optional message from the hook explaining why confirmation is needed
         "hookMessage" if is_none => pub hook_message: Option<String>,
@@ -8082,13 +6747,7 @@ wire_struct! {
     /// Extension management permission prompt
     pub struct PermissionPromptRequestExtensionManagement {
         /// Assisted-approval judge information for this request; present only in assisted mode.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "assistedApproval" if is_none => pub assisted_approval: Option<PermissionAssistedApproval>,
         /// Name of the extension being managed
         "extensionName" if is_none => pub extension_name: Option<String>,
@@ -8109,13 +6768,7 @@ wire_struct! {
         /// Validated arguments supplied to the workflow run; omitted when none were supplied
         "args" if is_none => pub args: Option<serde_json::Value>,
         /// Assisted-approval judge information for this request; present only in assisted mode.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "assistedApproval" if is_none => pub assisted_approval: Option<PermissionAssistedApproval>,
         /// Whether this workflow is eligible for persistent approval
         "canPersistApproval" => pub can_persist_approval: bool,
@@ -8156,13 +6809,7 @@ wire_struct! {
     /// Approval to run extension code and access the session before its process starts.
     pub struct PermissionPromptRequestExtensionLaunch {
         /// Assisted-approval information retained for this request, when present.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "assistedApproval" if is_none => pub assisted_approval: Option<PermissionAssistedApproval>,
         /// Contribution descriptions retained from historical capability-consent records, or permission-control capabilities ("handle permission requests", "observe permission requests") requiring fresh one-time confirmation during session join. Hosts should not offer persistent approval for permission-control prompts; the runtime treats session, location, or permanent approvals of them as approve-once.
         "capabilities" if is_none => pub capabilities: Option<Vec<String>>,
@@ -8171,13 +6818,7 @@ wire_struct! {
         /// Prompt kind discriminator
         "kind" => pub kind: PermissionPromptRequestExtensionLaunchKind,
         /// True when the runtime verified that a remembered consent covers this extension's current installation and requested access, but did not apply it because the session is unattended. Absent otherwise.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "rememberedConsent" if is_none => pub remembered_consent: Option<bool>,
         /// Tool call that initiated the launch, when applicable.
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
@@ -8188,13 +6829,7 @@ wire_struct! {
     /// Extension sensitive environment variable access prompt
     pub struct PermissionPromptRequestExtensionEnvAccess {
         /// Assisted-approval judge information for this request; present only in assisted mode.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "assistedApproval" if is_none => pub assisted_approval: Option<PermissionAssistedApproval>,
         /// Names of the sensitive environment variables the extension is requesting. Values never appear here.
         "environmentVariables" => pub environment_variables: Vec<String>,
@@ -8218,33 +6853,15 @@ pub struct PermissionRequestedData {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub approval_policy: Option<PermissionApprovalPolicy>,
     /// Canonical runtime-owned Assisted Permissions assessment. New runtimes emit this for every permission request; absence means the event predates this field. Consumers must use `permission.completed` for the final permission result.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub assisted_approval_assessment: Option<AssistedApprovalAssessment>,
     /// Runtime-generated plain-language summary of detected shell command effects for interactive prompts. Display-only and heuristic: may be incomplete, is not a safety verdict or part of approval identity, and must not be parsed programmatically. Present only for qualifying interactive shell prompts.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub command_summary: Option<String>,
     /// Experimental HydraFusion attribution of the staged phase whose tool call raised this request. Absent outside a staged phase.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fusion: Option<FusionAttribution>,
     /// Delegated agent that owns permission recovery when the owner session multiplexes remote agents. Absent otherwise.
@@ -8502,13 +7119,7 @@ pub struct PermissionCompletedData {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub blocker: Option<TaskBlocker>,
     /// Who decided this permission request. Absent on completions recorded before this field existed, which consumers must treat as "not a human decision" rather than assuming one. Authorization records are minted only for `human_response`; an assisted-approval verdict, a host policy, an unattended fallback, and a hook resolution all produce the same `result` a person does, so this is the only field that distinguishes them.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub decision_source: Option<PermissionDecisionSource>,
     /// Permission-recovery episode settled by this response, when the request was escalated by Autopilot
@@ -8525,294 +7136,114 @@ pub struct PermissionCompletedData {
 
 wire_struct! {
     /// Session event "permission.carriedForward". Historical decode-only receipt from the retired Assisted Permissions authorization extractor. Current runtimes ignore it for permission decisions.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PermissionCarriedForwardData {
         /// Always `authorization_carry_forward`. Stated explicitly so a consumer reading this event cannot mistake it for a human, host-policy, or assisted-approval decision.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "decisionSource" => pub decision_source: PermissionDecisionSource,
         /// Identity of the prior authorization record that contained the proposal.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "recordId" => pub record_id: String,
         /// Authorization edge minted for this admission. Not a prompt id: no prompt was raised, so no client should expect a request with this id.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "requestId" => pub request_id: RequestId,
         /// Tool call this admission authorizes. Its execution receipts the prior grant, which is how a single-effect approval is spent rather than carried forward again.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "toolCallId" => pub tool_call_id: String,
     }
 }
 
 wire_struct! {
     /// Session event "permission.messageAuthorization". Historical decode-only claim from the retired Assisted Permissions authorization extractor. Current runtimes preserve the payload but do not establish authority from it.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PermissionMessageAuthorizationData {
         /// The kind of effect authorized, as an action-class identifier.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "actionClass" => pub action_class: String,
         /// Whether the claim granted or denied authority.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "polarity" => pub polarity: PermissionMessageAuthorizationPolarity,
         /// Deterministic identity of the record, derived from the turn and span offsets so re-extracting the same span mints nothing new.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "recordId" => pub record_id: String,
         /// End byte offset of the authorizing span within the turn.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "spanEnd" => pub span_end: i64,
         /// Start byte offset of the authorizing span within the turn.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "spanStart" => pub span_start: i64,
         /// Concrete named targets that appear verbatim inside the span.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "targetMembers" if is_none => pub target_members: Option<Vec<String>>,
         /// The task the permission is scoped to, when the human named one.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "task" if is_none => pub task: Option<String>,
         /// The human turn the quoted span was read from.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "turnIndex" => pub turn_index: i64,
         /// The trusted version discriminator, when one exists. Exact shell-command grants carry the byte-identical commands grounded in the human span; world-derived classes carry a file object, remote tip, or runner only when that state was captured safely. An opaque object mirroring the runtime's adjacently-tagged resolution.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "world" if is_none => pub world: Option<serde_json::Value>,
     }
 }
 
 wire_struct! {
     /// Session event "permission.messageAuthorizationRead". Historical decode-only extractor progress marker. Current runtimes do not run or resume extraction from it.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PermissionMessageAuthorizationReadData {
         /// Whether this read activates ongoing message-backed extraction. False for a contextual-assent-only pass while auto-approval is off, so unrelated future messages remain outside extraction.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "activatesExtraction" if is_none => pub activates_extraction: Option<bool>,
         /// The human turn that was read by the proposer.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "turnIndex" => pub turn_index: i64,
     }
 }
 
 wire_struct! {
     /// Session event "permission.messageAuthorizationDegraded". Historical decode-only degradation marker from the retired extractor. Current runtimes ignore it for permission decisions.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PermissionMessageAuthorizationDegradedData {
         /// The human turn that could not be represented safely.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "turnIndex" => pub turn_index: i64,
     }
 }
 
 wire_struct! {
     /// Session event "permission.assentDetected". Historical decode-only contextual-assent marker. Current runtimes do not project it into the conversation or permission flow.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PermissionAssentDetectedData {
         /// Permission request the likely assent may refer to. The runtime derives this from the preceding durable blocker; the human message and extraction model do not choose it.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "requestId" => pub request_id: RequestId,
         /// Human turn whose text triggered the deterministic assent recognizer.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "turnIndex" => pub turn_index: i64,
     }
 }
 
 wire_struct! {
     /// Session event "permission.contextualAuthorization". Historical decode-only contextual authorization claim. Current runtimes preserve the payload but do not establish authority from it.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PermissionContextualAuthorizationData {
         /// Whether the contextual human span granted or denied authority.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "polarity" => pub polarity: PermissionMessageAuthorizationPolarity,
         /// Deterministic identity of the contextual message grant.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "recordId" => pub record_id: String,
         /// Original blocked permission request selected by deterministic event ordering, never by the extraction model.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "requestId" => pub request_id: RequestId,
         /// End byte offset of the contextual decision span within the turn.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "spanEnd" => pub span_end: i64,
         /// Start byte offset of the contextual decision span within the turn.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "spanStart" => pub span_start: i64,
         /// Human turn containing the contextual decision.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "turnIndex" => pub turn_index: i64,
     }
 }
@@ -9099,13 +7530,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "ui.ephemeral_query". Ordered output and terminal state for a transient query that does not modify conversation history.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UiEphemeralQueryData {
         /// Full response text, present for the `completed` phase.
         "answer" if is_none => pub answer: Option<String>,
@@ -9292,13 +7717,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "session.auto_mode_resolved". Auto or Fusion Single resolution: the concrete model the session settled on, with an optional explanation. Published when routing selects a model that differs from the one last published in the current selection, or when a degraded Fusion fallback occurs (even if chosenModel matches the previously published model); selecting a model, switching Auto tiers, or returning to Auto starts a new selection. Does not change the user's selected model or tier. Lets SDK clients render the chosen model and its selection notice. The core selection fields (chosenModel/reasoningBucket/categoryScores) are stable; the routing-analytics fields (predictedLabel/confidence/candidateModels) mirror the upstream intent service and may evolve, hence the event's experimental stability.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionAutoModeResolvedData {
         /// The effective Auto routing preference at publication, including managed defaults. Recorded so resume can distinguish an unchanged preference from a tier switch. Absent when no preference is known or in older session histories.
         "autoTier" if is_none => pub auto_tier: Option<AutoTier>,
@@ -9317,13 +7736,7 @@ wire_struct! {
         /// End-to-end client wait time for the router request in milliseconds
         "endToEndLatencyMs" if is_none => pub end_to_end_latency_ms: Option<f64>,
         /// Pre-minted escalation availability metadata for this routed turn, when supplied by CAPI.
-        ///
-        /// <div class="warning">
-        ///
-        /// **Experimental.** This type is part of an experimental wire-protocol surface
-        /// and may change or be removed in future SDK or CLI releases.
-        ///
-        /// </div>
+        #[doc = experimental_type_docs!()]
         "escalation" if is_none => pub escalation: Option<EscalationAvailability>,
         /// Whether routing fell back to the standard Auto selection or a degraded Fusion fallback model
         "fallback" if is_none => pub fallback: Option<bool>,
@@ -9348,13 +7761,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "session.escalated". Durable record emitted when the user escalates a turn to a stronger model or Fusion plan (Escalate & Fix). Replayed on resume to preserve multi-turn stickiness until `session.escalation_reset` or a model switch.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionEscalatedData {
         /// Concrete model ID that was running before escalation.
         "fromModel" => pub from_model: String,
@@ -9367,13 +7774,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "session.escalation_reset". Durable record emitted when sticky user-triggered model escalation is cleared (for example by an explicit reset or a manual model/tier switch).
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionEscalationResetData {
         /// Reason why sticky escalation was cleared (e.g. `model_switch`, `tier_switch`, `user_reset`).
         "reason" if is_none => pub reason: Option<String>,
@@ -9382,13 +7783,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "session.managed_plugin_progress". Experimental transient presentation-neutral progress for organization-required plugin preparation. Clients should localize the phase copy and display plugin specs without translating them.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionManagedPluginProgressData {
         /// Current preparation phase.
         "phase" => pub phase: ManagedPluginProgressPhase,
@@ -9487,13 +7882,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "session.managed_settings_resolved". Effective enterprise managed settings applied to the session and their contributing channels. Emitted whenever managed policy is applied or reapplied, including session start, resume, and account switch. This ephemeral live snapshot is delivered to subscribers but not persisted to the session event log; initial resolution occurs before session.start.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionManagedSettingsResolvedData {
         /// Whether an explicit enterprise policy restriction disables bypass-permissions ("yolo") mode for this session. Deny-wins across layers; an unresolved policy does not force this on by itself.
         "bypassPermissionsDisabled" => pub bypass_permissions_disabled: bool,
@@ -9530,13 +7919,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "session.managed_settings_enforced". Runtime enforcement of enterprise managed settings: fires when the session blocks or caps a runtime action because enterprise policy governs it, so SDK clients can explain *why* an action was governed. Unlike `session.managed_settings_resolved` (which reports *what* is managed), this reports a concrete governed action — e.g. a user or host tried to turn on bypass permissions or Assisted Permissions while the corresponding policy disables it. Emitted live (not persisted to the session event log) on user/host-initiated attempts only, never for silent policy application. Marked experimental while the managed-settings surface stabilizes.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionManagedSettingsEnforcedData {
         /// The category of runtime action that managed policy governed.
         "action" => pub action: ManagedSettingsEnforcedAction,
@@ -9689,13 +8072,7 @@ pub struct HumanResponseRecordedData {
     /// Controlled actor provenance established at response ingress.
     pub actor: HumanResponseActor,
     /// True when Next Action Prediction answered for the user in autopilot mode, so a client can show the answer as its assistant's.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub predicted: Option<bool>,
     /// Request ID of the runtime-owned question or plan review.
@@ -9722,13 +8099,7 @@ pub struct SessionBackgroundTasksChangedData {}
 
 wire_struct! {
     /// Session event "workflow.run_updated". Ephemeral invalidation signal for a changed workflow run.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct WorkflowRunUpdatedData {
         /// Monotonic revision now available for the run.
         "revision" => pub revision: i64,
@@ -9739,13 +8110,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "workflow.run_started". Ephemeral signal that a workflow run attempt began executing.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct WorkflowRunStartedData {
         /// Attempt number this start committed; a resumed run increments it.
         "attempt" => pub attempt: i64,
@@ -9758,13 +8123,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "workflow.run_settled". Ephemeral signal that a workflow run reached a terminal status.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct WorkflowRunSettledData {
         /// AI credits this run consumed, in nano-AIU.
         "consumedNanoAiu" => pub consumed_nano_aiu: i64,
@@ -10015,13 +8374,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "session.canvas.opened". Payload of `session.canvas.opened` with canvas instance and provider IDs plus optional icon, title, status, URL, and input.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionCanvasOpenedData {
         /// Provider-local canvas identifier
         "canvasId" => pub canvas_id: String,
@@ -10046,13 +8399,7 @@ wire_struct! {
 
 wire_struct! {
     /// A single action within a canvas declaration, with its name, optional description, and optional input schema.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CanvasRegistryChangedCanvasAction {
         /// Action description
         "description" if is_none => pub description: Option<String>,
@@ -10065,13 +8412,7 @@ wire_struct! {
 
 wire_struct! {
     /// A single canvas declaration in `session.canvas.registry_changed`, including provider IDs, display metadata, input schema, and actions.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CanvasRegistryChangedCanvas {
         /// Actions the agent or host may invoke
         "actions" if is_none => pub actions: Option<Vec<CanvasRegistryChangedCanvasAction>>,
@@ -10094,13 +8435,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "session.canvas.registry_changed". Payload of `session.canvas.registry_changed` listing the canvas declarations currently available.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionCanvasRegistryChangedData {
         /// Canvas declarations currently available
         "canvases" => pub canvases: Vec<CanvasRegistryChangedCanvas>,
@@ -10109,13 +8444,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "session.canvas.closed". Payload of `session.canvas.closed` with the closed canvas instance ID, provider ID, and canvas ID.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionCanvasClosedData {
         /// Provider-local canvas identifier
         "canvasId" => pub canvas_id: String,
@@ -10128,13 +8457,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "session.canvas.unavailable". Transient signal that an open canvas instance's provider has dropped (for example the extension is reloading mid-session). The host should keep the panel mounted and surface a reconnecting affordance rather than tearing it down; a subsequent `session.canvas.opened` for the same instanceId clears the affordance once the provider reconnects with a fresh url. Ephemeral and never persisted, so it is never replayed on cold resume.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionCanvasUnavailableData {
         /// Provider-local canvas identifier
         "canvasId" => pub canvas_id: String,
@@ -10147,13 +8470,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "session.canvas.recorded". Durable record that a canvas instance is open, used to restore open canvases on cold session resume. Intentionally omits the transient url and availability.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionCanvasRecordedData {
         /// Provider-local canvas identifier
         "canvasId" => pub canvas_id: String,
@@ -10170,13 +8487,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "session.canvas.removed". Durable record that a canvas instance was closed, superseding a prior instance_recorded during resume replay.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionCanvasRemovedData {
         /// Provider-local canvas identifier
         "canvasId" => pub canvas_id: String,
@@ -10245,13 +8556,7 @@ wire_struct! {
 
 wire_struct! {
     /// A suggested answer to one question (one page) of a pending request.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct NextActionSuggestionAnswerField {
         /// The form field it answers, absent for a legacy question or a plan review.
         "field" if is_none => pub field: Option<String>,
@@ -10264,13 +8569,7 @@ wire_struct! {
 
 wire_struct! {
     /// Suggested answers for a pending question, one per page of the request.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct NextActionSuggestionAnswers {
         /// One per question.
         "fields" => pub fields: Vec<NextActionSuggestionAnswerField>,
@@ -10281,13 +8580,7 @@ wire_struct! {
 
 wire_struct! {
     /// The unsent input text a suggestion continues.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct NextActionSuggestionContinues {
         /// As reported with `updateInput`.
         "inputId" => pub input_id: String,
@@ -10298,13 +8591,7 @@ wire_struct! {
 
 wire_struct! {
     /// One open Next Action Prediction suggestion: the user's next message (`reply`) or a correction for the running agent (`steer`).
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct NextActionSuggestion {
         /// For a reply to a pending question, a suggested answer to each of its questions.
         "answers" if is_none => pub answers: Option<NextActionSuggestionAnswers>,
@@ -10325,13 +8612,7 @@ wire_struct! {
 
 wire_struct! {
     /// Session event "next_action_prediction.changed". Current memory-only suggestions; keep the snapshot with the highest (epoch, revision).
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct NextActionPredictionChangedData {
         /// Session incarnation; changes when the runtime owner is replaced.
         "epoch" => pub epoch: i64,
@@ -10791,13 +9072,7 @@ closed_enum! {
 
 closed_enum! {
     /// Permission mode for the session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum PermissionMode {
         /// Permission requests follow the normal approval flow.
         Manual => "manual",
@@ -10854,13 +9129,7 @@ closed_enum! {
 
 closed_enum! {
     /// The neutral kind of a model provider — the model analog of `AccountKind`. A model provider is the live, entitled source a model came from; central code never branches on this beyond a single dispatch.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum ModelProviderKind {
         /// GitHub Copilot / CAPI models, spawned by a github-resolving account that holds a Copilot seat.
         Copilot => "copilot",
@@ -10881,13 +9150,7 @@ closed_enum! {
 
 closed_enum! {
     /// How the provider resolved the sensitivity label for one model request
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum SensitivityLabelOutcome {
         /// The request inherited the sensitivity label carried in `label`.
         Inherited => "inherited",
@@ -11082,13 +9345,7 @@ closed_enum! {
 
 closed_enum! {
     /// Kind of turn for which HydraFusion routing is running.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum FusionTurnKind {
         /// A user-message turn.
         User => "user",
@@ -11099,13 +9356,7 @@ closed_enum! {
 
 closed_enum! {
     /// Server-recommended routing behavior for a later HydraFusion turn.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum FusionFollowUpAction {
         /// Reuse the durable primary model without routing.
         ReusePrimary => "reuse_primary",
@@ -11116,13 +9367,7 @@ closed_enum! {
 
 closed_enum! {
     /// Validated HydraFusion execution pattern.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum FusionPattern {
         /// Run one primary solver phase.
         Single => "single",
@@ -11135,13 +9380,7 @@ closed_enum! {
 
 closed_enum! {
     /// HydraFusion phase kind.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum FusionPhaseKind {
         /// Primary solver phase.
         Primary => "primary",
@@ -11162,13 +9401,7 @@ closed_enum! {
 
 closed_enum! {
     /// Conversation scope in which a HydraFusion phase executes.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum FusionConversationScope {
         /// Canonical root conversation history.
         Root => "root",
@@ -11249,13 +9482,7 @@ closed_enum! {
 
 closed_enum! {
     /// Content-safe activity observed while a HydraFusion phase is running.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum FusionPhaseActivityKind {
         /// The provider produced additional private output bytes.
         ModelOutput => "model_output",
@@ -11268,13 +9495,7 @@ closed_enum! {
 
 closed_enum! {
     /// How a durable phase checkpoint contributes its exact message to canonical root history.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) enum FusionProjectionMode {
         /// Append the exact root message immediately.
         Append => "append",
@@ -11287,13 +9508,7 @@ closed_enum! {
 
 closed_enum! {
     /// Durable outcome status of a HydraFusion phase.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum FusionPhaseStatus {
         /// The phase completed successfully.
         Succeeded => "succeeded",
@@ -11316,13 +9531,7 @@ closed_enum! {
 
 closed_enum! {
     /// The system that produced a citation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum CitationProvider {
         /// Citation produced by an Anthropic (Claude) model response.
         Anthropic => "anthropic",
@@ -11609,13 +9818,7 @@ closed_enum! {
 }
 
 /// Kind of file mutation committed by a built-in editing tool.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(from = "String", into = "String")]
 pub enum ToolExecutionCompleteFileEditKind {
@@ -11697,13 +9900,7 @@ closed_enum! {
 }
 
 /// A model-facing binary result as persisted: full inline data, a size-omitted marker, or a deduplicated asset reference
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum PersistedBinaryResult {
@@ -12175,13 +10372,7 @@ constant_enum! {
 
 closed_enum! {
     /// Usable verdict returned by the Assisted Permissions judge.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum AssistedApprovalCompletedRecommendation {
         /// The judge recommends automatic approval.
         Approve => "approve",
@@ -12201,13 +10392,7 @@ constant_enum! {
 }
 
 /// Canonical runtime-owned Assisted Permissions assessment for one permission request. This assessment is advisory; `permission.completed` remains the authoritative final permission decision.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum AssistedApprovalAssessment {
@@ -12250,13 +10435,7 @@ constant_enum! {
 
 closed_enum! {
     /// Advisory recommendation the runtime attaches to a permission request whose origin it can vouch for by construction. Unlike the auto-approval judge this does not depend on auto mode and does not evaluate what the tool call does; its absence simply means the runtime has no opinion and the request follows the host's normal approval flow.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum PermissionRecommendation {
         /// The runtime vouches for the request's origin and recommends approving it without prompting. The host still owns the decision and may deny it; deny rules, managed policy, and the auto-approval safety judge all outrank this recommendation.
         Approve => "approve",
@@ -12394,13 +10573,7 @@ closed_enum! {
 
 closed_enum! {
     /// Why the assisted-approval judge produced no usable recommendation. Present only alongside an `error` recommendation, where the human-readable reason is a fixed string and therefore cannot distinguish these cases. Intended to make a judge failure reportable by a consumer that has no access to the host's logs.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum AssistedApprovalJudgeFailureReason {
         /// The judge model call exceeded its deadline.
         Timeout => "timeout",
@@ -12417,13 +10590,7 @@ closed_enum! {
 
 closed_enum! {
     /// Outcome of the assisted-approval safety judge for a permission request. Present only in assisted mode; its absence means the judge did not evaluate the request.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum AssistedApprovalRecommendation {
         /// The judge evaluated the request and recommends automatically approving it.
         Approve => "approve",
@@ -12767,13 +10934,7 @@ pub enum PermissionResult {
 
 closed_enum! {
     /// Direction stored in a historical extractor claim. Current runtimes do not apply it.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum PermissionMessageAuthorizationPolarity {
         /// Historical claim recorded as a grant.
         Grant => "grant",
@@ -12883,13 +11044,7 @@ closed_enum! {
 
 closed_enum! {
     /// Lifecycle phase for a Rust-owned ephemeral query stream.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum UIEphemeralQueryPhase {
         /// The ephemeral query stream has begun.
         Started => "started",
@@ -12944,13 +11099,7 @@ closed_enum! {
 
 closed_enum! {
     /// Current phase of organization-required plugin preparation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum ManagedPluginProgressPhase {
         /// Managed settings are still resolving before plugin preparation can be planned.
         Initializing => "initializing",
@@ -13171,13 +11320,7 @@ closed_enum! {
 
 closed_enum! {
     /// What a Next Action Prediction suggestion is for.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum NextActionSuggestionKind {
         /// The user's next message, for the empty input or a pending question.
         Reply => "reply",

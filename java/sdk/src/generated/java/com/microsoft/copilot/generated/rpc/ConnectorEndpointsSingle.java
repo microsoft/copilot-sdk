@@ -72,9 +72,8 @@ public final class ConnectorEndpointsSingle extends ConnectorEndpoints {
          * @since 2.0.0
          */
         public ConnectorEndpointsSingle build() {
-            if (url == null) throw new IllegalStateException("Missing required property: url");
             ConnectorEndpointsSingle instance = new ConnectorEndpointsSingle();
-            instance.setUrl(url);
+            instance.setUrl(WireJson.required(url, "url"));
             return instance;
         }
     }

@@ -110,10 +110,7 @@ public record LlmInferenceHttpResponseStartParams(
          * @since 2.0.0
          */
         public LlmInferenceHttpResponseStartParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (headers == null) throw new IllegalStateException("Missing required property: headers");
-            return new LlmInferenceHttpResponseStartParams(requestId, status, statusText, headers);
+            return new LlmInferenceHttpResponseStartParams(WireJson.required(requestId, "requestId"), WireJson.required(status, "status"), statusText, WireJson.required(headers, "headers"));
         }
     }
 }

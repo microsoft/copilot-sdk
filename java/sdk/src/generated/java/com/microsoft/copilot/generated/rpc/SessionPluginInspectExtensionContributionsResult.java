@@ -78,9 +78,7 @@ record SessionPluginInspectExtensionContributionsResult(
          * @since 2.0.0
          */
         public SessionPluginInspectExtensionContributionsResult build() {
-            if (shipsExtensions == null) throw new IllegalStateException("Missing required property: shipsExtensions");
-            if (warnings == null) throw new IllegalStateException("Missing required property: warnings");
-            return new SessionPluginInspectExtensionContributionsResult(shipsExtensions, warnings);
+            return new SessionPluginInspectExtensionContributionsResult(WireJson.required(shipsExtensions, "shipsExtensions"), WireJson.required(warnings, "warnings"));
         }
     }
 }

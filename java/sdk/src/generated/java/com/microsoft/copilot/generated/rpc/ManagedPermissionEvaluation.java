@@ -72,9 +72,7 @@ public record ManagedPermissionEvaluation(
          * @since 2.0.0
          */
         public ManagedPermissionEvaluation build() {
-            if (operation == null) throw new IllegalStateException("Missing required property: operation");
-            if (verdict == null) throw new IllegalStateException("Missing required property: verdict");
-            return new ManagedPermissionEvaluation(operation, verdict);
+            return new ManagedPermissionEvaluation(WireJson.required(operation, "operation"), WireJson.required(verdict, "verdict"));
         }
     }
 }

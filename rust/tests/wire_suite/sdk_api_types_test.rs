@@ -27,7 +27,7 @@ fn account_quota_and_event_quota_share_typed_provider_details() {
     }))
     .unwrap();
     let Some(QuotaDetails::Copilot(details)) = account.details else {
-        panic!("expected Copilot quota: {:?}", account.details);
+        panic!("expected Copilot quota details");
     };
     assert_eq!(details.snapshots["weekly"].remaining_percentage, 65.0);
 

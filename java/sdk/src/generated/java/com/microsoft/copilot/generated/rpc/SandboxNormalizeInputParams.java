@@ -80,9 +80,7 @@ record SandboxNormalizeInputParams(
          * @since 2.0.0
          */
         public SandboxNormalizeInputParams build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (value == null) throw new IllegalStateException("Missing required property: value");
-            return new SandboxNormalizeInputParams(kind, value);
+            return new SandboxNormalizeInputParams(WireJson.required(kind, "kind"), WireJson.required(value, "value"));
         }
     }
 }

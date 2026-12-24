@@ -80,9 +80,7 @@ record UserSettingsLoadForWorkingDirectoryParams(
          * @since 2.0.0
          */
         public UserSettingsLoadForWorkingDirectoryParams build() {
-            if (context == null) throw new IllegalStateException("Missing required property: context");
-            if (workingDirectory == null) throw new IllegalStateException("Missing required property: workingDirectory");
-            return new UserSettingsLoadForWorkingDirectoryParams(context, workingDirectory);
+            return new UserSettingsLoadForWorkingDirectoryParams(WireJson.required(context, "context"), WireJson.required(workingDirectory, "workingDirectory"));
         }
     }
 }

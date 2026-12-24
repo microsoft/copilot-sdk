@@ -111,9 +111,7 @@ public final class SkillContextDeliveredEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SkillContextDeliveredEventData build() {
-                if (content == null) throw new IllegalStateException("Missing required property: content");
-                if (source == null) throw new IllegalStateException("Missing required property: source");
-                return new SkillContextDeliveredEventData(content, source, interactionId);
+                return new SkillContextDeliveredEventData(WireJson.required(content, "content"), WireJson.required(source, "source"), interactionId);
             }
         }
     }

@@ -84,8 +84,7 @@ public record SessionWorkspacesTruncateSummariesParams(
          * @since 2.0.0
          */
         public SessionWorkspacesTruncateSummariesParams build() {
-            if (keepCount == null) throw new IllegalStateException("Missing required property: keepCount");
-            return new SessionWorkspacesTruncateSummariesParams(sessionId, keepCount);
+            return new SessionWorkspacesTruncateSummariesParams(sessionId, WireJson.required(keepCount, "keepCount"));
         }
     }
 }

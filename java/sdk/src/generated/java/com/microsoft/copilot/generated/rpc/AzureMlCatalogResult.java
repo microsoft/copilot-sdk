@@ -85,9 +85,7 @@ public record AzureMlCatalogResult(
          * @since 2.0.0
          */
         public AzureMlCatalogResult build() {
-            if (models == null) throw new IllegalStateException("Missing required property: models");
-            if (warnings == null) throw new IllegalStateException("Missing required property: warnings");
-            return new AzureMlCatalogResult(models, warnings);
+            return new AzureMlCatalogResult(WireJson.required(models, "models"), WireJson.required(warnings, "warnings"));
         }
     }
 }

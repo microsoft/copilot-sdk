@@ -87,11 +87,9 @@ public final class CatalogUnavailableTransportError extends McpPlanInstallResult
          * @since 2.0.0
          */
         public CatalogUnavailableTransportError build() {
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             CatalogUnavailableTransportError instance = new CatalogUnavailableTransportError();
-            instance.setReason(reason);
-            instance.setMessage(message);
+            instance.setReason(WireJson.required(reason, "reason"));
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

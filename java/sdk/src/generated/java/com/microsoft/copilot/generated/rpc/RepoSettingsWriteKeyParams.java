@@ -126,12 +126,9 @@ record RepoSettingsWriteKeyParams(
          * @since 2.0.0
          */
         public RepoSettingsWriteKeyParams build() {
-            if (repoRoot == null) throw new IllegalStateException("Missing required property: repoRoot");
-            if (scope == null) throw new IllegalStateException("Missing required property: scope");
-            if (key == null) throw new IllegalStateException("Missing required property: key");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && value == null) $explicitNulls.add("value");
-            return new RepoSettingsWriteKeyParams(repoRoot, scope, key, value, delete, $explicitNulls);
+            return new RepoSettingsWriteKeyParams(WireJson.required(repoRoot, "repoRoot"), WireJson.required(scope, "scope"), WireJson.required(key, "key"), value, delete, $explicitNulls);
         }
     }
 

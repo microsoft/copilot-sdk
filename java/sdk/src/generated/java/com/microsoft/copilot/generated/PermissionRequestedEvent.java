@@ -283,11 +283,11 @@ public final class PermissionRequestedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public PermissionRequestedEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                if (permissionRequest == null) throw new IllegalStateException("Missing required property: permissionRequest");
                 java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
                 if ($presence11 && riskAssessment == null) $explicitNulls.add("riskAssessment");
-                return new PermissionRequestedEventData(programToolCallId, requestId, permissionRequest, promptRequest, approvalPolicy, assistedApprovalAssessment, commandSummary, permissionMode, agentMode, ownerSessionId, ownerAgentId, riskAssessment, resolvedByHook, recoveryEpisodeId, fusion, $explicitNulls);
+                return new PermissionRequestedEventData(programToolCallId, WireJson.required(requestId, "requestId"), WireJson.required(permissionRequest, "permissionRequest"), promptRequest,
+                        approvalPolicy, assistedApprovalAssessment, commandSummary, permissionMode, agentMode, ownerSessionId, ownerAgentId, riskAssessment, resolvedByHook, recoveryEpisodeId, fusion,
+                        $explicitNulls);
             }
         }
 

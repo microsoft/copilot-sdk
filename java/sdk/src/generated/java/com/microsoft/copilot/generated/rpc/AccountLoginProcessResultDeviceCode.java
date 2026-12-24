@@ -87,11 +87,9 @@ final class AccountLoginProcessResultDeviceCode extends AccountLoginProcessResul
          * @since 2.0.0
          */
         public AccountLoginProcessResultDeviceCode build() {
-            if (userCode == null) throw new IllegalStateException("Missing required property: userCode");
-            if (verificationUri == null) throw new IllegalStateException("Missing required property: verificationUri");
             AccountLoginProcessResultDeviceCode instance = new AccountLoginProcessResultDeviceCode();
-            instance.setUserCode(userCode);
-            instance.setVerificationUri(verificationUri);
+            instance.setUserCode(WireJson.required(userCode, "userCode"));
+            instance.setVerificationUri(WireJson.required(verificationUri, "verificationUri"));
             return instance;
         }
     }

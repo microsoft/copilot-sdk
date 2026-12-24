@@ -80,8 +80,7 @@ public record McpSecretsDeleteServerParams(
          * @since 2.0.0
          */
         public McpSecretsDeleteServerParams build() {
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-            return new McpSecretsDeleteServerParams(serverName, configDir);
+            return new McpSecretsDeleteServerParams(WireJson.required(serverName, "serverName"), configDir);
         }
     }
 }

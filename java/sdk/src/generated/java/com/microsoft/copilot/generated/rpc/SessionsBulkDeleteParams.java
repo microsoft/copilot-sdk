@@ -67,8 +67,7 @@ public record SessionsBulkDeleteParams(
          * @since 2.0.0
          */
         public SessionsBulkDeleteParams build() {
-            if (sessionIds == null) throw new IllegalStateException("Missing required property: sessionIds");
-            return new SessionsBulkDeleteParams(sessionIds);
+            return new SessionsBulkDeleteParams(WireJson.required(sessionIds, "sessionIds"));
         }
     }
 }

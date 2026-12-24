@@ -94,9 +94,7 @@ public record AccountLoginParams(
          * @since 2.0.0
          */
         public AccountLoginParams build() {
-            if (host == null) throw new IllegalStateException("Missing required property: host");
-            if (token == null) throw new IllegalStateException("Missing required property: token");
-            return new AccountLoginParams(host, login, token);
+            return new AccountLoginParams(WireJson.required(host, "host"), login, WireJson.required(token, "token"));
         }
     }
 }

@@ -84,10 +84,9 @@ record GitWorkingTreeStatusParams(
          * @since 2.0.0
          */
         public GitWorkingTreeStatusParams build() {
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && fallbackToClean == null) $explicitNulls.add("fallbackToClean");
-            return new GitWorkingTreeStatusParams(cwd, fallbackToClean, $explicitNulls);
+            return new GitWorkingTreeStatusParams(WireJson.required(cwd, "cwd"), fallbackToClean, $explicitNulls);
         }
     }
 

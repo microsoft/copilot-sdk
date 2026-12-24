@@ -79,8 +79,7 @@ record AhpConnectionModelSelection(
          * @since 2.0.0
          */
         public AhpConnectionModelSelection build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            return new AhpConnectionModelSelection(id, config);
+            return new AhpConnectionModelSelection(WireJson.required(id, "id"), config);
         }
     }
 }

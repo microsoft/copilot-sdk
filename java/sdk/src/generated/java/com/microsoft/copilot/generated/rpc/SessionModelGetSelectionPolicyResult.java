@@ -85,9 +85,7 @@ public record SessionModelGetSelectionPolicyResult(
          * @since 2.0.0
          */
         public SessionModelGetSelectionPolicyResult build() {
-            if (ready == null) throw new IllegalStateException("Missing required property: ready");
-            if (models == null) throw new IllegalStateException("Missing required property: models");
-            return new SessionModelGetSelectionPolicyResult(ready, models);
+            return new SessionModelGetSelectionPolicyResult(WireJson.required(ready, "ready"), WireJson.required(models, "models"));
         }
     }
 }

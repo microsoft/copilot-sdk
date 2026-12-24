@@ -63,8 +63,7 @@ record SettingsRemoveRawKeyResult(
          * @since 2.0.0
          */
         public SettingsRemoveRawKeyResult build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new SettingsRemoveRawKeyResult(status);
+            return new SettingsRemoveRawKeyResult(WireJson.required(status, "status"));
         }
     }
 }

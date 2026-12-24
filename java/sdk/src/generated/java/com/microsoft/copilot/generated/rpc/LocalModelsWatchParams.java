@@ -69,8 +69,7 @@ public record LocalModelsWatchParams(
          * @since 2.0.0
          */
         public LocalModelsWatchParams build() {
-            if (afterRevision == null) throw new IllegalStateException("Missing required property: afterRevision");
-            return new LocalModelsWatchParams(afterRevision);
+            return new LocalModelsWatchParams(WireJson.required(afterRevision, "afterRevision"));
         }
     }
 }

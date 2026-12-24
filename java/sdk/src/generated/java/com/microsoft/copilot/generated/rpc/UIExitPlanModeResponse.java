@@ -119,8 +119,7 @@ public record UIExitPlanModeResponse(
          * @since 2.0.0
          */
         public UIExitPlanModeResponse build() {
-            if (approved == null) throw new IllegalStateException("Missing required property: approved");
-            return new UIExitPlanModeResponse(approved, selectedAction, autoApproveEdits, feedback, deferImplementation);
+            return new UIExitPlanModeResponse(WireJson.required(approved, "approved"), selectedAction, autoApproveEdits, feedback, deferImplementation);
         }
     }
 }

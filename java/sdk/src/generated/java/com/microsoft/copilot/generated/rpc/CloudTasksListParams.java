@@ -237,14 +237,9 @@ record CloudTasksListParams(
          * @since 2.0.0
          */
         public CloudTasksListParams build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: authInfo");
-            if (integrationId == null) throw new IllegalStateException("Missing required property: integrationId");
-            if (includeArchived == null) throw new IllegalStateException("Missing required property: includeArchived");
-            if (limit == null) throw new IllegalStateException("Missing required property: limit");
-            if (allPages == null) throw new IllegalStateException("Missing required property: allPages");
-            if (taskCatalog == null) throw new IllegalStateException("Missing required property: taskCatalog");
-            if (timeoutMs == null) throw new IllegalStateException("Missing required property: timeoutMs");
-            return new CloudTasksListParams(authInfo, authContextId, integrationId, includeArchived, limit, allPages, page, maxRecords, taskCatalog, joined, debugGitHubApiUrl, timeoutMs);
+            return new CloudTasksListParams(WireJson.required(authInfo, "authInfo", $presence0), authContextId, WireJson.required(integrationId, "integrationId"),
+                    WireJson.required(includeArchived, "includeArchived"), WireJson.required(limit, "limit"), WireJson.required(allPages, "allPages"), page, maxRecords,
+                    WireJson.required(taskCatalog, "taskCatalog"), joined, debugGitHubApiUrl, WireJson.required(timeoutMs, "timeoutMs"));
         }
     }
 }

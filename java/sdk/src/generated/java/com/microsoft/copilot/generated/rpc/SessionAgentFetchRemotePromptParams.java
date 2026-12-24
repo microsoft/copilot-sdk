@@ -114,10 +114,7 @@ record SessionAgentFetchRemotePromptParams(
          * @since 2.0.0
          */
         public SessionAgentFetchRemotePromptParams build() {
-            if (repoOwner == null) throw new IllegalStateException("Missing required property: repoOwner");
-            if (repoName == null) throw new IllegalStateException("Missing required property: repoName");
-            if (agentName == null) throw new IllegalStateException("Missing required property: agentName");
-            return new SessionAgentFetchRemotePromptParams(sessionId, repoOwner, repoName, agentName);
+            return new SessionAgentFetchRemotePromptParams(sessionId, WireJson.required(repoOwner, "repoOwner"), WireJson.required(repoName, "repoName"), WireJson.required(agentName, "agentName"));
         }
     }
 }

@@ -106,13 +106,10 @@ public final class CatalogTrustSnapshotUnsupported extends CatalogTrustSnapshot 
          * @since 2.0.0
          */
         public CatalogTrustSnapshotUnsupported build() {
-            if (schemaVersion == null) throw new IllegalStateException("Missing required property: schemaVersion");
-            if (eligibility == null) throw new IllegalStateException("Missing required property: eligibility");
-            if (provenance == null) throw new IllegalStateException("Missing required property: provenance");
             CatalogTrustSnapshotUnsupported instance = new CatalogTrustSnapshotUnsupported();
-            instance.setSchemaVersion(schemaVersion);
-            instance.setEligibility(eligibility);
-            instance.setProvenance(provenance);
+            instance.setSchemaVersion(WireJson.required(schemaVersion, "schemaVersion"));
+            instance.setEligibility(WireJson.required(eligibility, "eligibility"));
+            instance.setProvenance(WireJson.required(provenance, "provenance"));
             return instance;
         }
     }

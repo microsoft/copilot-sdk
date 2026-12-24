@@ -84,9 +84,7 @@ public record ProvidersConfigRemoveModelParams(
          * @since 2.0.0
          */
         public ProvidersConfigRemoveModelParams build() {
-            if (providerName == null) throw new IllegalStateException("Missing required property: providerName");
-            if (modelId == null) throw new IllegalStateException("Missing required property: modelId");
-            return new ProvidersConfigRemoveModelParams(providerName, modelId);
+            return new ProvidersConfigRemoveModelParams(WireJson.required(providerName, "providerName"), WireJson.required(modelId, "modelId"));
         }
     }
 }

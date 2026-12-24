@@ -69,8 +69,7 @@ record GitHubReleaseGetDownloadProgressParams(
          * @since 2.0.0
          */
         public GitHubReleaseGetDownloadProgressParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            return new GitHubReleaseGetDownloadProgressParams(requestId);
+            return new GitHubReleaseGetDownloadProgressParams(WireJson.required(requestId, "requestId"));
         }
     }
 }

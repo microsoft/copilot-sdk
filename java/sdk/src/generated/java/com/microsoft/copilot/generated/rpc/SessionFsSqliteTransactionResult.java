@@ -85,8 +85,7 @@ public record SessionFsSqliteTransactionResult(
          * @since 2.0.0
          */
         public SessionFsSqliteTransactionResult build() {
-            if (results == null) throw new IllegalStateException("Missing required property: results");
-            return new SessionFsSqliteTransactionResult(results, error);
+            return new SessionFsSqliteTransactionResult(WireJson.required(results, "results"), error);
         }
     }
 }

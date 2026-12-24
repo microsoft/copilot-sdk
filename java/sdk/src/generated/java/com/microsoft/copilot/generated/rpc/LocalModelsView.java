@@ -194,18 +194,12 @@ public record LocalModelsView(
          * @since 2.0.0
          */
         public LocalModelsView build() {
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            if (machine == null) throw new IllegalStateException("Missing required property: machine");
-            if (downloads == null) throw new IllegalStateException("Missing required property: downloads");
-            if (operations == null) throw new IllegalStateException("Missing required property: operations");
-            if (notices == null) throw new IllegalStateException("Missing required property: notices");
-            if (catalogLoading == null) throw new IllegalStateException("Missing required property: catalogLoading");
-            if (hideDevModels == null) throw new IllegalStateException("Missing required property: hideDevModels");
-            if (hideWinMlModels == null) throw new IllegalStateException("Missing required property: hideWinMlModels");
-            if (prerequisiteNotice == null) throw new IllegalStateException("Missing required property: prerequisiteNotice");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence6 && catalogError == null) $explicitNulls.add("catalogError");
-            return new LocalModelsView(enabled, machine, downloads, operations, notices, catalogLoading, catalogError, hideDevModels, hideWinMlModels, prerequisiteNotice, $explicitNulls);
+            return new LocalModelsView(WireJson.required(enabled, "enabled"), WireJson.required(machine, "machine"), WireJson.required(downloads, "downloads"),
+                    WireJson.required(operations, "operations"), WireJson.required(notices, "notices"), WireJson.required(catalogLoading, "catalogLoading"), catalogError,
+                    WireJson.required(hideDevModels, "hideDevModels"), WireJson.required(hideWinMlModels, "hideWinMlModels"), WireJson.required(prerequisiteNotice, "prerequisiteNotice"),
+                    $explicitNulls);
         }
     }
 

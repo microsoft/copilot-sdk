@@ -64,8 +64,7 @@ record SandboxFilterPickerCandidatesResult(
          * @since 2.0.0
          */
         public SandboxFilterPickerCandidatesResult build() {
-            if (allowed == null) throw new IllegalStateException("Missing required property: allowed");
-            return new SandboxFilterPickerCandidatesResult(allowed);
+            return new SandboxFilterPickerCandidatesResult(WireJson.required(allowed, "allowed"));
         }
     }
 }

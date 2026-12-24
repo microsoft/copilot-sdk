@@ -115,10 +115,8 @@ public record BlockedPermissionAction(
          * @since 2.0.0
          */
         public BlockedPermissionAction build() {
-            if (episodeId == null) throw new IllegalStateException("Missing required property: episodeId");
-            if (permissionKind == null) throw new IllegalStateException("Missing required property: permissionKind");
-            if (recoveryReason == null) throw new IllegalStateException("Missing required property: recoveryReason");
-            return new BlockedPermissionAction(episodeId, permissionKind, recoveryReason, toolCallId);
+            return new BlockedPermissionAction(WireJson.required(episodeId, "episodeId"), WireJson.required(permissionKind, "permissionKind"), WireJson.required(recoveryReason, "recoveryReason"),
+                    toolCallId);
         }
     }
 }

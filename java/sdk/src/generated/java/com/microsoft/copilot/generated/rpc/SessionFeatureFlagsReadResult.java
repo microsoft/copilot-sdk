@@ -120,12 +120,10 @@ public record SessionFeatureFlagsReadResult(
          * @since 2.0.0
          */
         public SessionFeatureFlagsReadResult build() {
-            if (snapshot == null) throw new IllegalStateException("Missing required property: snapshot");
-            if (flags == null) throw new IllegalStateException("Missing required property: flags");
-            if (overrides == null) throw new IllegalStateException("Missing required property: overrides");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && displayState == null) $explicitNulls.add("displayState");
-            return new SessionFeatureFlagsReadResult(snapshot, flags, overrides, displayState, $explicitNulls);
+            return new SessionFeatureFlagsReadResult(WireJson.required(snapshot, "snapshot"), WireJson.required(flags, "flags"), WireJson.required(overrides, "overrides"), displayState,
+                    $explicitNulls);
         }
     }
 

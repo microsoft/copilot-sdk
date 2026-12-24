@@ -111,11 +111,9 @@ public final class ToolExecutionProgressEvent extends SessionEvent {
              * @since 2.0.0
              */
             public ToolExecutionProgressEventData build() {
-                if (toolCallId == null) throw new IllegalStateException("Missing required property: toolCallId");
-                if (progressMessage == null) throw new IllegalStateException("Missing required property: progressMessage");
                 java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
                 if ($presence2 && structuredContent == null) $explicitNulls.add("structuredContent");
-                return new ToolExecutionProgressEventData(toolCallId, progressMessage, structuredContent, $explicitNulls);
+                return new ToolExecutionProgressEventData(WireJson.required(toolCallId, "toolCallId"), WireJson.required(progressMessage, "progressMessage"), structuredContent, $explicitNulls);
             }
         }
 

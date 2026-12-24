@@ -146,11 +146,8 @@ public final class ModelCallFinishedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public ModelCallFinishedEventData build() {
-                if (turnId == null) throw new IllegalStateException("Missing required property: turnId");
-                if (dispatchDurationMs == null) throw new IllegalStateException("Missing required property: dispatchDurationMs");
-                if (outcome == null) throw new IllegalStateException("Missing required property: outcome");
-                if (editClassifierVersion == null) throw new IllegalStateException("Missing required property: editClassifierVersion");
-                return new ModelCallFinishedEventData(turnId, interactionId, dispatchDurationMs, outcome, containsBuiltInFileEditRequest, editClassifierVersion);
+                return new ModelCallFinishedEventData(WireJson.required(turnId, "turnId"), interactionId, WireJson.required(dispatchDurationMs, "dispatchDurationMs"),
+                        WireJson.required(outcome, "outcome"), containsBuiltInFileEditRequest, WireJson.required(editClassifierVersion, "editClassifierVersion"));
             }
         }
     }

@@ -1163,8 +1163,16 @@ public final class AssistantUsageEvent extends SessionEvent {
              * @since 2.0.0
              */
             public AssistantUsageEventData build() {
-                if (model == null) throw new IllegalStateException("Missing required property: model");
-                return new AssistantUsageEventData(aiCreditsStatus, model, provider, modelDisplayName, accounting, inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens, cacheExpiresAt, reasoningTokens, thinkingDroppedBlocks, thinkingDroppedReasons, logicalRequestId, resumeGeneration, afterResume, attemptIndex, retryIndex, cost, duration, timeToFirstTokenMs, outputTtftMs, interTokenLatencyMs, initiator, interactionType, isByok, byokKind, modelProvider, providerType, isAuto, maxPromptTokens, maxOutputTokens, acceptedPredictionTokens, rejectedPredictionTokens, transport, inferenceGateway, requestBodyBytes, requestBodyWireBytes, requestBodyEncoding, requestBodyCompressionFallback, requestBodyCompressionFallbackFrom, requestBodyCompressionRejectedStatus, websocketFallbackReason, websocketFallbackAfterMs, websocketFallbackErrorKind, websocketFallbackStatusCode, websocketFallbackCloseCode, websocketFallbackReconnectAttempted, websocketFallbackStartedThisCall, apiCallId, providerCallId, serviceRequestId, instructionUpdateDeliveryId, instructionUpdateLatestEventId, rte, apiEndpoint, quota, quotaSnapshots, copilotUsage, reasoningEffort, reasoningSummary, availableToolCount, toolTokenCount, customToolCallCount, unmatchedToolResultCount, orphanToolCallCount, frontierSource, cacheTtlSeconds, cachePolicyTtlSeconds, promptCacheTtlReason, promptCacheCreditsBucket, cacheDetailsReported, numToolCalls, toolCounts, finishReason, contentFilterTriggered, fusion, responseModel);
+                return new AssistantUsageEventData(aiCreditsStatus, WireJson.required(model, "model"), provider, modelDisplayName, accounting, inputTokens, outputTokens, cacheReadTokens,
+                        cacheWriteTokens, cacheExpiresAt, reasoningTokens, thinkingDroppedBlocks, thinkingDroppedReasons, logicalRequestId, resumeGeneration, afterResume, attemptIndex, retryIndex,
+                        cost, duration, timeToFirstTokenMs, outputTtftMs, interTokenLatencyMs, initiator, interactionType, isByok, byokKind, modelProvider, providerType, isAuto, maxPromptTokens,
+                        maxOutputTokens, acceptedPredictionTokens, rejectedPredictionTokens, transport, inferenceGateway, requestBodyBytes, requestBodyWireBytes, requestBodyEncoding,
+                        requestBodyCompressionFallback, requestBodyCompressionFallbackFrom, requestBodyCompressionRejectedStatus, websocketFallbackReason, websocketFallbackAfterMs,
+                        websocketFallbackErrorKind, websocketFallbackStatusCode, websocketFallbackCloseCode, websocketFallbackReconnectAttempted, websocketFallbackStartedThisCall, apiCallId,
+                        providerCallId, serviceRequestId, instructionUpdateDeliveryId, instructionUpdateLatestEventId, rte, apiEndpoint, quota, quotaSnapshots, copilotUsage, reasoningEffort,
+                        reasoningSummary, availableToolCount, toolTokenCount, customToolCallCount, unmatchedToolResultCount, orphanToolCallCount, frontierSource, cacheTtlSeconds,
+                        cachePolicyTtlSeconds, promptCacheTtlReason, promptCacheCreditsBucket, cacheDetailsReported, numToolCalls, toolCounts, finishReason, contentFilterTriggered, fusion,
+                        responseModel);
             }
         }
     }

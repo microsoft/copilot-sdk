@@ -162,13 +162,8 @@ record SessionsImportSemanticResult(
          * @since 2.0.0
          */
         public SessionsImportSemanticResult build() {
-            if (ok == null) throw new IllegalStateException("Missing required property: ok");
-            if (code == null) throw new IllegalStateException("Missing required property: code");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            if (dryRun == null) throw new IllegalStateException("Missing required property: dryRun");
-            if (imported == null) throw new IllegalStateException("Missing required property: imported");
-            if (diagnostics == null) throw new IllegalStateException("Missing required property: diagnostics");
-            return new SessionsImportSemanticResult(ok, code, message, externalId, sessionId, dryRun, imported, diagnostics);
+            return new SessionsImportSemanticResult(WireJson.required(ok, "ok"), WireJson.required(code, "code"), WireJson.required(message, "message"), externalId, sessionId,
+                    WireJson.required(dryRun, "dryRun"), WireJson.required(imported, "imported"), WireJson.required(diagnostics, "diagnostics"));
         }
     }
 }

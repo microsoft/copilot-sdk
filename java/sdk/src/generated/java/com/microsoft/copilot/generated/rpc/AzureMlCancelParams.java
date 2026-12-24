@@ -69,8 +69,7 @@ public record AzureMlCancelParams(
          * @since 2.0.0
          */
         public AzureMlCancelParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            return new AzureMlCancelParams(requestId);
+            return new AzureMlCancelParams(WireJson.required(requestId, "requestId"));
         }
     }
 }

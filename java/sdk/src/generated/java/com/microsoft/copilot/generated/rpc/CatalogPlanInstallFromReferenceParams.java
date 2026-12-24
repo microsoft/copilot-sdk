@@ -94,10 +94,7 @@ public record CatalogPlanInstallFromReferenceParams(
          * @since 2.0.0
          */
         public CatalogPlanInstallFromReferenceParams build() {
-            if (contract == null) throw new IllegalStateException("Missing required property: contract");
-            if (reference == null) throw new IllegalStateException("Missing required property: reference");
-            if (policySessionId == null) throw new IllegalStateException("Missing required property: policySessionId");
-            return new CatalogPlanInstallFromReferenceParams(contract, reference, policySessionId);
+            return new CatalogPlanInstallFromReferenceParams(WireJson.required(contract, "contract"), WireJson.required(reference, "reference"), WireJson.required(policySessionId, "policySessionId"));
         }
     }
 }

@@ -94,8 +94,7 @@ public record SessionVisibilityGetResult(
          * @since 2.0.0
          */
         public SessionVisibilityGetResult build() {
-            if (synced == null) throw new IllegalStateException("Missing required property: synced");
-            return new SessionVisibilityGetResult(synced, status, shareUrl);
+            return new SessionVisibilityGetResult(WireJson.required(synced, "synced"), status, shareUrl);
         }
     }
 }

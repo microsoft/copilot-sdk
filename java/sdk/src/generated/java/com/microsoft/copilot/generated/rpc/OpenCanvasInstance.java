@@ -194,12 +194,10 @@ public record OpenCanvasInstance(
          * @since 2.0.0
          */
         public OpenCanvasInstance build() {
-            if (instanceId == null) throw new IllegalStateException("Missing required property: instanceId");
-            if (extensionId == null) throw new IllegalStateException("Missing required property: extensionId");
-            if (canvasId == null) throw new IllegalStateException("Missing required property: canvasId");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence8 && input == null) $explicitNulls.add("input");
-            return new OpenCanvasInstance(instanceId, extensionId, extensionName, canvasId, icon, title, status, url, input, $explicitNulls);
+            return new OpenCanvasInstance(WireJson.required(instanceId, "instanceId"), WireJson.required(extensionId, "extensionId"), extensionName, WireJson.required(canvasId, "canvasId"), icon,
+                    title, status, url, input, $explicitNulls);
         }
     }
 

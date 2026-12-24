@@ -70,8 +70,7 @@ record HistoryWasFileChangeTrackingActiveResult(
          * @since 2.0.0
          */
         public HistoryWasFileChangeTrackingActiveResult build() {
-            if (active == null) throw new IllegalStateException("Missing required property: active");
-            return new HistoryWasFileChangeTrackingActiveResult(active);
+            return new HistoryWasFileChangeTrackingActiveResult(WireJson.required(active, "active"));
         }
     }
 }

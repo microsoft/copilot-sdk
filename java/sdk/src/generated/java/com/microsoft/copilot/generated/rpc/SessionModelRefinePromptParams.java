@@ -99,8 +99,7 @@ record SessionModelRefinePromptParams(
          * @since 2.0.0
          */
         public SessionModelRefinePromptParams build() {
-            if (text == null) throw new IllegalStateException("Missing required property: text");
-            return new SessionModelRefinePromptParams(sessionId, text, attachId);
+            return new SessionModelRefinePromptParams(sessionId, WireJson.required(text, "text"), attachId);
         }
     }
 }

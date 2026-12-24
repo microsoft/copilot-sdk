@@ -76,8 +76,7 @@ public final class SessionScheduleCancelledEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionScheduleCancelledEventData build() {
-                if (id == null) throw new IllegalStateException("Missing required property: id");
-                return new SessionScheduleCancelledEventData(id);
+                return new SessionScheduleCancelledEventData(WireJson.required(id, "id"));
             }
         }
     }

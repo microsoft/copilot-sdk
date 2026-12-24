@@ -88,9 +88,7 @@ public record HostForegroundSessionRequest(
          * @since 2.0.0
          */
         public HostForegroundSessionRequest build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: sessionId");
-            if (caller == null) throw new IllegalStateException("Missing required property: caller");
-            return new HostForegroundSessionRequest(sessionId, caller);
+            return new HostForegroundSessionRequest(WireJson.required(sessionId, "sessionId", $presence0), WireJson.required(caller, "caller"));
         }
     }
 }

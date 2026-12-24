@@ -87,8 +87,7 @@ record SessionQueueConsumeSystemNotificationsParams(
          * @since 2.0.0
          */
         public SessionQueueConsumeSystemNotificationsParams build() {
-            if (!$presence1) throw new IllegalStateException("Missing required property: filter");
-            return new SessionQueueConsumeSystemNotificationsParams(sessionId, filter);
+            return new SessionQueueConsumeSystemNotificationsParams(sessionId, WireJson.required(filter, "filter", $presence1));
         }
     }
 }

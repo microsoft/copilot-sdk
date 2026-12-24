@@ -109,9 +109,7 @@ public record ShutdownModelMetric(
          * @since 2.0.0
          */
         public ShutdownModelMetric build() {
-            if (requests == null) throw new IllegalStateException("Missing required property: requests");
-            if (usage == null) throw new IllegalStateException("Missing required property: usage");
-            return new ShutdownModelMetric(requests, usage, totalNanoAiu, tokenDetails);
+            return new ShutdownModelMetric(WireJson.required(requests, "requests"), WireJson.required(usage, "usage"), totalNanoAiu, tokenDetails);
         }
     }
 }

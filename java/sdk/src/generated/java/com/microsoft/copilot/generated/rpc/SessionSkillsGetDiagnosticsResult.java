@@ -81,9 +81,7 @@ public record SessionSkillsGetDiagnosticsResult(
          * @since 2.0.0
          */
         public SessionSkillsGetDiagnosticsResult build() {
-            if (warnings == null) throw new IllegalStateException("Missing required property: warnings");
-            if (errors == null) throw new IllegalStateException("Missing required property: errors");
-            return new SessionSkillsGetDiagnosticsResult(warnings, errors);
+            return new SessionSkillsGetDiagnosticsResult(WireJson.required(warnings, "warnings"), WireJson.required(errors, "errors"));
         }
     }
 }

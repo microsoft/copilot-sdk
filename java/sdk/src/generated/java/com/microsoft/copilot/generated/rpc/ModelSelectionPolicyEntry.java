@@ -206,11 +206,8 @@ public record ModelSelectionPolicyEntry(
          * @since 2.0.0
          */
         public ModelSelectionPolicyEntry build() {
-            if (modelId == null) throw new IllegalStateException("Missing required property: modelId");
-            if (multiplier == null) throw new IllegalStateException("Missing required property: multiplier");
-            if (needsEnablement == null) throw new IllegalStateException("Missing required property: needsEnablement");
-            if (reasoningEfforts == null) throw new IllegalStateException("Missing required property: reasoningEfforts");
-            return new ModelSelectionPolicyEntry(modelId, providerId, multiplier, needsEnablement, pickerCategory, priceCategory, reasoningEfforts, defaultReasoningEffort, contextTiers, defaultContextTier);
+            return new ModelSelectionPolicyEntry(WireJson.required(modelId, "modelId"), providerId, WireJson.required(multiplier, "multiplier"), WireJson.required(needsEnablement, "needsEnablement"),
+                    pickerCategory, priceCategory, WireJson.required(reasoningEfforts, "reasoningEfforts"), defaultReasoningEffort, contextTiers, defaultContextTier);
         }
     }
 }

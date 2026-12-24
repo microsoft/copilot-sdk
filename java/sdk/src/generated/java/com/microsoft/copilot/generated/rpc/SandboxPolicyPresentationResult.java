@@ -105,9 +105,8 @@ record SandboxPolicyPresentationResult(
          * @since 2.0.0
          */
         public SandboxPolicyPresentationResult build() {
-            if (allowsOptOut == null) throw new IllegalStateException("Missing required property: allowsOptOut");
-            if (advisoryFloorDeclinedNotice == null) throw new IllegalStateException("Missing required property: advisoryFloorDeclinedNotice");
-            return new SandboxPolicyPresentationResult(allowsOptOut, advisoryFloorDeclinedNotice, flagOverriddenByPolicyNotice, managedFloorNotice);
+            return new SandboxPolicyPresentationResult(WireJson.required(allowsOptOut, "allowsOptOut"), WireJson.required(advisoryFloorDeclinedNotice, "advisoryFloorDeclinedNotice"),
+                    flagOverriddenByPolicyNotice, managedFloorNotice);
         }
     }
 }

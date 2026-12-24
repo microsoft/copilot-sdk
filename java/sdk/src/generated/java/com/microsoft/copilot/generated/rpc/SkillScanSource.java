@@ -133,9 +133,7 @@ public record SkillScanSource(
          * @since 2.0.0
          */
         public SkillScanSource build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            return new SkillScanSource(pluginId, path, source, pluginName, pluginVersion, tier);
+            return new SkillScanSource(pluginId, WireJson.required(path, "path"), WireJson.required(source, "source"), pluginName, pluginVersion, tier);
         }
     }
 }

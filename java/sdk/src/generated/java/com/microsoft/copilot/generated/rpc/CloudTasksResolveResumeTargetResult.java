@@ -295,10 +295,9 @@ record CloudTasksResolveResumeTargetResult(
          * @since 2.0.0
          */
         public CloudTasksResolveResumeTargetResult build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (createLocal == null) throw new IllegalStateException("Missing required property: createLocal");
-            if (resolvedToExisting == null) throw new IllegalStateException("Missing required property: resolvedToExisting");
-            return new CloudTasksResolveResumeTargetResult(kind, sessionId, sessionSource, createLocal, resolvedToExisting, warning, mcTaskId, existingMcSessionId, metadataJson, expected, current, diagnostic, errorMessage, errorStatusCode, errorKind, errorPayloadJson);
+            return new CloudTasksResolveResumeTargetResult(WireJson.required(kind, "kind"), sessionId, sessionSource, WireJson.required(createLocal, "createLocal"),
+                    WireJson.required(resolvedToExisting, "resolvedToExisting"), warning, mcTaskId, existingMcSessionId, metadataJson, expected, current, diagnostic, errorMessage, errorStatusCode,
+                    errorKind, errorPayloadJson);
         }
     }
 }

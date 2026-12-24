@@ -129,9 +129,7 @@ record SessionScheduleAddAtParams(
          * @since 2.0.0
          */
         public SessionScheduleAddAtParams build() {
-            if (at == null) throw new IllegalStateException("Missing required property: at");
-            if (prompt == null) throw new IllegalStateException("Missing required property: prompt");
-            return new SessionScheduleAddAtParams(sessionId, at, prompt, recurring, displayPrompt);
+            return new SessionScheduleAddAtParams(sessionId, WireJson.required(at, "at"), WireJson.required(prompt, "prompt"), recurring, displayPrompt);
         }
     }
 }

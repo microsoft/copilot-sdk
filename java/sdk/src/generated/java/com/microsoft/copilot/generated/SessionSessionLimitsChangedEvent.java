@@ -79,8 +79,7 @@ public final class SessionSessionLimitsChangedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionSessionLimitsChangedEventData build() {
-                if (!$presence0) throw new IllegalStateException("Missing required property: sessionLimits");
-                return new SessionSessionLimitsChangedEventData(sessionLimits);
+                return new SessionSessionLimitsChangedEventData(WireJson.required(sessionLimits, "sessionLimits", $presence0));
             }
         }
     }

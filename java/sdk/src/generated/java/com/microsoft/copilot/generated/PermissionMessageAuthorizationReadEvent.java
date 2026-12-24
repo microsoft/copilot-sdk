@@ -101,8 +101,7 @@ public final class PermissionMessageAuthorizationReadEvent extends SessionEvent 
              * @since 2.0.0
              */
             public PermissionMessageAuthorizationReadEventData build() {
-                if (turnIndex == null) throw new IllegalStateException("Missing required property: turnIndex");
-                return new PermissionMessageAuthorizationReadEventData(turnIndex, activatesExtraction);
+                return new PermissionMessageAuthorizationReadEventData(WireJson.required(turnIndex, "turnIndex"), activatesExtraction);
             }
         }
     }

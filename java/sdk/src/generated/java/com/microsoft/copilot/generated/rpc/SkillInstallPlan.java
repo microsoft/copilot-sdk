@@ -105,11 +105,8 @@ public record SkillInstallPlan(
          * @since 2.0.0
          */
         public SkillInstallPlan build() {
-            if (planHandle == null) throw new IllegalStateException("Missing required property: planHandle");
-            if (operationId == null) throw new IllegalStateException("Missing required property: operationId");
-            if (expiresAt == null) throw new IllegalStateException("Missing required property: expiresAt");
-            if (review == null) throw new IllegalStateException("Missing required property: review");
-            return new SkillInstallPlan(planHandle, operationId, expiresAt, review);
+            return new SkillInstallPlan(WireJson.required(planHandle, "planHandle"), WireJson.required(operationId, "operationId"), WireJson.required(expiresAt, "expiresAt"),
+                    WireJson.required(review, "review"));
         }
     }
 }

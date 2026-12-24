@@ -108,9 +108,7 @@ public record JsonSchemaResponseFormat(
          * @since 2.0.0
          */
         public JsonSchemaResponseFormat build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (!$presence1) throw new IllegalStateException("Missing required property: schema");
-            return new JsonSchemaResponseFormat(name, schema, description, strict);
+            return new JsonSchemaResponseFormat(WireJson.required(name, "name"), WireJson.required(schema, "schema", $presence1), description, strict);
         }
     }
 }

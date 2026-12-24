@@ -94,8 +94,7 @@ public record AgentsValidateSpawnCwdResult(
          * @since 2.0.0
          */
         public AgentsValidateSpawnCwdResult build() {
-            if (ok == null) throw new IllegalStateException("Missing required property: ok");
-            return new AgentsValidateSpawnCwdResult(ok, reason, message);
+            return new AgentsValidateSpawnCwdResult(WireJson.required(ok, "ok"), reason, message);
         }
     }
 }

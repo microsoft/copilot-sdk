@@ -91,8 +91,7 @@ public record PluginDirectoryMetadata(
          * @since 2.0.0
          */
         public PluginDirectoryMetadata build() {
-            if (pluginPath == null) throw new IllegalStateException("Missing required property: pluginPath");
-            return new PluginDirectoryMetadata(pluginPath, canonicalDirectory, description);
+            return new PluginDirectoryMetadata(WireJson.required(pluginPath, "pluginPath"), canonicalDirectory, description);
         }
     }
 }

@@ -69,8 +69,7 @@ public record EnvironmentsGetParams(
          * @since 2.0.0
          */
         public EnvironmentsGetParams build() {
-            if (environmentId == null) throw new IllegalStateException("Missing required property: environmentId");
-            return new EnvironmentsGetParams(environmentId);
+            return new EnvironmentsGetParams(WireJson.required(environmentId, "environmentId"));
         }
     }
 }

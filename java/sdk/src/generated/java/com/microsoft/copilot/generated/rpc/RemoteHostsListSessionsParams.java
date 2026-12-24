@@ -66,8 +66,7 @@ record RemoteHostsListSessionsParams(
          * @since 2.0.0
          */
         public RemoteHostsListSessionsParams build() {
-            if (hostId == null) throw new IllegalStateException("Missing required property: hostId");
-            return new RemoteHostsListSessionsParams(hostId);
+            return new RemoteHostsListSessionsParams(WireJson.required(hostId, "hostId"));
         }
     }
 }

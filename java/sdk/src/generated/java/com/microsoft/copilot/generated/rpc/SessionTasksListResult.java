@@ -67,8 +67,7 @@ public record SessionTasksListResult(
          * @since 2.0.0
          */
         public SessionTasksListResult build() {
-            if (tasks == null) throw new IllegalStateException("Missing required property: tasks");
-            return new SessionTasksListResult(tasks);
+            return new SessionTasksListResult(WireJson.required(tasks, "tasks"));
         }
     }
 }

@@ -139,13 +139,8 @@ public record McpPlanTransportChoicePackage(
          * @since 2.0.0
          */
         public McpPlanTransportChoicePackage build() {
-            if (choiceId == null) throw new IllegalStateException("Missing required property: choiceId");
-            if (transport == null) throw new IllegalStateException("Missing required property: transport");
-            if (packageType == null) throw new IllegalStateException("Missing required property: packageType");
-            if (packageIdentifier == null) throw new IllegalStateException("Missing required property: packageIdentifier");
-            if (requiredValues == null) throw new IllegalStateException("Missing required property: requiredValues");
-            if (secretPlaceholders == null) throw new IllegalStateException("Missing required property: secretPlaceholders");
-            return new McpPlanTransportChoicePackage(choiceId, transport, "package", packageType, packageIdentifier, requiredValues, secretPlaceholders);
+            return new McpPlanTransportChoicePackage(WireJson.required(choiceId, "choiceId"), WireJson.required(transport, "transport"), "package", WireJson.required(packageType, "packageType"),
+                    WireJson.required(packageIdentifier, "packageIdentifier"), WireJson.required(requiredValues, "requiredValues"), WireJson.required(secretPlaceholders, "secretPlaceholders"));
         }
     }
 }

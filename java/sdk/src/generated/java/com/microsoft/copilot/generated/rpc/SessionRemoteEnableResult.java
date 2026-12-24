@@ -108,8 +108,7 @@ public record SessionRemoteEnableResult(
          * @since 2.0.0
          */
         public SessionRemoteEnableResult build() {
-            if (remoteSteerable == null) throw new IllegalStateException("Missing required property: remoteSteerable");
-            return new SessionRemoteEnableResult(url, remoteSteerable, started, warning);
+            return new SessionRemoteEnableResult(url, WireJson.required(remoteSteerable, "remoteSteerable"), started, warning);
         }
     }
 }

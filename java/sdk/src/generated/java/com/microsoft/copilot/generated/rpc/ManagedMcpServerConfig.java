@@ -120,9 +120,7 @@ public record ManagedMcpServerConfig(
          * @since 2.0.0
          */
         public ManagedMcpServerConfig build() {
-            if (displayName == null) throw new IllegalStateException("Missing required property: displayName");
-            if (url == null) throw new IllegalStateException("Missing required property: url");
-            return new ManagedMcpServerConfig(displayName, url, tools, timeout, headersRefreshTtlMs);
+            return new ManagedMcpServerConfig(WireJson.required(displayName, "displayName"), WireJson.required(url, "url"), tools, timeout, headersRefreshTtlMs);
         }
     }
 }

@@ -116,11 +116,8 @@ record CustomizationPolicy(
          * @since 2.0.0
          */
         public CustomizationPolicy build() {
-            if (lockedSurfaces == null) throw new IllegalStateException("Missing required property: lockedSurfaces");
-            if (allowManagedMcpServersOnly == null) throw new IllegalStateException("Missing required property: allowManagedMcpServersOnly");
-            if (allowManagedHooksOnly == null) throw new IllegalStateException("Missing required property: allowManagedHooksOnly");
-            if (managedForceEnabledPluginKeys == null) throw new IllegalStateException("Missing required property: managedForceEnabledPluginKeys");
-            return new CustomizationPolicy(lockedSurfaces, allowManagedMcpServersOnly, allowManagedHooksOnly, managedForceEnabledPluginKeys);
+            return new CustomizationPolicy(WireJson.required(lockedSurfaces, "lockedSurfaces"), WireJson.required(allowManagedMcpServersOnly, "allowManagedMcpServersOnly"),
+                    WireJson.required(allowManagedHooksOnly, "allowManagedHooksOnly"), WireJson.required(managedForceEnabledPluginKeys, "managedForceEnabledPluginKeys"));
         }
     }
 }

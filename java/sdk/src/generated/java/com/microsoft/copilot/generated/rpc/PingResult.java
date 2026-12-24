@@ -95,10 +95,7 @@ public record PingResult(
          * @since 2.0.0
          */
         public PingResult build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            if (timestamp == null) throw new IllegalStateException("Missing required property: timestamp");
-            if (protocolVersion == null) throw new IllegalStateException("Missing required property: protocolVersion");
-            return new PingResult(message, timestamp, protocolVersion);
+            return new PingResult(WireJson.required(message, "message"), WireJson.required(timestamp, "timestamp"), WireJson.required(protocolVersion, "protocolVersion"));
         }
     }
 }

@@ -77,9 +77,7 @@ public record CompletionReceiptEventRange(
          * @since 2.0.0
          */
         public CompletionReceiptEventRange build() {
-            if (startEventId == null) throw new IllegalStateException("Missing required property: startEventId");
-            if (endEventId == null) throw new IllegalStateException("Missing required property: endEventId");
-            return new CompletionReceiptEventRange(startEventId, endEventId);
+            return new CompletionReceiptEventRange(WireJson.required(startEventId, "startEventId"), WireJson.required(endEventId, "endEventId"));
         }
     }
 }

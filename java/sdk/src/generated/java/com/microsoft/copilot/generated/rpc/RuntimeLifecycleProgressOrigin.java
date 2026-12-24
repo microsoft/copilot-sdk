@@ -84,9 +84,7 @@ record RuntimeLifecycleProgressOrigin(
          * @since 2.0.0
          */
         public RuntimeLifecycleProgressOrigin build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (progressId == null) throw new IllegalStateException("Missing required property: progressId");
-            return new RuntimeLifecycleProgressOrigin(kind, progressId);
+            return new RuntimeLifecycleProgressOrigin(WireJson.required(kind, "kind"), WireJson.required(progressId, "progressId"));
         }
     }
 }

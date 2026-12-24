@@ -63,8 +63,7 @@ record ScheduleHasSelfPacedResult(
          * @since 2.0.0
          */
         public ScheduleHasSelfPacedResult build() {
-            if (hasSelfPaced == null) throw new IllegalStateException("Missing required property: hasSelfPaced");
-            return new ScheduleHasSelfPacedResult(hasSelfPaced);
+            return new ScheduleHasSelfPacedResult(WireJson.required(hasSelfPaced, "hasSelfPaced"));
         }
     }
 }

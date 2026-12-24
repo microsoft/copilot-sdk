@@ -126,12 +126,10 @@ public record SessionShellExecuteUserRequestedResult(
          * @since 2.0.0
          */
         public SessionShellExecuteUserRequestedResult build() {
-            if (toolCallId == null) throw new IllegalStateException("Missing required property: toolCallId");
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            if (output == null) throw new IllegalStateException("Missing required property: output");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && exitCode == null) $explicitNulls.add("exitCode");
-            return new SessionShellExecuteUserRequestedResult(toolCallId, success, output, exitCode, error, $explicitNulls);
+            return new SessionShellExecuteUserRequestedResult(WireJson.required(toolCallId, "toolCallId"), WireJson.required(success, "success"), WireJson.required(output, "output"), exitCode, error,
+                    $explicitNulls);
         }
     }
 

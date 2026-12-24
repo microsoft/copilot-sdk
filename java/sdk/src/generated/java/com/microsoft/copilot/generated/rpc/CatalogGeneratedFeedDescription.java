@@ -91,9 +91,7 @@ public record CatalogGeneratedFeedDescription(
          * @since 2.0.0
          */
         public CatalogGeneratedFeedDescription build() {
-            if (strategy == null) throw new IllegalStateException("Missing required property: strategy");
-            if (key == null) throw new IllegalStateException("Missing required property: key");
-            return new CatalogGeneratedFeedDescription(strategy, key, generatedAt);
+            return new CatalogGeneratedFeedDescription(WireJson.required(strategy, "strategy"), WireJson.required(key, "key"), generatedAt);
         }
     }
 }

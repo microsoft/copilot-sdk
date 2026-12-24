@@ -133,10 +133,7 @@ public record WorkspaceDiffFileChange(
          * @since 2.0.0
          */
         public WorkspaceDiffFileChange build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (diff == null) throw new IllegalStateException("Missing required property: diff");
-            if (changeType == null) throw new IllegalStateException("Missing required property: changeType");
-            return new WorkspaceDiffFileChange(path, diff, changeType, oldPath, isTruncated, contents);
+            return new WorkspaceDiffFileChange(WireJson.required(path, "path"), WireJson.required(diff, "diff"), WireJson.required(changeType, "changeType"), oldPath, isTruncated, contents);
         }
     }
 }

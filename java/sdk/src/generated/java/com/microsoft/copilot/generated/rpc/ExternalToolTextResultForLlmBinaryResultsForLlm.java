@@ -121,10 +121,8 @@ public record ExternalToolTextResultForLlmBinaryResultsForLlm(
          * @since 2.0.0
          */
         public ExternalToolTextResultForLlmBinaryResultsForLlm build() {
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            if (data == null) throw new IllegalStateException("Missing required property: data");
-            if (mimeType == null) throw new IllegalStateException("Missing required property: mimeType");
-            return new ExternalToolTextResultForLlmBinaryResultsForLlm(type, data, mimeType, description, metadata);
+            return new ExternalToolTextResultForLlmBinaryResultsForLlm(WireJson.required(type, "type"), WireJson.required(data, "data"), WireJson.required(mimeType, "mimeType"), description,
+                    metadata);
         }
     }
 }

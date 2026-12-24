@@ -87,11 +87,9 @@ final class RemoteHostCommandCompletions extends RemoteHostCommand {
          * @since 2.0.0
          */
         public RemoteHostCommandCompletions build() {
-            if (text == null) throw new IllegalStateException("Missing required property: text");
-            if (offset == null) throw new IllegalStateException("Missing required property: offset");
             RemoteHostCommandCompletions instance = new RemoteHostCommandCompletions();
-            instance.setText(text);
-            instance.setOffset(offset);
+            instance.setText(WireJson.required(text, "text"));
+            instance.setOffset(WireJson.required(offset, "offset"));
             return instance;
         }
     }

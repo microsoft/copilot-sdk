@@ -325,12 +325,9 @@ record GitHubFetchRequestParams(
          * @since 2.0.0
          */
         public GitHubFetchRequestParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (method == null) throw new IllegalStateException("Missing required property: method");
-            if (url == null) throw new IllegalStateException("Missing required property: url");
-            if (headers == null) throw new IllegalStateException("Missing required property: headers");
-            if (apiName == null) throw new IllegalStateException("Missing required property: apiName");
-            return new GitHubFetchRequestParams(requestId, sessionId, method, url, headers, bodyBase64, apiName, retryOptions, redirect, timeoutMs, readTimeoutMs, bodyLimitBytes, disableConnectionReuse, proxyEnv, pinnedAddresses, allowLocalhost, proxyNegotiateAuth, proxyNegotiateSpn);
+            return new GitHubFetchRequestParams(WireJson.required(requestId, "requestId"), sessionId, WireJson.required(method, "method"), WireJson.required(url, "url"),
+                    WireJson.required(headers, "headers"), bodyBase64, WireJson.required(apiName, "apiName"), retryOptions, redirect, timeoutMs, readTimeoutMs, bodyLimitBytes, disableConnectionReuse,
+                    proxyEnv, pinnedAddresses, allowLocalhost, proxyNegotiateAuth, proxyNegotiateSpn);
         }
     }
 }

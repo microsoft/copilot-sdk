@@ -145,9 +145,7 @@ record CloudTasksGetMultiplayerEligibilityResult(
          * @since 2.0.0
          */
         public CloudTasksGetMultiplayerEligibilityResult build() {
-            if (repositoryFound == null) throw new IllegalStateException("Missing required property: repositoryFound");
-            if (ok == null) throw new IllegalStateException("Missing required property: ok");
-            return new CloudTasksGetMultiplayerEligibilityResult(repositoryFound, ok, eligible, reason, statusCode, errorMessage);
+            return new CloudTasksGetMultiplayerEligibilityResult(WireJson.required(repositoryFound, "repositoryFound"), WireJson.required(ok, "ok"), eligible, reason, statusCode, errorMessage);
         }
     }
 }

@@ -81,9 +81,7 @@ public record SkillInstallationOperationStatusApplying(
          * @since 2.0.0
          */
         public SkillInstallationOperationStatusApplying build() {
-            if (operationId == null) throw new IllegalStateException("Missing required property: operationId");
-            if (cancellationRequested == null) throw new IllegalStateException("Missing required property: cancellationRequested");
-            return new SkillInstallationOperationStatusApplying(operationId, cancellationRequested, "applying");
+            return new SkillInstallationOperationStatusApplying(WireJson.required(operationId, "operationId"), WireJson.required(cancellationRequested, "cancellationRequested"), "applying");
         }
     }
 }

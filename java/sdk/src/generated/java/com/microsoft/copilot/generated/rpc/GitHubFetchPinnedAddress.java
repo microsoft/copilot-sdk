@@ -63,8 +63,7 @@ record GitHubFetchPinnedAddress(
          * @since 2.0.0
          */
         public GitHubFetchPinnedAddress build() {
-            if (address == null) throw new IllegalStateException("Missing required property: address");
-            return new GitHubFetchPinnedAddress(address);
+            return new GitHubFetchPinnedAddress(WireJson.required(address, "address"));
         }
     }
 }

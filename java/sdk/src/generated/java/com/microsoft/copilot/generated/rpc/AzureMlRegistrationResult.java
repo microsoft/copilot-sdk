@@ -118,11 +118,9 @@ public record AzureMlRegistrationResult(
          * @since 2.0.0
          */
         public AzureMlRegistrationResult build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (path == null) throw new IllegalStateException("Missing required property: path");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && before == null) $explicitNulls.add("before");
-            return new AzureMlRegistrationResult(kind, path, detail, before, $explicitNulls);
+            return new AzureMlRegistrationResult(WireJson.required(kind, "kind"), WireJson.required(path, "path"), detail, before, $explicitNulls);
         }
     }
 

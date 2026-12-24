@@ -91,10 +91,7 @@ public record UsageAccountingIdentity(
          * @since 2.0.0
          */
         public UsageAccountingIdentity build() {
-            if (sourceSessionId == null) throw new IllegalStateException("Missing required property: sourceSessionId");
-            if (sequence == null) throw new IllegalStateException("Missing required property: sequence");
-            if (usageId == null) throw new IllegalStateException("Missing required property: usageId");
-            return new UsageAccountingIdentity(sourceSessionId, sequence, usageId);
+            return new UsageAccountingIdentity(WireJson.required(sourceSessionId, "sourceSessionId"), WireJson.required(sequence, "sequence"), WireJson.required(usageId, "usageId"));
         }
     }
 }

@@ -84,9 +84,7 @@ public record SessionQueueWithdrawMessageResult(
          * @since 2.0.0
          */
         public SessionQueueWithdrawMessageResult build() {
-            if (removed == null) throw new IllegalStateException("Missing required property: removed");
-            if (interrupted == null) throw new IllegalStateException("Missing required property: interrupted");
-            return new SessionQueueWithdrawMessageResult(removed, interrupted);
+            return new SessionQueueWithdrawMessageResult(WireJson.required(removed, "removed"), WireJson.required(interrupted, "interrupted"));
         }
     }
 }

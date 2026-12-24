@@ -31,13 +31,7 @@ use crate::types::{RequestId, SessionEvent, SessionId};
 
 wire_struct! {
     /// Runtime-owned extension discovery and launch controls for a local host.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct ConfigureSessionExtensionsParams {
         /// In-process ExtensionController delegate (CLI-only optimization). Marked internal: this field is excluded from the public SDK surface. The post-SDK extension surface exposes list/enable/disable/reload via dedicated RPCs served by the runtime.
         #[doc(hidden)]
@@ -59,13 +53,7 @@ wire_struct! {
 
 wire_struct! {
     /// The declared shape of one feature flag, independent of any caller population.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct FeatureFlagMetadata {
         /// The population the flag is declared for before any environment or user-settings override is applied.
         #[doc(hidden)]
@@ -85,13 +73,7 @@ wire_struct! {
 
 wire_struct! {
     /// Evaluation inputs for the bound session's feature service, not authentication claims.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct FeatureFlagServiceConfigureParams {
         /// Explicit assignment replacement or clear; omission retains current assignments.
         "assignments" if is_none => pub assignments: Option<FeatureFlagAssignmentsUpdate>,
@@ -126,13 +108,7 @@ wire_struct! {
 
 wire_struct! {
     /// Optional evaluations and readiness barriers for one feature snapshot.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct FeatureFlagServiceReadParams {
         /// Wait for a different revision or service disposal using the existing change notification.
         "afterRevision" if is_none => pub after_revision: Option<i64>,
@@ -151,13 +127,7 @@ wire_struct! {
 
 wire_struct! {
     /// One authoritative snapshot and the requested evaluations.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct FeatureFlagServiceReadResult {
         /// Redacted runtime decisions for UI presentation, present only for an available display read.
         "displayState" if is_none => pub display_state: Option<serde_json::Value>,
@@ -172,13 +142,7 @@ wire_struct! {
 
 wire_struct! {
     /// Changes apply in field order: config, preference, assignments, secondary context.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct FeatureFlagServiceUpdateParams {
         /// Replace or clear delivered assignments.
         "assignments" if is_none => pub assignments: Option<FeatureFlagAssignmentsUpdate>,
@@ -193,13 +157,7 @@ wire_struct! {
 
 wire_struct! {
     /// Every feature flag this runtime declares, with the shape each one was declared with.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct FeatureFlagsMetadataResult {
         /// Declared feature flags keyed by flag name.
         #[doc(hidden)]
@@ -209,13 +167,7 @@ wire_struct! {
 
 wire_struct! {
     /// Caller population and overrides for static feature-flag resolution, independent of experiment assignments and active runtime state.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct FeatureFlagsResolveRequest {
         /// Resolve against this already-computed flag set rather than each flag's declared availability. Keyed by flag name.
         "baseFlags" if is_none => pub base_flags: Option<HashMap<String, bool>>,
@@ -242,13 +194,7 @@ wire_struct! {
 
 wire_struct! {
     /// Caller population and startup inputs to resolve named online-experiment gates for. Carries no account: the runtime resolves the assignment for the authentication it already holds.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct FeatureFlagsResolveStartupGatesRequest {
         /// User settings document whose `featureFlags` block is layered on top of the resolved set.
         "config" if is_none => pub config: Option<serde_json::Value>,
@@ -285,13 +231,7 @@ wire_struct! {
 
 wire_struct! {
     /// Organization support information for end users.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ManagedCommunicationSupport {
         /// Absolute http or https URL of an organization-maintained help page, for example one that names who administers Copilot. Clients may link to it wherever they would otherwise tell users to contact their administrator. Open it only in an external browser.
         "url" if is_none => pub url: Option<String>,
@@ -300,13 +240,7 @@ wire_struct! {
 
 wire_struct! {
     /// Organization-specific information that clients surface to end users. Informational only; the runtime does not enforce it.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ManagedCommunicationSettings {
         /// Where end users find help for this organization's Copilot deployment.
         "support" if is_none => pub support: Option<ManagedCommunicationSupport>,
@@ -314,13 +248,7 @@ wire_struct! {
 }
 
 wire_struct! {
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ManagedPermissionOperation {
         /// Operation to evaluate. Currently only url is supported.
         "kind" => pub kind: ManagedPermissionOperationKind,
@@ -330,13 +258,7 @@ wire_struct! {
 }
 
 wire_struct! {
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ManagedPermissionEvaluation {
         /// Original input operation associated with this verdict.
         "operation" => pub operation: ManagedPermissionOperation,
@@ -347,13 +269,7 @@ wire_struct! {
 
 wire_struct! {
     /// Managed policy context and ordered operations for pure, sessionless evaluation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ManagedPermissionsEvaluateRequest {
         /// Trusted, reusable managed permission policy snapshot; no policy is discovered during evaluation.
         "context" => pub context: ManagedPermissionsContext,
@@ -364,13 +280,7 @@ wire_struct! {
 
 wire_struct! {
     /// Ordered managed permission verdicts and the supplied policy's fail-closed posture.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ManagedPermissionsEvaluateResult {
         /// Managed permission policy could not be determined; every operation is denied.
         "failClosed" => pub fail_closed: bool,
@@ -381,13 +291,7 @@ wire_struct! {
 
 wire_struct! {
     /// Lock state and provenance of one managed setting.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ManagedSettingMeta {
         /// Whether users and repositories may choose a different value. `false` means policy locks the value.
         "overridable" => pub overridable: bool,
@@ -400,13 +304,7 @@ wire_struct! {
 
 wire_struct! {
     /// A user settings document and the effective managed policy whose controlled entries should be stamped onto it.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsApplyControlsParams {
         /// The effective managed policy, as composed by `managedSettings.resolveEffectiveValue`. Omit it on an unmanaged host: the settings then come back unchanged.
         "managed" if is_none => pub managed: Option<serde_json::Value>,
@@ -417,13 +315,7 @@ wire_struct! {
 
 wire_struct! {
     /// The user settings with the managed layer's controlled entries stamped on.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsApplyControlsResult {
         /// The resulting settings document.
         "settingsJson" => pub settings_json: serde_json::Value,
@@ -432,13 +324,7 @@ wire_struct! {
 
 wire_struct! {
     /// One candidate channel; absent settings represents a channel that delivered no document.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsComposeLayer {
         /// Candidate managed-settings document. Omit when the channel delivered none, as in resolve output.
         "settings" if is_none => pub settings: Option<serde_json::Value>,
@@ -449,13 +335,7 @@ wire_struct! {
 
 wire_struct! {
     /// Candidate managed-settings documents to merge without applying them.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsComposeRequest {
         /// One entry per channel. `source` must be `device`, `server`, or `policyHelper`, each at most once (checked at runtime); order does not matter, because channel precedence is fixed. To preview documents from resolve output, map recognized source strings to ManagedSettingsChannel and copy their settings; generated resolve and compose layer types are distinct. Omitted settings means this channel delivered no document. Supplied documents must be valid within the preview limits; warnings are returned in diagnostics. Compose does not reproduce source-failure state or retained enforcement floors from resolve.
         "layers" => pub layers: Vec<ManagedSettingsComposeLayer>,
@@ -464,13 +344,7 @@ wire_struct! {
 
 wire_struct! {
     /// One validation finding for a managed-settings document.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsDiagnostic {
         /// Human-readable description of the finding.
         "message" => pub message: String,
@@ -483,13 +357,7 @@ wire_struct! {
 
 wire_struct! {
     /// One managed-settings channel and the document it delivered.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsLayer {
         /// Validated managed-settings document this channel delivered. Absent when the channel delivered none.
         "settings" if is_none => pub settings: Option<serde_json::Value>,
@@ -500,13 +368,7 @@ wire_struct! {
 
 wire_struct! {
     /// Per-key lock state and provenance for `ManagedSettingsValues`, with the same field names. Producers emit each typed key in values and meta together; both outer objects are omitted when no typed key is set.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsMeta {
         /// Lock state and provenance of `values.autoTier`.
         "autoTier" if is_none => pub auto_tier: Option<ManagedSettingMeta>,
@@ -527,13 +389,7 @@ wire_struct! {
 
 wire_struct! {
     /// Typed effective values of managed settings. Each field mirrors the managed-settings schema key of the same name; more keys are added as they are typed.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsValues {
         /// Managed Auto routing preference, used when the selected model is `auto`.
         "autoTier" if is_none => pub auto_tier: Option<AutoTier>,
@@ -554,13 +410,7 @@ wire_struct! {
 
 wire_struct! {
     /// The effective managed settings the runtime would enforce for the given documents, in the same shape `managedSettings.resolve` returns.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsComposeResult {
         /// Warnings about ignored content, with paths prefixed by the channel name.
         "diagnostics" => pub diagnostics: Vec<ManagedSettingsDiagnostic>,
@@ -577,13 +427,7 @@ wire_struct! {
 
 wire_struct! {
     /// One diagnostic emitted while ingesting managed settings. Returned rather than logged by the runtime so the host decides where ingestion diagnostics go, which matters because an ingestion runs before a session exists to carry a log sink.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsLogMessage {
         /// Severity of this diagnostic.
         #[doc(hidden)]
@@ -595,13 +439,7 @@ wire_struct! {
 
 wire_struct! {
     /// The managed policy layers an ingestion resolved, together with the per-layer outcome flags a host needs to decide how much to trust the result. The flags are reported rather than folded into the settings because a host must be able to distinguish an unmanaged device from a managed device whose policy could not be confirmed, and apply its fail-closed gates in the second case.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsIngestResult {
         /// The device layer could not be read, so it is unconfirmed rather than known-absent.
         "deviceLoadFailed" => pub device_load_failed: bool,
@@ -669,13 +507,7 @@ wire_struct! {
 
 wire_struct! {
     /// The resolved host policy and the separate outcome of retaining it. A read-only host may display the ingestion after a retention failure; mutation hosts must stop.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsIngestAndRetainResult {
         /// The complete policy ingestion, available even when retention failed.
         #[doc(hidden)]
@@ -687,13 +519,7 @@ wire_struct! {
 
 wire_struct! {
     /// Inputs describing the host and account an ingestion should resolve managed policy for.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsIngestParams {
         /// The authenticated identity to resolve policy for. Omitted before sign-in, in which case no server layer is fetched.
         "authInfo" if is_none => pub auth_info: Option<serde_json::Value>,
@@ -736,13 +562,7 @@ wire_struct! {
 
 wire_struct! {
     /// Inputs describing the host and account whose managed remote-control policy should be resolved. Mirrors `managedSettings.ingest`, and deliberately carries no retention decision: reading this gate never becomes this runtime process's startup policy.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsLoadRemoteControlParams {
         /// The authenticated identity to resolve policy for. Omitted before sign-in, in which case no server layer is fetched.
         "authInfo" if is_none => pub auth_info: Option<serde_json::Value>,
@@ -776,13 +596,7 @@ wire_struct! {
 
 wire_struct! {
     /// The managed remote-control policy in force for an account, if any. An absent policy means the account is unmanaged for this capability, which a host reads as allowed — so absence here is a positive statement that no policy applies, never a stand-in for a resolution that failed. A resolution that cannot be completed is rejected instead.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsLoadRemoteControlResult {
         /// The account's `remoteControl` policy document. Absent when no managed policy governs remote control for this account. Reported as an explicit disabled policy, rather than as absence, when the service refused to deliver a policy this client is too old to enforce.
         "remoteControl" if is_none => pub remote_control: Option<serde_json::Value>,
@@ -791,13 +605,7 @@ wire_struct! {
 
 wire_struct! {
     /// The client-supplied managed settings to validate and normalize. Omitting them is valid and yields no policy.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsParseClientValueParams {
         /// The managed settings a client is supplying for a session it is about to open. Omit them when the client is imposing no policy of its own.
         "settings" if is_none => pub settings: Option<serde_json::Value>,
@@ -806,13 +614,7 @@ wire_struct! {
 
 wire_struct! {
     /// The accepted managed settings, reduced to the keys a client is allowed to set.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsParseClientValueResult {
         /// The normalized settings. Omitted when the client supplied none. An accepted document that sets nothing comes back as an empty object, which is distinct from omission.
         "settingsJson" if is_none => pub settings_json: Option<serde_json::Value>,
@@ -821,13 +623,7 @@ wire_struct! {
 
 wire_struct! {
     /// The device-managed settings layer, with the sandbox floor and the load outcome a host needs to compose it into an effective policy.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsReadDeviceResult {
         /// Whether discovery or validation failed. A host must treat this as "policy unknown" rather than "no policy": absent settings with this set false mean the device genuinely has none.
         "loadFailed" => pub load_failed: bool,
@@ -840,13 +636,7 @@ wire_struct! {
 
 wire_struct! {
     /// Validated device-managed settings discovered before a session exists.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsReadResult {
         /// Discovery or validation error text when managed settings could not be read safely.
         "errorMessage" if is_none => pub error_message: Option<String>,
@@ -857,13 +647,7 @@ wire_struct! {
 
 wire_struct! {
     /// The bypass-permissions state a host holds today, the account now signed in, and what the managed-policy resolution said.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsResolveBypassDisableTransitionParams {
         /// The account signed in now. A `managed` disable pinned to a different account is lifted.
         "activeIdentity" => pub active_identity: String,
@@ -880,13 +664,7 @@ wire_struct! {
 
 wire_struct! {
     /// The bypass-permissions state a host should hold after the resolution, and what it must do to get there.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsResolveBypassDisableTransitionResult {
         /// The account the returned `managed` source is pinned to. Store it alongside `source`; the next call needs it to decide whether an account switch lifts the disable.
         "managedIdentity" if is_none => pub managed_identity: Option<String>,
@@ -902,13 +680,7 @@ wire_struct! {
 
 wire_struct! {
     /// The credential and environment to evaluate the device-channel sign-in pin against.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsResolveDeviceForceLoginOrgsGateParams {
         /// The authenticated identity to judge. Omitted when signed out, which is the case the device channel exists to serve: it can refuse a first sign-in before any credential exists.
         "authInfo" if is_none => pub auth_info: Option<serde_json::Value>,
@@ -921,13 +693,7 @@ wire_struct! {
 
 wire_struct! {
     /// The managed-settings layers to compose into an effective policy. Every layer is optional; omitting all of them yields no effective policy.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsResolveEffectiveValueParams {
         /// The device sandbox floor, folded into the device layer under `sandbox` before composition.
         "deviceSandboxFloor" if is_none => pub device_sandbox_floor: Option<serde_json::Value>,
@@ -942,13 +708,7 @@ wire_struct! {
 
 wire_struct! {
     /// The effective managed policy composed from the supplied layers.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsResolveEffectiveValueResult {
         /// The composed effective managed settings. Omitted when no layer sets anything, so an unmanaged host locks nothing. Carries `sandboxAdvisoryFloorDeclined: true` when an advisory server force-on was dropped because this host cannot run the sandbox.
         "settingsJson" if is_none => pub settings_json: Option<serde_json::Value>,
@@ -957,13 +717,7 @@ wire_struct! {
 
 wire_struct! {
     /// Optional opaque account selection or GitHub token whose managed settings are resolved.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsResolveRequest {
         /// Embedding client identity for server policy requests, as in session creation. Omit for the CLI identity.
         "clientName" if is_none => pub client_name: Option<String>,
@@ -978,13 +732,7 @@ wire_struct! {
 
 wire_struct! {
     /// Effective enterprise managed settings for an account, resolved without a session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsResolveResult {
         /// Printable opaque identity of the account the settings were resolved for, suitable for comparison and storage, not an account selectionId. Absent when no account was available, in which case only device policy is reported.
         "account" if is_none => pub account: Option<String>,
@@ -1005,13 +753,7 @@ wire_struct! {
 
 wire_struct! {
     /// Inputs describing the host and account a startup policy resolution should run for. Mirrors `managedSettings.ingest`, and adds the decision of whether the resolved policy is retained for this runtime process.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsResolveStartupPolicyParams {
         /// The authenticated identity to resolve policy for. Omitted before sign-in, in which case no server layer is fetched and the sign-in pin is evaluated against no credential.
         "authInfo" if is_none => pub auth_info: Option<serde_json::Value>,
@@ -1056,13 +798,7 @@ wire_struct! {
 
 wire_struct! {
     /// The startup policy a resolution composed, the per-layer outcome flags a host needs to decide how much to trust it, and the enterprise sign-in verdict for the credential it ran against. The flags are reported rather than folded into the settings because a host must distinguish an unmanaged device from a managed device whose policy could not be confirmed, and apply its fail-closed gates in the second case.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsResolveStartupPolicyResult {
         /// Advisory minimum client version from a successful server response.
         "clientUpdateRequested" if is_none => pub client_update_requested: Option<String>,
@@ -1115,13 +851,7 @@ wire_struct! {
 
 wire_struct! {
     /// The managed layers to retain as this process's startup policy, with the outcome of fetching each one.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsRetainPolicyParams {
         /// Whether the device load failed. Report it honestly, for the same reason as `serverFetchFailed`.
         "deviceLoadFailed" => pub device_load_failed: bool,
@@ -1160,13 +890,7 @@ wire_struct! {
 
 wire_struct! {
     /// The authoring JSON schema for managed settings recognized by this runtime.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsSchemaResult {
         /// Version of the runtime that owns this schema.
         "runtimeVersion" => pub runtime_version: String,
@@ -1177,13 +901,7 @@ wire_struct! {
 
 wire_struct! {
     /// A candidate managed-settings document to validate without applying it.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsValidateRequest {
         /// The document to validate: a JSON object, or a string containing the document's JSON text. Preview documents are limited to 1 MiB and 64 levels of nesting, a stricter resource limit than delivered-policy parsing; violations are returned as diagnostics.
         "content" => pub content: serde_json::Value,
@@ -1194,13 +912,7 @@ wire_struct! {
 
 wire_struct! {
     /// Result of validating a managed-settings document.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsValidateResult {
         /// Errors that reject the document and warnings about content the runtime ignores.
         "diagnostics" => pub diagnostics: Vec<ManagedSettingsDiagnostic>,
@@ -1213,13 +925,7 @@ wire_struct! {
 
 wire_struct! {
     /// Result of a user-requested shell command.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserRequestedShellCommandResult {
         /// Error output when the execution failed
         "error" if is_none => pub error: Option<String>,
@@ -1236,13 +942,7 @@ wire_struct! {
 
 wire_struct! {
     /// A single user setting's effective value alongside its default, so consumers can render settings left at their default.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingMetadata {
         /// The centrally-known default for this setting (null when no default is registered).
         "default" => pub default: serde_json::Value,
@@ -1255,13 +955,7 @@ wire_struct! {
 
 wire_struct! {
     /// A single top-level setting subtree to validate and write.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsApplyTopKeyRequest {
         /// Canonical path of the setting the caller is editing. Currently informational only.
         "canonicalPath" => pub canonical_path: Vec<String>,
@@ -1278,13 +972,7 @@ wire_struct! {
 
 wire_struct! {
     /// One problem found while validating a setting value.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsValidationIssue {
         /// Human-readable description of the problem.
         "message" => pub message: String,
@@ -1295,13 +983,7 @@ wire_struct! {
 
 wire_struct! {
     /// Outcome of validating and writing one top-level setting subtree.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsApplyTopKeyResult {
         /// Why the write failed, present only when `status` is `write-error`.
         "error" if is_none => pub error: Option<String>,
@@ -1314,13 +996,7 @@ wire_struct! {
 
 wire_struct! {
     /// The overrides and host context to resolve effective runtime settings from.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsBuildRuntimeRequest {
         /// The environment to read settings-bearing variables from. Passed explicitly rather than read from the server process so a host can resolve settings for an environment it is about to create rather than the one it runs in.
         "environment" => pub environment: HashMap<String, String>,
@@ -1335,13 +1011,7 @@ wire_struct! {
 
 wire_struct! {
     /// Select the canonical settings document without normalizing its contents.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsDocumentRequest {
         /// Explicit Copilot configuration directory; omission uses the SDK server's configured home.
         "configDir" if is_none => pub config_dir: Option<String>,
@@ -1350,13 +1020,7 @@ wire_struct! {
 
 wire_struct! {
     /// One atomic edit of a canonical setting in settings.json.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsEditRequest {
         /// Nonempty canonical path segments of the setting to edit, starting with its top-level key.
         "canonicalPath" => pub canonical_path: Vec<String>,
@@ -1373,13 +1037,7 @@ wire_struct! {
 /// Extensible [`UserSettingsEditRequest`], including inputs added after it was published.
 ///
 /// Required inputs are [`UserSettingsEditOptions::new`] arguments; optional inputs have fluent setters.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct UserSettingsEditOptions {
@@ -1424,13 +1082,7 @@ impl UserSettingsEditOptions {
 
 wire_struct! {
     /// Selects the settings document and hook environment for an explicit host.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsForContextRequest {
         /// Host paths and environment used instead of the server process defaults.
         "context" => pub context: UserSettingsHostContext,
@@ -1439,13 +1091,7 @@ wire_struct! {
 
 wire_struct! {
     /// Reads a contextual user document with trusted repository settings for one working directory.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsForWorkingDirectoryRequest {
         /// Host paths and environment that select the user document.
         "context" => pub context: UserSettingsHostContext,
@@ -1456,13 +1102,7 @@ wire_struct! {
 
 wire_struct! {
     /// Selects which settings file paths to resolve.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsGetPathsRequest {
         /// Absolute path of a repository root. Supply it to also resolve that repository's two settings file paths; omit it to resolve only the user path.
         "repoRoot" if is_none => pub repo_root: Option<String>,
@@ -1471,13 +1111,7 @@ wire_struct! {
 
 wire_struct! {
     /// On-disk locations of the settings files this runtime reads. A path is reported whether or not the file exists.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsGetPathsResult {
         /// The repository's local, untracked settings file, or null when no repository root was supplied.
         "repoLocalSettings" if is_none => pub repo_local_settings: Option<String>,
@@ -1490,13 +1124,7 @@ wire_struct! {
 
 wire_struct! {
     /// Per-key metadata for every known user setting in settings.json, including settings left at their default. Excludes repository- and enterprise-managed overrides.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsGetResult {
         /// Every known user setting keyed by setting name, each with its effective value, default, and whether it is at the default.
         "settings" => pub settings: HashMap<String, UserSettingMetadata>,
@@ -1505,13 +1133,7 @@ wire_struct! {
 
 wire_struct! {
     /// Top-level user-setting keys grouped by who may govern them.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsGovernanceKeysResult {
         /// Top-level keys a repository may override through a Claude-compatible repository config.
         "claudeRepo" => pub claude_repo: Vec<String>,
@@ -1524,13 +1146,7 @@ wire_struct! {
 
 wire_struct! {
     /// A repository to read settings from, and the user layer they are merged over.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsLoadAndMergeRepoRequest {
         /// Absolute path of the repository root whose settings to read. When this is the user's home directory, the Claude-compatible configuration is skipped, so a home-directory session does not inherit a personal config as if it were repository policy.
         "repoRoot" => pub repo_root: String,
@@ -1541,13 +1157,7 @@ wire_struct! {
 
 wire_struct! {
     /// The settings a consumer should act on inside a repository, together with any diagnostic raised while reading the repository layer.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsLoadAndMergeRepoResult {
         /// The merged settings document, keyed by setting name. Equals the supplied user layer when the repository declares no settings.
         "settings" => pub settings: HashMap<String, serde_json::Value>,
@@ -1558,13 +1168,7 @@ wire_struct! {
 
 wire_struct! {
     /// Selects the configuration directory whose user settings to read.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsLoadForConfigDirRequest {
         /// Copilot configuration directory to read the settings document from, taking precedence over the server's own `COPILOT_HOME` and default home. Omit it, or pass an empty string, to read the directory the server resolved for itself.
         "configDir" if is_none => pub config_dir: Option<String>,
@@ -1573,13 +1177,7 @@ wire_struct! {
 
 wire_struct! {
     /// Contents of settings.json as stored, for a caller about to rewrite it.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsLoadForEditResult {
         /// Parsed contents, present only when `status` is `ok`.
         "settings" if is_none => pub settings: Option<serde_json::Value>,
@@ -1590,13 +1188,7 @@ wire_struct! {
 
 wire_struct! {
     /// Selects the repository whose checked-in settings to read.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsLoadRepoRequest {
         /// Host home directory and hook environment to resolve the repository settings with. Omit it to use the server's home directory and startup environment.
         "context" if is_none => pub context: Option<UserSettingsHostContext>,
@@ -1608,13 +1200,7 @@ wire_struct! {
 /// Extensible [`UserSettingsLoadRepoRequest`], including inputs added after it was published.
 ///
 /// Required inputs are [`UserSettingsLoadRepoOptions::new`] arguments; optional inputs have fluent setters.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UserSettingsLoadRepoOptions {
@@ -1651,13 +1237,7 @@ impl UserSettingsLoadRepoOptions {
 
 wire_struct! {
     /// A repository's settings as stored, together with any diagnostic raised while reading them.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsLoadRepoResult {
         /// The repository's settings document, keyed by setting name, with each value carried verbatim. Null when the repository declares no settings.
         "settings" if is_none => pub settings: Option<HashMap<String, serde_json::Value>>,
@@ -1668,13 +1248,7 @@ wire_struct! {
 
 wire_struct! {
     /// Where a repository's hooks would load from once the folder is trusted.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsRepoHookSources {
         /// Absolute paths of the hook directories that hold at least one hook file: the conventional `.github/hooks` directory first, then each directory inside the repository that the repository settings list in `hookDirectories`. Empty when the repository settings set `disableAllHooks`.
         "directories" => pub directories: Vec<String>,
@@ -1687,13 +1261,7 @@ wire_struct! {
     /// A repository's settings as stored, together with any diagnostic raised while reading them.
     ///
     /// Expanded projection for the existing `Client::call` API. It includes fields added after `UserSettingsLoadRepoResult` was published.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     #[non_exhaustive]
     pub struct UserSettingsLoadRepoResultDetails {
         /// Where the repository's hooks would load from once the folder is trusted. Present only when the request sets `hookSourcesOnly`.
@@ -1707,13 +1275,7 @@ wire_struct! {
 
 wire_struct! {
     /// Selects an optional trusted-host context for settings and parser diagnostics.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsLoadWithWarningRequest {
         /// Optional host paths and hook environment. Omit to keep the server defaults.
         "context" if is_none => pub context: Option<UserSettingsHostContext>,
@@ -1722,13 +1284,7 @@ wire_struct! {
 
 wire_struct! {
     /// The user's stored settings, together with any diagnostic raised while reading them.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsLoadWithWarningResult {
         /// The stored user settings document, keyed by setting name, with each value carried verbatim. Empty when the file could not be read at all.
         "settings" => pub settings: HashMap<String, serde_json::Value>,
@@ -1739,13 +1295,7 @@ wire_struct! {
 
 wire_struct! {
     /// The managed (enterprise policy) layer and the user layer to fold together. The field names carry the layer identity: nothing about a settings object identifies which layer produced it, so a generic base/override pair would let a caller transpose them and silently resolve the governance keys in the user's favour.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsMergeManagedAndUserParams {
         /// The managed layer. Its governance keys win, and the per-entry `enabledPlugins` and `extraKnownMarketplaces` control maps are stamped back from it after the union. Omitted when the host is unmanaged.
         "managed" if is_none => pub managed: Option<serde_json::Value>,
@@ -1756,13 +1306,7 @@ wire_struct! {
 
 wire_struct! {
     /// The user layer folded over the managed layer.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsMergeManagedAndUserResult {
         /// The merged settings. An empty object when neither layer was supplied, so an unmanaged host with no user settings governs nothing.
         "settingsJson" => pub settings_json: serde_json::Value,
@@ -1771,13 +1315,7 @@ wire_struct! {
 
 wire_struct! {
     /// The user layer and the repository layer to fold together.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsMergeRepoValueParams {
         /// Root of the repository the layer was read from. When present, the repository's relative `directory` marketplaces are resolved against it before the merge.
         "repoRoot" if is_none => pub repo_root: Option<String>,
@@ -1790,13 +1328,7 @@ wire_struct! {
 
 wire_struct! {
     /// The repository layer folded into the user layer.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsMergeRepoValueResult {
         /// The merged settings, with the per-entry managed control maps re-stamped from the runtime's ambient managed policy.
         "settingsJson" => pub settings_json: serde_json::Value,
@@ -1805,13 +1337,7 @@ wire_struct! {
 
 wire_struct! {
     /// Selects the configuration directory whose settings document to clean.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsMigrateObsoleteOnDiskRequest {
         /// The configuration directory holding the settings document to clean. A host that scopes a session to its own Copilot home passes that directory here; omit it to clean the document under the home the server resolved for itself. The home directory and environment are deliberately not caller-supplied: they decide only the settings path root and the two hook-parsing flags, and those describe the process doing the reading rather than the caller.
         "configDir" if is_none => pub config_dir: Option<String>,
@@ -1820,13 +1346,7 @@ wire_struct! {
 
 wire_struct! {
     /// The outcome of the one-time obsolete-settings cleanup.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsMigrateObsoleteOnDiskResult {
         /// What the cleanup did. Only `changed` rewrote the document. The cleaned settings are not returned here: the document is written before this replies, so `user.settings.loadWithWarning` reads it authoritatively.
         #[doc(hidden)]
@@ -1836,13 +1356,7 @@ wire_struct! {
 
 wire_struct! {
     /// Selects the configuration directory to run the one-time staff log-level migration against, and supplies the caller's record of whether it has already run.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsMigrateStaffLogLevelOnceRequest {
         /// When the caller last recorded this migration, as an ISO-8601 timestamp. Supplying it lets the runtime answer `current` without re-running the evaluation.
         "cachedCompletedAt" if is_none => pub cached_completed_at: Option<String>,
@@ -1853,13 +1367,7 @@ wire_struct! {
 
 wire_struct! {
     /// The outcome of the one-time staff log-level migration.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsMigrateStaffLogLevelOnceResult {
         /// When the migration was recorded as done, as an ISO-8601 timestamp. Absent only for `ineligible`, which records nothing.
         "completedAt" if is_none => pub completed_at: Option<String>,
@@ -1872,13 +1380,7 @@ wire_struct! {
 
 wire_struct! {
     /// The outcome of the one-time staff update-channel migration.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsMigrateStaffUpdateChannelOnceResult {
         /// When the migration was recorded as done, as an ISO-8601 timestamp. Absent only for `ineligible`, which records nothing.
         "completedAt" if is_none => pub completed_at: Option<String>,
@@ -1889,13 +1391,7 @@ wire_struct! {
 
 wire_struct! {
     /// Settings object whose key names should be canonicalized.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsNormalizeRequest {
         /// Free-form settings object, possibly using legacy or snake_case key names.
         "settings" => pub settings: serde_json::Value,
@@ -1904,13 +1400,7 @@ wire_struct! {
 
 wire_struct! {
     /// Settings object with canonical key names.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsNormalizeResult {
         /// The same settings with every legacy or snake_case key renamed to its canonical spelling.
         "settings" => pub settings: serde_json::Value,
@@ -1919,13 +1409,7 @@ wire_struct! {
 
 wire_struct! {
     /// The on-disk location of the user's settings document.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsPathResult {
         /// Absolute path to the settings file this runtime reads and writes. Normally `settings.json` under the Copilot configuration directory; an extensionless legacy `settings` file is reported instead when it exists and `settings.json` does not.
         "path" => pub path: String,
@@ -1934,13 +1418,7 @@ wire_struct! {
 
 wire_struct! {
     /// The settings layer a problem was found in.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsProblemLocation {
         /// Absolute path of the file backing this layer.
         "filePath" => pub file_path: String,
@@ -1953,13 +1431,7 @@ wire_struct! {
 
 wire_struct! {
     /// One setting that will not take effect, and why.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsProblem {
         /// Coarse grouping for the problem, for a caller that presents problems in sections.
         "category" => pub category: String,
@@ -1978,13 +1450,7 @@ wire_struct! {
 
 wire_struct! {
     /// One already-loaded settings layer to diagnose.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsProblemSource {
         /// The layer's settings exactly as loaded, unnormalized. Empty when the file is missing or failed to parse.
         "config" if is_none => pub config: Option<HashMap<String, serde_json::Value>>,
@@ -2001,13 +1467,7 @@ wire_struct! {
 
 wire_struct! {
     /// The settings layers to diagnose.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsProblemsRequest {
         /// Layers to diagnose, in the precedence order the caller applies them.
         "sources" if is_none => pub sources: Option<Vec<UserSettingsProblemSource>>,
@@ -2017,13 +1477,7 @@ wire_struct! {
 /// Extensible [`UserSettingsProblemsRequest`], including inputs added after it was published.
 ///
 /// Required inputs are [`UserSettingsProblemsOptions::new`] arguments; optional inputs have fluent setters.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UserSettingsProblemsOptions {
@@ -2072,13 +1526,7 @@ impl Default for UserSettingsProblemsOptions {
 
 wire_struct! {
     /// The settings that will not take effect across the given layers.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsProblemsResult {
         /// Each setting that will not take effect, and why. Empty when every layer is healthy.
         "problems" if is_none => pub problems: Option<Vec<UserSettingsProblem>>,
@@ -2087,13 +1535,7 @@ wire_struct! {
 
 wire_struct! {
     /// Selects the configuration directory to run the one-time staff model-selection reset against, and supplies the caller's record of whether it has already run.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsResetStaffModelSelectionOnceRequest {
         /// The configuration directory, home directory and environment to resolve the settings and global-state documents from. A host that scopes a session to its own Copilot home must pass that directory here, or the reset is evaluated against the server's own home instead.
         "context" => pub context: UserSettingsHostContext,
@@ -2106,13 +1548,7 @@ wire_struct! {
 
 wire_struct! {
     /// The outcome of the one-time staff model-selection reset.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsResetStaffModelSelectionOnceResult {
         /// The cutoff this reset is gated on, as an ISO-8601 timestamp. A recorded timestamp at or after it means the reset is already done.
         "cutoff" => pub cutoff: String,
@@ -2127,13 +1563,7 @@ wire_struct! {
 
 wire_struct! {
     /// One hook to disable or re-enable.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsSetHookDisabledRequest {
         /// True adds the key to `disabledHooks`, false removes it.
         "disabled" => pub disabled: bool,
@@ -2146,13 +1576,7 @@ wire_struct! {
 
 wire_struct! {
     /// Outcome of rewriting the `disabledHooks` setting.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsSetHookDisabledResult {
         /// Why the write failed. Absent when the status is `ok`.
         "errorMessage" if is_none => pub error_message: Option<String>,
@@ -2163,13 +1587,7 @@ wire_struct! {
 
 wire_struct! {
     /// Partial user settings to write to settings.json. Each top-level key is written individually, replacing the existing value; a key whose value is null is removed.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsSetRequest {
         /// Partial user settings to write, as a free-form object keyed by setting name
         "settings" => pub settings: serde_json::Value,
@@ -2178,13 +1596,7 @@ wire_struct! {
 
 wire_struct! {
     /// Selects the configuration directory whose user settings document should be inspected for unrecognized top-level keys.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsUnknownKeysWarningRequest {
         /// The configuration directory, home directory and environment to resolve the settings document from. A host that scopes a session to its own Copilot home must pass that directory here, or the server's own home is inspected instead.
         "context" => pub context: UserSettingsHostContext,
@@ -2193,13 +1605,7 @@ wire_struct! {
 
 wire_struct! {
     /// The unrecognized top-level keys found in the user settings document, already phrased for display.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsUnknownKeysWarningResult {
         /// The warning to show the user, naming the unrecognized keys and the file they were found in. Absent when every top-level key is recognized, and also when the document is missing or could not be read, because an unknown-key list taken from a document the runtime could not load would name keys that may not be there.
         "warning" if is_none => pub warning: Option<String>,
@@ -2208,13 +1614,7 @@ wire_struct! {
 
 wire_struct! {
     /// Names the user setting to merge into, and the partial object to merge.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsUpdateRequest {
         /// Copilot configuration directory to write the settings document in, taking precedence over the server's own `COPILOT_HOME` and default home. Omit it, or pass an empty string, to use the directory the server resolved for itself.
         "configDir" if is_none => pub config_dir: Option<String>,
@@ -2231,13 +1631,7 @@ wire_struct! {
 
 wire_struct! {
     /// The stored value of the user setting after the merge.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsUpdateResult {
         /// Whether a conditional update was applied. False means its precondition did not match and value contains the unchanged stored value. Omitted for an unconditional update.
         "applied" if is_none => pub applied: Option<bool>,
@@ -2248,13 +1642,7 @@ wire_struct! {
 
 wire_struct! {
     /// A single top-level setting subtree to validate.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsValidateRequest {
         /// True to validate a removal of this key. The current settings file is not read.
         "delete" if is_none => pub delete: Option<bool>,
@@ -2268,13 +1656,7 @@ wire_struct! {
 /// Extensible [`UserSettingsValidateRequest`], including inputs added after it was published.
 ///
 /// Required inputs are [`UserSettingsValidateOptions::new`] arguments; optional inputs have fluent setters.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UserSettingsValidateOptions {
@@ -2318,13 +1700,7 @@ impl UserSettingsValidateOptions {
 
 wire_struct! {
     /// Outcome of validating one top-level setting subtree.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsValidateResult {
         /// Problems found, empty when `ok` is true.
         "issues" if is_none => pub issues: Option<Vec<UserSettingsValidationIssue>>,
@@ -2335,13 +1711,7 @@ wire_struct! {
 
 wire_struct! {
     /// A whole-file settings replacement guarded by the exact original file text.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsWriteAllIfUnchangedRequest {
         /// Optional trusted-host context that selects the settings file. Omit it to use the configured host profile.
         "context" if is_none => pub context: Option<UserSettingsHostContext>,
@@ -2354,13 +1724,7 @@ wire_struct! {
 
 wire_struct! {
     /// The whole content to store in the user settings file.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsWriteAllRequest {
         /// The settings object to store. It replaces the file's entire content, so a key absent here is removed.
         "settings" => pub settings: serde_json::Value,
@@ -2369,13 +1733,7 @@ wire_struct! {
 
 wire_struct! {
     /// A raw top-level setting edit with explicit read-failure behavior.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsWriteKeyRequest {
         /// Optional host paths and environment. Omit to use the server's settings home.
         "context" if is_none => pub context: Option<UserSettingsHostContext>,
@@ -2395,13 +1753,7 @@ wire_struct! {
 
 wire_struct! {
     /// An atomic set of top-level settings updates that preserves unrelated stored values.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsWriteKeysRequest {
         /// Host paths and environment that select the target document.
         "context" => pub context: UserSettingsHostContext,
@@ -2414,13 +1766,7 @@ wire_struct! {
 
 wire_struct! {
     /// Reports whether the atomic update succeeded or the existing document was invalid.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsWriteKeysResult {
         /// Either ok, or invalid when no safe document could be read and nothing changed.
         "status" => pub status: String,
@@ -2439,13 +1785,7 @@ wire_struct! {
 
 wire_struct! {
     /// The on-disk location of the user's settings document.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsGetPathResult {
         /// Absolute path to the settings file this runtime reads and writes. Normally `settings.json` under the Copilot configuration directory; an extensionless legacy `settings` file is reported instead when it exists and `settings.json` does not.
         "path" => pub path: String,
@@ -2454,13 +1794,7 @@ wire_struct! {
 
 wire_struct! {
     /// The unrecognized top-level keys found in the user settings document, already phrased for display.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsGetUnknownKeysWarningResult {
         /// The warning to show the user, naming the unrecognized keys and the file they were found in. Absent when every top-level key is recognized, and also when the document is missing or could not be read, because an unknown-key list taken from a document the runtime could not load would name keys that may not be there.
         "warning" if is_none => pub warning: Option<String>,
@@ -2469,13 +1803,7 @@ wire_struct! {
 
 wire_struct! {
     /// Top-level user-setting keys grouped by who may govern them.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsListGovernanceKeysResult {
         /// Top-level keys a repository may override through a Claude-compatible repository config.
         "claudeRepo" => pub claude_repo: Vec<String>,
@@ -2488,13 +1816,7 @@ wire_struct! {
 
 wire_struct! {
     /// Outcome of an atomic user or repository settings edit.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsEditResult {
         /// Changed, unchanged or invalid existing file. Rejected input, validation failures and I/O errors remain RPC errors.
         #[doc(hidden)]
@@ -2504,13 +1826,7 @@ wire_struct! {
 
 wire_struct! {
     /// The settings that will not take effect across the given layers.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsDiagnoseProblemsResult {
         /// Each setting that will not take effect, and why. Empty when every layer is healthy.
         "problems" if is_none => pub problems: Option<Vec<UserSettingsProblem>>,
@@ -2519,13 +1835,7 @@ wire_struct! {
 
 wire_struct! {
     /// The advisory repository disable list. A read failure returns no names and a diagnostic, rather than blocking a listing or mutation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct UserSettingsRepositoryDisabledNamesResult {
         /// Repository-owned names, excluding the user contribution.
         "names" => pub names: Vec<String>,
@@ -2536,13 +1846,7 @@ wire_struct! {
 
 wire_struct! {
     /// Every feature flag this runtime declares, with the shape each one was declared with.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct FeatureFlagsListMetadataResult {
         /// Declared feature flags keyed by flag name.
         #[doc(hidden)]
@@ -2552,13 +1856,7 @@ wire_struct! {
 
 wire_struct! {
     /// The verdict of the `forceLoginOrgs` enterprise sign-in pin for one credential. A managed device may pin Copilot to an approved set of GitHub organizations so a developer cannot sign in with a personal — or another enterprise's — account and escape every control that keys off the signed-in identity. A host must refuse to proceed when `allowed` is false; the remaining fields explain the refusal rather than qualifying it.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsResolveDeviceForceLoginOrgsGateResult {
         /// Whether the client may proceed. True whenever no pin is in force, so an unmanaged host is never blocked.
         "allowed" => pub allowed: bool,
@@ -2579,13 +1877,7 @@ wire_struct! {
 
 wire_struct! {
     /// Ordered managed permission verdicts and the supplied policy's fail-closed posture.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsPermissionsEvaluateResult {
         /// Managed permission policy could not be determined; every operation is denied.
         "failClosed" => pub fail_closed: bool,
@@ -2595,104 +1887,44 @@ wire_struct! {
 }
 
 /// Current retained policy event payload, or null before policy resolution.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 pub type ManagedSettingsCurrentSnapshotResult = Option<ManagedSettingsResolvedData>;
 
 /// The stored user settings document, keyed by setting name.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 pub type UserSettingsLoadForConfigDirResult = HashMap<String, serde_json::Value>;
 
 /// The normalized user settings document as JSON text.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 pub type UserSettingsLoadForConfigDirJsonResult = String;
 
 /// The effective runtime settings, keyed by setting name. Keys this runtime does not recognize are preserved rather than dropped, so a caller reading a document written by a newer runtime keeps every value.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 pub type UserSettingsBuildRuntimeResult = HashMap<String, serde_json::Value>;
 
 /// True when the replacement committed; false when the original file text no longer matches.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 pub type UserSettingsWriteAllIfUnchangedResult = bool;
 
 /// The normalized user document with trusted repository settings.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 pub type UserSettingsLoadForWorkingDirectoryResult = HashMap<String, serde_json::Value>;
 
 /// The persisted AHP environment compute identity.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 pub type UserSettingsGetOrCreateAhpEnvironmentComputeIdResult = String;
 
 /// The resolved gates, keyed by flag name.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 pub type FeatureFlagsResolveStartupGatesResult = HashMap<String, bool>;
 
 /// The resolved feature flags, keyed by flag name.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 pub type FeatureFlagsResolveResult = HashMap<String, bool>;
 
 closed_enum! {
     /// The population a feature flag is declared for, before overrides.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) enum FeatureFlagAvailability {
         /// Enabled for everyone, before any override.
         On => "on",
@@ -2717,13 +1949,7 @@ closed_enum! {
 
 closed_enum! {
     /// Administrator-configured Fusion preference, independent of execution support.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum ManagedFusionTier {
         /// Use Auto Balance to balance capability, speed, and cost.
         Standard => "standard",
@@ -2738,13 +1964,7 @@ closed_enum! {
 
 closed_enum! {
     /// How the managed model is prioritized when choosing a new session's model.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum ManagedModelDefaultMode {
         /// Prefer the managed model.
         Enforced => "enforced",
@@ -2762,13 +1982,7 @@ constant_enum! {
 
 closed_enum! {
     /// Managed-policy verdict only: deny blocks the URL, ask requires approval, allow approves under managed policy, and unmanaged leaves the normal consumer permission flow in effect. No verdict bypasses other security controls.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum ManagedPermissionVerdict {
         /// Managed policy prohibits the operation; do not offer approval.
         Deny => "deny",
@@ -2783,13 +1997,7 @@ closed_enum! {
 
 closed_enum! {
     /// Which layer disabled bypass-permissions mode. The layer matters because only a server-delivered disable is pinned to an account and can later be lifted by signing in elsewhere.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) enum ManagedSettingsBypassDisableSource {
         /// The user turned bypass mode off themselves.
         User => "user",
@@ -2802,13 +2010,7 @@ closed_enum! {
 
 closed_enum! {
     /// What the managed-policy resolution said about bypass-permissions mode. `unknown` is a third answer rather than a missing one, and the caller must send it explicitly when it has no verdict.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) enum ManagedSettingsBypassPolicyResolution {
         /// The policy resolved and does not disable bypass mode.
         Allowed => "allowed",
@@ -2821,13 +2023,7 @@ closed_enum! {
 
 closed_enum! {
     /// A channel accepted by managedSettings.compose.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum ManagedSettingsChannel {
         /// Device policy, the strongest channel.
         Device => "device",
@@ -2840,13 +2036,7 @@ closed_enum! {
 
 closed_enum! {
     /// Severity of a managed-settings validation finding.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum ManagedSettingsDiagnosticSeverity {
         /// The runtime rejects the document.
         Error => "error",
@@ -2857,13 +2047,7 @@ closed_enum! {
 
 closed_enum! {
     /// Severity of a diagnostic emitted while ingesting managed settings.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) enum ManagedSettingsLogLevel {
         /// Detail useful only when diagnosing an ingestion.
         Debug => "debug",
@@ -2878,13 +2062,7 @@ closed_enum! {
 
 closed_enum! {
     /// Which channel registered the policy helper that produced a helper layer.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) enum ManagedSettingsPolicyHelperAuthority {
         /// The helper was registered by the device (MDM or managed file) layer.
         Device => "device",
@@ -2897,13 +2075,7 @@ closed_enum! {
 
 closed_enum! {
     /// How the server layer of an ingestion was resolved.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) enum ManagedSettingsServerPolicyResolution {
         /// A live fetch succeeded.
         Live => "live",
@@ -2924,13 +2096,7 @@ closed_enum! {
 
 closed_enum! {
     /// The operation that requires a policy-helper response.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) enum ManagedSettingsPolicyHelperReason {
         /// Resolve policy for session startup.
         SessionStart => "sessionStart",
@@ -2941,13 +2107,7 @@ closed_enum! {
 
 closed_enum! {
     /// How an ingestion may use the on-disk server-policy cache.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) enum ManagedSettingsServerPolicyCacheMode {
         /// Serve a recent cache entry before a live fetch.
         PreferFresh => "preferFresh",
@@ -2962,13 +2122,7 @@ closed_enum! {
 
 closed_enum! {
     /// What the one-time staff log-level migration did.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum StaffLogLevelMigrationStatus {
         /// The account is not a staff account, so the migration does not apply and nothing was recorded.
         Ineligible => "ineligible",
@@ -2981,13 +2135,7 @@ closed_enum! {
 
 closed_enum! {
     /// What the one-time staff update-channel migration did.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum StaffUpdateChannelMigrationStatus {
         /// The account is not a staff account, so the migration does not apply and nothing was recorded.
         Ineligible => "ineligible",
@@ -3004,13 +2152,7 @@ closed_enum! {
 
 closed_enum! {
     /// What the one-time obsolete-settings cleanup did to the document.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub(crate) enum UserSettingsMigrateObsoleteOnDiskStatus {
         /// No settings document exists, so there was nothing to clean.
         Missing => "missing",

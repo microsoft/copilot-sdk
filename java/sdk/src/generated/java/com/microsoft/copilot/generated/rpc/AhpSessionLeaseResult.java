@@ -70,8 +70,7 @@ record AhpSessionLeaseResult(
          * @since 2.0.0
          */
         public AhpSessionLeaseResult build() {
-            if (generation == null) throw new IllegalStateException("Missing required property: generation");
-            return new AhpSessionLeaseResult(generation);
+            return new AhpSessionLeaseResult(WireJson.required(generation, "generation"));
         }
     }
 }

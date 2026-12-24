@@ -119,12 +119,8 @@ public record IdeConnectedInfo(
          * @since 2.0.0
          */
         public IdeConnectedInfo build() {
-            if (ideName == null) throw new IllegalStateException("Missing required property: ideName");
-            if (workspaceFolder == null) throw new IllegalStateException("Missing required property: workspaceFolder");
-            if (pid == null) throw new IllegalStateException("Missing required property: pid");
-            if (lockFilePath == null) throw new IllegalStateException("Missing required property: lockFilePath");
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-            return new IdeConnectedInfo(ideName, workspaceFolder, pid, lockFilePath, serverName);
+            return new IdeConnectedInfo(WireJson.required(ideName, "ideName"), WireJson.required(workspaceFolder, "workspaceFolder"), WireJson.required(pid, "pid"),
+                    WireJson.required(lockFilePath, "lockFilePath"), WireJson.required(serverName, "serverName"));
         }
     }
 }

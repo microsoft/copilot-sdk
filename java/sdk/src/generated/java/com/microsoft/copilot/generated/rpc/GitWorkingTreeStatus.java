@@ -91,10 +91,8 @@ record GitWorkingTreeStatus(
          * @since 2.0.0
          */
         public GitWorkingTreeStatus build() {
-            if (hasUnstagedChanges == null) throw new IllegalStateException("Missing required property: hasUnstagedChanges");
-            if (hasStagedChanges == null) throw new IllegalStateException("Missing required property: hasStagedChanges");
-            if (hasUntrackedFiles == null) throw new IllegalStateException("Missing required property: hasUntrackedFiles");
-            return new GitWorkingTreeStatus(hasUnstagedChanges, hasStagedChanges, hasUntrackedFiles);
+            return new GitWorkingTreeStatus(WireJson.required(hasUnstagedChanges, "hasUnstagedChanges"), WireJson.required(hasStagedChanges, "hasStagedChanges"),
+                    WireJson.required(hasUntrackedFiles, "hasUntrackedFiles"));
         }
     }
 }

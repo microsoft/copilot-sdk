@@ -87,11 +87,9 @@ public final class CatalogUnsafeRetrievalError extends CatalogSearchResult {
          * @since 2.0.0
          */
         public CatalogUnsafeRetrievalError build() {
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             CatalogUnsafeRetrievalError instance = new CatalogUnsafeRetrievalError();
-            instance.setReason(reason);
-            instance.setMessage(message);
+            instance.setReason(WireJson.required(reason, "reason"));
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

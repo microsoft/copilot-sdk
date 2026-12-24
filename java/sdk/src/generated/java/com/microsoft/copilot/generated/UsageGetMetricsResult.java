@@ -249,15 +249,10 @@ Null attribution preserves historical usage whose provider or model was not reco
          * @since 2.0.0
          */
         public UsageGetMetricsResult build() {
-            if (totalPremiumRequestCost == null) throw new IllegalStateException("Missing required property: totalPremiumRequestCost");
-            if (totalUserRequests == null) throw new IllegalStateException("Missing required property: totalUserRequests");
-            if (totalApiDurationMs == null) throw new IllegalStateException("Missing required property: totalApiDurationMs");
-            if (sessionStartTime == null) throw new IllegalStateException("Missing required property: sessionStartTime");
-            if (codeChanges == null) throw new IllegalStateException("Missing required property: codeChanges");
-            if (modelMetrics == null) throw new IllegalStateException("Missing required property: modelMetrics");
-            if (lastCallInputTokens == null) throw new IllegalStateException("Missing required property: lastCallInputTokens");
-            if (lastCallOutputTokens == null) throw new IllegalStateException("Missing required property: lastCallOutputTokens");
-            return new UsageGetMetricsResult(aiCreditsStatus, totalPremiumRequestCost, totalUserRequests, totalNanoAiu, tokenDetails, totalApiDurationMs, sessionStartTime, codeChanges, modelMetrics, providerModelMetrics, agentMetrics, currentModel, lastCallInputTokens, lastCallOutputTokens);
+            return new UsageGetMetricsResult(aiCreditsStatus, WireJson.required(totalPremiumRequestCost, "totalPremiumRequestCost"), WireJson.required(totalUserRequests, "totalUserRequests"),
+                    totalNanoAiu, tokenDetails, WireJson.required(totalApiDurationMs, "totalApiDurationMs"), WireJson.required(sessionStartTime, "sessionStartTime"),
+                    WireJson.required(codeChanges, "codeChanges"), WireJson.required(modelMetrics, "modelMetrics"), providerModelMetrics, agentMetrics, currentModel,
+                    WireJson.required(lastCallInputTokens, "lastCallInputTokens"), WireJson.required(lastCallOutputTokens, "lastCallOutputTokens"));
         }
     }
 }

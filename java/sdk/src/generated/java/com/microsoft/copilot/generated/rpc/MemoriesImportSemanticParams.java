@@ -126,11 +126,9 @@ record MemoriesImportSemanticParams(
          * @since 2.0.0
          */
         public MemoriesImportSemanticParams build() {
-            if (jsonl == null) throw new IllegalStateException("Missing required property: jsonl");
-            if (workingDirectory == null) throw new IllegalStateException("Missing required property: workingDirectory");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence0 && settings == null) $explicitNulls.add("settings");
-            return new MemoriesImportSemanticParams(settings, jsonl, workingDirectory, dryRun, onConflict, $explicitNulls);
+            return new MemoriesImportSemanticParams(settings, WireJson.required(jsonl, "jsonl"), WireJson.required(workingDirectory, "workingDirectory"), dryRun, onConflict, $explicitNulls);
         }
     }
 

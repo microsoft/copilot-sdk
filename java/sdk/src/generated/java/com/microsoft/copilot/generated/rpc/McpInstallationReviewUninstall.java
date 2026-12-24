@@ -166,15 +166,9 @@ public record McpInstallationReviewUninstall(
          * @since 2.0.0
          */
         public McpInstallationReviewUninstall build() {
-            if (installationId == null) throw new IllegalStateException("Missing required property: installationId");
-            if (identity == null) throw new IllegalStateException("Missing required property: identity");
-            if (provenance == null) throw new IllegalStateException("Missing required property: provenance");
-            if (target == null) throw new IllegalStateException("Missing required property: target");
-            if (policy == null) throw new IllegalStateException("Missing required property: policy");
-            if (restoresPreviousConfiguration == null) throw new IllegalStateException("Missing required property: restoresPreviousConfiguration");
-            if (ownedSecretCount == null) throw new IllegalStateException("Missing required property: ownedSecretCount");
-            if (preservesSharedAuthentication == null) throw new IllegalStateException("Missing required property: preservesSharedAuthentication");
-            return new McpInstallationReviewUninstall(installationId, identity, provenance, target, policy, restoresPreviousConfiguration, ownedSecretCount, preservesSharedAuthentication, "uninstall");
+            return new McpInstallationReviewUninstall(WireJson.required(installationId, "installationId"), WireJson.required(identity, "identity"), WireJson.required(provenance, "provenance"),
+                    WireJson.required(target, "target"), WireJson.required(policy, "policy"), WireJson.required(restoresPreviousConfiguration, "restoresPreviousConfiguration"),
+                    WireJson.required(ownedSecretCount, "ownedSecretCount"), WireJson.required(preservesSharedAuthentication, "preservesSharedAuthentication"), "uninstall");
         }
     }
 }

@@ -100,8 +100,7 @@ record GitHubReleaseLookupResult(
          * @since 2.0.0
          */
         public GitHubReleaseLookupResult build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            return new GitHubReleaseLookupResult(kind, releaseJson, message);
+            return new GitHubReleaseLookupResult(WireJson.required(kind, "kind"), releaseJson, message);
         }
     }
 }

@@ -95,8 +95,7 @@ class RuntimeLifecycleBlocker:
         result["requirement"] = from_str(self.requirement)
         result["system"] = from_str(self.system)
         result["timing"] = to_class(RuntimeLifecycleBlockerTiming, self.timing)
-        if self.operation_disposition is not None:
-            result["operationDisposition"] = from_union([from_none, lambda x: to_enum(RuntimeLifecycleDisposition, x)], self.operation_disposition)
+        _put_optional(result, "operationDisposition", self.operation_disposition, lambda x: to_enum(RuntimeLifecycleDisposition, x))
         return result
 # Experimental: this type is part of an experimental API and may change or be removed.
 @dataclass
@@ -185,10 +184,8 @@ class RuntimeLifecycleProgressStateData:
         result["sessionId"] = from_str(self.session_id)
         result["timing"] = to_class(RuntimeLifecycleProgressTiming, self.timing)
         _put_optional(result, "agentId", self.agent_id, from_str)
-        if self.disposition is not None:
-            result["disposition"] = from_union([from_none, lambda x: to_enum(RuntimeLifecycleDisposition, x)], self.disposition)
-        if self.origin is not None:
-            result["origin"] = from_union([from_none, lambda x: to_class(RuntimeLifecycleProgressOrigin, x)], self.origin)
+        _put_optional(result, "disposition", self.disposition, lambda x: to_enum(RuntimeLifecycleDisposition, x))
+        _put_optional(result, "origin", self.origin, lambda x: to_class(RuntimeLifecycleProgressOrigin, x))
         return result
 # Experimental: this type is part of an experimental API and may change or be removed.
 @dataclass
@@ -249,8 +246,7 @@ class RuntimeLifecycleOperation:
         result["step"] = from_str(self.step)
         result["timing"] = to_class(RuntimeLifecycleOperationTiming, self.timing)
         result["trigger"] = from_str(self.trigger)
-        if self.disposition is not None:
-            result["disposition"] = from_union([from_none, lambda x: to_enum(RuntimeLifecycleDisposition, x)], self.disposition)
+        _put_optional(result, "disposition", self.disposition, lambda x: to_enum(RuntimeLifecycleDisposition, x))
         return result
 # Experimental: this type is part of an experimental API and may change or be removed.
 @dataclass

@@ -95,10 +95,7 @@ public record AgentsValidateSpawnAgentNameParams(
          * @since 2.0.0
          */
         public AgentsValidateSpawnAgentNameParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (customAgents == null) throw new IllegalStateException("Missing required property: customAgents");
-            if (builtinNames == null) throw new IllegalStateException("Missing required property: builtinNames");
-            return new AgentsValidateSpawnAgentNameParams(name, customAgents, builtinNames);
+            return new AgentsValidateSpawnAgentNameParams(WireJson.required(name, "name"), WireJson.required(customAgents, "customAgents"), WireJson.required(builtinNames, "builtinNames"));
         }
     }
 }

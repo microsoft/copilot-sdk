@@ -70,8 +70,7 @@ record SessionViewReleaseResult(
          * @since 2.0.0
          */
         public SessionViewReleaseResult build() {
-            if (released == null) throw new IllegalStateException("Missing required property: released");
-            return new SessionViewReleaseResult(released);
+            return new SessionViewReleaseResult(WireJson.required(released, "released"));
         }
     }
 }

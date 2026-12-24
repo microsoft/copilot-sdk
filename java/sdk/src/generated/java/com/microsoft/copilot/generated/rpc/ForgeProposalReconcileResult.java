@@ -66,8 +66,7 @@ record ForgeProposalReconcileResult(
          * @since 2.0.0
          */
         public ForgeProposalReconcileResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: proposal");
-            return new ForgeProposalReconcileResult(proposal);
+            return new ForgeProposalReconcileResult(WireJson.required(proposal, "proposal", $presence0));
         }
     }
 }

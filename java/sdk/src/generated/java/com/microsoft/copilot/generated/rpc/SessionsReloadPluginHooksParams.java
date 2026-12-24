@@ -80,8 +80,7 @@ public record SessionsReloadPluginHooksParams(
          * @since 2.0.0
          */
         public SessionsReloadPluginHooksParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new SessionsReloadPluginHooksParams(sessionId, deferRepoHooks);
+            return new SessionsReloadPluginHooksParams(WireJson.required(sessionId, "sessionId"), deferRepoHooks);
         }
     }
 }

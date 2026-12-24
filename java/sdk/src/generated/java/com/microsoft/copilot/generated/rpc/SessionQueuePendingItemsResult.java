@@ -109,9 +109,7 @@ public record SessionQueuePendingItemsResult(
          * @since 2.0.0
          */
         public SessionQueuePendingItemsResult build() {
-            if (items == null) throw new IllegalStateException("Missing required property: items");
-            if (steeringMessages == null) throw new IllegalStateException("Missing required property: steeringMessages");
-            return new SessionQueuePendingItemsResult(items, steeringMessages, inFlightSteeringCount, withdrawableTurnMessageId);
+            return new SessionQueuePendingItemsResult(WireJson.required(items, "items"), WireJson.required(steeringMessages, "steeringMessages"), inFlightSteeringCount, withdrawableTurnMessageId);
         }
     }
 }

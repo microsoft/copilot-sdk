@@ -106,11 +106,8 @@ record SkillResourceDiscoverResult(
          * @since 2.0.0
          */
         public SkillResourceDiscoverResult build() {
-            if (skills == null) throw new IllegalStateException("Missing required property: skills");
-            if (warnings == null) throw new IllegalStateException("Missing required property: warnings");
-            if (sourceWarnings == null) throw new IllegalStateException("Missing required property: sourceWarnings");
-            if (errors == null) throw new IllegalStateException("Missing required property: errors");
-            return new SkillResourceDiscoverResult(skills, warnings, sourceWarnings, errors);
+            return new SkillResourceDiscoverResult(WireJson.required(skills, "skills"), WireJson.required(warnings, "warnings"), WireJson.required(sourceWarnings, "sourceWarnings"),
+                    WireJson.required(errors, "errors"));
         }
     }
 }

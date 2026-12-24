@@ -100,10 +100,8 @@ record RuntimeLifecycleOperationTiming(
          * @since 2.0.0
          */
         public RuntimeLifecycleOperationTiming build() {
-            if (startedAt == null) throw new IllegalStateException("Missing required property: startedAt");
-            if (phaseStartedAt == null) throw new IllegalStateException("Missing required property: phaseStartedAt");
-            if (transitionedAt == null) throw new IllegalStateException("Missing required property: transitionedAt");
-            return new RuntimeLifecycleOperationTiming(startedAt, phaseStartedAt, transitionedAt);
+            return new RuntimeLifecycleOperationTiming(WireJson.required(startedAt, "startedAt"), WireJson.required(phaseStartedAt, "phaseStartedAt"),
+                    WireJson.required(transitionedAt, "transitionedAt"));
         }
     }
 }

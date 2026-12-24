@@ -94,9 +94,7 @@ public record SessionSandboxGetEnforcementStatusResult(
          * @since 2.0.0
          */
         public SessionSandboxGetEnforcementStatusResult build() {
-            if (required == null) throw new IllegalStateException("Missing required property: required");
-            if (blocked == null) throw new IllegalStateException("Missing required property: blocked");
-            return new SessionSandboxGetEnforcementStatusResult(required, blocked, reason);
+            return new SessionSandboxGetEnforcementStatusResult(WireJson.required(required, "required"), WireJson.required(blocked, "blocked"), reason);
         }
     }
 }

@@ -99,8 +99,7 @@ public record SessionWorkspacesCreateDirectoryParams(
          * @since 2.0.0
          */
         public SessionWorkspacesCreateDirectoryParams build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            return new SessionWorkspacesCreateDirectoryParams(sessionId, path, recursive);
+            return new SessionWorkspacesCreateDirectoryParams(sessionId, WireJson.required(path, "path"), recursive);
         }
     }
 }

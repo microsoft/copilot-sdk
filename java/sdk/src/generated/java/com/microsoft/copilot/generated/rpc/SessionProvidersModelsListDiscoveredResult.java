@@ -70,8 +70,7 @@ public record SessionProvidersModelsListDiscoveredResult(
          * @since 2.0.0
          */
         public SessionProvidersModelsListDiscoveredResult build() {
-            if (selectionIds == null) throw new IllegalStateException("Missing required property: selectionIds");
-            return new SessionProvidersModelsListDiscoveredResult(selectionIds);
+            return new SessionProvidersModelsListDiscoveredResult(WireJson.required(selectionIds, "selectionIds"));
         }
     }
 }

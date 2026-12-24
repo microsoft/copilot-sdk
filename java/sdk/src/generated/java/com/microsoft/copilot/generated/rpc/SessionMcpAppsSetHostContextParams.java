@@ -84,8 +84,7 @@ public record SessionMcpAppsSetHostContextParams(
          * @since 2.0.0
          */
         public SessionMcpAppsSetHostContextParams build() {
-            if (context == null) throw new IllegalStateException("Missing required property: context");
-            return new SessionMcpAppsSetHostContextParams(sessionId, context);
+            return new SessionMcpAppsSetHostContextParams(sessionId, WireJson.required(context, "context"));
         }
     }
 }

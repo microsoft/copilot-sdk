@@ -130,10 +130,7 @@ public record DecisionsAskResult(
          * @since 2.0.0
          */
         public DecisionsAskResult build() {
-            if (model == null) throw new IllegalStateException("Missing required property: model");
-            if (answers == null) throw new IllegalStateException("Missing required property: answers");
-            if (latencyMs == null) throw new IllegalStateException("Missing required property: latencyMs");
-            return new DecisionsAskResult(model, upstreamModel, answers, usage, latencyMs);
+            return new DecisionsAskResult(WireJson.required(model, "model"), upstreamModel, WireJson.required(answers, "answers"), usage, WireJson.required(latencyMs, "latencyMs"));
         }
     }
 }

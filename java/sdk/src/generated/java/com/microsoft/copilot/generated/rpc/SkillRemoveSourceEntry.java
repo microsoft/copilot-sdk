@@ -91,10 +91,7 @@ public record SkillRemoveSourceEntry(
          * @since 2.0.0
          */
         public SkillRemoveSourceEntry build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (baseDir == null) throw new IllegalStateException("Missing required property: baseDir");
-            return new SkillRemoveSourceEntry(name, source, baseDir);
+            return new SkillRemoveSourceEntry(WireJson.required(name, "name"), WireJson.required(source, "source"), WireJson.required(baseDir, "baseDir"));
         }
     }
 }

@@ -90,9 +90,7 @@ public final class SessionModeChangedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionModeChangedEventData build() {
-                if (previousMode == null) throw new IllegalStateException("Missing required property: previousMode");
-                if (newMode == null) throw new IllegalStateException("Missing required property: newMode");
-                return new SessionModeChangedEventData(previousMode, newMode);
+                return new SessionModeChangedEventData(WireJson.required(previousMode, "previousMode"), WireJson.required(newMode, "newMode"));
             }
         }
     }

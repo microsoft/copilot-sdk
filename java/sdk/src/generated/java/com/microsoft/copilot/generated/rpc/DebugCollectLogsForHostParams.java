@@ -146,9 +146,8 @@ record DebugCollectLogsForHostParams(
          * @since 2.0.0
          */
         public DebugCollectLogsForHostParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (destination == null) throw new IllegalStateException("Missing required property: destination");
-            return new DebugCollectLogsForHostParams(sessionId, destination, include, additionalEntries, environment, additionalEnvironments);
+            return new DebugCollectLogsForHostParams(WireJson.required(sessionId, "sessionId"), WireJson.required(destination, "destination"), include, additionalEntries, environment,
+                    additionalEnvironments);
         }
     }
 }

@@ -77,8 +77,7 @@ record ManagedSettingsIngestAndRetainResult(
          * @since 2.0.0
          */
         public ManagedSettingsIngestAndRetainResult build() {
-            if (ingestion == null) throw new IllegalStateException("Missing required property: ingestion");
-            return new ManagedSettingsIngestAndRetainResult(ingestion, retentionError);
+            return new ManagedSettingsIngestAndRetainResult(WireJson.required(ingestion, "ingestion"), retentionError);
         }
     }
 }

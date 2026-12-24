@@ -99,9 +99,7 @@ record SessionHistoryGetChatMessagesParams(
          * @since 2.0.0
          */
         public SessionHistoryGetChatMessagesParams build() {
-            if (outputDir == null) throw new IllegalStateException("Missing required property: outputDir");
-            if (pathSeparator == null) throw new IllegalStateException("Missing required property: pathSeparator");
-            return new SessionHistoryGetChatMessagesParams(sessionId, outputDir, pathSeparator);
+            return new SessionHistoryGetChatMessagesParams(sessionId, WireJson.required(outputDir, "outputDir"), WireJson.required(pathSeparator, "pathSeparator"));
         }
     }
 }

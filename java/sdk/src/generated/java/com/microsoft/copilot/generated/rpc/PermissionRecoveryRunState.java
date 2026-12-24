@@ -130,10 +130,8 @@ public record PermissionRecoveryRunState(
          * @since 2.0.0
          */
         public PermissionRecoveryRunState build() {
-            if (consecutiveBlockedEpisodes == null) throw new IllegalStateException("Missing required property: consecutiveBlockedEpisodes");
-            if (totalDenialDispositions == null) throw new IllegalStateException("Missing required property: totalDenialDispositions");
-            if (terminalOutcomeClaimed == null) throw new IllegalStateException("Missing required property: terminalOutcomeClaimed");
-            return new PermissionRecoveryRunState(consecutiveBlockedEpisodes, permissionRecoveryTerminalClaimed, recentOutcomes, totalDenialDispositions, terminalOutcomeClaimed);
+            return new PermissionRecoveryRunState(WireJson.required(consecutiveBlockedEpisodes, "consecutiveBlockedEpisodes"), permissionRecoveryTerminalClaimed, recentOutcomes,
+                    WireJson.required(totalDenialDispositions, "totalDenialDispositions"), WireJson.required(terminalOutcomeClaimed, "terminalOutcomeClaimed"));
         }
     }
 }

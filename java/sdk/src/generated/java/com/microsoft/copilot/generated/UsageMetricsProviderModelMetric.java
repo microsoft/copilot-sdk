@@ -111,10 +111,8 @@ public record UsageMetricsProviderModelMetric(
          * @since 2.0.0
          */
         public UsageMetricsProviderModelMetric build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: provider");
-            if (!$presence1) throw new IllegalStateException("Missing required property: modelId");
-            if (metrics == null) throw new IllegalStateException("Missing required property: metrics");
-            return new UsageMetricsProviderModelMetric(provider, modelId, modelDisplayName, metrics);
+            return new UsageMetricsProviderModelMetric(WireJson.required(provider, "provider", $presence0), WireJson.required(modelId, "modelId", $presence1), modelDisplayName,
+                    WireJson.required(metrics, "metrics"));
         }
     }
 }

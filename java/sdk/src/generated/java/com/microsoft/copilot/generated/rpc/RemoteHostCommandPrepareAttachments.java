@@ -69,9 +69,8 @@ final class RemoteHostCommandPrepareAttachments extends RemoteHostCommand {
          * @since 2.0.0
          */
         public RemoteHostCommandPrepareAttachments build() {
-            if (attachments == null) throw new IllegalStateException("Missing required property: attachments");
             RemoteHostCommandPrepareAttachments instance = new RemoteHostCommandPrepareAttachments();
-            instance.setAttachments(attachments);
+            instance.setAttachments(WireJson.required(attachments, "attachments"));
             return instance;
         }
     }

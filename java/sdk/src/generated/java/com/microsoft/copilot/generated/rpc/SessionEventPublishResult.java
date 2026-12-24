@@ -63,8 +63,7 @@ record SessionEventPublishResult(
          * @since 2.0.0
          */
         public SessionEventPublishResult build() {
-            if (eventId == null) throw new IllegalStateException("Missing required property: eventId");
-            return new SessionEventPublishResult(eventId);
+            return new SessionEventPublishResult(WireJson.required(eventId, "eventId"));
         }
     }
 }

@@ -91,10 +91,7 @@ public record LocalModelSource(
          * @since 2.0.0
          */
         public LocalModelSource build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (label == null) throw new IllegalStateException("Missing required property: label");
-            if (ordering == null) throw new IllegalStateException("Missing required property: ordering");
-            return new LocalModelSource(id, label, ordering);
+            return new LocalModelSource(WireJson.required(id, "id"), WireJson.required(label, "label"), WireJson.required(ordering, "ordering"));
         }
     }
 }

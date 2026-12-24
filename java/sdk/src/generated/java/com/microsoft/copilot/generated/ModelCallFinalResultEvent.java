@@ -104,9 +104,7 @@ public final class ModelCallFinalResultEvent extends SessionEvent {
              * @since 2.0.0
              */
             public ModelCallFinalResultEventData build() {
-                if (model == null) throw new IllegalStateException("Missing required property: model");
-                if (result == null) throw new IllegalStateException("Missing required property: result");
-                return new ModelCallFinalResultEventData(model, isByok, result);
+                return new ModelCallFinalResultEventData(WireJson.required(model, "model"), isByok, WireJson.required(result, "result"));
             }
         }
     }

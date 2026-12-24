@@ -114,12 +114,10 @@ record GitCreateWorktreeParams(
          * @since 2.0.0
          */
         public GitCreateWorktreeParams build() {
-            if (gitRoot == null) throw new IllegalStateException("Missing required property: gitRoot");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && baseRef == null) $explicitNulls.add("baseRef");
             if ($presence3 && pathTemplate == null) $explicitNulls.add("pathTemplate");
-            return new GitCreateWorktreeParams(gitRoot, name, baseRef, pathTemplate, $explicitNulls);
+            return new GitCreateWorktreeParams(WireJson.required(gitRoot, "gitRoot"), WireJson.required(name, "name"), baseRef, pathTemplate, $explicitNulls);
         }
     }
 

@@ -77,9 +77,7 @@ public record UIPendingPlanApproval(
          * @since 2.0.0
          */
         public UIPendingPlanApproval build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (request == null) throw new IllegalStateException("Missing required property: request");
-            return new UIPendingPlanApproval(requestId, request);
+            return new UIPendingPlanApproval(WireJson.required(requestId, "requestId"), WireJson.required(request, "request"));
         }
     }
 }

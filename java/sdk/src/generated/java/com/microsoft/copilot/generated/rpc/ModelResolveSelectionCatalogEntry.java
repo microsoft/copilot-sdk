@@ -194,10 +194,10 @@ record ModelResolveSelectionCatalogEntry(
          * @since 2.0.0
          */
         public ModelResolveSelectionCatalogEntry build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && provider == null) $explicitNulls.add("provider");
-            return new ModelResolveSelectionCatalogEntry(id, name, modelProviderId, provider, preview, billing, policy, issues, modelPickerEnabled, customModel, $explicitNulls);
+            return new ModelResolveSelectionCatalogEntry(WireJson.required(id, "id"), name, modelProviderId, provider, preview, billing, policy, issues, modelPickerEnabled, customModel,
+                    $explicitNulls);
         }
     }
 

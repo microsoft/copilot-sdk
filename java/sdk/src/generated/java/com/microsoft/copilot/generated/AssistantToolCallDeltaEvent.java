@@ -135,9 +135,7 @@ public final class AssistantToolCallDeltaEvent extends SessionEvent {
              * @since 2.0.0
              */
             public AssistantToolCallDeltaEventData build() {
-                if (toolCallId == null) throw new IllegalStateException("Missing required property: toolCallId");
-                if (inputDelta == null) throw new IllegalStateException("Missing required property: inputDelta");
-                return new AssistantToolCallDeltaEventData(toolCallId, toolName, toolType, inputDelta, fusion);
+                return new AssistantToolCallDeltaEventData(WireJson.required(toolCallId, "toolCallId"), toolName, toolType, WireJson.required(inputDelta, "inputDelta"), fusion);
             }
         }
     }

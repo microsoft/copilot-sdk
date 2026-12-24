@@ -94,9 +94,7 @@ public record SessionMetadataActivityResult(
          * @since 2.0.0
          */
         public SessionMetadataActivityResult build() {
-            if (abortable == null) throw new IllegalStateException("Missing required property: abortable");
-            if (hasActiveWork == null) throw new IllegalStateException("Missing required property: hasActiveWork");
-            return new SessionMetadataActivityResult(abortable, hasActiveWork, needsCompute);
+            return new SessionMetadataActivityResult(WireJson.required(abortable, "abortable"), WireJson.required(hasActiveWork, "hasActiveWork"), needsCompute);
         }
     }
 }

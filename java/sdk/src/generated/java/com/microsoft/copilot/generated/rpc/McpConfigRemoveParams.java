@@ -80,8 +80,7 @@ public record McpConfigRemoveParams(
          * @since 2.0.0
          */
         public McpConfigRemoveParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new McpConfigRemoveParams(name, authClientIdMetadataUrl);
+            return new McpConfigRemoveParams(WireJson.required(name, "name"), authClientIdMetadataUrl);
         }
     }
 }

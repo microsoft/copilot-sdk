@@ -84,8 +84,7 @@ record SessionConnectorsGitHubCliAuthorizationBeginParams(
          * @since 2.0.0
          */
         public SessionConnectorsGitHubCliAuthorizationBeginParams build() {
-            if (selectionId == null) throw new IllegalStateException("Missing required property: selectionId");
-            return new SessionConnectorsGitHubCliAuthorizationBeginParams(sessionId, selectionId);
+            return new SessionConnectorsGitHubCliAuthorizationBeginParams(sessionId, WireJson.required(selectionId, "selectionId"));
         }
     }
 }

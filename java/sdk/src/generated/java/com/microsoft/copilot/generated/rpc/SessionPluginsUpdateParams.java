@@ -80,8 +80,7 @@ public record SessionPluginsUpdateParams(
          * @since 2.0.0
          */
         public SessionPluginsUpdateParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new SessionPluginsUpdateParams(sessionId, name);
+            return new SessionPluginsUpdateParams(sessionId, WireJson.required(name, "name"));
         }
     }
 }

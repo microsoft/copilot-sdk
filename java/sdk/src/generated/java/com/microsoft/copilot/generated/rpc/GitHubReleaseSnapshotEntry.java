@@ -116,11 +116,8 @@ record GitHubReleaseSnapshotEntry(
          * @since 2.0.0
          */
         public GitHubReleaseSnapshotEntry build() {
-            if (tagName == null) throw new IllegalStateException("Missing required property: tag_name");
-            if (prerelease == null) throw new IllegalStateException("Missing required property: prerelease");
-            if (draft == null) throw new IllegalStateException("Missing required property: draft");
-            if (assets == null) throw new IllegalStateException("Missing required property: assets");
-            return new GitHubReleaseSnapshotEntry(tagName, prerelease, draft, assets);
+            return new GitHubReleaseSnapshotEntry(WireJson.required(tagName, "tag_name"), WireJson.required(prerelease, "prerelease"), WireJson.required(draft, "draft"),
+                    WireJson.required(assets, "assets"));
         }
     }
 }

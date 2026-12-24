@@ -131,10 +131,7 @@ record HostSessionCreateCallback(
          * @since 2.0.0
          */
         public HostSessionCreateCallback build() {
-            if (hostId == null) throw new IllegalStateException("Missing required property: hostId");
-            if (handoffId == null) throw new IllegalStateException("Missing required property: handoffId");
-            if (config == null) throw new IllegalStateException("Missing required property: config");
-            return new HostSessionCreateCallback(authentication, hostId, handoffId, resume, config);
+            return new HostSessionCreateCallback(authentication, WireJson.required(hostId, "hostId"), WireJson.required(handoffId, "handoffId"), resume, WireJson.required(config, "config"));
         }
     }
 }

@@ -167,15 +167,9 @@ only when the caller requires `mcp-configured-remote-installation`. */
          * @since 2.0.0
          */
         public McpPrepareInstallParams build() {
-            if (contract == null) throw new IllegalStateException("Missing required property: contract");
-            if (planHandle == null) throw new IllegalStateException("Missing required property: planHandle");
-            if (choiceId == null) throw new IllegalStateException("Missing required property: choiceId");
-            if (policySessionId == null) throw new IllegalStateException("Missing required property: policySessionId");
-            if (inputs == null) throw new IllegalStateException("Missing required property: inputs");
-            if (secrets == null) throw new IllegalStateException("Missing required property: secrets");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (secretStorage == null) throw new IllegalStateException("Missing required property: secretStorage");
-            return new McpPrepareInstallParams(contract, planHandle, choiceId, policySessionId, inputs, secrets, source, secretStorage);
+            return new McpPrepareInstallParams(WireJson.required(contract, "contract"), WireJson.required(planHandle, "planHandle"), WireJson.required(choiceId, "choiceId"),
+                    WireJson.required(policySessionId, "policySessionId"), WireJson.required(inputs, "inputs"), WireJson.required(secrets, "secrets"), WireJson.required(source, "source"),
+                    WireJson.required(secretStorage, "secretStorage"));
         }
     }
 }

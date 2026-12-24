@@ -115,11 +115,8 @@ public record ModelProviderAutomaticDiscoveryPolicy(
          * @since 2.0.0
          */
         public ModelProviderAutomaticDiscoveryPolicy build() {
-            if (mode == null) throw new IllegalStateException("Missing required property: mode");
-            if (networkScope == null) throw new IllegalStateException("Missing required property: networkScope");
-            if (requiresInput == null) throw new IllegalStateException("Missing required property: requiresInput");
-            if (requiresTrust == null) throw new IllegalStateException("Missing required property: requiresTrust");
-            return new ModelProviderAutomaticDiscoveryPolicy(mode, networkScope, requiresInput, requiresTrust);
+            return new ModelProviderAutomaticDiscoveryPolicy(WireJson.required(mode, "mode"), WireJson.required(networkScope, "networkScope"), WireJson.required(requiresInput, "requiresInput"),
+                    WireJson.required(requiresTrust, "requiresTrust"));
         }
     }
 }

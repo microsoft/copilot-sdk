@@ -119,11 +119,8 @@ public record IdeSelection(
          * @since 2.0.0
          */
         public IdeSelection build() {
-            if (text == null) throw new IllegalStateException("Missing required property: text");
-            if (filePath == null) throw new IllegalStateException("Missing required property: filePath");
-            if (fileUrl == null) throw new IllegalStateException("Missing required property: fileUrl");
-            if (selection == null) throw new IllegalStateException("Missing required property: selection");
-            return new IdeSelection(text, filePath, fileUrl, selection, current);
+            return new IdeSelection(WireJson.required(text, "text"), WireJson.required(filePath, "filePath"), WireJson.required(fileUrl, "fileUrl"), WireJson.required(selection, "selection"),
+                    current);
         }
     }
 }

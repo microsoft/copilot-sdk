@@ -82,9 +82,7 @@ public record McpServerCardEmbedded(
          * @since 2.0.0
          */
         public McpServerCardEmbedded build() {
-            if (mediaType == null) throw new IllegalStateException("Missing required property: mediaType");
-            if (data == null) throw new IllegalStateException("Missing required property: data");
-            return new McpServerCardEmbedded("embedded", mediaType, data);
+            return new McpServerCardEmbedded("embedded", WireJson.required(mediaType, "mediaType"), WireJson.required(data, "data"));
         }
     }
 }

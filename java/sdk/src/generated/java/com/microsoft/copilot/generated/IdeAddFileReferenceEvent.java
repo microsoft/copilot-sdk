@@ -76,8 +76,7 @@ public final class IdeAddFileReferenceEvent extends SessionEvent {
              * @since 2.0.0
              */
             public IdeAddFileReferenceEventData build() {
-                if (reference == null) throw new IllegalStateException("Missing required property: reference");
-                return new IdeAddFileReferenceEventData(reference);
+                return new IdeAddFileReferenceEventData(WireJson.required(reference, "reference"));
             }
         }
     }

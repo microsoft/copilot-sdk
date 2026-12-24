@@ -149,14 +149,9 @@ public record McpHostState(
          * @since 2.0.0
          */
         public McpHostState build() {
-            if (mcp3pEnabled == null) throw new IllegalStateException("Missing required property: mcp3pEnabled");
-            if (disabledServers == null) throw new IllegalStateException("Missing required property: disabledServers");
-            if (filteredServers == null) throw new IllegalStateException("Missing required property: filteredServers");
-            if (clients == null) throw new IllegalStateException("Missing required property: clients");
-            if (pendingConnections == null) throw new IllegalStateException("Missing required property: pendingConnections");
-            if (failedServers == null) throw new IllegalStateException("Missing required property: failedServers");
-            if (needsAuthServers == null) throw new IllegalStateException("Missing required property: needsAuthServers");
-            return new McpHostState(mcp3pEnabled, disabledServers, filteredServers, clients, pendingConnections, failedServers, needsAuthServers);
+            return new McpHostState(WireJson.required(mcp3pEnabled, "mcp3pEnabled"), WireJson.required(disabledServers, "disabledServers"), WireJson.required(filteredServers, "filteredServers"),
+                    WireJson.required(clients, "clients"), WireJson.required(pendingConnections, "pendingConnections"), WireJson.required(failedServers, "failedServers"),
+                    WireJson.required(needsAuthServers, "needsAuthServers"));
         }
     }
 }

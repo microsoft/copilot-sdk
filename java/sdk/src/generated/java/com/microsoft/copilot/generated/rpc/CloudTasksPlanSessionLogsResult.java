@@ -137,13 +137,11 @@ record CloudTasksPlanSessionLogsResult(
          * @since 2.0.0
          */
         public CloudTasksPlanSessionLogsResult build() {
-            if (found == null) throw new IllegalStateException("Missing required property: found");
-            if (sessionIds == null) throw new IllegalStateException("Missing required property: sessionIds");
-            if (sessionLogs == null) throw new IllegalStateException("Missing required property: sessionLogs");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && sessionName == null) $explicitNulls.add("sessionName");
             if ($presence4 && debugMessage == null) $explicitNulls.add("debugMessage");
-            return new CloudTasksPlanSessionLogsResult(found, sessionIds, sessionName, sessionLogs, debugMessage, $explicitNulls);
+            return new CloudTasksPlanSessionLogsResult(WireJson.required(found, "found"), WireJson.required(sessionIds, "sessionIds"), sessionName, WireJson.required(sessionLogs, "sessionLogs"),
+                    debugMessage, $explicitNulls);
         }
     }
 

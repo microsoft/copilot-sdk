@@ -70,8 +70,7 @@ record McpRegistryRequestIdResult(
          * @since 2.0.0
          */
         public McpRegistryRequestIdResult build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            return new McpRegistryRequestIdResult(requestId);
+            return new McpRegistryRequestIdResult(WireJson.required(requestId, "requestId"));
         }
     }
 }

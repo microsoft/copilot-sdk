@@ -90,9 +90,7 @@ public final class McpOauthCompletedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public McpOauthCompletedEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                if (outcome == null) throw new IllegalStateException("Missing required property: outcome");
-                return new McpOauthCompletedEventData(requestId, outcome);
+                return new McpOauthCompletedEventData(WireJson.required(requestId, "requestId"), WireJson.required(outcome, "outcome"));
             }
         }
     }

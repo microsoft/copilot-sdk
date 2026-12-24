@@ -81,10 +81,9 @@ public record ManagedPermissionsContext(
          * @since 2.0.0
          */
         public ManagedPermissionsContext build() {
-            if (failClosed == null) throw new IllegalStateException("Missing required property: failClosed");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence0 && permissions == null) $explicitNulls.add("permissions");
-            return new ManagedPermissionsContext(permissions, failClosed, $explicitNulls);
+            return new ManagedPermissionsContext(permissions, WireJson.required(failClosed, "failClosed"), $explicitNulls);
         }
     }
 

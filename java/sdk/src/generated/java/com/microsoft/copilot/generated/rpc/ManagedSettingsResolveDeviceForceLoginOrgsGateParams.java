@@ -101,10 +101,9 @@ record ManagedSettingsResolveDeviceForceLoginOrgsGateParams(
          * @since 2.0.0
          */
         public ManagedSettingsResolveDeviceForceLoginOrgsGateParams build() {
-            if (!$presence2) throw new IllegalStateException("Missing required property: environment");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && authInfo == null) $explicitNulls.add("authInfo");
-            return new ManagedSettingsResolveDeviceForceLoginOrgsGateParams(resolveCurrentAuth, authInfo, environment, $explicitNulls);
+            return new ManagedSettingsResolveDeviceForceLoginOrgsGateParams(resolveCurrentAuth, authInfo, WireJson.required(environment, "environment", $presence2), $explicitNulls);
         }
     }
 

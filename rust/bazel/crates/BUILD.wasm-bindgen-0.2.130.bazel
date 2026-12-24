@@ -6,65 +6,24 @@
 #     bazel run @@//src/sdk/rust/bazel:vendor
 ###############################################################################
 
+load("@copilot_agent_runtime//bazel/3rdparty:crate_inputs.bzl", "crate_inputs", "crate_tags", "vendored_crate")
 load(
     "@rules_rust//cargo:defs.bzl",
     "cargo_build_script",
-    "cargo_toml_env_vars",
 )
-load("@rules_rust//rust:defs.bzl", "rust_library")
 
 package(default_visibility = ["//visibility:public"])
 
-cargo_toml_env_vars(
-    name = "cargo_toml_env_vars",
-    src = "Cargo.toml",
-)
+INPUTS = crate_inputs(build_script = True)
 
-rust_library(
+vendored_crate(
     name = "wasm_bindgen",
-    srcs = glob(
-        include = ["**/*.rs"],
-        allow_empty = True,
-    ),
-    compile_data = glob(
-        include = ["**"],
-        allow_empty = True,
-        exclude = [
-            "**/* *",
-            ".tmp_git_root/**/*",
-            "BUILD",
-            "BUILD.bazel",
-            "WORKSPACE",
-            "WORKSPACE.bazel",
-        ],
-    ),
-    crate_root = "src/lib.rs",
+    cargo_name = "wasm-bindgen",
     edition = "2021",
+    inputs = INPUTS,
     proc_macro_deps = [
         "@sdk_vendor__wasm-bindgen-macro-0.2.130//:wasm_bindgen_macro",
     ],
-    rustc_env_files = [
-        ":cargo_toml_env_vars",
-    ],
-    rustc_flags = [
-        "--cap-lints=allow",
-    ],
-    tags = [
-        "cargo-bazel",
-        "crate-name=wasm-bindgen",
-        "manual",
-        "noclippy",
-        "norustfmt",
-    ],
-    target_compatible_with = select({
-        "@rules_rust//rust/platform:aarch64-apple-darwin": [],
-        "@rules_rust//rust/platform:aarch64-pc-windows-msvc": [],
-        "@rules_rust//rust/platform:aarch64-unknown-linux-gnu": [],
-        "@rules_rust//rust/platform:x86_64-apple-darwin": [],
-        "@rules_rust//rust/platform:x86_64-pc-windows-msvc": [],
-        "@rules_rust//rust/platform:x86_64-unknown-linux-gnu": [],
-        "//conditions:default": ["@platforms//:incompatible"],
-    }),
     version = "0.2.130",
     deps = [
         ":build_script_build",
@@ -75,43 +34,15 @@ rust_library(
 
 cargo_build_script(
     name = "_bs",
-    srcs = glob(
-        include = ["**/*.rs"],
-        allow_empty = True,
-    ),
+    srcs = INPUTS.srcs,
     aliases = {
         "@sdk_vendor__rustversion-1.0.23//:rustversion": "rustversion_compat",
     },
-    build_script_env_files = [
-        ":cargo_toml_env_vars",
-    ],
-    compile_data = glob(
-        include = ["**"],
-        allow_empty = True,
-        exclude = [
-            "**/* *",
-            "**/*.rs",
-            ".tmp_git_root/**/*",
-            "BUILD",
-            "BUILD.bazel",
-            "WORKSPACE",
-            "WORKSPACE.bazel",
-        ],
-    ),
+    build_script_env_files = INPUTS.env_files,
+    compile_data = INPUTS.build_script_compile_data,
     crate_name = "build_script_build",
     crate_root = "build.rs",
-    data = glob(
-        include = ["**"],
-        allow_empty = True,
-        exclude = [
-            "**/* *",
-            ".tmp_git_root/**/*",
-            "BUILD",
-            "BUILD.bazel",
-            "WORKSPACE",
-            "WORKSPACE.bazel",
-        ],
-    ),
+    data = INPUTS.data,
     edition = "2021",
     emit_warnings = False,
     link_deps = [
@@ -121,19 +52,9 @@ cargo_build_script(
     proc_macro_deps = [
         "@sdk_vendor__rustversion-1.0.23//:rustversion",
     ],
-    rustc_env_files = [
-        ":cargo_toml_env_vars",
-    ],
-    rustc_flags = [
-        "--cap-lints=allow",
-    ],
-    tags = [
-        "cargo-bazel",
-        "crate-name=wasm-bindgen",
-        "manual",
-        "noclippy",
-        "norustfmt",
-    ],
+    rustc_env_files = INPUTS.env_files,
+    rustc_flags = INPUTS.rustc_flags,
+    tags = crate_tags("wasm-bindgen"),
     version = "0.2.130",
     visibility = ["//visibility:private"],
 )

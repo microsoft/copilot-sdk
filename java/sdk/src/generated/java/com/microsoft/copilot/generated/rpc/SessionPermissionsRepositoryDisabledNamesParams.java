@@ -94,9 +94,7 @@ record SessionPermissionsRepositoryDisabledNamesParams(
          * @since 2.0.0
          */
         public SessionPermissionsRepositoryDisabledNamesParams build() {
-            if (workingDirectory == null) throw new IllegalStateException("Missing required property: workingDirectory");
-            if (key == null) throw new IllegalStateException("Missing required property: key");
-            return new SessionPermissionsRepositoryDisabledNamesParams(sessionId, workingDirectory, key);
+            return new SessionPermissionsRepositoryDisabledNamesParams(sessionId, WireJson.required(workingDirectory, "workingDirectory"), WireJson.required(key, "key"));
         }
     }
 }

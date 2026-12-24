@@ -99,8 +99,7 @@ public record SessionMcpEnableParams(
          * @since 2.0.0
          */
         public SessionMcpEnableParams build() {
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-            return new SessionMcpEnableParams(sessionId, expectedInstallationId, serverName);
+            return new SessionMcpEnableParams(sessionId, expectedInstallationId, WireJson.required(serverName, "serverName"));
         }
     }
 }

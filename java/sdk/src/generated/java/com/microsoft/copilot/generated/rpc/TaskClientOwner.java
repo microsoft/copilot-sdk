@@ -148,11 +148,8 @@ public record TaskClientOwner(
          * @since 2.0.0
          */
         public TaskClientOwner build() {
-            if (participantId == null) throw new IllegalStateException("Missing required property: participantId");
-            if (joinId == null) throw new IllegalStateException("Missing required property: joinId");
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (presence == null) throw new IllegalStateException("Missing required property: presence");
-            return new TaskClientOwner(participantId, joinId, kind, displayName, source, presence, disconnectedAt);
+            return new TaskClientOwner(WireJson.required(participantId, "participantId"), WireJson.required(joinId, "joinId"), WireJson.required(kind, "kind"), displayName, source,
+                    WireJson.required(presence, "presence"), disconnectedAt);
         }
     }
 }

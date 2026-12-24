@@ -66,8 +66,7 @@ record ManagedSettingsApplyControlsResult(
          * @since 2.0.0
          */
         public ManagedSettingsApplyControlsResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: settingsJson");
-            return new ManagedSettingsApplyControlsResult(settingsJson);
+            return new ManagedSettingsApplyControlsResult(WireJson.required(settingsJson, "settingsJson", $presence0));
         }
     }
 }

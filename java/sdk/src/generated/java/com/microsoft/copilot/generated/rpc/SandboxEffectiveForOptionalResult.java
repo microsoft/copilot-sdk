@@ -66,8 +66,7 @@ record SandboxEffectiveForOptionalResult(
          * @since 2.0.0
          */
         public SandboxEffectiveForOptionalResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: sandboxJson");
-            return new SandboxEffectiveForOptionalResult(sandboxJson);
+            return new SandboxEffectiveForOptionalResult(WireJson.required(sandboxJson, "sandboxJson", $presence0));
         }
     }
 }

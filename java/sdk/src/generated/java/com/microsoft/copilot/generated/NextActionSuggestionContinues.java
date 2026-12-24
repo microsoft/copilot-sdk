@@ -85,9 +85,7 @@ public record NextActionSuggestionContinues(
          * @since 2.0.0
          */
         public NextActionSuggestionContinues build() {
-            if (inputId == null) throw new IllegalStateException("Missing required property: inputId");
-            if (version == null) throw new IllegalStateException("Missing required property: version");
-            return new NextActionSuggestionContinues(inputId, version);
+            return new NextActionSuggestionContinues(WireJson.required(inputId, "inputId"), WireJson.required(version, "version"));
         }
     }
 }

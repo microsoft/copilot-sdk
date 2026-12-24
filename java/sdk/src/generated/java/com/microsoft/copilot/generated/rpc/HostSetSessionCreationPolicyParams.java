@@ -84,9 +84,7 @@ public record HostSetSessionCreationPolicyParams(
          * @since 2.0.0
          */
         public HostSetSessionCreationPolicyParams build() {
-            if (hostId == null) throw new IllegalStateException("Missing required property: hostId");
-            if (allowCreatingNewSessions == null) throw new IllegalStateException("Missing required property: allowCreatingNewSessions");
-            return new HostSetSessionCreationPolicyParams(hostId, allowCreatingNewSessions);
+            return new HostSetSessionCreationPolicyParams(WireJson.required(hostId, "hostId"), WireJson.required(allowCreatingNewSessions, "allowCreatingNewSessions"));
         }
     }
 }

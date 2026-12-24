@@ -68,9 +68,8 @@ public final class CatalogSelectionForeign extends CatalogSelectionResult {
          * @since 2.0.0
          */
         public CatalogSelectionForeign build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             CatalogSelectionForeign instance = new CatalogSelectionForeign();
-            instance.setMessage(message);
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

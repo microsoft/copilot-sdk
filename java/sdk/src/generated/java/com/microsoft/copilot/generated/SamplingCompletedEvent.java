@@ -76,8 +76,7 @@ public final class SamplingCompletedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SamplingCompletedEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                return new SamplingCompletedEventData(requestId);
+                return new SamplingCompletedEventData(WireJson.required(requestId, "requestId"));
             }
         }
     }

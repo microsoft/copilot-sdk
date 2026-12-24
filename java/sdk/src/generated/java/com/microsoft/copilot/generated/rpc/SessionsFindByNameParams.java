@@ -80,8 +80,7 @@ public record SessionsFindByNameParams(
          * @since 2.0.0
          */
         public SessionsFindByNameParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new SessionsFindByNameParams(name, configDir);
+            return new SessionsFindByNameParams(WireJson.required(name, "name"), configDir);
         }
     }
 }

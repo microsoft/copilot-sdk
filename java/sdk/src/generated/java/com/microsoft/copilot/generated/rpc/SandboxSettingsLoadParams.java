@@ -80,8 +80,7 @@ record SandboxSettingsLoadParams(
          * @since 2.0.0
          */
         public SandboxSettingsLoadParams build() {
-            if (context == null) throw new IllegalStateException("Missing required property: context");
-            return new SandboxSettingsLoadParams(context, rejectWarnings);
+            return new SandboxSettingsLoadParams(WireJson.required(context, "context"), rejectWarnings);
         }
     }
 }

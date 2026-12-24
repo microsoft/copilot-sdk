@@ -159,9 +159,8 @@ public record SessionNextActionPredictionReportInteractionParams(
          * @since 2.0.0
          */
         public SessionNextActionPredictionReportInteractionParams build() {
-            if (suggestionId == null) throw new IllegalStateException("Missing required property: suggestionId");
-            if (action == null) throw new IllegalStateException("Missing required property: action");
-            return new SessionNextActionPredictionReportInteractionParams(sessionId, suggestionId, action, requestId, messageId, reason, suggestedText);
+            return new SessionNextActionPredictionReportInteractionParams(sessionId, WireJson.required(suggestionId, "suggestionId"), WireJson.required(action, "action"), requestId, messageId,
+                    reason, suggestedText);
         }
     }
 }

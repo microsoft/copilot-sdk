@@ -84,8 +84,7 @@ record SessionMcpSourceIdeClientParams(
          * @since 2.0.0
          */
         public SessionMcpSourceIdeClientParams build() {
-            if (operation == null) throw new IllegalStateException("Missing required property: operation");
-            return new SessionMcpSourceIdeClientParams(sessionId, operation);
+            return new SessionMcpSourceIdeClientParams(sessionId, WireJson.required(operation, "operation"));
         }
     }
 }

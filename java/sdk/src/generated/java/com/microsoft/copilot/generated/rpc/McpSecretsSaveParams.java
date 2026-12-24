@@ -94,9 +94,7 @@ public record McpSecretsSaveParams(
          * @since 2.0.0
          */
         public McpSecretsSaveParams build() {
-            if (secretId == null) throw new IllegalStateException("Missing required property: secretId");
-            if (value == null) throw new IllegalStateException("Missing required property: value");
-            return new McpSecretsSaveParams(secretId, value, configDir);
+            return new McpSecretsSaveParams(WireJson.required(secretId, "secretId"), WireJson.required(value, "value"), configDir);
         }
     }
 

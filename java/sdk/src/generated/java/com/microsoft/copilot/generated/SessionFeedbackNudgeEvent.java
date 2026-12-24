@@ -129,11 +129,8 @@ public final class SessionFeedbackNudgeEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionFeedbackNudgeEventData build() {
-                if (frustratedMessageCount == null) throw new IllegalStateException("Missing required property: frustratedMessageCount");
-                if (modelSwitchCount == null) throw new IllegalStateException("Missing required property: modelSwitchCount");
-                if (abortCount == null) throw new IllegalStateException("Missing required property: abortCount");
-                if (failedTaskCount == null) throw new IllegalStateException("Missing required property: failedTaskCount");
-                return new SessionFeedbackNudgeEventData(frustratedMessageCount, modelSwitchCount, abortCount, failedTaskCount);
+                return new SessionFeedbackNudgeEventData(WireJson.required(frustratedMessageCount, "frustratedMessageCount"), WireJson.required(modelSwitchCount, "modelSwitchCount"),
+                        WireJson.required(abortCount, "abortCount"), WireJson.required(failedTaskCount, "failedTaskCount"));
             }
         }
     }

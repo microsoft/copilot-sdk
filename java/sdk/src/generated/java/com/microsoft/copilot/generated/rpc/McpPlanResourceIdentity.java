@@ -105,9 +105,7 @@ public record McpPlanResourceIdentity(
          * @since 2.0.0
          */
         public McpPlanResourceIdentity build() {
-            if (canonicalName == null) throw new IllegalStateException("Missing required property: canonicalName");
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-            return new McpPlanResourceIdentity(canonicalName, serverName, version, registryId);
+            return new McpPlanResourceIdentity(WireJson.required(canonicalName, "canonicalName"), WireJson.required(serverName, "serverName"), version, registryId);
         }
     }
 }

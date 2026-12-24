@@ -64,8 +64,7 @@ public record SandboxCredentialsConfig(
          * @since 2.0.0
          */
         public SandboxCredentialsConfig build() {
-            if (envVars == null) throw new IllegalStateException("Missing required property: envVars");
-            return new SandboxCredentialsConfig(envVars);
+            return new SandboxCredentialsConfig(WireJson.required(envVars, "envVars"));
         }
     }
 }

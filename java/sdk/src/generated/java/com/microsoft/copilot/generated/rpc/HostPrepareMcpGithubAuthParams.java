@@ -85,9 +85,7 @@ record HostPrepareMcpGithubAuthParams(
          * @since 2.0.0
          */
         public HostPrepareMcpGithubAuthParams build() {
-            if (specifications == null) throw new IllegalStateException("Missing required property: specifications");
-            if (additionalConfigJson == null) throw new IllegalStateException("Missing required property: additionalConfigJson");
-            return new HostPrepareMcpGithubAuthParams(specifications, additionalConfigJson);
+            return new HostPrepareMcpGithubAuthParams(WireJson.required(specifications, "specifications"), WireJson.required(additionalConfigJson, "additionalConfigJson"));
         }
     }
 }

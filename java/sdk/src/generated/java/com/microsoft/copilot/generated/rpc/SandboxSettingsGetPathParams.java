@@ -95,9 +95,7 @@ record SandboxSettingsGetPathParams(
          * @since 2.0.0
          */
         public SandboxSettingsGetPathParams build() {
-            if (homeDirectory == null) throw new IllegalStateException("Missing required property: homeDirectory");
-            if (environment == null) throw new IllegalStateException("Missing required property: environment");
-            return new SandboxSettingsGetPathParams(configDir, homeDirectory, environment);
+            return new SandboxSettingsGetPathParams(configDir, WireJson.required(homeDirectory, "homeDirectory"), WireJson.required(environment, "environment"));
         }
     }
 }

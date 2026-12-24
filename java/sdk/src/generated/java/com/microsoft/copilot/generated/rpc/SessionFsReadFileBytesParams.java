@@ -84,9 +84,7 @@ public record SessionFsReadFileBytesParams(
          * @since 2.0.0
          */
         public SessionFsReadFileBytesParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            return new SessionFsReadFileBytesParams(sessionId, path);
+            return new SessionFsReadFileBytesParams(WireJson.required(sessionId, "sessionId"), WireJson.required(path, "path"));
         }
     }
 }

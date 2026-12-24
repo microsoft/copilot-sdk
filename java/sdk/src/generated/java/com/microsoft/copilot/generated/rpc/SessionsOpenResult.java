@@ -169,10 +169,9 @@ public record SessionsOpenResult(
          * @since 2.0.0
          */
         public SessionsOpenResult build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence0 && nativeConstructionPlan == null) $explicitNulls.add("nativeConstructionPlan");
-            return new SessionsOpenResult(nativeConstructionPlan, status, sessionId, sessionApi, startupPrompts, remoteSessionId, metadata, progress, $explicitNulls);
+            return new SessionsOpenResult(nativeConstructionPlan, WireJson.required(status, "status"), sessionId, sessionApi, startupPrompts, remoteSessionId, metadata, progress, $explicitNulls);
         }
     }
 

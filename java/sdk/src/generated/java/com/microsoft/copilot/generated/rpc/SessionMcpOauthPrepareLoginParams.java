@@ -144,9 +144,8 @@ public record SessionMcpOauthPrepareLoginParams(
          * @since 2.0.0
          */
         public SessionMcpOauthPrepareLoginParams build() {
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-            if (expectedInstallationId == null) throw new IllegalStateException("Missing required property: expectedInstallationId");
-            return new SessionMcpOauthPrepareLoginParams(sessionId, serverName, expectedInstallationId, forceReauth, clientName, callbackSuccessMessage);
+            return new SessionMcpOauthPrepareLoginParams(sessionId, WireJson.required(serverName, "serverName"), WireJson.required(expectedInstallationId, "expectedInstallationId"), forceReauth,
+                    clientName, callbackSuccessMessage);
         }
     }
 }

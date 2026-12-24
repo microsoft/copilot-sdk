@@ -125,10 +125,8 @@ record SandboxSettingsLoadResult(
          * @since 2.0.0
          */
         public SandboxSettingsLoadResult build() {
-            if (settingsPath == null) throw new IllegalStateException("Missing required property: settingsPath");
-            if (!$presence1) throw new IllegalStateException("Missing required property: resolved");
-            if (!$presence2) throw new IllegalStateException("Missing required property: stored");
-            return new SandboxSettingsLoadResult(settingsPath, resolved, stored, executionTarget, authoredFilesystem);
+            return new SandboxSettingsLoadResult(WireJson.required(settingsPath, "settingsPath"), WireJson.required(resolved, "resolved", $presence1), WireJson.required(stored, "stored", $presence2),
+                    executionTarget, authoredFilesystem);
         }
     }
 }

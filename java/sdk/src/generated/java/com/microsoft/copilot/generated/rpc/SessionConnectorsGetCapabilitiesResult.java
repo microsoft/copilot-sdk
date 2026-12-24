@@ -189,14 +189,9 @@ public record SessionConnectorsGetCapabilitiesResult(
          * @since 2.0.0
          */
         public SessionConnectorsGetCapabilitiesResult build() {
-            if (apiVersion == null) throw new IllegalStateException("Missing required property: apiVersion");
-            if (availability == null) throw new IllegalStateException("Missing required property: availability");
-            if (consentContinuation == null) throw new IllegalStateException("Missing required property: consentContinuation");
-            if (opaqueAccountSelection == null) throw new IllegalStateException("Missing required property: opaqueAccountSelection");
-            if (maxPollAttempts == null) throw new IllegalStateException("Missing required property: maxPollAttempts");
-            if (maxPollIntervalMs == null) throw new IllegalStateException("Missing required property: maxPollIntervalMs");
-            if (maxDeadlineMs == null) throw new IllegalStateException("Missing required property: maxDeadlineMs");
-            return new SessionConnectorsGetCapabilitiesResult(apiVersion, availability, consentContinuation, opaqueAccountSelection, sessionAccountSelection, targetedReconcile, maxPollAttempts, maxPollIntervalMs, maxDeadlineMs);
+            return new SessionConnectorsGetCapabilitiesResult(WireJson.required(apiVersion, "apiVersion"), WireJson.required(availability, "availability"),
+                    WireJson.required(consentContinuation, "consentContinuation"), WireJson.required(opaqueAccountSelection, "opaqueAccountSelection"), sessionAccountSelection, targetedReconcile,
+                    WireJson.required(maxPollAttempts, "maxPollAttempts"), WireJson.required(maxPollIntervalMs, "maxPollIntervalMs"), WireJson.required(maxDeadlineMs, "maxDeadlineMs"));
         }
     }
 }

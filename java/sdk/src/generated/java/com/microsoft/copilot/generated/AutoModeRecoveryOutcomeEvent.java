@@ -132,12 +132,8 @@ public final class AutoModeRecoveryOutcomeEvent extends SessionEvent {
              * @since 2.0.0
              */
             public AutoModeRecoveryOutcomeEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                if (errorCode == null) throw new IllegalStateException("Missing required property: errorCode");
-                if (originalModel == null) throw new IllegalStateException("Missing required property: originalModel");
-                if (status == null) throw new IllegalStateException("Missing required property: status");
-                if (autoModeRecoveryAdmitted == null) throw new IllegalStateException("Missing required property: autoModeRecoveryAdmitted");
-                return new AutoModeRecoveryOutcomeEventData(requestId, errorCode, originalModel, status, autoModeRecoveryAdmitted);
+                return new AutoModeRecoveryOutcomeEventData(WireJson.required(requestId, "requestId"), WireJson.required(errorCode, "errorCode"), WireJson.required(originalModel, "originalModel"),
+                        WireJson.required(status, "status"), WireJson.required(autoModeRecoveryAdmitted, "autoModeRecoveryAdmitted"));
             }
         }
     }

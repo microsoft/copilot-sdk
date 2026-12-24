@@ -92,11 +92,9 @@ final class CafeMetricsResolveAdmissionParamsSuccess extends CafeMetricsResolveA
          * @since 2.0.0
          */
         public CafeMetricsResolveAdmissionParamsSuccess build() {
-            if (lookupDurationMs == null) throw new IllegalStateException("Missing required property: lookupDurationMs");
-            if (releases == null) throw new IllegalStateException("Missing required property: releases");
             CafeMetricsResolveAdmissionParamsSuccess instance = new CafeMetricsResolveAdmissionParamsSuccess();
-            instance.setLookupDurationMs(lookupDurationMs);
-            instance.setReleases(releases);
+            instance.setLookupDurationMs(WireJson.required(lookupDurationMs, "lookupDurationMs"));
+            instance.setReleases(WireJson.required(releases, "releases"));
             return instance;
         }
     }

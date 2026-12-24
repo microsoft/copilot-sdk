@@ -95,9 +95,7 @@ public record SessionHistoryListRewindPointsResult(
          * @since 2.0.0
          */
         public SessionHistoryListRewindPointsResult build() {
-            if (fileChangeTrackingEnabled == null) throw new IllegalStateException("Missing required property: fileChangeTrackingEnabled");
-            if (points == null) throw new IllegalStateException("Missing required property: points");
-            return new SessionHistoryListRewindPointsResult(fileChangeTrackingEnabled, unavailableReason, points);
+            return new SessionHistoryListRewindPointsResult(WireJson.required(fileChangeTrackingEnabled, "fileChangeTrackingEnabled"), unavailableReason, WireJson.required(points, "points"));
         }
     }
 }

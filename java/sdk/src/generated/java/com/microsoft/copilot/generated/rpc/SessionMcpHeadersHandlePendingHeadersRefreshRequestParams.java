@@ -99,9 +99,7 @@ public record SessionMcpHeadersHandlePendingHeadersRefreshRequestParams(
          * @since 2.0.0
          */
         public SessionMcpHeadersHandlePendingHeadersRefreshRequestParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (result == null) throw new IllegalStateException("Missing required property: result");
-            return new SessionMcpHeadersHandlePendingHeadersRefreshRequestParams(sessionId, requestId, result);
+            return new SessionMcpHeadersHandlePendingHeadersRefreshRequestParams(sessionId, WireJson.required(requestId, "requestId"), WireJson.required(result, "result"));
         }
     }
 }

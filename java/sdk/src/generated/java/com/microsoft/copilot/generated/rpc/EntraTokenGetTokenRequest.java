@@ -70,8 +70,7 @@ public record EntraTokenGetTokenRequest(
          * @since 2.0.0
          */
         public EntraTokenGetTokenRequest build() {
-            if (request == null) throw new IllegalStateException("Missing required property: request");
-            return new EntraTokenGetTokenRequest(request);
+            return new EntraTokenGetTokenRequest(WireJson.required(request, "request"));
         }
     }
 }

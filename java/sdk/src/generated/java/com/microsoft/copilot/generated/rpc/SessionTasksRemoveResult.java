@@ -66,8 +66,7 @@ public record SessionTasksRemoveResult(
          * @since 2.0.0
          */
         public SessionTasksRemoveResult build() {
-            if (removed == null) throw new IllegalStateException("Missing required property: removed");
-            return new SessionTasksRemoveResult(removed);
+            return new SessionTasksRemoveResult(WireJson.required(removed, "removed"));
         }
     }
 }

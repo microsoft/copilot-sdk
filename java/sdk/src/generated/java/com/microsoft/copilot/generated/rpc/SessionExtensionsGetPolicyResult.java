@@ -119,12 +119,10 @@ public record SessionExtensionsGetPolicyResult(
          * @since 2.0.0
          */
         public SessionExtensionsGetPolicyResult build() {
-            if (standalone == null) throw new IllegalStateException("Missing required property: standalone");
-            if (enforcementVersion == null) throw new IllegalStateException("Missing required property: enforcementVersion");
-            if (eligiblePluginEntries == null) throw new IllegalStateException("Missing required property: eligiblePluginEntries");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence0 && managedAllowedSources == null) $explicitNulls.add("managedAllowedSources");
-            return new SessionExtensionsGetPolicyResult(managedAllowedSources, standalone, enforcementVersion, eligiblePluginEntries, $explicitNulls);
+            return new SessionExtensionsGetPolicyResult(managedAllowedSources, WireJson.required(standalone, "standalone"), WireJson.required(enforcementVersion, "enforcementVersion"),
+                    WireJson.required(eligiblePluginEntries, "eligiblePluginEntries"), $explicitNulls);
         }
     }
 

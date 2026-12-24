@@ -71,8 +71,7 @@ record ModelClaimStartupDeprecationWarningsResult(
          * @since 2.0.0
          */
         public ModelClaimStartupDeprecationWarningsResult build() {
-            if (warnings == null) throw new IllegalStateException("Missing required property: warnings");
-            return new ModelClaimStartupDeprecationWarningsResult(warnings);
+            return new ModelClaimStartupDeprecationWarningsResult(WireJson.required(warnings, "warnings"));
         }
     }
 }

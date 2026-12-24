@@ -99,11 +99,9 @@ record SandboxFilterPickerCandidatesParams(
          * @since 2.0.0
          */
         public SandboxFilterPickerCandidatesParams build() {
-            if (candidates == null) throw new IllegalStateException("Missing required property: candidates");
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && sandbox == null) $explicitNulls.add("sandbox");
-            return new SandboxFilterPickerCandidatesParams(candidates, cwd, sandbox, $explicitNulls);
+            return new SandboxFilterPickerCandidatesParams(WireJson.required(candidates, "candidates"), WireJson.required(cwd, "cwd"), sandbox, $explicitNulls);
         }
     }
 

@@ -80,9 +80,7 @@ record SessionsLoadWorkspaceParams(
          * @since 2.0.0
          */
         public SessionsLoadWorkspaceParams build() {
-            if (sessionsHome == null) throw new IllegalStateException("Missing required property: sessionsHome");
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new SessionsLoadWorkspaceParams(sessionsHome, sessionId);
+            return new SessionsLoadWorkspaceParams(WireJson.required(sessionsHome, "sessionsHome"), WireJson.required(sessionId, "sessionId"));
         }
     }
 }

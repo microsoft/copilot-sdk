@@ -85,8 +85,7 @@ public record SessionContentExclusionCheckPathsParams(
          * @since 2.0.0
          */
         public SessionContentExclusionCheckPathsParams build() {
-            if (paths == null) throw new IllegalStateException("Missing required property: paths");
-            return new SessionContentExclusionCheckPathsParams(sessionId, paths);
+            return new SessionContentExclusionCheckPathsParams(sessionId, WireJson.required(paths, "paths"));
         }
     }
 }

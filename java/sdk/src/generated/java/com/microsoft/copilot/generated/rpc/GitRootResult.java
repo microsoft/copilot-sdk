@@ -77,9 +77,7 @@ record GitRootResult(
          * @since 2.0.0
          */
         public GitRootResult build() {
-            if (gitRoot == null) throw new IllegalStateException("Missing required property: gitRoot");
-            if (found == null) throw new IllegalStateException("Missing required property: found");
-            return new GitRootResult(gitRoot, found);
+            return new GitRootResult(WireJson.required(gitRoot, "gitRoot"), WireJson.required(found, "found"));
         }
     }
 }

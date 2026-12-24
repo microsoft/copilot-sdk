@@ -70,8 +70,7 @@ record ConnectorGitHubCliAuthorizationBegun(
          * @since 2.0.0
          */
         public ConnectorGitHubCliAuthorizationBegun build() {
-            if (flowId == null) throw new IllegalStateException("Missing required property: flowId");
-            return new ConnectorGitHubCliAuthorizationBegun(flowId);
+            return new ConnectorGitHubCliAuthorizationBegun(WireJson.required(flowId, "flowId"));
         }
     }
 }

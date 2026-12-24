@@ -77,9 +77,7 @@ record CatalogReleasableHandle(
          * @since 2.0.0
          */
         public CatalogReleasableHandle build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (handle == null) throw new IllegalStateException("Missing required property: handle");
-            return new CatalogReleasableHandle(kind, handle);
+            return new CatalogReleasableHandle(WireJson.required(kind, "kind"), WireJson.required(handle, "handle"));
         }
     }
 

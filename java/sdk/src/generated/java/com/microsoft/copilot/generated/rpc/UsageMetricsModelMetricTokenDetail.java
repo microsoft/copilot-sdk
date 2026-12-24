@@ -63,8 +63,7 @@ public record UsageMetricsModelMetricTokenDetail(
          * @since 2.0.0
          */
         public UsageMetricsModelMetricTokenDetail build() {
-            if (tokenCount == null) throw new IllegalStateException("Missing required property: tokenCount");
-            return new UsageMetricsModelMetricTokenDetail(tokenCount);
+            return new UsageMetricsModelMetricTokenDetail(WireJson.required(tokenCount, "tokenCount"));
         }
     }
 }

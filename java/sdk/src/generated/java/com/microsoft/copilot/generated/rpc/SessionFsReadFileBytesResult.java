@@ -80,8 +80,7 @@ public record SessionFsReadFileBytesResult(
          * @since 2.0.0
          */
         public SessionFsReadFileBytesResult build() {
-            if (content == null) throw new IllegalStateException("Missing required property: content");
-            return new SessionFsReadFileBytesResult(content, error);
+            return new SessionFsReadFileBytesResult(WireJson.required(content, "content"), error);
         }
     }
 }

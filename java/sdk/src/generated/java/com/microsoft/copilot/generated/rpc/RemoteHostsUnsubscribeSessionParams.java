@@ -80,9 +80,7 @@ record RemoteHostsUnsubscribeSessionParams(
          * @since 2.0.0
          */
         public RemoteHostsUnsubscribeSessionParams build() {
-            if (hostId == null) throw new IllegalStateException("Missing required property: hostId");
-            if (sessionUri == null) throw new IllegalStateException("Missing required property: sessionUri");
-            return new RemoteHostsUnsubscribeSessionParams(hostId, sessionUri);
+            return new RemoteHostsUnsubscribeSessionParams(WireJson.required(hostId, "hostId"), WireJson.required(sessionUri, "sessionUri"));
         }
     }
 }

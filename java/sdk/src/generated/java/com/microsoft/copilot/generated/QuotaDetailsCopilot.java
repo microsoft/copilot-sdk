@@ -69,9 +69,8 @@ public final class QuotaDetailsCopilot extends QuotaDetails {
          * @since 2.0.0
          */
         public QuotaDetailsCopilot build() {
-            if (snapshots == null) throw new IllegalStateException("Missing required property: snapshots");
             QuotaDetailsCopilot instance = new QuotaDetailsCopilot();
-            instance.setSnapshots(snapshots);
+            instance.setSnapshots(WireJson.required(snapshots, "snapshots"));
             return instance;
         }
     }

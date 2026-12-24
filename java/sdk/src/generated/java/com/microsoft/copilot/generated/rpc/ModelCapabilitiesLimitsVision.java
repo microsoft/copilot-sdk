@@ -92,10 +92,8 @@ public record ModelCapabilitiesLimitsVision(
          * @since 2.0.0
          */
         public ModelCapabilitiesLimitsVision build() {
-            if (supportedMediaTypes == null) throw new IllegalStateException("Missing required property: supported_media_types");
-            if (maxPromptImages == null) throw new IllegalStateException("Missing required property: max_prompt_images");
-            if (maxPromptImageSize == null) throw new IllegalStateException("Missing required property: max_prompt_image_size");
-            return new ModelCapabilitiesLimitsVision(supportedMediaTypes, maxPromptImages, maxPromptImageSize);
+            return new ModelCapabilitiesLimitsVision(WireJson.required(supportedMediaTypes, "supported_media_types"), WireJson.required(maxPromptImages, "max_prompt_images"),
+                    WireJson.required(maxPromptImageSize, "max_prompt_image_size"));
         }
     }
 }

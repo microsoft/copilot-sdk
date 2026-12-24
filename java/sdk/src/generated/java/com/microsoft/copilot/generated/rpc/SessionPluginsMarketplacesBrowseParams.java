@@ -80,8 +80,7 @@ public record SessionPluginsMarketplacesBrowseParams(
          * @since 2.0.0
          */
         public SessionPluginsMarketplacesBrowseParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new SessionPluginsMarketplacesBrowseParams(sessionId, name);
+            return new SessionPluginsMarketplacesBrowseParams(sessionId, WireJson.required(name, "name"));
         }
     }
 }

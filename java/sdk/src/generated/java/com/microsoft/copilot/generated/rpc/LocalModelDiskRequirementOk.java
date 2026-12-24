@@ -68,9 +68,8 @@ public final class LocalModelDiskRequirementOk extends LocalModelDiskRequirement
          * @since 2.0.0
          */
         public LocalModelDiskRequirementOk build() {
-            if (freeBytes == null) throw new IllegalStateException("Missing required property: freeBytes");
             LocalModelDiskRequirementOk instance = new LocalModelDiskRequirementOk();
-            instance.setFreeBytes(freeBytes);
+            instance.setFreeBytes(WireJson.required(freeBytes, "freeBytes"));
             return instance;
         }
     }

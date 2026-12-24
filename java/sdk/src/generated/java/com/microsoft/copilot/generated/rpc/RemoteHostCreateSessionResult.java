@@ -94,10 +94,7 @@ record RemoteHostCreateSessionResult(
          * @since 2.0.0
          */
         public RemoteHostCreateSessionResult build() {
-            if (uri == null) throw new IllegalStateException("Missing required property: uri");
-            if (!$presence1) throw new IllegalStateException("Missing required property: state");
-            if (clientId == null) throw new IllegalStateException("Missing required property: clientId");
-            return new RemoteHostCreateSessionResult(uri, state, clientId);
+            return new RemoteHostCreateSessionResult(WireJson.required(uri, "uri"), WireJson.required(state, "state", $presence1), WireJson.required(clientId, "clientId"));
         }
     }
 }

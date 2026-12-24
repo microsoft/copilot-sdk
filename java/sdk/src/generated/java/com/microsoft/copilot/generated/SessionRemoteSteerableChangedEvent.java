@@ -76,8 +76,7 @@ public final class SessionRemoteSteerableChangedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionRemoteSteerableChangedEventData build() {
-                if (remoteSteerable == null) throw new IllegalStateException("Missing required property: remoteSteerable");
-                return new SessionRemoteSteerableChangedEventData(remoteSteerable);
+                return new SessionRemoteSteerableChangedEventData(WireJson.required(remoteSteerable, "remoteSteerable"));
             }
         }
     }

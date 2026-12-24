@@ -116,8 +116,7 @@ public record EscalationTarget(
          * @since 2.0.0
          */
         public EscalationTarget build() {
-            if (modelId == null) throw new IllegalStateException("Missing required property: modelId");
-            return new EscalationTarget(modelId, reasoningEffort, pattern, steps);
+            return new EscalationTarget(WireJson.required(modelId, "modelId"), reasoningEffort, pattern, steps);
         }
     }
 }

@@ -76,8 +76,7 @@ public final class McpResourcesListChangedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public McpResourcesListChangedEventData build() {
-                if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-                return new McpResourcesListChangedEventData(serverName);
+                return new McpResourcesListChangedEventData(WireJson.required(serverName, "serverName"));
             }
         }
     }

@@ -252,8 +252,7 @@ class AbortRequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.reason is not None:
-            result["reason"] = from_union([lambda x: to_enum(AbortReason, x), from_none], self.reason)
+        _put_optional(result, "reason", self.reason, lambda x: to_enum(AbortReason, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -1705,11 +1704,9 @@ class AgentsDiscoverRequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.agent_directories is not None:
-            result["agentDirectories"] = from_union([lambda x: from_list(from_str, x), from_none], self.agent_directories)
+        _put_optional(result, "agentDirectories", self.agent_directories, lambda x: from_list(from_str, x))
         _put_optional(result, "excludeHostAgents", self.exclude_host_agents, from_bool)
-        if self.project_paths is not None:
-            result["projectPaths"] = from_union([lambda x: from_list(from_str, x), from_none], self.project_paths)
+        _put_optional(result, "projectPaths", self.project_paths, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -1940,11 +1937,9 @@ class AgentsGetDiscoveryPathsRequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.agent_directories is not None:
-            result["agentDirectories"] = from_union([lambda x: from_list(from_str, x), from_none], self.agent_directories)
+        _put_optional(result, "agentDirectories", self.agent_directories, lambda x: from_list(from_str, x))
         _put_optional(result, "excludeHostAgents", self.exclude_host_agents, from_bool)
-        if self.project_paths is not None:
-            result["projectPaths"] = from_union([lambda x: from_list(from_str, x), from_none], self.project_paths)
+        _put_optional(result, "projectPaths", self.project_paths, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -2115,8 +2110,7 @@ class AhpConnectionAuthenticateRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["connectionId"] = from_str(self.connection_id)
-        if self.extra_resources is not None:
-            result["extraResources"] = from_union([lambda x: from_list(from_str, x), from_none], self.extra_resources)
+        _put_optional(result, "extraResources", self.extra_resources, lambda x: from_list(from_str, x))
         return result
 
 class AhpConnectionTransportKind(Enum):
@@ -2584,150 +2578,6 @@ class APIKeyAuthInfoType(Enum):
     API_KEY = "api-key"
 
 # Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class ModelCapabilitiesOverrideLimitsVision:
-    """Vision-specific limits"""
-
-    max_prompt_image_size: int | None = None
-    """Maximum image size in bytes"""
-
-    max_prompt_images: int | None = None
-    """Maximum number of images per prompt"""
-
-    supported_media_types: list[str] | None = None
-    """MIME types the model accepts"""
-
-    @staticmethod
-    def from_dict(obj: Any) -> 'ModelCapabilitiesOverrideLimitsVision':
-        assert isinstance(obj, dict)
-        max_prompt_image_size = from_union([from_int, from_none], obj.get("max_prompt_image_size"))
-        max_prompt_images = from_union([from_int, from_none], obj.get("max_prompt_images"))
-        supported_media_types = from_union([lambda x: from_list(from_str, x), from_none], obj.get("supported_media_types"))
-        return ModelCapabilitiesOverrideLimitsVision(max_prompt_image_size, max_prompt_images, supported_media_types)
-
-    def to_dict(self) -> dict:
-        result: dict = {}
-        _put_optional(result, "max_prompt_image_size", self.max_prompt_image_size, from_int)
-        _put_optional(result, "max_prompt_images", self.max_prompt_images, from_int)
-        if self.supported_media_types is not None:
-            result["supported_media_types"] = from_union([lambda x: from_list(from_str, x), from_none], self.supported_media_types)
-        return result
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class SystemMessageBlock:
-    content: str
-    """Text content for this system-message block."""
-
-    cache_breakpoint: bool | None = None
-    """Whether providers with explicit prompt caching should place a cache breakpoint after this
-    block.
-    """
-    is_static: bool | None = None
-    """Whether the block is static and may be cached independently of dynamic prompt content."""
-
-    @staticmethod
-    def from_dict(obj: Any) -> 'SystemMessageBlock':
-        assert isinstance(obj, dict)
-        content = from_str(obj.get("content"))
-        cache_breakpoint = from_union([from_bool, from_none], obj.get("cacheBreakpoint"))
-        is_static = from_union([from_bool, from_none], obj.get("isStatic"))
-        return SystemMessageBlock(content, cache_breakpoint, is_static)
-
-    def to_dict(self) -> dict:
-        result: dict = {}
-        result["content"] = from_str(self.content)
-        _put_optional(result, "cacheBreakpoint", self.cache_breakpoint, from_bool)
-        _put_optional(result, "isStatic", self.is_static, from_bool)
-        return result
-
-class ProtocolMode(Enum):
-    """Append-mode discriminator. Omission also selects append mode."""
-    APPEND = "append"
-    CUSTOMIZE = "customize"
-    REPLACE = "replace"
-
-class ProtocolSectionOverrideAction(Enum):
-    """Declarative operation applied to the section."""
-    APPEND = "append"
-    PREPEND = "prepend"
-    PRESERVE = "preserve"
-    REMOVE = "remove"
-    REPLACE = "replace"
-    TRANSFORM = "transform"
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class ProviderConfigAzure:
-    """Azure-specific provider options."""
-
-    api_version: str | None = None
-    """API version. When set, uses the versioned deployment route. When omitted, uses the GA
-    versionless v1 route.
-    """
-
-    @staticmethod
-    def from_dict(obj: Any) -> 'ProviderConfigAzure':
-        assert isinstance(obj, dict)
-        api_version = from_union([from_str, from_none], obj.get("apiVersion"))
-        return ProviderConfigAzure(api_version)
-
-    def to_dict(self) -> dict:
-        result: dict = {}
-        _put_optional(result, "apiVersion", self.api_version, from_str)
-        return result
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-class ProviderConfigModelProvider(Enum):
-    """The product serving the model, reported in telemetry as `model_provider`."""
-    # Anthropic API.
-    ANTHROPIC = "anthropic"
-    # Azure OpenAI Service.
-    AZURE_OPENAI = "azure_openai"
-    # Foundry Local.
-    FOUNDRY_LOCAL = "foundry_local"
-    # llama.cpp server.
-    LLAMA_CPP = "llama_cpp"
-    # LM Studio.
-    LM_STUDIO = "lm_studio"
-    # Ollama.
-    OLLAMA = "ollama"
-    # OpenAI API.
-    OPENAI = "openai"
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-class ProviderTransport(Enum):
-    """Provider transport. Defaults to "http"."""
-    # HTTP request/streaming transport.
-    HTTP = "http"
-    # WebSocket transport.
-    WEBSOCKETS = "websockets"
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-class SavedProviderConfigurationType(Enum):
-    """Provider families supported by saved configuration, including managed local models."""
-    # Anthropic API endpoint.
-    ANTHROPIC = "anthropic"
-    # Azure OpenAI Service endpoint.
-    AZURE = "azure"
-    # Experimental: Google Gemini API endpoint, served over the native Gemini Interactions API.
-    GOOGLE = "google"
-    # Runtime-managed local model server.
-    LOCAL_MODEL = "local_model"
-    # Generic OpenAI-compatible API.
-    OPENAI = "openai"
-    # Windows ML local model provider.
-    WINML = "winml"
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-class ProviderWireAPI(Enum):
-    """Wire API format (openai/azure only). Defaults to "completions"."""
-    # OpenAI Chat Completions wire format.
-    COMPLETIONS = "completions"
-    # OpenAI Responses API wire format.
-    RESPONSES = "responses"
-
-# Experimental: this type is part of an experimental API and may change or be removed.
 # Experimental: this enum is part of an experimental API and may change or be removed.
 class AttestationOrigin(Enum):
     """How the user established the host-observed action attested by an authority grant."""
@@ -2856,8 +2706,7 @@ class AuthenticatedAuthorityGrant:
         result["scope"] = self.scope
         result["source"] = from_str(self.source)
         result["statements"] = from_list(from_str, self.statements)
-        if self.user_messages is not None:
-            result["userMessages"] = from_union([lambda x: from_list(from_str, x), from_none], self.user_messages)
+        _put_optional(result, "userMessages", self.user_messages, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -3375,6 +3224,125 @@ class AzureMlRegistrationOperation(Enum):
     UPSERT = "upsert"
 
 # Experimental: this type is part of an experimental API and may change or be removed.
+@dataclass
+class ModelCapabilitiesOverrideLimitsVision:
+    """Vision-specific limits"""
+
+    max_prompt_image_size: int | None = None
+    """Maximum image size in bytes"""
+
+    max_prompt_images: int | None = None
+    """Maximum number of images per prompt"""
+
+    supported_media_types: list[str] | None = None
+    """MIME types the model accepts"""
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'ModelCapabilitiesOverrideLimitsVision':
+        assert isinstance(obj, dict)
+        max_prompt_image_size = from_union([from_int, from_none], obj.get("max_prompt_image_size"))
+        max_prompt_images = from_union([from_int, from_none], obj.get("max_prompt_images"))
+        supported_media_types = from_union([lambda x: from_list(from_str, x), from_none], obj.get("supported_media_types"))
+        return ModelCapabilitiesOverrideLimitsVision(max_prompt_image_size, max_prompt_images, supported_media_types)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        _put_optional(result, "max_prompt_image_size", self.max_prompt_image_size, from_int)
+        _put_optional(result, "max_prompt_images", self.max_prompt_images, from_int)
+        _put_optional(result, "supported_media_types", self.supported_media_types, lambda x: from_list(from_str, x))
+        return result
+
+# Experimental: this type is part of an experimental API and may change or be removed.
+@dataclass
+class SystemMessageBlock:
+    content: str
+    """Text content for this system-message block."""
+
+    cache_breakpoint: bool | None = None
+    """Whether providers with explicit prompt caching should place a cache breakpoint after this
+    block.
+    """
+    is_static: bool | None = None
+    """Whether the block is static and may be cached independently of dynamic prompt content."""
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'SystemMessageBlock':
+        assert isinstance(obj, dict)
+        content = from_str(obj.get("content"))
+        cache_breakpoint = from_union([from_bool, from_none], obj.get("cacheBreakpoint"))
+        is_static = from_union([from_bool, from_none], obj.get("isStatic"))
+        return SystemMessageBlock(content, cache_breakpoint, is_static)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["content"] = from_str(self.content)
+        _put_optional(result, "cacheBreakpoint", self.cache_breakpoint, from_bool)
+        _put_optional(result, "isStatic", self.is_static, from_bool)
+        return result
+
+class ProtocolMode(Enum):
+    """Append-mode discriminator. Omission also selects append mode."""
+    APPEND = "append"
+    CUSTOMIZE = "customize"
+    REPLACE = "replace"
+
+class ProtocolSectionOverrideAction(Enum):
+    """Declarative operation applied to the section."""
+    APPEND = "append"
+    PREPEND = "prepend"
+    PRESERVE = "preserve"
+    REMOVE = "remove"
+    REPLACE = "replace"
+    TRANSFORM = "transform"
+
+# Experimental: this type is part of an experimental API and may change or be removed.
+@dataclass
+class ProviderConfigAzure:
+    """Azure-specific provider options."""
+
+    api_version: str | None = None
+    """API version. When set, uses the versioned deployment route. When omitted, uses the GA
+    versionless v1 route.
+    """
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'ProviderConfigAzure':
+        assert isinstance(obj, dict)
+        api_version = from_union([from_str, from_none], obj.get("apiVersion"))
+        return ProviderConfigAzure(api_version)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        _put_optional(result, "apiVersion", self.api_version, from_str)
+        return result
+
+# Experimental: this type is part of an experimental API and may change or be removed.
+class ProviderConfigModelProvider(Enum):
+    """The product serving the model, reported in telemetry as `model_provider`."""
+    # Anthropic API.
+    ANTHROPIC = "anthropic"
+    # Azure OpenAI Service.
+    AZURE_OPENAI = "azure_openai"
+    # Foundry Local.
+    FOUNDRY_LOCAL = "foundry_local"
+    # llama.cpp server.
+    LLAMA_CPP = "llama_cpp"
+    # LM Studio.
+    LM_STUDIO = "lm_studio"
+    # Ollama.
+    OLLAMA = "ollama"
+    # OpenAI API.
+    OPENAI = "openai"
+
+# Experimental: this type is part of an experimental API and may change or be removed.
+class ProviderTransport(Enum):
+    """Provider transport. Defaults to "http"."""
+    # HTTP request/streaming transport.
+    HTTP = "http"
+    # WebSocket transport.
+    WEBSOCKETS = "websockets"
+
+# Experimental: this type is part of an experimental API and may change or be removed.
 class ProviderConfigType(Enum):
     """Provider type. Defaults to "openai" for generic OpenAI-compatible APIs."""
     # Anthropic API endpoint.
@@ -3387,6 +3355,14 @@ class ProviderConfigType(Enum):
     OPENAI = "openai"
     # On-device Windows ML model with a local GGUF path.
     WINML = "winml"
+
+# Experimental: this type is part of an experimental API and may change or be removed.
+class ProviderWireAPI(Enum):
+    """Wire API format (openai/azure only). Defaults to "completions"."""
+    # OpenAI Chat Completions wire format.
+    COMPLETIONS = "completions"
+    # OpenAI Responses API wire format.
+    RESPONSES = "responses"
 
 # Experimental: this type is part of an experimental API and may change or be removed.
 @dataclass
@@ -4543,8 +4519,7 @@ class InstallationCatalogueIdentity:
         _put_optional(result, "itemUrl", self.item_url, from_str)
         _put_optional(result, "publisher", self.publisher, from_str)
         _put_optional(result, "resourceId", self.resource_id, from_str)
-        if self.trust_at_install is not None:
-            result["trustAtInstall"] = from_union([lambda x: (x).to_dict(), from_none], self.trust_at_install)
+        _put_optional(result, "trustAtInstall", self.trust_at_install, lambda x: (x).to_dict())
         _put_optional(result, "version", self.version, from_str)
         return result
 
@@ -5682,8 +5657,7 @@ class _CloudTasksGetSessionLogsResult:
         result: dict = {}
         result["ok"] = from_bool(self.ok)
         result["resolved"] = from_bool(self.resolved)
-        if self.debug_messages is not None:
-            result["debugMessages"] = from_union([lambda x: from_list(from_str, x), from_none], self.debug_messages)
+        _put_optional(result, "debugMessages", self.debug_messages, lambda x: from_list(from_str, x))
         _put_optional(result, "errorKind", self.error_kind, from_str)
         _put_optional(result, "errorMessage", self.error_message, from_str)
         _put_optional(result, "errorPayloadJson", self.error_payload_json, from_str)
@@ -5954,8 +5928,7 @@ class _CloudTasksPlanSessionLogsParams:
         result: dict = {}
         result["resourceId"] = from_str(self.resource_id)
         result["task"] = self.task
-        if self.session_ids is not None:
-            result["sessionIds"] = from_union([lambda x: from_list(from_str, x), from_none], self.session_ids)
+        _put_optional(result, "sessionIds", self.session_ids, lambda x: from_list(from_str, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -6754,8 +6727,7 @@ class _ConfigureSessionExtensionsParams:
         if self.controller is not None:
             result["controller"] = self.controller
         _put_optional(result, "exposeManagementTools", self.expose_management_tools, from_bool)
-        if self.include_sources is not None:
-            result["includeSources"] = from_union([lambda x: from_list(from_str, x), from_none], self.include_sources)
+        _put_optional(result, "includeSources", self.include_sources, lambda x: from_list(from_str, x))
         _put_optional(result, "launchProcesses", self.launch_processes, from_bool)
         _put_optional(result, "managementToolsEnabled", self.management_tools_enabled, from_bool)
         _put_optional(result, "retainProcessesIfUnchanged", self.retain_processes_if_unchanged, from_bool)
@@ -7659,10 +7631,8 @@ class CurrentModel:
         result: dict = {}
         if self.activating_auto_tier is not None:
             result["activatingAutoTier"] = from_union([lambda x: to_enum(AutoTier, x), from_none], self.activating_auto_tier)
-        if self.auto_tier is not None:
-            result["autoTier"] = from_union([lambda x: to_enum(AutoTier, x), from_none], self.auto_tier)
-        if self.context_tier is not None:
-            result["contextTier"] = from_union([lambda x: to_enum(ContextTier, x), from_none], self.context_tier)
+        _put_optional(result, "autoTier", self.auto_tier, lambda x: to_enum(AutoTier, x))
+        _put_optional(result, "contextTier", self.context_tier, lambda x: to_enum(ContextTier, x))
         _put_optional(result, "fusionTier", self.fusion_tier, from_str)
         _put_optional(result, "modelId", self.model_id, from_str)
         if self.pending_auto_tier is not None:
@@ -7671,8 +7641,7 @@ class CurrentModel:
         _put_optional(result, "planBaseProviderId", self.plan_base_provider_id, from_str)
         _put_optional(result, "providerId", self.provider_id, from_str)
         _put_optional(result, "reasoningEffort", self.reasoning_effort, from_str)
-        if self.service_tier is not None:
-            result["serviceTier"] = from_union([lambda x: to_class(ServiceTierOptions, x), from_none], self.service_tier)
+        _put_optional(result, "serviceTier", self.service_tier, lambda x: to_class(ServiceTierOptions, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -8529,8 +8498,7 @@ class ModelArtifactDetails:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "architecture", self.architecture, from_str)
-        if self.families is not None:
-            result["families"] = from_union([lambda x: from_list(from_str, x), from_none], self.families)
+        _put_optional(result, "families", self.families, lambda x: from_list(from_str, x))
         _put_optional(result, "family", self.family, from_str)
         _put_optional(result, "format", self.format, from_str)
         _put_optional(result, "parameterSize", self.parameter_size, from_str)
@@ -8892,52 +8860,6 @@ class EventLogReleaseInterestResult:
 
     def to_dict(self) -> dict:
         return {"success": from_bool(self.success)}
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class EventLogResolveBinaryReferencesRequest:
-    """Type and payload of a session event whose binary-asset references to resolve."""
-
-    data: dict[str, Any]
-    """Session event `data` payload, as the session recorded it."""
-
-    event_type: str
-    """Session event type, for example `tool.execution_complete`."""
-
-    @staticmethod
-    def from_dict(obj: Any) -> 'EventLogResolveBinaryReferencesRequest':
-        assert isinstance(obj, dict)
-        data = from_dict(lambda x: x, obj.get("data"))
-        event_type = from_str(obj.get("eventType"))
-        return EventLogResolveBinaryReferencesRequest(data, event_type)
-
-    def to_dict(self) -> dict:
-        result: dict = {}
-        result["data"] = from_dict(lambda x: x, self.data)
-        result["eventType"] = from_str(self.event_type)
-        return result
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class EventLogResolveBinaryReferencesResult:
-    """Event payload with its binary-asset references resolved to inline data."""
-
-    data: dict[str, Any] | None = None
-    """Resolved event `data` payload. Omitted when the event carries no binary-asset reference,
-    so the original payload is already external.
-    """
-
-    @staticmethod
-    def from_dict(obj: Any) -> 'EventLogResolveBinaryReferencesResult':
-        assert isinstance(obj, dict)
-        data = from_union([lambda x: from_dict(lambda x: x, x), from_none], obj.get("data"))
-        return EventLogResolveBinaryReferencesResult(data)
-
-    def to_dict(self) -> dict:
-        result: dict = {}
-        if self.data is not None:
-            result["data"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.data)
-        return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
 @dataclass
@@ -9436,14 +9358,11 @@ class _FeatureFlagsResolveRequest:
         result["isExperimental"] = from_bool(self.is_experimental)
         result["isStaff"] = from_bool(self.is_staff)
         result["isTeam"] = from_bool(self.is_team)
-        if self.base_flags is not None:
-            result["baseFlags"] = from_union([lambda x: from_dict(from_bool, x), from_none], self.base_flags)
+        _put_optional(result, "baseFlags", self.base_flags, lambda x: from_dict(from_bool, x))
         if self.config is not None:
             result["config"] = self.config
-        if self.environment is not None:
-            result["environment"] = from_union([lambda x: from_dict(from_str, x), from_none], self.environment)
-        if self.flag_overrides is not None:
-            result["flagOverrides"] = from_union([lambda x: from_dict(from_bool, x), from_none], self.flag_overrides)
+        _put_optional(result, "environment", self.environment, lambda x: from_dict(from_str, x))
+        _put_optional(result, "flagOverrides", self.flag_overrides, lambda x: from_dict(from_bool, x))
         _put_optional(result, "isStaffGithub", self.is_staff_github, from_bool)
         _put_optional(result, "isStaffMicrosoft", self.is_staff_microsoft, from_bool)
         _put_optional(result, "workingDirectory", self.working_directory, from_str)
@@ -9541,13 +9460,11 @@ class _FeatureFlagsResolveStartupGatesRequest:
         result["streamerMode"] = from_bool(self.streamer_mode)
         if self.config is not None:
             result["config"] = self.config
-        if self.environment is not None:
-            result["environment"] = from_union([lambda x: from_dict(from_str, x), from_none], self.environment)
+        _put_optional(result, "environment", self.environment, lambda x: from_dict(from_str, x))
         if self.exp_flag_overrides is not None:
             result["expFlagOverrides"] = self.exp_flag_overrides
         _put_optional(result, "firstLaunchAtMillis", self.first_launch_at_millis, to_float)
-        if self.flag_overrides is not None:
-            result["flagOverrides"] = from_union([lambda x: from_dict(from_bool, x), from_none], self.flag_overrides)
+        _put_optional(result, "flagOverrides", self.flag_overrides, lambda x: from_dict(from_bool, x))
         _put_optional(result, "includeTeamMembership", self.include_team_membership, from_bool)
         _put_optional(result, "isStaffGithub", self.is_staff_github, from_bool)
         _put_optional(result, "isStaffMicrosoft", self.is_staff_microsoft, from_bool)
@@ -10051,8 +9968,7 @@ class FleetStartRequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.attachments is not None:
-            result["attachments"] = from_union([lambda x: from_list(lambda x: to_class(Attachment, x), x), from_none], self.attachments)
+        _put_optional(result, "attachments", self.attachments, lambda x: from_list(lambda x: to_class(Attachment, x), x))
         _put_optional(result, "billable", self.billable, from_bool)
         _put_optional(result, "prompt", self.prompt, from_str)
         _put_optional(result, "wait", self.wait, from_bool)
@@ -11068,10 +10984,8 @@ class _GitHubMCPOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.additional_tools is not None:
-            result["additionalTools"] = from_union([lambda x: from_list(from_str, x), from_none], self.additional_tools)
-        if self.additional_toolsets is not None:
-            result["additionalToolsets"] = from_union([lambda x: from_list(from_str, x), from_none], self.additional_toolsets)
+        _put_optional(result, "additionalTools", self.additional_tools, lambda x: from_list(from_str, x))
+        _put_optional(result, "additionalToolsets", self.additional_toolsets, lambda x: from_list(from_str, x))
         _put_optional(result, "copilotIntegrationId", self.copilot_integration_id, from_str)
         _put_optional(result, "disableFormDeferral", self.disable_form_deferral, from_bool)
         _put_optional(result, "enableAllTools", self.enable_all_tools, from_bool)
@@ -12784,10 +12698,8 @@ class HooksDiscoverRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "excludeHostHooks", self.exclude_host_hooks, from_bool)
-        if self.hook_directories is not None:
-            result["hookDirectories"] = from_union([lambda x: from_list(from_str, x), from_none], self.hook_directories)
-        if self.project_paths is not None:
-            result["projectPaths"] = from_union([lambda x: from_list(from_str, x), from_none], self.project_paths)
+        _put_optional(result, "hookDirectories", self.hook_directories, lambda x: from_list(from_str, x))
+        _put_optional(result, "projectPaths", self.project_paths, lambda x: from_list(from_str, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -13446,8 +13358,7 @@ class _HostManagedSessionOptions:
         _put_optional(result, "allowAllTools", self.allow_all_tools, from_bool)
         _put_optional(result, "allowAllUrls", self.allow_all_urls, from_bool)
         _put_optional(result, "copilotHome", self.copilot_home, from_str)
-        if self.limits is not None:
-            result["limits"] = from_union([lambda x: to_class(SessionLimitsConfig, x), from_none], self.limits)
+        _put_optional(result, "limits", self.limits, lambda x: to_class(SessionLimitsConfig, x))
         _put_optional(result, "model", self.model, from_str)
         _put_optional(result, "name", self.name, from_str)
         return result
@@ -13778,8 +13689,7 @@ class HostPolicyPreCheckRequest:
         result["promptRequest"] = self.prompt_request
         result["requestId"] = from_str(self.request_id)
         result["sessionId"] = from_str(self.session_id)
-        if self.agent_mode is not None:
-            result["agentMode"] = from_union([lambda x: to_enum(SessionMode, x), from_none], self.agent_mode)
+        _put_optional(result, "agentMode", self.agent_mode, lambda x: to_enum(SessionMode, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -13946,8 +13856,7 @@ class HostRegisterSessionRequest:
         result: dict = {}
         result["sessionId"] = from_str(self.session_id)
         result["workingDirectory"] = from_str(self.working_directory)
-        if self.additional_directories is not None:
-            result["additionalDirectories"] = from_union([lambda x: from_list(from_str, x), from_none], self.additional_directories)
+        _put_optional(result, "additionalDirectories", self.additional_directories, lambda x: from_list(from_str, x))
         _put_optional(result, "createdAtUnixMs", self.created_at_unix_ms, from_int)
         _put_optional(result, "modifiedAtUnixMs", self.modified_at_unix_ms, from_int)
         _put_optional(result, "title", self.title, from_str)
@@ -14429,12 +14338,9 @@ class IDEConnectionState:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.connected_ide is not None:
-            result["connectedIde"] = from_union([lambda x: to_class(IdeConnectedInfo, x), from_none], self.connected_ide)
-        if self.retained_ide is not None:
-            result["retainedIde"] = from_union([lambda x: to_class(IdeConnectedInfo, x), from_none], self.retained_ide)
-        if self.selection is not None:
-            result["selection"] = from_union([lambda x: to_class(IdeSelection, x), from_none], self.selection)
+        _put_optional(result, "connectedIde", self.connected_ide, lambda x: to_class(IdeConnectedInfo, x))
+        _put_optional(result, "retainedIde", self.retained_ide, lambda x: to_class(IdeConnectedInfo, x))
+        _put_optional(result, "selection", self.selection, lambda x: to_class(IdeSelection, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -14713,8 +14619,7 @@ class _InstructionsDiscoverRepoSourcesRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["location"] = from_str(self.location)
-        if self.additional_dirs is not None:
-            result["additionalDirs"] = from_union([lambda x: from_list(from_str, x), from_none], self.additional_dirs)
+        _put_optional(result, "additionalDirs", self.additional_dirs, lambda x: from_list(from_str, x))
         _put_optional(result, "configDir", self.config_dir, from_str)
         _put_optional(result, "cwdPath", self.cwd_path, from_str)
         _put_optional(result, "enableChildInstructions", self.enable_child_instructions, from_bool)
@@ -14759,10 +14664,8 @@ class InstructionsDiscoverRequest:
         result: dict = {}
         _put_optional(result, "configDir", self.config_dir, from_str)
         _put_optional(result, "excludeHostInstructions", self.exclude_host_instructions, from_bool)
-        if self.instruction_directories is not None:
-            result["instructionDirectories"] = from_union([lambda x: from_list(from_str, x), from_none], self.instruction_directories)
-        if self.project_paths is not None:
-            result["projectPaths"] = from_union([lambda x: from_list(from_str, x), from_none], self.project_paths)
+        _put_optional(result, "instructionDirectories", self.instruction_directories, lambda x: from_list(from_str, x))
+        _put_optional(result, "projectPaths", self.project_paths, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -14796,10 +14699,8 @@ class InstructionsGetDiscoveryPathsRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "excludeHostInstructions", self.exclude_host_instructions, from_bool)
-        if self.instruction_directories is not None:
-            result["instructionDirectories"] = from_union([lambda x: from_list(from_str, x), from_none], self.instruction_directories)
-        if self.project_paths is not None:
-            result["projectPaths"] = from_union([lambda x: from_list(from_str, x), from_none], self.project_paths)
+        _put_optional(result, "instructionDirectories", self.instruction_directories, lambda x: from_list(from_str, x))
+        _put_optional(result, "projectPaths", self.project_paths, lambda x: from_list(from_str, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -15735,8 +15636,7 @@ class ManagedMCPServerConfig:
         result["url"] = from_str(self.url)
         _put_optional(result, "headersRefreshTtlMs", self.headers_refresh_ttl_ms, from_int)
         _put_optional(result, "timeout", self.timeout, from_int)
-        if self.tools is not None:
-            result["tools"] = from_union([lambda x: from_list(from_str, x), from_none], self.tools)
+        _put_optional(result, "tools", self.tools, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -16101,14 +16001,10 @@ class ManagedSettingsResolvedData:
         result["source"] = to_enum(ManagedSettingsResolvedSource, self.source)
         _put_optional(result, "clientManaged", self.client_managed, from_bool)
         _put_optional(result, "permissionsAllowIntersected", self.permissions_allow_intersected, from_bool)
-        if self.permissions_context is not None:
-            result["permissionsContext"] = from_union([lambda x: to_class(ManagedPermissionsContext, x), from_none], self.permissions_context)
-        if self.policy_helper_capabilities is not None:
-            result["policyHelperCapabilities"] = from_union([lambda x: to_class(PolicyHelperCapabilities, x), from_none], self.policy_helper_capabilities)
-        if self.policy_helper_diagnostics is not None:
-            result["policyHelperDiagnostics"] = from_union([lambda x: from_list(lambda x: to_class(PolicyHelperDiagnostic, x), x), from_none], self.policy_helper_diagnostics)
-        if self.policy_helper_failure is not None:
-            result["policyHelperFailure"] = from_union([lambda x: to_class(PolicyHelperFailure, x), from_none], self.policy_helper_failure)
+        _put_optional(result, "permissionsContext", self.permissions_context, lambda x: to_class(ManagedPermissionsContext, x))
+        _put_optional(result, "policyHelperCapabilities", self.policy_helper_capabilities, lambda x: to_class(PolicyHelperCapabilities, x))
+        _put_optional(result, "policyHelperDiagnostics", self.policy_helper_diagnostics, lambda x: from_list(lambda x: to_class(PolicyHelperDiagnostic, x), x))
+        _put_optional(result, "policyHelperFailure", self.policy_helper_failure, lambda x: to_class(PolicyHelperFailure, x))
         _put_optional(result, "policyHelperManaged", self.policy_helper_managed, from_bool)
         _put_optional(result, "sandboxEnabledByUndeterminedPolicy", self.sandbox_enabled_by_undetermined_policy, from_bool)
         if self.settings is not None:
@@ -16740,8 +16636,7 @@ class MarketplaceRemoveResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["removed"] = from_bool(self.removed)
-        if self.dependent_plugins is not None:
-            result["dependentPlugins"] = from_union([lambda x: from_list(from_str, x), from_none], self.dependent_plugins)
+        _put_optional(result, "dependentPlugins", self.dependent_plugins, lambda x: from_list(from_str, x))
         return result
 
 class MCPAdditionalConfigSourceKind(Enum):
@@ -17230,8 +17125,7 @@ class _MCPConfigReadResult:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "configJson", self.config_json, from_str)
-        if self.names is not None:
-            result["names"] = from_union([lambda x: from_list(from_str, x), from_none], self.names)
+        _put_optional(result, "names", self.names, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -17521,23 +17415,16 @@ class MCPDiscoveryOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.additional_config is not None:
-            result["additionalConfig"] = from_union([lambda x: from_list(from_str, x), from_none], self.additional_config)
-        if self.available_tools is not None:
-            result["availableTools"] = from_union([lambda x: from_list(from_str, x), from_none], self.available_tools)
+        _put_optional(result, "additionalConfig", self.additional_config, lambda x: from_list(from_str, x))
+        _put_optional(result, "availableTools", self.available_tools, lambda x: from_list(from_str, x))
         _put_optional(result, "disableBuiltinServers", self.disable_builtin_servers, from_bool)
-        if self.disabled_servers is not None:
-            result["disabledServers"] = from_union([lambda x: from_list(from_str, x), from_none], self.disabled_servers)
+        _put_optional(result, "disabledServers", self.disabled_servers, lambda x: from_list(from_str, x))
         _put_optional(result, "enableAllGithubTools", self.enable_all_github_tools, from_bool)
-        if self.enabled_servers is not None:
-            result["enabledServers"] = from_union([lambda x: from_list(from_str, x), from_none], self.enabled_servers)
-        if self.excluded_tools is not None:
-            result["excludedTools"] = from_union([lambda x: from_list(from_str, x), from_none], self.excluded_tools)
+        _put_optional(result, "enabledServers", self.enabled_servers, lambda x: from_list(from_str, x))
+        _put_optional(result, "excludedTools", self.excluded_tools, lambda x: from_list(from_str, x))
         _put_optional(result, "experimental", self.experimental, from_bool)
-        if self.github_tools is not None:
-            result["githubTools"] = from_union([lambda x: from_list(from_str, x), from_none], self.github_tools)
-        if self.github_toolsets is not None:
-            result["githubToolsets"] = from_union([lambda x: from_list(from_str, x), from_none], self.github_toolsets)
+        _put_optional(result, "githubTools", self.github_tools, lambda x: from_list(from_str, x))
+        _put_optional(result, "githubToolsets", self.github_toolsets, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -17845,10 +17732,8 @@ class _MCPGitHubInvocationToolOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.additional_tools is not None:
-            result["additionalTools"] = from_union([lambda x: from_list(from_str, x), from_none], self.additional_tools)
-        if self.additional_toolsets is not None:
-            result["additionalToolsets"] = from_union([lambda x: from_list(from_str, x), from_none], self.additional_toolsets)
+        _put_optional(result, "additionalTools", self.additional_tools, lambda x: from_list(from_str, x))
+        _put_optional(result, "additionalToolsets", self.additional_toolsets, lambda x: from_list(from_str, x))
         _put_optional(result, "disableFormDeferral", self.disable_form_deferral, from_bool)
         _put_optional(result, "enableAllTools", self.enable_all_tools, from_bool)
         _put_optional(result, "enableInsidersMode", self.enable_insiders_mode, from_bool)
@@ -19096,10 +18981,8 @@ class MCPPromptArgument:
     def to_dict(self) -> dict:
         result: dict = {}
         result["name"] = from_str(self.name)
-        if self.meta is not None:
-            result["_meta"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.meta)
-        if self.additional_properties is not None:
-            result["additionalProperties"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.additional_properties)
+        _put_optional(result, "_meta", self.meta, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "additionalProperties", self.additional_properties, lambda x: from_dict(lambda x: x, x))
         _put_optional(result, "description", self.description, from_str)
         _put_optional(result, "required", self.required, from_bool)
         return result
@@ -19138,8 +19021,7 @@ class MCPPromptsGetRequest:
         result: dict = {}
         result["promptName"] = from_str(self.prompt_name)
         result["serverName"] = from_str(self.server_name)
-        if self.arguments is not None:
-            result["arguments"] = from_union([lambda x: from_dict(from_str, x), from_none], self.arguments)
+        _put_optional(result, "arguments", self.arguments, lambda x: from_dict(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -19884,76 +19766,6 @@ class MemoryImportRequest:
             result["onConflict"] = from_union([from_none, from_str], self.on_conflict)
         return result
 
-# Internal: this type is an internal SDK API and is not part of the public surface.
-# Experimental: this type is part of an experimental API and may change or be removed.
-# Experimental: this enum is part of an experimental API and may change or be removed.
-class _MemoryPressureCompactionOutcome(Enum):
-    """How the host's emergency compaction attempt ended."""
-    # The compaction was cancelled.
-    CANCELLED = "cancelled"
-    # The compaction failed or left the heap under pressure.
-    FAILURE = "failure"
-    # The compaction completed and relieved the heap.
-    SUCCESS = "success"
-
-# Internal: this type is an internal SDK API and is not part of the public surface.
-# Experimental: this type is part of an experimental API and may change or be removed.
-# Experimental: this enum is part of an experimental API and may change or be removed.
-class _MemoryPressureFailureKind(Enum):
-    """Why the host reports an emergency compaction attempt as failed."""
-    # The compaction threw an error.
-    COMPACTION_ERROR = "compaction_error"
-    # The compaction completed but the heap stayed under pressure.
-    HEAP_STILL_UNDER_PRESSURE = "heap_still_under_pressure"
-
-# Internal: this type is an internal SDK API and is not part of the public surface.
-# Experimental: this type is part of an experimental API and may change or be removed.
-# Experimental: this enum is part of an experimental API and may change or be removed.
-class _MemoryPressureRecordedOutcome(Enum):
-    """Outcome the session's memory-pressure governor recorded for an attempt."""
-    # The governor recorded a cancellation.
-    CANCELLED = "cancelled"
-    # The governor recorded a failure and applied its backoff.
-    FAILURE = "failure"
-    # The governor recorded a success.
-    SUCCESS = "success"
-    # A newer attempt replaced this one, so the governor ignored the report.
-    SUPERSEDED = "superseded"
-
-# Internal: this type is an internal SDK API and is not part of the public surface.
-# Experimental: this type is part of an experimental API and may change or be removed.
-# Experimental: this enum is part of an experimental API and may change or be removed.
-class _MemoryPressureReliefOutcome(Enum):
-    """How the host ended a memory-pressure response before it asked for a runtime decision."""
-    # A recent forced garbage collection throttled this response.
-    GC_THROTTLED = "gc_throttled"
-    # A forced garbage collection cleared the pressure.
-    RELIEVED_BY_GC = "relieved_by_gc"
-    # Releasing host caches cleared the pressure.
-    RELIEVED_BY_HOST = "relieved_by_host"
-
-# Internal: this type is an internal SDK API and is not part of the public surface.
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class _MemoryPressureRespondResult:
-    """The runtime's decision for a memory-pressure response."""
-
-    attempt: int | None = None
-    """Emergency compaction attempt the host must run and then finish with
-    `memoryPressure.finishCompaction`. Absent when the runtime started no compaction.
-    """
-
-    @staticmethod
-    def from_dict(obj: Any) -> '_MemoryPressureRespondResult':
-        assert isinstance(obj, dict)
-        attempt = from_union([from_int, from_none], obj.get("attempt"))
-        return _MemoryPressureRespondResult(attempt)
-
-    def to_dict(self) -> dict:
-        result: dict = {}
-        _put_optional(result, "attempt", self.attempt, from_int)
-        return result
-
 # Experimental: this type is part of an experimental API and may change or be removed.
 @dataclass
 class MemoryStoreRequest:
@@ -20108,8 +19920,7 @@ class Entry:
         result["kind"] = from_str(self.kind)
         result["label"] = from_str(self.label)
         result["tokens"] = from_int(self.tokens)
-        if self.attributes is not None:
-            result["attributes"] = from_union([lambda x: from_dict(from_str, x), from_none], self.attributes)
+        _put_optional(result, "attributes", self.attributes, lambda x: from_dict(from_str, x))
         _put_optional(result, "parentId", self.parent_id, from_str)
         return result
 
@@ -20212,8 +20023,7 @@ class SessionContextInfo:
         result["toolDefinitionsTokens"] = from_int(self.tool_definitions_tokens)
         result["totalTokens"] = from_int(self.total_tokens)
         _put_optional(result, "displayModelName", self.display_model_name, from_str)
-        if self.provider is not None:
-            result["provider"] = from_union([lambda x: to_class(ModelProviderRef, x), from_none], self.provider)
+        _put_optional(result, "provider", self.provider, lambda x: to_class(ModelProviderRef, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -20497,10 +20307,8 @@ class MetadataUpdateClientMetadataRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "clear", self.clear, from_bool)
-        if self.remove is not None:
-            result["remove"] = from_union([lambda x: from_list(from_str, x), from_none], self.remove)
-        if self.set is not None:
-            result["set"] = from_union([lambda x: from_dict(from_str, x), from_none], self.set)
+        _put_optional(result, "remove", self.remove, lambda x: from_list(from_str, x))
+        _put_optional(result, "set", self.set, lambda x: from_dict(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -21714,10 +21522,8 @@ class ModelSetAllowedModelsResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.allowed_models is not None:
-            result["allowedModels"] = from_union([lambda x: from_list(from_str, x), from_none], self.allowed_models)
-        if self.effective_allowed_models is not None:
-            result["effectiveAllowedModels"] = from_union([lambda x: from_list(from_str, x), from_none], self.effective_allowed_models)
+        _put_optional(result, "allowedModels", self.allowed_models, lambda x: from_list(from_str, x))
+        _put_optional(result, "effectiveAllowedModels", self.effective_allowed_models, lambda x: from_list(from_str, x))
         _put_optional(result, "fallbackModel", self.fallback_model, from_str)
         _put_optional(result, "modelId", self.model_id, from_str)
         return result
@@ -21882,8 +21688,7 @@ class ModelSwitchAutoTierRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["autoTier"] = from_union([lambda x: to_enum(AutoTier, x), from_none], self.auto_tier)
-        if self.source is not None:
-            result["source"] = from_union([lambda x: to_enum(ModelChangeSource, x), from_none], self.source)
+        _put_optional(result, "source", self.source, lambda x: to_enum(ModelChangeSource, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -22407,10 +22212,8 @@ class PendingPermissionRequest:
         result: dict = {}
         result["request"] = to_class(PermissionPromptRequest, self.request)
         result["requestId"] = from_str(self.request_id)
-        if self.approval_policy is not None:
-            result["approvalPolicy"] = from_union([lambda x: to_class(PermissionApprovalPolicy, x), from_none], self.approval_policy)
-        if self.assisted_approval_assessment is not None:
-            result["assistedApprovalAssessment"] = from_union([lambda x: to_class(AssistedApprovalAssessment, x), from_none], self.assisted_approval_assessment)
+        _put_optional(result, "approvalPolicy", self.approval_policy, lambda x: to_class(PermissionApprovalPolicy, x))
+        _put_optional(result, "assistedApprovalAssessment", self.assisted_approval_assessment, lambda x: to_class(AssistedApprovalAssessment, x))
         _put_optional(result, "commandSummary", self.command_summary, from_str)
         _put_optional(result, "recoveryEpisodeId", self.recovery_episode_id, from_str)
         return result
@@ -22707,8 +22510,7 @@ class PermissionPathsList:
         result: dict = {}
         result["directories"] = from_list(from_str, self.directories)
         result["primary"] = from_str(self.primary)
-        if self.session_approved_paths is not None:
-            result["sessionApprovedPaths"] = from_union([lambda x: from_list(from_str, x), from_none], self.session_approved_paths)
+        _put_optional(result, "sessionApprovedPaths", self.session_approved_paths, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -22869,8 +22671,7 @@ class PermissionUrlsConfig:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.initial_allowed is not None:
-            result["initialAllowed"] = from_union([lambda x: from_list(from_str, x), from_none], self.initial_allowed)
+        _put_optional(result, "initialAllowed", self.initial_allowed, lambda x: from_list(from_str, x))
         _put_optional(result, "unrestricted", self.unrestricted, from_bool)
         return result
 
@@ -23171,8 +22972,7 @@ class _PermissionsEvaluateManagedDenialResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.denial is not None:
-            result["denial"] = from_union([lambda x: (x).to_dict(), from_none], self.denial)
+        _put_optional(result, "denial", self.denial, lambda x: (x).to_dict())
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -24132,8 +23932,7 @@ class _PluginInspectInventoryRequest:
         _put_optional(result, "includeUninstalled", self.include_uninstalled, from_bool)
         if self.managed_settings is not None:
             result["managedSettings"] = self.managed_settings
-        if self.plugin_directories is not None:
-            result["pluginDirectories"] = from_union([lambda x: from_list(from_str, x), from_none], self.plugin_directories)
+        _put_optional(result, "pluginDirectories", self.plugin_directories, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -24360,8 +24159,7 @@ class _PluginSourcesResolveRequest:
         result: dict = {}
         result["configDir"] = from_str(self.config_dir)
         result["workingDirectory"] = from_str(self.working_directory)
-        if self.plugin_directories is not None:
-            result["pluginDirectories"] = from_union([lambda x: from_list(from_str, x), from_none], self.plugin_directories)
+        _put_optional(result, "pluginDirectories", self.plugin_directories, lambda x: from_list(from_str, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -24405,10 +24203,8 @@ class _PluginSourcesResolveResult:
         result["persistedPlugins"] = from_list(lambda x: x, self.persisted_plugins)
         result["plugins"] = from_list(lambda x: x, self.plugins)
         result["warnings"] = from_list(from_str, self.warnings)
-        if self.builtin_plugins is not None:
-            result["builtinPlugins"] = from_union([lambda x: from_list(lambda x: x, x), from_none], self.builtin_plugins)
-        if self.live_plugins is not None:
-            result["livePlugins"] = from_union([lambda x: from_list(lambda x: x, x), from_none], self.live_plugins)
+        _put_optional(result, "builtinPlugins", self.builtin_plugins, lambda x: from_list(lambda x: x, x))
+        _put_optional(result, "livePlugins", self.live_plugins, lambda x: from_list(lambda x: x, x))
         _put_optional(result, "liveTierKnown", self.live_tier_known, from_bool)
         return result
 
@@ -24496,8 +24292,7 @@ class PluginUpdateResult:
         _put_optional(result, "changed", self.changed, from_bool)
         _put_optional(result, "newVersion", self.new_version, from_str)
         _put_optional(result, "previousVersion", self.previous_version, from_str)
-        if self.warnings is not None:
-            result["warnings"] = from_union([lambda x: from_list(from_str, x), from_none], self.warnings)
+        _put_optional(result, "warnings", self.warnings, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -24631,8 +24426,7 @@ class PluginsListRequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.plugin_directories is not None:
-            result["pluginDirectories"] = from_union([lambda x: from_list(from_str, x), from_none], self.plugin_directories)
+        _put_optional(result, "pluginDirectories", self.plugin_directories, lambda x: from_list(from_str, x))
         _put_optional(result, "workingDirectory", self.working_directory, from_str)
         return result
 
@@ -25124,8 +24918,7 @@ class ProviderSessionToken:
         result: dict = {}
         result["header"] = from_str(self.header)
         result["token"] = from_str(self.token)
-        if self.expires_at is not None:
-            result["expiresAt"] = from_union([lambda x: x.isoformat(), from_none], self.expires_at)
+        _put_optional(result, "expiresAt", self.expires_at, lambda x: x.isoformat())
         _put_optional(result, "model", self.model, from_str)
         return result
 
@@ -25386,6 +25179,22 @@ class ProviderTokenAcquireResult:
 
     def to_dict(self) -> dict:
         return {"token": from_str(self.token)}
+
+# Experimental: this type is part of an experimental API and may change or be removed.
+class SavedProviderConfigurationType(Enum):
+    """Provider families supported by saved configuration, including managed local models."""
+    # Anthropic API endpoint.
+    ANTHROPIC = "anthropic"
+    # Azure OpenAI Service endpoint.
+    AZURE = "azure"
+    # Experimental: Google Gemini API endpoint, served over the native Gemini Interactions API.
+    GOOGLE = "google"
+    # Runtime-managed local model server.
+    LOCAL_MODEL = "local_model"
+    # Generic OpenAI-compatible API.
+    OPENAI = "openai"
+    # Windows ML local model provider.
+    WINML = "winml"
 
 # Experimental: this type is part of an experimental API and may change or be removed.
 @dataclass
@@ -26418,8 +26227,7 @@ class RemoteHostAuthenticateResourcesRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["hostId"] = from_str(self.host_id)
-        if self.extra_resources is not None:
-            result["extraResources"] = from_union([lambda x: from_list(from_str, x), from_none], self.extra_resources)
+        _put_optional(result, "extraResources", self.extra_resources, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -27155,14 +26963,10 @@ class SandboxAuthoredFilesystemPlatform:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.denied_paths is not None:
-            result["deniedPaths"] = from_union([lambda x: from_list(from_str, x), from_none], self.denied_paths)
-        if self.enumerate_paths is not None:
-            result["enumeratePaths"] = from_union([lambda x: from_list(from_str, x), from_none], self.enumerate_paths)
-        if self.readonly_paths is not None:
-            result["readonlyPaths"] = from_union([lambda x: from_list(from_str, x), from_none], self.readonly_paths)
-        if self.readwrite_paths is not None:
-            result["readwritePaths"] = from_union([lambda x: from_list(from_str, x), from_none], self.readwrite_paths)
+        _put_optional(result, "deniedPaths", self.denied_paths, lambda x: from_list(from_str, x))
+        _put_optional(result, "enumeratePaths", self.enumerate_paths, lambda x: from_list(from_str, x))
+        _put_optional(result, "readonlyPaths", self.readonly_paths, lambda x: from_list(from_str, x))
+        _put_optional(result, "readwritePaths", self.readwrite_paths, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -27250,14 +27054,10 @@ class SandboxConfigUserPolicyFilesystemPlatform:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.denied_paths is not None:
-            result["deniedPaths"] = from_union([lambda x: from_list(from_str, x), from_none], self.denied_paths)
-        if self.enumerate_paths is not None:
-            result["enumeratePaths"] = from_union([lambda x: from_list(from_str, x), from_none], self.enumerate_paths)
-        if self.readonly_paths is not None:
-            result["readonlyPaths"] = from_union([lambda x: from_list(from_str, x), from_none], self.readonly_paths)
-        if self.readwrite_paths is not None:
-            result["readwritePaths"] = from_union([lambda x: from_list(from_str, x), from_none], self.readwrite_paths)
+        _put_optional(result, "deniedPaths", self.denied_paths, lambda x: from_list(from_str, x))
+        _put_optional(result, "enumeratePaths", self.enumerate_paths, lambda x: from_list(from_str, x))
+        _put_optional(result, "readonlyPaths", self.readonly_paths, lambda x: from_list(from_str, x))
+        _put_optional(result, "readwritePaths", self.readwrite_paths, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -27328,10 +27128,8 @@ class SandboxConfigUserPolicySeatbelt:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.extra_mach_lookups is not None:
-            result["extraMachLookups"] = from_union([lambda x: from_list(from_str, x), from_none], self.extra_mach_lookups)
-        if self.extra_mach_registers is not None:
-            result["extraMachRegisters"] = from_union([lambda x: from_list(from_str, x), from_none], self.extra_mach_registers)
+        _put_optional(result, "extraMachLookups", self.extra_mach_lookups, lambda x: from_list(from_str, x))
+        _put_optional(result, "extraMachRegisters", self.extra_mach_registers, lambda x: from_list(from_str, x))
         _put_optional(result, "keychainAccess", self.keychain_access, from_bool)
         return result
 
@@ -28998,8 +28796,7 @@ class SendAndWaitResult:
         result["aborted"] = from_bool(self.aborted)
         result["messageId"] = from_str(self.message_id)
         _put_optional(result, "completionEventId", self.completion_event_id, from_str)
-        if self.response is not None:
-            result["response"] = from_union([lambda x: to_class(SessionEvent, x), from_none], self.response)
+        _put_optional(result, "response", self.response, lambda x: to_class(SessionEvent, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -30759,17 +30556,13 @@ class SessionManagedPermissions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.allow is not None:
-            result["allow"] = from_union([lambda x: from_list(from_str, x), from_none], self.allow)
-        if self.ask is not None:
-            result["ask"] = from_union([lambda x: from_list(from_str, x), from_none], self.ask)
-        if self.deny is not None:
-            result["deny"] = from_union([lambda x: from_list(from_str, x), from_none], self.deny)
+        _put_optional(result, "allow", self.allow, lambda x: from_list(from_str, x))
+        _put_optional(result, "ask", self.ask, lambda x: from_list(from_str, x))
+        _put_optional(result, "deny", self.deny, lambda x: from_list(from_str, x))
         _put_optional(result, "disableAssistedPermissionsMode", self.disable_assisted_permissions_mode, from_bool)
         if self.disable_bypass_permissions_mode is not None:
             result["disableBypassPermissionsMode"] = from_union([from_bool, from_str, from_none], self.disable_bypass_permissions_mode)
-        if self.limit_to is not None:
-            result["limitTo"] = from_union([lambda x: from_list(from_str, x), from_none], self.limit_to)
+        _put_optional(result, "limitTo", self.limit_to, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -30911,8 +30704,7 @@ class SessionManagementCreateRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["prompt"] = from_str(self.prompt)
-        if self.context_tier is not None:
-            result["contextTier"] = from_union([lambda x: to_enum(ContextTier, x), from_none], self.context_tier)
+        _put_optional(result, "contextTier", self.context_tier, lambda x: to_enum(ContextTier, x))
         _put_optional(result, "cwd", self.cwd, from_str)
         _put_optional(result, "model", self.model, from_str)
         _put_optional(result, "name", self.name, from_str)
@@ -31077,12 +30869,9 @@ class SessionMCPIDEStateResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.connected_ide is not None:
-            result["connectedIde"] = from_union([lambda x: to_class(IdeConnectedInfo, x), from_none], self.connected_ide)
-        if self.retained_ide is not None:
-            result["retainedIde"] = from_union([lambda x: to_class(IdeConnectedInfo, x), from_none], self.retained_ide)
-        if self.selection is not None:
-            result["selection"] = from_union([lambda x: to_class(IdeSelection, x), from_none], self.selection)
+        _put_optional(result, "connectedIde", self.connected_ide, lambda x: to_class(IdeConnectedInfo, x))
+        _put_optional(result, "retainedIde", self.retained_ide, lambda x: to_class(IdeConnectedInfo, x))
+        _put_optional(result, "selection", self.selection, lambda x: to_class(IdeSelection, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -31118,8 +30907,7 @@ class _SessionMCPInspectConfigurationRequest:
         result["workingDirectory"] = from_str(self.working_directory)
         if self.additional_config is not None:
             result["additionalConfig"] = self.additional_config
-        if self.explicit_plugins is not None:
-            result["explicitPlugins"] = from_union([lambda x: from_list(lambda x: x, x), from_none], self.explicit_plugins)
+        _put_optional(result, "explicitPlugins", self.explicit_plugins, lambda x: from_list(lambda x: x, x))
         _put_optional(result, "includeSessionSources", self.include_session_sources, from_bool)
         return result
 
@@ -31281,28 +31069,6 @@ class _SessionMCPStopPluginServersResult:
 
     def to_dict(self) -> dict:
         return {}
-
-# Internal: this type is an internal SDK API and is not part of the public surface.
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class _SessionMemoryPressureRespondResult:
-    """The runtime's decision for a memory-pressure response."""
-
-    attempt: int | None = None
-    """Emergency compaction attempt the host must run and then finish with
-    `memoryPressure.finishCompaction`. Absent when the runtime started no compaction.
-    """
-
-    @staticmethod
-    def from_dict(obj: Any) -> '_SessionMemoryPressureRespondResult':
-        assert isinstance(obj, dict)
-        attempt = from_union([from_int, from_none], obj.get("attempt"))
-        return _SessionMemoryPressureRespondResult(attempt)
-
-    def to_dict(self) -> dict:
-        result: dict = {}
-        _put_optional(result, "attempt", self.attempt, from_int)
-        return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
 @dataclass
@@ -31755,12 +31521,9 @@ class SessionOpenAgentOptions:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "context", self.context, from_str)
-        if self.directories is not None:
-            result["directories"] = from_union([lambda x: from_list(from_str, x), from_none], self.directories)
-        if self.excluded_builtin_agents is not None:
-            result["excludedBuiltinAgents"] = from_union([lambda x: from_list(from_str, x), from_none], self.excluded_builtin_agents)
-        if self.included_builtin_agents is not None:
-            result["includedBuiltinAgents"] = from_union([lambda x: from_list(from_str, x), from_none], self.included_builtin_agents)
+        _put_optional(result, "directories", self.directories, lambda x: from_list(from_str, x))
+        _put_optional(result, "excludedBuiltinAgents", self.excluded_builtin_agents, lambda x: from_list(from_str, x))
+        _put_optional(result, "includedBuiltinAgents", self.included_builtin_agents, lambda x: from_list(from_str, x))
         _put_optional(result, "localDiscoveryOnly", self.local_discovery_only, from_bool)
         return result
 
@@ -31827,8 +31590,7 @@ class SessionOpenHookOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.directories is not None:
-            result["directories"] = from_union([lambda x: from_list(from_str, x), from_none], self.directories)
+        _put_optional(result, "directories", self.directories, lambda x: from_list(from_str, x))
         _put_optional(result, "enableHostHooks", self.enable_host_hooks, from_bool)
         _put_optional(result, "enableRepositoryHooks", self.enable_repository_hooks, from_bool)
         return result
@@ -31877,10 +31639,8 @@ class SessionOpenInstructionOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.directories is not None:
-            result["directories"] = from_union([lambda x: from_list(from_str, x), from_none], self.directories)
-        if self.disabled_sources is not None:
-            result["disabledSources"] = from_union([lambda x: from_list(from_str, x), from_none], self.disabled_sources)
+        _put_optional(result, "directories", self.directories, lambda x: from_list(from_str, x))
+        _put_optional(result, "disabledSources", self.disabled_sources, lambda x: from_list(from_str, x))
         _put_optional(result, "includeAdditionalDirectories", self.include_additional_directories, from_bool)
         _put_optional(result, "onDemandDiscovery", self.on_demand_discovery, from_bool)
         _put_optional(result, "refreshCustomInstructions", self.refresh_custom_instructions, from_bool)
@@ -32122,8 +31882,7 @@ class _SessionPermissionsEvaluateManagedDenialResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.denial is not None:
-            result["denial"] = from_union([lambda x: (x).to_dict(), from_none], self.denial)
+        _put_optional(result, "denial", self.denial, lambda x: (x).to_dict())
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -32316,8 +32075,7 @@ class SessionPluginsRetryManagedRequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.plugins is not None:
-            result["plugins"] = from_union([lambda x: from_list(from_str, x), from_none], self.plugins)
+        _put_optional(result, "plugins", self.plugins, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -32766,8 +32524,7 @@ class SessionSetCredentialsParams:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.credentials is not None:
-            result["credentials"] = from_union([lambda x: (x).to_dict(), from_none], self.credentials)
+        _put_optional(result, "credentials", self.credentials, lambda x: (x).to_dict())
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -32969,8 +32726,7 @@ class SessionSettingsPatch:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.enabled_feature_flags is not None:
-            result["enabledFeatureFlags"] = from_union([lambda x: from_dict(lambda x: from_union([from_bool, from_none], x), x), from_none], self.enabled_feature_flags)
+        _put_optional(result, "enabledFeatureFlags", self.enabled_feature_flags, lambda x: from_dict(lambda x: from_union([from_bool, from_none], x), x))
         _put_optional(result, "memory", self.memory, from_bool)
         _put_optional(result, "serviceId", self.service_id, from_str)
         return result
@@ -33090,23 +32846,6 @@ class _SessionSkillResourceInstallRequest:
         result["source"] = from_str(self.source)
         _put_optional(result, "project", self.project, from_bool)
         return result
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class SessionSkillsSourceGetDiagnosticsRequest:
-    """Reads skill diagnostics through the original authenticated local attachment."""
-
-    attach_id: int
-    """Identity of the active local attachment to the owning session."""
-
-    @staticmethod
-    def from_dict(obj: Any) -> 'SessionSkillsSourceGetDiagnosticsRequest':
-        assert isinstance(obj, dict)
-        attach_id = from_int(obj.get("attachId"))
-        return SessionSkillsSourceGetDiagnosticsRequest(attach_id)
-
-    def to_dict(self) -> dict:
-        return {"attachId": from_int(self.attach_id)}
 
 # Experimental: this type is part of an experimental API and may change or be removed.
 class SessionSource(Enum):
@@ -33252,10 +32991,8 @@ class SessionUpdateAgentOptions:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "context", self.context, from_str)
-        if self.directories is not None:
-            result["directories"] = from_union([lambda x: from_list(from_str, x), from_none], self.directories)
-        if self.excluded_builtin_agents is not None:
-            result["excludedBuiltinAgents"] = from_union([lambda x: from_list(from_str, x), from_none], self.excluded_builtin_agents)
+        _put_optional(result, "directories", self.directories, lambda x: from_list(from_str, x))
+        _put_optional(result, "excludedBuiltinAgents", self.excluded_builtin_agents, lambda x: from_list(from_str, x))
         if self.included_builtin_agents is not None:
             result["includedBuiltinAgents"] = from_union([lambda x: from_list(from_str, x), from_none], self.included_builtin_agents)
         _put_optional(result, "localDiscoveryOnly", self.local_discovery_only, from_bool)
@@ -33302,8 +33039,7 @@ class SessionUpdateExperimentOptions:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "enableExperimentalMode", self.enable_experimental_mode, from_bool)
-        if self.flags is not None:
-            result["flags"] = from_union([lambda x: from_dict(from_bool, x), from_none], self.flags)
+        _put_optional(result, "flags", self.flags, lambda x: from_dict(from_bool, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -33341,8 +33077,7 @@ class SessionUpdateHookOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.directories is not None:
-            result["directories"] = from_union([lambda x: from_list(from_str, x), from_none], self.directories)
+        _put_optional(result, "directories", self.directories, lambda x: from_list(from_str, x))
         _put_optional(result, "enableHostHooks", self.enable_host_hooks, from_bool)
         _put_optional(result, "enableRepositoryHooks", self.enable_repository_hooks, from_bool)
         return result
@@ -33392,10 +33127,8 @@ class SessionUpdateInstructionOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.directories is not None:
-            result["directories"] = from_union([lambda x: from_list(from_str, x), from_none], self.directories)
-        if self.disabled_sources is not None:
-            result["disabledSources"] = from_union([lambda x: from_list(from_str, x), from_none], self.disabled_sources)
+        _put_optional(result, "directories", self.directories, lambda x: from_list(from_str, x))
+        _put_optional(result, "disabledSources", self.disabled_sources, lambda x: from_list(from_str, x))
         _put_optional(result, "includeAdditionalDirectories", self.include_additional_directories, from_bool)
         _put_optional(result, "onDemandDiscovery", self.on_demand_discovery, from_bool)
         _put_optional(result, "organizationText", self.organization_text, from_str)
@@ -34028,8 +33761,7 @@ class SessionsGetClientMetadataRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["sessionIds"] = from_list(from_str, self.session_ids)
-        if self.keys is not None:
-            result["keys"] = from_union([lambda x: from_list(from_str, x), from_none], self.keys)
+        _put_optional(result, "keys", self.keys, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -34529,8 +34261,7 @@ class SessionsPruneOldRequest:
         result: dict = {}
         result["olderThanDays"] = from_int(self.older_than_days)
         _put_optional(result, "dryRun", self.dry_run, from_bool)
-        if self.exclude_session_ids is not None:
-            result["excludeSessionIds"] = from_union([lambda x: from_list(from_str, x), from_none], self.exclude_session_ids)
+        _put_optional(result, "excludeSessionIds", self.exclude_session_ids, lambda x: from_list(from_str, x))
         _put_optional(result, "includeNamed", self.include_named, from_bool)
         return result
 
@@ -34622,8 +34353,7 @@ class SessionsReloadPluginHooksRequest:
         result: dict = {}
         result["sessionId"] = from_str(self.session_id)
         _put_optional(result, "deferRepoHooks", self.defer_repo_hooks, from_bool)
-        if self.required_managed_plugin_specs is not None:
-            result["requiredManagedPluginSpecs"] = from_union([lambda x: from_list(from_str, x), from_none], self.required_managed_plugin_specs)
+        _put_optional(result, "requiredManagedPluginSpecs", self.required_managed_plugin_specs, lambda x: from_list(from_str, x))
         _put_optional(result, "strictManagedPolicy", self.strict_managed_policy, from_bool)
         return result
 
@@ -35081,8 +34811,7 @@ class ShutdownRequest:
         result: dict = {}
         _put_optional(result, "detachSessionEndHooks", self.detach_session_end_hooks, from_bool)
         _put_optional(result, "reason", self.reason, from_str)
-        if self.type is not None:
-            result["type"] = from_union([lambda x: to_enum(ShutdownType, x), from_none], self.type)
+        _put_optional(result, "type", self.type, lambda x: to_enum(ShutdownType, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -35166,8 +34895,7 @@ class Skill:
         _put_optional(result, "commandName", self.command_name, from_str)
         _put_optional(result, "declaredName", self.declared_name, from_str)
         _put_optional(result, "isCommand", self.is_command, from_bool)
-        if self.mcp_origin is not None:
-            result["mcpOrigin"] = from_union([lambda x: to_class(McpSkillOrigin, x), from_none], self.mcp_origin)
+        _put_optional(result, "mcpOrigin", self.mcp_origin, lambda x: to_class(McpSkillOrigin, x))
         _put_optional(result, "path", self.path, from_str)
         _put_optional(result, "pluginId", self.plugin_id, from_str)
         _put_optional(result, "pluginName", self.plugin_name, from_str)
@@ -35442,23 +35170,6 @@ class SkillsEnableRequest:
 
 # Experimental: this type is part of an experimental API and may change or be removed.
 @dataclass
-class SkillsGetAttachedDiagnosticsRequest:
-    """Reads skill diagnostics through the original authenticated local attachment."""
-
-    attach_id: int
-    """Identity of the active local attachment to the owning session."""
-
-    @staticmethod
-    def from_dict(obj: Any) -> 'SkillsGetAttachedDiagnosticsRequest':
-        assert isinstance(obj, dict)
-        attach_id = from_int(obj.get("attachId"))
-        return SkillsGetAttachedDiagnosticsRequest(attach_id)
-
-    def to_dict(self) -> dict:
-        return {"attachId": from_int(self.attach_id)}
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
 class SkillsInstallSourceRequest:
     """Installs a user-selected skill source without catalog plan semantics."""
 
@@ -35565,8 +35276,7 @@ class SlashCommandTimelineEntry:
         result: dict = {}
         result["text"] = from_str(self.text)
         result["type"] = from_str(self.type)
-        if self.remediation is not None:
-            result["remediation"] = from_union([lambda x: to_enum(RemediationAction, x), from_none], self.remediation)
+        _put_optional(result, "remediation", self.remediation, lambda x: to_enum(RemediationAction, x))
         _put_optional(result, "url", self.url, from_str)
         return result
 
@@ -36036,13 +35746,10 @@ class TaskCompleteData:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.blocked_actions is not None:
-            result["blockedActions"] = from_union([lambda x: from_list(lambda x: to_class(BlockedPermissionAction, x), x), from_none], self.blocked_actions)
-        if self.blocker is not None:
-            result["blocker"] = from_union([lambda x: to_class(TaskBlocker, x), from_none], self.blocker)
+        _put_optional(result, "blockedActions", self.blocked_actions, lambda x: from_list(lambda x: to_class(BlockedPermissionAction, x), x))
+        _put_optional(result, "blocker", self.blocker, lambda x: to_class(TaskBlocker, x))
         _put_optional(result, "objectiveId", self.objective_id, from_int)
-        if self.outcome is not None:
-            result["outcome"] = from_union([lambda x: to_enum(TaskCompletionOutcome, x), from_none], self.outcome)
+        _put_optional(result, "outcome", self.outcome, lambda x: to_enum(TaskCompletionOutcome, x))
         _put_optional(result, "reason", self.reason, from_str)
         _put_optional(result, "success", self.success, from_bool)
         _put_optional(result, "summary", self.summary, from_str)
@@ -36180,8 +35887,7 @@ class TasksGetCurrentPromotableResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.task is not None:
-            result["task"] = from_union([lambda x: (x).to_dict(), from_none], self.task)
+        _put_optional(result, "task", self.task, lambda x: (x).to_dict())
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -36221,8 +35927,7 @@ class TasksPromoteCurrentToBackgroundResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.task is not None:
-            result["task"] = from_union([lambda x: (x).to_dict(), from_none], self.task)
+        _put_optional(result, "task", self.task, lambda x: (x).to_dict())
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -36909,8 +36614,7 @@ class UIHandlePendingSamplingRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["requestId"] = from_str(self.request_id)
-        if self.response is not None:
-            result["response"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.response)
+        _put_optional(result, "response", self.response, lambda x: from_dict(lambda x: x, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -36943,8 +36647,7 @@ class UIUserInputResponse:
         result: dict = {}
         result["answer"] = from_str(self.answer)
         result["wasFreeform"] = from_bool(self.was_freeform)
-        if self.attachments is not None:
-            result["attachments"] = from_union([lambda x: from_list(lambda x: to_class(UserInputImageAttachment, x), x), from_none], self.attachments)
+        _put_optional(result, "attachments", self.attachments, lambda x: from_list(lambda x: to_class(UserInputImageAttachment, x), x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -37321,8 +37024,7 @@ class _UserSettingsBuildRuntimeRequest:
         result["environment"] = from_dict(from_str, self.environment)
         result["platform"] = from_str(self.platform)
         result["workingDirectory"] = from_str(self.working_directory)
-        if self.overrides is not None:
-            result["overrides"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.overrides)
+        _put_optional(result, "overrides", self.overrides, lambda x: from_dict(lambda x: x, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -37865,8 +37567,7 @@ class UserSettingsProblemSource:
         result["filePath"] = from_str(self.file_path)
         result["kind"] = from_str(self.kind)
         result["label"] = from_str(self.label)
-        if self.config is not None:
-            result["config"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.config)
+        _put_optional(result, "config", self.config, lambda x: from_dict(lambda x: x, x))
         _put_optional(result, "invalid", self.invalid, from_bool)
         return result
 
@@ -37907,8 +37608,7 @@ class _UserSettingsResetStaffModelSelectionOnceResult:
         result["cutoff"] = from_str(self.cutoff)
         result["didReset"] = from_bool(self.did_reset)
         _put_optional(result, "resetAt", self.reset_at, from_str)
-        if self.settings is not None:
-            result["settings"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.settings)
+        _put_optional(result, "settings", self.settings, lambda x: from_dict(lambda x: x, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -38057,8 +37757,7 @@ class _UserSettingsUpdateRequest:
         result["key"] = from_str(self.key)
         result["value"] = self.value
         _put_optional(result, "configDir", self.config_dir, from_str)
-        if self.if_fields_match is not None:
-            result["ifFieldsMatch"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.if_fields_match)
+        _put_optional(result, "ifFieldsMatch", self.if_fields_match, lambda x: from_dict(lambda x: x, x))
         _put_optional(result, "subDir", self.sub_dir, from_str)
         return result
 
@@ -38203,8 +37902,7 @@ class WorkflowAgentContextObservation:
         result: dict = {}
         _put_optional(result, "maxContextWindowTokens", self.max_context_window_tokens, from_int)
         _put_optional(result, "promptTokenLimit", self.prompt_token_limit, from_int)
-        if self.requested_tier is not None:
-            result["requestedTier"] = from_union([lambda x: to_enum(ContextTier, x), from_none], self.requested_tier)
+        _put_optional(result, "requestedTier", self.requested_tier, lambda x: to_enum(ContextTier, x))
         _put_optional(result, "resolvedTier", self.resolved_tier, from_str)
         return result
 
@@ -38275,15 +37973,13 @@ class WorkflowAgentOptions:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "agent", self.agent, from_str)
-        if self.context_tier is not None:
-            result["contextTier"] = from_union([lambda x: to_enum(ContextTier, x), from_none], self.context_tier)
+        _put_optional(result, "contextTier", self.context_tier, lambda x: to_enum(ContextTier, x))
         _put_optional(result, "label", self.label, from_str)
         _put_optional(result, "model", self.model, from_str)
         _put_optional(result, "reasoningEffort", self.reasoning_effort, from_str)
         if self.schema is not None:
             result["schema"] = self.schema
-        if self.service_tier is not None:
-            result["serviceTier"] = from_union([lambda x: to_class(ServiceTierOptions, x), from_none], self.service_tier)
+        _put_optional(result, "serviceTier", self.service_tier, lambda x: to_class(ServiceTierOptions, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -38892,10 +38588,8 @@ class WorkspacesAddSummaryResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.summary is not None:
-            result["summary"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.summary)
-        if self.workspace is not None:
-            result["workspace"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.workspace)
+        _put_optional(result, "summary", self.summary, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "workspace", self.workspace, lambda x: from_dict(lambda x: x, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -39405,8 +39099,7 @@ class _ForgeProposalBinaryBeforeResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.contents is not None:
-            result["contents"] = from_union([lambda x: from_dict(from_str, x), from_none], self.contents)
+        _put_optional(result, "contents", self.contents, lambda x: from_dict(from_str, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -39928,8 +39621,7 @@ class ModelCapabilitiesOverrideSupports:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.adaptive_thinking is not None:
-            result["adaptive_thinking"] = from_union([lambda x: to_enum(AdaptiveThinkingSupport, x), from_none], self.adaptive_thinking)
+        _put_optional(result, "adaptive_thinking", self.adaptive_thinking, lambda x: to_enum(AdaptiveThinkingSupport, x))
         _put_optional(result, "reasoningEffort", self.reasoning_effort, from_bool)
         _put_optional(result, "toolCalls", self.tool_calls, from_bool)
         _put_optional(result, "vision", self.vision, from_bool)
@@ -39971,8 +39663,7 @@ class ModelCapabilitiesSupports:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.adaptive_thinking is not None:
-            result["adaptive_thinking"] = from_union([lambda x: to_enum(AdaptiveThinkingSupport, x), from_none], self.adaptive_thinking)
+        _put_optional(result, "adaptive_thinking", self.adaptive_thinking, lambda x: to_enum(AdaptiveThinkingSupport, x))
         _put_optional(result, "reasoningEffort", self.reasoning_effort, from_bool)
         _put_optional(result, "thinking", self.thinking, from_bool)
         _put_optional(result, "toolCalls", self.tool_calls, from_bool)
@@ -40024,8 +39715,7 @@ class SessionAccountGetQuotaRequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.cache_policy is not None:
-            result["cachePolicy"] = from_union([lambda x: to_enum(QuotaCachePolicy, x), from_none], self.cache_policy)
+        _put_optional(result, "cachePolicy", self.cache_policy, lambda x: to_enum(QuotaCachePolicy, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -40056,8 +39746,7 @@ class AccountGetQuotaResult:
         result: dict = {}
         result["meters"] = from_list(lambda x: to_class(QuotaMeter, x), self.meters)
         result["quotaSnapshots"] = from_dict(lambda x: to_class(AccountQuotaSnapshot, x), self.quota_snapshots)
-        if self.details is not None:
-            result["details"] = from_union([lambda x: to_class(QuotaDetails, x), from_none], self.details)
+        _put_optional(result, "details", self.details, lambda x: to_class(QuotaDetails, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -40097,8 +39786,7 @@ class _AccountLoginProcessRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["operation"] = to_enum(_AccountLoginProcessRequestOperation, self.operation)
-        if self.context is not None:
-            result["context"] = from_union([lambda x: to_class(AccountLoginProcessRequestContext, x), from_none], self.context)
+        _put_optional(result, "context", self.context, lambda x: to_class(AccountLoginProcessRequestContext, x))
         _put_optional(result, "host", self.host, from_str)
         _put_optional(result, "ownerId", self.owner_id, from_str)
         _put_optional(result, "token", self.token, from_str)
@@ -40140,8 +39828,7 @@ class _ProcessLoginPersistence:
     def to_dict(self) -> dict:
         result: dict = {}
         result["status"] = from_str(self.status)
-        if self.accounts is not None:
-            result["accounts"] = from_union([lambda x: from_list(lambda x: to_class(_ProcessLoginAccount, x), x), from_none], self.accounts)
+        _put_optional(result, "accounts", self.accounts, lambda x: from_list(lambda x: to_class(_ProcessLoginAccount, x), x))
         _put_optional(result, "description", self.description, from_str)
         _put_optional(result, "host", self.host, from_str)
         _put_optional(result, "login", self.login, from_str)
@@ -40232,8 +39919,7 @@ class AgentRegistryEnsureDirResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["path"] = from_str(self.path)
-        if self.error is not None:
-            result["error"] = from_union([lambda x: to_class(AgentRegistryError, x), from_none], self.error)
+        _put_optional(result, "error", self.error, lambda x: to_class(AgentRegistryError, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -40252,8 +39938,7 @@ class AgentRegistryRemoveEntryResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.error is not None:
-            result["error"] = from_union([lambda x: to_class(AgentRegistryError, x), from_none], self.error)
+        _put_optional(result, "error", self.error, lambda x: to_class(AgentRegistryError, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -40290,8 +39975,7 @@ class AgentRegistryLogCapture:
         result: dict = {}
         result["enabled"] = from_bool(self.enabled)
         _put_optional(result, "openError", self.open_error, from_str)
-        if self.open_error_reason is not None:
-            result["openErrorReason"] = from_union([lambda x: to_enum(AgentRegistryLogCaptureOpenErrorReason, x), from_none], self.open_error_reason)
+        _put_optional(result, "openErrorReason", self.open_error_reason, lambda x: to_enum(AgentRegistryLogCaptureOpenErrorReason, x))
         _put_optional(result, "path", self.path, from_str)
         return result
 
@@ -40355,8 +40039,7 @@ class AgentRegistrySpawnValidationError:
         result["kind"] = self.kind
         result["message"] = from_str(self.message)
         result["reason"] = to_enum(AgentRegistrySpawnValidationErrorReason, self.reason)
-        if self.field is not None:
-            result["field"] = from_union([lambda x: to_enum(AgentRegistrySpawnValidationErrorField, x), from_none], self.field)
+        _put_optional(result, "field", self.field, lambda x: to_enum(AgentRegistrySpawnValidationErrorField, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -40405,8 +40088,7 @@ class AgentsCreateFileRequest:
         result["name"] = from_str(self.name)
         result["projectPath"] = from_str(self.project_path)
         result["userConfigDir"] = from_str(self.user_config_dir)
-        if self.enabled_categories is not None:
-            result["enabledCategories"] = from_union([lambda x: from_list(lambda x: to_enum(AgentToolCategoryID, x), x), from_none], self.enabled_categories)
+        _put_optional(result, "enabledCategories", self.enabled_categories, lambda x: from_list(lambda x: to_enum(AgentToolCategoryID, x), x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -40512,8 +40194,7 @@ class AgentsValidateSpawnAgentNameResult:
         result: dict = {}
         result["ok"] = from_bool(self.ok)
         _put_optional(result, "message", self.message, from_str)
-        if self.reason is not None:
-            result["reason"] = from_union([lambda x: to_enum(SpawnAgentNameValidationReason, x), from_none], self.reason)
+        _put_optional(result, "reason", self.reason, lambda x: to_enum(SpawnAgentNameValidationReason, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -40542,8 +40223,7 @@ class AgentsValidateSpawnCwdResult:
         result: dict = {}
         result["ok"] = from_bool(self.ok)
         _put_optional(result, "message", self.message, from_str)
-        if self.reason is not None:
-            result["reason"] = from_union([lambda x: to_enum(SpawnCwdValidationReason, x), from_none], self.reason)
+        _put_optional(result, "reason", self.reason, lambda x: to_enum(SpawnCwdValidationReason, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -40666,123 +40346,6 @@ class AhpSessionLeasePhase:
 
 # Experimental: this type is part of an experimental API and may change or be removed.
 @dataclass
-class ModelCapabilitiesOverrideLimits:
-    """Token limits for prompts, outputs, and context window"""
-
-    max_context_window_tokens: int | None = None
-    """Maximum total context window size in tokens"""
-
-    max_output_tokens: int | None = None
-    """Maximum number of output/completion tokens"""
-
-    max_prompt_tokens: int | None = None
-    """Maximum number of prompt/input tokens"""
-
-    vision: ModelCapabilitiesOverrideLimitsVision | None = None
-    """Vision-specific limits"""
-
-    @staticmethod
-    def from_dict(obj: Any) -> 'ModelCapabilitiesOverrideLimits':
-        assert isinstance(obj, dict)
-        max_context_window_tokens = from_union([from_int, from_none], obj.get("max_context_window_tokens"))
-        max_output_tokens = from_union([from_int, from_none], obj.get("max_output_tokens"))
-        max_prompt_tokens = from_union([from_int, from_none], obj.get("max_prompt_tokens"))
-        vision = from_union([ModelCapabilitiesOverrideLimitsVision.from_dict, from_none], obj.get("vision"))
-        return ModelCapabilitiesOverrideLimits(max_context_window_tokens, max_output_tokens, max_prompt_tokens, vision)
-
-    def to_dict(self) -> dict:
-        result: dict = {}
-        _put_optional(result, "max_context_window_tokens", self.max_context_window_tokens, from_int)
-        _put_optional(result, "max_output_tokens", self.max_output_tokens, from_int)
-        _put_optional(result, "max_prompt_tokens", self.max_prompt_tokens, from_int)
-        if self.vision is not None:
-            result["vision"] = from_union([lambda x: to_class(ModelCapabilitiesOverrideLimitsVision, x), from_none], self.vision)
-        return result
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class ProtocolSectionOverride:
-    action: ProtocolSectionOverrideAction
-    """Declarative operation applied to the section."""
-
-    content: str | None = None
-    """Optional content used by replace, append, and prepend operations."""
-
-    @staticmethod
-    def from_dict(obj: Any) -> 'ProtocolSectionOverride':
-        assert isinstance(obj, dict)
-        action = ProtocolSectionOverrideAction(obj.get("action"))
-        content = from_union([from_str, from_none], obj.get("content"))
-        return ProtocolSectionOverride(action, content)
-
-    def to_dict(self) -> dict:
-        result: dict = {}
-        result["action"] = to_enum(ProtocolSectionOverrideAction, self.action)
-        _put_optional(result, "content", self.content, from_str)
-        return result
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class SavedProviderConfigurationProviderInput:
-    """Editable provider settings, without credential values or custom headers."""
-
-    base_url: str
-    """Provider endpoint."""
-
-    name: str
-    """Provider name used to qualify model selection ids."""
-
-    azure: ProviderConfigAzure | None = None
-    """Safe Azure connection settings, including API version."""
-
-    local_model: Any = None
-    """Non-secret local model runtime options, such as the WinML device."""
-
-    model_provider: ProviderConfigModelProvider | None = None
-    """Serving product used for attribution."""
-
-    transport: ProviderTransport | None = None
-    """HTTP or WebSocket transport."""
-
-    type: SavedProviderConfigurationType | None = None
-    """Provider protocol family."""
-
-    wire_api: ProviderWireAPI | None = None
-    """OpenAI-compatible wire API."""
-
-    @staticmethod
-    def from_dict(obj: Any) -> 'SavedProviderConfigurationProviderInput':
-        assert isinstance(obj, dict)
-        base_url = from_str(obj.get("baseUrl"))
-        name = from_str(obj.get("name"))
-        azure = from_union([ProviderConfigAzure.from_dict, from_none], obj.get("azure"))
-        local_model = obj.get("localModel")
-        model_provider = from_union([ProviderConfigModelProvider, from_none], obj.get("modelProvider"))
-        transport = from_union([ProviderTransport, from_none], obj.get("transport"))
-        type = from_union([SavedProviderConfigurationType, from_none], obj.get("type"))
-        wire_api = from_union([ProviderWireAPI, from_none], obj.get("wireApi"))
-        return SavedProviderConfigurationProviderInput(base_url, name, azure, local_model, model_provider, transport, type, wire_api)
-
-    def to_dict(self) -> dict:
-        result: dict = {}
-        result["baseUrl"] = from_str(self.base_url)
-        result["name"] = from_str(self.name)
-        if self.azure is not None:
-            result["azure"] = from_union([lambda x: to_class(ProviderConfigAzure, x), from_none], self.azure)
-        if self.local_model is not None:
-            result["localModel"] = self.local_model
-        if self.model_provider is not None:
-            result["modelProvider"] = from_union([lambda x: to_enum(ProviderConfigModelProvider, x), from_none], self.model_provider)
-        if self.transport is not None:
-            result["transport"] = from_union([lambda x: to_enum(ProviderTransport, x), from_none], self.transport)
-        if self.type is not None:
-            result["type"] = from_union([lambda x: to_enum(SavedProviderConfigurationType, x), from_none], self.type)
-        if self.wire_api is not None:
-            result["wireApi"] = from_union([lambda x: to_enum(ProviderWireAPI, x), from_none], self.wire_api)
-        return result
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
 class AuthProviderDescriptor:
     """An authentication provider offered for interactive login."""
 
@@ -40876,10 +40439,8 @@ class GrantEffect:
         result: dict = {}
         result["kind"] = to_enum(GrantEffectKind, self.kind)
         _put_optional(result, "actionLabel", self.action_label, from_str)
-        if self.origin is not None:
-            result["origin"] = from_union([lambda x: to_enum(AttestationOrigin, x), from_none], self.origin)
-        if self.scope_data is not None:
-            result["scopeData"] = from_union([lambda x: from_dict(from_str, x), from_none], self.scope_data)
+        _put_optional(result, "origin", self.origin, lambda x: to_enum(AttestationOrigin, x))
+        _put_optional(result, "scopeData", self.scope_data, lambda x: from_dict(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -40898,8 +40459,7 @@ class AutoTierBilling:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.promo is not None:
-            result["promo"] = from_union([lambda x: to_class(AutoTierBillingPromo, x), from_none], self.promo)
+        _put_optional(result, "promo", self.promo, lambda x: to_class(AutoTierBillingPromo, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -40979,8 +40539,7 @@ class AutopilotObjectiveState:
         result["turnCount"] = from_int(self.turn_count)
         _put_optional(result, "completionSummary", self.completion_summary, from_str)
         _put_optional(result, "createdAt", self.created_at, from_str)
-        if self.credit_limit is not None:
-            result["creditLimit"] = from_union([lambda x: to_class(AutopilotObjectiveCreditLimit, x), from_none], self.credit_limit)
+        _put_optional(result, "creditLimit", self.credit_limit, lambda x: to_class(AutopilotObjectiveCreditLimit, x))
         _put_optional(result, "pauseReason", self.pause_reason, from_str)
         _put_optional(result, "resumeCount", self.resume_count, from_int)
         return result
@@ -41016,11 +40575,9 @@ class SessionOpenExecutionOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.autopilot is not None:
-            result["autopilot"] = from_union([lambda x: to_class(AutopilotOptions, x), from_none], self.autopilot)
+        _put_optional(result, "autopilot", self.autopilot, lambda x: to_class(AutopilotOptions, x))
         _put_optional(result, "continueOnAutoMode", self.continue_on_auto_mode, from_bool)
-        if self.limits is not None:
-            result["limits"] = from_union([lambda x: to_class(SessionLimitsConfig, x), from_none], self.limits)
+        _put_optional(result, "limits", self.limits, lambda x: to_class(SessionLimitsConfig, x))
         _put_optional(result, "maxToolTurns", self.max_tool_turns, from_int)
         return result
 
@@ -41284,8 +40841,7 @@ class AzureMlHardwareResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.gpu_memory is not None:
-            result["gpuMemory"] = from_union([lambda x: to_class(AzureMlGPUMemory, x), from_none], self.gpu_memory)
+        _put_optional(result, "gpuMemory", self.gpu_memory, lambda x: to_class(AzureMlGPUMemory, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -41321,6 +40877,62 @@ class AzureMlRegistrationResult:
         if self.before is not None:
             result["before"] = self.before
         _put_optional(result, "detail", self.detail, from_str)
+        return result
+
+# Experimental: this type is part of an experimental API and may change or be removed.
+@dataclass
+class ModelCapabilitiesOverrideLimits:
+    """Token limits for prompts, outputs, and context window"""
+
+    max_context_window_tokens: int | None = None
+    """Maximum total context window size in tokens"""
+
+    max_output_tokens: int | None = None
+    """Maximum number of output/completion tokens"""
+
+    max_prompt_tokens: int | None = None
+    """Maximum number of prompt/input tokens"""
+
+    vision: ModelCapabilitiesOverrideLimitsVision | None = None
+    """Vision-specific limits"""
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'ModelCapabilitiesOverrideLimits':
+        assert isinstance(obj, dict)
+        max_context_window_tokens = from_union([from_int, from_none], obj.get("max_context_window_tokens"))
+        max_output_tokens = from_union([from_int, from_none], obj.get("max_output_tokens"))
+        max_prompt_tokens = from_union([from_int, from_none], obj.get("max_prompt_tokens"))
+        vision = from_union([ModelCapabilitiesOverrideLimitsVision.from_dict, from_none], obj.get("vision"))
+        return ModelCapabilitiesOverrideLimits(max_context_window_tokens, max_output_tokens, max_prompt_tokens, vision)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        _put_optional(result, "max_context_window_tokens", self.max_context_window_tokens, from_int)
+        _put_optional(result, "max_output_tokens", self.max_output_tokens, from_int)
+        _put_optional(result, "max_prompt_tokens", self.max_prompt_tokens, from_int)
+        _put_optional(result, "vision", self.vision, lambda x: to_class(ModelCapabilitiesOverrideLimitsVision, x))
+        return result
+
+# Experimental: this type is part of an experimental API and may change or be removed.
+@dataclass
+class ProtocolSectionOverride:
+    action: ProtocolSectionOverrideAction
+    """Declarative operation applied to the section."""
+
+    content: str | None = None
+    """Optional content used by replace, append, and prepend operations."""
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'ProtocolSectionOverride':
+        assert isinstance(obj, dict)
+        action = ProtocolSectionOverrideAction(obj.get("action"))
+        content = from_union([from_str, from_none], obj.get("content"))
+        return ProtocolSectionOverride(action, content)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["action"] = to_enum(ProtocolSectionOverrideAction, self.action)
+        _put_optional(result, "content", self.content, from_str)
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -41402,22 +41014,16 @@ class NamedProviderConfig:
         _put_optional(result, "allowRequestRewrites", self.allow_request_rewrites, from_bool)
         _put_optional(result, "apiKey", self.api_key, from_str)
         _put_optional(result, "apiKeyCommand", self.api_key_command, from_str)
-        if self.azure is not None:
-            result["azure"] = from_union([lambda x: to_class(ProviderConfigAzure, x), from_none], self.azure)
+        _put_optional(result, "azure", self.azure, lambda x: to_class(ProviderConfigAzure, x))
         _put_optional(result, "bearerToken", self.bearer_token, from_str)
         _put_optional(result, "hasBearerTokenProvider", self.has_bearer_token_provider, from_bool)
-        if self.headers is not None:
-            result["headers"] = from_union([lambda x: from_dict(from_str, x), from_none], self.headers)
+        _put_optional(result, "headers", self.headers, lambda x: from_dict(from_str, x))
         if self.local_model is not None:
             result["localModel"] = self.local_model
-        if self.model_provider is not None:
-            result["modelProvider"] = from_union([lambda x: to_enum(ProviderConfigModelProvider, x), from_none], self.model_provider)
-        if self.transport is not None:
-            result["transport"] = from_union([lambda x: to_enum(ProviderTransport, x), from_none], self.transport)
-        if self.type is not None:
-            result["type"] = from_union([lambda x: to_enum(ProviderConfigType, x), from_none], self.type)
-        if self.wire_api is not None:
-            result["wireApi"] = from_union([lambda x: to_enum(ProviderWireAPI, x), from_none], self.wire_api)
+        _put_optional(result, "modelProvider", self.model_provider, lambda x: to_enum(ProviderConfigModelProvider, x))
+        _put_optional(result, "transport", self.transport, lambda x: to_enum(ProviderTransport, x))
+        _put_optional(result, "type", self.type, lambda x: to_enum(ProviderConfigType, x))
+        _put_optional(result, "wireApi", self.wire_api, lambda x: to_enum(ProviderWireAPI, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -41567,8 +41173,7 @@ class Tool:
         result["name"] = from_str(self.name)
         _put_optional(result, "instructions", self.instructions, from_str)
         _put_optional(result, "namespacedName", self.namespaced_name, from_str)
-        if self.parameters is not None:
-            result["parameters"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.parameters)
+        _put_optional(result, "parameters", self.parameters, lambda x: from_dict(lambda x: x, x))
         if self.safe_for_telemetry is not None:
             result["safeForTelemetry"] = from_union([from_bool, lambda x: to_class(BuiltinToolSafeTelemetryFields, x), from_none], self.safe_for_telemetry)
         return result
@@ -41605,8 +41210,7 @@ class _CafeMetricsStartRequest:
         result["appVersion"] = from_str(self.app_version)
         result["buildVersion"] = from_str(self.build_version)
         result["customProviderConfigured"] = from_bool(self.custom_provider_configured)
-        if self.embedded_package_identity is not None:
-            result["embeddedPackageIdentity"] = from_union([lambda x: to_enum(PackageIdentity, x), from_none], self.embedded_package_identity)
+        _put_optional(result, "embeddedPackageIdentity", self.embedded_package_identity, lambda x: to_enum(PackageIdentity, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -41669,8 +41273,7 @@ class _CafeMetricsResolveAdmissionRequest:
         result: dict = {}
         result["kind"] = to_enum(OutcomeEnum, self.kind)
         result["lookupDurationMs"] = to_float(self.lookup_duration_ms)
-        if self.releases is not None:
-            result["releases"] = from_union([lambda x: from_list(lambda x: to_class(_CafeMetricsRelease, x), x), from_none], self.releases)
+        _put_optional(result, "releases", self.releases, lambda x: from_list(lambda x: to_class(_CafeMetricsRelease, x), x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -41712,8 +41315,7 @@ class _CafeMetricsStartResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["started"] = from_bool(self.started)
-        if self.reason is not None:
-            result["reason"] = from_union([lambda x: to_enum(_CafeMetricsStartRefusal, x), from_none], self.reason)
+        _put_optional(result, "reason", self.reason, lambda x: to_enum(_CafeMetricsStartRefusal, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -41765,12 +41367,10 @@ class CapiSessionOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.auto_tier is not None:
-            result["autoTier"] = from_union([lambda x: to_enum(AutoTier, x), from_none], self.auto_tier)
+        _put_optional(result, "autoTier", self.auto_tier, lambda x: to_enum(AutoTier, x))
         _put_optional(result, "enabled", self.enabled, from_bool)
         _put_optional(result, "enableWebSocketResponses", self.enable_web_socket_responses, from_bool)
-        if self.fusion_tier is not None:
-            result["fusionTier"] = from_union([lambda x: to_enum(FusionTier, x), from_none], self.fusion_tier)
+        _put_optional(result, "fusionTier", self.fusion_tier, lambda x: to_enum(FusionTier, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -41801,8 +41401,7 @@ class ModelSwitchFusionTierRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["fusionTier"] = to_enum(FusionTier, self.fusion_tier)
-        if self.source is not None:
-            result["source"] = from_union([lambda x: to_enum(ModelChangeSource, x), from_none], self.source)
+        _put_optional(result, "source", self.source, lambda x: to_enum(ModelChangeSource, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -41969,8 +41568,7 @@ class SourceClass:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.kind is not None:
-            result["kind"] = from_union([lambda x: to_enum(CatalogCandidateSourceKind, x), from_none], self.kind)
+        _put_optional(result, "kind", self.kind, lambda x: to_enum(CatalogCandidateSourceKind, x))
         _put_optional(result, "url", self.url, from_str)
         _put_optional(result, "path", self.path, from_str)
         _put_optional(result, "repository", self.repository, from_str)
@@ -42346,8 +41944,7 @@ class CatalogMalformedCardError:
         result["kind"] = self.kind
         result["message"] = from_str(self.message)
         result["reason"] = to_enum(CatalogMalformedCardReason, self.reason)
-        if self.media_type is not None:
-            result["mediaType"] = from_union([lambda x: to_enum(CatalogMediaType, x), from_none], self.media_type)
+        _put_optional(result, "mediaType", self.media_type, lambda x: to_enum(CatalogMediaType, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -42696,8 +42293,7 @@ class InstallationLocation:
         result["displayLabel"] = from_str(self.display_label)
         result["relativePath"] = from_str(self.relative_path)
         _put_optional(result, "diagnosticsAbsolutePath", self.diagnostics_absolute_path, from_str)
-        if self.scope is not None:
-            result["scope"] = from_union([lambda x: to_enum(SkillInstallationScope, x), from_none], self.scope)
+        _put_optional(result, "scope", self.scope, lambda x: to_enum(SkillInstallationScope, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -43231,8 +42827,7 @@ class SessionContext:
         result["cwd"] = from_str(self.cwd)
         _put_optional(result, "branch", self.branch, from_str)
         _put_optional(result, "gitRoot", self.git_root, from_str)
-        if self.host_type is not None:
-            result["hostType"] = from_union([lambda x: to_enum(HostType, x), from_none], self.host_type)
+        _put_optional(result, "hostType", self.host_type, lambda x: to_enum(HostType, x))
         _put_optional(result, "repository", self.repository, from_str)
         return result
 
@@ -43319,8 +42914,7 @@ class MetadataGetWorkingDirectoryContextResult:
         _put_optional(result, "defaultBranch", self.default_branch, from_str)
         _put_optional(result, "gitRoot", self.git_root, from_str)
         _put_optional(result, "headCommit", self.head_commit, from_str)
-        if self.host_type is not None:
-            result["hostType"] = from_union([lambda x: to_enum(HostType, x), from_none], self.host_type)
+        _put_optional(result, "hostType", self.host_type, lambda x: to_enum(HostType, x))
         _put_optional(result, "repository", self.repository, from_str)
         _put_optional(result, "repositoryHost", self.repository_host, from_str)
         return result
@@ -43376,8 +42970,7 @@ class SessionWorkingDirectoryContext:
         _put_optional(result, "branch", self.branch, from_str)
         _put_optional(result, "gitRoot", self.git_root, from_str)
         _put_optional(result, "headCommit", self.head_commit, from_str)
-        if self.host_type is not None:
-            result["hostType"] = from_union([lambda x: to_enum(HostType, x), from_none], self.host_type)
+        _put_optional(result, "hostType", self.host_type, lambda x: to_enum(HostType, x))
         _put_optional(result, "repository", self.repository, from_str)
         _put_optional(result, "repositoryHost", self.repository_host, from_str)
         return result
@@ -43436,8 +43029,7 @@ class SessionMetadataGetWorkingDirectoryContextResult:
         _put_optional(result, "defaultBranch", self.default_branch, from_str)
         _put_optional(result, "gitRoot", self.git_root, from_str)
         _put_optional(result, "headCommit", self.head_commit, from_str)
-        if self.host_type is not None:
-            result["hostType"] = from_union([lambda x: to_enum(HostType, x), from_none], self.host_type)
+        _put_optional(result, "hostType", self.host_type, lambda x: to_enum(HostType, x))
         _put_optional(result, "repository", self.repository, from_str)
         _put_optional(result, "repositoryHost", self.repository_host, from_str)
         return result
@@ -43523,12 +43115,10 @@ class Workspace:
         _put_optional(result, "branch", self.branch, from_str)
         _put_optional(result, "chronicle_sync_dismissed", self.chronicle_sync_dismissed, from_bool)
         _put_optional(result, "client_name", self.client_name, from_str)
-        if self.created_at is not None:
-            result["created_at"] = from_union([lambda x: x.isoformat(), from_none], self.created_at)
+        _put_optional(result, "created_at", self.created_at, lambda x: x.isoformat())
         _put_optional(result, "cwd", self.cwd, from_str)
         _put_optional(result, "git_root", self.git_root, from_str)
-        if self.host_type is not None:
-            result["host_type"] = from_union([lambda x: to_enum(HostType, x), from_none], self.host_type)
+        _put_optional(result, "host_type", self.host_type, lambda x: to_enum(HostType, x))
         _put_optional(result, "mc_last_event_id", self.mc_last_event_id, from_str)
         _put_optional(result, "mc_session_id", self.mc_session_id, from_str)
         _put_optional(result, "mc_task_id", self.mc_task_id, from_str)
@@ -43536,8 +43126,7 @@ class Workspace:
         _put_optional(result, "remote_steerable", self.remote_steerable, from_bool)
         _put_optional(result, "repository", self.repository, from_str)
         _put_optional(result, "summary_count", self.summary_count, from_int)
-        if self.updated_at is not None:
-            result["updated_at"] = from_union([lambda x: x.isoformat(), from_none], self.updated_at)
+        _put_optional(result, "updated_at", self.updated_at, lambda x: x.isoformat())
         _put_optional(result, "user_named", self.user_named, from_bool)
         return result
 
@@ -43620,10 +43209,8 @@ class SlashCommandInput:
     def to_dict(self) -> dict:
         result: dict = {}
         result["hint"] = from_str(self.hint)
-        if self.choices is not None:
-            result["choices"] = from_union([lambda x: from_list(lambda x: to_class(SlashCommandInputChoice, x), x), from_none], self.choices)
-        if self.completion is not None:
-            result["completion"] = from_union([lambda x: to_enum(SlashCommandInputCompletion, x), from_none], self.completion)
+        _put_optional(result, "choices", self.choices, lambda x: from_list(lambda x: to_class(SlashCommandInputChoice, x), x))
+        _put_optional(result, "completion", self.completion, lambda x: to_enum(SlashCommandInputCompletion, x))
         _put_optional(result, "preserveMultilineInput", self.preserve_multiline_input, from_bool)
         _put_optional(result, "required", self.required, from_bool)
         return result
@@ -43707,8 +43294,7 @@ class CommandsInvokeRequest:
         result: dict = {}
         result["name"] = from_str(self.name)
         _put_optional(result, "input", self.input, from_str)
-        if self.origin is not None:
-            result["origin"] = from_union([lambda x: to_enum(CommandsInvocationOrigin, x), from_none], self.origin)
+        _put_optional(result, "origin", self.origin, lambda x: to_enum(CommandsInvocationOrigin, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -43776,16 +43362,13 @@ class _ConnectRequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.client_info is not None:
-            result["clientInfo"] = from_union([lambda x: to_class(_ConnectClientInfo, x), from_none], self.client_info)
+        _put_optional(result, "clientInfo", self.client_info, lambda x: to_class(_ConnectClientInfo, x))
         _put_optional(result, "enableGitHubTelemetryForwarding", self.enable_git_hub_telemetry_forwarding, from_bool)
-        if self.entra is not None:
-            result["entra"] = from_union([lambda x: to_class(EntraAuthConfig, x), from_none], self.entra)
+        _put_optional(result, "entra", self.entra, lambda x: to_class(EntraAuthConfig, x))
         _put_optional(result, "entraTokenProvider", self.entra_token_provider, from_bool)
         _put_optional(result, "githubClientId", self.github_client_id, from_str)
         _put_optional(result, "githubClientSecret", self.github_client_secret, from_str)
-        if self.supported_task_kinds is not None:
-            result["supportedTaskKinds"] = from_union([lambda x: from_list(lambda x: to_enum(TaskKind, x), x), from_none], self.supported_task_kinds)
+        _put_optional(result, "supportedTaskKinds", self.supported_task_kinds, lambda x: from_list(lambda x: to_enum(TaskKind, x), x))
         _put_optional(result, "token", self.token, from_str)
         return result
 
@@ -43840,8 +43423,7 @@ class _ConnectResult:
         _put_optional(result, "entraTokenProvider", self.entra_token_provider, from_bool)
         _put_optional(result, "runtimeHostConfiguration", self.runtime_host_configuration, from_bool)
         _put_optional(result, "sessionModelSelectionCatalog", self.session_model_selection_catalog, from_bool)
-        if self.task_kinds is not None:
-            result["taskKinds"] = from_union([lambda x: from_list(lambda x: to_enum(TaskKind, x), x), from_none], self.task_kinds)
+        _put_optional(result, "taskKinds", self.task_kinds, lambda x: from_list(lambda x: to_enum(TaskKind, x), x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -43908,8 +43490,7 @@ class ConnectedRemoteSessionMetadata:
         _put_optional(result, "name", self.name, from_str)
         _put_optional(result, "pullRequestNumber", self.pull_request_number, from_int)
         _put_optional(result, "resourceId", self.resource_id, from_str)
-        if self.stale_at is not None:
-            result["staleAt"] = from_union([lambda x: x.isoformat(), from_none], self.stale_at)
+        _put_optional(result, "staleAt", self.stale_at, lambda x: x.isoformat())
         _put_optional(result, "state", self.state, from_str)
         _put_optional(result, "summary", self.summary, from_str)
         return result
@@ -44006,8 +43587,7 @@ class ConnectorEndpoints:
         result: dict = {}
         result["kind"] = to_enum(ConnectorEndpointsKind, self.kind)
         _put_optional(result, "url", self.url, from_str)
-        if self.regions is not None:
-            result["regions"] = from_union([lambda x: from_dict(from_str, x), from_none], self.regions)
+        _put_optional(result, "regions", self.regions, lambda x: from_dict(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -44233,8 +43813,7 @@ class AhpConnectionModelSelection:
     def to_dict(self) -> dict:
         result: dict = {}
         result["id"] = from_str(self.id)
-        if self.config is not None:
-            result["config"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.config)
+        _put_optional(result, "config", self.config, lambda x: from_dict(lambda x: x, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -44849,11 +44428,9 @@ class _MCPConfigMergeSourcesRequest:
         result["workingDirectory"] = from_str(self.working_directory)
         if self.additional_config is not None:
             result["additionalConfig"] = self.additional_config
-        if self.builtin_plugins is not None:
-            result["builtinPlugins"] = from_union([lambda x: from_list(lambda x: x, x), from_none], self.builtin_plugins)
+        _put_optional(result, "builtinPlugins", self.builtin_plugins, lambda x: from_list(lambda x: x, x))
         _put_optional(result, "includeWorkspaceSources", self.include_workspace_sources, from_bool)
-        if self.installed_plugins is not None:
-            result["installedPlugins"] = from_union([lambda x: from_list(lambda x: x, x), from_none], self.installed_plugins)
+        _put_optional(result, "installedPlugins", self.installed_plugins, lambda x: from_list(lambda x: x, x))
         _put_optional(result, "repoRoot", self.repo_root, from_str)
         _put_optional(result, "resolvedWorkspaceTrust", self.resolved_workspace_trust, from_bool)
         return result
@@ -44918,26 +44495,6 @@ class _MCPOauthFlowIdentityRequest:
 
     def to_dict(self) -> dict:
         return {"flowId": from_str(self.flow_id)}
-
-# Internal: this type is an internal SDK API and is not part of the public surface.
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class _MemoryPressureRespondRequest:
-    """Host heap reading for a memory-pressure response that host relief did not clear."""
-
-    critical_pressure: bool
-    """Whether the host heap is at or above its critical threshold. Critical pressure skips the
-    wait for retired agents to finish tearing down and the session's compaction cooldown.
-    """
-
-    @staticmethod
-    def from_dict(obj: Any) -> '_MemoryPressureRespondRequest':
-        assert isinstance(obj, dict)
-        critical_pressure = from_bool(obj.get("criticalPressure"))
-        return _MemoryPressureRespondRequest(critical_pressure)
-
-    def to_dict(self) -> dict:
-        return {"criticalPressure": from_bool(self.critical_pressure)}
 
 # Experimental: this type is part of an experimental API and may change or be removed.
 @dataclass
@@ -45241,14 +44798,11 @@ class _SessionExtensionsConfigureHostRequest:
         result["retainProcessesIfUnchanged"] = from_bool(self.retain_processes_if_unchanged)
         result["sdkPath"] = from_str(self.sdk_path)
         result["workingDirectory"] = from_str(self.working_directory)
-        if self.disabled_ids is not None:
-            result["disabledIds"] = from_union([lambda x: from_list(from_str, x), from_none], self.disabled_ids)
+        _put_optional(result, "disabledIds", self.disabled_ids, lambda x: from_list(from_str, x))
         _put_optional(result, "hostValidationToken", self.host_validation_token, from_str)
-        if self.include_sources is not None:
-            result["includeSources"] = from_union([lambda x: from_list(from_str, x), from_none], self.include_sources)
+        _put_optional(result, "includeSources", self.include_sources, lambda x: from_list(from_str, x))
         _put_optional(result, "initialStartupToken", self.initial_startup_token, from_str)
-        if self.mounted_plugins is not None:
-            result["mountedPlugins"] = from_union([lambda x: from_list(lambda x: x, x), from_none], self.mounted_plugins)
+        _put_optional(result, "mountedPlugins", self.mounted_plugins, lambda x: from_list(lambda x: x, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -45317,10 +44871,8 @@ class SessionManagementCreateHostRequest:
         result["parentSessionId"] = from_str(self.parent_session_id)
         result["permissionMode"] = to_enum(PermissionMode, self.permission_mode)
         result["sessionId"] = from_str(self.session_id)
-        if self.allowed_models is not None:
-            result["allowedModels"] = from_union([lambda x: from_list(from_str, x), from_none], self.allowed_models)
-        if self.context_tier is not None:
-            result["contextTier"] = from_union([lambda x: to_enum(ContextTier, x), from_none], self.context_tier)
+        _put_optional(result, "allowedModels", self.allowed_models, lambda x: from_list(from_str, x))
+        _put_optional(result, "contextTier", self.context_tier, lambda x: to_enum(ContextTier, x))
         _put_optional(result, "model", self.model, from_str)
         _put_optional(result, "name", self.name, from_str)
         _put_optional(result, "providerId", self.provider_id, from_str)
@@ -45380,26 +44932,6 @@ class _SessionMCPOauthPrepareFlowRequest:
 
     def to_dict(self) -> dict:
         return {"flowId": from_str(self.flow_id)}
-
-# Internal: this type is an internal SDK API and is not part of the public surface.
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class _SessionMemoryPressureRespondRequest:
-    """Host heap reading for a memory-pressure response that host relief did not clear."""
-
-    critical_pressure: bool
-    """Whether the host heap is at or above its critical threshold. Critical pressure skips the
-    wait for retired agents to finish tearing down and the session's compaction cooldown.
-    """
-
-    @staticmethod
-    def from_dict(obj: Any) -> '_SessionMemoryPressureRespondRequest':
-        assert isinstance(obj, dict)
-        critical_pressure = from_bool(obj.get("criticalPressure"))
-        return _SessionMemoryPressureRespondRequest(critical_pressure)
-
-    def to_dict(self) -> dict:
-        return {"criticalPressure": from_bool(self.critical_pressure)}
 
 # Experimental: this type is part of an experimental API and may change or be removed.
 @dataclass
@@ -45506,12 +45038,9 @@ class SkillsDiscoverRequest:
             result["configOverride"] = self.config_override
         _put_optional(result, "excludeHostSkills", self.exclude_host_skills, from_bool)
         _put_optional(result, "homeDirectory", self.home_directory, from_str)
-        if self.ignored_skills_locations is not None:
-            result["ignoredSkillsLocations"] = from_union([lambda x: from_list(from_str, x), from_none], self.ignored_skills_locations)
-        if self.project_paths is not None:
-            result["projectPaths"] = from_union([lambda x: from_list(from_str, x), from_none], self.project_paths)
-        if self.skill_directories is not None:
-            result["skillDirectories"] = from_union([lambda x: from_list(from_str, x), from_none], self.skill_directories)
+        _put_optional(result, "ignoredSkillsLocations", self.ignored_skills_locations, lambda x: from_list(from_str, x))
+        _put_optional(result, "projectPaths", self.project_paths, lambda x: from_list(from_str, x))
+        _put_optional(result, "skillDirectories", self.skill_directories, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -45559,12 +45088,9 @@ class SkillsGetDiscoveryPathsRequest:
         _put_optional(result, "configDir", self.config_dir, from_str)
         _put_optional(result, "excludeHostSkills", self.exclude_host_skills, from_bool)
         _put_optional(result, "homeDirectory", self.home_directory, from_str)
-        if self.ignored_skills_locations is not None:
-            result["ignoredSkillsLocations"] = from_union([lambda x: from_list(from_str, x), from_none], self.ignored_skills_locations)
-        if self.project_paths is not None:
-            result["projectPaths"] = from_union([lambda x: from_list(from_str, x), from_none], self.project_paths)
-        if self.skill_directories is not None:
-            result["skillDirectories"] = from_union([lambda x: from_list(from_str, x), from_none], self.skill_directories)
+        _put_optional(result, "ignoredSkillsLocations", self.ignored_skills_locations, lambda x: from_list(from_str, x))
+        _put_optional(result, "projectPaths", self.project_paths, lambda x: from_list(from_str, x))
+        _put_optional(result, "skillDirectories", self.skill_directories, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -45750,8 +45276,7 @@ class DecisionAnswer:
         result["name"] = from_str(self.name)
         _put_optional(result, "probability", self.probability, to_float)
         _put_optional(result, "confidence", self.confidence, to_float)
-        if self.probabilities is not None:
-            result["probabilities"] = from_union([lambda x: from_list(lambda x: to_class(DecisionProbability, x), x), from_none], self.probabilities)
+        _put_optional(result, "probabilities", self.probabilities, lambda x: from_list(lambda x: to_class(DecisionProbability, x), x))
         _put_optional(result, "tied", self.tied, from_bool)
         _put_optional(result, "value", self.value, from_str)
         _put_optional(result, "vendorConfidence", self.vendor_confidence, to_float)
@@ -45838,10 +45363,8 @@ class DecisionQuestion:
         result["name"] = from_str(self.name)
         _put_optional(result, "whenFalse", self.when_false, from_str)
         _put_optional(result, "whenTrue", self.when_true, from_str)
-        if self.options is not None:
-            result["options"] = from_union([lambda x: from_list(lambda x: to_class(DecisionOption, x), x), from_none], self.options)
-        if self.levels is not None:
-            result["levels"] = from_union([lambda x: from_list(lambda x: to_class(DecisionLevel, x), x), from_none], self.levels)
+        _put_optional(result, "options", self.options, lambda x: from_list(lambda x: to_class(DecisionOption, x), x))
+        _put_optional(result, "levels", self.levels, lambda x: from_list(lambda x: to_class(DecisionLevel, x), x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -45880,8 +45403,7 @@ class MCPDiagnosticDetails:
         result["kind"] = to_enum(MCPDiagnosticKind, self.kind)
         result["serverName"] = from_str(self.server_name)
         _put_optional(result, "data", self.data, from_str)
-        if self.direction is not None:
-            result["direction"] = from_union([lambda x: to_enum(MCPDiagnosticDirection, x), from_none], self.direction)
+        _put_optional(result, "direction", self.direction, lambda x: to_enum(MCPDiagnosticDirection, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -46167,8 +45689,7 @@ class _MCPOauthFlowStaticClientConfig:
         result: dict = {}
         result["clientId"] = from_str(self.client_id)
         _put_optional(result, "clientSecret", self.client_secret, from_str)
-        if self.grant_type is not None:
-            result["grantType"] = from_union([lambda x: to_enum(MCPGrantType, x), from_none], self.grant_type)
+        _put_optional(result, "grantType", self.grant_type, lambda x: to_enum(MCPGrantType, x))
         _put_optional(result, "publicClient", self.public_client, from_bool)
         _put_optional(result, "scope", self.scope, from_str)
         return result
@@ -46257,8 +45778,7 @@ class MCPOauthLoginRequest:
         _put_optional(result, "clientSecret", self.client_secret, from_str)
         _put_optional(result, "expectedInstallationId", self.expected_installation_id, from_str)
         _put_optional(result, "forceReauth", self.force_reauth, from_bool)
-        if self.grant_type is not None:
-            result["grantType"] = from_union([lambda x: to_enum(MCPGrantType, x), from_none], self.grant_type)
+        _put_optional(result, "grantType", self.grant_type, lambda x: to_enum(MCPGrantType, x))
         _put_optional(result, "loginId", self.login_id, from_str)
         _put_optional(result, "publicClient", self.public_client, from_bool)
         _put_optional(result, "redirectUri", self.redirect_uri, from_str)
@@ -46298,8 +45818,7 @@ class _MCPOauthStaticClientConfig:
     def to_dict(self) -> dict:
         result: dict = {}
         result["clientId"] = from_str(self.client_id)
-        if self.grant_type is not None:
-            result["grantType"] = from_union([lambda x: to_enum(MCPGrantType, x), from_none], self.grant_type)
+        _put_optional(result, "grantType", self.grant_type, lambda x: to_enum(MCPGrantType, x))
         _put_optional(result, "publicClient", self.public_client, from_bool)
         _put_optional(result, "scope", self.scope, from_str)
         return result
@@ -46335,8 +45854,7 @@ class ModelCapabilitiesLimits:
         _put_optional(result, "max_context_window_tokens", self.max_context_window_tokens, from_int)
         _put_optional(result, "max_output_tokens", self.max_output_tokens, from_int)
         _put_optional(result, "max_prompt_tokens", self.max_prompt_tokens, from_int)
-        if self.vision is not None:
-            result["vision"] = from_union([lambda x: to_class(ModelCapabilitiesLimitsVision, x), from_none], self.vision)
+        _put_optional(result, "vision", self.vision, lambda x: to_class(ModelCapabilitiesLimitsVision, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -46487,8 +46005,7 @@ class EntraTokenAcquireRequest:
         result["reason"] = to_enum(EntraTokenAcquireReason, self.reason)
         _put_optional(result, "accountId", self.account_id, from_str)
         _put_optional(result, "audience", self.audience, from_str)
-        if self.scopes is not None:
-            result["scopes"] = from_union([lambda x: from_list(from_str, x), from_none], self.scopes)
+        _put_optional(result, "scopes", self.scopes, lambda x: from_list(from_str, x))
         _put_optional(result, "skipCachedAccessToken", self.skip_cached_access_token, from_bool)
         _put_optional(result, "tenant", self.tenant, from_str)
         return result
@@ -46565,8 +46082,7 @@ class EnvironmentsListRequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.kind is not None:
-            result["kind"] = from_union([lambda x: to_enum(EnvironmentKind, x), from_none], self.kind)
+        _put_optional(result, "kind", self.kind, lambda x: to_enum(EnvironmentKind, x))
         _put_optional(result, "status", self.status, from_str)
         _put_optional(result, "useConfiguredAccount", self.use_configured_account, from_bool)
         return result
@@ -46624,11 +46140,9 @@ class SessionsReadPersistedEventsRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["sessionId"] = from_str(self.session_id)
-        if self.binary_references is not None:
-            result["binaryReferences"] = from_union([lambda x: to_enum(EventsBinaryReferences, x), from_none], self.binary_references)
+        _put_optional(result, "binaryReferences", self.binary_references, lambda x: to_enum(EventsBinaryReferences, x))
         _put_optional(result, "cursor", self.cursor, from_str)
-        if self.direction is not None:
-            result["direction"] = from_union([lambda x: to_enum(EventsReadDirection, x), from_none], self.direction)
+        _put_optional(result, "direction", self.direction, lambda x: to_enum(EventsReadDirection, x))
         _put_optional(result, "max", self.max, from_int)
         return result
 
@@ -46721,21 +46235,16 @@ class EventLogReadRequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.agent_ids is not None:
-            result["agentIds"] = from_union([lambda x: from_list(from_str, x), from_none], self.agent_ids)
-        if self.agent_scope is not None:
-            result["agentScope"] = from_union([lambda x: to_enum(EventsAgentScope, x), from_none], self.agent_scope)
-        if self.binary_references is not None:
-            result["binaryReferences"] = from_union([lambda x: to_enum(EventsBinaryReferences, x), from_none], self.binary_references)
+        _put_optional(result, "agentIds", self.agent_ids, lambda x: from_list(from_str, x))
+        _put_optional(result, "agentScope", self.agent_scope, lambda x: to_enum(EventsAgentScope, x))
+        _put_optional(result, "binaryReferences", self.binary_references, lambda x: to_enum(EventsBinaryReferences, x))
         _put_optional(result, "cursor", self.cursor, from_str)
-        if self.direction is not None:
-            result["direction"] = from_union([lambda x: to_enum(EventsReadDirection, x), from_none], self.direction)
+        _put_optional(result, "direction", self.direction, lambda x: to_enum(EventsReadDirection, x))
         _put_optional(result, "includeEphemeral", self.include_ephemeral, from_bool)
         _put_optional(result, "max", self.max, from_int)
         if self.types is not None:
             result["types"] = from_union([lambda x: from_list(from_str, x), lambda x: to_enum(EventLogTypes, x), from_none], self.types)
-        if self.view is not None:
-            result["view"] = from_union([lambda x: to_enum(EventsReadView, x), from_none], self.view)
+        _put_optional(result, "view", self.view, lambda x: to_enum(EventsReadView, x))
         _put_optional(result, "waitMs", self.wait_ms, from_int)
         return result
 
@@ -46784,8 +46293,7 @@ class ExtensionLaunchProviderResolveResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.launch is not None:
-            result["launch"] = from_union([lambda x: to_class(ExtensionLaunchProfile, x), from_none], self.launch)
+        _put_optional(result, "launch", self.launch, lambda x: to_class(ExtensionLaunchProfile, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -46825,8 +46333,7 @@ class ExternalToolTextResultForLlmBinaryResultsForLlm:
         result["mimeType"] = from_str(self.mime_type)
         result["type"] = to_enum(ExternalToolTextResultForLlmBinaryResultsForLlmType, self.type)
         _put_optional(result, "description", self.description, from_str)
-        if self.metadata is not None:
-            result["metadata"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.metadata)
+        _put_optional(result, "metadata", self.metadata, lambda x: from_dict(lambda x: x, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -46859,10 +46366,8 @@ class ExternalToolTextResultForLlmContentResourceLinkIcon:
         result: dict = {}
         result["src"] = from_str(self.src)
         _put_optional(result, "mimeType", self.mime_type, from_str)
-        if self.sizes is not None:
-            result["sizes"] = from_union([lambda x: from_list(from_str, x), from_none], self.sizes)
-        if self.theme is not None:
-            result["theme"] = from_union([lambda x: to_enum(Theme, x), from_none], self.theme)
+        _put_optional(result, "sizes", self.sizes, lambda x: from_list(from_str, x))
+        _put_optional(result, "theme", self.theme, lambda x: to_enum(Theme, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -46906,11 +46411,9 @@ class MCPPromptIcon:
     def to_dict(self) -> dict:
         result: dict = {}
         result["src"] = from_str(self.src)
-        if self.additional_properties is not None:
-            result["additionalProperties"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.additional_properties)
+        _put_optional(result, "additionalProperties", self.additional_properties, lambda x: from_dict(lambda x: x, x))
         _put_optional(result, "mimeType", self.mime_type, from_str)
-        if self.sizes is not None:
-            result["sizes"] = from_union([lambda x: from_list(from_str, x), from_none], self.sizes)
+        _put_optional(result, "sizes", self.sizes, lambda x: from_list(from_str, x))
         _put_optional(result, "theme", self.theme, from_str)
         return result
 
@@ -46947,8 +46450,7 @@ class MCPResourceIcon:
     def to_dict(self) -> dict:
         result: dict = {}
         result["src"] = from_str(self.src)
-        if self.additional_properties is not None:
-            result["additionalProperties"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.additional_properties)
+        _put_optional(result, "additionalProperties", self.additional_properties, lambda x: from_dict(lambda x: x, x))
         _put_optional(result, "mimeType", self.mime_type, from_str)
         _put_optional(result, "sizes", self.sizes, from_str)
         _put_optional(result, "theme", self.theme, from_str)
@@ -47212,19 +46714,14 @@ class FeatureFlagServiceConfigureParams:
         result["isTeam"] = from_bool(self.is_team)
         result["online"] = from_bool(self.online)
         result["streamerMode"] = from_bool(self.streamer_mode)
-        if self.assignments is not None:
-            result["assignments"] = from_union([lambda x: to_class(FeatureFlagAssignmentsUpdate, x), from_none], self.assignments)
+        _put_optional(result, "assignments", self.assignments, lambda x: to_class(FeatureFlagAssignmentsUpdate, x))
         if self.config is not None:
             result["config"] = self.config
-        if self.environment is not None:
-            result["environment"] = from_union([lambda x: from_dict(from_str, x), from_none], self.environment)
-        if self.exp_flag_overrides is not None:
-            result["expFlagOverrides"] = from_union([lambda x: from_dict(lambda x: from_union([to_float, from_bool, from_none, from_str], x), x), from_none], self.exp_flag_overrides)
+        _put_optional(result, "environment", self.environment, lambda x: from_dict(from_str, x))
+        _put_optional(result, "expFlagOverrides", self.exp_flag_overrides, lambda x: from_dict(lambda x: from_union([to_float, from_bool, from_none, from_str], x), x))
         _put_optional(result, "firstLaunchAtMillis", self.first_launch_at_millis, to_float)
-        if self.flag_overrides is not None:
-            result["flagOverrides"] = from_union([lambda x: from_dict(from_bool, x), from_none], self.flag_overrides)
-        if self.initial_session_flags is not None:
-            result["initialSessionFlags"] = from_union([lambda x: from_dict(from_bool, x), from_none], self.initial_session_flags)
+        _put_optional(result, "flagOverrides", self.flag_overrides, lambda x: from_dict(from_bool, x))
+        _put_optional(result, "initialSessionFlags", self.initial_session_flags, lambda x: from_dict(from_bool, x))
         _put_optional(result, "isStaffGithub", self.is_staff_github, from_bool)
         _put_optional(result, "isStaffMicrosoft", self.is_staff_microsoft, from_bool)
         return result
@@ -47302,19 +46799,14 @@ class SessionFeatureFlagsConfigureRequest:
         result["isTeam"] = from_bool(self.is_team)
         result["online"] = from_bool(self.online)
         result["streamerMode"] = from_bool(self.streamer_mode)
-        if self.assignments is not None:
-            result["assignments"] = from_union([lambda x: to_class(FeatureFlagAssignmentsUpdate, x), from_none], self.assignments)
+        _put_optional(result, "assignments", self.assignments, lambda x: to_class(FeatureFlagAssignmentsUpdate, x))
         if self.config is not None:
             result["config"] = self.config
-        if self.environment is not None:
-            result["environment"] = from_union([lambda x: from_dict(from_str, x), from_none], self.environment)
-        if self.exp_flag_overrides is not None:
-            result["expFlagOverrides"] = from_union([lambda x: from_dict(lambda x: from_union([to_float, from_bool, from_none, from_str], x), x), from_none], self.exp_flag_overrides)
+        _put_optional(result, "environment", self.environment, lambda x: from_dict(from_str, x))
+        _put_optional(result, "expFlagOverrides", self.exp_flag_overrides, lambda x: from_dict(lambda x: from_union([to_float, from_bool, from_none, from_str], x), x))
         _put_optional(result, "firstLaunchAtMillis", self.first_launch_at_millis, to_float)
-        if self.flag_overrides is not None:
-            result["flagOverrides"] = from_union([lambda x: from_dict(from_bool, x), from_none], self.flag_overrides)
-        if self.initial_session_flags is not None:
-            result["initialSessionFlags"] = from_union([lambda x: from_dict(from_bool, x), from_none], self.initial_session_flags)
+        _put_optional(result, "flagOverrides", self.flag_overrides, lambda x: from_dict(from_bool, x))
+        _put_optional(result, "initialSessionFlags", self.initial_session_flags, lambda x: from_dict(from_bool, x))
         _put_optional(result, "isStaffGithub", self.is_staff_github, from_bool)
         _put_optional(result, "isStaffMicrosoft", self.is_staff_microsoft, from_bool)
         return result
@@ -47398,12 +46890,9 @@ class FeatureFlagServiceUpdateParams:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.assignments is not None:
-            result["assignments"] = from_union([lambda x: to_class(FeatureFlagAssignmentsUpdate, x), from_none], self.assignments)
-        if self.config_patch is not None:
-            result["configPatch"] = from_union([lambda x: to_class(FeatureFlagConfigPatch, x), from_none], self.config_patch)
-        if self.enabled_override is not None:
-            result["enabledOverride"] = from_union([lambda x: to_class(FeatureFlagEnabledOverride, x), from_none], self.enabled_override)
+        _put_optional(result, "assignments", self.assignments, lambda x: to_class(FeatureFlagAssignmentsUpdate, x))
+        _put_optional(result, "configPatch", self.config_patch, lambda x: to_class(FeatureFlagConfigPatch, x))
+        _put_optional(result, "enabledOverride", self.enabled_override, lambda x: to_class(FeatureFlagEnabledOverride, x))
         _put_optional(result, "secondaryAssignmentContext", self.secondary_assignment_context, from_str)
         return result
 
@@ -47435,12 +46924,9 @@ class SessionFeatureFlagsUpdateRequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.assignments is not None:
-            result["assignments"] = from_union([lambda x: to_class(FeatureFlagAssignmentsUpdate, x), from_none], self.assignments)
-        if self.config_patch is not None:
-            result["configPatch"] = from_union([lambda x: to_class(FeatureFlagConfigPatch, x), from_none], self.config_patch)
-        if self.enabled_override is not None:
-            result["enabledOverride"] = from_union([lambda x: to_class(FeatureFlagEnabledOverride, x), from_none], self.enabled_override)
+        _put_optional(result, "assignments", self.assignments, lambda x: to_class(FeatureFlagAssignmentsUpdate, x))
+        _put_optional(result, "configPatch", self.config_patch, lambda x: to_class(FeatureFlagConfigPatch, x))
+        _put_optional(result, "enabledOverride", self.enabled_override, lambda x: to_class(FeatureFlagEnabledOverride, x))
         _put_optional(result, "secondaryAssignmentContext", self.secondary_assignment_context, from_str)
         return result
 
@@ -47482,10 +46968,8 @@ class FeatureFlagServiceReadParams:
         result: dict = {}
         _put_optional(result, "afterRevision", self.after_revision, from_int)
         _put_optional(result, "displayOnly", self.display_only, from_bool)
-        if self.flags is not None:
-            result["flags"] = from_union([lambda x: from_list(from_str, x), from_none], self.flags)
-        if self.overrides is not None:
-            result["overrides"] = from_union([lambda x: from_list(lambda x: to_class(FeatureFlagExpOverrideQuery, x), x), from_none], self.overrides)
+        _put_optional(result, "flags", self.flags, lambda x: from_list(from_str, x))
+        _put_optional(result, "overrides", self.overrides, lambda x: from_list(lambda x: to_class(FeatureFlagExpOverrideQuery, x), x))
         _put_optional(result, "serviceId", self.service_id, from_str)
         _put_optional(result, "waitForExpResponse", self.wait_for_exp_response, from_bool)
         return result
@@ -47528,10 +47012,8 @@ class SessionFeatureFlagsReadRequest:
         result: dict = {}
         _put_optional(result, "afterRevision", self.after_revision, from_int)
         _put_optional(result, "displayOnly", self.display_only, from_bool)
-        if self.flags is not None:
-            result["flags"] = from_union([lambda x: from_list(from_str, x), from_none], self.flags)
-        if self.overrides is not None:
-            result["overrides"] = from_union([lambda x: from_list(lambda x: to_class(FeatureFlagExpOverrideQuery, x), x), from_none], self.overrides)
+        _put_optional(result, "flags", self.flags, lambda x: from_list(from_str, x))
+        _put_optional(result, "overrides", self.overrides, lambda x: from_list(lambda x: to_class(FeatureFlagExpOverrideQuery, x), x))
         _put_optional(result, "serviceId", self.service_id, from_str)
         _put_optional(result, "waitForExpResponse", self.wait_for_exp_response, from_bool)
         return result
@@ -47981,18 +47463,14 @@ class FetchSendParams:
         _put_optional(result, "credentialContextId", self.credential_context_id, from_str)
         _put_optional(result, "destinationPath", self.destination_path, from_str)
         _put_optional(result, "disableConnectionReuse", self.disable_connection_reuse, from_bool)
-        if self.headers is not None:
-            result["headers"] = from_union([lambda x: from_list(lambda x: to_class(FetchHeader, x), x), from_none], self.headers)
+        _put_optional(result, "headers", self.headers, lambda x: from_list(lambda x: to_class(FetchHeader, x), x))
         _put_optional(result, "method", self.method, from_str)
-        if self.pinned_addresses is not None:
-            result["pinnedAddresses"] = from_union([lambda x: from_list(from_str, x), from_none], self.pinned_addresses)
-        if self.proxy_env is not None:
-            result["proxyEnv"] = from_union([lambda x: to_class(FetchProxyEnv, x), from_none], self.proxy_env)
+        _put_optional(result, "pinnedAddresses", self.pinned_addresses, lambda x: from_list(from_str, x))
+        _put_optional(result, "proxyEnv", self.proxy_env, lambda x: to_class(FetchProxyEnv, x))
         _put_optional(result, "proxyNegotiateAuth", self.proxy_negotiate_auth, from_bool)
         _put_optional(result, "proxyNegotiateSpn", self.proxy_negotiate_spn, from_str)
         _put_optional(result, "readTimeoutMs", self.read_timeout_ms, from_int)
-        if self.redirect is not None:
-            result["redirect"] = from_union([lambda x: to_enum(FetchRedirect, x), from_none], self.redirect)
+        _put_optional(result, "redirect", self.redirect, lambda x: to_enum(FetchRedirect, x))
         _put_optional(result, "timeoutMs", self.timeout_ms, from_int)
         return result
 
@@ -48082,12 +47560,9 @@ class FileLogOpenRequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.debug_environment_variables is not None:
-            result["debugEnvironmentVariables"] = from_union([lambda x: from_list(from_str, x), from_none], self.debug_environment_variables)
-        if self.level is not None:
-            result["level"] = from_union([lambda x: to_enum(FileLogLevel, x), from_none], self.level)
-        if self.secret_values is not None:
-            result["secretValues"] = from_union([lambda x: from_list(from_str, x), from_none], self.secret_values)
+        _put_optional(result, "debugEnvironmentVariables", self.debug_environment_variables, lambda x: from_list(from_str, x))
+        _put_optional(result, "level", self.level, lambda x: to_enum(FileLogLevel, x))
+        _put_optional(result, "secretValues", self.secret_values, lambda x: from_list(from_str, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -48139,8 +47614,7 @@ class FileLogWriteRequest:
         result["logId"] = from_str(self.log_id)
         result["message"] = from_str(self.message)
         result["operation"] = to_enum(FileLogOperation, self.operation)
-        if self.group_level is not None:
-            result["groupLevel"] = from_union([lambda x: to_enum(FileLogLevel, x), from_none], self.group_level)
+        _put_optional(result, "groupLevel", self.group_level, lambda x: to_enum(FileLogLevel, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -48245,10 +47719,8 @@ class _ForgeProposalBeginRequest:
         result: dict = {}
         result["scope"] = to_class(ForgeProposalScope, self.scope)
         result["triggerMode"] = to_enum(ForgeProposalTriggerMode, self.trigger_mode)
-        if self.workspace_before_by_path is not None:
-            result["workspaceBeforeByPath"] = from_union([lambda x: from_dict(from_str, x), from_none], self.workspace_before_by_path)
-        if self.workspace_binary_before_by_path is not None:
-            result["workspaceBinaryBeforeByPath"] = from_union([lambda x: from_dict(from_str, x), from_none], self.workspace_binary_before_by_path)
+        _put_optional(result, "workspaceBeforeByPath", self.workspace_before_by_path, lambda x: from_dict(from_str, x))
+        _put_optional(result, "workspaceBinaryBeforeByPath", self.workspace_binary_before_by_path, lambda x: from_dict(from_str, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -48273,8 +47745,7 @@ class _ForgeProposalListRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["scope"] = to_class(ForgeProposalScope, self.scope)
-        if self.statuses is not None:
-            result["statuses"] = from_union([lambda x: from_list(lambda x: to_enum(ForgeProposalStatus, x), x), from_none], self.statuses)
+        _put_optional(result, "statuses", self.statuses, lambda x: from_list(lambda x: to_enum(ForgeProposalStatus, x), x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -48308,8 +47779,7 @@ class _ForgeProposalTransitionRequest:
         result: dict = {}
         result["id"] = from_str(self.id)
         result["status"] = to_enum(ForgeProposalStatus, self.status)
-        if self.expected_statuses is not None:
-            result["expectedStatuses"] = from_union([lambda x: from_list(lambda x: to_enum(ForgeProposalStatus, x), x), from_none], self.expected_statuses)
+        _put_optional(result, "expectedStatuses", self.expected_statuses, lambda x: from_list(lambda x: to_enum(ForgeProposalStatus, x), x))
         _put_optional(result, "failureReason", self.failure_reason, from_str)
         return result
 
@@ -48541,16 +48011,13 @@ class _GitHubFetchRequest:
         _put_optional(result, "bodyBase64", self.body_base64, from_str)
         _put_optional(result, "bodyLimitBytes", self.body_limit_bytes, from_int)
         _put_optional(result, "disableConnectionReuse", self.disable_connection_reuse, from_bool)
-        if self.pinned_addresses is not None:
-            result["pinnedAddresses"] = from_union([lambda x: from_list(lambda x: to_class(GitHubFetchPinnedAddress, x), x), from_none], self.pinned_addresses)
-        if self.proxy_env is not None:
-            result["proxyEnv"] = from_union([lambda x: to_class(GitHubFetchProxyEnvironment, x), from_none], self.proxy_env)
+        _put_optional(result, "pinnedAddresses", self.pinned_addresses, lambda x: from_list(lambda x: to_class(GitHubFetchPinnedAddress, x), x))
+        _put_optional(result, "proxyEnv", self.proxy_env, lambda x: to_class(GitHubFetchProxyEnvironment, x))
         _put_optional(result, "proxyNegotiateAuth", self.proxy_negotiate_auth, from_bool)
         _put_optional(result, "proxyNegotiateSpn", self.proxy_negotiate_spn, from_str)
         _put_optional(result, "readTimeoutMs", self.read_timeout_ms, from_int)
         _put_optional(result, "redirect", self.redirect, from_str)
-        if self.retry_options is not None:
-            result["retryOptions"] = from_union([lambda x: to_class(_GitHubFetchRetryConfig, x), from_none], self.retry_options)
+        _put_optional(result, "retryOptions", self.retry_options, lambda x: to_class(_GitHubFetchRetryConfig, x))
         _put_optional(result, "sessionId", self.session_id, from_str)
         _put_optional(result, "timeoutMs", self.timeout_ms, from_int)
         return result
@@ -48608,10 +48075,8 @@ class _GitHubFetchResult:
         result: dict = {}
         result["kind"] = to_enum(GitHubFetchResultKind, self.kind)
         _put_optional(result, "bodyBase64", self.body_base64, from_str)
-        if self.headers is not None:
-            result["headers"] = from_union([lambda x: from_list(lambda x: to_class(_GitHubFetchHeader, x), x), from_none], self.headers)
-        if self.http_error is not None:
-            result["httpError"] = from_union([lambda x: to_class(_GitHubFetchHTTPError, x), from_none], self.http_error)
+        _put_optional(result, "headers", self.headers, lambda x: from_list(lambda x: to_class(_GitHubFetchHeader, x), x))
+        _put_optional(result, "httpError", self.http_error, lambda x: to_class(_GitHubFetchHTTPError, x))
         _put_optional(result, "status", self.status, from_int)
         _put_optional(result, "statusText", self.status_text, from_str)
         _put_optional(result, "url", self.url, from_str)
@@ -48703,8 +48168,7 @@ class _GitHubOwnersListResult:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "message", self.message, from_str)
-        if self.owners is not None:
-            result["owners"] = from_union([lambda x: from_list(lambda x: to_class(_GitHubOwnerOption, x), x), from_none], self.owners)
+        _put_optional(result, "owners", self.owners, lambda x: from_list(lambda x: to_class(_GitHubOwnerOption, x), x))
         _put_optional(result, "throwError", self.throw_error, from_str)
         _put_optional(result, "warning", self.warning, from_str)
         return result
@@ -48923,8 +48387,7 @@ class _GitHubReleaseSnapshotRequest:
         result["requestId"] = from_int(self.request_id)
         result["updateChannel"] = to_enum(_GitHubReleaseUpdateChannel, self.update_channel)
         _put_optional(result, "cliVersionOverride", self.cli_version_override, from_str)
-        if self.package_identity is not None:
-            result["packageIdentity"] = from_union([lambda x: to_enum(PackageIdentity, x), from_none], self.package_identity)
+        _put_optional(result, "packageIdentity", self.package_identity, lambda x: to_enum(PackageIdentity, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -49150,8 +48613,7 @@ class HistoryCompactResult:
         result["messagesRemoved"] = from_int(self.messages_removed)
         result["success"] = from_bool(self.success)
         result["tokensRemoved"] = from_int(self.tokens_removed)
-        if self.context_window is not None:
-            result["contextWindow"] = from_union([lambda x: to_class(HistoryCompactContextWindow, x), from_none], self.context_window)
+        _put_optional(result, "contextWindow", self.context_window, lambda x: to_class(HistoryCompactContextWindow, x))
         _put_optional(result, "summaryContent", self.summary_content, from_str)
         return result
 
@@ -49247,10 +48709,8 @@ class HistoryImportToolCompletion:
         result: dict = {}
         result["success"] = from_bool(self.success)
         result["toolCallId"] = from_str(self.tool_call_id)
-        if self.error is not None:
-            result["error"] = from_union([lambda x: to_class(HistoryImportToolError, x), from_none], self.error)
-        if self.result is not None:
-            result["result"] = from_union([lambda x: to_class(HistoryImportToolOutput, x), from_none], self.result)
+        _put_optional(result, "error", self.error, lambda x: to_class(HistoryImportToolError, x))
+        _put_optional(result, "result", self.result, lambda x: to_class(HistoryImportToolOutput, x))
         _put_optional(result, "turnId", self.turn_id, from_str)
         return result
 
@@ -49289,8 +48749,7 @@ class HistoryListRewindPointsResult:
         result: dict = {}
         result["fileChangeTrackingEnabled"] = from_bool(self.file_change_tracking_enabled)
         result["points"] = from_list(lambda x: to_class(HistoryRewindPoint, x), self.points)
-        if self.unavailable_reason is not None:
-            result["unavailableReason"] = from_union([lambda x: to_enum(HistoryRewindUnavailableReason, x), from_none], self.unavailable_reason)
+        _put_optional(result, "unavailableReason", self.unavailable_reason, lambda x: to_enum(HistoryRewindUnavailableReason, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -49546,8 +49005,7 @@ class _HostForegroundSessionUpdate:
     def to_dict(self) -> dict:
         result: dict = {}
         result["applied"] = from_bool(self.applied)
-        if self.publication is not None:
-            result["publication"] = from_union([lambda x: to_class(_HostForegroundSessionPublication, x), from_none], self.publication)
+        _put_optional(result, "publication", self.publication, lambda x: to_class(_HostForegroundSessionPublication, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -49578,8 +49036,7 @@ class _HostSetForegroundSessionRequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.expected_publication is not None:
-            result["expectedPublication"] = from_union([lambda x: to_class(_HostForegroundSessionPublication, x), from_none], self.expected_publication)
+        _put_optional(result, "expectedPublication", self.expected_publication, lambda x: to_class(_HostForegroundSessionPublication, x))
         _put_optional(result, "returnPublication", self.return_publication, from_bool)
         result["sessionId"] = from_union([from_none, from_str], self.session_id)
         return result
@@ -49690,8 +49147,7 @@ class HostReadyRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "address", self.address, from_str)
-        if self.encryption_keys is not None:
-            result["encryptionKeys"] = from_union([lambda x: from_list(lambda x: to_class(HostSealingKey, x), x), from_none], self.encryption_keys)
+        _put_optional(result, "encryptionKeys", self.encryption_keys, lambda x: from_list(lambda x: to_class(HostSealingKey, x), x))
         _put_optional(result, "environmentId", self.environment_id, from_str)
         _put_optional(result, "token", self.token, from_str)
         return result
@@ -49947,8 +49403,7 @@ class MCPAppsResourceContent:
     def to_dict(self) -> dict:
         result: dict = {}
         result["uri"] = from_str(self.uri)
-        if self.meta is not None:
-            result["_meta"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.meta)
+        _put_optional(result, "_meta", self.meta, lambda x: from_dict(lambda x: x, x))
         _put_optional(result, "blob", self.blob, from_str)
         _put_optional(result, "mimeType", self.mime_type, from_str)
         _put_optional(result, "text", self.text, from_str)
@@ -49988,8 +49443,7 @@ class MCPResourceContent:
     def to_dict(self) -> dict:
         result: dict = {}
         result["uri"] = from_str(self.uri)
-        if self.meta is not None:
-            result["_meta"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.meta)
+        _put_optional(result, "_meta", self.meta, lambda x: from_dict(lambda x: x, x))
         _put_optional(result, "blob", self.blob, from_str)
         _put_optional(result, "mimeType", self.mime_type, from_str)
         _put_optional(result, "text", self.text, from_str)
@@ -50167,8 +49621,7 @@ class MCPPlanTarget:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "configKey", self.config_key, from_str)
-        if self.scope is not None:
-            result["scope"] = from_union([lambda x: to_enum(NScope, x), from_none], self.scope)
+        _put_optional(result, "scope", self.scope, lambda x: to_enum(NScope, x))
         _put_optional(result, "diagnosticsAbsolutePath", self.diagnostics_absolute_path, from_str)
         _put_optional(result, "displayLabel", self.display_label, from_str)
         _put_optional(result, "relativePath", self.relative_path, from_str)
@@ -50295,8 +49748,7 @@ class Plugin:
         result["enabled"] = from_bool(self.enabled)
         result["marketplace"] = from_str(self.marketplace)
         result["name"] = from_str(self.name)
-        if self.assignment is not None:
-            result["assignment"] = from_union([lambda x: to_class(ManagedPluginAssignment, x), from_none], self.assignment)
+        _put_optional(result, "assignment", self.assignment, lambda x: to_class(ManagedPluginAssignment, x))
         _put_optional(result, "directSourceId", self.direct_source_id, from_str)
         _put_optional(result, "displayName", self.display_name, from_str)
         _put_optional(result, "id", self.id, from_str)
@@ -50307,8 +49759,7 @@ class Plugin:
         _put_optional(result, "rootPath", self.root_path, from_str)
         _put_optional(result, "source", self.source, from_str)
         _put_optional(result, "team", self.team, from_bool)
-        if self.verified_source is not None:
-            result["verifiedSource"] = from_union([lambda x: to_class(InstalledPluginVerifiedSource, x), from_none], self.verified_source)
+        _put_optional(result, "verifiedSource", self.verified_source, lambda x: to_class(InstalledPluginVerifiedSource, x))
         _put_optional(result, "version", self.version, from_str)
         return result
 
@@ -50543,8 +49994,7 @@ class InstructionSource:
         result["location"] = to_enum(InstructionLocation, self.location)
         result["sourcePath"] = from_str(self.source_path)
         result["type"] = to_enum(InstructionSourceType, self.type)
-        if self.apply_to is not None:
-            result["applyTo"] = from_union([lambda x: from_list(from_str, x), from_none], self.apply_to)
+        _put_optional(result, "applyTo", self.apply_to, lambda x: from_list(from_str, x))
         _put_optional(result, "defaultDisabled", self.default_disabled, from_bool)
         _put_optional(result, "description", self.description, from_str)
         _put_optional(result, "pluginId", self.plugin_id, from_str)
@@ -50653,8 +50103,7 @@ class LlmInferenceHTTPRequestStartRequest:
         _put_optional(result, "sessionId", self.session_id, from_str)
         _put_optional(result, "traceparent", self.traceparent, from_str)
         _put_optional(result, "tracestate", self.tracestate, from_str)
-        if self.transport is not None:
-            result["transport"] = from_union([lambda x: to_enum(LlmInferenceHTTPRequestStartTransport, x), from_none], self.transport)
+        _put_optional(result, "transport", self.transport, lambda x: to_enum(LlmInferenceHTTPRequestStartTransport, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -50698,8 +50147,7 @@ class LlmInferenceHTTPResponseChunkRequest:
         result["requestId"] = from_str(self.request_id)
         _put_optional(result, "binary", self.binary, from_bool)
         _put_optional(result, "end", self.end, from_bool)
-        if self.error is not None:
-            result["error"] = from_union([lambda x: to_class(LlmInferenceHTTPResponseChunkError, x), from_none], self.error)
+        _put_optional(result, "error", self.error, lambda x: to_class(LlmInferenceHTTPResponseChunkError, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -50889,8 +50337,7 @@ class LogRequest:
         result: dict = {}
         result["message"] = from_str(self.message)
         _put_optional(result, "ephemeral", self.ephemeral, from_bool)
-        if self.level is not None:
-            result["level"] = from_union([lambda x: to_enum(SessionLogLevel, x), from_none], self.level)
+        _put_optional(result, "level", self.level, lambda x: to_enum(SessionLogLevel, x))
         _put_optional(result, "tip", self.tip, from_str)
         _put_optional(result, "type", self.type, from_str)
         _put_optional(result, "url", self.url, from_str)
@@ -51087,8 +50534,7 @@ class LspProbeResult:
         result["sandboxed"] = from_bool(self.sandboxed)
         result["spawnTimeMs"] = from_int(self.spawn_time_ms)
         result["status"] = from_str(self.status)
-        if self.immediate_exit is not None:
-            result["immediateExit"] = from_union([lambda x: to_class(LspProbeExitStatus, x), from_none], self.immediate_exit)
+        _put_optional(result, "immediateExit", self.immediate_exit, lambda x: to_class(LspProbeExitStatus, x))
         result["pid"] = from_union([from_none, from_int], self.pid)
         return result
 
@@ -51132,8 +50578,7 @@ class SessionLspDiagnoseResult:
         result["sandboxed"] = from_bool(self.sandboxed)
         result["spawnTimeMs"] = from_int(self.spawn_time_ms)
         result["status"] = from_str(self.status)
-        if self.immediate_exit is not None:
-            result["immediateExit"] = from_union([lambda x: to_class(LspProbeExitStatus, x), from_none], self.immediate_exit)
+        _put_optional(result, "immediateExit", self.immediate_exit, lambda x: to_class(LspProbeExitStatus, x))
         result["pid"] = from_union([from_none, from_int], self.pid)
         return result
 
@@ -51202,8 +50647,7 @@ class ManagedCommunicationSettings:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.support is not None:
-            result["support"] = from_union([lambda x: to_class(ManagedCommunicationSupport, x), from_none], self.support)
+        _put_optional(result, "support", self.support, lambda x: to_class(ManagedCommunicationSupport, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -51282,8 +50726,7 @@ class _ManagedSettingsResolveBypassDisableTransitionResult:
         result["suppressRuntimeAllowAll"] = from_bool(self.suppress_runtime_allow_all)
         _put_optional(result, "managedIdentity", self.managed_identity, from_str)
         _put_optional(result, "setDisabledState", self.set_disabled_state, from_bool)
-        if self.source is not None:
-            result["source"] = from_union([lambda x: to_enum(_ManagedSettingsBypassDisableSource, x), from_none], self.source)
+        _put_optional(result, "source", self.source, lambda x: to_enum(_ManagedSettingsBypassDisableSource, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -51321,8 +50764,7 @@ class _ManagedSettingsResolveBypassDisableTransitionParams:
         result["activeIdentity"] = from_str(self.active_identity)
         result["policy"] = to_enum(_ManagedSettingsBypassPolicyResolution, self.policy)
         _put_optional(result, "currentManagedIdentity", self.current_managed_identity, from_str)
-        if self.current_source is not None:
-            result["currentSource"] = from_union([lambda x: to_enum(_ManagedSettingsBypassDisableSource, x), from_none], self.current_source)
+        _put_optional(result, "currentSource", self.current_source, lambda x: to_enum(_ManagedSettingsBypassDisableSource, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -51549,10 +50991,8 @@ class _ManagedSettingsResolveStartupPolicyResult:
         _put_optional(result, "deviceSandboxEnabledByUndeterminedPolicy", self.device_sandbox_enabled_by_undetermined_policy, from_bool)
         if self.device_sandbox_floor is not None:
             result["deviceSandboxFloor"] = self.device_sandbox_floor
-        if self.policy_helper_diagnostics is not None:
-            result["policyHelperDiagnostics"] = from_union([lambda x: from_list(lambda x: to_class(PolicyHelperDiagnostic, x), x), from_none], self.policy_helper_diagnostics)
-        if self.policy_helper_failure is not None:
-            result["policyHelperFailure"] = from_union([lambda x: to_class(PolicyHelperFailure, x), from_none], self.policy_helper_failure)
+        _put_optional(result, "policyHelperDiagnostics", self.policy_helper_diagnostics, lambda x: from_list(lambda x: to_class(PolicyHelperDiagnostic, x), x))
+        _put_optional(result, "policyHelperFailure", self.policy_helper_failure, lambda x: to_class(PolicyHelperFailure, x))
         if self.policy_helper_response is not None:
             result["policyHelperResponse"] = self.policy_helper_response
         if self.sandbox_floor is not None:
@@ -51652,8 +51092,7 @@ class _ManagedSettingsLoadRemoteControlParams:
         _put_optional(result, "hasDeviceResponse", self.has_device_response, from_bool)
         _put_optional(result, "policyHelperClientName", self.policy_helper_client_name, from_str)
         _put_optional(result, "policyHelperEnabled", self.policy_helper_enabled, from_bool)
-        if self.policy_helper_reason is not None:
-            result["policyHelperReason"] = from_union([lambda x: to_enum(_ManagedSettingsPolicyHelperReason, x), from_none], self.policy_helper_reason)
+        _put_optional(result, "policyHelperReason", self.policy_helper_reason, lambda x: to_enum(_ManagedSettingsPolicyHelperReason, x))
         _put_optional(result, "selfFetch", self.self_fetch, from_bool)
         return result
 
@@ -51771,12 +51210,10 @@ class _ManagedSettingsIngestParams:
         _put_optional(result, "hasDeviceResponse", self.has_device_response, from_bool)
         _put_optional(result, "policyHelperClientName", self.policy_helper_client_name, from_str)
         _put_optional(result, "policyHelperEnabled", self.policy_helper_enabled, from_bool)
-        if self.policy_helper_reason is not None:
-            result["policyHelperReason"] = from_union([lambda x: to_enum(_ManagedSettingsPolicyHelperReason, x), from_none], self.policy_helper_reason)
+        _put_optional(result, "policyHelperReason", self.policy_helper_reason, lambda x: to_enum(_ManagedSettingsPolicyHelperReason, x))
         _put_optional(result, "policyHelperWorkingDirectory", self.policy_helper_working_directory, from_str)
         _put_optional(result, "selfFetch", self.self_fetch, from_bool)
-        if self.server_policy_cache_mode is not None:
-            result["serverPolicyCacheMode"] = from_union([lambda x: to_enum(_ManagedSettingsServerPolicyCacheMode, x), from_none], self.server_policy_cache_mode)
+        _put_optional(result, "serverPolicyCacheMode", self.server_policy_cache_mode, lambda x: to_enum(_ManagedSettingsServerPolicyCacheMode, x))
         _put_optional(result, "sessionId", self.session_id, from_str)
         return result
 
@@ -51908,12 +51345,10 @@ class _ManagedSettingsResolveStartupPolicyParams:
         _put_optional(result, "hasDeviceResponse", self.has_device_response, from_bool)
         _put_optional(result, "policyHelperClientName", self.policy_helper_client_name, from_str)
         _put_optional(result, "policyHelperEnabled", self.policy_helper_enabled, from_bool)
-        if self.policy_helper_reason is not None:
-            result["policyHelperReason"] = from_union([lambda x: to_enum(_ManagedSettingsPolicyHelperReason, x), from_none], self.policy_helper_reason)
+        _put_optional(result, "policyHelperReason", self.policy_helper_reason, lambda x: to_enum(_ManagedSettingsPolicyHelperReason, x))
         _put_optional(result, "policyHelperWorkingDirectory", self.policy_helper_working_directory, from_str)
         _put_optional(result, "selfFetch", self.self_fetch, from_bool)
-        if self.server_policy_cache_mode is not None:
-            result["serverPolicyCacheMode"] = from_union([lambda x: to_enum(_ManagedSettingsServerPolicyCacheMode, x), from_none], self.server_policy_cache_mode)
+        _put_optional(result, "serverPolicyCacheMode", self.server_policy_cache_mode, lambda x: to_enum(_ManagedSettingsServerPolicyCacheMode, x))
         _put_optional(result, "sessionId", self.session_id, from_str)
         return result
 
@@ -52068,15 +51503,11 @@ class MCPAppsHostContextDetails:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.available_display_modes is not None:
-            result["availableDisplayModes"] = from_union([lambda x: from_list(lambda x: to_enum(MCPAppsDisplayMode, x), x), from_none], self.available_display_modes)
-        if self.display_mode is not None:
-            result["displayMode"] = from_union([lambda x: to_enum(MCPAppsDisplayMode, x), from_none], self.display_mode)
+        _put_optional(result, "availableDisplayModes", self.available_display_modes, lambda x: from_list(lambda x: to_enum(MCPAppsDisplayMode, x), x))
+        _put_optional(result, "displayMode", self.display_mode, lambda x: to_enum(MCPAppsDisplayMode, x))
         _put_optional(result, "locale", self.locale, from_str)
-        if self.platform is not None:
-            result["platform"] = from_union([lambda x: to_enum(MCPAppsHostContextDetailsPlatform, x), from_none], self.platform)
-        if self.theme is not None:
-            result["theme"] = from_union([lambda x: to_enum(Theme, x), from_none], self.theme)
+        _put_optional(result, "platform", self.platform, lambda x: to_enum(MCPAppsHostContextDetailsPlatform, x))
+        _put_optional(result, "theme", self.theme, lambda x: to_enum(Theme, x))
         _put_optional(result, "timeZone", self.time_zone, from_str)
         _put_optional(result, "userAgent", self.user_agent, from_str)
         return result
@@ -52121,15 +51552,11 @@ class MCPAppsSetHostContextDetails:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.available_display_modes is not None:
-            result["availableDisplayModes"] = from_union([lambda x: from_list(lambda x: to_enum(MCPAppsDisplayMode, x), x), from_none], self.available_display_modes)
-        if self.display_mode is not None:
-            result["displayMode"] = from_union([lambda x: to_enum(MCPAppsDisplayMode, x), from_none], self.display_mode)
+        _put_optional(result, "availableDisplayModes", self.available_display_modes, lambda x: from_list(lambda x: to_enum(MCPAppsDisplayMode, x), x))
+        _put_optional(result, "displayMode", self.display_mode, lambda x: to_enum(MCPAppsDisplayMode, x))
         _put_optional(result, "locale", self.locale, from_str)
-        if self.platform is not None:
-            result["platform"] = from_union([lambda x: to_enum(MCPAppsHostContextDetailsPlatform, x), from_none], self.platform)
-        if self.theme is not None:
-            result["theme"] = from_union([lambda x: to_enum(Theme, x), from_none], self.theme)
+        _put_optional(result, "platform", self.platform, lambda x: to_enum(MCPAppsHostContextDetailsPlatform, x))
+        _put_optional(result, "theme", self.theme, lambda x: to_enum(Theme, x))
         _put_optional(result, "timeZone", self.time_zone, from_str)
         _put_optional(result, "userAgent", self.user_agent, from_str)
         return result
@@ -52185,8 +51612,7 @@ class _MCPConfigReadRequest:
         result: dict = {}
         _put_optional(result, "configDir", self.config_dir, from_str)
         _put_optional(result, "subDir", self.sub_dir, from_str)
-        if self.view is not None:
-            result["view"] = from_union([lambda x: to_enum(_MCPConfigReadView, x), from_none], self.view)
+        _put_optional(result, "view", self.view, lambda x: to_enum(_MCPConfigReadView, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -52228,10 +51654,8 @@ class MCPDiscoverRequest:
         result: dict = {}
         _put_optional(result, "includeConfiguration", self.include_configuration, from_bool)
         _put_optional(result, "includeEffectiveSource", self.include_effective_source, from_bool)
-        if self.options is not None:
-            result["options"] = from_union([lambda x: to_class(MCPDiscoveryOptions, x), from_none], self.options)
-        if self.plugin_directories is not None:
-            result["pluginDirectories"] = from_union([lambda x: from_list(from_str, x), from_none], self.plugin_directories)
+        _put_optional(result, "options", self.options, lambda x: to_class(MCPDiscoveryOptions, x))
+        _put_optional(result, "pluginDirectories", self.plugin_directories, lambda x: from_list(from_str, x))
         _put_optional(result, "workingDirectory", self.working_directory, from_str)
         return result
 
@@ -52315,8 +51739,7 @@ class MCPExternalClientRequest:
         if self.timeout_ms is not None:
             result["timeoutMs"] = from_union([from_none, to_float], self.timeout_ms)
         _put_optional(result, "frameJson", self.frame_json, from_str)
-        if self.snapshot is not None:
-            result["snapshot"] = from_union([lambda x: to_class(MCPExternalClientSnapshot, x), from_none], self.snapshot)
+        _put_optional(result, "snapshot", self.snapshot, lambda x: to_class(MCPExternalClientSnapshot, x))
         _put_optional(result, "trustedFirstParty", self.trusted_first_party, from_bool)
         _put_optional(result, "cancelPending", self.cancel_pending, from_bool)
         if self.error is not None:
@@ -52355,10 +51778,8 @@ class MCPStartServersResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["filteredServers"] = from_list(lambda x: to_class(MCPFilteredServer, x), self.filtered_servers)
-        if self.allowed_servers is not None:
-            result["allowedServers"] = from_union([lambda x: from_list(lambda x: to_class(MCPAllowedServer, x), x), from_none], self.allowed_servers)
-        if self.failed_servers is not None:
-            result["failedServers"] = from_union([lambda x: from_list(lambda x: to_class(MCPFailedServer, x), x), from_none], self.failed_servers)
+        _put_optional(result, "allowedServers", self.allowed_servers, lambda x: from_list(lambda x: to_class(MCPAllowedServer, x), x))
+        _put_optional(result, "failedServers", self.failed_servers, lambda x: from_list(lambda x: to_class(MCPFailedServer, x), x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -52427,8 +51848,7 @@ class MCPHeadersHandlePendingHeadersRefreshRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["kind"] = to_enum(MCPHeadersHandlePendingHeadersRefreshRequestKind, self.kind)
-        if self.headers is not None:
-            result["headers"] = from_union([lambda x: from_dict(from_str, x), from_none], self.headers)
+        _put_optional(result, "headers", self.headers, lambda x: from_dict(from_str, x))
         _put_optional(result, "ttlMs", self.ttl_ms, from_int)
         _put_optional(result, "message", self.message, from_str)
         return result
@@ -52532,8 +51952,7 @@ class MCPIDEClientOperation:
         result: dict = {}
         result["action"] = to_enum(MCPIDEClientOperationAction, self.action)
         _put_optional(result, "callbackId", self.callback_id, from_str)
-        if self.snapshot is not None:
-            result["snapshot"] = from_union([lambda x: to_class(MCPIDEClientSnapshot, x), from_none], self.snapshot)
+        _put_optional(result, "snapshot", self.snapshot, lambda x: to_class(MCPIDEClientSnapshot, x))
         if self.token is not None:
             result["token"] = from_union([from_int, from_str, from_none], self.token)
         _put_optional(result, "serverName", self.server_name, from_str)
@@ -52588,8 +52007,7 @@ class MCPInstallationSummary:
         result["installationId"] = from_str(self.installation_id)
         result["operationId"] = from_str(self.operation_id)
         result["state"] = to_enum(MCPInstallationState, self.state)
-        if self.catalogue is not None:
-            result["catalogue"] = from_union([lambda x: to_class(InstallationCatalogueIdentity, x), from_none], self.catalogue)
+        _put_optional(result, "catalogue", self.catalogue, lambda x: to_class(InstallationCatalogueIdentity, x))
         _put_optional(result, "installedAt", self.installed_at, from_str)
         return result
 
@@ -52699,8 +52117,7 @@ class MCPOauthLoginResult:
         _put_optional(result, "authorizationId", self.authorization_id, from_str)
         _put_optional(result, "authorizationUrl", self.authorization_url, from_str)
         _put_optional(result, "loginId", self.login_id, from_str)
-        if self.status is not None:
-            result["status"] = from_union([lambda x: to_enum(MCPOwnedOauthLoginStatus, x), from_none], self.status)
+        _put_optional(result, "status", self.status, lambda x: to_enum(MCPOwnedOauthLoginStatus, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -52733,11 +52150,9 @@ class _MCPOauthTestConnectionRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["url"] = from_str(self.url)
-        if self.headers is not None:
-            result["headers"] = from_union([lambda x: from_dict(from_str, x), from_none], self.headers)
+        _put_optional(result, "headers", self.headers, lambda x: from_dict(from_str, x))
         _put_optional(result, "sandboxProxy", self.sandbox_proxy, from_str)
-        if self.type is not None:
-            result["type"] = from_union([lambda x: to_enum(_McpOauthTestConnectionTransport, x), from_none], self.type)
+        _put_optional(result, "type", self.type, lambda x: to_enum(_McpOauthTestConnectionTransport, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -52770,11 +52185,9 @@ class _SessionMCPOauthTestConnectionRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["url"] = from_str(self.url)
-        if self.headers is not None:
-            result["headers"] = from_union([lambda x: from_dict(from_str, x), from_none], self.headers)
+        _put_optional(result, "headers", self.headers, lambda x: from_dict(from_str, x))
         _put_optional(result, "sandboxProxy", self.sandbox_proxy, from_str)
-        if self.type is not None:
-            result["type"] = from_union([lambda x: to_enum(_McpOauthTestConnectionTransport, x), from_none], self.type)
+        _put_optional(result, "type", self.type, lambda x: to_enum(_McpOauthTestConnectionTransport, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -52810,11 +52223,9 @@ class _MCPOauthTestConnectionResult:
         result: dict = {}
         result["status"] = to_enum(_MCPOauthTestConnectionResultStatus, self.status)
         _put_optional(result, "error", self.error, from_str)
-        if self.http_response is not None:
-            result["httpResponse"] = from_union([lambda x: to_class(McpOauthHttpResponse, x), from_none], self.http_response)
+        _put_optional(result, "httpResponse", self.http_response, lambda x: to_class(McpOauthHttpResponse, x))
         _put_optional(result, "wwwAuthenticateHeader", self.www_authenticate_header, from_str)
-        if self.www_authenticate_params is not None:
-            result["wwwAuthenticateParams"] = from_union([lambda x: to_class(McpOauthWWWAuthenticateParams, x), from_none], self.www_authenticate_params)
+        _put_optional(result, "wwwAuthenticateParams", self.www_authenticate_params, lambda x: to_class(McpOauthWWWAuthenticateParams, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -52850,11 +52261,9 @@ class _SessionMCPOauthTestConnectionResult:
         result: dict = {}
         result["status"] = to_enum(_MCPOauthTestConnectionResultStatus, self.status)
         _put_optional(result, "error", self.error, from_str)
-        if self.http_response is not None:
-            result["httpResponse"] = from_union([lambda x: to_class(McpOauthHttpResponse, x), from_none], self.http_response)
+        _put_optional(result, "httpResponse", self.http_response, lambda x: to_class(McpOauthHttpResponse, x))
         _put_optional(result, "wwwAuthenticateHeader", self.www_authenticate_header, from_str)
-        if self.www_authenticate_params is not None:
-            result["wwwAuthenticateParams"] = from_union([lambda x: to_class(McpOauthWWWAuthenticateParams, x), from_none], self.www_authenticate_params)
+        _put_optional(result, "wwwAuthenticateParams", self.www_authenticate_params, lambda x: to_class(McpOauthWWWAuthenticateParams, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -53166,10 +52575,8 @@ class MCPPromptMessage:
         result: dict = {}
         result["content"] = self.content
         result["role"] = to_enum(MCPPromptRole, self.role)
-        if self.meta is not None:
-            result["_meta"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.meta)
-        if self.additional_properties is not None:
-            result["additionalProperties"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.additional_properties)
+        _put_optional(result, "_meta", self.meta, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "additionalProperties", self.additional_properties, lambda x: from_dict(lambda x: x, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -53259,8 +52666,7 @@ class MCPSamplingExecutionResult:
         result: dict = {}
         result["action"] = to_enum(MCPSamplingExecutionAction, self.action)
         _put_optional(result, "error", self.error, from_str)
-        if self.result is not None:
-            result["result"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.result)
+        _put_optional(result, "result", self.result, lambda x: from_dict(lambda x: x, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -53294,8 +52700,7 @@ class MCPServerConfigLocal:
         result["ide"] = to_class(MCPIDEConfig, self.ide)
         result["socketPath"] = from_str(self.socket_path)
         result["type"] = to_enum(MCPServerConfigLocalType, self.type)
-        if self.headers is not None:
-            result["headers"] = from_union([lambda x: from_dict(from_str, x), from_none], self.headers)
+        _put_optional(result, "headers", self.headers, lambda x: from_dict(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -53329,8 +52734,7 @@ class MCPStopServerRequest:
         result: dict = {}
         result["serverName"] = from_str(self.server_name)
         _put_optional(result, "expectedInstallationId", self.expected_installation_id, from_str)
-        if self.transport is not None:
-            result["transport"] = from_union([lambda x: to_enum(MCPServerConfigLocalType, x), from_none], self.transport)
+        _put_optional(result, "transport", self.transport, lambda x: to_enum(MCPServerConfigLocalType, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -53422,8 +52826,7 @@ class MemoriesImportSemanticRequest:
         result["jsonl"] = from_str(self.jsonl)
         result["workingDirectory"] = from_str(self.working_directory)
         _put_optional(result, "dryRun", self.dry_run, from_bool)
-        if self.on_conflict is not None:
-            result["onConflict"] = from_union([lambda x: to_enum(SemanticMemoryConflictPolicy, x), from_none], self.on_conflict)
+        _put_optional(result, "onConflict", self.on_conflict, lambda x: to_enum(SemanticMemoryConflictPolicy, x))
         if self.settings is not None:
             result["settings"] = self.settings
         return result
@@ -53491,8 +52894,7 @@ class MemoryConfiguration:
     def to_dict(self) -> dict:
         result: dict = {}
         result["enabled"] = from_bool(self.enabled)
-        if self.mode is not None:
-            result["mode"] = from_union([lambda x: to_enum(MemoryMode, x), from_none], self.mode)
+        _put_optional(result, "mode", self.mode, lambda x: to_enum(MemoryMode, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -53690,154 +53092,6 @@ class SessionMemoryImportRecordResult:
         result["status"] = to_enum(MemoryImportStatus, self.status)
         return result
 
-# Internal: this type is an internal SDK API and is not part of the public surface.
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class _MemoryPressureFinishCompactionRequest:
-    """Outcome of an emergency compaction attempt that `memoryPressure.respond` started."""
-
-    attempt: int
-    """Attempt that `memoryPressure.respond` returned."""
-
-    outcome: _MemoryPressureCompactionOutcome
-    """How the attempt ended."""
-
-    failure_kind: _MemoryPressureFailureKind | None = None
-    """Why the attempt failed. Allowed only with a `failure` outcome."""
-
-    @staticmethod
-    def from_dict(obj: Any) -> '_MemoryPressureFinishCompactionRequest':
-        assert isinstance(obj, dict)
-        attempt = from_int(obj.get("attempt"))
-        outcome = _MemoryPressureCompactionOutcome(obj.get("outcome"))
-        failure_kind = from_union([_MemoryPressureFailureKind, from_none], obj.get("failureKind"))
-        return _MemoryPressureFinishCompactionRequest(attempt, outcome, failure_kind)
-
-    def to_dict(self) -> dict:
-        result: dict = {}
-        result["attempt"] = from_int(self.attempt)
-        result["outcome"] = to_enum(_MemoryPressureCompactionOutcome, self.outcome)
-        if self.failure_kind is not None:
-            result["failureKind"] = from_union([lambda x: to_enum(_MemoryPressureFailureKind, x), from_none], self.failure_kind)
-        return result
-
-# Internal: this type is an internal SDK API and is not part of the public surface.
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class _SessionMemoryPressureFinishCompactionRequest:
-    """Outcome of an emergency compaction attempt that `memoryPressure.respond` started."""
-
-    attempt: int
-    """Attempt that `memoryPressure.respond` returned."""
-
-    outcome: _MemoryPressureCompactionOutcome
-    """How the attempt ended."""
-
-    failure_kind: _MemoryPressureFailureKind | None = None
-    """Why the attempt failed. Allowed only with a `failure` outcome."""
-
-    @staticmethod
-    def from_dict(obj: Any) -> '_SessionMemoryPressureFinishCompactionRequest':
-        assert isinstance(obj, dict)
-        attempt = from_int(obj.get("attempt"))
-        outcome = _MemoryPressureCompactionOutcome(obj.get("outcome"))
-        failure_kind = from_union([_MemoryPressureFailureKind, from_none], obj.get("failureKind"))
-        return _SessionMemoryPressureFinishCompactionRequest(attempt, outcome, failure_kind)
-
-    def to_dict(self) -> dict:
-        result: dict = {}
-        result["attempt"] = from_int(self.attempt)
-        result["outcome"] = to_enum(_MemoryPressureCompactionOutcome, self.outcome)
-        if self.failure_kind is not None:
-            result["failureKind"] = from_union([lambda x: to_enum(_MemoryPressureFailureKind, x), from_none], self.failure_kind)
-        return result
-
-# Internal: this type is an internal SDK API and is not part of the public surface.
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class _MemoryPressureFinishCompactionResult:
-    """Result of finishing an emergency compaction attempt."""
-
-    recorded_outcome: _MemoryPressureRecordedOutcome
-    """Outcome the session's governor recorded."""
-
-    @staticmethod
-    def from_dict(obj: Any) -> '_MemoryPressureFinishCompactionResult':
-        assert isinstance(obj, dict)
-        recorded_outcome = _MemoryPressureRecordedOutcome(obj.get("recordedOutcome"))
-        return _MemoryPressureFinishCompactionResult(recorded_outcome)
-
-    def to_dict(self) -> dict:
-        return {"recordedOutcome": to_enum(_MemoryPressureRecordedOutcome, self.recorded_outcome)}
-
-# Internal: this type is an internal SDK API and is not part of the public surface.
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class _SessionMemoryPressureFinishCompactionResult:
-    """Result of finishing an emergency compaction attempt."""
-
-    recorded_outcome: _MemoryPressureRecordedOutcome
-    """Outcome the session's governor recorded."""
-
-    @staticmethod
-    def from_dict(obj: Any) -> '_SessionMemoryPressureFinishCompactionResult':
-        assert isinstance(obj, dict)
-        recorded_outcome = _MemoryPressureRecordedOutcome(obj.get("recordedOutcome"))
-        return _SessionMemoryPressureFinishCompactionResult(recorded_outcome)
-
-    def to_dict(self) -> dict:
-        return {"recordedOutcome": to_enum(_MemoryPressureRecordedOutcome, self.recorded_outcome)}
-
-# Internal: this type is an internal SDK API and is not part of the public surface.
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class _MemoryPressureReportReliefRequest:
-    """A memory-pressure response that the host ended before it asked for a runtime decision."""
-
-    outcome: _MemoryPressureReliefOutcome
-    """How the host ended the response."""
-
-    released_count: int | None = None
-    """Number of host cache items released, for a `relieved_by_host` outcome."""
-
-    @staticmethod
-    def from_dict(obj: Any) -> '_MemoryPressureReportReliefRequest':
-        assert isinstance(obj, dict)
-        outcome = _MemoryPressureReliefOutcome(obj.get("outcome"))
-        released_count = from_union([from_int, from_none], obj.get("releasedCount"))
-        return _MemoryPressureReportReliefRequest(outcome, released_count)
-
-    def to_dict(self) -> dict:
-        result: dict = {}
-        result["outcome"] = to_enum(_MemoryPressureReliefOutcome, self.outcome)
-        _put_optional(result, "releasedCount", self.released_count, from_int)
-        return result
-
-# Internal: this type is an internal SDK API and is not part of the public surface.
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class _SessionMemoryPressureReportReliefRequest:
-    """A memory-pressure response that the host ended before it asked for a runtime decision."""
-
-    outcome: _MemoryPressureReliefOutcome
-    """How the host ended the response."""
-
-    released_count: int | None = None
-    """Number of host cache items released, for a `relieved_by_host` outcome."""
-
-    @staticmethod
-    def from_dict(obj: Any) -> '_SessionMemoryPressureReportReliefRequest':
-        assert isinstance(obj, dict)
-        outcome = _MemoryPressureReliefOutcome(obj.get("outcome"))
-        released_count = from_union([from_int, from_none], obj.get("releasedCount"))
-        return _SessionMemoryPressureReportReliefRequest(outcome, released_count)
-
-    def to_dict(self) -> dict:
-        result: dict = {}
-        result["outcome"] = to_enum(_MemoryPressureReliefOutcome, self.outcome)
-        _put_optional(result, "releasedCount", self.released_count, from_int)
-        return result
-
 # Experimental: this type is part of an experimental API and may change or be removed.
 class DebugCollectLogsEntryKind(Enum):
     """Kind of caller-provided debug log entry."""
@@ -54010,8 +53264,7 @@ class MetadataSnapshotRemoteMetadata:
         result["repository"] = to_class(MetadataSnapshotRemoteMetadataRepository, self.repository)
         _put_optional(result, "pullRequestNumber", self.pull_request_number, from_int)
         _put_optional(result, "resourceId", self.resource_id, from_str)
-        if self.task_type is not None:
-            result["taskType"] = from_union([lambda x: to_enum(TaskType, x), from_none], self.task_type)
+        _put_optional(result, "taskType", self.task_type, lambda x: to_enum(TaskType, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -54120,11 +53373,9 @@ class ModeSetResult:
         result["modelChanged"] = from_bool(self.model_changed)
         result["status"] = from_str(self.status)
         _put_optional(result, "armInteractiveContinuation", self.arm_interactive_continuation, from_bool)
-        if self.confirmation is not None:
-            result["confirmation"] = from_union([lambda x: to_class(ModelSwitchConfirmation, x), from_none], self.confirmation)
+        _put_optional(result, "confirmation", self.confirmation, lambda x: to_class(ModelSwitchConfirmation, x))
         _put_optional(result, "deferImplementation", self.defer_implementation, from_bool)
-        if self.deprecation_warnings is not None:
-            result["deprecationWarnings"] = from_union([lambda x: from_list(from_str, x), from_none], self.deprecation_warnings)
+        _put_optional(result, "deprecationWarnings", self.deprecation_warnings, lambda x: from_list(from_str, x))
         _put_optional(result, "message", self.message, from_str)
         _put_optional(result, "modeApplied", self.mode_applied, from_bool)
         _put_optional(result, "warning", self.warning, from_str)
@@ -54187,15 +53438,12 @@ class ModelSwitchToResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.confirmation is not None:
-            result["confirmation"] = from_union([lambda x: to_class(ModelSwitchConfirmation, x), from_none], self.confirmation)
+        _put_optional(result, "confirmation", self.confirmation, lambda x: to_class(ModelSwitchConfirmation, x))
         _put_optional(result, "deferred", self.deferred, from_bool)
-        if self.deprecation_warnings is not None:
-            result["deprecationWarnings"] = from_union([lambda x: from_list(from_str, x), from_none], self.deprecation_warnings)
+        _put_optional(result, "deprecationWarnings", self.deprecation_warnings, lambda x: from_list(from_str, x))
         _put_optional(result, "message", self.message, from_str)
         _put_optional(result, "modelId", self.model_id, from_str)
-        if self.model_state is not None:
-            result["modelState"] = from_union([lambda x: to_class(CurrentModel, x), from_none], self.model_state)
+        _put_optional(result, "modelState", self.model_state, lambda x: to_class(CurrentModel, x))
         _put_optional(result, "persistenceError", self.persistence_error, from_str)
         _put_optional(result, "queueId", self.queue_id, from_str)
         _put_optional(result, "status", self.status, from_str)
@@ -54256,8 +53504,7 @@ class ModelBillingTokenPrices:
         _put_optional(result, "cacheWrite1hPrice", self.cache_write1_h_price, to_float)
         _put_optional(result, "cacheWritePrice", self.cache_write_price, to_float)
         _put_optional(result, "inputPrice", self.input_price, to_float)
-        if self.long_context is not None:
-            result["longContext"] = from_union([lambda x: to_class(ModelBillingTokenPricesLongContext, x), from_none], self.long_context)
+        _put_optional(result, "longContext", self.long_context, lambda x: to_class(ModelBillingTokenPricesLongContext, x))
         _put_optional(result, "maxPromptTokens", self.max_prompt_tokens, from_int)
         _put_optional(result, "outputPrice", self.output_price, to_float)
         return result
@@ -54366,8 +53613,7 @@ class ModelSelectionPolicyEntry:
         result["multiplier"] = to_float(self.multiplier)
         result["needsEnablement"] = from_bool(self.needs_enablement)
         result["reasoningEfforts"] = from_list(from_str, self.reasoning_efforts)
-        if self.context_tiers is not None:
-            result["contextTiers"] = from_union([lambda x: from_list(lambda x: to_class(ModelContextTierOption, x), x), from_none], self.context_tiers)
+        _put_optional(result, "contextTiers", self.context_tiers, lambda x: from_list(lambda x: to_class(ModelContextTierOption, x), x))
         _put_optional(result, "defaultContextTier", self.default_context_tier, from_str)
         _put_optional(result, "defaultReasoningEffort", self.default_reasoning_effort, from_str)
         _put_optional(result, "pickerCategory", self.picker_category, from_str)
@@ -54531,8 +53777,7 @@ class ModelSwitchAutoTierResult:
         result["status"] = to_enum(ModelSwitchAutoTierStatus, self.status)
         if self.activating_auto_tier is not None:
             result["activatingAutoTier"] = from_union([lambda x: to_enum(AutoTier, x), from_none], self.activating_auto_tier)
-        if self.effective_auto_tier is not None:
-            result["effectiveAutoTier"] = from_union([lambda x: to_enum(AutoTier, x), from_none], self.effective_auto_tier)
+        _put_optional(result, "effectiveAutoTier", self.effective_auto_tier, lambda x: to_enum(AutoTier, x))
         _put_optional(result, "effectiveFusionTier", self.effective_fusion_tier, from_str)
         if self.pending_auto_tier is not None:
             result["pendingAutoTier"] = from_union([lambda x: to_enum(AutoTier, x), from_none], self.pending_auto_tier)
@@ -54570,14 +53815,10 @@ class NetworkSetProviderRequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.authenticate_basic is not None:
-            result["authenticateBasic"] = from_union([lambda x: to_class(NetworkAuthenticateBasicOptions, x), from_none], self.authenticate_basic)
-        if self.authenticate_negotiate is not None:
-            result["authenticateNegotiate"] = from_union([lambda x: to_class(NetworkAuthenticateNegotiateOptions, x), from_none], self.authenticate_negotiate)
-        if self.resolve_proxy is not None:
-            result["resolveProxy"] = from_union([lambda x: to_class(NetworkResolveProxyOptions, x), from_none], self.resolve_proxy)
-        if self.scope is not None:
-            result["scope"] = from_union([lambda x: to_enum(NetworkScope, x), from_none], self.scope)
+        _put_optional(result, "authenticateBasic", self.authenticate_basic, lambda x: to_class(NetworkAuthenticateBasicOptions, x))
+        _put_optional(result, "authenticateNegotiate", self.authenticate_negotiate, lambda x: to_class(NetworkAuthenticateNegotiateOptions, x))
+        _put_optional(result, "resolveProxy", self.resolve_proxy, lambda x: to_class(NetworkResolveProxyOptions, x))
+        _put_optional(result, "scope", self.scope, lambda x: to_enum(NetworkScope, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -54656,10 +53897,8 @@ class OptionsUpdateAdditionalContentExclusionPolicyRule:
         result: dict = {}
         result["paths"] = from_list(from_str, self.paths)
         result["source"] = to_class(OptionsUpdateAdditionalContentExclusionPolicyRuleSource, self.source)
-        if self.if_any_match is not None:
-            result["ifAnyMatch"] = from_union([lambda x: from_list(from_str, x), from_none], self.if_any_match)
-        if self.if_none_match is not None:
-            result["ifNoneMatch"] = from_union([lambda x: from_list(from_str, x), from_none], self.if_none_match)
+        _put_optional(result, "ifAnyMatch", self.if_any_match, lambda x: from_list(from_str, x))
+        _put_optional(result, "ifNoneMatch", self.if_none_match, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -55209,8 +54448,7 @@ class PermissionDecisionApproveForSession:
     def to_dict(self) -> dict:
         result: dict = {}
         result["kind"] = self.kind
-        if self.approval is not None:
-            result["approval"] = from_union([lambda x: (x).to_dict(), from_none], self.approval)
+        _put_optional(result, "approval", self.approval, lambda x: (x).to_dict())
         _put_optional(result, "domain", self.domain, from_str)
         _put_optional(result, "selectedOptionId", self.selected_option_id, from_str)
         return result
@@ -55415,8 +54653,7 @@ class PermissionDecisionContext:
         result["outcome"] = to_enum(PermissionDecisionOutcome, self.outcome)
         result["source"] = to_enum(PermissionDecisionSource, self.source)
         result["surface"] = to_enum(PermissionDecisionSurface, self.surface)
-        if self.response_capability is not None:
-            result["responseCapability"] = from_union([lambda x: to_enum(PermissionResponseCapability, x), from_none], self.response_capability)
+        _put_optional(result, "responseCapability", self.response_capability, lambda x: to_enum(PermissionResponseCapability, x))
         _put_optional(result, "userFeedback", self.user_feedback, from_str)
         return result
 
@@ -55794,10 +55031,8 @@ class PermissionsConfigureAdditionalContentExclusionPolicyRule:
         result: dict = {}
         result["paths"] = from_list(from_str, self.paths)
         result["source"] = to_class(PermissionsConfigureAdditionalContentExclusionPolicyRuleSource, self.source)
-        if self.if_any_match is not None:
-            result["ifAnyMatch"] = from_union([lambda x: from_list(from_str, x), from_none], self.if_any_match)
-        if self.if_none_match is not None:
-            result["ifNoneMatch"] = from_union([lambda x: from_list(from_str, x), from_none], self.if_none_match)
+        _put_optional(result, "ifAnyMatch", self.if_any_match, lambda x: from_list(from_str, x))
+        _put_optional(result, "ifNoneMatch", self.if_none_match, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -55821,8 +55056,7 @@ class PermissionsExtensionApprovalsGrantResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["granted"] = from_bool(self.granted)
-        if self.approval is not None:
-            result["approval"] = from_union([lambda x: to_class(PermissionsExtensionApproval, x), from_none], self.approval)
+        _put_optional(result, "approval", self.approval, lambda x: to_class(PermissionsExtensionApproval, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -55875,10 +55109,8 @@ class PermissionsModifyRulesParams:
     def to_dict(self) -> dict:
         result: dict = {}
         result["scope"] = to_enum(PermissionsModifyRulesScope, self.scope)
-        if self.add is not None:
-            result["add"] = from_union([lambda x: from_list(lambda x: to_class(PermissionRule, x), x), from_none], self.add)
-        if self.remove is not None:
-            result["remove"] = from_union([lambda x: from_list(lambda x: to_class(PermissionRule, x), x), from_none], self.remove)
+        _put_optional(result, "add", self.add, lambda x: from_list(lambda x: to_class(PermissionRule, x), x))
+        _put_optional(result, "remove", self.remove, lambda x: from_list(lambda x: to_class(PermissionRule, x), x))
         _put_optional(result, "removeAll", self.remove_all, from_bool)
         return result
 
@@ -56109,8 +55341,7 @@ class PrAutoStopRequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.expected_goal is not None:
-            result["expectedGoal"] = from_union([lambda x: to_enum(PrAutoGoal, x), from_none], self.expected_goal)
+        _put_optional(result, "expectedGoal", self.expected_goal, lambda x: to_enum(PrAutoGoal, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -56172,16 +55403,14 @@ class PrAutoStatusResult:
         result["active"] = from_bool(self.active)
         result["state"] = to_enum(PrAutoState, self.state)
         _put_optional(result, "blockedReason", self.blocked_reason, from_str)
-        if self.goal is not None:
-            result["goal"] = from_union([lambda x: to_enum(PrAutoGoal, x), from_none], self.goal)
+        _put_optional(result, "goal", self.goal, lambda x: to_enum(PrAutoGoal, x))
         _put_optional(result, "headSha", self.head_sha, from_str)
         _put_optional(result, "instructions", self.instructions, from_str)
         _put_optional(result, "number", self.number, from_int)
         _put_optional(result, "owner", self.owner, from_str)
         _put_optional(result, "repo", self.repo, from_str)
         _put_optional(result, "summary", self.summary, from_str)
-        if self.transport_mode is not None:
-            result["transportMode"] = from_union([lambda x: to_enum(PrAutoTransportMode, x), from_none], self.transport_mode)
+        _put_optional(result, "transportMode", self.transport_mode, lambda x: to_enum(PrAutoTransportMode, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -56203,8 +55432,7 @@ class ProtocolSystemMessageAppendConfig:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "content", self.content, from_str)
-        if self.mode is not None:
-            result["mode"] = from_union([lambda x: to_enum(ProtocolAppendMode, x), from_none], self.mode)
+        _put_optional(result, "mode", self.mode, lambda x: to_enum(ProtocolAppendMode, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -56478,8 +55706,7 @@ class ProtocolSystemMessageReplaceConfig:
         result: dict = {}
         result["content"] = from_str(self.content)
         result["mode"] = to_enum(ProtocolReplaceMode, self.mode)
-        if self.content_blocks is not None:
-            result["contentBlocks"] = from_union([lambda x: from_list(lambda x: to_class(SystemMessageBlock, x), x), from_none], self.content_blocks)
+        _put_optional(result, "contentBlocks", self.content_blocks, lambda x: from_list(lambda x: to_class(SystemMessageBlock, x), x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -56550,12 +55777,9 @@ class ProviderEndpoint:
         result["headers"] = from_dict(from_str, self.headers)
         result["type"] = _to_provider_endpoint_type(self.type)
         _put_optional(result, "apiKey", self.api_key, from_str)
-        if self.session_token is not None:
-            result["sessionToken"] = from_union([lambda x: to_class(ProviderSessionToken, x), from_none], self.session_token)
-        if self.transport is not None:
-            result["transport"] = from_union([lambda x: to_enum(ProviderTransport, x), from_none], self.transport)
-        if self.wire_api is not None:
-            result["wireApi"] = from_union([lambda x: to_enum(ProviderWireAPI, x), from_none], self.wire_api)
+        _put_optional(result, "sessionToken", self.session_token, lambda x: to_class(ProviderSessionToken, x))
+        _put_optional(result, "transport", self.transport, lambda x: to_enum(ProviderTransport, x))
+        _put_optional(result, "wireApi", self.wire_api, lambda x: to_enum(ProviderWireAPI, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -56610,6 +55834,61 @@ class _ProviderMonthlyUsage:
         _put_optional(result, "cycleStart", self.cycle_start, from_str)
         _put_optional(result, "queriedAt", self.queried_at, from_str)
         _put_optional(result, "resetOn", self.reset_on, from_str)
+        return result
+
+# Experimental: this type is part of an experimental API and may change or be removed.
+@dataclass
+class SavedProviderConfigurationProviderInput:
+    """Editable provider settings, without credential values or custom headers."""
+
+    base_url: str
+    """Provider endpoint."""
+
+    name: str
+    """Provider name used to qualify model selection ids."""
+
+    azure: ProviderConfigAzure | None = None
+    """Safe Azure connection settings, including API version."""
+
+    local_model: Any = None
+    """Non-secret local model runtime options, such as the WinML device."""
+
+    model_provider: ProviderConfigModelProvider | None = None
+    """Serving product used for attribution."""
+
+    transport: ProviderTransport | None = None
+    """HTTP or WebSocket transport."""
+
+    type: SavedProviderConfigurationType | None = None
+    """Provider protocol family."""
+
+    wire_api: ProviderWireAPI | None = None
+    """OpenAI-compatible wire API."""
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'SavedProviderConfigurationProviderInput':
+        assert isinstance(obj, dict)
+        base_url = from_str(obj.get("baseUrl"))
+        name = from_str(obj.get("name"))
+        azure = from_union([ProviderConfigAzure.from_dict, from_none], obj.get("azure"))
+        local_model = obj.get("localModel")
+        model_provider = from_union([ProviderConfigModelProvider, from_none], obj.get("modelProvider"))
+        transport = from_union([ProviderTransport, from_none], obj.get("transport"))
+        type = from_union([SavedProviderConfigurationType, from_none], obj.get("type"))
+        wire_api = from_union([ProviderWireAPI, from_none], obj.get("wireApi"))
+        return SavedProviderConfigurationProviderInput(base_url, name, azure, local_model, model_provider, transport, type, wire_api)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["baseUrl"] = from_str(self.base_url)
+        result["name"] = from_str(self.name)
+        _put_optional(result, "azure", self.azure, lambda x: to_class(ProviderConfigAzure, x))
+        if self.local_model is not None:
+            result["localModel"] = self.local_model
+        _put_optional(result, "modelProvider", self.model_provider, lambda x: to_enum(ProviderConfigModelProvider, x))
+        _put_optional(result, "transport", self.transport, lambda x: to_enum(ProviderTransport, x))
+        _put_optional(result, "type", self.type, lambda x: to_enum(SavedProviderConfigurationType, x))
+        _put_optional(result, "wireApi", self.wire_api, lambda x: to_enum(ProviderWireAPI, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -56752,8 +56031,7 @@ class PushAttachmentFile:
         result["displayName"] = from_str(self.display_name)
         result["path"] = from_str(self.path)
         result["type"] = self.type
-        if self.line_range is not None:
-            result["lineRange"] = from_union([lambda x: to_class(PushAttachmentFileLineRange, x), from_none], self.line_range)
+        _put_optional(result, "lineRange", self.line_range, lambda x: to_class(PushAttachmentFileLineRange, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -57110,8 +56388,7 @@ class RemoteControlConfig:
         result["remote"] = from_bool(self.remote)
         result["silent"] = from_bool(self.silent)
         result["steerable"] = from_bool(self.steerable)
-        if self.existing_mc_session is not None:
-            result["existingMcSession"] = from_union([lambda x: to_class(RemoteControlConfigExistingMcSession, x), from_none], self.existing_mc_session)
+        _put_optional(result, "existingMcSession", self.existing_mc_session, lambda x: to_class(RemoteControlConfigExistingMcSession, x))
         _put_optional(result, "taskId", self.task_id, from_str)
         return result
 
@@ -57254,8 +56531,7 @@ class RemoteEnableRequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.mode is not None:
-            result["mode"] = from_union([lambda x: to_enum(RemoteSessionMode, x), from_none], self.mode)
+        _put_optional(result, "mode", self.mode, lambda x: to_enum(RemoteSessionMode, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -57442,12 +56718,9 @@ class SandboxAuthoredFilesystemPlatforms:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.linux is not None:
-            result["linux"] = from_union([lambda x: to_class(SandboxAuthoredFilesystemPlatform, x), from_none], self.linux)
-        if self.macos is not None:
-            result["macos"] = from_union([lambda x: to_class(SandboxAuthoredFilesystemPlatform, x), from_none], self.macos)
-        if self.windows is not None:
-            result["windows"] = from_union([lambda x: to_class(SandboxAuthoredFilesystemPlatform, x), from_none], self.windows)
+        _put_optional(result, "linux", self.linux, lambda x: to_class(SandboxAuthoredFilesystemPlatform, x))
+        _put_optional(result, "macos", self.macos, lambda x: to_class(SandboxAuthoredFilesystemPlatform, x))
+        _put_optional(result, "windows", self.windows, lambda x: to_class(SandboxAuthoredFilesystemPlatform, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -57494,12 +56767,9 @@ class SandboxConfigUserPolicyFilesystemPlatforms:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.linux is not None:
-            result["linux"] = from_union([lambda x: to_class(SandboxConfigUserPolicyFilesystemPlatform, x), from_none], self.linux)
-        if self.macos is not None:
-            result["macos"] = from_union([lambda x: to_class(SandboxConfigUserPolicyFilesystemPlatform, x), from_none], self.macos)
-        if self.windows is not None:
-            result["windows"] = from_union([lambda x: to_class(SandboxConfigUserPolicyFilesystemPlatform, x), from_none], self.windows)
+        _put_optional(result, "linux", self.linux, lambda x: to_class(SandboxConfigUserPolicyFilesystemPlatform, x))
+        _put_optional(result, "macos", self.macos, lambda x: to_class(SandboxConfigUserPolicyFilesystemPlatform, x))
+        _put_optional(result, "windows", self.windows, lambda x: to_class(SandboxConfigUserPolicyFilesystemPlatform, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -57565,16 +56835,12 @@ class SandboxConfigUserPolicyNetwork:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.allowed_hosts is not None:
-            result["allowedHosts"] = from_union([lambda x: from_list(from_str, x), from_none], self.allowed_hosts)
+        _put_optional(result, "allowedHosts", self.allowed_hosts, lambda x: from_list(from_str, x))
         _put_optional(result, "allowLocalNetwork", self.allow_local_network, from_bool)
         _put_optional(result, "allowOutbound", self.allow_outbound, from_bool)
-        if self.blocked_hosts is not None:
-            result["blockedHosts"] = from_union([lambda x: from_list(from_str, x), from_none], self.blocked_hosts)
-        if self.extra_ca_certificates is not None:
-            result["extraCaCertificates"] = from_union([lambda x: from_list(from_str, x), from_none], self.extra_ca_certificates)
-        if self.proxy is not None:
-            result["proxy"] = from_union([lambda x: to_class(SandboxConfigUserPolicyNetworkProxy, x), from_none], self.proxy)
+        _put_optional(result, "blockedHosts", self.blocked_hosts, lambda x: from_list(from_str, x))
+        _put_optional(result, "extraCaCertificates", self.extra_ca_certificates, lambda x: from_list(from_str, x))
+        _put_optional(result, "proxy", self.proxy, lambda x: to_class(SandboxConfigUserPolicyNetworkProxy, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -57754,10 +57020,8 @@ class SandboxPathListEdit:
         result: dict = {}
         result["branch"] = to_enum(SandboxPathBranch, self.branch)
         result["list"] = to_enum(SandboxPathListKey, self.list)
-        if self.add is not None:
-            result["add"] = from_union([lambda x: from_list(from_str, x), from_none], self.add)
-        if self.remove is not None:
-            result["remove"] = from_union([lambda x: from_list(from_str, x), from_none], self.remove)
+        _put_optional(result, "add", self.add, lambda x: from_list(from_str, x))
+        _put_optional(result, "remove", self.remove, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -57858,8 +57122,7 @@ class SandboxRequirement:
         _put_optional(result, "actual", self.actual, from_str)
         _put_optional(result, "detail", self.detail, from_str)
         _put_optional(result, "expected", self.expected, from_str)
-        if self.fix_command is not None:
-            result["fixCommand"] = from_union([lambda x: to_class(SandboxFixCommand, x), from_none], self.fix_command)
+        _put_optional(result, "fixCommand", self.fix_command, lambda x: to_class(SandboxFixCommand, x))
         _put_optional(result, "package", self.package, from_str)
         return result
 
@@ -57948,8 +57211,7 @@ class SlashCommandTextResult:
         _put_optional(result, "markdown", self.markdown, from_bool)
         _put_optional(result, "preserveAnsi", self.preserve_ansi, from_bool)
         _put_optional(result, "runtimeSettingsChanged", self.runtime_settings_changed, from_bool)
-        if self.sandbox_session_change is not None:
-            result["sandboxSessionChange"] = from_union([lambda x: to_enum(SandboxSessionChange, x), from_none], self.sandbox_session_change)
+        _put_optional(result, "sandboxSessionChange", self.sandbox_session_change, lambda x: to_enum(SandboxSessionChange, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -57972,8 +57234,7 @@ class ScheduleAddResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.entry is not None:
-            result["entry"] = from_union([lambda x: to_class(ScheduleEntry, x), from_none], self.entry)
+        _put_optional(result, "entry", self.entry, lambda x: to_class(ScheduleEntry, x))
         _put_optional(result, "error", self.error, from_str)
         return result
 
@@ -58010,8 +57271,7 @@ class ScheduleStopResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.entry is not None:
-            result["entry"] = from_union([lambda x: to_class(ScheduleEntry, x), from_none], self.entry)
+        _put_optional(result, "entry", self.entry, lambda x: to_class(ScheduleEntry, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -58035,8 +57295,7 @@ class SecretsFilterRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["text"] = from_str(self.text)
-        if self.format is not None:
-            result["format"] = from_union([lambda x: to_enum(SecretFilterFormat, x), from_none], self.format)
+        _put_optional(result, "format", self.format, lambda x: to_enum(SecretFilterFormat, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -58062,8 +57321,7 @@ class ServerSkillList:
     def to_dict(self) -> dict:
         result: dict = {}
         result["skills"] = from_list(lambda x: to_class(ServerSkill, x), self.skills)
-        if self.errors is not None:
-            result["errors"] = from_union([lambda x: from_list(from_str, x), from_none], self.errors)
+        _put_optional(result, "errors", self.errors, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -58224,8 +57482,7 @@ class SessionFSSetProviderRequest:
         result["conventions"] = to_enum(SessionFSSetProviderConventions, self.conventions)
         result["initialCwd"] = from_str(self.initial_cwd)
         result["sessionStatePath"] = from_str(self.session_state_path)
-        if self.capabilities is not None:
-            result["capabilities"] = from_union([lambda x: to_class(SessionFSSetProviderCapabilities, x), from_none], self.capabilities)
+        _put_optional(result, "capabilities", self.capabilities, lambda x: to_class(SessionFSSetProviderCapabilities, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -58261,8 +57518,7 @@ class SessionFSSqliteQueryRequest:
         result["query"] = from_str(self.query)
         result["queryType"] = to_enum(SessionFSSqliteQueryType, self.query_type)
         result["sessionId"] = from_str(self.session_id)
-        if self.params is not None:
-            result["params"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.params)
+        _put_optional(result, "params", self.params, lambda x: from_dict(lambda x: x, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -58291,8 +57547,7 @@ class SessionFSSqliteTransactionStatement:
         result: dict = {}
         result["query"] = from_str(self.query)
         result["queryType"] = to_enum(SessionFSSqliteQueryType, self.query_type)
-        if self.params is not None:
-            result["params"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.params)
+        _put_optional(result, "params", self.params, lambda x: from_dict(lambda x: x, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -58403,8 +57658,7 @@ class SessionHistoryCompactRequest:
         result: dict = {}
         _put_optional(result, "customInstructions", self.custom_instructions, from_str)
         _put_optional(result, "tokenLimit", self.token_limit, from_int)
-        if self.trigger is not None:
-            result["trigger"] = from_union([lambda x: to_enum(Trigger, x), from_none], self.trigger)
+        _put_optional(result, "trigger", self.trigger, lambda x: to_enum(Trigger, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -58481,8 +57735,7 @@ class SessionLimitPredictionPredictRequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.client_type is not None:
-            result["clientType"] = from_union([lambda x: to_enum(SessionLimitPredictionClientType, x), from_none], self.client_type)
+        _put_optional(result, "clientType", self.client_type, lambda x: to_enum(SessionLimitPredictionClientType, x))
         _put_optional(result, "modelId", self.model_id, from_str)
         return result
 
@@ -58527,8 +57780,7 @@ class SessionManagedSandbox:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.permissions is not None:
-            result["permissions"] = from_union([lambda x: to_class(SessionManagedSandboxPermissions, x), from_none], self.permissions)
+        _put_optional(result, "permissions", self.permissions, lambda x: to_class(SessionManagedSandboxPermissions, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -58605,10 +57857,8 @@ class SessionManagementConfigureRequest:
         result: dict = {}
         _put_optional(result, "cwd", self.cwd, from_str)
         _put_optional(result, "enabled", self.enabled, from_bool)
-        if self.scope is not None:
-            result["scope"] = from_union([lambda x: to_enum(SessionManagementScope, x), from_none], self.scope)
-        if self.tools is not None:
-            result["tools"] = from_union([lambda x: to_class(SessionManagementToolOverrides, x), from_none], self.tools)
+        _put_optional(result, "scope", self.scope, lambda x: to_enum(SessionManagementScope, x))
+        _put_optional(result, "tools", self.tools, lambda x: to_class(SessionManagementToolOverrides, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -58751,10 +58001,8 @@ class SessionOpenOptionsAdditionalContentExclusionPolicyRule:
         result: dict = {}
         result["paths"] = from_list(from_str, self.paths)
         result["source"] = to_class(SessionOpenOptionsAdditionalContentExclusionPolicyRuleSource, self.source)
-        if self.if_any_match is not None:
-            result["ifAnyMatch"] = from_union([lambda x: from_list(from_str, x), from_none], self.if_any_match)
-        if self.if_none_match is not None:
-            result["ifNoneMatch"] = from_union([lambda x: from_list(from_str, x), from_none], self.if_none_match)
+        _put_optional(result, "ifAnyMatch", self.if_any_match, lambda x: from_list(from_str, x))
+        _put_optional(result, "ifNoneMatch", self.if_none_match, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -58806,8 +58054,7 @@ class SessionSettingsJobSnapshot:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.built_in_tool_availability is not None:
-            result["builtInToolAvailability"] = from_union([lambda x: to_class(SessionSettingsBuiltInToolAvailabilitySnapshot, x), from_none], self.built_in_tool_availability)
+        _put_optional(result, "builtInToolAvailability", self.built_in_tool_availability, lambda x: to_class(SessionSettingsBuiltInToolAvailabilitySnapshot, x))
         _put_optional(result, "eventType", self.event_type, from_str)
         _put_optional(result, "isTriggerJob", self.is_trigger_job, from_bool)
         return result
@@ -58851,12 +58098,10 @@ class SessionsListRequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.filter is not None:
-            result["filter"] = from_union([lambda x: to_class(SessionListFilter, x), from_none], self.filter)
+        _put_optional(result, "filter", self.filter, lambda x: to_class(SessionListFilter, x))
         _put_optional(result, "includeDetached", self.include_detached, from_bool)
         _put_optional(result, "metadataLimit", self.metadata_limit, from_int)
-        if self.source is not None:
-            result["source"] = from_union([lambda x: to_enum(SessionSource, x), from_none], self.source)
+        _put_optional(result, "source", self.source, lambda x: to_enum(SessionSource, x))
         _put_optional(result, "throwOnError", self.throw_on_error, from_bool)
         return result
 
@@ -58890,8 +58135,7 @@ class VisibilityGetResult:
         result: dict = {}
         result["synced"] = from_bool(self.synced)
         _put_optional(result, "shareUrl", self.share_url, from_str)
-        if self.status is not None:
-            result["status"] = from_union([lambda x: to_enum(SessionVisibilityStatus, x), from_none], self.status)
+        _put_optional(result, "status", self.status, lambda x: to_enum(SessionVisibilityStatus, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -58944,8 +58188,7 @@ class VisibilitySetResult:
         result: dict = {}
         result["synced"] = from_bool(self.synced)
         _put_optional(result, "shareUrl", self.share_url, from_str)
-        if self.status is not None:
-            result["status"] = from_union([lambda x: to_enum(SessionVisibilityStatus, x), from_none], self.status)
+        _put_optional(result, "status", self.status, lambda x: to_enum(SessionVisibilityStatus, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -58988,8 +58231,7 @@ class SessionsCreateWorkspaceRequest:
         result["convention"] = from_str(self.convention)
         result["sessionId"] = from_str(self.session_id)
         result["sessionStatePath"] = from_str(self.session_state_path)
-        if self.context is not None:
-            result["context"] = from_union([lambda x: to_class(SessionWorkingDirectoryContextWithClient, x), from_none], self.context)
+        _put_optional(result, "context", self.context, lambda x: to_class(SessionWorkingDirectoryContextWithClient, x))
         _put_optional(result, "name", self.name, from_str)
         return result
 
@@ -59039,8 +58281,7 @@ class SessionsBinaryAsset:
         result["mimeType"] = from_str(self.mime_type)
         result["type"] = to_enum(SessionsBinaryAssetType, self.type)
         _put_optional(result, "description", self.description, from_str)
-        if self.metadata is not None:
-            result["metadata"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.metadata)
+        _put_optional(result, "metadata", self.metadata, lambda x: from_dict(lambda x: x, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -59078,8 +58319,7 @@ class SessionsClientMetadataEntry:
         result: dict = {}
         result["sessionId"] = from_str(self.session_id)
         result["status"] = to_enum(SessionsClientMetadataEntryStatus, self.status)
-        if self.metadata is not None:
-            result["metadata"] = from_union([lambda x: from_dict(from_str, x), from_none], self.metadata)
+        _put_optional(result, "metadata", self.metadata, lambda x: from_dict(from_str, x))
         _put_optional(result, "code", self.code, from_str)
         _put_optional(result, "message", self.message, from_str)
         return result
@@ -59105,8 +58345,7 @@ class SessionsListActiveResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["sessionIds"] = from_list(from_str, self.session_ids)
-        if self.activity is not None:
-            result["activity"] = from_union([lambda x: from_list(lambda x: to_class(SessionsListActiveActivity, x), x), from_none], self.activity)
+        _put_optional(result, "activity", self.activity, lambda x: from_list(lambda x: to_class(SessionsListActiveActivity, x), x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -59157,8 +58396,7 @@ class ShellKillRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["processId"] = from_str(self.process_id)
-        if self.signal is not None:
-            result["signal"] = from_union([lambda x: to_enum(ShellKillSignal, x), from_none], self.signal)
+        _put_optional(result, "signal", self.signal, lambda x: to_enum(ShellKillSignal, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -59264,25 +58502,18 @@ class AgentInfo:
         result["id"] = from_str(self.id)
         result["name"] = from_str(self.name)
         _put_optional(result, "disableModelInvocation", self.disable_model_invocation, from_bool)
-        if self.hooks is not None:
-            result["hooks"] = from_union([lambda x: from_dict(lambda x: from_list(lambda x: x, x), x), from_none], self.hooks)
-        if self.mcp_servers is not None:
-            result["mcpServers"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.mcp_servers)
+        _put_optional(result, "hooks", self.hooks, lambda x: from_dict(lambda x: from_list(lambda x: x, x), x))
+        _put_optional(result, "mcpServers", self.mcp_servers, lambda x: from_dict(lambda x: x, x))
         _put_optional(result, "model", self.model, from_str)
-        if self.model_policy is not None:
-            result["modelPolicy"] = from_union([lambda x: to_enum(AgentModelPolicy, x), from_none], self.model_policy)
-        if self.models is not None:
-            result["models"] = from_union([lambda x: from_list(from_str, x), from_none], self.models)
+        _put_optional(result, "modelPolicy", self.model_policy, lambda x: to_enum(AgentModelPolicy, x))
+        _put_optional(result, "models", self.models, lambda x: from_list(from_str, x))
         _put_optional(result, "path", self.path, from_str)
         _put_optional(result, "pluginId", self.plugin_id, from_str)
         _put_optional(result, "prompt", self.prompt, from_str)
         _put_optional(result, "reasoningEffort", self.reasoning_effort, from_str)
-        if self.skills is not None:
-            result["skills"] = from_union([lambda x: from_list(from_str, x), from_none], self.skills)
-        if self.source is not None:
-            result["source"] = from_union([lambda x: to_enum(AgentInfoSource, x), from_none], self.source)
-        if self.tools is not None:
-            result["tools"] = from_union([lambda x: from_list(from_str, x), from_none], self.tools)
+        _put_optional(result, "skills", self.skills, lambda x: from_list(from_str, x))
+        _put_optional(result, "source", self.source, lambda x: to_enum(AgentInfoSource, x))
+        _put_optional(result, "tools", self.tools, lambda x: from_list(from_str, x))
         _put_optional(result, "userInvocable", self.user_invocable, from_bool)
         return result
 
@@ -59379,21 +58610,15 @@ class _ParsedAgentMarkdown:
         result["tools"] = from_list(from_str, self.tools)
         result["userInvocable"] = from_bool(self.user_invocable)
         _put_optional(result, "deferredToolLoading", self.deferred_tool_loading, from_bool)
-        if self.github is not None:
-            result["github"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.github)
-        if self.hooks is not None:
-            result["hooks"] = from_union([lambda x: from_dict(lambda x: from_list(lambda x: from_dict(lambda x: x, x), x), x), from_none], self.hooks)
+        _put_optional(result, "github", self.github, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "hooks", self.hooks, lambda x: from_dict(lambda x: from_list(lambda x: from_dict(lambda x: x, x), x), x))
         _put_optional(result, "includeCustomInstructions", self.include_custom_instructions, from_bool)
-        if self.mcp_servers is not None:
-            result["mcpServers"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.mcp_servers)
+        _put_optional(result, "mcpServers", self.mcp_servers, lambda x: from_dict(lambda x: x, x))
         _put_optional(result, "model", self.model, from_str)
-        if self.model_policy is not None:
-            result["modelPolicy"] = from_union([lambda x: to_enum(AgentModelPolicy, x), from_none], self.model_policy)
-        if self.models is not None:
-            result["models"] = from_union([lambda x: from_list(from_str, x), from_none], self.models)
+        _put_optional(result, "modelPolicy", self.model_policy, lambda x: to_enum(AgentModelPolicy, x))
+        _put_optional(result, "models", self.models, lambda x: from_list(from_str, x))
         _put_optional(result, "reasoningEffort", self.reasoning_effort, from_str)
-        if self.skills is not None:
-            result["skills"] = from_union([lambda x: from_list(from_str, x), from_none], self.skills)
+        _put_optional(result, "skills", self.skills, lambda x: from_list(from_str, x))
         _put_optional(result, "strictToolsList", self.strict_tools_list, from_bool)
         return result
 
@@ -59616,16 +58841,12 @@ class SessionOpenSkillOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.directories is not None:
-            result["directories"] = from_union([lambda x: from_list(from_str, x), from_none], self.directories)
-        if self.disabled_skills is not None:
-            result["disabledSkills"] = from_union([lambda x: from_list(from_str, x), from_none], self.disabled_skills)
+        _put_optional(result, "directories", self.directories, lambda x: from_list(from_str, x))
+        _put_optional(result, "disabledSkills", self.disabled_skills, lambda x: from_list(from_str, x))
         _put_optional(result, "enabled", self.enabled, from_bool)
         _put_optional(result, "hasProvider", self.has_provider, from_bool)
-        if self.ignored_locations is not None:
-            result["ignoredLocations"] = from_union([lambda x: from_list(from_str, x), from_none], self.ignored_locations)
-        if self.included_builtin_skills is not None:
-            result["includedBuiltinSkills"] = from_union([lambda x: from_list(from_str, x), from_none], self.included_builtin_skills)
+        _put_optional(result, "ignoredLocations", self.ignored_locations, lambda x: from_list(from_str, x))
+        _put_optional(result, "includedBuiltinSkills", self.included_builtin_skills, lambda x: from_list(from_str, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -59689,13 +58910,10 @@ class SessionUpdateSkillOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.directories is not None:
-            result["directories"] = from_union([lambda x: from_list(from_str, x), from_none], self.directories)
-        if self.disabled_skills is not None:
-            result["disabledSkills"] = from_union([lambda x: from_list(from_str, x), from_none], self.disabled_skills)
+        _put_optional(result, "directories", self.directories, lambda x: from_list(from_str, x))
+        _put_optional(result, "disabledSkills", self.disabled_skills, lambda x: from_list(from_str, x))
         _put_optional(result, "enabled", self.enabled, from_bool)
-        if self.ignored_locations is not None:
-            result["ignoredLocations"] = from_union([lambda x: from_list(from_str, x), from_none], self.ignored_locations)
+        _put_optional(result, "ignoredLocations", self.ignored_locations, lambda x: from_list(from_str, x))
         if self.included_builtin_skills is not None:
             result["includedBuiltinSkills"] = from_union([lambda x: from_list(from_str, x), from_none], self.included_builtin_skills)
         return result
@@ -59951,8 +59169,7 @@ class SkillsInvokedSkill:
         result["invokedAtTurn"] = from_int(self.invoked_at_turn)
         result["name"] = from_str(self.name)
         result["path"] = from_str(self.path)
-        if self.allowed_tools is not None:
-            result["allowedTools"] = from_union([lambda x: from_list(from_str, x), from_none], self.allowed_tools)
+        _put_optional(result, "allowedTools", self.allowed_tools, lambda x: from_list(from_str, x))
         _put_optional(result, "arguments", self.arguments, from_str)
         _put_optional(result, "disableModelInvocation", self.disable_model_invocation, from_bool)
         return result
@@ -60030,8 +59247,7 @@ class SkillsInstallSourceResult:
         result["path"] = from_str(self.path)
         result["skillDirectories"] = from_list(from_str, self.skill_directories)
         _put_optional(result, "name", self.name, from_str)
-        if self.scope is not None:
-            result["scope"] = from_union([lambda x: to_enum(SkillInstallSourceScope, x), from_none], self.scope)
+        _put_optional(result, "scope", self.scope, lambda x: to_enum(SkillInstallSourceScope, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -60065,8 +59281,7 @@ class SkillsRemoveSourceInventory:
         result["personalSkillsDirs"] = from_list(from_str, self.personal_skills_dirs)
         result["projectSkillsDir"] = from_str(self.project_skills_dir)
         result["skills"] = from_list(lambda x: to_class(SkillRemoveSourceEntry, x), self.skills)
-        if self.project_skills_dirs is not None:
-            result["projectSkillsDirs"] = from_union([lambda x: from_list(from_str, x), from_none], self.project_skills_dirs)
+        _put_optional(result, "projectSkillsDirs", self.project_skills_dirs, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -60100,8 +59315,7 @@ class SkillResourceInstallResult:
         result["kind"] = to_enum(SkillResourceInstallKind, self.kind)
         result["path"] = from_str(self.path)
         _put_optional(result, "name", self.name, from_str)
-        if self.scope is not None:
-            result["scope"] = from_union([lambda x: to_enum(SkillResourceInstallScope, x), from_none], self.scope)
+        _put_optional(result, "scope", self.scope, lambda x: to_enum(SkillResourceInstallScope, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -60210,8 +59424,7 @@ class SlashCommandAgentPromptResult:
         result["displayPrompt"] = from_str(self.display_prompt)
         result["kind"] = self.kind
         result["prompt"] = from_str(self.prompt)
-        if self.mode is not None:
-            result["mode"] = from_union([lambda x: to_enum(SessionMode, x), from_none], self.mode)
+        _put_optional(result, "mode", self.mode, lambda x: to_enum(SessionMode, x))
         _put_optional(result, "notice", self.notice, from_str)
         _put_optional(result, "reservationToken", self.reservation_token, from_str)
         _put_optional(result, "runtimeSettingsChanged", self.runtime_settings_changed, from_bool)
@@ -60249,8 +59462,7 @@ class SlashCommandCompletedResult:
         result: dict = {}
         result["kind"] = self.kind
         _put_optional(result, "message", self.message, from_str)
-        if self.mode is not None:
-            result["mode"] = from_union([lambda x: to_enum(SessionMode, x), from_none], self.mode)
+        _put_optional(result, "mode", self.mode, lambda x: to_enum(SessionMode, x))
         _put_optional(result, "runtimeSettingsChanged", self.runtime_settings_changed, from_bool)
         return result
 
@@ -60356,8 +59568,7 @@ class _UserSettingsMigrateStaffLogLevelOnceResult:
         result: dict = {}
         result["status"] = to_enum(StaffLogLevelMigrationStatus, self.status)
         _put_optional(result, "completedAt", self.completed_at, from_str)
-        if self.settings is not None:
-            result["settings"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.settings)
+        _put_optional(result, "settings", self.settings, lambda x: from_dict(lambda x: x, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -60488,8 +59699,7 @@ class TaskClientOwner:
         result["kind"] = to_enum(TaskClientOwnerKind, self.kind)
         result["participantId"] = from_str(self.participant_id)
         result["presence"] = to_enum(TaskClientOwnerPresence, self.presence)
-        if self.disconnected_at is not None:
-            result["disconnectedAt"] = from_union([lambda x: x.isoformat(), from_none], self.disconnected_at)
+        _put_optional(result, "disconnectedAt", self.disconnected_at, lambda x: x.isoformat())
         _put_optional(result, "displayName", self.display_name, from_str)
         _put_optional(result, "source", self.source, from_str)
         return result
@@ -60553,16 +59763,13 @@ class TaskProgress:
         result: dict = {}
         result["type"] = to_enum(TaskKind, self.type)
         _put_optional(result, "latestIntent", self.latest_intent, from_str)
-        if self.recent_activity is not None:
-            result["recentActivity"] = from_union([lambda x: from_list(lambda x: to_class(TaskProgressLine, x), x), from_none], self.recent_activity)
+        _put_optional(result, "recentActivity", self.recent_activity, lambda x: from_list(lambda x: to_class(TaskProgressLine, x), x))
         _put_optional(result, "lastMessage", self.last_message, from_str)
         _put_optional(result, "percentage", self.percentage, to_float)
         _put_optional(result, "phase", self.phase, from_str)
         _put_optional(result, "sequence", self.sequence, from_int)
-        if self.status is not None:
-            result["status"] = from_union([lambda x: to_enum(TaskClientStatus, x), from_none], self.status)
-        if self.updated_at is not None:
-            result["updatedAt"] = from_union([lambda x: x.isoformat(), from_none], self.updated_at)
+        _put_optional(result, "status", self.status, lambda x: to_enum(TaskClientStatus, x))
+        _put_optional(result, "updatedAt", self.updated_at, lambda x: x.isoformat())
         _put_optional(result, "pid", self.pid, from_int)
         _put_optional(result, "recentOutput", self.recent_output, from_str)
         return result
@@ -60719,8 +59926,7 @@ class TaskClientUpdate:
             result["percentage"] = from_union([to_float, from_none], self.percentage)
         if self.phase is not None:
             result["phase"] = from_union([from_none, from_str], self.phase)
-        if self.status is not None:
-            result["status"] = from_union([lambda x: to_enum(TaskClientActiveStatus, x), from_none], self.status)
+        _put_optional(result, "status", self.status, lambda x: to_enum(TaskClientActiveStatus, x))
         if self.result is not None:
             result["result"] = self.result
         _put_optional(result, "code", self.code, from_str)
@@ -60797,10 +60003,8 @@ class TaskShellInfo:
         result["status"] = to_enum(TaskStatus, self.status)
         result["type"] = self.type
         _put_optional(result, "canPromoteToBackground", self.can_promote_to_background, from_bool)
-        if self.completed_at is not None:
-            result["completedAt"] = from_union([lambda x: x.isoformat(), from_none], self.completed_at)
-        if self.execution_mode is not None:
-            result["executionMode"] = from_union([lambda x: to_enum(TaskExecutionMode, x), from_none], self.execution_mode)
+        _put_optional(result, "completedAt", self.completed_at, lambda x: x.isoformat())
+        _put_optional(result, "executionMode", self.execution_mode, lambda x: to_enum(TaskExecutionMode, x))
         _put_optional(result, "logPath", self.log_path, from_str)
         _put_optional(result, "pid", self.pid, from_int)
         return result
@@ -60925,12 +60129,9 @@ class UIElicitationArrayFieldItems:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.enum is not None:
-            result["enum"] = from_union([lambda x: from_list(from_str, x), from_none], self.enum)
-        if self.type is not None:
-            result["type"] = from_union([lambda x: to_enum(UIElicitationArrayEnumFieldItemsType, x), from_none], self.type)
-        if self.any_of is not None:
-            result["anyOf"] = from_union([lambda x: from_list(lambda x: to_class(UIElicitationArrayAnyOfFieldItemsAnyOf, x), x), from_none], self.any_of)
+        _put_optional(result, "enum", self.enum, lambda x: from_list(from_str, x))
+        _put_optional(result, "type", self.type, lambda x: to_enum(UIElicitationArrayEnumFieldItemsType, x))
+        _put_optional(result, "anyOf", self.any_of, lambda x: from_list(lambda x: to_class(UIElicitationArrayAnyOfFieldItemsAnyOf, x), x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -60973,8 +60174,7 @@ class UIElicitationStringEnumField:
         result["type"] = to_enum(UIElicitationArrayEnumFieldItemsType, self.type)
         _put_optional(result, "default", self.default, from_str)
         _put_optional(result, "description", self.description, from_str)
-        if self.enum_names is not None:
-            result["enumNames"] = from_union([lambda x: from_list(from_str, x), from_none], self.enum_names)
+        _put_optional(result, "enumNames", self.enum_names, lambda x: from_list(from_str, x))
         _put_optional(result, "title", self.title, from_str)
         return result
 
@@ -61021,8 +60221,7 @@ class UIElicitationSchemaPropertyString:
         result["type"] = to_enum(UIElicitationArrayEnumFieldItemsType, self.type)
         _put_optional(result, "default", self.default, from_str)
         _put_optional(result, "description", self.description, from_str)
-        if self.format is not None:
-            result["format"] = from_union([lambda x: to_enum(UIElicitationSchemaPropertyStringFormat, x), from_none], self.format)
+        _put_optional(result, "format", self.format, lambda x: to_enum(UIElicitationSchemaPropertyStringFormat, x))
         _put_optional(result, "maxLength", self.max_length, from_int)
         _put_optional(result, "minLength", self.min_length, from_int)
         _put_optional(result, "title", self.title, from_str)
@@ -61092,10 +60291,8 @@ class UIElicitationResponse:
     def to_dict(self) -> dict:
         result: dict = {}
         result["action"] = to_enum(UIElicitationResponseAction, self.action)
-        if self.meta is not None:
-            result["_meta"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.meta)
-        if self.content is not None:
-            result["content"] = from_union([lambda x: from_dict(lambda x: from_union([to_float, from_bool, lambda x: from_list(from_str, x), from_str], x), x), from_none], self.content)
+        _put_optional(result, "_meta", self.meta, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "content", self.content, lambda x: from_dict(lambda x: from_union([to_float, from_bool, lambda x: from_list(from_str, x), from_str], x), x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -61294,10 +60491,8 @@ class UIURLElicitationPrompt:
         result["message"] = from_str(self.message)
         result["mode"] = self.mode
         result["url"] = from_str(self.url)
-        if self.meta is not None:
-            result["_meta"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.meta)
-        if self.task is not None:
-            result["task"] = from_union([lambda x: to_class(MCPTaskMetadata, x), from_none], self.task)
+        _put_optional(result, "_meta", self.meta, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "task", self.task, lambda x: to_class(MCPTaskMetadata, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -61348,8 +60543,7 @@ class UserSettingsApplyTopKeyResult:
         result["status"] = from_str(self.status)
         if self.error is not None:
             result["error"] = from_union([from_none, from_str], self.error)
-        if self.issues is not None:
-            result["issues"] = from_union([lambda x: from_list(lambda x: to_class(UserSettingsValidationIssue, x), x), from_none], self.issues)
+        _put_optional(result, "issues", self.issues, lambda x: from_list(lambda x: to_class(UserSettingsValidationIssue, x), x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -61373,8 +60567,7 @@ class UserSettingsValidateResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["ok"] = from_bool(self.ok)
-        if self.issues is not None:
-            result["issues"] = from_union([lambda x: from_list(lambda x: to_class(UserSettingsValidationIssue, x), x), from_none], self.issues)
+        _put_optional(result, "issues", self.issues, lambda x: from_list(lambda x: to_class(UserSettingsValidationIssue, x), x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -61407,8 +60600,7 @@ class UserSettingsLoadRepoResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.hook_sources is not None:
-            result["hookSources"] = from_union([lambda x: to_class(UserSettingsRepoHookSources, x), from_none], self.hook_sources)
+        _put_optional(result, "hookSources", self.hook_sources, lambda x: to_class(UserSettingsRepoHookSources, x))
         if self.settings is not None:
             result["settings"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.settings)
         if self.warning is not None:
@@ -61518,8 +60710,7 @@ class UserSettingsProblemsRequest:
         result: dict = {}
         _put_optional(result, "allowHttpAuthHooks", self.allow_http_auth_hooks, from_bool)
         _put_optional(result, "allowLocalhostHooks", self.allow_localhost_hooks, from_bool)
-        if self.sources is not None:
-            result["sources"] = from_union([lambda x: from_list(lambda x: to_class(UserSettingsProblemSource, x), x), from_none], self.sources)
+        _put_optional(result, "sources", self.sources, lambda x: from_list(lambda x: to_class(UserSettingsProblemSource, x), x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -61788,8 +60979,7 @@ class WorkflowResumeRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["runId"] = from_str(self.run_id)
-        if self.limits is not None:
-            result["limits"] = from_union([lambda x: to_class(WorkflowRunLimits, x), from_none], self.limits)
+        _put_optional(result, "limits", self.limits, lambda x: to_class(WorkflowRunLimits, x))
         _put_optional(result, "logPhaseNames", self.log_phase_names, from_bool)
         _put_optional(result, "notifyOnComplete", self.notify_on_complete, from_bool)
         return result
@@ -61822,8 +61012,7 @@ class WorkflowRunOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.limits is not None:
-            result["limits"] = from_union([lambda x: to_class(WorkflowRunLimits, x), from_none], self.limits)
+        _put_optional(result, "limits", self.limits, lambda x: to_class(WorkflowRunLimits, x))
         _put_optional(result, "logPhaseNames", self.log_phase_names, from_bool)
         _put_optional(result, "notifyOnComplete", self.notify_on_complete, from_bool)
         _put_optional(result, "resumeFromRunId", self.resume_from_run_id, from_str)
@@ -61855,8 +61044,7 @@ class _WorkflowToolResumeRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["runId"] = from_str(self.run_id)
-        if self.limits is not None:
-            result["limits"] = from_union([lambda x: to_class(WorkflowRunLimits, x), from_none], self.limits)
+        _put_optional(result, "limits", self.limits, lambda x: to_class(WorkflowRunLimits, x))
         _put_optional(result, "toolCallId", self.tool_call_id, from_str)
         return result
 
@@ -61903,8 +61091,7 @@ class WorkspaceDiffFileChange:
         result["changeType"] = to_enum(WorkspaceDiffFileChangeType, self.change_type)
         result["diff"] = from_str(self.diff)
         result["path"] = from_str(self.path)
-        if self.contents is not None:
-            result["contents"] = from_union([lambda x: to_class(WorkspaceDiffContents, x), from_none], self.contents)
+        _put_optional(result, "contents", self.contents, lambda x: to_class(WorkspaceDiffContents, x))
         _put_optional(result, "isTruncated", self.is_truncated, from_bool)
         _put_optional(result, "oldPath", self.old_path, from_str)
         return result
@@ -61968,8 +61155,7 @@ class AccountGetQuotaRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "accountId", self.account_id, from_str)
-        if self.cache_policy is not None:
-            result["cachePolicy"] = from_union([lambda x: to_enum(QuotaCachePolicy, x), from_none], self.cache_policy)
+        _put_optional(result, "cachePolicy", self.cache_policy, lambda x: to_enum(QuotaCachePolicy, x))
         _put_optional(result, "gitHubToken", self.git_hub_token, from_str)
         return result
 
@@ -62402,12 +61588,9 @@ class _ModelListWatchOutcome:
             result["auto"] = self.auto
         _put_optional(result, "awaitingCopilotAuth", self.awaiting_copilot_auth, from_bool)
         _put_optional(result, "dynamicAutoTiers", self.dynamic_auto_tiers, from_bool)
-        if self.error is not None:
-            result["error"] = from_union([lambda x: to_class(_ModelListWatchError, x), from_none], self.error)
-        if self.list is not None:
-            result["list"] = from_union([lambda x: from_list(lambda x: x, x), from_none], self.list)
-        if self.model_price_categories is not None:
-            result["modelPriceCategories"] = from_union([lambda x: from_list(lambda x: x, x), from_none], self.model_price_categories)
+        _put_optional(result, "error", self.error, lambda x: to_class(_ModelListWatchError, x))
+        _put_optional(result, "list", self.list, lambda x: from_list(lambda x: x, x))
+        _put_optional(result, "modelPriceCategories", self.model_price_categories, lambda x: from_list(lambda x: x, x))
         if self.quota_snapshots is not None:
             result["quotaSnapshots"] = self.quota_snapshots
         _put_optional(result, "resolvedAuthLogin", self.resolved_auth_login, from_str)
@@ -62489,12 +61672,9 @@ class _AccountLoginProcessResult:
         _put_optional(result, "userCode", self.user_code, from_str)
         _put_optional(result, "verificationUri", self.verification_uri, from_str)
         _put_optional(result, "url", self.url, from_str)
-        if self.result is not None:
-            result["result"] = from_union([lambda x: to_class(_ProcessLoginPersistence, x), from_none], self.result)
-        if self.decision is not None:
-            result["decision"] = from_union([lambda x: to_class(_ForceLoginOrgsDecision, x), from_none], self.decision)
-        if self.warnings is not None:
-            result["warnings"] = from_union([lambda x: from_list(from_str, x), from_none], self.warnings)
+        _put_optional(result, "result", self.result, lambda x: to_class(_ProcessLoginPersistence, x))
+        _put_optional(result, "decision", self.decision, lambda x: to_class(_ForceLoginOrgsDecision, x))
+        _put_optional(result, "warnings", self.warnings, lambda x: from_list(from_str, x))
         _put_optional(result, "removed", self.removed, from_bool)
         return result
 
@@ -62541,8 +61721,7 @@ class AgentRegistrySpawnRegistryTimeout:
         result: dict = {}
         result["childPid"] = from_int(self.child_pid)
         result["kind"] = self.kind
-        if self.log_capture is not None:
-            result["logCapture"] = from_union([lambda x: to_class(AgentRegistryLogCapture, x), from_none], self.log_capture)
+        _put_optional(result, "logCapture", self.log_capture, lambda x: to_class(AgentRegistryLogCapture, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -62598,184 +61777,6 @@ class SessionRemoteReattachRequest:
 
 # Experimental: this type is part of an experimental API and may change or be removed.
 @dataclass
-class ModelCapabilitiesOverride:
-    """Optional capability overrides (vision, tool_calls, reasoning, etc.)."""
-
-    limits: ModelCapabilitiesOverrideLimits | None = None
-    """Token limits for prompts, outputs, and context window"""
-
-    supports: ModelCapabilitiesOverrideSupports | None = None
-    """Feature flags indicating what the model supports"""
-
-    @staticmethod
-    def from_dict(obj: Any) -> 'ModelCapabilitiesOverride':
-        assert isinstance(obj, dict)
-        limits = from_union([ModelCapabilitiesOverrideLimits.from_dict, from_none], obj.get("limits"))
-        supports = from_union([ModelCapabilitiesOverrideSupports.from_dict, from_none], obj.get("supports"))
-        return ModelCapabilitiesOverride(limits, supports)
-
-    def to_dict(self) -> dict:
-        result: dict = {}
-        if self.limits is not None:
-            result["limits"] = from_union([lambda x: to_class(ModelCapabilitiesOverrideLimits, x), from_none], self.limits)
-        if self.supports is not None:
-            result["supports"] = from_union([lambda x: to_class(ModelCapabilitiesOverrideSupports, x), from_none], self.supports)
-        return result
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class ProtocolSystemMessageConfig:
-    content: str | None = None
-    """Text appended to the standard system prompt."""
-
-    mode: ProtocolMode | None = None
-    """Append-mode discriminator. Omission also selects append mode."""
-
-    content_blocks: list[SystemMessageBlock] | None = None
-    """Optional structured blocks corresponding to the replacement content."""
-
-    sections: dict[str, ProtocolSectionOverride] | None = None
-    """Named standard-prompt section overrides."""
-
-    @staticmethod
-    def from_dict(obj: Any) -> 'ProtocolSystemMessageConfig':
-        assert isinstance(obj, dict)
-        content = from_union([from_str, from_none], obj.get("content"))
-        mode = from_union([ProtocolMode, from_none], obj.get("mode"))
-        content_blocks = from_union([lambda x: from_list(SystemMessageBlock.from_dict, x), from_none], obj.get("contentBlocks"))
-        sections = from_union([lambda x: from_dict(ProtocolSectionOverride.from_dict, x), from_none], obj.get("sections"))
-        return ProtocolSystemMessageConfig(content, mode, content_blocks, sections)
-
-    def to_dict(self) -> dict:
-        result: dict = {}
-        _put_optional(result, "content", self.content, from_str)
-        if self.mode is not None:
-            result["mode"] = from_union([lambda x: to_enum(ProtocolMode, x), from_none], self.mode)
-        if self.content_blocks is not None:
-            result["contentBlocks"] = from_union([lambda x: from_list(lambda x: to_class(SystemMessageBlock, x), x), from_none], self.content_blocks)
-        if self.sections is not None:
-            result["sections"] = from_union([lambda x: from_dict(lambda x: to_class(ProtocolSectionOverride, x), x), from_none], self.sections)
-        return result
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class ProtocolSystemMessageCustomizeConfig:
-    mode: ProtocolCustomizeMode
-    """Customize-mode discriminator."""
-
-    content: str | None = None
-    """Text appended after the customized sections."""
-
-    sections: dict[str, ProtocolSectionOverride] | None = None
-    """Named standard-prompt section overrides."""
-
-    @staticmethod
-    def from_dict(obj: Any) -> 'ProtocolSystemMessageCustomizeConfig':
-        assert isinstance(obj, dict)
-        mode = ProtocolCustomizeMode(obj.get("mode"))
-        content = from_union([from_str, from_none], obj.get("content"))
-        sections = from_union([lambda x: from_dict(ProtocolSectionOverride.from_dict, x), from_none], obj.get("sections"))
-        return ProtocolSystemMessageCustomizeConfig(mode, content, sections)
-
-    def to_dict(self) -> dict:
-        result: dict = {}
-        result["mode"] = to_enum(ProtocolCustomizeMode, self.mode)
-        _put_optional(result, "content", self.content, from_str)
-        if self.sections is not None:
-            result["sections"] = from_union([lambda x: from_dict(lambda x: to_class(ProtocolSectionOverride, x), x), from_none], self.sections)
-        return result
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class ProviderUpdateProviderRequest:
-    """Request to update one provider's connection settings in a single session."""
-
-    provider: SavedProviderConfigurationProviderInput
-    """Replacement provider settings. Credentials and custom headers are not accepted in this
-    session update.
-    """
-
-    @staticmethod
-    def from_dict(obj: Any) -> 'ProviderUpdateProviderRequest':
-        assert isinstance(obj, dict)
-        provider = SavedProviderConfigurationProviderInput.from_dict(obj.get("provider"))
-        return ProviderUpdateProviderRequest(provider)
-
-    def to_dict(self) -> dict:
-        return {"provider": to_class(SavedProviderConfigurationProviderInput, self.provider)}
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class SavedProviderConfigurationProvider:
-    """A saved provider's editable settings and credential status, never secret values."""
-
-    credential_status: SavedProviderCredentialStatus
-    """Credential availability without disclosing its value."""
-
-    provider: SavedProviderConfigurationProviderInput
-    """Safe connection settings; commands, headers, credentials, and internal storage metadata
-    are omitted.
-    """
-
-    @staticmethod
-    def from_dict(obj: Any) -> 'SavedProviderConfigurationProvider':
-        assert isinstance(obj, dict)
-        credential_status = SavedProviderCredentialStatus(obj.get("credentialStatus"))
-        provider = SavedProviderConfigurationProviderInput.from_dict(obj.get("provider"))
-        return SavedProviderConfigurationProvider(credential_status, provider)
-
-    def to_dict(self) -> dict:
-        result: dict = {}
-        result["credentialStatus"] = to_enum(SavedProviderCredentialStatus, self.credential_status)
-        result["provider"] = to_class(SavedProviderConfigurationProviderInput, self.provider)
-        return result
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class SavedProviderConfigurationUpdateProviderRequest:
-    """Request to replace shared settings for one saved provider."""
-
-    provider: SavedProviderConfigurationProviderInput
-    """Replacement provider settings. Existing credentials and custom headers are retained;
-    omitted local-model settings are retained.
-    """
-    credential: str | None = None
-    """Optional replacement API key. Stored in the OS keychain and never returned."""
-
-    @staticmethod
-    def from_dict(obj: Any) -> 'SavedProviderConfigurationUpdateProviderRequest':
-        assert isinstance(obj, dict)
-        provider = SavedProviderConfigurationProviderInput.from_dict(obj.get("provider"))
-        credential = from_union([from_str, from_none], obj.get("credential"))
-        return SavedProviderConfigurationUpdateProviderRequest(provider, credential)
-
-    def to_dict(self) -> dict:
-        result: dict = {}
-        result["provider"] = to_class(SavedProviderConfigurationProviderInput, self.provider)
-        _put_optional(result, "credential", self.credential, from_str)
-        return result
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class SessionProviderUpdateProviderRequest:
-    """Request to update one provider's connection settings in a single session."""
-
-    provider: SavedProviderConfigurationProviderInput
-    """Replacement provider settings. Credentials and custom headers are not accepted in this
-    session update.
-    """
-
-    @staticmethod
-    def from_dict(obj: Any) -> 'SessionProviderUpdateProviderRequest':
-        assert isinstance(obj, dict)
-        provider = SavedProviderConfigurationProviderInput.from_dict(obj.get("provider"))
-        return SessionProviderUpdateProviderRequest(provider)
-
-    def to_dict(self) -> dict:
-        return {"provider": to_class(SavedProviderConfigurationProviderInput, self.provider)}
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
 class AutoTierDescriptor:
     """A server-advertised routing preference. Identifiers and execution types are extensible."""
 
@@ -62819,8 +61820,7 @@ class AutoTierDescriptor:
         result["id"] = from_str(self.id)
         result["status"] = to_class(AutoTierStatus, self.status)
         result["type"] = from_str(self.type)
-        if self.billing is not None:
-            result["billing"] = from_union([lambda x: to_class(AutoTierBilling, x), from_none], self.billing)
+        _put_optional(result, "billing", self.billing, lambda x: to_class(AutoTierBilling, x))
         _put_optional(result, "fusionTier", self.fusion_tier, from_str)
         return result
 
@@ -62840,6 +61840,89 @@ class AutopilotObjectiveGetStateResult:
 
     def to_dict(self) -> dict:
         return {"state": from_union([lambda x: to_class(AutopilotObjectiveState, x), from_none], self.state)}
+
+# Experimental: this type is part of an experimental API and may change or be removed.
+@dataclass
+class ModelCapabilitiesOverride:
+    """Optional capability overrides (vision, tool_calls, reasoning, etc.)."""
+
+    limits: ModelCapabilitiesOverrideLimits | None = None
+    """Token limits for prompts, outputs, and context window"""
+
+    supports: ModelCapabilitiesOverrideSupports | None = None
+    """Feature flags indicating what the model supports"""
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'ModelCapabilitiesOverride':
+        assert isinstance(obj, dict)
+        limits = from_union([ModelCapabilitiesOverrideLimits.from_dict, from_none], obj.get("limits"))
+        supports = from_union([ModelCapabilitiesOverrideSupports.from_dict, from_none], obj.get("supports"))
+        return ModelCapabilitiesOverride(limits, supports)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        _put_optional(result, "limits", self.limits, lambda x: to_class(ModelCapabilitiesOverrideLimits, x))
+        _put_optional(result, "supports", self.supports, lambda x: to_class(ModelCapabilitiesOverrideSupports, x))
+        return result
+
+# Experimental: this type is part of an experimental API and may change or be removed.
+@dataclass
+class ProtocolSystemMessageConfig:
+    content: str | None = None
+    """Text appended to the standard system prompt."""
+
+    mode: ProtocolMode | None = None
+    """Append-mode discriminator. Omission also selects append mode."""
+
+    content_blocks: list[SystemMessageBlock] | None = None
+    """Optional structured blocks corresponding to the replacement content."""
+
+    sections: dict[str, ProtocolSectionOverride] | None = None
+    """Named standard-prompt section overrides."""
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'ProtocolSystemMessageConfig':
+        assert isinstance(obj, dict)
+        content = from_union([from_str, from_none], obj.get("content"))
+        mode = from_union([ProtocolMode, from_none], obj.get("mode"))
+        content_blocks = from_union([lambda x: from_list(SystemMessageBlock.from_dict, x), from_none], obj.get("contentBlocks"))
+        sections = from_union([lambda x: from_dict(ProtocolSectionOverride.from_dict, x), from_none], obj.get("sections"))
+        return ProtocolSystemMessageConfig(content, mode, content_blocks, sections)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        _put_optional(result, "content", self.content, from_str)
+        _put_optional(result, "mode", self.mode, lambda x: to_enum(ProtocolMode, x))
+        _put_optional(result, "contentBlocks", self.content_blocks, lambda x: from_list(lambda x: to_class(SystemMessageBlock, x), x))
+        _put_optional(result, "sections", self.sections, lambda x: from_dict(lambda x: to_class(ProtocolSectionOverride, x), x))
+        return result
+
+# Experimental: this type is part of an experimental API and may change or be removed.
+@dataclass
+class ProtocolSystemMessageCustomizeConfig:
+    mode: ProtocolCustomizeMode
+    """Customize-mode discriminator."""
+
+    content: str | None = None
+    """Text appended after the customized sections."""
+
+    sections: dict[str, ProtocolSectionOverride] | None = None
+    """Named standard-prompt section overrides."""
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'ProtocolSystemMessageCustomizeConfig':
+        assert isinstance(obj, dict)
+        mode = ProtocolCustomizeMode(obj.get("mode"))
+        content = from_union([from_str, from_none], obj.get("content"))
+        sections = from_union([lambda x: from_dict(ProtocolSectionOverride.from_dict, x), from_none], obj.get("sections"))
+        return ProtocolSystemMessageCustomizeConfig(mode, content, sections)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["mode"] = to_enum(ProtocolCustomizeMode, self.mode)
+        _put_optional(result, "content", self.content, from_str)
+        _put_optional(result, "sections", self.sections, lambda x: from_dict(lambda x: to_class(ProtocolSectionOverride, x), x))
+        return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
 @dataclass
@@ -62932,8 +62015,7 @@ class AgentsGenerateFileContentRequest:
         result["description"] = from_str(self.description)
         result["instructions"] = from_str(self.instructions)
         result["name"] = from_str(self.name)
-        if self.tools is not None:
-            result["tools"] = from_union([lambda x: from_list(from_str, x), from_none], self.tools)
+        _put_optional(result, "tools", self.tools, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -62984,10 +62066,8 @@ class MCPAppsCallToolRequest:
         result["originServerName"] = from_str(self.origin_server_name)
         result["serverName"] = from_str(self.server_name)
         result["toolName"] = from_str(self.tool_name)
-        if self.meta is not None:
-            result["_meta"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.meta)
-        if self.arguments is not None:
-            result["arguments"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.arguments)
+        _put_optional(result, "_meta", self.meta, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "arguments", self.arguments, lambda x: from_dict(lambda x: x, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -63020,10 +62100,8 @@ class _MCPShouldExcludeGitHubToolsRequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.available_tools is not None:
-            result["availableTools"] = from_union([lambda x: from_list(from_str, x), from_none], self.available_tools)
-        if self.excluded_tools is not None:
-            result["excludedTools"] = from_union([lambda x: from_list(from_str, x), from_none], self.excluded_tools)
+        _put_optional(result, "availableTools", self.available_tools, lambda x: from_list(from_str, x))
+        _put_optional(result, "excludedTools", self.excluded_tools, lambda x: from_list(from_str, x))
         if self.tool_filter_precedence is not None:
             result["toolFilterPrecedence"] = from_union([lambda x: to_enum(OptionsUpdateToolFilterPrecedence, x), from_none], self.tool_filter_precedence)
         return result
@@ -63321,8 +62399,7 @@ class _SessionLoadedSkillSnapshotEntry:
         result["name"] = from_str(self.name)
         result["source"] = from_str(self.source)
         result["userInvocable"] = from_bool(self.user_invocable)
-        if self.allowed_tools is not None:
-            result["allowedTools"] = from_union([lambda x: from_list(from_str, x), from_none], self.allowed_tools)
+        _put_optional(result, "allowedTools", self.allowed_tools, lambda x: from_list(from_str, x))
         _put_optional(result, "argumentHint", self.argument_hint, from_str)
         _put_optional(result, "baseDir", self.base_dir, from_str)
         _put_optional(result, "commandName", self.command_name, from_str)
@@ -63330,8 +62407,7 @@ class _SessionLoadedSkillSnapshotEntry:
         _put_optional(result, "filePath", self.file_path, from_str)
         _put_optional(result, "invocationName", self.invocation_name, from_str)
         _put_optional(result, "isCommand", self.is_command, from_bool)
-        if self.mcp_origin is not None:
-            result["mcpOrigin"] = from_union([lambda x: to_class(McpSkillOrigin, x), from_none], self.mcp_origin)
+        _put_optional(result, "mcpOrigin", self.mcp_origin, lambda x: to_class(McpSkillOrigin, x))
         _put_optional(result, "originalName", self.original_name, from_str)
         _put_optional(result, "pluginId", self.plugin_id, from_str)
         _put_optional(result, "pluginName", self.plugin_name, from_str)
@@ -63472,8 +62548,7 @@ class _SessionSkillInventoryEntry:
         result["name"] = from_str(self.name)
         result["source"] = to_enum(SkillSource, self.source)
         result["userInvocable"] = from_bool(self.user_invocable)
-        if self.allowed_tools is not None:
-            result["allowedTools"] = from_union([lambda x: from_list(from_str, x), from_none], self.allowed_tools)
+        _put_optional(result, "allowedTools", self.allowed_tools, lambda x: from_list(from_str, x))
         _put_optional(result, "argumentHint", self.argument_hint, from_str)
         _put_optional(result, "baseDir", self.base_dir, from_str)
         _put_optional(result, "commandName", self.command_name, from_str)
@@ -63481,8 +62556,7 @@ class _SessionSkillInventoryEntry:
         _put_optional(result, "filePath", self.file_path, from_str)
         _put_optional(result, "invocationName", self.invocation_name, from_str)
         _put_optional(result, "isCommand", self.is_command, from_bool)
-        if self.mcp_origin is not None:
-            result["mcpOrigin"] = from_union([lambda x: to_class(McpSkillOrigin, x), from_none], self.mcp_origin)
+        _put_optional(result, "mcpOrigin", self.mcp_origin, lambda x: to_class(McpSkillOrigin, x))
         _put_optional(result, "originalName", self.original_name, from_str)
         _put_optional(result, "pluginId", self.plugin_id, from_str)
         _put_optional(result, "pluginName", self.plugin_name, from_str)
@@ -63595,18 +62669,14 @@ class TaskAgentInfo:
         result["status"] = to_enum(TaskStatus, self.status)
         result["toolCallId"] = from_str(self.tool_call_id)
         result["type"] = self.type
-        if self.active_started_at is not None:
-            result["activeStartedAt"] = from_union([lambda x: x.isoformat(), from_none], self.active_started_at)
+        _put_optional(result, "activeStartedAt", self.active_started_at, lambda x: x.isoformat())
         _put_optional(result, "activeTimeMs", self.active_time_ms, from_int)
         _put_optional(result, "canPromoteToBackground", self.can_promote_to_background, from_bool)
-        if self.completed_at is not None:
-            result["completedAt"] = from_union([lambda x: x.isoformat(), from_none], self.completed_at)
+        _put_optional(result, "completedAt", self.completed_at, lambda x: x.isoformat())
         _put_optional(result, "displayName", self.display_name, from_str)
         _put_optional(result, "error", self.error, from_str)
-        if self.execution_mode is not None:
-            result["executionMode"] = from_union([lambda x: to_enum(TaskExecutionMode, x), from_none], self.execution_mode)
-        if self.idle_since is not None:
-            result["idleSince"] = from_union([lambda x: x.isoformat(), from_none], self.idle_since)
+        _put_optional(result, "executionMode", self.execution_mode, lambda x: to_enum(TaskExecutionMode, x))
+        _put_optional(result, "idleSince", self.idle_since, lambda x: x.isoformat())
         _put_optional(result, "latestResponse", self.latest_response, from_str)
         _put_optional(result, "model", self.model, from_str)
         _put_optional(result, "resolvedModel", self.resolved_model, from_str)
@@ -63710,8 +62780,7 @@ class UIUserInputPrompt:
         result: dict = {}
         result["question"] = from_str(self.question)
         _put_optional(result, "allowFreeform", self.allow_freeform, from_bool)
-        if self.choices is not None:
-            result["choices"] = from_union([lambda x: from_list(from_str, x), from_none], self.choices)
+        _put_optional(result, "choices", self.choices, lambda x: from_list(from_str, x))
         _put_optional(result, "toolCallId", self.tool_call_id, from_str)
         return result
 
@@ -63842,14 +62911,11 @@ class WorkflowAgentSummary:
         _put_optional(result, "activity", self.activity, from_str)
         _put_optional(result, "completedAt", self.completed_at, from_int)
         _put_optional(result, "consumedNanoAiu", self.consumed_nano_aiu, from_int)
-        if self.context is not None:
-            result["context"] = from_union([lambda x: to_class(WorkflowAgentContextObservation, x), from_none], self.context)
+        _put_optional(result, "context", self.context, lambda x: to_class(WorkflowAgentContextObservation, x))
         _put_optional(result, "displayName", self.display_name, from_str)
-        if self.model is not None:
-            result["model"] = from_union([lambda x: to_class(WorkflowAgentModelObservation, x), from_none], self.model)
+        _put_optional(result, "model", self.model, lambda x: to_class(WorkflowAgentModelObservation, x))
         result["phaseId"] = from_union([from_none, from_str], self.phase_id)
-        if self.reasoning_effort is not None:
-            result["reasoningEffort"] = from_union([lambda x: to_class(WorkflowAgentReasoningEffortObservation, x), from_none], self.reasoning_effort)
+        _put_optional(result, "reasoningEffort", self.reasoning_effort, lambda x: to_class(WorkflowAgentReasoningEffortObservation, x))
         _put_optional(result, "startedAt", self.started_at, from_int)
         return result
 
@@ -63874,8 +62940,7 @@ class _WorkflowToolRunOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.limits is not None:
-            result["limits"] = from_union([lambda x: to_class(WorkflowRunLimits, x), from_none], self.limits)
+        _put_optional(result, "limits", self.limits, lambda x: to_class(WorkflowRunLimits, x))
         _put_optional(result, "resumeFromRunId", self.resume_from_run_id, from_str)
         return result
 
@@ -63924,11 +62989,9 @@ class SessionOpenGitHubOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.auth_info is not None:
-            result["authInfo"] = from_union([lambda x: (x).to_dict(), from_none], self.auth_info)
+        _put_optional(result, "authInfo", self.auth_info, lambda x: (x).to_dict())
         _put_optional(result, "autoTierIsExplicit", self.auto_tier_is_explicit, from_bool)
-        if self.capi is not None:
-            result["capi"] = from_union([lambda x: to_class(CapiSessionOptions, x), from_none], self.capi)
+        _put_optional(result, "capi", self.capi, lambda x: to_class(CapiSessionOptions, x))
         _put_optional(result, "copilotUrl", self.copilot_url, from_str)
         _put_optional(result, "fetchManagedSettings", self.fetch_managed_settings, from_bool)
         _put_optional(result, "interactiveUser", self.interactive_user, from_bool)
@@ -63954,8 +63017,7 @@ class SessionUpdateGitHubOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.capi is not None:
-            result["capi"] = from_union([lambda x: to_class(CapiSessionOptions, x), from_none], self.capi)
+        _put_optional(result, "capi", self.capi, lambda x: to_class(CapiSessionOptions, x))
         _put_optional(result, "copilotUrl", self.copilot_url, from_str)
         return result
 
@@ -64420,19 +63482,16 @@ class RemoteSessionMetadataValue:
         result["repository"] = to_class(RemoteSessionMetadataRepository, self.repository)
         result["sessionId"] = from_str(self.session_id)
         result["startTime"] = from_str(self.start_time)
-        if self.context is not None:
-            result["context"] = from_union([lambda x: to_class(SessionContext, x), from_none], self.context)
+        _put_optional(result, "context", self.context, lambda x: to_class(SessionContext, x))
         _put_optional(result, "hostActivity", self.host_activity, from_str)
-        if self.host_status is not None:
-            result["hostStatus"] = from_union([lambda x: to_enum(RemoteSessionHostStatus, x), from_none], self.host_status)
+        _put_optional(result, "hostStatus", self.host_status, lambda x: to_enum(RemoteSessionHostStatus, x))
         _put_optional(result, "name", self.name, from_str)
         _put_optional(result, "pullRequestNumber", self.pull_request_number, from_int)
         _put_optional(result, "resourceId", self.resource_id, from_str)
         _put_optional(result, "staleAt", self.stale_at, from_str)
         _put_optional(result, "state", self.state, from_str)
         _put_optional(result, "summary", self.summary, from_str)
-        if self.task_type is not None:
-            result["taskType"] = from_union([lambda x: to_enum(TaskType, x), from_none], self.task_type)
+        _put_optional(result, "taskType", self.task_type, lambda x: to_enum(TaskType, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -64501,8 +63560,7 @@ class LocalSessionMetadataValue:
         result["sessionId"] = from_str(self.session_id)
         result["startTime"] = from_str(self.start_time)
         _put_optional(result, "clientName", self.client_name, from_str)
-        if self.context is not None:
-            result["context"] = from_union([lambda x: to_class(SessionContext, x), from_none], self.context)
+        _put_optional(result, "context", self.context, lambda x: to_class(SessionContext, x))
         _put_optional(result, "isDetached", self.is_detached, from_bool)
         _put_optional(result, "lastClientName", self.last_client_name, from_str)
         _put_optional(result, "mcTaskId", self.mc_task_id, from_str)
@@ -64563,11 +63621,9 @@ class SessionOpenFilesystemOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.additional_directories is not None:
-            result["additionalDirectories"] = from_union([lambda x: from_list(from_str, x), from_none], self.additional_directories)
+        _put_optional(result, "additionalDirectories", self.additional_directories, lambda x: from_list(from_str, x))
         _put_optional(result, "trackFileChanges", self.track_file_changes, from_bool)
-        if self.working_directory_context is not None:
-            result["workingDirectoryContext"] = from_union([lambda x: to_class(SessionContext, x), from_none], self.working_directory_context)
+        _put_optional(result, "workingDirectoryContext", self.working_directory_context, lambda x: to_class(SessionContext, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -64588,8 +63644,7 @@ class SessionsGetLastForContextRequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.context is not None:
-            result["context"] = from_union([lambda x: to_class(SessionContext, x), from_none], self.context)
+        _put_optional(result, "context", self.context, lambda x: to_class(SessionContext, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -64735,8 +63790,7 @@ class PermissionPathsConfig:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.additional_directories is not None:
-            result["additionalDirectories"] = from_union([lambda x: from_list(from_str, x), from_none], self.additional_directories)
+        _put_optional(result, "additionalDirectories", self.additional_directories, lambda x: from_list(from_str, x))
         _put_optional(result, "includeTempDirectory", self.include_temp_directory, from_bool)
         _put_optional(result, "unrestricted", self.unrestricted, from_bool)
         _put_optional(result, "workspacePath", self.workspace_path, from_str)
@@ -64830,16 +63884,13 @@ class WorkspaceSummary:
         result: dict = {}
         result["id"] = from_str(self.id)
         _put_optional(result, "branch", self.branch, from_str)
-        if self.created_at is not None:
-            result["created_at"] = from_union([lambda x: x.isoformat(), from_none], self.created_at)
+        _put_optional(result, "created_at", self.created_at, lambda x: x.isoformat())
         _put_optional(result, "cwd", self.cwd, from_str)
         _put_optional(result, "git_root", self.git_root, from_str)
-        if self.host_type is not None:
-            result["host_type"] = from_union([lambda x: to_enum(HostType, x), from_none], self.host_type)
+        _put_optional(result, "host_type", self.host_type, lambda x: to_enum(HostType, x))
         _put_optional(result, "name", self.name, from_str)
         _put_optional(result, "repository", self.repository, from_str)
-        if self.updated_at is not None:
-            result["updated_at"] = from_union([lambda x: x.isoformat(), from_none], self.updated_at)
+        _put_optional(result, "updated_at", self.updated_at, lambda x: x.isoformat())
         _put_optional(result, "user_named", self.user_named, from_bool)
         return result
 
@@ -65041,8 +64092,7 @@ class ConnectorCatalogEntry:
         result["status"] = to_enum(ConnectorCatalogStatus, self.status)
         _put_optional(result, "description", self.description, from_str)
         _put_optional(result, "documentation", self.documentation, from_str)
-        if self.endpoints is not None:
-            result["endpoints"] = from_union([lambda x: to_class(ConnectorEndpoints, x), from_none], self.endpoints)
+        _put_optional(result, "endpoints", self.endpoints, lambda x: to_class(ConnectorEndpoints, x))
         _put_optional(result, "logo", self.logo, from_str)
         _put_optional(result, "releaseTag", self.release_tag, from_str)
         _put_optional(result, "tier", self.tier, from_str)
@@ -65102,8 +64152,7 @@ class ConnectorDiscoveryCatalogEntry:
         result["status"] = to_enum(ConnectorCatalogStatus, self.status)
         _put_optional(result, "description", self.description, from_str)
         _put_optional(result, "documentation", self.documentation, from_str)
-        if self.endpoints is not None:
-            result["endpoints"] = from_union([lambda x: to_class(ConnectorEndpoints, x), from_none], self.endpoints)
+        _put_optional(result, "endpoints", self.endpoints, lambda x: to_class(ConnectorEndpoints, x))
         _put_optional(result, "logo", self.logo, from_str)
         _put_optional(result, "releaseTag", self.release_tag, from_str)
         _put_optional(result, "tier", self.tier, from_str)
@@ -65146,8 +64195,7 @@ class AhpConnectionSessionOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.config is not None:
-            result["config"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.config)
+        _put_optional(result, "config", self.config, lambda x: from_dict(lambda x: x, x))
         if self.model is not None:
             result["model"] = from_union([lambda x: to_class(AhpConnectionModelSelection, x), from_none], self.model)
         if self.project is not None:
@@ -65222,8 +64270,7 @@ class AuthLoginResultDto:
     def to_dict(self) -> dict:
         result: dict = {}
         result["status"] = to_enum(AuthLoginResultStatus, self.status)
-        if self.accounts is not None:
-            result["accounts"] = from_union([lambda x: from_list(lambda x: to_class(AuthLoginAccount, x), x), from_none], self.accounts)
+        _put_optional(result, "accounts", self.accounts, lambda x: from_list(lambda x: to_class(AuthLoginAccount, x), x))
         _put_optional(result, "host", self.host, from_str)
         _put_optional(result, "login", self.login, from_str)
         return result
@@ -65252,8 +64299,7 @@ class ProtocolExternalToolTargetBinding:
     def to_dict(self) -> dict:
         result: dict = {}
         result["target"] = to_enum(ProtocolExternalToolBoundTarget, self.target)
-        if self.arguments is not None:
-            result["arguments"] = from_union([lambda x: to_class(ProtocolExternalToolTargetArguments, x), from_none], self.arguments)
+        _put_optional(result, "arguments", self.arguments, lambda x: to_class(ProtocolExternalToolTargetArguments, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -65272,8 +64318,7 @@ class CanvasHostContext:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.capabilities is not None:
-            result["capabilities"] = from_union([lambda x: to_class(CanvasHostContextCapabilities, x), from_none], self.capabilities)
+        _put_optional(result, "capabilities", self.capabilities, lambda x: to_class(CanvasHostContextCapabilities, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -65388,16 +64433,13 @@ class CatalogAISkillCandidate:
         result["mediaType"] = to_enum(CatalogAISkillMediaType, self.media_type)
         result["provenance"] = to_class(CatalogAISkillCandidateProvenance, self.provenance)
         result["source"] = (self.source).to_dict()
-        if self.categories is not None:
-            result["categories"] = from_union([lambda x: from_list(from_str, x), from_none], self.categories)
-        if self.connector_ids is not None:
-            result["connectorIds"] = from_union([lambda x: from_list(from_str, x), from_none], self.connector_ids)
+        _put_optional(result, "categories", self.categories, lambda x: from_list(from_str, x))
+        _put_optional(result, "connectorIds", self.connector_ids, lambda x: from_list(from_str, x))
         _put_optional(result, "description", self.description, from_str)
         _put_optional(result, "iconUrl", self.icon_url, from_str)
         _put_optional(result, "installCount", self.install_count, from_int)
         _put_optional(result, "publisher", self.publisher, from_str)
-        if self.trust is not None:
-            result["trust"] = from_union([lambda x: (x).to_dict(), from_none], self.trust)
+        _put_optional(result, "trust", self.trust, lambda x: (x).to_dict())
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -65494,16 +64536,13 @@ class CatalogMCPServerCandidate:
         result["mediaType"] = to_enum(MCPServerCardMediaType, self.media_type)
         result["provenance"] = to_class(CatalogMCPServerCandidateProvenance, self.provenance)
         result["source"] = (self.source).to_dict()
-        if self.categories is not None:
-            result["categories"] = from_union([lambda x: from_list(from_str, x), from_none], self.categories)
-        if self.connector_ids is not None:
-            result["connectorIds"] = from_union([lambda x: from_list(from_str, x), from_none], self.connector_ids)
+        _put_optional(result, "categories", self.categories, lambda x: from_list(from_str, x))
+        _put_optional(result, "connectorIds", self.connector_ids, lambda x: from_list(from_str, x))
         _put_optional(result, "description", self.description, from_str)
         _put_optional(result, "iconUrl", self.icon_url, from_str)
         _put_optional(result, "installCount", self.install_count, from_int)
         _put_optional(result, "publisher", self.publisher, from_str)
-        if self.trust is not None:
-            result["trust"] = from_union([lambda x: (x).to_dict(), from_none], self.trust)
+        _put_optional(result, "trust", self.trust, lambda x: (x).to_dict())
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -65562,10 +64601,8 @@ class GitHubEnvironment:
         result["kind"] = to_enum(EnvironmentKind, self.kind)
         result["name"] = from_str(self.name)
         result["status"] = from_str(self.status)
-        if self.capabilities is not None:
-            result["capabilities"] = from_union([lambda x: to_class(EnvironmentCapabilities, x), from_none], self.capabilities)
-        if self.labels is not None:
-            result["labels"] = from_union([lambda x: from_dict(from_str, x), from_none], self.labels)
+        _put_optional(result, "capabilities", self.capabilities, lambda x: to_class(EnvironmentCapabilities, x))
+        _put_optional(result, "labels", self.labels, lambda x: from_dict(from_str, x))
         _put_optional(result, "lastHeartbeatAt", self.last_heartbeat_at, from_str)
         _put_optional(result, "orgId", self.org_id, from_str)
         _put_optional(result, "ownerId", self.owner_id, from_str)
@@ -65749,12 +64786,10 @@ class ModeSetRequest:
         result: dict = {}
         result["mode"] = to_enum(SessionMode, self.mode)
         _put_optional(result, "compactionDecision", self.compaction_decision, from_str)
-        if self.expected_mode is not None:
-            result["expectedMode"] = from_union([lambda x: to_enum(SessionMode, x), from_none], self.expected_mode)
+        _put_optional(result, "expectedMode", self.expected_mode, lambda x: to_enum(SessionMode, x))
         _put_optional(result, "inheritPlanBaseFromSessionId", self.inherit_plan_base_from_session_id, from_str)
         _put_optional(result, "persistPlanSelection", self.persist_plan_selection, from_bool)
-        if self.picker_settings_context is not None:
-            result["pickerSettingsContext"] = from_union([lambda x: to_class(ModelPickerSettingsContext, x), from_none], self.picker_settings_context)
+        _put_optional(result, "pickerSettingsContext", self.picker_settings_context, lambda x: to_class(ModelPickerSettingsContext, x))
         _put_optional(result, "planContextTier", self.plan_context_tier, from_str)
         _put_optional(result, "planExitAction", self.plan_exit_action, from_str)
         _put_optional(result, "planModel", self.plan_model, from_str)
@@ -65914,8 +64949,7 @@ class _UserSettingsEditRequest:
         result["canonicalPath"] = from_list(from_str, self.canonical_path)
         result["operation"] = to_enum(_SettingsEditOperation, self.operation)
         _put_optional(result, "configDir", self.config_dir, from_str)
-        if self.context is not None:
-            result["context"] = from_union([lambda x: to_class(UserSettingsHostContext, x), from_none], self.context)
+        _put_optional(result, "context", self.context, lambda x: to_class(UserSettingsHostContext, x))
         if self.value is not UNSET_SENTINEL:
             result["value"] = self.value
         return result
@@ -65996,8 +65030,7 @@ class UserSettingsLoadRepoRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["repoRoot"] = from_str(self.repo_root)
-        if self.context is not None:
-            result["context"] = from_union([lambda x: to_class(UserSettingsHostContext, x), from_none], self.context)
+        _put_optional(result, "context", self.context, lambda x: to_class(UserSettingsHostContext, x))
         _put_optional(result, "hookSourcesOnly", self.hook_sources_only, from_bool)
         return result
 
@@ -66018,8 +65051,7 @@ class _UserSettingsLoadWithWarningRequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.context is not None:
-            result["context"] = from_union([lambda x: to_class(UserSettingsHostContext, x), from_none], self.context)
+        _put_optional(result, "context", self.context, lambda x: to_class(UserSettingsHostContext, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -66141,8 +65173,7 @@ class UserSettingsValidateRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["topKey"] = from_str(self.top_key)
-        if self.context is not None:
-            result["context"] = from_union([lambda x: to_class(UserSettingsHostContext, x), from_none], self.context)
+        _put_optional(result, "context", self.context, lambda x: to_class(UserSettingsHostContext, x))
         _put_optional(result, "delete", self.delete, from_bool)
         if self.value is not None:
             result["value"] = self.value
@@ -66177,8 +65208,7 @@ class UserSettingsWriteAllIfUnchangedRequest:
         result: dict = {}
         result["expectedFileText"] = from_str(self.expected_file_text)
         result["settings"] = self.settings
-        if self.context is not None:
-            result["context"] = from_union([lambda x: to_class(UserSettingsHostContext, x), from_none], self.context)
+        _put_optional(result, "context", self.context, lambda x: to_class(UserSettingsHostContext, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -66221,8 +65251,7 @@ class UserSettingsWriteKeyRequest:
         result: dict = {}
         result["key"] = from_str(self.key)
         result["value"] = self.value
-        if self.context is not None:
-            result["context"] = from_union([lambda x: to_class(UserSettingsHostContext, x), from_none], self.context)
+        _put_optional(result, "context", self.context, lambda x: to_class(UserSettingsHostContext, x))
         _put_optional(result, "delete", self.delete, from_bool)
         _put_optional(result, "refuseOnReadFailure", self.refuse_on_read_failure, from_bool)
         _put_optional(result, "refuseOnUnrecoverableReadFailure", self.refuse_on_unrecoverable_read_failure, from_bool)
@@ -66322,8 +65351,7 @@ class DebugCollectLogsResult:
         result["entries"] = from_list(lambda x: to_class(DebugCollectLogsCollectedEntry, x), self.entries)
         result["kind"] = to_enum(DebugCollectLogsResultKind, self.kind)
         result["path"] = from_str(self.path)
-        if self.skipped_entries is not None:
-            result["skippedEntries"] = from_union([lambda x: from_list(lambda x: to_class(DebugCollectLogsSkippedEntry, x), x), from_none], self.skipped_entries)
+        _put_optional(result, "skippedEntries", self.skipped_entries, lambda x: from_list(lambda x: to_class(DebugCollectLogsSkippedEntry, x), x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -66452,8 +65480,7 @@ class DiagnosticSourcesConfiguration:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.mcp is not None:
-            result["mcp"] = from_union([lambda x: to_class(MCPDiagnosticSourceConfiguration, x), from_none], self.mcp)
+        _put_optional(result, "mcp", self.mcp, lambda x: to_class(MCPDiagnosticSourceConfiguration, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -66512,8 +65539,7 @@ class _MCPOauthStaticClientConfigResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.client_config is not None:
-            result["clientConfig"] = from_union([lambda x: to_class(_MCPOauthStaticClientConfig, x), from_none], self.client_config)
+        _put_optional(result, "clientConfig", self.client_config, lambda x: to_class(_MCPOauthStaticClientConfig, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -66561,12 +65587,9 @@ class ModelProviderInstance:
         result["provenance"] = to_class(ModelProviderProvenance, self.provenance)
         result["reference"] = to_class(ModelProviderInstanceReference, self.reference)
         _put_optional(result, "inferenceEndpoint", self.inference_endpoint, from_str)
-        if self.inference_transport is not None:
-            result["inferenceTransport"] = from_union([lambda x: to_enum(ProviderTransport, x), from_none], self.inference_transport)
-        if self.inference_type is not None:
-            result["inferenceType"] = from_union([lambda x: _to_provider_endpoint_type(x), from_none], self.inference_type)
-        if self.inference_wire_api is not None:
-            result["inferenceWireApi"] = from_union([lambda x: to_enum(ProviderWireAPI, x), from_none], self.inference_wire_api)
+        _put_optional(result, "inferenceTransport", self.inference_transport, lambda x: to_enum(ProviderTransport, x))
+        _put_optional(result, "inferenceType", self.inference_type, lambda x: _to_provider_endpoint_type(x))
+        _put_optional(result, "inferenceWireApi", self.inference_wire_api, lambda x: to_enum(ProviderWireAPI, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -66640,18 +65663,14 @@ class ExternalToolTextResultForLlm:
     def to_dict(self) -> dict:
         result: dict = {}
         result["textResultForLlm"] = from_str(self.text_result_for_llm)
-        if self.binary_results_for_llm is not None:
-            result["binaryResultsForLlm"] = from_union([lambda x: from_list(lambda x: to_class(ExternalToolTextResultForLlmBinaryResultsForLlm, x), x), from_none], self.binary_results_for_llm)
-        if self.contents is not None:
-            result["contents"] = from_union([lambda x: from_list(lambda x: (x).to_dict(), x), from_none], self.contents)
+        _put_optional(result, "binaryResultsForLlm", self.binary_results_for_llm, lambda x: from_list(lambda x: to_class(ExternalToolTextResultForLlmBinaryResultsForLlm, x), x))
+        _put_optional(result, "contents", self.contents, lambda x: from_list(lambda x: (x).to_dict(), x))
         _put_optional(result, "error", self.error, from_str)
         _put_optional(result, "resultType", self.result_type, from_str)
         _put_optional(result, "sessionLog", self.session_log, from_str)
         _put_optional(result, "skipLargeOutputProcessing", self.skip_large_output_processing, from_bool)
-        if self.tool_references is not None:
-            result["toolReferences"] = from_union([lambda x: from_list(from_str, x), from_none], self.tool_references)
-        if self.tool_telemetry is not None:
-            result["toolTelemetry"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.tool_telemetry)
+        _put_optional(result, "toolReferences", self.tool_references, lambda x: from_list(from_str, x))
+        _put_optional(result, "toolTelemetry", self.tool_telemetry, lambda x: from_dict(lambda x: x, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -66741,30 +65760,22 @@ class ToolResultExpanded:
         result: dict = {}
         result["resultType"] = to_enum(ToolResultType, self.result_type)
         result["textResultForLlm"] = from_str(self.text_result_for_llm)
-        if self.binary_results_for_llm is not None:
-            result["binaryResultsForLlm"] = from_union([lambda x: from_list(lambda x: to_class(ExternalToolTextResultForLlmBinaryResultsForLlm, x), x), from_none], self.binary_results_for_llm)
-        if self.citable_sources is not None:
-            result["citableSources"] = from_union([lambda x: from_list(lambda x: x, x), from_none], self.citable_sources)
-        if self.contents is not None:
-            result["contents"] = from_union([lambda x: from_list(lambda x: (x).to_dict(), x), from_none], self.contents)
+        _put_optional(result, "binaryResultsForLlm", self.binary_results_for_llm, lambda x: from_list(lambda x: to_class(ExternalToolTextResultForLlmBinaryResultsForLlm, x), x))
+        _put_optional(result, "citableSources", self.citable_sources, lambda x: from_list(lambda x: x, x))
+        _put_optional(result, "contents", self.contents, lambda x: from_list(lambda x: (x).to_dict(), x))
         _put_optional(result, "error", self.error, from_str)
-        if self.mcp_meta is not None:
-            result["mcpMeta"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.mcp_meta)
-        if self.new_messages is not None:
-            result["newMessages"] = from_union([lambda x: from_list(lambda x: to_class(ToolResultNewMessage, x), x), from_none], self.new_messages)
+        _put_optional(result, "mcpMeta", self.mcp_meta, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "newMessages", self.new_messages, lambda x: from_list(lambda x: to_class(ToolResultNewMessage, x), x))
         _put_optional(result, "postToolUseFailureHooksProcessed", self.post_tool_use_failure_hooks_processed, from_bool)
-        if self.sensitivity_label is not None:
-            result["sensitivityLabel"] = from_union([lambda x: to_class(SensitivityLabel, x), from_none], self.sensitivity_label)
+        _put_optional(result, "sensitivityLabel", self.sensitivity_label, lambda x: to_class(SensitivityLabel, x))
         _put_optional(result, "sessionLog", self.session_log, from_str)
         if self.skill_invocation is not None:
             result["skillInvocation"] = self.skill_invocation
         _put_optional(result, "skipLargeOutputProcessing", self.skip_large_output_processing, from_bool)
         if self.structured_content is not None:
             result["structuredContent"] = self.structured_content
-        if self.task_completion_decision is not None:
-            result["taskCompletionDecision"] = from_union([lambda x: to_class(TaskCompletionDecision, x), from_none], self.task_completion_decision)
-        if self.tool_references is not None:
-            result["toolReferences"] = from_union([lambda x: from_list(from_str, x), from_none], self.tool_references)
+        _put_optional(result, "taskCompletionDecision", self.task_completion_decision, lambda x: to_class(TaskCompletionDecision, x))
+        _put_optional(result, "toolReferences", self.tool_references, lambda x: from_list(from_str, x))
         if self.tool_telemetry is not None:
             result["toolTelemetry"] = self.tool_telemetry
         if self.ui_resource is not None:
@@ -66818,8 +65829,7 @@ class ExternalToolTextResultForLlmContentResourceLink:
         result["type"] = self.type
         result["uri"] = from_str(self.uri)
         _put_optional(result, "description", self.description, from_str)
-        if self.icons is not None:
-            result["icons"] = from_union([lambda x: from_list(lambda x: to_class(ExternalToolTextResultForLlmContentResourceLinkIcon, x), x), from_none], self.icons)
+        _put_optional(result, "icons", self.icons, lambda x: from_list(lambda x: to_class(ExternalToolTextResultForLlmContentResourceLinkIcon, x), x))
         _put_optional(result, "mimeType", self.mime_type, from_str)
         _put_optional(result, "size", self.size, from_int)
         _put_optional(result, "title", self.title, from_str)
@@ -66855,10 +65865,8 @@ class MCPToolIcon:
         result: dict = {}
         result["src"] = from_str(self.src)
         _put_optional(result, "mimeType", self.mime_type, from_str)
-        if self.sizes is not None:
-            result["sizes"] = from_union([lambda x: from_list(from_str, x), from_none], self.sizes)
-        if self.theme is not None:
-            result["theme"] = from_union([lambda x: to_enum(MCPToolIconTheme, x), from_none], self.theme)
+        _put_optional(result, "sizes", self.sizes, lambda x: from_list(from_str, x))
+        _put_optional(result, "theme", self.theme, lambda x: to_enum(MCPToolIconTheme, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -66903,15 +65911,11 @@ class MCPPrompt:
     def to_dict(self) -> dict:
         result: dict = {}
         result["name"] = from_str(self.name)
-        if self.meta is not None:
-            result["_meta"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.meta)
-        if self.additional_properties is not None:
-            result["additionalProperties"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.additional_properties)
-        if self.arguments is not None:
-            result["arguments"] = from_union([lambda x: from_list(lambda x: to_class(MCPPromptArgument, x), x), from_none], self.arguments)
+        _put_optional(result, "_meta", self.meta, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "additionalProperties", self.additional_properties, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "arguments", self.arguments, lambda x: from_list(lambda x: to_class(MCPPromptArgument, x), x))
         _put_optional(result, "description", self.description, from_str)
-        if self.icons is not None:
-            result["icons"] = from_union([lambda x: from_list(lambda x: to_class(MCPPromptIcon, x), x), from_none], self.icons)
+        _put_optional(result, "icons", self.icons, lambda x: from_list(lambda x: to_class(MCPPromptIcon, x), x))
         _put_optional(result, "title", self.title, from_str)
         return result
 
@@ -67040,8 +66044,7 @@ class _FeedbackUploadSnapshot:
         result["operationId"] = from_str(self.operation_id)
         result["progress"] = to_class(_FeedbackUploadProgress, self.progress)
         result["revision"] = from_int(self.revision)
-        if self.outcome is not None:
-            result["outcome"] = from_union([lambda x: to_class(_FeedbackUploadOutcome, x), from_none], self.outcome)
+        _put_optional(result, "outcome", self.outcome, lambda x: to_class(_FeedbackUploadOutcome, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -67090,8 +66093,7 @@ class ForgeProposalReconcileRequest:
         result["summary"] = to_class(ForgeProposalSummary, self.summary)
         result["triggerMode"] = to_enum(ForgeProposalTriggerMode, self.trigger_mode)
         _put_optional(result, "proposalId", self.proposal_id, from_str)
-        if self.workspace_before_by_path is not None:
-            result["workspaceBeforeByPath"] = from_union([lambda x: from_dict(from_str, x), from_none], self.workspace_before_by_path)
+        _put_optional(result, "workspaceBeforeByPath", self.workspace_before_by_path, lambda x: from_dict(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -67174,8 +66176,7 @@ class ForgeProposalRecord:
         _put_optional(result, "fingerprint", self.fingerprint, from_str)
         _put_optional(result, "repo_name", self.repo_name, from_str)
         _put_optional(result, "repo_owner", self.repo_owner, from_str)
-        if self.summary is not None:
-            result["summary"] = from_union([lambda x: to_class(ForgeProposalSummary, x), from_none], self.summary)
+        _put_optional(result, "summary", self.summary, lambda x: to_class(ForgeProposalSummary, x))
         _put_optional(result, "superseded_by", self.superseded_by, from_str)
         return result
 
@@ -67370,8 +66371,7 @@ class HistoryImportUserMessage:
     def to_dict(self) -> dict:
         result: dict = {}
         result["content"] = from_str(self.content)
-        if self.attachments is not None:
-            result["attachments"] = from_union([lambda x: from_list(lambda x: to_class(HistoryImportAttachment, x), x), from_none], self.attachments)
+        _put_optional(result, "attachments", self.attachments, lambda x: from_list(lambda x: to_class(HistoryImportAttachment, x), x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -67408,8 +66408,7 @@ class HistoryPreviewRewindResult:
         result["available"] = from_bool(self.available)
         result["fileCount"] = from_int(self.file_count)
         result["files"] = from_list(lambda x: to_class(HistoryRewindFilePreview, x), self.files)
-        if self.reason is not None:
-            result["reason"] = from_union([lambda x: to_enum(HistoryRewindUnavailableReason, x), from_none], self.reason)
+        _put_optional(result, "reason", self.reason, lambda x: to_enum(HistoryRewindUnavailableReason, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -67438,8 +66437,7 @@ class ProtocolStatusResponse:
         result: dict = {}
         result["protocolVersion"] = from_int(self.protocol_version)
         result["version"] = from_str(self.version)
-        if self.host_diagnostics is not None:
-            result["hostDiagnostics"] = from_union([lambda x: to_class(HostDiagnostics, x), from_none], self.host_diagnostics)
+        _put_optional(result, "hostDiagnostics", self.host_diagnostics, lambda x: to_class(HostDiagnostics, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -67483,8 +66481,7 @@ class HostStartResult:
         result["hostId"] = from_str(self.host_id)
         _put_optional(result, "environmentId", self.environment_id, from_str)
         _put_optional(result, "pid", self.pid, from_int)
-        if self.public_identity is not None:
-            result["publicIdentity"] = from_union([lambda x: to_class(HostPublicIdentity, x), from_none], self.public_identity)
+        _put_optional(result, "publicIdentity", self.public_identity, lambda x: to_class(HostPublicIdentity, x))
         _put_optional(result, "token", self.token, from_str)
         _put_optional(result, "url", self.url, from_str)
         return result
@@ -67516,8 +66513,7 @@ class _HostSessionCleanupError:
         result: dict = {}
         result["kind"] = to_enum(_HostSessionCleanupErrorKind, self.kind)
         _put_optional(result, "message", self.message, from_str)
-        if self.secondary is not None:
-            result["secondary"] = from_union([lambda x: to_class(_HostSessionCleanupRenderingFailure, x), from_none], self.secondary)
+        _put_optional(result, "secondary", self.secondary, lambda x: to_class(_HostSessionCleanupRenderingFailure, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -67769,14 +66765,12 @@ class WorkflowRunFailure:
         result: dict = {}
         result["runId"] = from_str(self.run_id)
         result["type"] = to_enum(WorkflowRunFailureType, self.type)
-        if self.kind is not None:
-            result["kind"] = from_union([lambda x: to_enum(WorkflowRunFailureKind, x), from_none], self.kind)
+        _put_optional(result, "kind", self.kind, lambda x: to_enum(WorkflowRunFailureKind, x))
         _put_optional(result, "suggestedValue", self.suggested_value, to_float)
         _put_optional(result, "value", self.value, to_float)
         _put_optional(result, "reason", self.reason, from_str)
         _put_optional(result, "code", self.code, from_str)
-        if self.operation is not None:
-            result["operation"] = from_union([lambda x: to_enum(WorkflowDurableOperation, x), from_none], self.operation)
+        _put_optional(result, "operation", self.operation, lambda x: to_enum(WorkflowDurableOperation, x))
         _put_optional(result, "drainedNanoAiu", self.drained_nano_aiu, from_int)
         return result
 
@@ -67990,14 +66984,12 @@ class SlashCommandInfo:
         result["description"] = from_str(self.description)
         result["kind"] = to_enum(SlashCommandKind, self.kind)
         result["name"] = from_str(self.name)
-        if self.aliases is not None:
-            result["aliases"] = from_union([lambda x: from_list(from_str, x), from_none], self.aliases)
+        _put_optional(result, "aliases", self.aliases, lambda x: from_list(from_str, x))
         _put_optional(result, "availableAtSessionStart", self.available_at_session_start, from_bool)
         _put_optional(result, "cliArgsJson", self.cli_args_json, from_str)
         _put_optional(result, "displayName", self.display_name, from_str)
         _put_optional(result, "experimental", self.experimental, from_bool)
-        if self.input is not None:
-            result["input"] = from_union([lambda x: to_class(SlashCommandInput, x), from_none], self.input)
+        _put_optional(result, "input", self.input, lambda x: to_class(SlashCommandInput, x))
         _put_optional(result, "pluginName", self.plugin_name, from_str)
         _put_optional(result, "schedulable", self.schedulable, from_bool)
         _put_optional(result, "skillName", self.skill_name, from_str)
@@ -68272,8 +67264,7 @@ class InstalledPluginInfo:
         result["enabled"] = from_bool(self.enabled)
         result["marketplace"] = from_str(self.marketplace)
         result["name"] = from_str(self.name)
-        if self.assignment is not None:
-            result["assignment"] = from_union([lambda x: to_class(ManagedPluginAssignment, x), from_none], self.assignment)
+        _put_optional(result, "assignment", self.assignment, lambda x: to_class(ManagedPluginAssignment, x))
         _put_optional(result, "description", self.description, from_str)
         _put_optional(result, "directSourceId", self.direct_source_id, from_str)
         _put_optional(result, "displayName", self.display_name, from_str)
@@ -68286,8 +67277,7 @@ class InstalledPluginInfo:
         _put_optional(result, "rootPath", self.root_path, from_str)
         _put_optional(result, "source", self.source, from_str)
         _put_optional(result, "team", self.team, from_bool)
-        if self.verified_source is not None:
-            result["verifiedSource"] = from_union([lambda x: to_class(InstalledPluginVerifiedSource, x), from_none], self.verified_source)
+        _put_optional(result, "verifiedSource", self.verified_source, lambda x: to_class(InstalledPluginVerifiedSource, x))
         _put_optional(result, "version", self.version, from_str)
         return result
 
@@ -68416,8 +67406,7 @@ class MarketplacePluginInfo:
     def to_dict(self) -> dict:
         result: dict = {}
         result["name"] = from_str(self.name)
-        if self.assignment is not None:
-            result["assignment"] = from_union([lambda x: to_class(ManagedPluginAssignment, x), from_none], self.assignment)
+        _put_optional(result, "assignment", self.assignment, lambda x: to_class(ManagedPluginAssignment, x))
         _put_optional(result, "description", self.description, from_str)
         _put_optional(result, "managedDesiredEnabled", self.managed_desired_enabled, from_bool)
         return result
@@ -68469,8 +67458,7 @@ class MCPConfiguredServer:
         result["live"] = to_class(MCPConfiguredServerState, self.live)
         result["name"] = from_str(self.name)
         _put_optional(result, "displayName", self.display_name, from_str)
-        if self.source is not None:
-            result["source"] = from_union([lambda x: to_enum(McpServerSource, x), from_none], self.source)
+        _put_optional(result, "source", self.source, lambda x: to_enum(McpServerSource, x))
         _put_optional(result, "sourcePlugin", self.source_plugin, from_str)
         _put_optional(result, "sourcePluginVersion", self.source_plugin_version, from_str)
         return result
@@ -68538,12 +67526,9 @@ class MCPServer:
         result["status"] = to_enum(McpServerStatus, self.status)
         _put_optional(result, "displayName", self.display_name, from_str)
         _put_optional(result, "error", self.error, from_str)
-        if self.owned is not None:
-            result["owned"] = from_union([lambda x: to_class(MCPServerOwnership, x), from_none], self.owned)
-        if self.server_metadata is not None:
-            result["serverMetadata"] = from_union([lambda x: to_class(McpServerMetadata, x), from_none], self.server_metadata)
-        if self.source is not None:
-            result["source"] = from_union([lambda x: to_enum(McpServerSource, x), from_none], self.source)
+        _put_optional(result, "owned", self.owned, lambda x: to_class(MCPServerOwnership, x))
+        _put_optional(result, "serverMetadata", self.server_metadata, lambda x: to_class(McpServerMetadata, x))
+        _put_optional(result, "source", self.source, lambda x: to_enum(McpServerSource, x))
         _put_optional(result, "sourcePlugin", self.source_plugin, from_str)
         _put_optional(result, "sourcePluginVersion", self.source_plugin_version, from_str)
         _put_optional(result, "url", self.url, from_str)
@@ -68873,8 +67858,7 @@ class PluginUpdateAllEntry:
         _put_optional(result, "newVersion", self.new_version, from_str)
         _put_optional(result, "previousVersion", self.previous_version, from_str)
         _put_optional(result, "skillsInstalled", self.skills_installed, from_int)
-        if self.warnings is not None:
-            result["warnings"] = from_union([lambda x: from_list(from_str, x), from_none], self.warnings)
+        _put_optional(result, "warnings", self.warnings, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -69560,8 +68544,7 @@ class SkillsLoadResult:
         result["skills"] = from_list(lambda x: to_class(LocalSkillDefinition, x), self.skills)
         result["sourcesChanged"] = from_bool(self.sources_changed)
         result["warnings"] = from_list(from_str, self.warnings)
-        if self.configuration_warnings is not None:
-            result["configurationWarnings"] = from_union([lambda x: from_list(from_str, x), from_none], self.configuration_warnings)
+        _put_optional(result, "configurationWarnings", self.configuration_warnings, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -69650,18 +68633,13 @@ class ManagedSettingsValues:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.auto_tier is not None:
-            result["autoTier"] = from_union([lambda x: to_enum(AutoTier, x), from_none], self.auto_tier)
-        if self.communication is not None:
-            result["communication"] = from_union([lambda x: to_class(ManagedCommunicationSettings, x), from_none], self.communication)
-        if self.context_tier is not None:
-            result["contextTier"] = from_union([lambda x: to_enum(ContextTier, x), from_none], self.context_tier)
+        _put_optional(result, "autoTier", self.auto_tier, lambda x: to_enum(AutoTier, x))
+        _put_optional(result, "communication", self.communication, lambda x: to_class(ManagedCommunicationSettings, x))
+        _put_optional(result, "contextTier", self.context_tier, lambda x: to_enum(ContextTier, x))
         _put_optional(result, "effortLevel", self.effort_level, from_str)
-        if self.fusion_tier is not None:
-            result["fusionTier"] = from_union([lambda x: to_enum(ManagedFusionTier, x), from_none], self.fusion_tier)
+        _put_optional(result, "fusionTier", self.fusion_tier, lambda x: to_enum(ManagedFusionTier, x))
         _put_optional(result, "model", self.model, from_str)
-        if self.model_default_mode is not None:
-            result["modelDefaultMode"] = from_union([lambda x: to_enum(ManagedModelDefaultMode, x), from_none], self.model_default_mode)
+        _put_optional(result, "modelDefaultMode", self.model_default_mode, lambda x: to_enum(ManagedModelDefaultMode, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -69943,12 +68921,9 @@ class _ManagedSettingsIngestResult:
             result["deviceSandboxFloor"] = self.device_sandbox_floor
         if self.permissions is not None:
             result["permissions"] = self.permissions
-        if self.policy_helper_authority is not None:
-            result["policyHelperAuthority"] = from_union([lambda x: to_enum(_ManagedSettingsPolicyHelperAuthority, x), from_none], self.policy_helper_authority)
-        if self.policy_helper_diagnostics is not None:
-            result["policyHelperDiagnostics"] = from_union([lambda x: from_list(lambda x: to_class(PolicyHelperDiagnostic, x), x), from_none], self.policy_helper_diagnostics)
-        if self.policy_helper_failure is not None:
-            result["policyHelperFailure"] = from_union([lambda x: to_class(PolicyHelperFailure, x), from_none], self.policy_helper_failure)
+        _put_optional(result, "policyHelperAuthority", self.policy_helper_authority, lambda x: to_enum(_ManagedSettingsPolicyHelperAuthority, x))
+        _put_optional(result, "policyHelperDiagnostics", self.policy_helper_diagnostics, lambda x: from_list(lambda x: to_class(PolicyHelperDiagnostic, x), x))
+        _put_optional(result, "policyHelperFailure", self.policy_helper_failure, lambda x: to_class(PolicyHelperFailure, x))
         if self.policy_helper_response is not None:
             result["policyHelperResponse"] = self.policy_helper_response
         _put_optional(result, "serverClientUpdateRequested", self.server_client_update_requested, from_str)
@@ -70297,12 +69272,9 @@ class _MCPOauthAuthenticateRequest:
         _put_optional(result, "sessionless", self.sessionless, from_bool)
         _put_optional(result, "skipBrowserOpen", self.skip_browser_open, from_bool)
         _put_optional(result, "skipCachedAccessToken", self.skip_cached_access_token, from_bool)
-        if self.static_client_config is not None:
-            result["staticClientConfig"] = from_union([lambda x: to_class(_MCPOauthFlowStaticClientConfig, x), from_none], self.static_client_config)
-        if self.store is not None:
-            result["store"] = from_union([lambda x: to_class(_MCPOauthFlowStore, x), from_none], self.store)
-        if self.www_authenticate_params is not None:
-            result["wwwAuthenticateParams"] = from_union([lambda x: to_class(McpOauthWWWAuthenticateParams, x), from_none], self.www_authenticate_params)
+        _put_optional(result, "staticClientConfig", self.static_client_config, lambda x: to_class(_MCPOauthFlowStaticClientConfig, x))
+        _put_optional(result, "store", self.store, lambda x: to_class(_MCPOauthFlowStore, x))
+        _put_optional(result, "wwwAuthenticateParams", self.www_authenticate_params, lambda x: to_class(McpOauthWWWAuthenticateParams, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -70336,8 +69308,7 @@ class _MCPOauthSaveStaticClientSecretRequest:
         result["secret"] = from_str(self.secret)
         result["storeKey"] = from_str(self.store_key)
         _put_optional(result, "sessionless", self.sessionless, from_bool)
-        if self.store is not None:
-            result["store"] = from_union([lambda x: to_class(_MCPOauthFlowStore, x), from_none], self.store)
+        _put_optional(result, "store", self.store, lambda x: to_class(_MCPOauthFlowStore, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -70376,8 +69347,7 @@ class _MCPOauthStoreKeyRequest:
         _put_optional(result, "clientId", self.client_id, from_str)
         _put_optional(result, "clientIdMetadataUrl", self.client_id_metadata_url, from_str)
         _put_optional(result, "sessionless", self.sessionless, from_bool)
-        if self.store is not None:
-            result["store"] = from_union([lambda x: to_class(_MCPOauthFlowStore, x), from_none], self.store)
+        _put_optional(result, "store", self.store, lambda x: to_class(_MCPOauthFlowStore, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -70410,10 +69380,8 @@ class _MCPOauthStoredGrantRequest:
         result: dict = {}
         result["storeKey"] = from_str(self.store_key)
         _put_optional(result, "sessionless", self.sessionless, from_bool)
-        if self.static_client_config is not None:
-            result["staticClientConfig"] = from_union([lambda x: to_class(_MCPOauthFlowStaticClientConfig, x), from_none], self.static_client_config)
-        if self.store is not None:
-            result["store"] = from_union([lambda x: to_class(_MCPOauthFlowStore, x), from_none], self.store)
+        _put_optional(result, "staticClientConfig", self.static_client_config, lambda x: to_class(_MCPOauthFlowStaticClientConfig, x))
+        _put_optional(result, "store", self.store, lambda x: to_class(_MCPOauthFlowStore, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -70553,12 +69521,9 @@ class _SessionMCPOauthAuthenticateRequest:
         _put_optional(result, "sessionless", self.sessionless, from_bool)
         _put_optional(result, "skipBrowserOpen", self.skip_browser_open, from_bool)
         _put_optional(result, "skipCachedAccessToken", self.skip_cached_access_token, from_bool)
-        if self.static_client_config is not None:
-            result["staticClientConfig"] = from_union([lambda x: to_class(_MCPOauthFlowStaticClientConfig, x), from_none], self.static_client_config)
-        if self.store is not None:
-            result["store"] = from_union([lambda x: to_class(_MCPOauthFlowStore, x), from_none], self.store)
-        if self.www_authenticate_params is not None:
-            result["wwwAuthenticateParams"] = from_union([lambda x: to_class(McpOauthWWWAuthenticateParams, x), from_none], self.www_authenticate_params)
+        _put_optional(result, "staticClientConfig", self.static_client_config, lambda x: to_class(_MCPOauthFlowStaticClientConfig, x))
+        _put_optional(result, "store", self.store, lambda x: to_class(_MCPOauthFlowStore, x))
+        _put_optional(result, "wwwAuthenticateParams", self.www_authenticate_params, lambda x: to_class(McpOauthWWWAuthenticateParams, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -70592,10 +69557,8 @@ class _SessionMCPOauthHasValidTokensRequest:
         result: dict = {}
         result["storeKey"] = from_str(self.store_key)
         _put_optional(result, "sessionless", self.sessionless, from_bool)
-        if self.static_client_config is not None:
-            result["staticClientConfig"] = from_union([lambda x: to_class(_MCPOauthFlowStaticClientConfig, x), from_none], self.static_client_config)
-        if self.store is not None:
-            result["store"] = from_union([lambda x: to_class(_MCPOauthFlowStore, x), from_none], self.store)
+        _put_optional(result, "staticClientConfig", self.static_client_config, lambda x: to_class(_MCPOauthFlowStaticClientConfig, x))
+        _put_optional(result, "store", self.store, lambda x: to_class(_MCPOauthFlowStore, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -70630,8 +69593,7 @@ class _SessionMCPOauthSaveStaticClientSecretRequest:
         result["secret"] = from_str(self.secret)
         result["storeKey"] = from_str(self.store_key)
         _put_optional(result, "sessionless", self.sessionless, from_bool)
-        if self.store is not None:
-            result["store"] = from_union([lambda x: to_class(_MCPOauthFlowStore, x), from_none], self.store)
+        _put_optional(result, "store", self.store, lambda x: to_class(_MCPOauthFlowStore, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -70671,8 +69633,7 @@ class _SessionMCPOauthStoreKeyRequest:
         _put_optional(result, "clientId", self.client_id, from_str)
         _put_optional(result, "clientIdMetadataUrl", self.client_id_metadata_url, from_str)
         _put_optional(result, "sessionless", self.sessionless, from_bool)
-        if self.store is not None:
-            result["store"] = from_union([lambda x: to_class(_MCPOauthFlowStore, x), from_none], self.store)
+        _put_optional(result, "store", self.store, lambda x: to_class(_MCPOauthFlowStore, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -70706,10 +69667,8 @@ class _SessionMCPOauthTryRefreshTokensRequest:
         result: dict = {}
         result["storeKey"] = from_str(self.store_key)
         _put_optional(result, "sessionless", self.sessionless, from_bool)
-        if self.static_client_config is not None:
-            result["staticClientConfig"] = from_union([lambda x: to_class(_MCPOauthFlowStaticClientConfig, x), from_none], self.static_client_config)
-        if self.store is not None:
-            result["store"] = from_union([lambda x: to_class(_MCPOauthFlowStore, x), from_none], self.store)
+        _put_optional(result, "staticClientConfig", self.static_client_config, lambda x: to_class(_MCPOauthFlowStaticClientConfig, x))
+        _put_optional(result, "store", self.store, lambda x: to_class(_MCPOauthFlowStore, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -70766,10 +69725,8 @@ class MCPPromptsGetResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["messages"] = from_list(lambda x: to_class(MCPPromptMessage, x), self.messages)
-        if self.meta is not None:
-            result["_meta"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.meta)
-        if self.additional_properties is not None:
-            result["additionalProperties"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.additional_properties)
+        _put_optional(result, "_meta", self.meta, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "additionalProperties", self.additional_properties, lambda x: from_dict(lambda x: x, x))
         _put_optional(result, "description", self.description, from_str)
         return result
 
@@ -70986,8 +69943,7 @@ class SessionOpenStateOptions:
         _put_optional(result, "eventsLogDirectory", self.events_log_directory, from_str)
         _put_optional(result, "eventsLogIncludesSubagents", self.events_log_includes_subagents, from_bool)
         _put_optional(result, "maxImagesRetained", self.max_images_retained, from_int)
-        if self.memory is not None:
-            result["memory"] = from_union([lambda x: to_class(MemoryConfiguration, x), from_none], self.memory)
+        _put_optional(result, "memory", self.memory, lambda x: to_class(MemoryConfiguration, x))
         _put_optional(result, "trajectoryFile", self.trajectory_file, from_str)
         return result
 
@@ -71030,8 +69986,7 @@ class DebugCollectLogsEntry:
         result["bundlePath"] = from_str(self.bundle_path)
         result["kind"] = to_enum(DebugCollectLogsEntryKind, self.kind)
         result["path"] = from_str(self.path)
-        if self.redaction is not None:
-            result["redaction"] = from_union([lambda x: to_enum(DebugCollectLogsRedaction, x), from_none], self.redaction)
+        _put_optional(result, "redaction", self.redaction, lambda x: to_enum(DebugCollectLogsRedaction, x))
         _put_optional(result, "required", self.required, from_bool)
         return result
 
@@ -71157,10 +70112,8 @@ class ModelBilling:
         result: dict = {}
         _put_optional(result, "discountPercent", self.discount_percent, from_int)
         _put_optional(result, "multiplier", self.multiplier, to_float)
-        if self.promo is not None:
-            result["promo"] = from_union([lambda x: to_class(ModelBillingPromo, x), from_none], self.promo)
-        if self.token_prices is not None:
-            result["tokenPrices"] = from_union([lambda x: to_class(ModelBillingTokenPrices, x), from_none], self.token_prices)
+        _put_optional(result, "promo", self.promo, lambda x: to_class(ModelBillingPromo, x))
+        _put_optional(result, "tokenPrices", self.token_prices, lambda x: to_class(ModelBillingTokenPrices, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -71325,8 +70278,7 @@ class PermissionDecisionRequest:
         result: dict = {}
         result["requestId"] = from_str(self.request_id)
         result["result"] = (self.result).to_dict()
-        if self.decision_context is not None:
-            result["decisionContext"] = from_union([lambda x: to_class(PermissionDecisionContext, x), from_none], self.decision_context)
+        _put_optional(result, "decisionContext", self.decision_context, lambda x: to_class(PermissionDecisionContext, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -71355,8 +70307,7 @@ class SandboxDisableForSessionRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["requestId"] = from_str(self.request_id)
-        if self.decision_context is not None:
-            result["decisionContext"] = from_union([lambda x: to_class(PermissionDecisionContext, x), from_none], self.decision_context)
+        _put_optional(result, "decisionContext", self.decision_context, lambda x: to_class(PermissionDecisionContext, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -71385,8 +70336,7 @@ class SandboxGrantPathForRequestRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["requestId"] = from_str(self.request_id)
-        if self.decision_context is not None:
-            result["decisionContext"] = from_union([lambda x: to_class(PermissionDecisionContext, x), from_none], self.decision_context)
+        _put_optional(result, "decisionContext", self.decision_context, lambda x: to_class(PermissionDecisionContext, x))
         return result
 
 @dataclass
@@ -71414,8 +70364,7 @@ class SandboxOwnedOperationParams:
     def to_dict(self) -> dict:
         result: dict = {}
         result["requestId"] = from_str(self.request_id)
-        if self.decision_context is not None:
-            result["decisionContext"] = from_union([lambda x: to_class(PermissionDecisionContext, x), from_none], self.decision_context)
+        _put_optional(result, "decisionContext", self.decision_context, lambda x: to_class(PermissionDecisionContext, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -71451,8 +70400,7 @@ class UIHandlePendingUserInputRequest:
         result: dict = {}
         result["requestId"] = from_str(self.request_id)
         result["response"] = to_class(UIUserInputResponse, self.response)
-        if self.decision_context is not None:
-            result["decisionContext"] = from_union([lambda x: to_class(PermissionDecisionContext, x), from_none], self.decision_context)
+        _put_optional(result, "decisionContext", self.decision_context, lambda x: to_class(PermissionDecisionContext, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -71559,8 +70507,7 @@ class DiscoveredCanvas:
         result["description"] = from_str(self.description)
         result["displayName"] = from_str(self.display_name)
         result["extensionId"] = from_str(self.extension_id)
-        if self.actions is not None:
-            result["actions"] = from_union([lambda x: from_list(lambda x: to_class(CanvasAction, x), x), from_none], self.actions)
+        _put_optional(result, "actions", self.actions, lambda x: from_list(lambda x: to_class(CanvasAction, x), x))
         _put_optional(result, "extensionName", self.extension_name, from_str)
         _put_optional(result, "icon", self.icon, from_str)
         if self.input_schema is not None:
@@ -71607,8 +70554,7 @@ class DiscoveredExtensionCanvas:
         result["canvasId"] = from_str(self.canvas_id)
         result["description"] = from_str(self.description)
         result["displayName"] = from_str(self.display_name)
-        if self.actions is not None:
-            result["actions"] = from_union([lambda x: from_list(lambda x: to_class(CanvasAction, x), x), from_none], self.actions)
+        _put_optional(result, "actions", self.actions, lambda x: from_list(lambda x: to_class(CanvasAction, x), x))
         _put_optional(result, "icon", self.icon, from_str)
         if self.input_schema is not None:
             result["inputSchema"] = self.input_schema
@@ -71692,13 +70638,11 @@ class SessionUpdateExecutionOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.autopilot is not None:
-            result["autopilot"] = from_union([lambda x: to_class(AutopilotOptions, x), from_none], self.autopilot)
+        _put_optional(result, "autopilot", self.autopilot, lambda x: to_class(AutopilotOptions, x))
         _put_optional(result, "continueOnAutoMode", self.continue_on_auto_mode, from_bool)
         if self.limits is not None:
             result["limits"] = from_union([lambda x: to_class(SessionLimitsConfig, x), from_none], self.limits)
-        if self.next_action_prediction is not None:
-            result["nextActionPrediction"] = from_union([lambda x: to_class(NextActionPredictionOptions, x), from_none], self.next_action_prediction)
+        _put_optional(result, "nextActionPrediction", self.next_action_prediction, lambda x: to_class(NextActionPredictionOptions, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -71774,8 +70718,7 @@ class UIExitPlanModeResponse:
         _put_optional(result, "autoApproveEdits", self.auto_approve_edits, from_bool)
         _put_optional(result, "deferImplementation", self.defer_implementation, from_bool)
         _put_optional(result, "feedback", self.feedback, from_str)
-        if self.selected_action is not None:
-            result["selectedAction"] = from_union([lambda x: to_enum(UIExitPlanModeAction, x), from_none], self.selected_action)
+        _put_optional(result, "selectedAction", self.selected_action, lambda x: to_enum(UIExitPlanModeAction, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -71916,25 +70859,20 @@ class _ProviderQuotaState:
         result["quotaId"] = from_str(self.quota_id)
         result["unit"] = to_enum(_ProviderQuotaUnit, self.unit)
         _put_optional(result, "acquisitionError", self.acquisition_error, from_str)
-        if self.acquisition_status is not None:
-            result["acquisitionStatus"] = from_union([lambda x: to_enum(M365QuotaAcquisitionStatus, x), from_none], self.acquisition_status)
+        _put_optional(result, "acquisitionStatus", self.acquisition_status, lambda x: to_enum(M365QuotaAcquisitionStatus, x))
         if self.available_quantity is not None:
             result["availableQuantity"] = from_union([from_int, from_none], self.available_quantity)
-        if self.budget_metadata is not None:
-            result["budgetMetadata"] = from_union([lambda x: to_class(_ProviderQuotaBudgetMetadata, x), from_none], self.budget_metadata)
+        _put_optional(result, "budgetMetadata", self.budget_metadata, lambda x: to_class(_ProviderQuotaBudgetMetadata, x))
         _put_optional(result, "compatibilityKey", self.compatibility_key, from_str)
         if self.entitled_quantity is not None:
             result["entitledQuantity"] = from_union([from_int, from_none], self.entitled_quantity)
         if self.has_quota is not None:
             result["hasQuota"] = from_union([from_bool, from_none], self.has_quota)
         _put_optional(result, "httpStatus", self.http_status, from_int)
-        if self.monthly_usage is not None:
-            result["monthlyUsage"] = from_union([lambda x: to_class(_ProviderMonthlyUsage, x), from_none], self.monthly_usage)
-        if self.observation_kind is not None:
-            result["observationKind"] = from_union([lambda x: to_enum(_ProviderQuotaObservationKind, x), from_none], self.observation_kind)
+        _put_optional(result, "monthlyUsage", self.monthly_usage, lambda x: to_class(_ProviderMonthlyUsage, x))
+        _put_optional(result, "observationKind", self.observation_kind, lambda x: to_enum(_ProviderQuotaObservationKind, x))
         _put_optional(result, "observedAt", self.observed_at, from_str)
-        if self.quantity_kind is not None:
-            result["quantityKind"] = from_union([lambda x: to_enum(_ProviderQuotaQuantityKind, x), from_none], self.quantity_kind)
+        _put_optional(result, "quantityKind", self.quantity_kind, lambda x: to_enum(_ProviderQuotaQuantityKind, x))
         if self.reason is not None:
             result["reason"] = from_union([from_none, from_str], self.reason)
         if self.service is not None:
@@ -71942,6 +70880,95 @@ class _ProviderQuotaState:
         if self.source is not None:
             result["source"] = from_union([from_none, from_str], self.source)
         return result
+
+# Experimental: this type is part of an experimental API and may change or be removed.
+@dataclass
+class ProviderUpdateProviderRequest:
+    """Request to update one provider's connection settings in a single session."""
+
+    provider: SavedProviderConfigurationProviderInput
+    """Replacement provider settings. Credentials and custom headers are not accepted in this
+    session update.
+    """
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'ProviderUpdateProviderRequest':
+        assert isinstance(obj, dict)
+        provider = SavedProviderConfigurationProviderInput.from_dict(obj.get("provider"))
+        return ProviderUpdateProviderRequest(provider)
+
+    def to_dict(self) -> dict:
+        return {"provider": to_class(SavedProviderConfigurationProviderInput, self.provider)}
+
+# Experimental: this type is part of an experimental API and may change or be removed.
+@dataclass
+class SavedProviderConfigurationProvider:
+    """A saved provider's editable settings and credential status, never secret values."""
+
+    credential_status: SavedProviderCredentialStatus
+    """Credential availability without disclosing its value."""
+
+    provider: SavedProviderConfigurationProviderInput
+    """Safe connection settings; commands, headers, credentials, and internal storage metadata
+    are omitted.
+    """
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'SavedProviderConfigurationProvider':
+        assert isinstance(obj, dict)
+        credential_status = SavedProviderCredentialStatus(obj.get("credentialStatus"))
+        provider = SavedProviderConfigurationProviderInput.from_dict(obj.get("provider"))
+        return SavedProviderConfigurationProvider(credential_status, provider)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["credentialStatus"] = to_enum(SavedProviderCredentialStatus, self.credential_status)
+        result["provider"] = to_class(SavedProviderConfigurationProviderInput, self.provider)
+        return result
+
+# Experimental: this type is part of an experimental API and may change or be removed.
+@dataclass
+class SavedProviderConfigurationUpdateProviderRequest:
+    """Request to replace shared settings for one saved provider."""
+
+    provider: SavedProviderConfigurationProviderInput
+    """Replacement provider settings. Existing credentials and custom headers are retained;
+    omitted local-model settings are retained.
+    """
+    credential: str | None = None
+    """Optional replacement API key. Stored in the OS keychain and never returned."""
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'SavedProviderConfigurationUpdateProviderRequest':
+        assert isinstance(obj, dict)
+        provider = SavedProviderConfigurationProviderInput.from_dict(obj.get("provider"))
+        credential = from_union([from_str, from_none], obj.get("credential"))
+        return SavedProviderConfigurationUpdateProviderRequest(provider, credential)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["provider"] = to_class(SavedProviderConfigurationProviderInput, self.provider)
+        _put_optional(result, "credential", self.credential, from_str)
+        return result
+
+# Experimental: this type is part of an experimental API and may change or be removed.
+@dataclass
+class SessionProviderUpdateProviderRequest:
+    """Request to update one provider's connection settings in a single session."""
+
+    provider: SavedProviderConfigurationProviderInput
+    """Replacement provider settings. Credentials and custom headers are not accepted in this
+    session update.
+    """
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'SessionProviderUpdateProviderRequest':
+        assert isinstance(obj, dict)
+        provider = SavedProviderConfigurationProviderInput.from_dict(obj.get("provider"))
+        return SessionProviderUpdateProviderRequest(provider)
+
+    def to_dict(self) -> dict:
+        return {"provider": to_class(SavedProviderConfigurationProviderInput, self.provider)}
 
 # Experimental: this type is part of an experimental API and may change or be removed.
 @dataclass
@@ -71972,10 +70999,8 @@ class PushAttachmentGitHubFileDiff:
         result: dict = {}
         result["type"] = self.type
         result["url"] = from_str(self.url)
-        if self.base is not None:
-            result["base"] = from_union([lambda x: to_class(PushAttachmentGitHubFileDiffSide, x), from_none], self.base)
-        if self.head is not None:
-            result["head"] = from_union([lambda x: to_class(PushAttachmentGitHubFileDiffSide, x), from_none], self.head)
+        _put_optional(result, "base", self.base, lambda x: to_class(PushAttachmentGitHubFileDiffSide, x))
+        _put_optional(result, "head", self.head, lambda x: to_class(PushAttachmentGitHubFileDiffSide, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -72296,36 +71321,29 @@ class RuntimeHostConfiguration:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.additional_env_var_names_to_filter_from_shells_and_mcp is not None:
-            result["additionalEnvVarNamesToFilterFromShellsAndMcp"] = from_union([lambda x: from_list(from_str, x), from_none], self.additional_env_var_names_to_filter_from_shells_and_mcp)
-        if self.additional_mcp_servers is not None:
-            result["additionalMcpServers"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.additional_mcp_servers)
-        if self.additional_plugins is not None:
-            result["additionalPlugins"] = from_union([lambda x: from_list(lambda x: x, x), from_none], self.additional_plugins)
+        _put_optional(result, "additionalEnvVarNamesToFilterFromShellsAndMcp", self.additional_env_var_names_to_filter_from_shells_and_mcp, lambda x: from_list(from_str, x))
+        _put_optional(result, "additionalMcpServers", self.additional_mcp_servers, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "additionalPlugins", self.additional_plugins, lambda x: from_list(lambda x: x, x))
         _put_optional(result, "allowAllMcpServerInstructions", self.allow_all_mcp_server_instructions, from_bool)
         _put_optional(result, "applicationTelemetry", self.application_telemetry, from_bool)
-        if self.builtin_plugins is not None:
-            result["builtinPlugins"] = from_union([lambda x: from_list(lambda x: x, x), from_none], self.builtin_plugins)
+        _put_optional(result, "builtinPlugins", self.builtin_plugins, lambda x: from_list(lambda x: x, x))
         _put_optional(result, "builtinSkillsDirectory", self.builtin_skills_directory, from_str)
         _put_optional(result, "bundledExtensionSdkPath", self.bundled_extension_sdk_path, from_str)
         _put_optional(result, "claimSessionOnResume", self.claim_session_on_resume, from_bool)
         _put_optional(result, "configDirectory", self.config_directory, from_str)
-        if self.connector_flag_environment is not None:
-            result["connectorFlagEnvironment"] = from_union([lambda x: from_dict(from_str, x), from_none], self.connector_flag_environment)
+        _put_optional(result, "connectorFlagEnvironment", self.connector_flag_environment, lambda x: from_dict(from_str, x))
         _put_optional(result, "connectorsHostConfigPreference", self.connectors_host_config_preference, from_bool)
         _put_optional(result, "connectorsHostOverride", self.connectors_host_override, from_bool)
         _put_optional(result, "contextManagementToolsConfigPreference", self.context_management_tools_config_preference, from_bool)
         _put_optional(result, "contextManagementToolsSubagentsConfigPreference", self.context_management_tools_subagents_config_preference, from_bool)
         _put_optional(result, "eventsLogDirectory", self.events_log_directory, from_str)
         _put_optional(result, "eventsLogIncludesSubagents", self.events_log_includes_subagents, from_bool)
-        if self.exp_audience is not None:
-            result["expAudience"] = from_union([lambda x: to_class(RuntimeHostExpAudience, x), from_none], self.exp_audience)
+        _put_optional(result, "expAudience", self.exp_audience, lambda x: to_class(RuntimeHostExpAudience, x))
         _put_optional(result, "expectManagedMcpPolicy", self.expect_managed_mcp_policy, from_bool)
         if self.experimental_feature_flags is not None:
             result["experimentalFeatureFlags"] = self.experimental_feature_flags
         _put_optional(result, "extensionSdkPath", self.extension_sdk_path, from_str)
-        if self.feature_flag_configuration is not None:
-            result["featureFlagConfiguration"] = from_union([lambda x: to_class(_SessionFeatureFlagConfiguration, x), from_none], self.feature_flag_configuration)
+        _put_optional(result, "featureFlagConfiguration", self.feature_flag_configuration, lambda x: to_class(_SessionFeatureFlagConfiguration, x))
         if self.feature_flags is not None:
             result["featureFlags"] = self.feature_flags
         _put_optional(result, "integrationId", self.integration_id, from_str)
@@ -72340,10 +71358,8 @@ class RuntimeHostConfiguration:
         _put_optional(result, "powerShellPromptPrewarm", self.power_shell_prompt_prewarm, from_bool)
         _put_optional(result, "rejectResumeOfSessionInUse", self.reject_resume_of_session_in_use, from_bool)
         _put_optional(result, "requireManagedSettings", self.require_managed_settings, from_bool)
-        if self.session_capabilities is not None:
-            result["sessionCapabilities"] = from_union([lambda x: from_list(from_str, x), from_none], self.session_capabilities)
-        if self.session_lifecycle_mode is not None:
-            result["sessionLifecycleMode"] = from_union([lambda x: to_enum(SessionLifecycleMode, x), from_none], self.session_lifecycle_mode)
+        _put_optional(result, "sessionCapabilities", self.session_capabilities, lambda x: from_list(from_str, x))
+        _put_optional(result, "sessionLifecycleMode", self.session_lifecycle_mode, lambda x: to_enum(SessionLifecycleMode, x))
         _put_optional(result, "useCliSessionCapabilities", self.use_cli_session_capabilities, from_bool)
         _put_optional(result, "workingDirectory", self.working_directory, from_str)
         return result
@@ -72383,11 +71399,9 @@ class SessionOpenExperimentOptions:
         result: dict = {}
         if self.assignments is not None:
             result["assignments"] = self.assignments
-        if self.configuration is not None:
-            result["configuration"] = from_union([lambda x: to_class(_SessionFeatureFlagConfiguration, x), from_none], self.configuration)
+        _put_optional(result, "configuration", self.configuration, lambda x: to_class(_SessionFeatureFlagConfiguration, x))
         _put_optional(result, "enableExperimentalMode", self.enable_experimental_mode, from_bool)
-        if self.flags is not None:
-            result["flags"] = from_union([lambda x: from_dict(from_bool, x), from_none], self.flags)
+        _put_optional(result, "flags", self.flags, lambda x: from_dict(from_bool, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -72423,16 +71437,11 @@ class SandboxAuthoredFilesystem:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.denied_paths is not None:
-            result["deniedPaths"] = from_union([lambda x: from_list(from_str, x), from_none], self.denied_paths)
-        if self.enumerate_paths is not None:
-            result["enumeratePaths"] = from_union([lambda x: from_list(from_str, x), from_none], self.enumerate_paths)
-        if self.platforms is not None:
-            result["platforms"] = from_union([lambda x: to_class(SandboxAuthoredFilesystemPlatforms, x), from_none], self.platforms)
-        if self.readonly_paths is not None:
-            result["readonlyPaths"] = from_union([lambda x: from_list(from_str, x), from_none], self.readonly_paths)
-        if self.readwrite_paths is not None:
-            result["readwritePaths"] = from_union([lambda x: from_list(from_str, x), from_none], self.readwrite_paths)
+        _put_optional(result, "deniedPaths", self.denied_paths, lambda x: from_list(from_str, x))
+        _put_optional(result, "enumeratePaths", self.enumerate_paths, lambda x: from_list(from_str, x))
+        _put_optional(result, "platforms", self.platforms, lambda x: to_class(SandboxAuthoredFilesystemPlatforms, x))
+        _put_optional(result, "readonlyPaths", self.readonly_paths, lambda x: from_list(from_str, x))
+        _put_optional(result, "readwritePaths", self.readwrite_paths, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -72471,16 +71480,11 @@ class SandboxConfigUserPolicyFilesystem:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.denied_paths is not None:
-            result["deniedPaths"] = from_union([lambda x: from_list(from_str, x), from_none], self.denied_paths)
-        if self.enumerate_paths is not None:
-            result["enumeratePaths"] = from_union([lambda x: from_list(from_str, x), from_none], self.enumerate_paths)
-        if self.platforms is not None:
-            result["platforms"] = from_union([lambda x: to_class(SandboxConfigUserPolicyFilesystemPlatforms, x), from_none], self.platforms)
-        if self.readonly_paths is not None:
-            result["readonlyPaths"] = from_union([lambda x: from_list(from_str, x), from_none], self.readonly_paths)
-        if self.readwrite_paths is not None:
-            result["readwritePaths"] = from_union([lambda x: from_list(from_str, x), from_none], self.readwrite_paths)
+        _put_optional(result, "deniedPaths", self.denied_paths, lambda x: from_list(from_str, x))
+        _put_optional(result, "enumeratePaths", self.enumerate_paths, lambda x: from_list(from_str, x))
+        _put_optional(result, "platforms", self.platforms, lambda x: to_class(SandboxConfigUserPolicyFilesystemPlatforms, x))
+        _put_optional(result, "readonlyPaths", self.readonly_paths, lambda x: from_list(from_str, x))
+        _put_optional(result, "readwritePaths", self.readwrite_paths, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -72517,8 +71521,7 @@ class SandboxSettingsUpdateRequest:
         result: dict = {}
         result["context"] = to_class(UserSettingsHostContext, self.context)
         result["patch"] = self.patch
-        if self.filesystem_edits is not None:
-            result["filesystemEdits"] = from_union([lambda x: from_list(lambda x: to_class(SandboxPathListEdit, x), x), from_none], self.filesystem_edits)
+        _put_optional(result, "filesystemEdits", self.filesystem_edits, lambda x: from_list(lambda x: to_class(SandboxPathListEdit, x), x))
         _put_optional(result, "validationSessionId", self.validation_session_id, from_str)
         return result
 
@@ -72553,8 +71556,7 @@ class SandboxRequirementsReport:
         result: dict = {}
         result["requirements"] = from_list(lambda x: to_class(SandboxRequirement, x), self.requirements)
         _put_optional(result, "blockedReason", self.blocked_reason, from_str)
-        if self.install is not None:
-            result["install"] = from_union([lambda x: to_class(SandboxInstallPlan, x), from_none], self.install)
+        _put_optional(result, "install", self.install, lambda x: to_class(SandboxInstallPlan, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -72578,8 +71580,7 @@ class SessionFSReadFileBytesResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["content"] = from_str(self.content)
-        if self.error is not None:
-            result["error"] = from_union([lambda x: to_class(SessionFSError, x), from_none], self.error)
+        _put_optional(result, "error", self.error, lambda x: to_class(SessionFSError, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -72610,8 +71611,7 @@ class SessionFSReadFileRangeResult:
         result: dict = {}
         result["byteLength"] = from_int(self.byte_length)
         result["content"] = from_str(self.content)
-        if self.error is not None:
-            result["error"] = from_union([lambda x: to_class(SessionFSError, x), from_none], self.error)
+        _put_optional(result, "error", self.error, lambda x: to_class(SessionFSError, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -72635,8 +71635,7 @@ class SessionFSReadFileResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["content"] = from_str(self.content)
-        if self.error is not None:
-            result["error"] = from_union([lambda x: to_class(SessionFSError, x), from_none], self.error)
+        _put_optional(result, "error", self.error, lambda x: to_class(SessionFSError, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -72660,8 +71659,7 @@ class SessionFSReaddirResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["entries"] = from_list(from_str, self.entries)
-        if self.error is not None:
-            result["error"] = from_union([lambda x: to_class(SessionFSError, x), from_none], self.error)
+        _put_optional(result, "error", self.error, lambda x: to_class(SessionFSError, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -72700,8 +71698,7 @@ class SessionFSSqliteQueryResult:
         result["columns"] = from_list(from_str, self.columns)
         result["rows"] = from_list(lambda x: from_dict(lambda x: x, x), self.rows)
         result["rowsAffected"] = from_int(self.rows_affected)
-        if self.error is not None:
-            result["error"] = from_union([lambda x: to_class(SessionFSError, x), from_none], self.error)
+        _put_optional(result, "error", self.error, lambda x: to_class(SessionFSError, x))
         _put_optional(result, "lastInsertRowid", self.last_insert_rowid, from_int)
         return result
 
@@ -72746,8 +71743,7 @@ class SessionFSStatResult:
         result["isFile"] = from_bool(self.is_file)
         result["mtime"] = self.mtime.isoformat()
         result["size"] = from_int(self.size)
-        if self.error is not None:
-            result["error"] = from_union([lambda x: to_class(SessionFSError, x), from_none], self.error)
+        _put_optional(result, "error", self.error, lambda x: to_class(SessionFSError, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -72818,10 +71814,8 @@ class SessionManagedSettings:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.permissions is not None:
-            result["permissions"] = from_union([lambda x: to_class(SessionManagedPermissions, x), from_none], self.permissions)
-        if self.sandbox is not None:
-            result["sandbox"] = from_union([lambda x: to_class(SessionManagedSandbox, x), from_none], self.sandbox)
+        _put_optional(result, "permissions", self.permissions, lambda x: to_class(SessionManagedPermissions, x))
+        _put_optional(result, "sandbox", self.sandbox, lambda x: to_class(SessionManagedSandbox, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -72902,14 +71896,10 @@ class ShellOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.credentials is not None:
-            result["credentials"] = from_union([lambda x: to_class(ShellCredentials, x), from_none], self.credentials)
-        if self.init_profile is not None:
-            result["initProfile"] = from_union([lambda x: to_enum(ShellInitProfile, x), from_none], self.init_profile)
-        if self.init_scripts is not None:
-            result["initScripts"] = from_union([lambda x: from_list(lambda x: to_class(ShellInitScript, x), x), from_none], self.init_scripts)
-        if self.process_flags is not None:
-            result["processFlags"] = from_union([lambda x: from_list(from_str, x), from_none], self.process_flags)
+        _put_optional(result, "credentials", self.credentials, lambda x: to_class(ShellCredentials, x))
+        _put_optional(result, "initProfile", self.init_profile, lambda x: to_enum(ShellInitProfile, x))
+        _put_optional(result, "initScripts", self.init_scripts, lambda x: from_list(lambda x: to_class(ShellInitScript, x), x))
+        _put_optional(result, "processFlags", self.process_flags, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -72930,8 +71920,7 @@ class SessionsReadBinaryAssetResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.asset is not None:
-            result["asset"] = from_union([lambda x: to_class(SessionsBinaryAsset, x), from_none], self.asset)
+        _put_optional(result, "asset", self.asset, lambda x: to_class(SessionsBinaryAsset, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -73078,8 +72067,7 @@ class _AgentsParseMarkdownResult:
         result: dict = {}
         result["kind"] = to_enum(_AgentsParseMarkdownResultKind, self.kind)
         result["warnings"] = from_list(from_str, self.warnings)
-        if self.agent is not None:
-            result["agent"] = from_union([lambda x: to_class(_ParsedAgentMarkdown, x), from_none], self.agent)
+        _put_optional(result, "agent", self.agent, lambda x: to_class(_ParsedAgentMarkdown, x))
         _put_optional(result, "message", self.message, from_str)
         return result
 
@@ -73127,8 +72115,7 @@ class CatalogGetGeneratedFeedRequest:
         result["key"] = from_str(self.key)
         result["strategy"] = from_str(self.strategy)
         _put_optional(result, "policySessionId", self.policy_session_id, from_str)
-        if self.trust_tiers is not None:
-            result["trustTiers"] = from_union([lambda x: from_list(lambda x: to_enum(CatalogTrustTier, x), x), from_none], self.trust_tiers)
+        _put_optional(result, "trustTiers", self.trust_tiers, lambda x: from_list(lambda x: to_enum(CatalogTrustTier, x), x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -73170,8 +72157,7 @@ class CatalogGetSavedFeedRequest:
         result["contract"] = to_class(CatalogClientContract, self.contract)
         result["feedId"] = from_str(self.feed_id)
         _put_optional(result, "policySessionId", self.policy_session_id, from_str)
-        if self.trust_tiers is not None:
-            result["trustTiers"] = from_union([lambda x: from_list(lambda x: to_enum(CatalogTrustTier, x), x), from_none], self.trust_tiers)
+        _put_optional(result, "trustTiers", self.trust_tiers, lambda x: from_list(lambda x: to_enum(CatalogTrustTier, x), x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -73391,8 +72377,7 @@ class MCPPlanInstallRequest:
         result["contract"] = to_class(CatalogClientContract, self.contract)
         result["source"] = (self.source).to_dict()
         _put_optional(result, "policySessionId", self.policy_session_id, from_str)
-        if self.scope is not None:
-            result["scope"] = from_union([lambda x: to_enum(MCPPlanScope, x), from_none], self.scope)
+        _put_optional(result, "scope", self.scope, lambda x: to_enum(MCPPlanScope, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -73885,15 +72870,13 @@ class MCPInstallationOutcome:
         result: dict = {}
         result["kind"] = to_enum(MCPInstallationOutcomeKind, self.kind)
         _put_optional(result, "cleanupPending", self.cleanup_pending, from_bool)
-        if self.installation is not None:
-            result["installation"] = from_union([lambda x: to_class(MCPInstallationSummary, x), from_none], self.installation)
+        _put_optional(result, "installation", self.installation, lambda x: to_class(MCPInstallationSummary, x))
         _put_optional(result, "installationId", self.installation_id, from_str)
         _put_optional(result, "operationId", self.operation_id, from_str)
         _put_optional(result, "preservedSharedAuthentication", self.preserved_shared_authentication, from_bool)
         _put_optional(result, "removedOwnedSecrets", self.removed_owned_secrets, from_int)
         _put_optional(result, "restoredPreviousConfiguration", self.restored_previous_configuration, from_bool)
-        if self.reason is not None:
-            result["reason"] = from_union([lambda x: to_enum(MCPInstallationFailureReason, x), from_none], self.reason)
+        _put_optional(result, "reason", self.reason, lambda x: to_enum(MCPInstallationFailureReason, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -73982,8 +72965,7 @@ class SkillsRemoveSourceRequest:
         result["cwd"] = from_str(self.cwd)
         result["skillDirectories"] = from_list(from_str, self.skill_directories)
         result["target"] = from_str(self.target)
-        if self.inventory is not None:
-            result["inventory"] = from_union([lambda x: to_class(SkillsRemoveSourceInventory, x), from_none], self.inventory)
+        _put_optional(result, "inventory", self.inventory, lambda x: to_class(SkillsRemoveSourceInventory, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -74020,8 +73002,7 @@ class TasksReadOutputResult:
         result: dict = {}
         result["cursor"] = from_str(self.cursor)
         result["text"] = from_str(self.text)
-        if self.exit is not None:
-            result["exit"] = from_union([lambda x: to_class(TaskShellOutputExit, x), from_none], self.exit)
+        _put_optional(result, "exit", self.exit, lambda x: to_class(TaskShellOutputExit, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -74135,20 +73116,15 @@ class TaskClientInfo:
         result["status"] = to_enum(TaskClientStatus, self.status)
         result["type"] = self.type
         result["updatedAt"] = self.updated_at.isoformat()
-        if self.active_started_at is not None:
-            result["activeStartedAt"] = from_union([lambda x: x.isoformat(), from_none], self.active_started_at)
+        _put_optional(result, "activeStartedAt", self.active_started_at, lambda x: x.isoformat())
         _put_optional(result, "cancellationReason", self.cancellation_reason, from_str)
-        if self.completed_at is not None:
-            result["completedAt"] = from_union([lambda x: x.isoformat(), from_none], self.completed_at)
+        _put_optional(result, "completedAt", self.completed_at, lambda x: x.isoformat())
         _put_optional(result, "displayName", self.display_name, from_str)
         _put_optional(result, "error", self.error, from_str)
         _put_optional(result, "errorCode", self.error_code, from_str)
-        if self.idle_since is not None:
-            result["idleSince"] = from_union([lambda x: x.isoformat(), from_none], self.idle_since)
-        if self.orphaned_at is not None:
-            result["orphanedAt"] = from_union([lambda x: x.isoformat(), from_none], self.orphaned_at)
-        if self.reclaimed_at is not None:
-            result["reclaimedAt"] = from_union([lambda x: x.isoformat(), from_none], self.reclaimed_at)
+        _put_optional(result, "idleSince", self.idle_since, lambda x: x.isoformat())
+        _put_optional(result, "orphanedAt", self.orphaned_at, lambda x: x.isoformat())
+        _put_optional(result, "reclaimedAt", self.reclaimed_at, lambda x: x.isoformat())
         if self.result is not None:
             result["result"] = self.result
         return result
@@ -74246,8 +73222,7 @@ class UIElicitationArrayAnyOfField:
         result: dict = {}
         result["items"] = to_class(UIElicitationArrayAnyOfFieldItems, self.items)
         result["type"] = to_enum(UIElicitationArrayAnyOfFieldType, self.type)
-        if self.default is not None:
-            result["default"] = from_union([lambda x: from_list(from_str, x), from_none], self.default)
+        _put_optional(result, "default", self.default, lambda x: from_list(from_str, x))
         _put_optional(result, "description", self.description, from_str)
         _put_optional(result, "maxItems", self.max_items, from_int)
         _put_optional(result, "minItems", self.min_items, from_int)
@@ -74296,8 +73271,7 @@ class UIElicitationArrayEnumField:
         result: dict = {}
         result["items"] = to_class(UIElicitationArrayEnumFieldItems, self.items)
         result["type"] = to_enum(UIElicitationArrayAnyOfFieldType, self.type)
-        if self.default is not None:
-            result["default"] = from_union([lambda x: from_list(from_str, x), from_none], self.default)
+        _put_optional(result, "default", self.default, lambda x: from_list(from_str, x))
         _put_optional(result, "description", self.description, from_str)
         _put_optional(result, "maxItems", self.max_items, from_int)
         _put_optional(result, "minItems", self.min_items, from_int)
@@ -74380,19 +73354,14 @@ class UIElicitationSchemaProperty:
         if self.default is not None:
             result["default"] = from_union([to_float, from_bool, lambda x: from_list(from_str, x), from_str, from_none], self.default)
         _put_optional(result, "description", self.description, from_str)
-        if self.enum is not None:
-            result["enum"] = from_union([lambda x: from_list(from_str, x), from_none], self.enum)
-        if self.enum_names is not None:
-            result["enumNames"] = from_union([lambda x: from_list(from_str, x), from_none], self.enum_names)
+        _put_optional(result, "enum", self.enum, lambda x: from_list(from_str, x))
+        _put_optional(result, "enumNames", self.enum_names, lambda x: from_list(from_str, x))
         _put_optional(result, "title", self.title, from_str)
-        if self.one_of is not None:
-            result["oneOf"] = from_union([lambda x: from_list(lambda x: to_class(UIElicitationStringOneOfFieldOneOf, x), x), from_none], self.one_of)
-        if self.items is not None:
-            result["items"] = from_union([lambda x: to_class(UIElicitationArrayFieldItems, x), from_none], self.items)
+        _put_optional(result, "oneOf", self.one_of, lambda x: from_list(lambda x: to_class(UIElicitationStringOneOfFieldOneOf, x), x))
+        _put_optional(result, "items", self.items, lambda x: to_class(UIElicitationArrayFieldItems, x))
         _put_optional(result, "maxItems", self.max_items, from_int)
         _put_optional(result, "minItems", self.min_items, from_int)
-        if self.format is not None:
-            result["format"] = from_union([lambda x: to_enum(UIElicitationSchemaPropertyStringFormat, x), from_none], self.format)
+        _put_optional(result, "format", self.format, lambda x: to_enum(UIElicitationSchemaPropertyStringFormat, x))
         _put_optional(result, "maxLength", self.max_length, from_int)
         _put_optional(result, "minLength", self.min_length, from_int)
         _put_optional(result, "maximum", self.maximum, to_float)
@@ -74432,8 +73401,7 @@ class UIHandlePendingElicitationRequest:
         result: dict = {}
         result["requestId"] = from_str(self.request_id)
         result["result"] = to_class(UIElicitationResponse, self.result)
-        if self.decision_context is not None:
-            result["decisionContext"] = from_union([lambda x: to_class(PermissionDecisionContext, x), from_none], self.decision_context)
+        _put_optional(result, "decisionContext", self.decision_context, lambda x: to_class(PermissionDecisionContext, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -74452,8 +73420,7 @@ class UserSettingsProblemsResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.problems is not None:
-            result["problems"] = from_union([lambda x: from_list(lambda x: to_class(UserSettingsProblem, x), x), from_none], self.problems)
+        _put_optional(result, "problems", self.problems, lambda x: from_list(lambda x: to_class(UserSettingsProblem, x), x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -74555,8 +73522,7 @@ class WorkflowRunRequest:
         result: dict = {}
         result["args"] = self.args
         result["name"] = from_str(self.name)
-        if self.options is not None:
-            result["options"] = from_union([lambda x: to_class(WorkflowRunOptions, x), from_none], self.options)
+        _put_optional(result, "options", self.options, lambda x: to_class(WorkflowRunOptions, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -74608,8 +73574,7 @@ class WorkspaceDiffResult:
         result["mode"] = to_enum(WorkspaceDiffMode, self.mode)
         result["requestedMode"] = to_enum(WorkspaceDiffMode, self.requested_mode)
         _put_optional(result, "baseBranch", self.base_branch, from_str)
-        if self.unavailable_reason is not None:
-            result["unavailableReason"] = from_union([lambda x: to_enum(HistoryRewindUnavailableReason, x), from_none], self.unavailable_reason)
+        _put_optional(result, "unavailableReason", self.unavailable_reason, lambda x: to_enum(HistoryRewindUnavailableReason, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -74689,8 +73654,7 @@ class _ModelListWatchNextActivationStatusResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.status is not None:
-            result["status"] = from_union([lambda x: to_class(_ModelListWatchActivationStatus, x), from_none], self.status)
+        _put_optional(result, "status", self.status, lambda x: to_class(_ModelListWatchActivationStatus, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -74710,8 +73674,7 @@ class _SessionModelListWatchNextActivationStatusResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.status is not None:
-            result["status"] = from_union([lambda x: to_class(_ModelListWatchActivationStatus, x), from_none], self.status)
+        _put_optional(result, "status", self.status, lambda x: to_class(_ModelListWatchActivationStatus, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -74763,8 +73726,7 @@ class _ModelListWatchRefreshResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["generation"] = from_str(self.generation)
-        if self.outcome is not None:
-            result["outcome"] = from_union([lambda x: to_class(_ModelListWatchOutcome, x), from_none], self.outcome)
+        _put_optional(result, "outcome", self.outcome, lambda x: to_class(_ModelListWatchOutcome, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -74791,8 +73753,7 @@ class _SessionModelListWatchRefreshResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["generation"] = from_str(self.generation)
-        if self.outcome is not None:
-            result["outcome"] = from_union([lambda x: to_class(_ModelListWatchOutcome, x), from_none], self.outcome)
+        _put_optional(result, "outcome", self.outcome, lambda x: to_class(_ModelListWatchOutcome, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -74811,8 +73772,7 @@ class BoundTargets:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.pull_request is not None:
-            result["pullRequest"] = from_union([lambda x: to_class(PullRequestTarget, x), from_none], self.pull_request)
+        _put_optional(result, "pullRequest", self.pull_request, lambda x: to_class(PullRequestTarget, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -74998,56 +73958,43 @@ class MCPDiscoveryServerConfig:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.args is not None:
-            result["args"] = from_union([lambda x: from_list(from_str, x), from_none], self.args)
+        _put_optional(result, "args", self.args, lambda x: from_list(from_str, x))
         if self.auth is not None:
             result["auth"] = from_union([from_bool, lambda x: to_class(MCPServerAuthConfigRedirectPort, x), from_none], self.auth)
         _put_optional(result, "command", self.command, from_str)
-        if self.config_warnings is not None:
-            result["configWarnings"] = from_union([lambda x: from_list(from_str, x), from_none], self.config_warnings)
+        _put_optional(result, "configWarnings", self.config_warnings, lambda x: from_list(from_str, x))
         _put_optional(result, "cwd", self.cwd, from_str)
-        if self.defer_tools is not None:
-            result["deferTools"] = from_union([lambda x: to_enum(MCPServerConfigDeferTools, x), from_none], self.defer_tools)
+        _put_optional(result, "deferTools", self.defer_tools, lambda x: to_enum(MCPServerConfigDeferTools, x))
         _put_optional(result, "disableSecretMasking", self.disable_secret_masking, from_bool)
         _put_optional(result, "disableToolCache", self.disable_tool_cache, from_bool)
         _put_optional(result, "displayName", self.display_name, from_str)
-        if self.env is not None:
-            result["env"] = from_union([lambda x: from_dict(from_str, x), from_none], self.env)
-        if self.events is not None:
-            result["events"] = from_union([lambda x: from_list(from_str, x), from_none], self.events)
-        if self.exclude_tools is not None:
-            result["excludeTools"] = from_union([lambda x: from_list(from_str, x), from_none], self.exclude_tools)
+        _put_optional(result, "env", self.env, lambda x: from_dict(from_str, x))
+        _put_optional(result, "events", self.events, lambda x: from_list(from_str, x))
+        _put_optional(result, "excludeTools", self.exclude_tools, lambda x: from_list(from_str, x))
         if self.filter_mapping is not None:
             result["filterMapping"] = from_union([lambda x: from_dict(lambda x: to_enum(ContentFilterMode, x), x), lambda x: to_enum(ContentFilterMode, x), from_none], self.filter_mapping)
         _put_optional(result, "isDefaultServer", self.is_default_server, from_bool)
-        if self.notifications is not None:
-            result["notifications"] = from_union([lambda x: from_list(from_str, x), from_none], self.notifications)
+        _put_optional(result, "notifications", self.notifications, lambda x: from_list(from_str, x))
         if self.oidc is not None:
             result["oidc"] = from_union([from_bool, lambda x: to_class(MCPServerAuthConfigRedirectPort, x), from_none], self.oidc)
         if self.safe_for_telemetry is not None:
             result["safeForTelemetry"] = from_union([from_bool, lambda x: to_class(MCPSafeForTelemetryFields, x), from_none], self.safe_for_telemetry)
         _put_optional(result, "slowConnectionThresholdMs", self.slow_connection_threshold_ms, from_int)
-        if self.source is not None:
-            result["source"] = from_union([lambda x: to_enum(McpServerSource, x), from_none], self.source)
+        _put_optional(result, "source", self.source, lambda x: to_enum(McpServerSource, x))
         _put_optional(result, "sourcePath", self.source_path, from_str)
         _put_optional(result, "sourcePlugin", self.source_plugin, from_str)
         _put_optional(result, "sourcePluginSpec", self.source_plugin_spec, from_bool)
         _put_optional(result, "sourcePluginVersion", self.source_plugin_version, from_str)
         _put_optional(result, "timeout", self.timeout, from_int)
-        if self.tools is not None:
-            result["tools"] = from_union([lambda x: from_list(from_str, x), from_none], self.tools)
-        if self.type is not None:
-            result["type"] = from_union([lambda x: to_enum(MCPDiscoveryServerConfigType, x), from_none], self.type)
+        _put_optional(result, "tools", self.tools, lambda x: from_list(from_str, x))
+        _put_optional(result, "type", self.type, lambda x: to_enum(MCPDiscoveryServerConfigType, x))
         _put_optional(result, "workspaceIndependent", self.workspace_independent, from_bool)
-        if self.headers is not None:
-            result["headers"] = from_union([lambda x: from_dict(from_str, x), from_none], self.headers)
+        _put_optional(result, "headers", self.headers, lambda x: from_dict(from_str, x))
         _put_optional(result, "headersRefreshTtlMs", self.headers_refresh_ttl_ms, from_int)
         _put_optional(result, "oauthClientId", self.oauth_client_id, from_str)
-        if self.oauth_grant_type is not None:
-            result["oauthGrantType"] = from_union([lambda x: to_enum(MCPGrantType, x), from_none], self.oauth_grant_type)
+        _put_optional(result, "oauthGrantType", self.oauth_grant_type, lambda x: to_enum(MCPGrantType, x))
         _put_optional(result, "oauthPublicClient", self.oauth_public_client, from_bool)
-        if self.oauth_scopes is not None:
-            result["oauthScopes"] = from_union([lambda x: from_list(from_str, x), from_none], self.oauth_scopes)
+        _put_optional(result, "oauthScopes", self.oauth_scopes, lambda x: from_list(from_str, x))
         _put_optional(result, "url", self.url, from_str)
         _put_optional(result, "serverInstance", self.server_instance, from_bool)
         return result
@@ -75213,56 +74160,43 @@ class MCPSerializableServerConfig:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.args is not None:
-            result["args"] = from_union([lambda x: from_list(from_str, x), from_none], self.args)
+        _put_optional(result, "args", self.args, lambda x: from_list(from_str, x))
         if self.auth is not None:
             result["auth"] = from_union([from_bool, lambda x: to_class(MCPServerAuthConfigRedirectPort, x), from_none], self.auth)
         _put_optional(result, "command", self.command, from_str)
-        if self.config_warnings is not None:
-            result["configWarnings"] = from_union([lambda x: from_list(from_str, x), from_none], self.config_warnings)
+        _put_optional(result, "configWarnings", self.config_warnings, lambda x: from_list(from_str, x))
         _put_optional(result, "cwd", self.cwd, from_str)
-        if self.defer_tools is not None:
-            result["deferTools"] = from_union([lambda x: to_enum(MCPServerConfigDeferTools, x), from_none], self.defer_tools)
+        _put_optional(result, "deferTools", self.defer_tools, lambda x: to_enum(MCPServerConfigDeferTools, x))
         _put_optional(result, "disableSecretMasking", self.disable_secret_masking, from_bool)
         _put_optional(result, "disableToolCache", self.disable_tool_cache, from_bool)
         _put_optional(result, "displayName", self.display_name, from_str)
-        if self.env is not None:
-            result["env"] = from_union([lambda x: from_dict(from_str, x), from_none], self.env)
-        if self.events is not None:
-            result["events"] = from_union([lambda x: from_list(from_str, x), from_none], self.events)
-        if self.exclude_tools is not None:
-            result["excludeTools"] = from_union([lambda x: from_list(from_str, x), from_none], self.exclude_tools)
+        _put_optional(result, "env", self.env, lambda x: from_dict(from_str, x))
+        _put_optional(result, "events", self.events, lambda x: from_list(from_str, x))
+        _put_optional(result, "excludeTools", self.exclude_tools, lambda x: from_list(from_str, x))
         if self.filter_mapping is not None:
             result["filterMapping"] = from_union([lambda x: from_dict(lambda x: to_enum(ContentFilterMode, x), x), lambda x: to_enum(ContentFilterMode, x), from_none], self.filter_mapping)
         _put_optional(result, "isDefaultServer", self.is_default_server, from_bool)
-        if self.notifications is not None:
-            result["notifications"] = from_union([lambda x: from_list(from_str, x), from_none], self.notifications)
+        _put_optional(result, "notifications", self.notifications, lambda x: from_list(from_str, x))
         if self.oidc is not None:
             result["oidc"] = from_union([from_bool, lambda x: to_class(MCPServerAuthConfigRedirectPort, x), from_none], self.oidc)
         if self.safe_for_telemetry is not None:
             result["safeForTelemetry"] = from_union([from_bool, lambda x: to_class(MCPSafeForTelemetryFields, x), from_none], self.safe_for_telemetry)
         _put_optional(result, "slowConnectionThresholdMs", self.slow_connection_threshold_ms, from_int)
-        if self.source is not None:
-            result["source"] = from_union([lambda x: to_enum(McpServerSource, x), from_none], self.source)
+        _put_optional(result, "source", self.source, lambda x: to_enum(McpServerSource, x))
         _put_optional(result, "sourcePath", self.source_path, from_str)
         _put_optional(result, "sourcePlugin", self.source_plugin, from_str)
         _put_optional(result, "sourcePluginSpec", self.source_plugin_spec, from_bool)
         _put_optional(result, "sourcePluginVersion", self.source_plugin_version, from_str)
         _put_optional(result, "timeout", self.timeout, from_int)
-        if self.tools is not None:
-            result["tools"] = from_union([lambda x: from_list(from_str, x), from_none], self.tools)
-        if self.type is not None:
-            result["type"] = from_union([lambda x: to_enum(MCPSerializableServerConfigType, x), from_none], self.type)
+        _put_optional(result, "tools", self.tools, lambda x: from_list(from_str, x))
+        _put_optional(result, "type", self.type, lambda x: to_enum(MCPSerializableServerConfigType, x))
         _put_optional(result, "workspaceIndependent", self.workspace_independent, from_bool)
-        if self.headers is not None:
-            result["headers"] = from_union([lambda x: from_dict(from_str, x), from_none], self.headers)
+        _put_optional(result, "headers", self.headers, lambda x: from_dict(from_str, x))
         _put_optional(result, "headersRefreshTtlMs", self.headers_refresh_ttl_ms, from_int)
         _put_optional(result, "oauthClientId", self.oauth_client_id, from_str)
-        if self.oauth_grant_type is not None:
-            result["oauthGrantType"] = from_union([lambda x: to_enum(MCPGrantType, x), from_none], self.oauth_grant_type)
+        _put_optional(result, "oauthGrantType", self.oauth_grant_type, lambda x: to_enum(MCPGrantType, x))
         _put_optional(result, "oauthPublicClient", self.oauth_public_client, from_bool)
-        if self.oauth_scopes is not None:
-            result["oauthScopes"] = from_union([lambda x: from_list(from_str, x), from_none], self.oauth_scopes)
+        _put_optional(result, "oauthScopes", self.oauth_scopes, lambda x: from_list(from_str, x))
         _put_optional(result, "url", self.url, from_str)
         return result
 
@@ -75370,36 +74304,29 @@ class MCPDiscoveryMemoryConfig:
         result: dict = {}
         result["serverInstance"] = from_bool(self.server_instance)
         result["type"] = to_enum(MCPDiscoveryMemoryConfigType, self.type)
-        if self.config_warnings is not None:
-            result["configWarnings"] = from_union([lambda x: from_list(from_str, x), from_none], self.config_warnings)
-        if self.defer_tools is not None:
-            result["deferTools"] = from_union([lambda x: to_enum(MCPServerConfigDeferTools, x), from_none], self.defer_tools)
+        _put_optional(result, "configWarnings", self.config_warnings, lambda x: from_list(from_str, x))
+        _put_optional(result, "deferTools", self.defer_tools, lambda x: to_enum(MCPServerConfigDeferTools, x))
         _put_optional(result, "disableSecretMasking", self.disable_secret_masking, from_bool)
         _put_optional(result, "disableToolCache", self.disable_tool_cache, from_bool)
         _put_optional(result, "displayName", self.display_name, from_str)
-        if self.events is not None:
-            result["events"] = from_union([lambda x: from_list(from_str, x), from_none], self.events)
-        if self.exclude_tools is not None:
-            result["excludeTools"] = from_union([lambda x: from_list(from_str, x), from_none], self.exclude_tools)
+        _put_optional(result, "events", self.events, lambda x: from_list(from_str, x))
+        _put_optional(result, "excludeTools", self.exclude_tools, lambda x: from_list(from_str, x))
         if self.filter_mapping is not None:
             result["filterMapping"] = from_union([lambda x: from_dict(lambda x: to_enum(ContentFilterMode, x), x), lambda x: to_enum(ContentFilterMode, x), from_none], self.filter_mapping)
         _put_optional(result, "isDefaultServer", self.is_default_server, from_bool)
-        if self.notifications is not None:
-            result["notifications"] = from_union([lambda x: from_list(from_str, x), from_none], self.notifications)
+        _put_optional(result, "notifications", self.notifications, lambda x: from_list(from_str, x))
         if self.oidc is not None:
             result["oidc"] = from_union([from_bool, lambda x: to_class(MCPServerAuthConfigRedirectPort, x), from_none], self.oidc)
         if self.safe_for_telemetry is not None:
             result["safeForTelemetry"] = from_union([from_bool, lambda x: to_class(MCPSafeForTelemetryFields, x), from_none], self.safe_for_telemetry)
         _put_optional(result, "slowConnectionThresholdMs", self.slow_connection_threshold_ms, from_int)
-        if self.source is not None:
-            result["source"] = from_union([lambda x: to_enum(McpServerSource, x), from_none], self.source)
+        _put_optional(result, "source", self.source, lambda x: to_enum(McpServerSource, x))
         _put_optional(result, "sourcePath", self.source_path, from_str)
         _put_optional(result, "sourcePlugin", self.source_plugin, from_str)
         _put_optional(result, "sourcePluginSpec", self.source_plugin_spec, from_bool)
         _put_optional(result, "sourcePluginVersion", self.source_plugin_version, from_str)
         _put_optional(result, "timeout", self.timeout, from_int)
-        if self.tools is not None:
-            result["tools"] = from_union([lambda x: from_list(from_str, x), from_none], self.tools)
+        _put_optional(result, "tools", self.tools, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -75542,47 +74469,36 @@ class MCPServerConfigHTTP:
         result["url"] = from_str(self.url)
         if self.auth is not None:
             result["auth"] = from_union([from_bool, lambda x: to_class(MCPServerAuthConfigRedirectPort, x), from_none], self.auth)
-        if self.config_warnings is not None:
-            result["configWarnings"] = from_union([lambda x: from_list(from_str, x), from_none], self.config_warnings)
-        if self.defer_tools is not None:
-            result["deferTools"] = from_union([lambda x: to_enum(MCPServerConfigDeferTools, x), from_none], self.defer_tools)
+        _put_optional(result, "configWarnings", self.config_warnings, lambda x: from_list(from_str, x))
+        _put_optional(result, "deferTools", self.defer_tools, lambda x: to_enum(MCPServerConfigDeferTools, x))
         _put_optional(result, "disableSecretMasking", self.disable_secret_masking, from_bool)
         _put_optional(result, "disableToolCache", self.disable_tool_cache, from_bool)
         _put_optional(result, "displayName", self.display_name, from_str)
-        if self.events is not None:
-            result["events"] = from_union([lambda x: from_list(from_str, x), from_none], self.events)
-        if self.exclude_tools is not None:
-            result["excludeTools"] = from_union([lambda x: from_list(from_str, x), from_none], self.exclude_tools)
+        _put_optional(result, "events", self.events, lambda x: from_list(from_str, x))
+        _put_optional(result, "excludeTools", self.exclude_tools, lambda x: from_list(from_str, x))
         if self.filter_mapping is not None:
             result["filterMapping"] = from_union([lambda x: from_dict(lambda x: to_enum(ContentFilterMode, x), x), lambda x: to_enum(ContentFilterMode, x), from_none], self.filter_mapping)
-        if self.headers is not None:
-            result["headers"] = from_union([lambda x: from_dict(from_str, x), from_none], self.headers)
+        _put_optional(result, "headers", self.headers, lambda x: from_dict(from_str, x))
         _put_optional(result, "headersRefreshTtlMs", self.headers_refresh_ttl_ms, from_int)
         _put_optional(result, "isDefaultServer", self.is_default_server, from_bool)
-        if self.notifications is not None:
-            result["notifications"] = from_union([lambda x: from_list(from_str, x), from_none], self.notifications)
+        _put_optional(result, "notifications", self.notifications, lambda x: from_list(from_str, x))
         _put_optional(result, "oauthClientId", self.oauth_client_id, from_str)
-        if self.oauth_grant_type is not None:
-            result["oauthGrantType"] = from_union([lambda x: to_enum(MCPGrantType, x), from_none], self.oauth_grant_type)
+        _put_optional(result, "oauthGrantType", self.oauth_grant_type, lambda x: to_enum(MCPGrantType, x))
         _put_optional(result, "oauthPublicClient", self.oauth_public_client, from_bool)
-        if self.oauth_scopes is not None:
-            result["oauthScopes"] = from_union([lambda x: from_list(from_str, x), from_none], self.oauth_scopes)
+        _put_optional(result, "oauthScopes", self.oauth_scopes, lambda x: from_list(from_str, x))
         if self.oidc is not None:
             result["oidc"] = from_union([from_bool, lambda x: to_class(MCPServerAuthConfigRedirectPort, x), from_none], self.oidc)
         if self.safe_for_telemetry is not None:
             result["safeForTelemetry"] = from_union([from_bool, lambda x: to_class(MCPSafeForTelemetryFields, x), from_none], self.safe_for_telemetry)
         _put_optional(result, "slowConnectionThresholdMs", self.slow_connection_threshold_ms, from_int)
-        if self.source is not None:
-            result["source"] = from_union([lambda x: to_enum(McpServerSource, x), from_none], self.source)
+        _put_optional(result, "source", self.source, lambda x: to_enum(McpServerSource, x))
         _put_optional(result, "sourcePath", self.source_path, from_str)
         _put_optional(result, "sourcePlugin", self.source_plugin, from_str)
         _put_optional(result, "sourcePluginSpec", self.source_plugin_spec, from_bool)
         _put_optional(result, "sourcePluginVersion", self.source_plugin_version, from_str)
         _put_optional(result, "timeout", self.timeout, from_int)
-        if self.tools is not None:
-            result["tools"] = from_union([lambda x: from_list(from_str, x), from_none], self.tools)
-        if self.type is not None:
-            result["type"] = from_union([lambda x: to_enum(MCPServerConfigHTTPType, x), from_none], self.type)
+        _put_optional(result, "tools", self.tools, lambda x: from_list(from_str, x))
+        _put_optional(result, "type", self.type, lambda x: to_enum(MCPServerConfigHTTPType, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -75716,45 +74632,35 @@ class MCPServerConfigStdio:
     def to_dict(self) -> dict:
         result: dict = {}
         result["command"] = from_str(self.command)
-        if self.args is not None:
-            result["args"] = from_union([lambda x: from_list(from_str, x), from_none], self.args)
+        _put_optional(result, "args", self.args, lambda x: from_list(from_str, x))
         if self.auth is not None:
             result["auth"] = from_union([from_bool, lambda x: to_class(MCPServerAuthConfigRedirectPort, x), from_none], self.auth)
-        if self.config_warnings is not None:
-            result["configWarnings"] = from_union([lambda x: from_list(from_str, x), from_none], self.config_warnings)
+        _put_optional(result, "configWarnings", self.config_warnings, lambda x: from_list(from_str, x))
         _put_optional(result, "cwd", self.cwd, from_str)
-        if self.defer_tools is not None:
-            result["deferTools"] = from_union([lambda x: to_enum(MCPServerConfigDeferTools, x), from_none], self.defer_tools)
+        _put_optional(result, "deferTools", self.defer_tools, lambda x: to_enum(MCPServerConfigDeferTools, x))
         _put_optional(result, "disableSecretMasking", self.disable_secret_masking, from_bool)
         _put_optional(result, "disableToolCache", self.disable_tool_cache, from_bool)
         _put_optional(result, "displayName", self.display_name, from_str)
-        if self.env is not None:
-            result["env"] = from_union([lambda x: from_dict(from_str, x), from_none], self.env)
-        if self.events is not None:
-            result["events"] = from_union([lambda x: from_list(from_str, x), from_none], self.events)
-        if self.exclude_tools is not None:
-            result["excludeTools"] = from_union([lambda x: from_list(from_str, x), from_none], self.exclude_tools)
+        _put_optional(result, "env", self.env, lambda x: from_dict(from_str, x))
+        _put_optional(result, "events", self.events, lambda x: from_list(from_str, x))
+        _put_optional(result, "excludeTools", self.exclude_tools, lambda x: from_list(from_str, x))
         if self.filter_mapping is not None:
             result["filterMapping"] = from_union([lambda x: from_dict(lambda x: to_enum(ContentFilterMode, x), x), lambda x: to_enum(ContentFilterMode, x), from_none], self.filter_mapping)
         _put_optional(result, "isDefaultServer", self.is_default_server, from_bool)
-        if self.notifications is not None:
-            result["notifications"] = from_union([lambda x: from_list(from_str, x), from_none], self.notifications)
+        _put_optional(result, "notifications", self.notifications, lambda x: from_list(from_str, x))
         if self.oidc is not None:
             result["oidc"] = from_union([from_bool, lambda x: to_class(MCPServerAuthConfigRedirectPort, x), from_none], self.oidc)
         if self.safe_for_telemetry is not None:
             result["safeForTelemetry"] = from_union([from_bool, lambda x: to_class(MCPSafeForTelemetryFields, x), from_none], self.safe_for_telemetry)
         _put_optional(result, "slowConnectionThresholdMs", self.slow_connection_threshold_ms, from_int)
-        if self.source is not None:
-            result["source"] = from_union([lambda x: to_enum(McpServerSource, x), from_none], self.source)
+        _put_optional(result, "source", self.source, lambda x: to_enum(McpServerSource, x))
         _put_optional(result, "sourcePath", self.source_path, from_str)
         _put_optional(result, "sourcePlugin", self.source_plugin, from_str)
         _put_optional(result, "sourcePluginSpec", self.source_plugin_spec, from_bool)
         _put_optional(result, "sourcePluginVersion", self.source_plugin_version, from_str)
         _put_optional(result, "timeout", self.timeout, from_int)
-        if self.tools is not None:
-            result["tools"] = from_union([lambda x: from_list(from_str, x), from_none], self.tools)
-        if self.type is not None:
-            result["type"] = from_union([lambda x: to_enum(MCPServerConfigStdioType, x), from_none], self.type)
+        _put_optional(result, "tools", self.tools, lambda x: from_list(from_str, x))
+        _put_optional(result, "type", self.type, lambda x: to_enum(MCPServerConfigStdioType, x))
         _put_optional(result, "workspaceIndependent", self.workspace_independent, from_bool)
         return result
 
@@ -75927,59 +74833,45 @@ class MCPStartServerConfig:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.args is not None:
-            result["args"] = from_union([lambda x: from_list(from_str, x), from_none], self.args)
+        _put_optional(result, "args", self.args, lambda x: from_list(from_str, x))
         if self.auth is not None:
             result["auth"] = from_union([from_bool, lambda x: to_class(MCPServerAuthConfigRedirectPort, x), from_none], self.auth)
         _put_optional(result, "command", self.command, from_str)
-        if self.config_warnings is not None:
-            result["configWarnings"] = from_union([lambda x: from_list(from_str, x), from_none], self.config_warnings)
+        _put_optional(result, "configWarnings", self.config_warnings, lambda x: from_list(from_str, x))
         _put_optional(result, "cwd", self.cwd, from_str)
-        if self.defer_tools is not None:
-            result["deferTools"] = from_union([lambda x: to_enum(MCPServerConfigDeferTools, x), from_none], self.defer_tools)
+        _put_optional(result, "deferTools", self.defer_tools, lambda x: to_enum(MCPServerConfigDeferTools, x))
         _put_optional(result, "disableSecretMasking", self.disable_secret_masking, from_bool)
         _put_optional(result, "disableToolCache", self.disable_tool_cache, from_bool)
         _put_optional(result, "displayName", self.display_name, from_str)
-        if self.env is not None:
-            result["env"] = from_union([lambda x: from_dict(from_str, x), from_none], self.env)
-        if self.events is not None:
-            result["events"] = from_union([lambda x: from_list(from_str, x), from_none], self.events)
-        if self.exclude_tools is not None:
-            result["excludeTools"] = from_union([lambda x: from_list(from_str, x), from_none], self.exclude_tools)
+        _put_optional(result, "env", self.env, lambda x: from_dict(from_str, x))
+        _put_optional(result, "events", self.events, lambda x: from_list(from_str, x))
+        _put_optional(result, "excludeTools", self.exclude_tools, lambda x: from_list(from_str, x))
         if self.filter_mapping is not None:
             result["filterMapping"] = from_union([lambda x: from_dict(lambda x: to_enum(ContentFilterMode, x), x), lambda x: to_enum(ContentFilterMode, x), from_none], self.filter_mapping)
         _put_optional(result, "isDefaultServer", self.is_default_server, from_bool)
-        if self.notifications is not None:
-            result["notifications"] = from_union([lambda x: from_list(from_str, x), from_none], self.notifications)
+        _put_optional(result, "notifications", self.notifications, lambda x: from_list(from_str, x))
         if self.oidc is not None:
             result["oidc"] = from_union([from_bool, lambda x: to_class(MCPServerAuthConfigRedirectPort, x), from_none], self.oidc)
         if self.safe_for_telemetry is not None:
             result["safeForTelemetry"] = from_union([from_bool, lambda x: to_class(MCPSafeForTelemetryFields, x), from_none], self.safe_for_telemetry)
         _put_optional(result, "slowConnectionThresholdMs", self.slow_connection_threshold_ms, from_int)
-        if self.source is not None:
-            result["source"] = from_union([lambda x: to_enum(McpServerSource, x), from_none], self.source)
+        _put_optional(result, "source", self.source, lambda x: to_enum(McpServerSource, x))
         _put_optional(result, "sourcePath", self.source_path, from_str)
         _put_optional(result, "sourcePlugin", self.source_plugin, from_str)
         _put_optional(result, "sourcePluginSpec", self.source_plugin_spec, from_bool)
         _put_optional(result, "sourcePluginVersion", self.source_plugin_version, from_str)
         _put_optional(result, "timeout", self.timeout, from_int)
-        if self.tools is not None:
-            result["tools"] = from_union([lambda x: from_list(from_str, x), from_none], self.tools)
-        if self.type is not None:
-            result["type"] = from_union([lambda x: to_enum(MCPStartServerConfigType, x), from_none], self.type)
+        _put_optional(result, "tools", self.tools, lambda x: from_list(from_str, x))
+        _put_optional(result, "type", self.type, lambda x: to_enum(MCPStartServerConfigType, x))
         _put_optional(result, "workspaceIndependent", self.workspace_independent, from_bool)
-        if self.headers is not None:
-            result["headers"] = from_union([lambda x: from_dict(from_str, x), from_none], self.headers)
+        _put_optional(result, "headers", self.headers, lambda x: from_dict(from_str, x))
         _put_optional(result, "headersRefreshTtlMs", self.headers_refresh_ttl_ms, from_int)
         _put_optional(result, "oauthClientId", self.oauth_client_id, from_str)
-        if self.oauth_grant_type is not None:
-            result["oauthGrantType"] = from_union([lambda x: to_enum(MCPGrantType, x), from_none], self.oauth_grant_type)
+        _put_optional(result, "oauthGrantType", self.oauth_grant_type, lambda x: to_enum(MCPGrantType, x))
         _put_optional(result, "oauthPublicClient", self.oauth_public_client, from_bool)
-        if self.oauth_scopes is not None:
-            result["oauthScopes"] = from_union([lambda x: from_list(from_str, x), from_none], self.oauth_scopes)
+        _put_optional(result, "oauthScopes", self.oauth_scopes, lambda x: from_list(from_str, x))
         _put_optional(result, "url", self.url, from_str)
-        if self.ide is not None:
-            result["ide"] = from_union([lambda x: to_class(MCPIDEConfig, x), from_none], self.ide)
+        _put_optional(result, "ide", self.ide, lambda x: to_class(MCPIDEConfig, x))
         _put_optional(result, "socketPath", self.socket_path, from_str)
         return result
 
@@ -76029,10 +74921,8 @@ class _MCPGitHubResolveInvocationRequest:
         result["integrationId"] = from_str(self.integration_id)
         result["userSettings"] = self.user_settings
         result["workingDirectory"] = from_str(self.working_directory)
-        if self.flags is not None:
-            result["flags"] = from_union([lambda x: to_class(_MCPGitHubInvocationToolOptions, x), from_none], self.flags)
-        if self.tool_filters is not None:
-            result["toolFilters"] = from_union([lambda x: to_class(_MCPShouldExcludeGitHubToolsRequest, x), from_none], self.tool_filters)
+        _put_optional(result, "flags", self.flags, lambda x: to_class(_MCPGitHubInvocationToolOptions, x))
+        _put_optional(result, "toolFilters", self.tool_filters, lambda x: to_class(_MCPShouldExcludeGitHubToolsRequest, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -76057,8 +74947,7 @@ class MCPToolUI:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "resourceUri", self.resource_uri, from_str)
-        if self.visibility is not None:
-            result["visibility"] = from_union([lambda x: from_list(lambda x: to_enum(MCPToolUIVisibility, x), x), from_none], self.visibility)
+        _put_optional(result, "visibility", self.visibility, lambda x: from_list(lambda x: to_enum(MCPToolUIVisibility, x), x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -76266,8 +75155,7 @@ class ToolsGetBuiltinDescriptorsRequest:
         _put_optional(result, "backgroundTaskNotificationsEnabled", self.background_task_notifications_enabled, from_bool)
         _put_optional(result, "includeAuthor", self.include_author, from_bool)
         _put_optional(result, "reduceUserIntervention", self.reduce_user_intervention, from_bool)
-        if self.shell_config is not None:
-            result["shellConfig"] = from_union([lambda x: to_class(ToolsShellDescriptorConfig, x), from_none], self.shell_config)
+        _put_optional(result, "shellConfig", self.shell_config, lambda x: to_class(ToolsShellDescriptorConfig, x))
         _put_optional(result, "shellSupportsPowerShell7Syntax", self.shell_supports_power_shell7_syntax, from_bool)
         _put_optional(result, "shellTimeoutMs", self.shell_timeout_ms, to_float)
         _put_optional(result, "skillEmbeddingEnabled", self.skill_embedding_enabled, from_bool)
@@ -76328,8 +75216,7 @@ class _WorkflowToolRunRequest:
         result: dict = {}
         result["args"] = self.args
         result["name"] = from_str(self.name)
-        if self.options is not None:
-            result["options"] = from_union([lambda x: to_class(_WorkflowToolRunOptions, x), from_none], self.options)
+        _put_optional(result, "options", self.options, lambda x: to_class(_WorkflowToolRunOptions, x))
         _put_optional(result, "toolCallId", self.tool_call_id, from_str)
         return result
 
@@ -76536,18 +75423,15 @@ class SessionOpenResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["status"] = to_enum(SessionsOpenStatus, self.status)
-        if self.metadata is not None:
-            result["metadata"] = from_union([lambda x: to_class(RemoteSessionMetadataValue, x), from_none], self.metadata)
+        _put_optional(result, "metadata", self.metadata, lambda x: to_class(RemoteSessionMetadataValue, x))
         if self.native_construction_plan is not None:
             result["nativeConstructionPlan"] = self.native_construction_plan
-        if self.progress is not None:
-            result["progress"] = from_union([lambda x: from_list(lambda x: to_class(SessionsOpenProgress, x), x), from_none], self.progress)
+        _put_optional(result, "progress", self.progress, lambda x: from_list(lambda x: to_class(SessionsOpenProgress, x), x))
         _put_optional(result, "remoteSessionId", self.remote_session_id, from_str)
         if self.session_api is not None:
             result["sessionApi"] = self.session_api
         _put_optional(result, "sessionId", self.session_id, from_str)
-        if self.startup_prompts is not None:
-            result["startupPrompts"] = from_union([lambda x: from_list(from_str, x), from_none], self.startup_prompts)
+        _put_optional(result, "startupPrompts", self.startup_prompts, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -76605,8 +75489,7 @@ class SessionsGetMetadataResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.session is not None:
-            result["session"] = from_union([lambda x: to_class(LocalSessionMetadataValue, x), from_none], self.session)
+        _put_optional(result, "session", self.session, lambda x: to_class(LocalSessionMetadataValue, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -76653,8 +75536,7 @@ class _MCPConfigMergeSourcesResult:
         result["odrServerNames"] = from_list(from_str, self.odr_server_names)
         result["userConfigErrors"] = from_list(lambda x: to_class(_MCPConfigSourceDiagnostic, x), self.user_config_errors)
         result["workspaceErrors"] = from_list(lambda x: to_class(_MCPConfigSourceDiagnostic, x), self.workspace_errors)
-        if self.plugin_config_errors is not None:
-            result["pluginConfigErrors"] = from_union([lambda x: from_list(from_str, x), from_none], self.plugin_config_errors)
+        _put_optional(result, "pluginConfigErrors", self.plugin_config_errors, lambda x: from_list(from_str, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -76857,12 +75739,10 @@ class SessionMetadataSnapshot:
         _put_optional(result, "clientName", self.client_name, from_str)
         _put_optional(result, "enableConfigDiscovery", self.enable_config_discovery, from_bool)
         _put_optional(result, "executionWorkingDirectory", self.execution_working_directory, from_str)
-        if self.indexed_search is not None:
-            result["indexedSearch"] = from_union([lambda x: to_enum(IndexedSearchState, x), from_none], self.indexed_search)
+        _put_optional(result, "indexedSearch", self.indexed_search, lambda x: to_enum(IndexedSearchState, x))
         _put_optional(result, "initialName", self.initial_name, from_str)
         _put_optional(result, "mcp3pEnabled", self.mcp3_p_enabled, from_bool)
-        if self.remote_metadata is not None:
-            result["remoteMetadata"] = from_union([lambda x: to_class(MetadataSnapshotRemoteMetadata, x), from_none], self.remote_metadata)
+        _put_optional(result, "remoteMetadata", self.remote_metadata, lambda x: to_class(MetadataSnapshotRemoteMetadata, x))
         _put_optional(result, "runtimeInstanceId", self.runtime_instance_id, from_str)
         _put_optional(result, "selectedModel", self.selected_model, from_str)
         result["sessionLimits"] = from_union([lambda x: to_class(SessionLimitsConfig, x), from_none], self.session_limits)
@@ -77048,8 +75928,7 @@ class AuthLoginStep:
         result["kind"] = to_enum(AuthLoginStepKind, self.kind)
         _put_optional(result, "url", self.url, from_str)
         _put_optional(result, "prompt", self.prompt, from_str)
-        if self.result is not None:
-            result["result"] = from_union([lambda x: to_class(AuthLoginResultDto, x), from_none], self.result)
+        _put_optional(result, "result", self.result, lambda x: to_class(AuthLoginResultDto, x))
         _put_optional(result, "message", self.message, from_str)
         _put_optional(result, "expiresIn", self.expires_in, from_int)
         _put_optional(result, "interval", self.interval, from_int)
@@ -77097,10 +75976,8 @@ class CanvasProviderCloseRequest:
         result["extensionId"] = from_str(self.extension_id)
         result["instanceId"] = from_str(self.instance_id)
         result["sessionId"] = from_str(self.session_id)
-        if self.host is not None:
-            result["host"] = from_union([lambda x: to_class(CanvasHostContext, x), from_none], self.host)
-        if self.session is not None:
-            result["session"] = from_union([lambda x: to_class(CanvasSessionContext, x), from_none], self.session)
+        _put_optional(result, "host", self.host, lambda x: to_class(CanvasHostContext, x))
+        _put_optional(result, "session", self.session, lambda x: to_class(CanvasSessionContext, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -77152,12 +76029,10 @@ class CanvasProviderInvokeActionRequest:
         result["extensionId"] = from_str(self.extension_id)
         result["instanceId"] = from_str(self.instance_id)
         result["sessionId"] = from_str(self.session_id)
-        if self.host is not None:
-            result["host"] = from_union([lambda x: to_class(CanvasHostContext, x), from_none], self.host)
+        _put_optional(result, "host", self.host, lambda x: to_class(CanvasHostContext, x))
         if self.input is not None:
             result["input"] = self.input
-        if self.session is not None:
-            result["session"] = from_union([lambda x: to_class(CanvasSessionContext, x), from_none], self.session)
+        _put_optional(result, "session", self.session, lambda x: to_class(CanvasSessionContext, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -77204,12 +76079,10 @@ class CanvasProviderOpenRequest:
         result["extensionId"] = from_str(self.extension_id)
         result["instanceId"] = from_str(self.instance_id)
         result["sessionId"] = from_str(self.session_id)
-        if self.host is not None:
-            result["host"] = from_union([lambda x: to_class(CanvasHostContext, x), from_none], self.host)
+        _put_optional(result, "host", self.host, lambda x: to_class(CanvasHostContext, x))
         if self.input is not None:
             result["input"] = self.input
-        if self.session is not None:
-            result["session"] = from_union([lambda x: to_class(CanvasSessionContext, x), from_none], self.session)
+        _put_optional(result, "session", self.session, lambda x: to_class(CanvasSessionContext, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -77368,12 +76241,9 @@ class HostConfiguration:
         result["resumeFactory"] = from_bool(self.resume_factory)
         result["sessionFactory"] = from_bool(self.session_factory)
         _put_optional(result, "allowCreatingNewSessions", self.allow_creating_new_sessions, from_bool)
-        if self.authentication is not None:
-            result["authentication"] = from_union([lambda x: to_class(HostAuthentication, x), from_none], self.authentication)
-        if self.github_environment is not None:
-            result["githubEnvironment"] = from_union([lambda x: to_class(HostGitHubEnvironmentOptions, x), from_none], self.github_environment)
-        if self.local_server is not None:
-            result["localServer"] = from_union([lambda x: to_class(HostLocalServerConfiguration, x), from_none], self.local_server)
+        _put_optional(result, "authentication", self.authentication, lambda x: to_class(HostAuthentication, x))
+        _put_optional(result, "githubEnvironment", self.github_environment, lambda x: to_class(HostGitHubEnvironmentOptions, x))
+        _put_optional(result, "localServer", self.local_server, lambda x: to_class(HostLocalServerConfiguration, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -77444,20 +76314,15 @@ class HostStartRequest:
         result: dict = {}
         result["hostId"] = from_str(self.host_id)
         _put_optional(result, "allowCreatingNewSessions", self.allow_creating_new_sessions, from_bool)
-        if self.authentication is not None:
-            result["authentication"] = from_union([lambda x: to_class(HostAuthentication, x), from_none], self.authentication)
+        _put_optional(result, "authentication", self.authentication, lambda x: to_class(HostAuthentication, x))
         _put_optional(result, "computeId", self.compute_id, from_str)
-        if self.github_environment is not None:
-            result["githubEnvironment"] = from_union([lambda x: to_class(HostGitHubEnvironmentOptions, x), from_none], self.github_environment)
-        if self.home_working_roots is not None:
-            result["homeWorkingRoots"] = from_union([lambda x: from_list(from_str, x), from_none], self.home_working_roots)
-        if self.local_server is not None:
-            result["localServer"] = from_union([lambda x: to_class(HostLocalServerOptions, x), from_none], self.local_server)
+        _put_optional(result, "githubEnvironment", self.github_environment, lambda x: to_class(HostGitHubEnvironmentOptions, x))
+        _put_optional(result, "homeWorkingRoots", self.home_working_roots, lambda x: from_list(from_str, x))
+        _put_optional(result, "localServer", self.local_server, lambda x: to_class(HostLocalServerOptions, x))
         _put_optional(result, "resumeFactory", self.resume_factory, from_bool)
         _put_optional(result, "sessionFactory", self.session_factory, from_bool)
         _put_optional(result, "workspace", self.workspace, from_str)
-        if self.workspaces is not None:
-            result["workspaces"] = from_union([lambda x: from_list(from_str, x), from_none], self.workspaces)
+        _put_optional(result, "workspaces", self.workspaces, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -77496,8 +76361,7 @@ class HostSessionCreateCallback:
         result["config"] = from_dict(lambda x: x, self.config)
         result["handoffId"] = from_str(self.handoff_id)
         result["hostId"] = from_str(self.host_id)
-        if self.authentication is not None:
-            result["authentication"] = from_union([lambda x: to_class(HostSessionAuthentication, x), from_none], self.authentication)
+        _put_optional(result, "authentication", self.authentication, lambda x: to_class(HostSessionAuthentication, x))
         _put_optional(result, "resume", self.resume, from_bool)
         return result
 
@@ -77537,8 +76401,7 @@ class HostSessionCreateRequest:
         result: dict = {}
         result["config"] = from_dict(lambda x: x, self.config)
         result["handoffId"] = from_str(self.handoff_id)
-        if self.authentication is not None:
-            result["authentication"] = from_union([lambda x: to_class(HostSessionAuthentication, x), from_none], self.authentication)
+        _put_optional(result, "authentication", self.authentication, lambda x: to_class(HostSessionAuthentication, x))
         _put_optional(result, "preferResident", self.prefer_resident, from_bool)
         _put_optional(result, "resume", self.resume, from_bool)
         return result
@@ -77622,12 +76485,9 @@ class SessionOpenMCPOptions:
         result: dict = {}
         _put_optional(result, "allowAllServerInstructions", self.allow_all_server_instructions, from_bool)
         _put_optional(result, "authClientIdMetadataUrl", self.auth_client_id_metadata_url, from_str)
-        if self.disabled_servers is not None:
-            result["disabledServers"] = from_union([lambda x: from_list(from_str, x), from_none], self.disabled_servers)
-        if self.env_value_mode is not None:
-            result["envValueMode"] = from_union([lambda x: to_enum(MCPSetEnvValueModeDetails, x), from_none], self.env_value_mode)
-        if self.managed_servers is not None:
-            result["managedServers"] = from_union([lambda x: from_dict(lambda x: to_class(ManagedMCPServerConfig, x), x), from_none], self.managed_servers)
+        _put_optional(result, "disabledServers", self.disabled_servers, lambda x: from_list(from_str, x))
+        _put_optional(result, "envValueMode", self.env_value_mode, lambda x: to_enum(MCPSetEnvValueModeDetails, x))
+        _put_optional(result, "managedServers", self.managed_servers, lambda x: from_dict(lambda x: to_class(ManagedMCPServerConfig, x), x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -77654,8 +76514,7 @@ class SessionUpdateMCPOptions:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "allowAllServerInstructions", self.allow_all_server_instructions, from_bool)
-        if self.env_value_mode is not None:
-            result["envValueMode"] = from_union([lambda x: to_enum(MCPSetEnvValueModeDetails, x), from_none], self.env_value_mode)
+        _put_optional(result, "envValueMode", self.env_value_mode, lambda x: to_enum(MCPSetEnvValueModeDetails, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -77773,18 +76632,14 @@ class QueueInsertMessage:
     def to_dict(self) -> dict:
         result: dict = {}
         result["prompt"] = from_str(self.prompt)
-        if self.agent_mode is not None:
-            result["agentMode"] = from_union([lambda x: to_enum(SendAgentMode, x), from_none], self.agent_mode)
-        if self.attachments is not None:
-            result["attachments"] = from_union([lambda x: from_list(lambda x: to_class(Attachment, x), x), from_none], self.attachments)
+        _put_optional(result, "agentMode", self.agent_mode, lambda x: to_enum(SendAgentMode, x))
+        _put_optional(result, "attachments", self.attachments, lambda x: from_list(lambda x: to_class(Attachment, x), x))
         _put_optional(result, "billable", self.billable, from_bool)
         _put_optional(result, "delivery", self.delivery, from_str)
         _put_optional(result, "displayPrompt", self.display_prompt, from_str)
-        if self.mode is not None:
-            result["mode"] = from_union([lambda x: to_enum(SendMode, x), from_none], self.mode)
+        _put_optional(result, "mode", self.mode, lambda x: to_enum(SendMode, x))
         _put_optional(result, "prepend", self.prepend, from_bool)
-        if self.request_headers is not None:
-            result["requestHeaders"] = from_union([lambda x: from_dict(from_str, x), from_none], self.request_headers)
+        _put_optional(result, "requestHeaders", self.request_headers, lambda x: from_dict(from_str, x))
         _put_optional(result, "requiredTool", self.required_tool, from_str)
         _put_optional(result, "source", self.source, from_str)
         _put_optional(result, "wait", self.wait, from_bool)
@@ -77977,22 +76832,17 @@ class SendRequest:
         result: dict = {}
         result["prompt"] = from_str(self.prompt)
         _put_optional(result, "agentAuthored", self.agent_authored, from_bool)
-        if self.agent_mode is not None:
-            result["agentMode"] = from_union([lambda x: to_enum(SendAgentMode, x), from_none], self.agent_mode)
-        if self.attachments is not None:
-            result["attachments"] = from_union([lambda x: from_list(lambda x: to_class(Attachment, x), x), from_none], self.attachments)
+        _put_optional(result, "agentMode", self.agent_mode, lambda x: to_enum(SendAgentMode, x))
+        _put_optional(result, "attachments", self.attachments, lambda x: from_list(lambda x: to_class(Attachment, x), x))
         _put_optional(result, "billable", self.billable, from_bool)
         _put_optional(result, "clientTurnId", self.client_turn_id, from_str)
         _put_optional(result, "displayPrompt", self.display_prompt, from_str)
         _put_optional(result, "maxToolTurns", self.max_tool_turns, from_int)
-        if self.mode is not None:
-            result["mode"] = from_union([lambda x: to_enum(SendMode, x), from_none], self.mode)
+        _put_optional(result, "mode", self.mode, lambda x: to_enum(SendMode, x))
         _put_optional(result, "prepend", self.prepend, from_bool)
-        if self.request_headers is not None:
-            result["requestHeaders"] = from_union([lambda x: from_dict(from_str, x), from_none], self.request_headers)
+        _put_optional(result, "requestHeaders", self.request_headers, lambda x: from_dict(from_str, x))
         _put_optional(result, "requiredTool", self.required_tool, from_str)
-        if self.response_format is not None:
-            result["responseFormat"] = from_union([lambda x: to_class(ResponseFormat, x), from_none], self.response_format)
+        _put_optional(result, "responseFormat", self.response_format, lambda x: to_class(ResponseFormat, x))
         _put_optional(result, "sendAdmissionId", self.send_admission_id, from_str)
         _put_optional(result, "source", self.source, from_str)
         _put_optional(result, "traceparent", self.traceparent, from_str)
@@ -78022,8 +76872,7 @@ class _SkillResourceDiscoverRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["host"] = to_class(_SkillResourceContext, self.host)
-        if self.plugin_directories is not None:
-            result["pluginDirectories"] = from_union([lambda x: from_list(from_str, x), from_none], self.plugin_directories)
+        _put_optional(result, "pluginDirectories", self.plugin_directories, lambda x: from_list(from_str, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -78296,10 +77145,8 @@ class MCPPromptsListResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["prompts"] = from_list(lambda x: to_class(MCPPrompt, x), self.prompts)
-        if self.meta is not None:
-            result["_meta"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.meta)
-        if self.additional_properties is not None:
-            result["additionalProperties"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.additional_properties)
+        _put_optional(result, "_meta", self.meta, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "additionalProperties", self.additional_properties, lambda x: from_dict(lambda x: x, x))
         _put_optional(result, "nextCursor", self.next_cursor, from_str)
         return result
 
@@ -78441,8 +77288,7 @@ class SkillsRemoveSourceOutcome:
     def to_dict(self) -> dict:
         result: dict = {}
         result["kind"] = to_enum(SkillsRemoveSourceOutcomeKind, self.kind)
-        if self.result is not None:
-            result["result"] = from_union([lambda x: to_class(SkillsRemoveSourceResult, x), from_none], self.result)
+        _put_optional(result, "result", self.result, lambda x: to_class(SkillsRemoveSourceResult, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -78478,8 +77324,7 @@ class WorkflowRunTerminal:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "error", self.error, from_str)
-        if self.failure is not None:
-            result["failure"] = from_union([lambda x: to_class(WorkflowRunFailure, x), from_none], self.failure)
+        _put_optional(result, "failure", self.failure, lambda x: to_class(WorkflowRunFailure, x))
         result["pauseInfo"] = from_union([lambda x: to_class(PauseInfoClass, x), from_none], self.pause_info)
         _put_optional(result, "reason", self.reason, from_str)
         _put_optional(result, "resultPreview", self.result_preview, from_str)
@@ -78538,10 +77383,8 @@ class WorkflowRunResult:
         result["status"] = to_enum(WorkflowRunStatus, self.status)
         _put_optional(result, "attempt", self.attempt, from_int)
         _put_optional(result, "error", self.error, from_str)
-        if self.failure is not None:
-            result["failure"] = from_union([lambda x: to_class(WorkflowRunFailure, x), from_none], self.failure)
-        if self.pause_info is not None:
-            result["pauseInfo"] = from_union([lambda x: to_class(WorkflowPauseInfo, x), from_none], self.pause_info)
+        _put_optional(result, "failure", self.failure, lambda x: to_class(WorkflowRunFailure, x))
+        _put_optional(result, "pauseInfo", self.pause_info, lambda x: to_class(WorkflowPauseInfo, x))
         _put_optional(result, "reason", self.reason, from_str)
         if self.result is not None:
             result["result"] = self.result
@@ -78636,13 +77479,10 @@ class CatalogSearchRequest:
         result: dict = {}
         result["contract"] = to_class(CatalogClientContract, self.contract)
         result["query"] = from_str(self.query)
-        if self.categories is not None:
-            result["categories"] = from_union([lambda x: from_list(from_str, x), from_none], self.categories)
-        if self.kinds is not None:
-            result["kinds"] = from_union([lambda x: from_list(lambda x: to_enum(CatalogCandidateKind, x), x), from_none], self.kinds)
+        _put_optional(result, "categories", self.categories, lambda x: from_list(from_str, x))
+        _put_optional(result, "kinds", self.kinds, lambda x: from_list(lambda x: to_enum(CatalogCandidateKind, x), x))
         _put_optional(result, "limit", self.limit, from_int)
-        if self.page is not None:
-            result["page"] = from_union([lambda x: to_class(CatalogSearchPage, x), from_none], self.page)
+        _put_optional(result, "page", self.page, lambda x: to_class(CatalogSearchPage, x))
         _put_optional(result, "policySessionId", self.policy_session_id, from_str)
         return result
 
@@ -78766,22 +77606,14 @@ class MCPInstallationReview:
         result["policy"] = to_class(MCPPlanPolicyResult, self.policy)
         result["provenance"] = to_class(MCPPlanProvenance, self.provenance)
         result["target"] = to_class(MCPPlanTargetClass, self.target)
-        if self.catalogue is not None:
-            result["catalogue"] = from_union([lambda x: to_class(InstallationCatalogueIdentity, x), from_none], self.catalogue)
-        if self.catalogue_trust is not None:
-            result["catalogueTrust"] = from_union([lambda x: (x).to_dict(), from_none], self.catalogue_trust)
-        if self.configuration_change is not None:
-            result["configurationChange"] = from_union([lambda x: to_class(MCPPlanConfigurationChange, x), from_none], self.configuration_change)
-        if self.effective_configuration is not None:
-            result["effectiveConfiguration"] = from_union([lambda x: to_class(MCPInstallationRemoteConfiguration, x), from_none], self.effective_configuration)
-        if self.inputs is not None:
-            result["inputs"] = from_union([lambda x: from_list(lambda x: to_class(MCPInstallationInput, x), x), from_none], self.inputs)
-        if self.secret_storage is not None:
-            result["secretStorage"] = from_union([lambda x: to_enum(MCPInstallationSecretStorage, x), from_none], self.secret_storage)
-        if self.selected_choice is not None:
-            result["selectedChoice"] = from_union([lambda x: (x).to_dict(), from_none], self.selected_choice)
-        if self.supplied_secrets is not None:
-            result["suppliedSecrets"] = from_union([lambda x: from_list(from_str, x), from_none], self.supplied_secrets)
+        _put_optional(result, "catalogue", self.catalogue, lambda x: to_class(InstallationCatalogueIdentity, x))
+        _put_optional(result, "catalogueTrust", self.catalogue_trust, lambda x: (x).to_dict())
+        _put_optional(result, "configurationChange", self.configuration_change, lambda x: to_class(MCPPlanConfigurationChange, x))
+        _put_optional(result, "effectiveConfiguration", self.effective_configuration, lambda x: to_class(MCPInstallationRemoteConfiguration, x))
+        _put_optional(result, "inputs", self.inputs, lambda x: from_list(lambda x: to_class(MCPInstallationInput, x), x))
+        _put_optional(result, "secretStorage", self.secret_storage, lambda x: to_enum(MCPInstallationSecretStorage, x))
+        _put_optional(result, "selectedChoice", self.selected_choice, lambda x: (x).to_dict())
+        _put_optional(result, "suppliedSecrets", self.supplied_secrets, lambda x: from_list(from_str, x))
         _put_optional(result, "installationId", self.installation_id, from_str)
         _put_optional(result, "ownedSecretCount", self.owned_secret_count, from_int)
         _put_optional(result, "preservesSharedAuthentication", self.preserves_shared_authentication, from_bool)
@@ -78842,10 +77674,8 @@ class MCPSourceRef:
         result["editability"] = from_str(self.editability)
         result["id"] = from_str(self.id)
         result["kind"] = from_str(self.kind)
-        if self.file is not None:
-            result["file"] = from_union([lambda x: to_class(MCPSourceFile, x), from_none], self.file)
-        if self.plugin is not None:
-            result["plugin"] = from_union([lambda x: to_class(MCPSourcePlugin, x), from_none], self.plugin)
+        _put_optional(result, "file", self.file, lambda x: to_class(MCPSourceFile, x))
+        _put_optional(result, "plugin", self.plugin, lambda x: to_class(MCPSourcePlugin, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -78879,8 +77709,7 @@ class MCPDiscoverPluginServersRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["installedPlugins"] = from_list(lambda x: to_class(InstalledPlugin, x), self.installed_plugins)
-        if self.builtin_plugin_names is not None:
-            result["builtinPluginNames"] = from_union([lambda x: from_list(from_str, x), from_none], self.builtin_plugin_names)
+        _put_optional(result, "builtinPluginNames", self.builtin_plugin_names, lambda x: from_list(from_str, x))
         _put_optional(result, "configDir", self.config_dir, from_str)
         _put_optional(result, "homeDirectory", self.home_directory, from_str)
         return result
@@ -78940,8 +77769,7 @@ class SessionOpenPluginOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.installed is not None:
-            result["installed"] = from_union([lambda x: from_list(lambda x: to_class(InstalledPlugin, x), x), from_none], self.installed)
+        _put_optional(result, "installed", self.installed, lambda x: from_list(lambda x: to_class(InstalledPlugin, x), x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -79002,12 +77830,9 @@ class UIPluginActivationPolicy:
         result["explicitPlugins"] = from_list(lambda x: to_class(InstalledPlugin, x), self.explicit_plugins)
         result["includeAmbient"] = from_bool(self.include_ambient)
         result["trust"] = to_class(UIPluginTrustContext, self.trust)
-        if self.ambient_plugins is not None:
-            result["ambientPlugins"] = from_union([lambda x: from_list(lambda x: to_class(InstalledPlugin, x), x), from_none], self.ambient_plugins)
-        if self.base_enabled_plugins is not None:
-            result["baseEnabledPlugins"] = from_union([lambda x: from_dict(from_bool, x), from_none], self.base_enabled_plugins)
-        if self.default_enabled_plugins is not None:
-            result["defaultEnabledPlugins"] = from_union([lambda x: from_dict(from_bool, x), from_none], self.default_enabled_plugins)
+        _put_optional(result, "ambientPlugins", self.ambient_plugins, lambda x: from_list(lambda x: to_class(InstalledPlugin, x), x))
+        _put_optional(result, "baseEnabledPlugins", self.base_enabled_plugins, lambda x: from_dict(from_bool, x))
+        _put_optional(result, "defaultEnabledPlugins", self.default_enabled_plugins, lambda x: from_dict(from_bool, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -79056,10 +77881,8 @@ class PluginInstallResult:
         result["skillsInstalled"] = from_int(self.skills_installed)
         _put_optional(result, "deprecationWarning", self.deprecation_warning, from_str)
         _put_optional(result, "postInstallMessage", self.post_install_message, from_str)
-        if self.staging_mode is not None:
-            result["stagingMode"] = from_union([lambda x: to_enum(PluginInstallStagingMode, x), from_none], self.staging_mode)
-        if self.warnings is not None:
-            result["warnings"] = from_union([lambda x: from_list(from_str, x), from_none], self.warnings)
+        _put_optional(result, "stagingMode", self.staging_mode, lambda x: to_enum(PluginInstallStagingMode, x))
+        _put_optional(result, "warnings", self.warnings, lambda x: from_list(from_str, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -79111,8 +77934,7 @@ class PluginListResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["plugins"] = from_list(lambda x: to_class(InstalledPluginInfo, x), self.plugins)
-        if self.warnings is not None:
-            result["warnings"] = from_union([lambda x: from_list(from_str, x), from_none], self.warnings)
+        _put_optional(result, "warnings", self.warnings, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -79338,8 +78160,7 @@ class MCPServerList:
     def to_dict(self) -> dict:
         result: dict = {}
         result["servers"] = from_list(lambda x: to_class(MCPServer, x), self.servers)
-        if self.host is not None:
-            result["host"] = from_union([lambda x: to_class(MCPHostState, x), from_none], self.host)
+        _put_optional(result, "host", self.host, lambda x: to_class(MCPHostState, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -79449,8 +78270,7 @@ class PluginInstallationReview:
         result["target"] = to_class(PluginInstallationLocation, self.target)
         result["totalBytes"] = from_int(self.total_bytes)
         _put_optional(result, "description", self.description, from_str)
-        if self.mcp_servers is not None:
-            result["mcpServers"] = from_union([lambda x: from_list(lambda x: to_class(PluginInstallationMCPServerReview, x), x), from_none], self.mcp_servers)
+        _put_optional(result, "mcpServers", self.mcp_servers, lambda x: from_list(lambda x: to_class(PluginInstallationMCPServerReview, x), x))
         _put_optional(result, "version", self.version, from_str)
         return result
 
@@ -79562,8 +78382,7 @@ class SessionUpdatePluginOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.installed is not None:
-            result["installed"] = from_union([lambda x: from_list(lambda x: to_class(SessionInstalledPlugin, x), x), from_none], self.installed)
+        _put_optional(result, "installed", self.installed, lambda x: from_list(lambda x: to_class(SessionInstalledPlugin, x), x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -79711,25 +78530,20 @@ class SkillsLoadRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["cwd"] = from_str(self.cwd)
-        if self.additional_plugins is not None:
-            result["additionalPlugins"] = from_union([lambda x: from_list(lambda x: to_class(InstalledPlugin, x), x), from_none], self.additional_plugins)
+        _put_optional(result, "additionalPlugins", self.additional_plugins, lambda x: from_list(lambda x: to_class(InstalledPlugin, x), x))
         _put_optional(result, "blockUserAndWorkspaceSkills", self.block_user_and_workspace_skills, from_bool)
         _put_optional(result, "builtinDirectory", self.builtin_directory, from_str)
         _put_optional(result, "checkOnly", self.check_only, from_bool)
         _put_optional(result, "checkSources", self.check_sources, from_bool)
         _put_optional(result, "configDir", self.config_dir, from_str)
         _put_optional(result, "enableConfigDiscovery", self.enable_config_discovery, from_bool)
-        if self.enabled_plugins is not None:
-            result["enabledPlugins"] = from_union([lambda x: from_dict(from_bool, x), from_none], self.enabled_plugins)
+        _put_optional(result, "enabledPlugins", self.enabled_plugins, lambda x: from_dict(from_bool, x))
         _put_optional(result, "enableSkills", self.enable_skills, from_bool)
         _put_optional(result, "environmentSkillDirectories", self.environment_skill_directories, from_str)
         _put_optional(result, "homeDirectory", self.home_directory, from_str)
-        if self.ignored_skill_locations is not None:
-            result["ignoredSkillLocations"] = from_union([lambda x: from_list(from_str, x), from_none], self.ignored_skill_locations)
-        if self.inputs is not None:
-            result["inputs"] = from_union([lambda x: to_class(SkillScanInputs, x), from_none], self.inputs)
-        if self.team_default_enabled_plugins is not None:
-            result["teamDefaultEnabledPlugins"] = from_union([lambda x: from_dict(from_bool, x), from_none], self.team_default_enabled_plugins)
+        _put_optional(result, "ignoredSkillLocations", self.ignored_skill_locations, lambda x: from_list(from_str, x))
+        _put_optional(result, "inputs", self.inputs, lambda x: to_class(SkillScanInputs, x))
+        _put_optional(result, "teamDefaultEnabledPlugins", self.team_default_enabled_plugins, lambda x: from_dict(from_bool, x))
         _put_optional(result, "useCache", self.use_cache, from_bool)
         return result
 
@@ -79777,20 +78591,13 @@ class ManagedSettingsMeta:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.auto_tier is not None:
-            result["autoTier"] = from_union([lambda x: to_class(ManagedSettingMeta, x), from_none], self.auto_tier)
-        if self.communication is not None:
-            result["communication"] = from_union([lambda x: to_class(ManagedSettingMeta, x), from_none], self.communication)
-        if self.context_tier is not None:
-            result["contextTier"] = from_union([lambda x: to_class(ManagedSettingMeta, x), from_none], self.context_tier)
-        if self.effort_level is not None:
-            result["effortLevel"] = from_union([lambda x: to_class(ManagedSettingMeta, x), from_none], self.effort_level)
-        if self.fusion_tier is not None:
-            result["fusionTier"] = from_union([lambda x: to_class(ManagedSettingMeta, x), from_none], self.fusion_tier)
-        if self.model is not None:
-            result["model"] = from_union([lambda x: to_class(ManagedSettingMeta, x), from_none], self.model)
-        if self.model_default_mode is not None:
-            result["modelDefaultMode"] = from_union([lambda x: to_class(ManagedSettingMeta, x), from_none], self.model_default_mode)
+        _put_optional(result, "autoTier", self.auto_tier, lambda x: to_class(ManagedSettingMeta, x))
+        _put_optional(result, "communication", self.communication, lambda x: to_class(ManagedSettingMeta, x))
+        _put_optional(result, "contextTier", self.context_tier, lambda x: to_class(ManagedSettingMeta, x))
+        _put_optional(result, "effortLevel", self.effort_level, lambda x: to_class(ManagedSettingMeta, x))
+        _put_optional(result, "fusionTier", self.fusion_tier, lambda x: to_class(ManagedSettingMeta, x))
+        _put_optional(result, "model", self.model, lambda x: to_class(ManagedSettingMeta, x))
+        _put_optional(result, "modelDefaultMode", self.model_default_mode, lambda x: to_class(ManagedSettingMeta, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -79873,10 +78680,8 @@ class DebugCollectLogsRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["destination"] = to_class(DebugCollectLogsDestination, self.destination)
-        if self.additional_entries is not None:
-            result["additionalEntries"] = from_union([lambda x: from_list(lambda x: to_class(DebugCollectLogsEntry, x), x), from_none], self.additional_entries)
-        if self.include is not None:
-            result["include"] = from_union([lambda x: to_class(DebugCollectLogsInclude, x), from_none], self.include)
+        _put_optional(result, "additionalEntries", self.additional_entries, lambda x: from_list(lambda x: to_class(DebugCollectLogsEntry, x), x))
+        _put_optional(result, "include", self.include, lambda x: to_class(DebugCollectLogsInclude, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -79920,14 +78725,10 @@ class _DebugCollectLogsForHostRequest:
         result: dict = {}
         result["destination"] = to_class(DebugCollectLogsDestination, self.destination)
         result["sessionId"] = from_str(self.session_id)
-        if self.additional_entries is not None:
-            result["additionalEntries"] = from_union([lambda x: from_list(lambda x: to_class(DebugCollectLogsEntry, x), x), from_none], self.additional_entries)
-        if self.additional_environments is not None:
-            result["additionalEnvironments"] = from_union([lambda x: from_list(lambda x: from_dict(from_str, x), x), from_none], self.additional_environments)
-        if self.environment is not None:
-            result["environment"] = from_union([lambda x: from_dict(from_str, x), from_none], self.environment)
-        if self.include is not None:
-            result["include"] = from_union([lambda x: to_class(DebugCollectLogsInclude, x), from_none], self.include)
+        _put_optional(result, "additionalEntries", self.additional_entries, lambda x: from_list(lambda x: to_class(DebugCollectLogsEntry, x), x))
+        _put_optional(result, "additionalEnvironments", self.additional_environments, lambda x: from_list(lambda x: from_dict(from_str, x), x))
+        _put_optional(result, "environment", self.environment, lambda x: from_dict(from_str, x))
+        _put_optional(result, "include", self.include, lambda x: to_class(DebugCollectLogsInclude, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -79970,8 +78771,7 @@ class SessionFSReaddirWithTypesResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["entries"] = from_list(lambda x: to_class(SessionFSReaddirWithTypesEntry, x), self.entries)
-        if self.error is not None:
-            result["error"] = from_union([lambda x: to_class(SessionFSError, x), from_none], self.error)
+        _put_optional(result, "error", self.error, lambda x: to_class(SessionFSError, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -80018,10 +78818,8 @@ class SessionUpdatePolicyOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.additional_content_exclusion_policies is not None:
-            result["additionalContentExclusionPolicies"] = from_union([lambda x: from_list(lambda x: to_class(OptionsUpdateAdditionalContentExclusionPolicy, x), x), from_none], self.additional_content_exclusion_policies)
-        if self.excluded_managed_settings is not None:
-            result["excludedManagedSettings"] = from_union([lambda x: from_list(from_str, x), from_none], self.excluded_managed_settings)
+        _put_optional(result, "additionalContentExclusionPolicies", self.additional_content_exclusion_policies, lambda x: from_list(lambda x: to_class(OptionsUpdateAdditionalContentExclusionPolicy, x), x))
+        _put_optional(result, "excludedManagedSettings", self.excluded_managed_settings, lambda x: from_list(from_str, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -80048,8 +78846,7 @@ class _SandboxOwnedOperation:
     def to_dict(self) -> dict:
         result: dict = {}
         result["method"] = to_enum(_SandboxOwnedOperationMethod, self.method)
-        if self.params is not None:
-            result["params"] = from_union([lambda x: to_class(SandboxOwnedOperationParams, x), from_none], self.params)
+        _put_optional(result, "params", self.params, lambda x: to_class(SandboxOwnedOperationParams, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -80119,10 +78916,8 @@ class DiscoveredExtension:
         result["name"] = from_str(self.name)
         result["path"] = from_str(self.path)
         result["source"] = to_enum(DiscoveredExtensionSource, self.source)
-        if self.declared_canvases is not None:
-            result["declaredCanvases"] = from_union([lambda x: from_list(lambda x: to_class(DiscoveredExtensionCanvas, x), x), from_none], self.declared_canvases)
-        if self.plugin is not None:
-            result["plugin"] = from_union([lambda x: to_class(DiscoveredExtensionPlugin, x), from_none], self.plugin)
+        _put_optional(result, "declaredCanvases", self.declared_canvases, lambda x: from_list(lambda x: to_class(DiscoveredExtensionCanvas, x), x))
+        _put_optional(result, "plugin", self.plugin, lambda x: to_class(DiscoveredExtensionPlugin, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -80158,8 +78953,7 @@ class UIHandlePendingExitPlanModeRequest:
         result: dict = {}
         result["requestId"] = from_str(self.request_id)
         result["response"] = to_class(UIExitPlanModeResponse, self.response)
-        if self.decision_context is not None:
-            result["decisionContext"] = from_union([lambda x: to_class(PermissionDecisionContext, x), from_none], self.decision_context)
+        _put_optional(result, "decisionContext", self.decision_context, lambda x: to_class(PermissionDecisionContext, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -80219,8 +79013,7 @@ class _LocalSessionCapabilities:
         result["entitlements"] = to_class(SessionEntitlements, self.entitlements)
         result["snapshots"] = from_dict(lambda x: to_class(CopilotQuotaSnapshot, x), self.snapshots)
         result["ui"] = to_class(_LocalSessionUICapabilities, self.ui)
-        if self.provider_quotas is not None:
-            result["providerQuotas"] = from_union([lambda x: from_list(lambda x: to_class(_ProviderQuotaState, x), x), from_none], self.provider_quotas)
+        _put_optional(result, "providerQuotas", self.provider_quotas, lambda x: from_list(lambda x: to_class(_ProviderQuotaState, x), x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -80255,8 +79048,7 @@ class _SessionCapabilitiesGetLocalResult:
         result["entitlements"] = to_class(SessionEntitlements, self.entitlements)
         result["snapshots"] = from_dict(lambda x: to_class(CopilotQuotaSnapshot, x), self.snapshots)
         result["ui"] = to_class(_LocalSessionUICapabilities, self.ui)
-        if self.provider_quotas is not None:
-            result["providerQuotas"] = from_union([lambda x: from_list(lambda x: to_class(_ProviderQuotaState, x), x), from_none], self.provider_quotas)
+        _put_optional(result, "providerQuotas", self.provider_quotas, lambda x: from_list(lambda x: to_class(_ProviderQuotaState, x), x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -80295,10 +79087,8 @@ class SandboxSettingsLoadResult:
         result["resolved"] = self.resolved
         result["settingsPath"] = from_str(self.settings_path)
         result["stored"] = self.stored
-        if self.authored_filesystem is not None:
-            result["authoredFilesystem"] = from_union([lambda x: to_class(SandboxAuthoredFilesystem, x), from_none], self.authored_filesystem)
-        if self.execution_target is not None:
-            result["executionTarget"] = from_union([lambda x: to_enum(SandboxExecutionTarget, x), from_none], self.execution_target)
+        _put_optional(result, "authoredFilesystem", self.authored_filesystem, lambda x: to_class(SandboxAuthoredFilesystem, x))
+        _put_optional(result, "executionTarget", self.execution_target, lambda x: to_enum(SandboxExecutionTarget, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -80334,14 +79124,10 @@ class SandboxConfigUserPolicy:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.capabilities is not None:
-            result["capabilities"] = from_union([lambda x: from_list(from_str, x), from_none], self.capabilities)
-        if self.filesystem is not None:
-            result["filesystem"] = from_union([lambda x: to_class(SandboxConfigUserPolicyFilesystem, x), from_none], self.filesystem)
-        if self.network is not None:
-            result["network"] = from_union([lambda x: to_class(SandboxConfigUserPolicyNetwork, x), from_none], self.network)
-        if self.seatbelt is not None:
-            result["seatbelt"] = from_union([lambda x: to_class(SandboxConfigUserPolicySeatbelt, x), from_none], self.seatbelt)
+        _put_optional(result, "capabilities", self.capabilities, lambda x: from_list(from_str, x))
+        _put_optional(result, "filesystem", self.filesystem, lambda x: to_class(SandboxConfigUserPolicyFilesystem, x))
+        _put_optional(result, "network", self.network, lambda x: to_class(SandboxConfigUserPolicyNetwork, x))
+        _put_optional(result, "seatbelt", self.seatbelt, lambda x: to_class(SandboxConfigUserPolicySeatbelt, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -80365,8 +79151,7 @@ class SessionFSSqliteTransactionResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["results"] = from_list(lambda x: to_class(SessionFSSqliteQueryResult, x), self.results)
-        if self.error is not None:
-            result["error"] = from_union([lambda x: to_class(SessionFSSqliteTransactionError, x), from_none], self.error)
+        _put_optional(result, "error", self.error, lambda x: to_class(SessionFSSqliteTransactionError, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -80408,13 +79193,10 @@ class SessionOpenPolicyOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.additional_content_exclusion_policies is not None:
-            result["additionalContentExclusionPolicies"] = from_union([lambda x: from_list(lambda x: to_class(SessionOpenOptionsAdditionalContentExclusionPolicy, x), x), from_none], self.additional_content_exclusion_policies)
+        _put_optional(result, "additionalContentExclusionPolicies", self.additional_content_exclusion_policies, lambda x: from_list(lambda x: to_class(SessionOpenOptionsAdditionalContentExclusionPolicy, x), x))
         _put_optional(result, "enforceManagedModelDefaults", self.enforce_managed_model_defaults, from_bool)
-        if self.excluded_managed_settings is not None:
-            result["excludedManagedSettings"] = from_union([lambda x: from_list(from_str, x), from_none], self.excluded_managed_settings)
-        if self.managed_settings is not None:
-            result["managedSettings"] = from_union([lambda x: to_class(SessionManagedSettings, x), from_none], self.managed_settings)
+        _put_optional(result, "excludedManagedSettings", self.excluded_managed_settings, lambda x: from_list(from_str, x))
+        _put_optional(result, "managedSettings", self.managed_settings, lambda x: to_class(SessionManagedSettings, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -80454,16 +79236,12 @@ class SessionOpenToolOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.available_tools is not None:
-            result["availableTools"] = from_union([lambda x: from_list(from_str, x), from_none], self.available_tools)
-        if self.excluded_tools is not None:
-            result["excludedTools"] = from_union([lambda x: from_list(from_str, x), from_none], self.excluded_tools)
+        _put_optional(result, "availableTools", self.available_tools, lambda x: from_list(from_str, x))
+        _put_optional(result, "excludedTools", self.excluded_tools, lambda x: from_list(from_str, x))
         _put_optional(result, "logInteractiveShells", self.log_interactive_shells, from_bool)
         _put_optional(result, "maxInlineBinaryBytes", self.max_inline_binary_bytes, from_int)
-        if self.shell is not None:
-            result["shell"] = from_union([lambda x: to_class(ShellOptions, x), from_none], self.shell)
-        if self.shell_process_flags is not None:
-            result["shellProcessFlags"] = from_union([lambda x: from_list(from_str, x), from_none], self.shell_process_flags)
+        _put_optional(result, "shell", self.shell, lambda x: to_class(ShellOptions, x))
+        _put_optional(result, "shellProcessFlags", self.shell_process_flags, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -80529,23 +79307,16 @@ class SessionUpdateToolOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.available_tools is not None:
-            result["availableTools"] = from_union([lambda x: from_list(from_str, x), from_none], self.available_tools)
-        if self.excluded_tools is not None:
-            result["excludedTools"] = from_union([lambda x: from_list(from_str, x), from_none], self.excluded_tools)
-        if self.filter_precedence is not None:
-            result["filterPrecedence"] = from_union([lambda x: to_enum(OptionsUpdateToolFilterPrecedence, x), from_none], self.filter_precedence)
-        if self.image_generation is not None:
-            result["imageGeneration"] = from_union([lambda x: to_class(ProtocolImageGenerationOptions, x), from_none], self.image_generation)
+        _put_optional(result, "availableTools", self.available_tools, lambda x: from_list(from_str, x))
+        _put_optional(result, "excludedTools", self.excluded_tools, lambda x: from_list(from_str, x))
+        _put_optional(result, "filterPrecedence", self.filter_precedence, lambda x: to_enum(OptionsUpdateToolFilterPrecedence, x))
+        _put_optional(result, "imageGeneration", self.image_generation, lambda x: to_class(ProtocolImageGenerationOptions, x))
         _put_optional(result, "logInteractiveShells", self.log_interactive_shells, from_bool)
         _put_optional(result, "manageScheduleEnabled", self.manage_schedule_enabled, from_bool)
         _put_optional(result, "maxInlineBinaryBytes", self.max_inline_binary_bytes, from_int)
-        if self.programmatic_tool_calling is not None:
-            result["programmaticToolCalling"] = from_union([lambda x: to_class(ProtocolProgrammaticToolCallingOptions, x), from_none], self.programmatic_tool_calling)
-        if self.shell is not None:
-            result["shell"] = from_union([lambda x: to_class(ShellOptions, x), from_none], self.shell)
-        if self.shell_process_flags is not None:
-            result["shellProcessFlags"] = from_union([lambda x: from_list(from_str, x), from_none], self.shell_process_flags)
+        _put_optional(result, "programmaticToolCalling", self.programmatic_tool_calling, lambda x: to_class(ProtocolProgrammaticToolCallingOptions, x))
+        _put_optional(result, "shell", self.shell, lambda x: to_class(ShellOptions, x))
+        _put_optional(result, "shellProcessFlags", self.shell_process_flags, lambda x: from_list(from_str, x))
         return result
 
 @dataclass
@@ -80639,17 +79410,13 @@ class ReviewClass:
         _put_optional(result, "entrypointPath", self.entrypoint_path, from_str)
         _put_optional(result, "installsDisabled", self.installs_disabled, from_bool)
         _put_optional(result, "name", self.name, from_str)
-        if self.source is not None:
-            result["source"] = from_union([lambda x: to_class(PurpleInstallationSource, x), from_none], self.source)
-        if self.target is not None:
-            result["target"] = from_union([lambda x: to_class(InstallationLocation, x), from_none], self.target)
+        _put_optional(result, "source", self.source, lambda x: to_class(PurpleInstallationSource, x))
+        _put_optional(result, "target", self.target, lambda x: to_class(InstallationLocation, x))
         _put_optional(result, "filesModified", self.files_modified, from_bool)
-        if self.installation is not None:
-            result["installation"] = from_union([lambda x: to_class(SkillInstallationSummary, x), from_none], self.installation)
+        _put_optional(result, "installation", self.installation, lambda x: to_class(SkillInstallationSummary, x))
         _put_optional(result, "manifestContent", self.manifest_content, from_str)
         _put_optional(result, "manifestPath", self.manifest_path, from_str)
-        if self.mcp_servers is not None:
-            result["mcpServers"] = from_union([lambda x: from_list(lambda x: to_class(PluginInstallationMCPServerReview, x), x), from_none], self.mcp_servers)
+        _put_optional(result, "mcpServers", self.mcp_servers, lambda x: from_list(lambda x: to_class(PluginInstallationMCPServerReview, x), x))
         _put_optional(result, "version", self.version, from_str)
         return result
 
@@ -80794,30 +79561,18 @@ class InstallationReviewReview:
     def to_dict(self) -> dict:
         result: dict = {}
         result["action"] = to_enum(InstallationReviewAction, self.action)
-        if self.catalogue is not None:
-            result["catalogue"] = from_union([lambda x: to_class(InstallationCatalogueIdentity, x), from_none], self.catalogue)
-        if self.catalogue_trust is not None:
-            result["catalogueTrust"] = from_union([lambda x: (x).to_dict(), from_none], self.catalogue_trust)
-        if self.configuration_change is not None:
-            result["configurationChange"] = from_union([lambda x: to_class(MCPPlanConfigurationChange, x), from_none], self.configuration_change)
-        if self.effective_configuration is not None:
-            result["effectiveConfiguration"] = from_union([lambda x: to_class(MCPInstallationRemoteConfiguration, x), from_none], self.effective_configuration)
-        if self.identity is not None:
-            result["identity"] = from_union([lambda x: to_class(MCPPlanResourceIdentity, x), from_none], self.identity)
-        if self.inputs is not None:
-            result["inputs"] = from_union([lambda x: from_list(lambda x: to_class(MCPInstallationInput, x), x), from_none], self.inputs)
-        if self.policy is not None:
-            result["policy"] = from_union([lambda x: to_class(MCPPlanPolicyResult, x), from_none], self.policy)
-        if self.provenance is not None:
-            result["provenance"] = from_union([lambda x: to_class(MCPPlanProvenance, x), from_none], self.provenance)
-        if self.secret_storage is not None:
-            result["secretStorage"] = from_union([lambda x: to_enum(MCPInstallationSecretStorage, x), from_none], self.secret_storage)
-        if self.selected_choice is not None:
-            result["selectedChoice"] = from_union([lambda x: (x).to_dict(), from_none], self.selected_choice)
-        if self.supplied_secrets is not None:
-            result["suppliedSecrets"] = from_union([lambda x: from_list(from_str, x), from_none], self.supplied_secrets)
-        if self.target is not None:
-            result["target"] = from_union([lambda x: to_class(MCPPlanTarget, x), from_none], self.target)
+        _put_optional(result, "catalogue", self.catalogue, lambda x: to_class(InstallationCatalogueIdentity, x))
+        _put_optional(result, "catalogueTrust", self.catalogue_trust, lambda x: (x).to_dict())
+        _put_optional(result, "configurationChange", self.configuration_change, lambda x: to_class(MCPPlanConfigurationChange, x))
+        _put_optional(result, "effectiveConfiguration", self.effective_configuration, lambda x: to_class(MCPInstallationRemoteConfiguration, x))
+        _put_optional(result, "identity", self.identity, lambda x: to_class(MCPPlanResourceIdentity, x))
+        _put_optional(result, "inputs", self.inputs, lambda x: from_list(lambda x: to_class(MCPInstallationInput, x), x))
+        _put_optional(result, "policy", self.policy, lambda x: to_class(MCPPlanPolicyResult, x))
+        _put_optional(result, "provenance", self.provenance, lambda x: to_class(MCPPlanProvenance, x))
+        _put_optional(result, "secretStorage", self.secret_storage, lambda x: to_enum(MCPInstallationSecretStorage, x))
+        _put_optional(result, "selectedChoice", self.selected_choice, lambda x: (x).to_dict())
+        _put_optional(result, "suppliedSecrets", self.supplied_secrets, lambda x: from_list(from_str, x))
+        _put_optional(result, "target", self.target, lambda x: to_class(MCPPlanTarget, x))
         _put_optional(result, "installationId", self.installation_id, from_str)
         _put_optional(result, "ownedSecretCount", self.owned_secret_count, from_int)
         _put_optional(result, "preservesSharedAuthentication", self.preserves_shared_authentication, from_bool)
@@ -80825,20 +79580,16 @@ class InstallationReviewReview:
         _put_optional(result, "description", self.description, from_str)
         _put_optional(result, "entrypointContent", self.entrypoint_content, from_str)
         _put_optional(result, "entrypointPath", self.entrypoint_path, from_str)
-        if self.files is not None:
-            result["files"] = from_union([lambda x: from_list(lambda x: to_class(PurpleInstallationFileReview, x), x), from_none], self.files)
+        _put_optional(result, "files", self.files, lambda x: from_list(lambda x: to_class(PurpleInstallationFileReview, x), x))
         _put_optional(result, "installsDisabled", self.installs_disabled, from_bool)
         _put_optional(result, "name", self.name, from_str)
-        if self.source is not None:
-            result["source"] = from_union([lambda x: to_class(PurpleInstallationSource, x), from_none], self.source)
+        _put_optional(result, "source", self.source, lambda x: to_class(PurpleInstallationSource, x))
         _put_optional(result, "totalBytes", self.total_bytes, from_int)
         _put_optional(result, "filesModified", self.files_modified, from_bool)
-        if self.installation is not None:
-            result["installation"] = from_union([lambda x: to_class(SkillInstallationSummary, x), from_none], self.installation)
+        _put_optional(result, "installation", self.installation, lambda x: to_class(SkillInstallationSummary, x))
         _put_optional(result, "manifestContent", self.manifest_content, from_str)
         _put_optional(result, "manifestPath", self.manifest_path, from_str)
-        if self.mcp_servers is not None:
-            result["mcpServers"] = from_union([lambda x: from_list(lambda x: to_class(PluginInstallationMCPServerReview, x), x), from_none], self.mcp_servers)
+        _put_optional(result, "mcpServers", self.mcp_servers, lambda x: from_list(lambda x: to_class(PluginInstallationMCPServerReview, x), x))
         _put_optional(result, "version", self.version, from_str)
         return result
 
@@ -80916,13 +79667,10 @@ class SkillInstallationReview:
         _put_optional(result, "entrypointPath", self.entrypoint_path, from_str)
         _put_optional(result, "installsDisabled", self.installs_disabled, from_bool)
         _put_optional(result, "name", self.name, from_str)
-        if self.source is not None:
-            result["source"] = from_union([lambda x: to_class(SkillInstallationSource, x), from_none], self.source)
-        if self.target is not None:
-            result["target"] = from_union([lambda x: to_class(SkillInstallationLocation, x), from_none], self.target)
+        _put_optional(result, "source", self.source, lambda x: to_class(SkillInstallationSource, x))
+        _put_optional(result, "target", self.target, lambda x: to_class(SkillInstallationLocation, x))
         _put_optional(result, "filesModified", self.files_modified, from_bool)
-        if self.installation is not None:
-            result["installation"] = from_union([lambda x: to_class(SkillInstallationSummary, x), from_none], self.installation)
+        _put_optional(result, "installation", self.installation, lambda x: to_class(SkillInstallationSummary, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -80962,12 +79710,10 @@ class SkillInstallationOutcome:
     def to_dict(self) -> dict:
         result: dict = {}
         result["kind"] = to_enum(MCPInstallationOutcomeKind, self.kind)
-        if self.installation is not None:
-            result["installation"] = from_union([lambda x: to_class(SkillInstallationSummary, x), from_none], self.installation)
+        _put_optional(result, "installation", self.installation, lambda x: to_class(SkillInstallationSummary, x))
         _put_optional(result, "installationId", self.installation_id, from_str)
         _put_optional(result, "operationId", self.operation_id, from_str)
-        if self.reason is not None:
-            result["reason"] = from_union([lambda x: to_enum(SkillInstallationFailureReason, x), from_none], self.reason)
+        _put_optional(result, "reason", self.reason, lambda x: to_enum(SkillInstallationFailureReason, x))
         _put_optional(result, "retryAfterSeconds", self.retry_after_seconds, from_int)
         return result
 
@@ -81005,10 +79751,8 @@ class OperationClass:
         result["operationId"] = from_str(self.operation_id)
         _put_optional(result, "expiresAtEpochMs", self.expires_at_epoch_ms, from_int)
         _put_optional(result, "cancellationRequested", self.cancellation_requested, from_bool)
-        if self.phase is not None:
-            result["phase"] = from_union([lambda x: to_enum(Phase, x), from_none], self.phase)
-        if self.outcome is not None:
-            result["outcome"] = from_union([lambda x: to_class(MCPInstallationOutcome, x), from_none], self.outcome)
+        _put_optional(result, "phase", self.phase, lambda x: to_enum(Phase, x))
+        _put_optional(result, "outcome", self.outcome, lambda x: to_class(MCPInstallationOutcome, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -81043,8 +79787,7 @@ class MCPInstallationOperationStatus:
         result["cancellationRequested"] = from_bool(self.cancellation_requested)
         result["operationId"] = from_str(self.operation_id)
         result["phase"] = to_enum(Phase, self.phase)
-        if self.outcome is not None:
-            result["outcome"] = from_union([lambda x: to_class(MCPInstallationOutcome, x), from_none], self.outcome)
+        _put_optional(result, "outcome", self.outcome, lambda x: to_class(MCPInstallationOutcome, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -81107,21 +79850,15 @@ class MCPInstallationResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["kind"] = to_enum(MCPInstallationManagementResultKind, self.kind)
-        if self.negotiated is not None:
-            result["negotiated"] = from_union([lambda x: to_class(CatalogNegotiatedContract, x), from_none], self.negotiated)
-        if self.outcome is not None:
-            result["outcome"] = from_union([lambda x: to_class(MCPInstallationOutcome, x), from_none], self.outcome)
+        _put_optional(result, "negotiated", self.negotiated, lambda x: to_class(CatalogNegotiatedContract, x))
+        _put_optional(result, "outcome", self.outcome, lambda x: to_class(MCPInstallationOutcome, x))
         _put_optional(result, "message", self.message, from_str)
         _put_optional(result, "minimumSupportedProtocolVersion", self.minimum_supported_protocol_version, from_int)
-        if self.reason is not None:
-            result["reason"] = from_union([lambda x: to_enum(CatalogNegotiationRefusedReason, x), from_none], self.reason)
+        _put_optional(result, "reason", self.reason, lambda x: to_enum(CatalogNegotiationRefusedReason, x))
         _put_optional(result, "runtimeProtocolVersion", self.runtime_protocol_version, from_int)
-        if self.supported_capabilities is not None:
-            result["supportedCapabilities"] = from_union([lambda x: from_list(from_str, x), from_none], self.supported_capabilities)
-        if self.unsupported_capabilities is not None:
-            result["unsupportedCapabilities"] = from_union([lambda x: from_list(from_str, x), from_none], self.unsupported_capabilities)
-        if self.field is not None:
-            result["field"] = from_union([lambda x: to_enum(CatalogInvalidRequestField, x), from_none], self.field)
+        _put_optional(result, "supportedCapabilities", self.supported_capabilities, lambda x: from_list(from_str, x))
+        _put_optional(result, "unsupportedCapabilities", self.unsupported_capabilities, lambda x: from_list(from_str, x))
+        _put_optional(result, "field", self.field, lambda x: to_enum(CatalogInvalidRequestField, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -81208,8 +79945,7 @@ class UIElicitationSnapshotSchema:
         result: dict = {}
         result["properties"] = from_dict(lambda x: to_class(UIElicitationSchemaProperty, x), self.properties)
         result["type"] = to_enum(UIElicitationSnapshotSchemaType, self.type)
-        if self.required is not None:
-            result["required"] = from_union([lambda x: from_list(from_str, x), from_none], self.required)
+        _put_optional(result, "required", self.required, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -81238,8 +79974,7 @@ class UIElicitationSchema:
         result: dict = {}
         result["properties"] = from_dict(lambda x: to_class(UIElicitationSchemaProperty, x), self.properties)
         result["type"] = to_enum(BuiltinToolInputSchemaType, self.type)
-        if self.required is not None:
-            result["required"] = from_union([lambda x: from_list(from_str, x), from_none], self.required)
+        _put_optional(result, "required", self.required, lambda x: from_list(from_str, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -81259,8 +79994,7 @@ class _ModelListWatchNextOutcomeResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.publication is not None:
-            result["publication"] = from_union([lambda x: to_class(_ModelListWatchPublication, x), from_none], self.publication)
+        _put_optional(result, "publication", self.publication, lambda x: to_class(_ModelListWatchPublication, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -81280,8 +80014,7 @@ class _SessionModelListWatchNextOutcomeResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.publication is not None:
-            result["publication"] = from_union([lambda x: to_class(_ModelListWatchPublication, x), from_none], self.publication)
+        _put_optional(result, "publication", self.publication, lambda x: to_class(_ModelListWatchPublication, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -81420,8 +80153,7 @@ class MCPRestartServerRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["serverName"] = from_str(self.server_name)
-        if self.config is not None:
-            result["config"] = from_union([lambda x: to_class(MCPSerializableServerConfig, x), from_none], self.config)
+        _put_optional(result, "config", self.config, lambda x: to_class(MCPSerializableServerConfig, x))
         _put_optional(result, "expectedInstallationId", self.expected_installation_id, from_str)
         return result
 
@@ -81453,8 +80185,7 @@ class MCPStartServerRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["serverName"] = from_str(self.server_name)
-        if self.config is not None:
-            result["config"] = from_union([lambda x: from_union([lambda x: to_class(MCPStartServerConfig, x), lambda x: to_class(MCPSerializableServerConfig, x), lambda x: to_class(MCPServerConfigLocal, x)], x), from_none], self.config)
+        _put_optional(result, "config", self.config, lambda x: from_union([lambda x: to_class(MCPStartServerConfig, x), lambda x: to_class(MCPSerializableServerConfig, x), lambda x: to_class(MCPServerConfigLocal, x)], x))
         _put_optional(result, "expectedInstallationId", self.expected_installation_id, from_str)
         return result
 
@@ -81517,22 +80248,15 @@ class MCPTools:
     def to_dict(self) -> dict:
         result: dict = {}
         result["name"] = from_str(self.name)
-        if self.meta is not None:
-            result["_meta"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.meta)
-        if self.additional_properties is not None:
-            result["additionalProperties"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.additional_properties)
-        if self.annotations is not None:
-            result["annotations"] = from_union([lambda x: to_class(MCPToolAnnotations, x), from_none], self.annotations)
+        _put_optional(result, "_meta", self.meta, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "additionalProperties", self.additional_properties, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "annotations", self.annotations, lambda x: to_class(MCPToolAnnotations, x))
         _put_optional(result, "description", self.description, from_str)
-        if self.icons is not None:
-            result["icons"] = from_union([lambda x: from_list(lambda x: to_class(MCPToolIcon, x), x), from_none], self.icons)
-        if self.input_schema is not None:
-            result["inputSchema"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.input_schema)
-        if self.output_schema is not None:
-            result["outputSchema"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.output_schema)
+        _put_optional(result, "icons", self.icons, lambda x: from_list(lambda x: to_class(MCPToolIcon, x), x))
+        _put_optional(result, "inputSchema", self.input_schema, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "outputSchema", self.output_schema, lambda x: from_dict(lambda x: x, x))
         _put_optional(result, "title", self.title, from_str)
-        if self.ui is not None:
-            result["ui"] = from_union([lambda x: to_class(MCPToolUI, x), from_none], self.ui)
+        _put_optional(result, "ui", self.ui, lambda x: to_class(MCPToolUI, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -81623,8 +80347,7 @@ class _SessionsListRemotePageResult:
         result["recordCount"] = from_int(self.record_count)
         result["sessions"] = from_list(lambda x: to_class(_RemoteSessionPageEntry, x), self.sessions)
         _put_optional(result, "continuation", self.continuation, from_str)
-        if self.failure is not None:
-            result["failure"] = from_union([lambda x: to_class(_RemoteSessionPageFailure, x), from_none], self.failure)
+        _put_optional(result, "failure", self.failure, lambda x: to_class(_RemoteSessionPageFailure, x))
         _put_optional(result, "retryAfterMs", self.retry_after_ms, from_int)
         return result
 
@@ -81754,10 +80477,8 @@ class QueueSnapshotResult:
         result["items"] = from_list(lambda x: to_class(QueuePendingItems, x), self.items)
         result["steeringMessages"] = from_list(from_str, self.steering_messages)
         _put_optional(result, "inFlightModelChangeId", self.in_flight_model_change_id, from_str)
-        if self.item_orders is not None:
-            result["itemOrders"] = from_union([lambda x: from_list(from_int, x), from_none], self.item_orders)
-        if self.steering_message_orders is not None:
-            result["steeringMessageOrders"] = from_union([lambda x: from_list(from_int, x), from_none], self.steering_message_orders)
+        _put_optional(result, "itemOrders", self.item_orders, lambda x: from_list(from_int, x))
+        _put_optional(result, "steeringMessageOrders", self.steering_message_orders, lambda x: from_list(from_int, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -81831,8 +80552,7 @@ class _HostSessionCleanupResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.facade_shutdown_failure is not None:
-            result["facadeShutdownFailure"] = from_union([lambda x: to_class(_HostSessionCleanupFailure, x), from_none], self.facade_shutdown_failure)
+        _put_optional(result, "facadeShutdownFailure", self.facade_shutdown_failure, lambda x: to_class(_HostSessionCleanupFailure, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -82152,14 +80872,11 @@ class DiscoveredMCPServer:
         result["enabled"] = from_bool(self.enabled)
         result["name"] = from_str(self.name)
         result["source"] = to_enum(McpServerSource, self.source)
-        if self.configuration is not None:
-            result["configuration"] = from_union([lambda x: to_class(MCPDiscoveryServerConfig, x), from_none], self.configuration)
-        if self.effective_source is not None:
-            result["effectiveSource"] = from_union([lambda x: to_class(MCPSourceRef, x), from_none], self.effective_source)
+        _put_optional(result, "configuration", self.configuration, lambda x: to_class(MCPDiscoveryServerConfig, x))
+        _put_optional(result, "effectiveSource", self.effective_source, lambda x: to_class(MCPSourceRef, x))
         _put_optional(result, "sourcePlugin", self.source_plugin, from_str)
         _put_optional(result, "sourcePluginVersion", self.source_plugin_version, from_str)
-        if self.type is not None:
-            result["type"] = from_union([lambda x: to_enum(DiscoveredMCPServerType, x), from_none], self.type)
+        _put_optional(result, "type", self.type, lambda x: to_enum(DiscoveredMCPServerType, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -82207,8 +80924,7 @@ class UIPluginActivationSnapshot:
         result["inventory"] = from_list(lambda x: to_class(UIPluginActivationDecision, x), self.inventory)
         result["plugins"] = from_list(lambda x: to_class(InstalledPlugin, x), self.plugins)
         result["warnings"] = from_list(lambda x: to_class(UIPluginActivationWarning, x), self.warnings)
-        if self.repository_live_plugin_paths is not None:
-            result["repositoryLivePluginPaths"] = from_union([lambda x: from_list(from_str, x), from_none], self.repository_live_plugin_paths)
+        _put_optional(result, "repositoryLivePluginPaths", self.repository_live_plugin_paths, lambda x: from_list(from_str, x))
         _put_optional(result, "resolutionFailure", self.resolution_failure, from_str)
         return result
 
@@ -82305,11 +81021,9 @@ class PluginInstallationOutcome:
     def to_dict(self) -> dict:
         result: dict = {}
         result["kind"] = to_enum(PluginInstallationOutcomeKind, self.kind)
-        if self.installation is not None:
-            result["installation"] = from_union([lambda x: to_class(PluginInstallationSummary, x), from_none], self.installation)
+        _put_optional(result, "installation", self.installation, lambda x: to_class(PluginInstallationSummary, x))
         _put_optional(result, "operationId", self.operation_id, from_str)
-        if self.reason is not None:
-            result["reason"] = from_union([lambda x: to_enum(PluginInstallationFailureReason, x), from_none], self.reason)
+        _put_optional(result, "reason", self.reason, lambda x: to_enum(PluginInstallationFailureReason, x))
         _put_optional(result, "retryAfterSeconds", self.retry_after_seconds, from_int)
         return result
 
@@ -82350,10 +81064,8 @@ class ManagedSettingsComposeResult:
         result["diagnostics"] = from_list(lambda x: to_class(ManagedSettingsDiagnostic, x), self.diagnostics)
         result["layers"] = from_list(lambda x: to_class(ManagedSettingsLayer, x), self.layers)
         result["resolved"] = to_class(ManagedSettingsResolvedData, self.resolved)
-        if self.meta is not None:
-            result["meta"] = from_union([lambda x: to_class(ManagedSettingsMeta, x), from_none], self.meta)
-        if self.values is not None:
-            result["values"] = from_union([lambda x: to_class(ManagedSettingsValues, x), from_none], self.values)
+        _put_optional(result, "meta", self.meta, lambda x: to_class(ManagedSettingsMeta, x))
+        _put_optional(result, "values", self.values, lambda x: to_class(ManagedSettingsValues, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -82414,12 +81126,9 @@ class ManagedSettingsResolveResult:
         result["layers"] = from_list(lambda x: to_class(ManagedSettingsLayer, x), self.layers)
         result["resolved"] = to_class(ManagedSettingsResolvedData, self.resolved)
         _put_optional(result, "account", self.account, from_str)
-        if self.meta is not None:
-            result["meta"] = from_union([lambda x: to_class(ManagedSettingsMeta, x), from_none], self.meta)
-        if self.permissions_context is not None:
-            result["permissionsContext"] = from_union([lambda x: to_class(ManagedPermissionsContext, x), from_none], self.permissions_context)
-        if self.values is not None:
-            result["values"] = from_union([lambda x: to_class(ManagedSettingsValues, x), from_none], self.values)
+        _put_optional(result, "meta", self.meta, lambda x: to_class(ManagedSettingsMeta, x))
+        _put_optional(result, "permissionsContext", self.permissions_context, lambda x: to_class(ManagedPermissionsContext, x))
+        _put_optional(result, "values", self.values, lambda x: to_class(ManagedSettingsValues, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -82624,19 +81333,16 @@ class SandboxConfig:
         _put_optional(result, "allowBypass", self.allow_bypass, from_bool)
         _put_optional(result, "allowDevToolAccess", self.allow_dev_tool_access, from_bool)
         _put_optional(result, "allowTempStorage", self.allow_temp_storage, from_bool)
-        if self.auth is not None:
-            result["auth"] = from_union([lambda x: to_class(SandboxConfigAuth, x), from_none], self.auth)
+        _put_optional(result, "auth", self.auth, lambda x: to_class(SandboxConfigAuth, x))
         _put_optional(result, "computerUseBypass", self.computer_use_bypass, from_bool)
-        if self.credentials is not None:
-            result["credentials"] = from_union([lambda x: to_class(SandboxCredentialsConfig, x), from_none], self.credentials)
+        _put_optional(result, "credentials", self.credentials, lambda x: to_class(SandboxCredentialsConfig, x))
         _put_optional(result, "managedExtensionsRoutingLocked", self.managed_extensions_routing_locked, from_bool)
         _put_optional(result, "managedLspRoutingLocked", self.managed_lsp_routing_locked, from_bool)
         _put_optional(result, "managedMcpRoutingLocked", self.managed_mcp_routing_locked, from_bool)
         _put_optional(result, "sandboxExtensions", self.sandbox_extensions, from_bool)
         _put_optional(result, "sandboxLspServers", self.sandbox_lsp_servers, from_bool)
         _put_optional(result, "sandboxMcpServers", self.sandbox_mcp_servers, from_bool)
-        if self.user_policy is not None:
-            result["userPolicy"] = from_union([lambda x: to_class(SandboxConfigUserPolicy, x), from_none], self.user_policy)
+        _put_optional(result, "userPolicy", self.user_policy, lambda x: to_class(SandboxConfigUserPolicy, x))
         return result
 
 @dataclass
@@ -82722,24 +81428,17 @@ class InstallPlan:
         result["planHandle"] = from_str(self.plan_handle)
         _put_optional(result, "expiresAt", self.expires_at, from_str)
         _put_optional(result, "operationId", self.operation_id, from_str)
-        if self.review is not None:
-            result["review"] = from_union([lambda x: to_class(ReviewClass, x), from_none], self.review)
-        if self.configuration_changes is not None:
-            result["configurationChanges"] = from_union([lambda x: from_list(lambda x: to_class(MCPPlanConfigurationChange, x), x), from_none], self.configuration_changes)
-        if self.identity is not None:
-            result["identity"] = from_union([lambda x: to_class(MCPPlanResourceIdentity, x), from_none], self.identity)
+        _put_optional(result, "review", self.review, lambda x: to_class(ReviewClass, x))
+        _put_optional(result, "configurationChanges", self.configuration_changes, lambda x: from_list(lambda x: to_class(MCPPlanConfigurationChange, x), x))
+        _put_optional(result, "identity", self.identity, lambda x: to_class(MCPPlanResourceIdentity, x))
         _put_optional(result, "planHandleExpiresAt", self.plan_handle_expires_at, from_str)
-        if self.policy is not None:
-            result["policy"] = from_union([lambda x: to_class(MCPPlanPolicyResult, x), from_none], self.policy)
-        if self.provenance is not None:
-            result["provenance"] = from_union([lambda x: to_class(MCPPlanProvenance, x), from_none], self.provenance)
+        _put_optional(result, "policy", self.policy, lambda x: to_class(MCPPlanPolicyResult, x))
+        _put_optional(result, "provenance", self.provenance, lambda x: to_class(MCPPlanProvenance, x))
         _put_optional(result, "recommendedTransportChoiceId", self.recommended_transport_choice_id, from_str)
         _put_optional(result, "reloadRequired", self.reload_required, from_bool)
         _put_optional(result, "requiresInteractiveConfiguration", self.requires_interactive_configuration, from_bool)
-        if self.target is not None:
-            result["target"] = from_union([lambda x: to_class(MCPPlanTargetClass, x), from_none], self.target)
-        if self.transport_choices is not None:
-            result["transportChoices"] = from_union([lambda x: from_list(lambda x: (x).to_dict(), x), from_none], self.transport_choices)
+        _put_optional(result, "target", self.target, lambda x: to_class(MCPPlanTargetClass, x))
+        _put_optional(result, "transportChoices", self.transport_choices, lambda x: from_list(lambda x: (x).to_dict(), x))
         return result
 
 @dataclass
@@ -82834,8 +81533,7 @@ class PlanClass:
         result["operationId"] = from_str(self.operation_id)
         result["planHandle"] = from_str(self.plan_handle)
         result["review"] = to_class(SkillInstallationReview, self.review)
-        if self.installation is not None:
-            result["installation"] = from_union([lambda x: to_class(SkillInstallationSummary, x), from_none], self.installation)
+        _put_optional(result, "installation", self.installation, lambda x: to_class(SkillInstallationSummary, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -82907,8 +81605,7 @@ class SkillInstallationOperationStatus:
         result["cancellationRequested"] = from_bool(self.cancellation_requested)
         result["operationId"] = from_str(self.operation_id)
         result["phase"] = to_enum(Phase, self.phase)
-        if self.outcome is not None:
-            result["outcome"] = from_union([lambda x: to_class(SkillInstallationOutcome, x), from_none], self.outcome)
+        _put_optional(result, "outcome", self.outcome, lambda x: to_class(SkillInstallationOutcome, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -82981,21 +81678,15 @@ class SkillInstallationResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["kind"] = to_enum(CatalogReferenceInstallationResultKind, self.kind)
-        if self.negotiated is not None:
-            result["negotiated"] = from_union([lambda x: to_class(CatalogNegotiatedContract, x), from_none], self.negotiated)
-        if self.outcome is not None:
-            result["outcome"] = from_union([lambda x: to_class(SkillInstallationOutcome, x), from_none], self.outcome)
+        _put_optional(result, "negotiated", self.negotiated, lambda x: to_class(CatalogNegotiatedContract, x))
+        _put_optional(result, "outcome", self.outcome, lambda x: to_class(SkillInstallationOutcome, x))
         _put_optional(result, "message", self.message, from_str)
         _put_optional(result, "minimumSupportedProtocolVersion", self.minimum_supported_protocol_version, from_int)
-        if self.reason is not None:
-            result["reason"] = from_union([lambda x: to_enum(CatalogNeReason, x), from_none], self.reason)
+        _put_optional(result, "reason", self.reason, lambda x: to_enum(CatalogNeReason, x))
         _put_optional(result, "runtimeProtocolVersion", self.runtime_protocol_version, from_int)
-        if self.supported_capabilities is not None:
-            result["supportedCapabilities"] = from_union([lambda x: from_list(from_str, x), from_none], self.supported_capabilities)
-        if self.unsupported_capabilities is not None:
-            result["unsupportedCapabilities"] = from_union([lambda x: from_list(from_str, x), from_none], self.unsupported_capabilities)
-        if self.field is not None:
-            result["field"] = from_union([lambda x: to_enum(CatalogInvalidRequestField, x), from_none], self.field)
+        _put_optional(result, "supportedCapabilities", self.supported_capabilities, lambda x: from_list(from_str, x))
+        _put_optional(result, "unsupportedCapabilities", self.unsupported_capabilities, lambda x: from_list(from_str, x))
+        _put_optional(result, "field", self.field, lambda x: to_enum(CatalogInvalidRequestField, x))
         _put_optional(result, "retryAfterSeconds", self.retry_after_seconds, from_int)
         _put_optional(result, "statusCode", self.status_code, from_int)
         return result
@@ -83033,14 +81724,10 @@ class MCPInstallationManagementOutcome:
     def to_dict(self) -> dict:
         result: dict = {}
         result["kind"] = to_enum(MCPInstallationManagementOutcomeKind, self.kind)
-        if self.operation is not None:
-            result["operation"] = from_union([lambda x: to_class(OperationClass, x), from_none], self.operation)
-        if self.installations is not None:
-            result["installations"] = from_union([lambda x: from_list(lambda x: to_class(MCPInstallationSummary, x), x), from_none], self.installations)
-        if self.plan is not None:
-            result["plan"] = from_union([lambda x: to_class(MCPUninstallPlan, x), from_none], self.plan)
-        if self.reason is not None:
-            result["reason"] = from_union([lambda x: to_enum(MCPInstallationFailureReason, x), from_none], self.reason)
+        _put_optional(result, "operation", self.operation, lambda x: to_class(OperationClass, x))
+        _put_optional(result, "installations", self.installations, lambda x: from_list(lambda x: to_class(MCPInstallationSummary, x), x))
+        _put_optional(result, "plan", self.plan, lambda x: to_class(MCPUninstallPlan, x))
+        _put_optional(result, "reason", self.reason, lambda x: to_enum(MCPInstallationFailureReason, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -83077,10 +81764,8 @@ class UIFormElicitationPrompt:
         result["message"] = from_str(self.message)
         result["mode"] = self.mode
         result["requestedSchema"] = to_class(UIElicitationSnapshotSchema, self.requested_schema)
-        if self.meta is not None:
-            result["_meta"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.meta)
-        if self.task is not None:
-            result["task"] = from_union([lambda x: to_class(MCPTaskMetadata, x), from_none], self.task)
+        _put_optional(result, "_meta", self.meta, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "task", self.task, lambda x: to_class(MCPTaskMetadata, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -83117,12 +81802,9 @@ class UIElicitationRequest:
         result: dict = {}
         result["message"] = from_str(self.message)
         result["requestedSchema"] = to_class(UIElicitationSchema, self.requested_schema)
-        if self.meta is not None:
-            result["_meta"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.meta)
-        if self.mode is not None:
-            result["mode"] = from_union([lambda x: to_enum(MCPElicitationFormMode, x), from_none], self.mode)
-        if self.task is not None:
-            result["task"] = from_union([lambda x: to_class(MCPTaskMetadata, x), from_none], self.task)
+        _put_optional(result, "_meta", self.meta, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "mode", self.mode, lambda x: to_enum(MCPElicitationFormMode, x))
+        _put_optional(result, "task", self.task, lambda x: to_class(MCPTaskMetadata, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -83206,8 +81888,7 @@ class MCPDiscoverResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["servers"] = from_list(lambda x: to_class(DiscoveredMCPServer, x), self.servers)
-        if self.diagnostics is not None:
-            result["diagnostics"] = from_union([lambda x: from_list(lambda x: to_class(MCPDiscoveryDiagnostic, x), x), from_none], self.diagnostics)
+        _put_optional(result, "diagnostics", self.diagnostics, lambda x: from_list(lambda x: to_class(MCPDiscoveryDiagnostic, x), x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -83312,10 +81993,8 @@ class PluginInstallationManagementOutcome:
     def to_dict(self) -> dict:
         result: dict = {}
         result["kind"] = to_enum(PluginInstallationManagementOutcomeKind, self.kind)
-        if self.plan is not None:
-            result["plan"] = from_union([lambda x: to_class(PluginInstallPlan, x), from_none], self.plan)
-        if self.reason is not None:
-            result["reason"] = from_union([lambda x: to_enum(PluginInstallationFailureReason, x), from_none], self.reason)
+        _put_optional(result, "plan", self.plan, lambda x: to_class(PluginInstallPlan, x))
+        _put_optional(result, "reason", self.reason, lambda x: to_enum(PluginInstallationFailureReason, x))
         _put_optional(result, "retryAfterSeconds", self.retry_after_seconds, from_int)
         return result
 
@@ -83389,21 +82068,15 @@ class PluginInstallationResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["kind"] = to_enum(CatalogReferenceInstallationResultKind, self.kind)
-        if self.negotiated is not None:
-            result["negotiated"] = from_union([lambda x: to_class(CatalogNegotiatedContract, x), from_none], self.negotiated)
-        if self.outcome is not None:
-            result["outcome"] = from_union([lambda x: to_class(PluginInstallationOutcome, x), from_none], self.outcome)
+        _put_optional(result, "negotiated", self.negotiated, lambda x: to_class(CatalogNegotiatedContract, x))
+        _put_optional(result, "outcome", self.outcome, lambda x: to_class(PluginInstallationOutcome, x))
         _put_optional(result, "message", self.message, from_str)
         _put_optional(result, "minimumSupportedProtocolVersion", self.minimum_supported_protocol_version, from_int)
-        if self.reason is not None:
-            result["reason"] = from_union([lambda x: to_enum(CatalogNeReason, x), from_none], self.reason)
+        _put_optional(result, "reason", self.reason, lambda x: to_enum(CatalogNeReason, x))
         _put_optional(result, "runtimeProtocolVersion", self.runtime_protocol_version, from_int)
-        if self.supported_capabilities is not None:
-            result["supportedCapabilities"] = from_union([lambda x: from_list(from_str, x), from_none], self.supported_capabilities)
-        if self.unsupported_capabilities is not None:
-            result["unsupportedCapabilities"] = from_union([lambda x: from_list(from_str, x), from_none], self.unsupported_capabilities)
-        if self.field is not None:
-            result["field"] = from_union([lambda x: to_enum(CatalogInvalidRequestField, x), from_none], self.field)
+        _put_optional(result, "supportedCapabilities", self.supported_capabilities, lambda x: from_list(from_str, x))
+        _put_optional(result, "unsupportedCapabilities", self.unsupported_capabilities, lambda x: from_list(from_str, x))
+        _put_optional(result, "field", self.field, lambda x: to_enum(CatalogInvalidRequestField, x))
         _put_optional(result, "retryAfterSeconds", self.retry_after_seconds, from_int)
         _put_optional(result, "statusCode", self.status_code, from_int)
         return result
@@ -83434,8 +82107,7 @@ class SandboxProxyCAProfileRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "configDir", self.config_dir, from_str)
-        if self.sandbox_config is not None:
-            result["sandboxConfig"] = from_union([lambda x: to_class(SandboxConfig, x), from_none], self.sandbox_config)
+        _put_optional(result, "sandboxConfig", self.sandbox_config, lambda x: to_class(SandboxConfig, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -83458,8 +82130,7 @@ class SandboxProxyCARequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.sandbox_config is not None:
-            result["sandboxConfig"] = from_union([lambda x: to_class(SandboxConfig, x), from_none], self.sandbox_config)
+        _put_optional(result, "sandboxConfig", self.sandbox_config, lambda x: to_class(SandboxConfig, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -83490,8 +82161,7 @@ class SandboxResetSessionChoicesRequest:
         result: dict = {}
         result["config"] = self.config.to_dict() if isinstance(self.config, SandboxConfig) else self.config
         result["configSource"] = to_enum(SandboxConfigSource, SandboxConfigSource(self.config_source))
-        if self.expected_choice is not None:
-            result["expectedChoice"] = from_union([lambda x: to_class(SandboxSessionChoice, x), from_none], self.expected_choice)
+        _put_optional(result, "expectedChoice", self.expected_choice, lambda x: to_class(SandboxSessionChoice, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -83519,10 +82189,8 @@ class SessionOpenPermissionOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.sandbox is not None:
-            result["sandbox"] = from_union([lambda x: to_class(SandboxConfig, x), from_none], self.sandbox)
-        if self.sandbox_source is not None:
-            result["sandboxSource"] = from_union([lambda x: to_enum(SandboxConfigSource, x), from_none], self.sandbox_source)
+        _put_optional(result, "sandbox", self.sandbox, lambda x: to_class(SandboxConfig, x))
+        _put_optional(result, "sandboxSource", self.sandbox_source, lambda x: to_enum(SandboxConfigSource, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -83553,8 +82221,7 @@ class SessionSandboxResetSessionChoicesRequest:
         result: dict = {}
         result["config"] = self.config.to_dict() if isinstance(self.config, SandboxConfig) else self.config
         result["configSource"] = to_enum(SandboxConfigSource, SandboxConfigSource(self.config_source))
-        if self.expected_choice is not None:
-            result["expectedChoice"] = from_union([lambda x: to_class(SandboxSessionChoice, x), from_none], self.expected_choice)
+        _put_optional(result, "expectedChoice", self.expected_choice, lambda x: to_class(SandboxSessionChoice, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -83582,10 +82249,8 @@ class SessionUpdatePermissionOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.sandbox is not None:
-            result["sandbox"] = from_union([lambda x: to_class(SandboxConfig, x), from_none], self.sandbox)
-        if self.sandbox_source is not None:
-            result["sandboxSource"] = from_union([lambda x: to_enum(SandboxConfigSource, x), from_none], self.sandbox_source)
+        _put_optional(result, "sandbox", self.sandbox, lambda x: to_class(SandboxConfig, x))
+        _put_optional(result, "sandboxSource", self.sandbox_source, lambda x: to_enum(SandboxConfigSource, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -83623,12 +82288,9 @@ class CatalogReferenceInstallationOutcome:
     def to_dict(self) -> dict:
         result: dict = {}
         result["kind"] = to_enum(CatalogReferenceInstallationOutcomeKind, self.kind)
-        if self.plan is not None:
-            result["plan"] = from_union([lambda x: to_class(InstallPlan, x), from_none], self.plan)
-        if self.source is not None:
-            result["source"] = from_union([lambda x: (x).to_dict(), from_none], self.source)
-        if self.reason is not None:
-            result["reason"] = from_union([lambda x: to_enum(CatalogReferenceInstallationFailureReason, x), from_none], self.reason)
+        _put_optional(result, "plan", self.plan, lambda x: to_class(InstallPlan, x))
+        _put_optional(result, "source", self.source, lambda x: (x).to_dict())
+        _put_optional(result, "reason", self.reason, lambda x: to_enum(CatalogReferenceInstallationFailureReason, x))
         _put_optional(result, "retryAfterSeconds", self.retry_after_seconds, from_int)
         return result
 
@@ -83726,19 +82388,13 @@ class SkillInstallationManagementOutcome:
     def to_dict(self) -> dict:
         result: dict = {}
         result["kind"] = to_enum(SkillInstallationManagementOutcomeKind, self.kind)
-        if self.plan is not None:
-            result["plan"] = from_union([lambda x: to_class(PlanClass, x), from_none], self.plan)
-        if self.installations is not None:
-            result["installations"] = from_union([lambda x: from_list(lambda x: to_class(SkillInstallationSummary, x), x), from_none], self.installations)
+        _put_optional(result, "plan", self.plan, lambda x: to_class(PlanClass, x))
+        _put_optional(result, "installations", self.installations, lambda x: from_list(lambda x: to_class(SkillInstallationSummary, x), x))
         _put_optional(result, "operation_id", self.operation_id, from_str)
-        if self.reason is not None:
-            result["reason"] = from_union([lambda x: to_enum(SkillInstallationFailureReason, x), from_none], self.reason)
-        if self.operation is not None:
-            result["operation"] = from_union([lambda x: to_class(SkillInstallationOperationStatus, x), from_none], self.operation)
-        if self.diagnostics is not None:
-            result["diagnostics"] = from_union([lambda x: from_list(from_str, x), from_none], self.diagnostics)
-        if self.installation is not None:
-            result["installation"] = from_union([lambda x: to_class(SkillInstallationSummary, x), from_none], self.installation)
+        _put_optional(result, "reason", self.reason, lambda x: to_enum(SkillInstallationFailureReason, x))
+        _put_optional(result, "operation", self.operation, lambda x: to_class(SkillInstallationOperationStatus, x))
+        _put_optional(result, "diagnostics", self.diagnostics, lambda x: from_list(from_str, x))
+        _put_optional(result, "installation", self.installation, lambda x: to_class(SkillInstallationSummary, x))
         _put_optional(result, "retryAfterSeconds", self.retry_after_seconds, from_int)
         return result
 
@@ -83801,21 +82457,15 @@ class MCPInstallationManagementResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["kind"] = to_enum(MCPInstallationManagementResultKind, self.kind)
-        if self.negotiated is not None:
-            result["negotiated"] = from_union([lambda x: to_class(CatalogNegotiatedContract, x), from_none], self.negotiated)
-        if self.outcome is not None:
-            result["outcome"] = from_union([lambda x: to_class(MCPInstallationManagementOutcome, x), from_none], self.outcome)
+        _put_optional(result, "negotiated", self.negotiated, lambda x: to_class(CatalogNegotiatedContract, x))
+        _put_optional(result, "outcome", self.outcome, lambda x: to_class(MCPInstallationManagementOutcome, x))
         _put_optional(result, "message", self.message, from_str)
         _put_optional(result, "minimumSupportedProtocolVersion", self.minimum_supported_protocol_version, from_int)
-        if self.reason is not None:
-            result["reason"] = from_union([lambda x: to_enum(CatalogNegotiationRefusedReason, x), from_none], self.reason)
+        _put_optional(result, "reason", self.reason, lambda x: to_enum(CatalogNegotiationRefusedReason, x))
         _put_optional(result, "runtimeProtocolVersion", self.runtime_protocol_version, from_int)
-        if self.supported_capabilities is not None:
-            result["supportedCapabilities"] = from_union([lambda x: from_list(from_str, x), from_none], self.supported_capabilities)
-        if self.unsupported_capabilities is not None:
-            result["unsupportedCapabilities"] = from_union([lambda x: from_list(from_str, x), from_none], self.unsupported_capabilities)
-        if self.field is not None:
-            result["field"] = from_union([lambda x: to_enum(CatalogInvalidRequestField, x), from_none], self.field)
+        _put_optional(result, "supportedCapabilities", self.supported_capabilities, lambda x: from_list(from_str, x))
+        _put_optional(result, "unsupportedCapabilities", self.unsupported_capabilities, lambda x: from_list(from_str, x))
+        _put_optional(result, "field", self.field, lambda x: to_enum(CatalogInvalidRequestField, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -83887,21 +82537,15 @@ class PluginInstallationManagementResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["kind"] = to_enum(CatalogReferenceInstallationResultKind, self.kind)
-        if self.negotiated is not None:
-            result["negotiated"] = from_union([lambda x: to_class(CatalogNegotiatedContract, x), from_none], self.negotiated)
-        if self.outcome is not None:
-            result["outcome"] = from_union([lambda x: to_class(PluginInstallationManagementOutcome, x), from_none], self.outcome)
+        _put_optional(result, "negotiated", self.negotiated, lambda x: to_class(CatalogNegotiatedContract, x))
+        _put_optional(result, "outcome", self.outcome, lambda x: to_class(PluginInstallationManagementOutcome, x))
         _put_optional(result, "message", self.message, from_str)
         _put_optional(result, "minimumSupportedProtocolVersion", self.minimum_supported_protocol_version, from_int)
-        if self.reason is not None:
-            result["reason"] = from_union([lambda x: to_enum(CatalogNeReason, x), from_none], self.reason)
+        _put_optional(result, "reason", self.reason, lambda x: to_enum(CatalogNeReason, x))
         _put_optional(result, "runtimeProtocolVersion", self.runtime_protocol_version, from_int)
-        if self.supported_capabilities is not None:
-            result["supportedCapabilities"] = from_union([lambda x: from_list(from_str, x), from_none], self.supported_capabilities)
-        if self.unsupported_capabilities is not None:
-            result["unsupportedCapabilities"] = from_union([lambda x: from_list(from_str, x), from_none], self.unsupported_capabilities)
-        if self.field is not None:
-            result["field"] = from_union([lambda x: to_enum(CatalogInvalidRequestField, x), from_none], self.field)
+        _put_optional(result, "supportedCapabilities", self.supported_capabilities, lambda x: from_list(from_str, x))
+        _put_optional(result, "unsupportedCapabilities", self.unsupported_capabilities, lambda x: from_list(from_str, x))
+        _put_optional(result, "field", self.field, lambda x: to_enum(CatalogInvalidRequestField, x))
         _put_optional(result, "retryAfterSeconds", self.retry_after_seconds, from_int)
         _put_optional(result, "statusCode", self.status_code, from_int)
         return result
@@ -83976,21 +82620,15 @@ class CatalogReferenceInstallationResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["kind"] = to_enum(CatalogReferenceInstallationResultKind, self.kind)
-        if self.negotiated is not None:
-            result["negotiated"] = from_union([lambda x: to_class(CatalogNegotiatedContract, x), from_none], self.negotiated)
-        if self.outcome is not None:
-            result["outcome"] = from_union([lambda x: to_class(CatalogReferenceInstallationOutcome, x), from_none], self.outcome)
+        _put_optional(result, "negotiated", self.negotiated, lambda x: to_class(CatalogNegotiatedContract, x))
+        _put_optional(result, "outcome", self.outcome, lambda x: to_class(CatalogReferenceInstallationOutcome, x))
         _put_optional(result, "message", self.message, from_str)
         _put_optional(result, "minimumSupportedProtocolVersion", self.minimum_supported_protocol_version, from_int)
-        if self.reason is not None:
-            result["reason"] = from_union([lambda x: to_enum(CatalogNeReason, x), from_none], self.reason)
+        _put_optional(result, "reason", self.reason, lambda x: to_enum(CatalogNeReason, x))
         _put_optional(result, "runtimeProtocolVersion", self.runtime_protocol_version, from_int)
-        if self.supported_capabilities is not None:
-            result["supportedCapabilities"] = from_union([lambda x: from_list(from_str, x), from_none], self.supported_capabilities)
-        if self.unsupported_capabilities is not None:
-            result["unsupportedCapabilities"] = from_union([lambda x: from_list(from_str, x), from_none], self.unsupported_capabilities)
-        if self.field is not None:
-            result["field"] = from_union([lambda x: to_enum(CatalogInvalidRequestField, x), from_none], self.field)
+        _put_optional(result, "supportedCapabilities", self.supported_capabilities, lambda x: from_list(from_str, x))
+        _put_optional(result, "unsupportedCapabilities", self.unsupported_capabilities, lambda x: from_list(from_str, x))
+        _put_optional(result, "field", self.field, lambda x: to_enum(CatalogInvalidRequestField, x))
         _put_optional(result, "retryAfterSeconds", self.retry_after_seconds, from_int)
         _put_optional(result, "statusCode", self.status_code, from_int)
         return result
@@ -84064,21 +82702,15 @@ class SkillInstallationManagementResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["kind"] = to_enum(CatalogReferenceInstallationResultKind, self.kind)
-        if self.negotiated is not None:
-            result["negotiated"] = from_union([lambda x: to_class(CatalogNegotiatedContract, x), from_none], self.negotiated)
-        if self.outcome is not None:
-            result["outcome"] = from_union([lambda x: to_class(SkillInstallationManagementOutcome, x), from_none], self.outcome)
+        _put_optional(result, "negotiated", self.negotiated, lambda x: to_class(CatalogNegotiatedContract, x))
+        _put_optional(result, "outcome", self.outcome, lambda x: to_class(SkillInstallationManagementOutcome, x))
         _put_optional(result, "message", self.message, from_str)
         _put_optional(result, "minimumSupportedProtocolVersion", self.minimum_supported_protocol_version, from_int)
-        if self.reason is not None:
-            result["reason"] = from_union([lambda x: to_enum(CatalogNeReason, x), from_none], self.reason)
+        _put_optional(result, "reason", self.reason, lambda x: to_enum(CatalogNeReason, x))
         _put_optional(result, "runtimeProtocolVersion", self.runtime_protocol_version, from_int)
-        if self.supported_capabilities is not None:
-            result["supportedCapabilities"] = from_union([lambda x: from_list(from_str, x), from_none], self.supported_capabilities)
-        if self.unsupported_capabilities is not None:
-            result["unsupportedCapabilities"] = from_union([lambda x: from_list(from_str, x), from_none], self.unsupported_capabilities)
-        if self.field is not None:
-            result["field"] = from_union([lambda x: to_enum(CatalogInvalidRequestField, x), from_none], self.field)
+        _put_optional(result, "supportedCapabilities", self.supported_capabilities, lambda x: from_list(from_str, x))
+        _put_optional(result, "unsupportedCapabilities", self.unsupported_capabilities, lambda x: from_list(from_str, x))
+        _put_optional(result, "field", self.field, lambda x: to_enum(CatalogInvalidRequestField, x))
         _put_optional(result, "retryAfterSeconds", self.retry_after_seconds, from_int)
         _put_optional(result, "statusCode", self.status_code, from_int)
         return result
@@ -84131,14 +82763,11 @@ class _AgentMetadataModel:
         result: dict = {}
         result["id"] = from_str(self.id)
         result["name"] = from_str(self.name)
-        if self.adaptive_thinking is not None:
-            result["adaptiveThinking"] = from_union([lambda x: to_enum(AdaptiveThinkingSupport, x), from_none], self.adaptive_thinking)
+        _put_optional(result, "adaptiveThinking", self.adaptive_thinking, lambda x: to_enum(AdaptiveThinkingSupport, x))
         _put_optional(result, "billingMultiplier", self.billing_multiplier, to_float)
         _put_optional(result, "family", self.family, from_str)
-        if self.reasoning_efforts is not None:
-            result["reasoningEfforts"] = from_union([lambda x: from_list(from_str, x), from_none], self.reasoning_efforts)
-        if self.supported_endpoints is not None:
-            result["supportedEndpoints"] = from_union([lambda x: from_list(from_str, x), from_none], self.supported_endpoints)
+        _put_optional(result, "reasoningEfforts", self.reasoning_efforts, lambda x: from_list(from_str, x))
+        _put_optional(result, "supportedEndpoints", self.supported_endpoints, lambda x: from_list(from_str, x))
         _put_optional(result, "vendor", self.vendor, from_str)
         return result
 
@@ -84167,8 +82796,7 @@ class _AgentStartMetadataGenerationRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["description"] = from_str(self.description)
-        if self.available_models is not None:
-            result["availableModels"] = from_union([lambda x: from_list(lambda x: to_class(_AgentMetadataModel, x), x), from_none], self.available_models)
+        _put_optional(result, "availableModels", self.available_models, lambda x: from_list(lambda x: to_class(_AgentMetadataModel, x), x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -84246,8 +82874,7 @@ class Account:
         result["supportsInference"] = from_bool(self.supports_inference)
         _put_optional(result, "authSource", self.auth_source, from_str)
         _put_optional(result, "derivedFrom", self.derived_from, from_str)
-        if self.health is not None:
-            result["health"] = from_union([lambda x: to_enum(AccountHealth, x), from_none], self.health)
+        _put_optional(result, "health", self.health, lambda x: to_enum(AccountHealth, x))
         _put_optional(result, "label", self.label, from_str)
         _put_optional(result, "statusMessage", self.status_message, from_str)
         return result
@@ -84393,27 +83020,22 @@ class CopilotUserResponse:
         _put_optional(result, "codex_agent_enabled", self.codex_agent_enabled, from_bool)
         _put_optional(result, "copilot_plan", self.copilot_plan, from_str)
         _put_optional(result, "copilotignore_enabled", self.copilotignore_enabled, from_bool)
-        if self.endpoints is not None:
-            result["endpoints"] = from_union([lambda x: to_class(CopilotUserResponseEndpoints, x), from_none], self.endpoints)
+        _put_optional(result, "endpoints", self.endpoints, lambda x: to_class(CopilotUserResponseEndpoints, x))
         if self.enterprise_list is not None:
             result["enterprise_list"] = from_union([lambda x: from_list(lambda x: from_union([lambda x: to_class(EnterpriseList, x), from_none], x), x), from_none], self.enterprise_list)
         if self.is_mcp_enabled is not None:
             result["is_mcp_enabled"] = self.is_mcp_enabled
         _put_optional(result, "is_staff", self.is_staff, from_bool)
-        if self.limited_user_quotas is not None:
-            result["limited_user_quotas"] = from_union([lambda x: from_dict(to_float, x), from_none], self.limited_user_quotas)
+        _put_optional(result, "limited_user_quotas", self.limited_user_quotas, lambda x: from_dict(to_float, x))
         _put_optional(result, "limited_user_reset_date", self.limited_user_reset_date, from_str)
         _put_optional(result, "login", self.login, from_str)
-        if self.monthly_quotas is not None:
-            result["monthly_quotas"] = from_union([lambda x: from_dict(to_float, x), from_none], self.monthly_quotas)
+        _put_optional(result, "monthly_quotas", self.monthly_quotas, lambda x: from_dict(to_float, x))
         if self.organization_list is not None:
             result["organization_list"] = self.organization_list
-        if self.organization_login_list is not None:
-            result["organization_login_list"] = from_union([lambda x: from_list(from_str, x), from_none], self.organization_login_list)
+        _put_optional(result, "organization_login_list", self.organization_login_list, lambda x: from_list(from_str, x))
         _put_optional(result, "quota_reset_date", self.quota_reset_date, from_str)
         _put_optional(result, "quota_reset_date_utc", self.quota_reset_date_utc, from_str)
-        if self.quota_snapshots is not None:
-            result["quota_snapshots"] = from_union([lambda x: from_dict(lambda x: from_union([lambda x: to_class(CopilotUserResponseQuotaSnapshots, x), from_none], x), x), from_none], self.quota_snapshots)
+        _put_optional(result, "quota_snapshots", self.quota_snapshots, lambda x: from_dict(lambda x: from_union([lambda x: to_class(CopilotUserResponseQuotaSnapshots, x), from_none], x), x))
         _put_optional(result, "restricted_telemetry", self.restricted_telemetry, from_bool)
         _put_optional(result, "te", self.te, from_bool)
         _put_optional(result, "token_based_billing", self.token_based_billing, from_bool)
@@ -84459,8 +83081,7 @@ class AuthIdentity:
         result: dict = {}
         result["host"] = from_str(self.host)
         result["type"] = to_enum(AuthInfoType, self.type)
-        if self.copilot_user is not None:
-            result["copilotUser"] = from_union([lambda x: to_class(CopilotUserResponse, x), from_none], self.copilot_user)
+        _put_optional(result, "copilotUser", self.copilot_user, lambda x: to_class(CopilotUserResponse, x))
         _put_optional(result, "envVar", self.env_var, from_str)
         _put_optional(result, "login", self.login, from_str)
         _put_optional(result, "registrationId", self.registration_id, from_str)
@@ -84519,8 +83140,7 @@ class _AccountAuthChangedNotification:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.auth_info is not None:
-            result["authInfo"] = from_union([lambda x: to_class(AuthIdentity, x), from_none], self.auth_info)
+        _put_optional(result, "authInfo", self.auth_info, lambda x: to_class(AuthIdentity, x))
         _put_optional(result, "selectionId", self.selection_id, from_str)
         return result
 
@@ -84570,12 +83190,10 @@ class AccountAuthenticateBeginRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["kind"] = to_enum(AccountAuthenticateBeginRequestKind, self.kind)
-        if self.method is not None:
-            result["method"] = from_union([lambda x: to_enum(AuthenticateMethod, x), from_none], self.method)
+        _put_optional(result, "method", self.method, lambda x: to_enum(AuthenticateMethod, x))
         _put_optional(result, "host", self.host, from_str)
         _put_optional(result, "accountId", self.account_id, from_str)
-        if self.interaction is not None:
-            result["interaction"] = from_union([lambda x: to_enum(AuthenticateInteraction, x), from_none], self.interaction)
+        _put_optional(result, "interaction", self.interaction, lambda x: to_enum(AuthenticateInteraction, x))
         _put_optional(result, "baseAccountId", self.base_account_id, from_str)
         return result
 
@@ -84633,11 +83251,9 @@ class AccountAuthenticateStep:
         _put_optional(result, "interval", self.interval, from_int)
         _put_optional(result, "userCode", self.user_code, from_str)
         _put_optional(result, "verificationUri", self.verification_uri, from_str)
-        if self.account is not None:
-            result["account"] = from_union([lambda x: to_class(Account, x), from_none], self.account)
+        _put_optional(result, "account", self.account, lambda x: to_class(Account, x))
         _put_optional(result, "message", self.message, from_str)
-        if self.reason is not None:
-            result["reason"] = from_union([lambda x: to_enum(AccountAuthenticateFailure, x), from_none], self.reason)
+        _put_optional(result, "reason", self.reason, lambda x: to_enum(AccountAuthenticateFailure, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -84678,10 +83294,8 @@ class AccountGetCurrentAuthResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.auth_errors is not None:
-            result["authErrors"] = from_union([lambda x: from_list(from_str, x), from_none], self.auth_errors)
-        if self.auth_info is not None:
-            result["authInfo"] = from_union([lambda x: to_class(AuthIdentity, x), from_none], self.auth_info)
+        _put_optional(result, "authErrors", self.auth_errors, lambda x: from_list(from_str, x))
+        _put_optional(result, "authInfo", self.auth_info, lambda x: to_class(AuthIdentity, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -84726,8 +83340,7 @@ class _AccountGetWebURLRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["path"] = from_str(self.path)
-        if self.identity is not None:
-            result["identity"] = from_union([lambda x: to_class(AuthIdentity, x), from_none], self.identity)
+        _put_optional(result, "identity", self.identity, lambda x: to_class(AuthIdentity, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -84757,8 +83370,7 @@ class AccountLogoutRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "accountId", self.account_id, from_str)
-        if self.auth_info is not None:
-            result["authInfo"] = from_union([lambda x: to_class(AuthIdentity, x), from_none], self.auth_info)
+        _put_optional(result, "authInfo", self.auth_info, lambda x: to_class(AuthIdentity, x))
         _put_optional(result, "selectionId", self.selection_id, from_str)
         return result
 
@@ -84880,17 +83492,14 @@ class AgentRegistryLiveTargetEntry:
         result["port"] = from_int(self.port)
         result["schemaVersion"] = from_int(self.schema_version)
         result["startedAt"] = from_str(self.started_at)
-        if self.attention_kind is not None:
-            result["attentionKind"] = from_union([lambda x: to_enum(AgentRegistryLiveTargetEntryAttentionKind, x), from_none], self.attention_kind)
+        _put_optional(result, "attentionKind", self.attention_kind, lambda x: to_enum(AgentRegistryLiveTargetEntryAttentionKind, x))
         _put_optional(result, "branch", self.branch, from_str)
         _put_optional(result, "cwd", self.cwd, from_str)
-        if self.last_terminal_event is not None:
-            result["lastTerminalEvent"] = from_union([lambda x: to_enum(AgentRegistryLiveTargetEntryLastTerminalEvent, x), from_none], self.last_terminal_event)
+        _put_optional(result, "lastTerminalEvent", self.last_terminal_event, lambda x: to_enum(AgentRegistryLiveTargetEntryLastTerminalEvent, x))
         _put_optional(result, "model", self.model, from_str)
         _put_optional(result, "sessionId", self.session_id, from_str)
         _put_optional(result, "sessionName", self.session_name, from_str)
-        if self.status is not None:
-            result["status"] = from_union([lambda x: to_enum(AgentRegistryLiveTargetEntryStatus, x), from_none], self.status)
+        _put_optional(result, "status", self.status, lambda x: to_enum(AgentRegistryLiveTargetEntryStatus, x))
         _put_optional(result, "statusRevision", self.status_revision, from_int)
         if self.token is not None:
             result["token"] = from_union([from_none, from_str], self.token)
@@ -84917,8 +83526,7 @@ class AgentRegistryListEntriesResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["entries"] = from_list(lambda x: to_class(AgentRegistryLiveTargetEntry, x), self.entries)
-        if self.error is not None:
-            result["error"] = from_union([lambda x: to_class(AgentRegistryError, x), from_none], self.error)
+        _put_optional(result, "error", self.error, lambda x: to_class(AgentRegistryError, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -84967,8 +83575,7 @@ class AgentRegistrySpawnRequest:
         _put_optional(result, "initialPrompt", self.initial_prompt, from_str)
         _put_optional(result, "model", self.model, from_str)
         _put_optional(result, "name", self.name, from_str)
-        if self.permission_mode is not None:
-            result["permissionMode"] = from_union([lambda x: to_enum(AgentRegistrySpawnPermissionMode, x), from_none], self.permission_mode)
+        _put_optional(result, "permissionMode", self.permission_mode, lambda x: to_enum(AgentRegistrySpawnPermissionMode, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -85011,8 +83618,7 @@ class AgentRegistrySpawnSpawned:
         result["kind"] = self.kind
         _put_optional(result, "initialPromptError", self.initial_prompt_error, from_str)
         _put_optional(result, "initialPromptSent", self.initial_prompt_sent, from_bool)
-        if self.log_capture is not None:
-            result["logCapture"] = from_union([lambda x: to_class(AgentRegistryLogCapture, x), from_none], self.log_capture)
+        _put_optional(result, "logCapture", self.log_capture, lambda x: to_class(AgentRegistryLogCapture, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -85049,152 +83655,7 @@ class APIKeyAuthInfo:
         result["apiKey"] = from_str(self.api_key)
         result["host"] = from_str(self.host)
         result["type"] = self.type
-        if self.copilot_user is not None:
-            result["copilotUser"] = from_union([lambda x: to_class(CopilotUserResponse, x), from_none], self.copilot_user)
-        return result
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class ProviderModelConfig:
-    """A BYOK model definition referencing a named provider."""
-
-    id: str
-    """Provider-local model id, unique within its provider. The session-wide selection id (shown
-    in the model list and passed to switchTo) is the provider-qualified `provider/id`.
-    """
-    provider: str
-    """Name of the configured provider that serves this model."""
-
-    auto_local: Any = None
-    """Forward-compatible persisted on-device Auto annotation. The live counterpart is
-    metadata.autoLocal.
-    """
-    capabilities: ModelCapabilitiesOverride | None = None
-    """Optional capability overrides (vision, tool_calls, reasoning, etc.)."""
-
-    max_context_window_tokens: float | None = None
-    """Maximum context window tokens for the model."""
-
-    max_output_tokens: float | None = None
-    """Maximum output tokens for the model."""
-
-    max_prompt_tokens: float | None = None
-    """Maximum prompt/input tokens for the model."""
-
-    metadata: dict[str, Any] | None = None
-    """Provider-published model metadata, preserved verbatim as the public Model.metadata object."""
-
-    model_id: str | None = None
-    """Well-known base model id used for behavior/capability/config lookup. Defaults to `id`."""
-
-    name: str | None = None
-    """Display name for model pickers. Defaults to the provider-qualified selection id
-    (`provider/id`).
-    """
-    system_message: ProtocolSystemMessageConfig | None = None
-    """System-message configuration used when the runtime builds the standard prompt for this
-    provider-qualified model, including general-purpose subagents. It uses the same object
-    hierarchy as session-level systemMessage configuration, except transform actions are
-    rejected because the current callback protocol is not model-scoped. When present, it
-    overrides the session-wide configuration on those prompt paths. Selected custom-agent and
-    specialized-subagent prompts remain authoritative.
-    """
-    wire_model: str | None = None
-    """The model name sent to the provider API for inference. Defaults to `id`."""
-
-    @staticmethod
-    def from_dict(obj: Any) -> 'ProviderModelConfig':
-        assert isinstance(obj, dict)
-        id = from_str(obj.get("id"))
-        provider = from_str(obj.get("provider"))
-        auto_local = obj.get("autoLocal")
-        capabilities = from_union([ModelCapabilitiesOverride.from_dict, from_none], obj.get("capabilities"))
-        max_context_window_tokens = from_union([from_float, from_none], obj.get("maxContextWindowTokens"))
-        max_output_tokens = from_union([from_float, from_none], obj.get("maxOutputTokens"))
-        max_prompt_tokens = from_union([from_float, from_none], obj.get("maxPromptTokens"))
-        metadata = from_union([lambda x: from_dict(lambda x: x, x), from_none], obj.get("metadata"))
-        model_id = from_union([from_str, from_none], obj.get("modelId"))
-        name = from_union([from_str, from_none], obj.get("name"))
-        system_message = from_union([ProtocolSystemMessageConfig.from_dict, from_none], obj.get("systemMessage"))
-        wire_model = from_union([from_str, from_none], obj.get("wireModel"))
-        return ProviderModelConfig(id, provider, auto_local, capabilities, max_context_window_tokens, max_output_tokens, max_prompt_tokens, metadata, model_id, name, system_message, wire_model)
-
-    def to_dict(self) -> dict:
-        result: dict = {}
-        result["id"] = from_str(self.id)
-        result["provider"] = from_str(self.provider)
-        if self.auto_local is not None:
-            result["autoLocal"] = self.auto_local
-        if self.capabilities is not None:
-            result["capabilities"] = from_union([lambda x: to_class(ModelCapabilitiesOverride, x), from_none], self.capabilities)
-        _put_optional(result, "maxContextWindowTokens", self.max_context_window_tokens, to_float)
-        _put_optional(result, "maxOutputTokens", self.max_output_tokens, to_float)
-        _put_optional(result, "maxPromptTokens", self.max_prompt_tokens, to_float)
-        if self.metadata is not None:
-            result["metadata"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.metadata)
-        _put_optional(result, "modelId", self.model_id, from_str)
-        _put_optional(result, "name", self.name, from_str)
-        if self.system_message is not None:
-            result["systemMessage"] = from_union([lambda x: to_class(ProtocolSystemMessageConfig, x), from_none], self.system_message)
-        _put_optional(result, "wireModel", self.wire_model, from_str)
-        return result
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class SavedProviderConfigurationAddModelRequest:
-    """Request to add a model to the server-owned saved provider configuration."""
-
-    model: ProviderModelConfig
-    """Model to add to the provider."""
-
-    provider: SavedProviderConfigurationProviderInput
-    """Provider settings to create when this provider is not already saved."""
-
-    credential: str | None = None
-    """Optional replacement API key. Stored in the OS keychain and never returned."""
-
-    @staticmethod
-    def from_dict(obj: Any) -> 'SavedProviderConfigurationAddModelRequest':
-        assert isinstance(obj, dict)
-        model = ProviderModelConfig.from_dict(obj.get("model"))
-        provider = SavedProviderConfigurationProviderInput.from_dict(obj.get("provider"))
-        credential = from_union([from_str, from_none], obj.get("credential"))
-        return SavedProviderConfigurationAddModelRequest(model, provider, credential)
-
-    def to_dict(self) -> dict:
-        result: dict = {}
-        result["model"] = to_class(ProviderModelConfig, self.model)
-        result["provider"] = to_class(SavedProviderConfigurationProviderInput, self.provider)
-        _put_optional(result, "credential", self.credential, from_str)
-        return result
-
-# Experimental: this type is part of an experimental API and may change or be removed.
-@dataclass
-class AttachedProviderConfigurationAddModelRequest:
-    """Saves through the exact authenticated local attachment that discovered a model."""
-
-    attach_id: int
-    """Original authenticated local attachment, not a replacement with the same session id."""
-
-    configuration: SavedProviderConfigurationAddModelRequest
-    """The ordinary server-owned save request, without a caller-selected destination."""
-
-    session_id: str
-    """Session whose owning server receives the save."""
-
-    @staticmethod
-    def from_dict(obj: Any) -> 'AttachedProviderConfigurationAddModelRequest':
-        assert isinstance(obj, dict)
-        attach_id = from_int(obj.get("attachId"))
-        configuration = SavedProviderConfigurationAddModelRequest.from_dict(obj.get("configuration"))
-        session_id = from_str(obj.get("sessionId"))
-        return AttachedProviderConfigurationAddModelRequest(attach_id, configuration, session_id)
-
-    def to_dict(self) -> dict:
-        result: dict = {}
-        result["attachId"] = from_int(self.attach_id)
-        result["configuration"] = to_class(SavedProviderConfigurationAddModelRequest, self.configuration)
-        result["sessionId"] = from_str(self.session_id)
+        _put_optional(result, "copilotUser", self.copilot_user, lambda x: to_class(CopilotUserResponse, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -85285,22 +83746,16 @@ class GrantMatcher:
     def to_dict(self) -> dict:
         result: dict = {}
         result["kind"] = to_enum(GrantMatcherKind, self.kind)
-        if self.exact_args is not None:
-            result["exactArgs"] = from_union([lambda x: from_dict(lambda x: to_class(ExactArgValue, x), x), from_none], self.exact_args)
+        _put_optional(result, "exactArgs", self.exact_args, lambda x: from_dict(lambda x: to_class(ExactArgValue, x), x))
         _put_optional(result, "toolName", self.tool_name, from_str)
-        if self.target_kind is not None:
-            result["targetKind"] = from_union([lambda x: to_enum(ProtocolExternalToolBoundTarget, x), from_none], self.target_kind)
-        if self.tool_names is not None:
-            result["toolNames"] = from_union([lambda x: from_list(from_str, x), from_none], self.tool_names)
-        if self.actions is not None:
-            result["actions"] = from_union([lambda x: from_list(from_str, x), from_none], self.actions)
+        _put_optional(result, "targetKind", self.target_kind, lambda x: to_enum(ProtocolExternalToolBoundTarget, x))
+        _put_optional(result, "toolNames", self.tool_names, lambda x: from_list(from_str, x))
+        _put_optional(result, "actions", self.actions, lambda x: from_list(from_str, x))
         _put_optional(result, "instanceId", self.instance_id, from_str)
         _put_optional(result, "providerId", self.provider_id, from_str)
         _put_optional(result, "resourceId", self.resource_id, from_str)
-        if self.canvas_ids is not None:
-            result["canvasIds"] = from_union([lambda x: from_list(from_str, x), from_none], self.canvas_ids)
-        if self.programs is not None:
-            result["programs"] = from_union([lambda x: from_list(from_str, x), from_none], self.programs)
+        _put_optional(result, "canvasIds", self.canvas_ids, lambda x: from_list(from_str, x))
+        _put_optional(result, "programs", self.programs, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -85497,6 +83952,89 @@ class AzureMlCatalogResult:
 
 # Experimental: this type is part of an experimental API and may change or be removed.
 @dataclass
+class ProviderModelConfig:
+    """A BYOK model definition referencing a named provider."""
+
+    id: str
+    """Provider-local model id, unique within its provider. The session-wide selection id (shown
+    in the model list and passed to switchTo) is the provider-qualified `provider/id`.
+    """
+    provider: str
+    """Name of the configured provider that serves this model."""
+
+    auto_local: Any = None
+    """Forward-compatible persisted on-device Auto annotation. The live counterpart is
+    metadata.autoLocal.
+    """
+    capabilities: ModelCapabilitiesOverride | None = None
+    """Optional capability overrides (vision, tool_calls, reasoning, etc.)."""
+
+    max_context_window_tokens: float | None = None
+    """Maximum context window tokens for the model."""
+
+    max_output_tokens: float | None = None
+    """Maximum output tokens for the model."""
+
+    max_prompt_tokens: float | None = None
+    """Maximum prompt/input tokens for the model."""
+
+    metadata: dict[str, Any] | None = None
+    """Provider-published model metadata, preserved verbatim as the public Model.metadata object."""
+
+    model_id: str | None = None
+    """Well-known base model id used for behavior/capability/config lookup. Defaults to `id`."""
+
+    name: str | None = None
+    """Display name for model pickers. Defaults to the provider-qualified selection id
+    (`provider/id`).
+    """
+    system_message: ProtocolSystemMessageConfig | None = None
+    """System-message configuration used when the runtime builds the standard prompt for this
+    provider-qualified model, including general-purpose subagents. It uses the same object
+    hierarchy as session-level systemMessage configuration, except transform actions are
+    rejected because the current callback protocol is not model-scoped. When present, it
+    overrides the session-wide configuration on those prompt paths. Selected custom-agent and
+    specialized-subagent prompts remain authoritative.
+    """
+    wire_model: str | None = None
+    """The model name sent to the provider API for inference. Defaults to `id`."""
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'ProviderModelConfig':
+        assert isinstance(obj, dict)
+        id = from_str(obj.get("id"))
+        provider = from_str(obj.get("provider"))
+        auto_local = obj.get("autoLocal")
+        capabilities = from_union([ModelCapabilitiesOverride.from_dict, from_none], obj.get("capabilities"))
+        max_context_window_tokens = from_union([from_float, from_none], obj.get("maxContextWindowTokens"))
+        max_output_tokens = from_union([from_float, from_none], obj.get("maxOutputTokens"))
+        max_prompt_tokens = from_union([from_float, from_none], obj.get("maxPromptTokens"))
+        metadata = from_union([lambda x: from_dict(lambda x: x, x), from_none], obj.get("metadata"))
+        model_id = from_union([from_str, from_none], obj.get("modelId"))
+        name = from_union([from_str, from_none], obj.get("name"))
+        system_message = from_union([ProtocolSystemMessageConfig.from_dict, from_none], obj.get("systemMessage"))
+        wire_model = from_union([from_str, from_none], obj.get("wireModel"))
+        return ProviderModelConfig(id, provider, auto_local, capabilities, max_context_window_tokens, max_output_tokens, max_prompt_tokens, metadata, model_id, name, system_message, wire_model)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["id"] = from_str(self.id)
+        result["provider"] = from_str(self.provider)
+        if self.auto_local is not None:
+            result["autoLocal"] = self.auto_local
+        _put_optional(result, "capabilities", self.capabilities, lambda x: to_class(ModelCapabilitiesOverride, x))
+        _put_optional(result, "maxContextWindowTokens", self.max_context_window_tokens, to_float)
+        _put_optional(result, "maxOutputTokens", self.max_output_tokens, to_float)
+        _put_optional(result, "maxPromptTokens", self.max_prompt_tokens, to_float)
+        _put_optional(result, "metadata", self.metadata, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "modelId", self.model_id, from_str)
+        _put_optional(result, "name", self.name, from_str)
+        _put_optional(result, "systemMessage", self.system_message, lambda x: to_class(ProtocolSystemMessageConfig, x))
+        _put_optional(result, "wireModel", self.wire_model, from_str)
+        return result
+
+# Experimental: this type is part of an experimental API and may change or be removed.
+@dataclass
 class ModelProviderSaveConfigurationRequest:
     """Provider and model rows prepared by provider discovery to save for future sessions."""
 
@@ -85561,8 +84099,7 @@ class AzureMlRegistrationRequest:
         result["registry"] = to_enum(AzureMlRegistry, self.registry)
         if self.before is not None:
             result["before"] = self.before
-        if self.entries is not None:
-            result["entries"] = from_union([lambda x: to_class(ModelProviderSaveConfigurationRequest, x), from_none], self.entries)
+        _put_optional(result, "entries", self.entries, lambda x: to_class(ModelProviderSaveConfigurationRequest, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -85827,24 +84364,18 @@ class CatalogAgentPluginCandidate:
         result["kind"] = to_enum(CatalogAgentPluginCandidateKind, self.kind)
         result["mediaType"] = to_enum(CatalogAgentPluginMediaType, self.media_type)
         result["provenance"] = to_class(CatalogAgentPluginCandidateProvenance, self.provenance)
-        if self.categories is not None:
-            result["categories"] = from_union([lambda x: from_list(from_str, x), from_none], self.categories)
-        if self.connector_ids is not None:
-            result["connectorIds"] = from_union([lambda x: from_list(from_str, x), from_none], self.connector_ids)
+        _put_optional(result, "categories", self.categories, lambda x: from_list(from_str, x))
+        _put_optional(result, "connectorIds", self.connector_ids, lambda x: from_list(from_str, x))
         _put_optional(result, "description", self.description, from_str)
         _put_optional(result, "handle", self.handle, from_str)
         _put_optional(result, "handleExpiresAt", self.handle_expires_at, from_str)
         _put_optional(result, "iconUrl", self.icon_url, from_str)
-        if self.installability is not None:
-            result["installability"] = from_union([lambda x: to_enum(CatalogAgentPluginInstallability, x), from_none], self.installability)
+        _put_optional(result, "installability", self.installability, lambda x: to_enum(CatalogAgentPluginInstallability, x))
         _put_optional(result, "installCount", self.install_count, from_int)
-        if self.install_plan is not None:
-            result["installPlan"] = from_union([lambda x: to_class(CatalogAgentPluginInstallPlan, x), from_none], self.install_plan)
+        _put_optional(result, "installPlan", self.install_plan, lambda x: to_class(CatalogAgentPluginInstallPlan, x))
         _put_optional(result, "publisher", self.publisher, from_str)
-        if self.source is not None:
-            result["source"] = from_union([lambda x: to_class(CatalogPluginRepositorySource, x), from_none], self.source)
-        if self.trust is not None:
-            result["trust"] = from_union([lambda x: (x).to_dict(), from_none], self.trust)
+        _put_optional(result, "source", self.source, lambda x: to_class(CatalogPluginRepositorySource, x))
+        _put_optional(result, "trust", self.trust, lambda x: (x).to_dict())
         _put_optional(result, "version", self.version, from_str)
         return result
 
@@ -85960,27 +84491,20 @@ class CatalogCandidate:
         result["kind"] = to_enum(CatalogCandidateKind, self.kind)
         result["mediaType"] = to_enum(CatalogMediaType, self.media_type)
         result["provenance"] = to_class(CatalogCandidateProvenance, self.provenance)
-        if self.categories is not None:
-            result["categories"] = from_union([lambda x: from_list(from_str, x), from_none], self.categories)
-        if self.connector_ids is not None:
-            result["connectorIds"] = from_union([lambda x: from_list(from_str, x), from_none], self.connector_ids)
+        _put_optional(result, "categories", self.categories, lambda x: from_list(from_str, x))
+        _put_optional(result, "connectorIds", self.connector_ids, lambda x: from_list(from_str, x))
         _put_optional(result, "description", self.description, from_str)
         _put_optional(result, "handle", self.handle, from_str)
         _put_optional(result, "handleExpiresAt", self.handle_expires_at, from_str)
         _put_optional(result, "iconUrl", self.icon_url, from_str)
-        if self.installability is not None:
-            result["installability"] = from_union([lambda x: to_enum(CatalogInstallability, x), from_none], self.installability)
+        _put_optional(result, "installability", self.installability, lambda x: to_enum(CatalogInstallability, x))
         _put_optional(result, "installCount", self.install_count, from_int)
         _put_optional(result, "publisher", self.publisher, from_str)
-        if self.source is not None:
-            result["source"] = from_union([lambda x: to_class(SourceClass, x), from_none], self.source)
-        if self.trust is not None:
-            result["trust"] = from_union([lambda x: (x).to_dict(), from_none], self.trust)
-        if self.compatibility_tags is not None:
-            result["compatibilityTags"] = from_union([lambda x: from_list(lambda x: to_enum(CatalogAgentPluginCompatibilityTag, x), x), from_none], self.compatibility_tags)
+        _put_optional(result, "source", self.source, lambda x: to_class(SourceClass, x))
+        _put_optional(result, "trust", self.trust, lambda x: (x).to_dict())
+        _put_optional(result, "compatibilityTags", self.compatibility_tags, lambda x: from_list(lambda x: to_enum(CatalogAgentPluginCompatibilityTag, x), x))
         _put_optional(result, "identity", self.identity, from_str)
-        if self.install_plan is not None:
-            result["installPlan"] = from_union([lambda x: to_class(CatalogAgentPluginInstallPlan, x), from_none], self.install_plan)
+        _put_optional(result, "installPlan", self.install_plan, lambda x: to_class(CatalogAgentPluginInstallPlan, x))
         _put_optional(result, "version", self.version, from_str)
         return result
 
@@ -86066,8 +84590,7 @@ class CatalogSearchSucceeded:
         result["negotiated"] = to_class(CatalogNegotiatedContract, self.negotiated)
         result["searchId"] = from_str(self.search_id)
         result["truncated"] = from_bool(self.truncated)
-        if self.pagination is not None:
-            result["pagination"] = from_union([lambda x: to_class(CatalogSearchPagination, x), from_none], self.pagination)
+        _put_optional(result, "pagination", self.pagination, lambda x: to_class(CatalogSearchPagination, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -86097,8 +84620,7 @@ class _CloudTasksBuildSessionMetadataParams:
         result: dict = {}
         result["task"] = self.task
         _put_optional(result, "owner", self.owner, from_str)
-        if self.repository is not None:
-            result["repository"] = from_union([lambda x: to_class(RemoteSessionRepository, x), from_none], self.repository)
+        _put_optional(result, "repository", self.repository, lambda x: to_class(RemoteSessionRepository, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -86420,8 +84942,7 @@ class _CloudTasksResolveResumeTargetParams:
             result["authInfo"] = self.auth_info
         _put_optional(result, "debugGithubApiUrl", self.debug_github_api_url, from_str)
         _put_optional(result, "sessionsHome", self.sessions_home, from_str)
-        if self.working_directory is not None:
-            result["workingDirectory"] = from_union([lambda x: to_class(_CloudTasksResumeWorkingDirectory, x), from_none], self.working_directory)
+        _put_optional(result, "workingDirectory", self.working_directory, lambda x: to_class(_CloudTasksResumeWorkingDirectory, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -86524,8 +85045,7 @@ class ConnectorSsoRequirement:
         result: dict = {}
         result["accountId"] = from_str(self.account_id)
         result["recovery"] = to_enum(ConnectorSsoRecovery, self.recovery)
-        if self.owner is not None:
-            result["owner"] = from_union([lambda x: to_class(ConnectorSsoOwner, x), from_none], self.owner)
+        _put_optional(result, "owner", self.owner, lambda x: to_class(ConnectorSsoOwner, x))
         _put_optional(result, "ssoUrl", self.sso_url, from_str)
         return result
 
@@ -86588,14 +85108,10 @@ class ConnectorStatus:
         result["pendingConnections"] = from_int(self.pending_connections)
         result["runtimeServers"] = from_list(lambda x: to_class(ConnectorRuntimeStatus, x), self.runtime_servers)
         _put_optional(result, "accountId", self.account_id, from_str)
-        if self.authorization_requirement is not None:
-            result["authorizationRequirement"] = from_union([lambda x: to_class(ConnectorAuthorizationRequirement, x), from_none], self.authorization_requirement)
-        if self.catalog is not None:
-            result["catalog"] = from_union([lambda x: to_class(ConnectorCatalogResult, x), from_none], self.catalog)
-        if self.payer_selection_requirement is not None:
-            result["payerSelectionRequirement"] = from_union([lambda x: to_class(ConnectorPayerSelectionRequirement, x), from_none], self.payer_selection_requirement)
-        if self.sso_requirement is not None:
-            result["ssoRequirement"] = from_union([lambda x: to_class(ConnectorSsoRequirement, x), from_none], self.sso_requirement)
+        _put_optional(result, "authorizationRequirement", self.authorization_requirement, lambda x: to_class(ConnectorAuthorizationRequirement, x))
+        _put_optional(result, "catalog", self.catalog, lambda x: to_class(ConnectorCatalogResult, x))
+        _put_optional(result, "payerSelectionRequirement", self.payer_selection_requirement, lambda x: to_class(ConnectorPayerSelectionRequirement, x))
+        _put_optional(result, "ssoRequirement", self.sso_requirement, lambda x: to_class(ConnectorSsoRequirement, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -86627,8 +85143,7 @@ class ConnectorConnectResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["kind"] = to_enum(ConnectorConnectResultKind, self.kind)
-        if self.status is not None:
-            result["status"] = from_union([lambda x: to_class(ConnectorStatus, x), from_none], self.status)
+        _put_optional(result, "status", self.status, lambda x: to_class(ConnectorStatus, x))
         _put_optional(result, "consentUrl", self.consent_url, from_str)
         _put_optional(result, "continuationId", self.continuation_id, from_str)
         return result
@@ -86765,8 +85280,7 @@ class CopilotAPITokenAuthInfo:
         result: dict = {}
         result["host"] = to_enum(Host, self.host)
         result["type"] = self.type
-        if self.copilot_user is not None:
-            result["copilotUser"] = from_union([lambda x: to_class(CopilotUserResponse, x), from_none], self.copilot_user)
+        _put_optional(result, "copilotUser", self.copilot_user, lambda x: to_class(CopilotUserResponse, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -86834,8 +85348,7 @@ class CurrentToolMetadata:
         result["description"] = from_str(self.description)
         result["name"] = from_str(self.name)
         _put_optional(result, "deferLoading", self.defer_loading, from_bool)
-        if self.input_schema is not None:
-            result["input_schema"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.input_schema)
+        _put_optional(result, "input_schema", self.input_schema, lambda x: from_dict(lambda x: x, x))
         _put_optional(result, "mcpServerDisplayName", self.mcp_server_display_name, from_str)
         _put_optional(result, "mcpServerName", self.mcp_server_name, from_str)
         _put_optional(result, "mcpToolName", self.mcp_tool_name, from_str)
@@ -86873,8 +85386,7 @@ class DecisionErrorData:
         result["kind"] = to_enum(DecisionErrorKind, self.kind)
         _put_optional(result, "retryAfterMs", self.retry_after_ms, from_int)
         _put_optional(result, "statusCode", self.status_code, from_int)
-        if self.violations is not None:
-            result["violations"] = from_union([lambda x: from_list(lambda x: to_class(DecisionViolation, x), x), from_none], self.violations)
+        _put_optional(result, "violations", self.violations, lambda x: from_list(lambda x: to_class(DecisionViolation, x), x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -86952,8 +85464,7 @@ class DecisionsAskResult:
         result["latencyMs"] = from_int(self.latency_ms)
         result["model"] = from_str(self.model)
         _put_optional(result, "upstreamModel", self.upstream_model, from_str)
-        if self.usage is not None:
-            result["usage"] = from_union([lambda x: to_class(DecisionUsage, x), from_none], self.usage)
+        _put_optional(result, "usage", self.usage, lambda x: to_class(DecisionUsage, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -87025,10 +85536,8 @@ class ModelCapabilities:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.limits is not None:
-            result["limits"] = from_union([lambda x: to_class(ModelCapabilitiesLimits, x), from_none], self.limits)
-        if self.supports is not None:
-            result["supports"] = from_union([lambda x: to_class(ModelCapabilitiesSupports, x), from_none], self.supports)
+        _put_optional(result, "limits", self.limits, lambda x: to_class(ModelCapabilitiesLimits, x))
+        _put_optional(result, "supports", self.supports, lambda x: to_class(ModelCapabilitiesSupports, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -87088,8 +85597,7 @@ class DiscoveredModel:
         result["provenance"] = to_class(ModelProviderProvenance, self.provenance)
         result["warnings"] = from_list(lambda x: to_class(ModelProviderWarning, x), self.warnings)
         _put_optional(result, "digest", self.digest, from_str)
-        if self.modified_at is not None:
-            result["modifiedAt"] = from_union([lambda x: x.isoformat(), from_none], self.modified_at)
+        _put_optional(result, "modifiedAt", self.modified_at, lambda x: x.isoformat())
         _put_optional(result, "name", self.name, from_str)
         _put_optional(result, "sizeBytes", self.size_bytes, from_int)
         return result
@@ -87152,8 +85660,7 @@ class EmbedderAgentRegistrySpawnResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["kind"] = to_enum(EmbedderAgentRegistrySpawnResultKind, self.kind)
-        if self.result is not None:
-            result["result"] = from_union([lambda x: (x).to_dict(), from_none], self.result)
+        _put_optional(result, "result", self.result, lambda x: (x).to_dict())
         _put_optional(result, "code", self.code, from_int)
         if self.data is not None:
             result["data"] = self.data
@@ -87205,8 +85712,7 @@ class EnvAuthInfo:
         result["host"] = from_str(self.host)
         result["token"] = from_str(self.token)
         result["type"] = self.type
-        if self.copilot_user is not None:
-            result["copilotUser"] = from_union([lambda x: to_class(CopilotUserResponse, x), from_none], self.copilot_user)
+        _put_optional(result, "copilotUser", self.copilot_user, lambda x: to_class(CopilotUserResponse, x))
         _put_optional(result, "login", self.login, from_str)
         return result
 
@@ -87673,8 +86179,7 @@ class GhCLIAuthInfo:
         result["login"] = from_str(self.login)
         result["token"] = from_str(self.token)
         result["type"] = self.type
-        if self.copilot_user is not None:
-            result["copilotUser"] = from_union([lambda x: to_class(CopilotUserResponse, x), from_none], self.copilot_user)
+        _put_optional(result, "copilotUser", self.copilot_user, lambda x: to_class(CopilotUserResponse, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -87728,13 +86233,10 @@ class _GitHubReleaseSnapshotResult:
         result["lookupDurationMs"] = to_float(self.lookup_duration_ms)
         result["outcome"] = to_enum(OutcomeEnum, self.outcome)
         result["updateChannel"] = to_enum(_GitHubReleaseUpdateChannel, self.update_channel)
-        if self.automatic_update_candidate is not None:
-            result["automaticUpdateCandidate"] = from_union([lambda x: to_class(_GitHubReleaseSnapshotEntry, x), from_none], self.automatic_update_candidate)
+        _put_optional(result, "automaticUpdateCandidate", self.automatic_update_candidate, lambda x: to_class(_GitHubReleaseSnapshotEntry, x))
         _put_optional(result, "eligible", self.eligible, from_bool)
-        if self.latest_stable_releases is not None:
-            result["latestStableReleases"] = from_union([lambda x: from_list(lambda x: to_class(_GitHubReleaseSnapshotEntry, x), x), from_none], self.latest_stable_releases)
-        if self.prereleases_newer_than_latest_stable is not None:
-            result["prereleasesNewerThanLatestStable"] = from_union([lambda x: from_list(lambda x: to_class(_GitHubReleaseSnapshotEntry, x), x), from_none], self.prereleases_newer_than_latest_stable)
+        _put_optional(result, "latestStableReleases", self.latest_stable_releases, lambda x: from_list(lambda x: to_class(_GitHubReleaseSnapshotEntry, x), x))
+        _put_optional(result, "prereleasesNewerThanLatestStable", self.prereleases_newer_than_latest_stable, lambda x: from_list(lambda x: to_class(_GitHubReleaseSnapshotEntry, x), x))
         _put_optional(result, "runningVersion", self.running_version, from_str)
         _put_optional(result, "error", self.error, from_str)
         return result
@@ -87797,13 +86299,11 @@ class GitHubTelemetryEvent:
         result["kind"] = from_str(self.kind)
         result["metrics"] = from_dict(to_float, self.metrics)
         result["properties"] = from_dict(from_str, self.properties)
-        if self.client is not None:
-            result["client"] = from_union([lambda x: to_class(GitHubTelemetryClientInfo, x), from_none], self.client)
+        _put_optional(result, "client", self.client, lambda x: to_class(GitHubTelemetryClientInfo, x))
         _put_optional(result, "copilot_tracking_id", self.copilot_tracking_id, from_str)
         _put_optional(result, "created_at", self.created_at, from_str)
         _put_optional(result, "exp_assignment_context", self.exp_assignment_context, from_str)
-        if self.features is not None:
-            result["features"] = from_union([lambda x: from_dict(from_str, x), from_none], self.features)
+        _put_optional(result, "features", self.features, lambda x: from_dict(from_str, x))
         _put_optional(result, "model_call_id", self.model_call_id, from_str)
         _put_optional(result, "session_id", self.session_id, from_str)
         return result
@@ -88038,20 +86538,15 @@ class _GlobalStateLoadResult:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "appTipShown", self.app_tip_shown, from_bool)
-        if self.asked_setup_terminals is not None:
-            result["askedSetupTerminals"] = from_union([lambda x: from_list(from_str, x), from_none], self.asked_setup_terminals)
+        _put_optional(result, "askedSetupTerminals", self.asked_setup_terminals, lambda x: from_list(from_str, x))
         _put_optional(result, "autoFeedbackLastPromptedAt", self.auto_feedback_last_prompted_at, from_str)
         _put_optional(result, "feedbackNudgeLastShownAt", self.feedback_nudge_last_shown_at, from_str)
         _put_optional(result, "firstLaunchAt", self.first_launch_at, from_str)
-        if self.installed_plugins is not None:
-            result["installedPlugins"] = from_union([lambda x: from_list(lambda x: to_class(InstalledPlugin, x), x), from_none], self.installed_plugins)
-        if self.last_logged_in_user is not None:
-            result["lastLoggedInUser"] = from_union([lambda x: to_class(_LoggedInUser, x), from_none], self.last_logged_in_user)
-        if self.logged_in_users is not None:
-            result["loggedInUsers"] = from_union([lambda x: from_list(lambda x: to_class(_LoggedInUser, x), x), from_none], self.logged_in_users)
+        _put_optional(result, "installedPlugins", self.installed_plugins, lambda x: from_list(lambda x: to_class(InstalledPlugin, x), x))
+        _put_optional(result, "lastLoggedInUser", self.last_logged_in_user, lambda x: to_class(_LoggedInUser, x))
+        _put_optional(result, "loggedInUsers", self.logged_in_users, lambda x: from_list(lambda x: to_class(_LoggedInUser, x), x))
         _put_optional(result, "reasoningSummariesCleanupDone", self.reasoning_summaries_cleanup_done, from_bool)
-        if self.recent_model_ids is not None:
-            result["recentModelIds"] = from_union([lambda x: from_list(from_str, x), from_none], self.recent_model_ids)
+        _put_optional(result, "recentModelIds", self.recent_model_ids, lambda x: from_list(from_str, x))
         _put_optional(result, "sandboxCredentialProxyCaDeclined", self.sandbox_credential_proxy_ca_declined, from_bool)
         _put_optional(result, "sandboxOnboardingShown", self.sandbox_onboarding_shown, from_bool)
         _put_optional(result, "staff", self.staff, from_bool)
@@ -88060,10 +86555,8 @@ class _GlobalStateLoadResult:
         _put_optional(result, "staffMicrosoft", self.staff_microsoft, from_bool)
         _put_optional(result, "staffModelResetAt", self.staff_model_reset_at, from_str)
         _put_optional(result, "staffUpdateChannelMigrationAt", self.staff_update_channel_migration_at, from_str)
-        if self.suppress_init_folders is not None:
-            result["suppressInitFolders"] = from_union([lambda x: from_list(from_str, x), from_none], self.suppress_init_folders)
-        if self.trusted_folders is not None:
-            result["trustedFolders"] = from_union([lambda x: from_list(from_str, x), from_none], self.trusted_folders)
+        _put_optional(result, "suppressInitFolders", self.suppress_init_folders, lambda x: from_list(from_str, x))
+        _put_optional(result, "trustedFolders", self.trusted_folders, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -88101,8 +86594,7 @@ class HistoryImportAssistantMessage:
         result["content"] = from_str(self.content)
         result["messageId"] = from_str(self.message_id)
         _put_optional(result, "model", self.model, from_str)
-        if self.tool_requests is not None:
-            result["toolRequests"] = from_union([lambda x: from_list(lambda x: to_class(HistoryImportToolRequest, x), x), from_none], self.tool_requests)
+        _put_optional(result, "toolRequests", self.tool_requests, lambda x: from_list(lambda x: to_class(HistoryImportToolRequest, x), x))
         _put_optional(result, "turnId", self.turn_id, from_str)
         return result
 
@@ -88165,22 +86657,18 @@ class HistoryImportConversationEventData:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.attachments is not None:
-            result["attachments"] = from_union([lambda x: from_list(lambda x: to_class(HistoryImportAttachment, x), x), from_none], self.attachments)
+        _put_optional(result, "attachments", self.attachments, lambda x: from_list(lambda x: to_class(HistoryImportAttachment, x), x))
         _put_optional(result, "content", self.content, from_str)
         _put_optional(result, "messageId", self.message_id, from_str)
         _put_optional(result, "model", self.model, from_str)
-        if self.tool_requests is not None:
-            result["toolRequests"] = from_union([lambda x: from_list(lambda x: to_class(HistoryImportToolRequest, x), x), from_none], self.tool_requests)
+        _put_optional(result, "toolRequests", self.tool_requests, lambda x: from_list(lambda x: to_class(HistoryImportToolRequest, x), x))
         _put_optional(result, "turnId", self.turn_id, from_str)
         if self.arguments is not None:
             result["arguments"] = self.arguments
         _put_optional(result, "toolCallId", self.tool_call_id, from_str)
         _put_optional(result, "toolName", self.tool_name, from_str)
-        if self.error is not None:
-            result["error"] = from_union([lambda x: to_class(HistoryImportToolError, x), from_none], self.error)
-        if self.result is not None:
-            result["result"] = from_union([lambda x: to_class(HistoryImportToolOutput, x), from_none], self.result)
+        _put_optional(result, "error", self.error, lambda x: to_class(HistoryImportToolError, x))
+        _put_optional(result, "result", self.result, lambda x: to_class(HistoryImportToolOutput, x))
         _put_optional(result, "success", self.success, from_bool)
         return result
 
@@ -88310,8 +86798,7 @@ class HMACAuthInfo:
         result["hmac"] = from_str(self.hmac)
         result["host"] = to_enum(Host, self.host)
         result["type"] = self.type
-        if self.copilot_user is not None:
-            result["copilotUser"] = from_union([lambda x: to_class(CopilotUserResponse, x), from_none], self.copilot_user)
+        _put_optional(result, "copilotUser", self.copilot_user, lambda x: to_class(CopilotUserResponse, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -88351,8 +86838,7 @@ class HostAcpTransportOptions:
         result["loginArgs"] = from_list(from_str, self.login_args)
         result["loginCommand"] = from_str(self.login_command)
         result["tempDirectory"] = from_str(self.temp_directory)
-        if self.session_defaults is not None:
-            result["sessionDefaults"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.session_defaults)
+        _put_optional(result, "sessionDefaults", self.session_defaults, lambda x: from_dict(lambda x: x, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -88444,8 +86930,7 @@ class _HostJSONRpcBootstrapOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.managed_session is not None:
-            result["managedSession"] = from_union([lambda x: to_class(_HostManagedSessionOptions, x), from_none], self.managed_session)
+        _put_optional(result, "managedSession", self.managed_session, lambda x: to_class(_HostManagedSessionOptions, x))
         _put_optional(result, "newSessionId", self.new_session_id, from_str)
         _put_optional(result, "providerContextId", self.provider_context_id, from_str)
         _put_optional(result, "remote", self.remote, from_bool)
@@ -88501,10 +86986,8 @@ class HostTransportStartRequest:
         result: dict = {}
         result["protocol"] = to_enum(HostTransportProtocol, self.protocol)
         result["transport"] = to_enum(HostTransportKind, self.transport)
-        if self.acp is not None:
-            result["acp"] = from_union([lambda x: to_class(HostAcpTransportOptions, x), from_none], self.acp)
-        if self.bootstrap is not None:
-            result["bootstrap"] = from_union([lambda x: to_class(_HostJSONRpcBootstrapOptions, x), from_none], self.bootstrap)
+        _put_optional(result, "acp", self.acp, lambda x: to_class(HostAcpTransportOptions, x))
+        _put_optional(result, "bootstrap", self.bootstrap, lambda x: to_class(_HostJSONRpcBootstrapOptions, x))
         _put_optional(result, "connectionToken", self.connection_token, from_str)
         _put_optional(result, "hostname", self.hostname, from_str)
         _put_optional(result, "port", self.port, from_int)
@@ -88564,8 +87047,7 @@ class ImageToolModel:
         result["isDefault"] = from_bool(self.is_default)
         result["name"] = from_str(self.name)
         result["supportedOperations"] = from_list(lambda x: to_enum(ImageToolModelOperation, x), self.supported_operations)
-        if self.pricing is not None:
-            result["pricing"] = from_union([lambda x: to_class(ImageToolModelPricing, x), from_none], self.pricing)
+        _put_optional(result, "pricing", self.pricing, lambda x: to_class(ImageToolModelPricing, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -89087,12 +87569,9 @@ class MCPOauthProbeResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["status"] = to_enum(MCPOauthProbeResultStatus, self.status)
-        if self.http_response is not None:
-            result["httpResponse"] = from_union([lambda x: to_class(McpOauthHttpResponse, x), from_none], self.http_response)
-        if self.reason is not None:
-            result["reason"] = from_union([lambda x: to_enum(MCPOauthProbeNeedsAuthReason, x), from_none], self.reason)
-        if self.www_authenticate_params is not None:
-            result["wwwAuthenticateParams"] = from_union([lambda x: to_class(McpOauthWWWAuthenticateParams, x), from_none], self.www_authenticate_params)
+        _put_optional(result, "httpResponse", self.http_response, lambda x: to_class(McpOauthHttpResponse, x))
+        _put_optional(result, "reason", self.reason, lambda x: to_enum(MCPOauthProbeNeedsAuthReason, x))
+        _put_optional(result, "wwwAuthenticateParams", self.www_authenticate_params, lambda x: to_class(McpOauthWWWAuthenticateParams, x))
         _put_optional(result, "error", self.error, from_str)
         return result
 
@@ -89262,56 +87741,43 @@ class MCPServerConfig:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.args is not None:
-            result["args"] = from_union([lambda x: from_list(from_str, x), from_none], self.args)
+        _put_optional(result, "args", self.args, lambda x: from_list(from_str, x))
         if self.auth is not None:
             result["auth"] = from_union([from_bool, lambda x: to_class(MCPServerAuthConfigRedirectPort, x), from_none], self.auth)
         _put_optional(result, "command", self.command, from_str)
-        if self.config_warnings is not None:
-            result["configWarnings"] = from_union([lambda x: from_list(from_str, x), from_none], self.config_warnings)
+        _put_optional(result, "configWarnings", self.config_warnings, lambda x: from_list(from_str, x))
         _put_optional(result, "cwd", self.cwd, from_str)
-        if self.defer_tools is not None:
-            result["deferTools"] = from_union([lambda x: to_enum(MCPServerConfigDeferTools, x), from_none], self.defer_tools)
+        _put_optional(result, "deferTools", self.defer_tools, lambda x: to_enum(MCPServerConfigDeferTools, x))
         _put_optional(result, "disableSecretMasking", self.disable_secret_masking, from_bool)
         _put_optional(result, "disableToolCache", self.disable_tool_cache, from_bool)
         _put_optional(result, "displayName", self.display_name, from_str)
-        if self.env is not None:
-            result["env"] = from_union([lambda x: from_dict(from_str, x), from_none], self.env)
-        if self.events is not None:
-            result["events"] = from_union([lambda x: from_list(from_str, x), from_none], self.events)
-        if self.exclude_tools is not None:
-            result["excludeTools"] = from_union([lambda x: from_list(from_str, x), from_none], self.exclude_tools)
+        _put_optional(result, "env", self.env, lambda x: from_dict(from_str, x))
+        _put_optional(result, "events", self.events, lambda x: from_list(from_str, x))
+        _put_optional(result, "excludeTools", self.exclude_tools, lambda x: from_list(from_str, x))
         if self.filter_mapping is not None:
             result["filterMapping"] = from_union([lambda x: from_dict(lambda x: to_enum(ContentFilterMode, x), x), lambda x: to_enum(ContentFilterMode, x), from_none], self.filter_mapping)
         _put_optional(result, "isDefaultServer", self.is_default_server, from_bool)
-        if self.notifications is not None:
-            result["notifications"] = from_union([lambda x: from_list(from_str, x), from_none], self.notifications)
+        _put_optional(result, "notifications", self.notifications, lambda x: from_list(from_str, x))
         if self.oidc is not None:
             result["oidc"] = from_union([from_bool, lambda x: to_class(MCPServerAuthConfigRedirectPort, x), from_none], self.oidc)
         if self.safe_for_telemetry is not None:
             result["safeForTelemetry"] = from_union([from_bool, lambda x: to_class(MCPSafeForTelemetryFields, x), from_none], self.safe_for_telemetry)
         _put_optional(result, "slowConnectionThresholdMs", self.slow_connection_threshold_ms, from_int)
-        if self.source is not None:
-            result["source"] = from_union([lambda x: to_enum(McpServerSource, x), from_none], self.source)
+        _put_optional(result, "source", self.source, lambda x: to_enum(McpServerSource, x))
         _put_optional(result, "sourcePath", self.source_path, from_str)
         _put_optional(result, "sourcePlugin", self.source_plugin, from_str)
         _put_optional(result, "sourcePluginSpec", self.source_plugin_spec, from_bool)
         _put_optional(result, "sourcePluginVersion", self.source_plugin_version, from_str)
         _put_optional(result, "timeout", self.timeout, from_int)
-        if self.tools is not None:
-            result["tools"] = from_union([lambda x: from_list(from_str, x), from_none], self.tools)
-        if self.type is not None:
-            result["type"] = from_union([lambda x: to_enum(MCPServerConfigType, x), from_none], self.type)
+        _put_optional(result, "tools", self.tools, lambda x: from_list(from_str, x))
+        _put_optional(result, "type", self.type, lambda x: to_enum(MCPServerConfigType, x))
         _put_optional(result, "workspaceIndependent", self.workspace_independent, from_bool)
-        if self.headers is not None:
-            result["headers"] = from_union([lambda x: from_dict(from_str, x), from_none], self.headers)
+        _put_optional(result, "headers", self.headers, lambda x: from_dict(from_str, x))
         _put_optional(result, "headersRefreshTtlMs", self.headers_refresh_ttl_ms, from_int)
         _put_optional(result, "oauthClientId", self.oauth_client_id, from_str)
-        if self.oauth_grant_type is not None:
-            result["oauthGrantType"] = from_union([lambda x: to_enum(MCPGrantType, x), from_none], self.oauth_grant_type)
+        _put_optional(result, "oauthGrantType", self.oauth_grant_type, lambda x: to_enum(MCPGrantType, x))
         _put_optional(result, "oauthPublicClient", self.oauth_public_client, from_bool)
-        if self.oauth_scopes is not None:
-            result["oauthScopes"] = from_union([lambda x: from_list(from_str, x), from_none], self.oauth_scopes)
+        _put_optional(result, "oauthScopes", self.oauth_scopes, lambda x: from_list(from_str, x))
         _put_optional(result, "url", self.url, from_str)
         if self.server_instance is not None:
             result["serverInstance"] = self.server_instance
@@ -89484,16 +87950,12 @@ class _MCPReloadConfig:
         result: dict = {}
         result["mcpServers"] = from_dict(lambda x: to_class(MCPServerConfig, x), self.mcp_servers)
         _put_optional(result, "activeGitHubToken", self.active_git_hub_token, from_str)
-        if self.cli_enabled_servers is not None:
-            result["cliEnabledServers"] = from_union([lambda x: from_list(from_str, x), from_none], self.cli_enabled_servers)
+        _put_optional(result, "cliEnabledServers", self.cli_enabled_servers, lambda x: from_list(from_str, x))
         if self.config_filter is not None:
             result["configFilter"] = self.config_filter
-        if self.configured_disabled_servers is not None:
-            result["configuredDisabledServers"] = from_union([lambda x: from_list(from_str, x), from_none], self.configured_disabled_servers)
-        if self.disabled_servers is not None:
-            result["disabledServers"] = from_union([lambda x: from_list(from_str, x), from_none], self.disabled_servers)
-        if self.enabled_servers is not None:
-            result["enabledServers"] = from_union([lambda x: from_list(from_str, x), from_none], self.enabled_servers)
+        _put_optional(result, "configuredDisabledServers", self.configured_disabled_servers, lambda x: from_list(from_str, x))
+        _put_optional(result, "disabledServers", self.disabled_servers, lambda x: from_list(from_str, x))
+        _put_optional(result, "enabledServers", self.enabled_servers, lambda x: from_list(from_str, x))
         _put_optional(result, "forceRestart", self.force_restart, from_bool)
         if self.github_mcp_tool_options is not None:
             result["githubMcpToolOptions"] = self.github_mcp_tool_options
@@ -89534,10 +87996,8 @@ class MCPResourceAnnotations:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.additional_properties is not None:
-            result["additionalProperties"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.additional_properties)
-        if self.audience is not None:
-            result["audience"] = from_union([lambda x: from_list(from_str, x), from_none], self.audience)
+        _put_optional(result, "additionalProperties", self.additional_properties, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "audience", self.audience, lambda x: from_list(from_str, x))
         _put_optional(result, "lastModified", self.last_modified, from_str)
         _put_optional(result, "priority", self.priority, to_float)
         return result
@@ -89598,15 +88058,11 @@ class MCPResource:
         result: dict = {}
         result["name"] = from_str(self.name)
         result["uri"] = from_str(self.uri)
-        if self.meta is not None:
-            result["_meta"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.meta)
-        if self.additional_properties is not None:
-            result["additionalProperties"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.additional_properties)
-        if self.annotations is not None:
-            result["annotations"] = from_union([lambda x: to_class(MCPResourceAnnotations, x), from_none], self.annotations)
+        _put_optional(result, "_meta", self.meta, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "additionalProperties", self.additional_properties, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "annotations", self.annotations, lambda x: to_class(MCPResourceAnnotations, x))
         _put_optional(result, "description", self.description, from_str)
-        if self.icons is not None:
-            result["icons"] = from_union([lambda x: from_list(lambda x: to_class(MCPResourceIcon, x), x), from_none], self.icons)
+        _put_optional(result, "icons", self.icons, lambda x: from_list(lambda x: to_class(MCPResourceIcon, x), x))
         _put_optional(result, "mimeType", self.mime_type, from_str)
         _put_optional(result, "size", self.size, from_int)
         _put_optional(result, "title", self.title, from_str)
@@ -89665,15 +88121,11 @@ class MCPResourceTemplate:
         result: dict = {}
         result["name"] = from_str(self.name)
         result["uriTemplate"] = from_str(self.uri_template)
-        if self.meta is not None:
-            result["_meta"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.meta)
-        if self.additional_properties is not None:
-            result["additionalProperties"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.additional_properties)
-        if self.annotations is not None:
-            result["annotations"] = from_union([lambda x: to_class(MCPResourceAnnotations, x), from_none], self.annotations)
+        _put_optional(result, "_meta", self.meta, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "additionalProperties", self.additional_properties, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "annotations", self.annotations, lambda x: to_class(MCPResourceAnnotations, x))
         _put_optional(result, "description", self.description, from_str)
-        if self.icons is not None:
-            result["icons"] = from_union([lambda x: from_list(lambda x: to_class(MCPResourceIcon, x), x), from_none], self.icons)
+        _put_optional(result, "icons", self.icons, lambda x: from_list(lambda x: to_class(MCPResourceIcon, x), x))
         _put_optional(result, "mimeType", self.mime_type, from_str)
         _put_optional(result, "title", self.title, from_str)
         return result
@@ -89830,36 +88282,29 @@ class _MCPServerConfigMemory:
         result: dict = {}
         result["serverInstance"] = self.server_instance
         result["type"] = to_enum(_MCPServerConfigMemoryType, self.type)
-        if self.config_warnings is not None:
-            result["configWarnings"] = from_union([lambda x: from_list(from_str, x), from_none], self.config_warnings)
-        if self.defer_tools is not None:
-            result["deferTools"] = from_union([lambda x: to_enum(MCPServerConfigDeferTools, x), from_none], self.defer_tools)
+        _put_optional(result, "configWarnings", self.config_warnings, lambda x: from_list(from_str, x))
+        _put_optional(result, "deferTools", self.defer_tools, lambda x: to_enum(MCPServerConfigDeferTools, x))
         _put_optional(result, "disableSecretMasking", self.disable_secret_masking, from_bool)
         _put_optional(result, "disableToolCache", self.disable_tool_cache, from_bool)
         _put_optional(result, "displayName", self.display_name, from_str)
-        if self.events is not None:
-            result["events"] = from_union([lambda x: from_list(from_str, x), from_none], self.events)
-        if self.exclude_tools is not None:
-            result["excludeTools"] = from_union([lambda x: from_list(from_str, x), from_none], self.exclude_tools)
+        _put_optional(result, "events", self.events, lambda x: from_list(from_str, x))
+        _put_optional(result, "excludeTools", self.exclude_tools, lambda x: from_list(from_str, x))
         if self.filter_mapping is not None:
             result["filterMapping"] = from_union([lambda x: from_dict(lambda x: to_enum(ContentFilterMode, x), x), lambda x: to_enum(ContentFilterMode, x), from_none], self.filter_mapping)
         _put_optional(result, "isDefaultServer", self.is_default_server, from_bool)
-        if self.notifications is not None:
-            result["notifications"] = from_union([lambda x: from_list(from_str, x), from_none], self.notifications)
+        _put_optional(result, "notifications", self.notifications, lambda x: from_list(from_str, x))
         if self.oidc is not None:
             result["oidc"] = from_union([from_bool, lambda x: to_class(MCPServerAuthConfigRedirectPort, x), from_none], self.oidc)
         if self.safe_for_telemetry is not None:
             result["safeForTelemetry"] = from_union([from_bool, lambda x: to_class(MCPSafeForTelemetryFields, x), from_none], self.safe_for_telemetry)
         _put_optional(result, "slowConnectionThresholdMs", self.slow_connection_threshold_ms, from_int)
-        if self.source is not None:
-            result["source"] = from_union([lambda x: to_enum(McpServerSource, x), from_none], self.source)
+        _put_optional(result, "source", self.source, lambda x: to_enum(McpServerSource, x))
         _put_optional(result, "sourcePath", self.source_path, from_str)
         _put_optional(result, "sourcePlugin", self.source_plugin, from_str)
         _put_optional(result, "sourcePluginSpec", self.source_plugin_spec, from_bool)
         _put_optional(result, "sourcePluginVersion", self.source_plugin_version, from_str)
         _put_optional(result, "timeout", self.timeout, from_int)
-        if self.tools is not None:
-            result["tools"] = from_union([lambda x: from_list(from_str, x), from_none], self.tools)
+        _put_optional(result, "tools", self.tools, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -89887,10 +88332,8 @@ class MCPServersConfig:
     def to_dict(self) -> dict:
         result: dict = {}
         result["mcpServers"] = from_dict(lambda x: to_class(MCPServerConfig, x), self.mcp_servers)
-        if self.disabled_servers is not None:
-            result["disabledServers"] = from_union([lambda x: from_list(from_str, x), from_none], self.disabled_servers)
-        if self.enabled_servers is not None:
-            result["enabledServers"] = from_union([lambda x: from_list(from_str, x), from_none], self.enabled_servers)
+        _put_optional(result, "disabledServers", self.disabled_servers, lambda x: from_list(from_str, x))
+        _put_optional(result, "enabledServers", self.enabled_servers, lambda x: from_list(from_str, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -90098,37 +88541,23 @@ class Model:
         result["capabilities"] = to_class(ModelCapabilities, self.capabilities)
         result["id"] = from_str(self.id)
         result["name"] = from_str(self.name)
-        if self.billing is not None:
-            result["billing"] = from_union([lambda x: to_class(ModelBilling, x), from_none], self.billing)
-        if self.custom_model is not None:
-            result["customModel"] = from_union([lambda x: to_class(ModelCustomModel, x), from_none], self.custom_model)
+        _put_optional(result, "billing", self.billing, lambda x: to_class(ModelBilling, x))
+        _put_optional(result, "customModel", self.custom_model, lambda x: to_class(ModelCustomModel, x))
         _put_optional(result, "defaultReasoningEffort", self.default_reasoning_effort, from_str)
-        if self.info_messages is not None:
-            result["infoMessages"] = from_union([lambda x: from_list(lambda x: to_class(ModelMessage, x), x), from_none], self.info_messages)
-        if self.issues is not None:
-            result["issues"] = from_union([lambda x: from_list(lambda x: to_class(ModelMessage, x), x), from_none], self.issues)
-        if self.metadata is not None:
-            result["metadata"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.metadata)
-        if self.model_picker_category is not None:
-            result["modelPickerCategory"] = from_union([lambda x: to_enum(ModelPickerCategory, x), from_none], self.model_picker_category)
-        if self.model_picker_price_category is not None:
-            result["modelPickerPriceCategory"] = from_union([lambda x: to_enum(ModelPickerPriceCategory, x), from_none], self.model_picker_price_category)
-        if self.policy is not None:
-            result["policy"] = from_union([lambda x: to_class(ModelPolicy, x), from_none], self.policy)
-        if self.provider is not None:
-            result["provider"] = from_union([lambda x: to_class(ModelProviderRef, x), from_none], self.provider)
-        if self.supported_context_tiers is not None:
-            result["supportedContextTiers"] = from_union([lambda x: from_list(from_str, x), from_none], self.supported_context_tiers)
-        if self.supported_reasoning_efforts is not None:
-            result["supportedReasoningEfforts"] = from_union([lambda x: from_list(from_str, x), from_none], self.supported_reasoning_efforts)
-        if self.supported_service_tiers is not None:
-            result["supportedServiceTiers"] = from_union([lambda x: from_list(from_str, x), from_none], self.supported_service_tiers)
+        _put_optional(result, "infoMessages", self.info_messages, lambda x: from_list(lambda x: to_class(ModelMessage, x), x))
+        _put_optional(result, "issues", self.issues, lambda x: from_list(lambda x: to_class(ModelMessage, x), x))
+        _put_optional(result, "metadata", self.metadata, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "modelPickerCategory", self.model_picker_category, lambda x: to_enum(ModelPickerCategory, x))
+        _put_optional(result, "modelPickerPriceCategory", self.model_picker_price_category, lambda x: to_enum(ModelPickerPriceCategory, x))
+        _put_optional(result, "policy", self.policy, lambda x: to_class(ModelPolicy, x))
+        _put_optional(result, "provider", self.provider, lambda x: to_class(ModelProviderRef, x))
+        _put_optional(result, "supportedContextTiers", self.supported_context_tiers, lambda x: from_list(from_str, x))
+        _put_optional(result, "supportedReasoningEfforts", self.supported_reasoning_efforts, lambda x: from_list(from_str, x))
+        _put_optional(result, "supportedServiceTiers", self.supported_service_tiers, lambda x: from_list(from_str, x))
         _put_optional(result, "utility", self.utility, from_bool)
         _put_optional(result, "vendor", self.vendor, from_str)
-        if self.warning_messages is not None:
-            result["warningMessages"] = from_union([lambda x: from_list(lambda x: to_class(ModelMessage, x), x), from_none], self.warning_messages)
-        if self.warning_text is not None:
-            result["warningText"] = from_union([lambda x: to_class(ModelWarningText, x), from_none], self.warning_text)
+        _put_optional(result, "warningMessages", self.warning_messages, lambda x: from_list(lambda x: to_class(ModelMessage, x), x))
+        _put_optional(result, "warningText", self.warning_text, lambda x: to_class(ModelWarningText, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -90222,8 +88651,7 @@ class ModelApplyStartupOverlayRequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.auto_tier is not None:
-            result["autoTier"] = from_union([lambda x: to_enum(AutoTier, x), from_none], self.auto_tier)
+        _put_optional(result, "autoTier", self.auto_tier, lambda x: to_enum(AutoTier, x))
         _put_optional(result, "cliModel", self.cli_model, from_str)
         _put_optional(result, "deferredResume", self.deferred_resume, from_bool)
         _put_optional(result, "deviceManagedModel", self.device_managed_model, from_str)
@@ -90312,16 +88740,12 @@ class ModelDefaultResolutionCatalogEntry:
         result: dict = {}
         result["id"] = from_str(self.id)
         result["name"] = from_str(self.name)
-        if self.billing is not None:
-            result["billing"] = from_union([lambda x: to_class(ModelDefaultResolutionBilling, x), from_none], self.billing)
-        if self.custom_model is not None:
-            result["custom_model"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.custom_model)
-        if self.issues is not None:
-            result["issues"] = from_union([lambda x: from_list(lambda x: to_class(ModelDefaultResolutionIssue, x), x), from_none], self.issues)
+        _put_optional(result, "billing", self.billing, lambda x: to_class(ModelDefaultResolutionBilling, x))
+        _put_optional(result, "custom_model", self.custom_model, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "issues", self.issues, lambda x: from_list(lambda x: to_class(ModelDefaultResolutionIssue, x), x))
         _put_optional(result, "model_picker_enabled", self.model_picker_enabled, from_bool)
         _put_optional(result, "modelProviderId", self.model_provider_id, from_str)
-        if self.policy is not None:
-            result["policy"] = from_union([lambda x: to_class(ModelDefaultResolutionPolicy, x), from_none], self.policy)
+        _put_optional(result, "policy", self.policy, lambda x: to_class(ModelDefaultResolutionPolicy, x))
         _put_optional(result, "preview", self.preview, from_bool)
         return result
 
@@ -90375,8 +88799,7 @@ class _ModelGetSelectionPolicyRequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.snapshot is not None:
-            result["snapshot"] = from_union([lambda x: to_class(_ModelSelectionSnapshot, x), from_none], self.snapshot)
+        _put_optional(result, "snapshot", self.snapshot, lambda x: to_class(_ModelSelectionSnapshot, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -90418,12 +88841,9 @@ class ModelList:
     def to_dict(self) -> dict:
         result: dict = {}
         result["models"] = from_list(lambda x: to_class(Model, x), self.models)
-        if self.auto is not None:
-            result["auto"] = from_union([lambda x: to_class(AutoTierMetadata, x), from_none], self.auto)
-        if self.decision_models is not None:
-            result["decisionModels"] = from_union([lambda x: from_list(lambda x: to_class(DecisionModelInfo, x), x), from_none], self.decision_models)
-        if self.image_models is not None:
-            result["imageModels"] = from_union([lambda x: from_list(lambda x: to_class(ImageToolModel, x), x), from_none], self.image_models)
+        _put_optional(result, "auto", self.auto, lambda x: to_class(AutoTierMetadata, x))
+        _put_optional(result, "decisionModels", self.decision_models, lambda x: from_list(lambda x: to_class(DecisionModelInfo, x), x))
+        _put_optional(result, "imageModels", self.image_models, lambda x: from_list(lambda x: to_class(ImageToolModel, x), x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -90458,8 +88878,7 @@ class ModelLoadErrorDetails:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.authorization is not None:
-            result["authorization"] = from_union([lambda x: to_class(ModelLoadAuthorizationError, x), from_none], self.authorization)
+        _put_optional(result, "authorization", self.authorization, lambda x: to_class(ModelLoadAuthorizationError, x))
         _put_optional(result, "requestId", self.request_id, from_str)
         _put_optional(result, "serviceRequestId", self.service_request_id, from_str)
         _put_optional(result, "settingsUrl", self.settings_url, from_str)
@@ -90650,17 +89069,13 @@ class ModelResolveSelectionCatalogEntry:
     def to_dict(self) -> dict:
         result: dict = {}
         result["id"] = from_str(self.id)
-        if self.billing is not None:
-            result["billing"] = from_union([lambda x: to_class(ModelDefaultResolutionBilling, x), from_none], self.billing)
-        if self.custom_model is not None:
-            result["custom_model"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.custom_model)
-        if self.issues is not None:
-            result["issues"] = from_union([lambda x: from_list(lambda x: to_class(ModelDefaultResolutionIssue, x), x), from_none], self.issues)
+        _put_optional(result, "billing", self.billing, lambda x: to_class(ModelDefaultResolutionBilling, x))
+        _put_optional(result, "custom_model", self.custom_model, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "issues", self.issues, lambda x: from_list(lambda x: to_class(ModelDefaultResolutionIssue, x), x))
         _put_optional(result, "model_picker_enabled", self.model_picker_enabled, from_bool)
         _put_optional(result, "modelProviderId", self.model_provider_id, from_str)
         _put_optional(result, "name", self.name, from_str)
-        if self.policy is not None:
-            result["policy"] = from_union([lambda x: to_class(ModelDefaultResolutionPolicy, x), from_none], self.policy)
+        _put_optional(result, "policy", self.policy, lambda x: to_class(ModelDefaultResolutionPolicy, x))
         _put_optional(result, "preview", self.preview, from_bool)
         if self.provider is not None:
             result["provider"] = self.provider
@@ -90763,11 +89178,9 @@ class ModelResolveSelectionRequest:
         _put_optional(result, "cliModel", self.cli_model, from_str)
         _put_optional(result, "isStaff", self.is_staff, from_bool)
         _put_optional(result, "managedModelDefaultMode", self.managed_model_default_mode, from_str)
-        if self.models is not None:
-            result["models"] = from_union([lambda x: from_list(lambda x: to_class(ModelResolveSelectionCatalogEntry, x), x), from_none], self.models)
+        _put_optional(result, "models", self.models, lambda x: from_list(lambda x: to_class(ModelResolveSelectionCatalogEntry, x), x))
         _put_optional(result, "providerContextId", self.provider_context_id, from_str)
-        if self.provider_discovered_model_ids is not None:
-            result["providerDiscoveredModelIds"] = from_union([lambda x: from_list(from_str, x), from_none], self.provider_discovered_model_ids)
+        _put_optional(result, "providerDiscoveredModelIds", self.provider_discovered_model_ids, lambda x: from_list(from_str, x))
         _put_optional(result, "sessionModelOverride", self.session_model_override, from_str)
         return result
 
@@ -90890,28 +89303,21 @@ class ModelSwitchToRequest:
         if self.auto_tier is not None:
             result["autoTier"] = from_union([lambda x: to_enum(AutoTier, x), from_none], self.auto_tier)
         _put_optional(result, "compactionDecision", self.compaction_decision, from_str)
-        if self.context_tier is not None:
-            result["contextTier"] = from_union([lambda x: to_enum(ContextTier, x), from_none], self.context_tier)
+        _put_optional(result, "contextTier", self.context_tier, lambda x: to_enum(ContextTier, x))
         _put_optional(result, "deferIfModelChangeQueued", self.defer_if_model_change_queued, from_bool)
-        if self.fusion_tier is not None:
-            result["fusionTier"] = from_union([lambda x: to_enum(FusionTier, x), from_none], self.fusion_tier)
-        if self.model_capabilities is not None:
-            result["modelCapabilities"] = from_union([lambda x: to_class(ModelCapabilitiesOverride, x), from_none], self.model_capabilities)
+        _put_optional(result, "fusionTier", self.fusion_tier, lambda x: to_enum(FusionTier, x))
+        _put_optional(result, "modelCapabilities", self.model_capabilities, lambda x: to_class(ModelCapabilitiesOverride, x))
         _put_optional(result, "modelChangeScope", self.model_change_scope, from_str)
-        if self.picker_persistence is not None:
-            result["pickerPersistence"] = from_union([lambda x: to_class(ModelPickerPersistenceRequest, x), from_none], self.picker_persistence)
+        _put_optional(result, "pickerPersistence", self.picker_persistence, lambda x: to_class(ModelPickerPersistenceRequest, x))
         _put_optional(result, "providerId", self.provider_id, from_str)
         if self.reasoning_effort is not None:
             result["reasoningEffort"] = from_union([from_none, from_str], self.reasoning_effort)
-        if self.reasoning_summary is not None:
-            result["reasoningSummary"] = from_union([lambda x: to_enum(ReasoningSummary, x), from_none], self.reasoning_summary)
+        _put_optional(result, "reasoningSummary", self.reasoning_summary, lambda x: to_enum(ReasoningSummary, x))
         _put_optional(result, "repoScope", self.repo_scope, from_str)
         _put_optional(result, "requireAvailable", self.require_available, from_bool)
         _put_optional(result, "runCompactionPreflight", self.run_compaction_preflight, from_bool)
-        if self.source is not None:
-            result["source"] = from_union([lambda x: to_enum(ModelChangeSource, x), from_none], self.source)
-        if self.verbosity is not None:
-            result["verbosity"] = from_union([lambda x: to_enum(Verbosity, x), from_none], self.verbosity)
+        _put_optional(result, "source", self.source, lambda x: to_enum(ModelChangeSource, x))
+        _put_optional(result, "verbosity", self.verbosity, lambda x: to_enum(Verbosity, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -91131,8 +89537,7 @@ class _ModelsResolveHeadlessConfigurationRequest:
         _put_optional(result, "initialAgentMode", self.initial_agent_mode, from_str)
         _put_optional(result, "initialModel", self.initial_model, from_str)
         _put_optional(result, "modelFamily", self.model_family, from_str)
-        if self.models is not None:
-            result["models"] = from_union([lambda x: from_list(lambda x: x, x), from_none], self.models)
+        _put_optional(result, "models", self.models, lambda x: from_list(lambda x: x, x))
         _put_optional(result, "planContextTier", self.plan_context_tier, from_str)
         _put_optional(result, "planModel", self.plan_model, from_str)
         _put_optional(result, "planReasoningEffort", self.plan_reasoning_effort, from_str)
@@ -91691,31 +90096,21 @@ class PermissionsConfigureParams:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.additional_content_exclusion_policies is not None:
-            result["additionalContentExclusionPolicies"] = from_union([lambda x: from_list(lambda x: to_class(PermissionsConfigureAdditionalContentExclusionPolicy, x), x), from_none], self.additional_content_exclusion_policies)
+        _put_optional(result, "additionalContentExclusionPolicies", self.additional_content_exclusion_policies, lambda x: from_list(lambda x: to_class(PermissionsConfigureAdditionalContentExclusionPolicy, x), x))
         _put_optional(result, "approveAllReadPermissionRequests", self.approve_all_read_permission_requests, from_bool)
         _put_optional(result, "approveAllToolPermissionRequests", self.approve_all_tool_permission_requests, from_bool)
         _put_optional(result, "approveReadOnlyShellPermissionRequests", self.approve_read_only_shell_permission_requests, from_bool)
-        if self.assisted_approval_context is not None:
-            result["assistedApprovalContext"] = from_union([lambda x: to_class(PermissionsConfigureAssistedApprovalContext, x), from_none], self.assisted_approval_context)
+        _put_optional(result, "assistedApprovalContext", self.assisted_approval_context, lambda x: to_class(PermissionsConfigureAssistedApprovalContext, x))
         _put_optional(result, "assistedApprovalInstructions", self.assisted_approval_instructions, from_str)
-        if self.authenticated_authority is not None:
-            result["authenticatedAuthority"] = from_union([lambda x: to_class(AuthenticatedAuthorityUpdate, x), from_none], self.authenticated_authority)
-        if self.authority_grants is not None:
-            result["authorityGrants"] = from_union([lambda x: to_class(AuthorityGrantsUpdate, x), from_none], self.authority_grants)
-        if self.bound_targets is not None:
-            result["boundTargets"] = from_union([lambda x: to_class(BoundTargetsUpdate, x), from_none], self.bound_targets)
-        if self.delegated_user_messages is not None:
-            result["delegatedUserMessages"] = from_union([lambda x: to_class(DelegatedUserMessagesUpdate, x), from_none], self.delegated_user_messages)
+        _put_optional(result, "authenticatedAuthority", self.authenticated_authority, lambda x: to_class(AuthenticatedAuthorityUpdate, x))
+        _put_optional(result, "authorityGrants", self.authority_grants, lambda x: to_class(AuthorityGrantsUpdate, x))
+        _put_optional(result, "boundTargets", self.bound_targets, lambda x: to_class(BoundTargetsUpdate, x))
+        _put_optional(result, "delegatedUserMessages", self.delegated_user_messages, lambda x: to_class(DelegatedUserMessagesUpdate, x))
         _put_optional(result, "hostPolicyPermissionHandler", self.host_policy_permission_handler, from_bool)
-        if self.host_policy_pre_check is not None:
-            result["hostPolicyPreCheck"] = from_union([lambda x: to_class(PermissionsConfigureHostPolicyPreCheck, x), from_none], self.host_policy_pre_check)
-        if self.paths is not None:
-            result["paths"] = from_union([lambda x: to_class(PermissionPathsConfig, x), from_none], self.paths)
-        if self.rules is not None:
-            result["rules"] = from_union([lambda x: to_class(PermissionRulesSet, x), from_none], self.rules)
-        if self.urls is not None:
-            result["urls"] = from_union([lambda x: to_class(PermissionUrlsConfig, x), from_none], self.urls)
+        _put_optional(result, "hostPolicyPreCheck", self.host_policy_pre_check, lambda x: to_class(PermissionsConfigureHostPolicyPreCheck, x))
+        _put_optional(result, "paths", self.paths, lambda x: to_class(PermissionPathsConfig, x))
+        _put_optional(result, "rules", self.rules, lambda x: to_class(PermissionRulesSet, x))
+        _put_optional(result, "urls", self.urls, lambda x: to_class(PermissionUrlsConfig, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -91834,8 +90229,7 @@ class PermissionsSetApproveAllRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["enabled"] = from_bool(self.enabled)
-        if self.source is not None:
-            result["source"] = from_union([lambda x: to_enum(PermissionsSetApproveAllSource, x), from_none], self.source)
+        _put_optional(result, "source", self.source, lambda x: to_enum(PermissionsSetApproveAllSource, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -91869,8 +90263,7 @@ class PermissionsSetModeRequest:
         result: dict = {}
         result["mode"] = to_enum(PermissionMode, self.mode)
         _put_optional(result, "assistedApprovalModel", self.assisted_approval_model, from_str)
-        if self.source is not None:
-            result["source"] = from_union([lambda x: to_enum(PermissionModeSource, x), from_none], self.source)
+        _put_optional(result, "source", self.source, lambda x: to_enum(PermissionModeSource, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -91934,8 +90327,7 @@ class _PluginPolicyResolveInvocationRequest:
         result["strict"] = from_bool(self.strict)
         result["userAgent"] = from_str(self.user_agent)
         result["workingDirectory"] = from_str(self.working_directory)
-        if self.auth_info is not None:
-            result["authInfo"] = from_union([lambda x: to_class(AuthIdentity, x), from_none], self.auth_info)
+        _put_optional(result, "authInfo", self.auth_info, lambda x: to_class(AuthIdentity, x))
         _put_optional(result, "retainPolicy", self.retain_policy, from_bool)
         return result
 
@@ -92039,24 +90431,18 @@ class ProtocolExternalToolDefinition:
         result: dict = {}
         result["description"] = from_str(self.description)
         result["name"] = from_str(self.name)
-        if self.defer is not None:
-            result["defer"] = from_union([lambda x: to_enum(MCPServerConfigDeferTools, x), from_none], self.defer)
-        if self.exposure is not None:
-            result["exposure"] = from_union([lambda x: to_enum(ProtocolExternalToolExposure, x), from_none], self.exposure)
+        _put_optional(result, "defer", self.defer, lambda x: to_enum(MCPServerConfigDeferTools, x))
+        _put_optional(result, "exposure", self.exposure, lambda x: to_enum(ProtocolExternalToolExposure, x))
         _put_optional(result, "hasHandler", self.has_handler, from_bool)
         _put_optional(result, "idempotent", self.idempotent, from_bool)
         _put_optional(result, "isTerminal", self.is_terminal, from_bool)
-        if self.metadata is not None:
-            result["metadata"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.metadata)
-        if self.namespace is not None:
-            result["namespace"] = from_union([lambda x: to_class(ProtocolExternalToolNamespace, x), from_none], self.namespace)
+        _put_optional(result, "metadata", self.metadata, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "namespace", self.namespace, lambda x: to_class(ProtocolExternalToolNamespace, x))
         _put_optional(result, "onlyOverridesBuiltInTool", self.only_overrides_built_in_tool, from_bool)
         _put_optional(result, "overridesBuiltInTool", self.overrides_built_in_tool, from_bool)
-        if self.parameters is not None:
-            result["parameters"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.parameters)
+        _put_optional(result, "parameters", self.parameters, lambda x: from_dict(lambda x: x, x))
         _put_optional(result, "skipPermission", self.skip_permission, from_bool)
-        if self.target_binding is not None:
-            result["targetBinding"] = from_union([lambda x: to_class(ProtocolExternalToolTargetBinding, x), from_none], self.target_binding)
+        _put_optional(result, "targetBinding", self.target_binding, lambda x: to_class(ProtocolExternalToolTargetBinding, x))
         _put_optional(result, "title", self.title, from_str)
         return result
 
@@ -92086,10 +90472,8 @@ class ProviderAddRequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.models is not None:
-            result["models"] = from_union([lambda x: from_list(lambda x: to_class(ProviderModelConfig, x), x), from_none], self.models)
-        if self.providers is not None:
-            result["providers"] = from_union([lambda x: from_list(lambda x: to_class(NamedProviderConfig, x), x), from_none], self.providers)
+        _put_optional(result, "models", self.models, lambda x: from_list(lambda x: to_class(ProviderModelConfig, x), x))
+        _put_optional(result, "providers", self.providers, lambda x: from_list(lambda x: to_class(NamedProviderConfig, x), x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -92127,8 +90511,7 @@ class _ProviderContextResolveRequest:
         result: dict = {}
         result["isExplicitSource"] = from_bool(self.is_explicit_source)
         _put_optional(result, "cliModel", self.cli_model, from_str)
-        if self.environment is not None:
-            result["environment"] = from_union([lambda x: from_dict(from_str, x), from_none], self.environment)
+        _put_optional(result, "environment", self.environment, lambda x: from_dict(from_str, x))
         _put_optional(result, "path", self.path, from_str)
         return result
 
@@ -92153,10 +90536,8 @@ class ProviderSyncRequest:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.models is not None:
-            result["models"] = from_union([lambda x: from_list(lambda x: to_class(ProviderModelConfig, x), x), from_none], self.models)
-        if self.providers is not None:
-            result["providers"] = from_union([lambda x: from_list(lambda x: to_class(NamedProviderConfig, x), x), from_none], self.providers)
+        _put_optional(result, "models", self.models, lambda x: from_list(lambda x: to_class(ProviderModelConfig, x), x))
+        _put_optional(result, "providers", self.providers, lambda x: from_list(lambda x: to_class(NamedProviderConfig, x), x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -92462,8 +90843,7 @@ class RemoteHostCommand:
         if self.agent_uri is not None:
             result["agentUri"] = from_union([from_none, from_str], self.agent_uri)
         _put_optional(result, "id", self.id, from_str)
-        if self.kind is not None:
-            result["kind"] = from_union([lambda x: to_enum(RemoteHostPendingMessageKind, x), from_none], self.kind)
+        _put_optional(result, "kind", self.kind, lambda x: to_enum(RemoteHostPendingMessageKind, x))
         if self.display_name is not None:
             result["displayName"] = from_union([from_none, from_str], self.display_name)
         _put_optional(result, "title", self.title, from_str)
@@ -92503,6 +90883,35 @@ class RemoteHostCommandRequest:
         result["hostId"] = from_str(self.host_id)
         if self.session_uri is not None:
             result["sessionUri"] = from_union([from_none, from_str], self.session_uri)
+        return result
+
+# Experimental: this type is part of an experimental API and may change or be removed.
+@dataclass
+class SavedProviderConfigurationAddModelRequest:
+    """Request to add a model to the server-owned saved provider configuration."""
+
+    model: ProviderModelConfig
+    """Model to add to the provider."""
+
+    provider: SavedProviderConfigurationProviderInput
+    """Provider settings to create when this provider is not already saved."""
+
+    credential: str | None = None
+    """Optional replacement API key. Stored in the OS keychain and never returned."""
+
+    @staticmethod
+    def from_dict(obj: Any) -> 'SavedProviderConfigurationAddModelRequest':
+        assert isinstance(obj, dict)
+        model = ProviderModelConfig.from_dict(obj.get("model"))
+        provider = SavedProviderConfigurationProviderInput.from_dict(obj.get("provider"))
+        credential = from_union([from_str, from_none], obj.get("credential"))
+        return SavedProviderConfigurationAddModelRequest(model, provider, credential)
+
+    def to_dict(self) -> dict:
+        result: dict = {}
+        result["model"] = to_class(ProviderModelConfig, self.model)
+        result["provider"] = to_class(SavedProviderConfigurationProviderInput, self.provider)
+        _put_optional(result, "credential", self.credential, from_str)
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -92639,17 +91048,13 @@ class SendMessageItem:
     def to_dict(self) -> dict:
         result: dict = {}
         result["prompt"] = from_str(self.prompt)
-        if self.attachments is not None:
-            result["attachments"] = from_union([lambda x: from_list(lambda x: to_class(Attachment, x), x), from_none], self.attachments)
+        _put_optional(result, "attachments", self.attachments, lambda x: from_list(lambda x: to_class(Attachment, x), x))
         _put_optional(result, "billable", self.billable, from_bool)
         _put_optional(result, "displayPrompt", self.display_prompt, from_str)
-        if self.lifetime is not None:
-            result["lifetime"] = from_union([lambda x: to_enum(SendMessageLifetime, x), from_none], self.lifetime)
-        if self.position is not None:
-            result["position"] = from_union([lambda x: to_enum(SendMessagePosition, x), from_none], self.position)
+        _put_optional(result, "lifetime", self.lifetime, lambda x: to_enum(SendMessageLifetime, x))
+        _put_optional(result, "position", self.position, lambda x: to_enum(SendMessagePosition, x))
         _put_optional(result, "requiredTool", self.required_tool, from_str)
-        if self.role is not None:
-            result["role"] = from_union([lambda x: to_enum(SendMessageRole, x), from_none], self.role)
+        _put_optional(result, "role", self.role, lambda x: to_enum(SendMessageRole, x))
         _put_optional(result, "source", self.source, from_str)
         return result
 
@@ -92749,17 +91154,13 @@ class SendMessagesRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["messages"] = from_list(lambda x: to_class(SendMessageItem, x), self.messages)
-        if self.agent_mode is not None:
-            result["agentMode"] = from_union([lambda x: to_enum(SendAgentMode, x), from_none], self.agent_mode)
+        _put_optional(result, "agentMode", self.agent_mode, lambda x: to_enum(SendAgentMode, x))
         _put_optional(result, "clientTurnId", self.client_turn_id, from_str)
         _put_optional(result, "maxToolTurns", self.max_tool_turns, from_int)
-        if self.mode is not None:
-            result["mode"] = from_union([lambda x: to_enum(SendMode, x), from_none], self.mode)
+        _put_optional(result, "mode", self.mode, lambda x: to_enum(SendMode, x))
         _put_optional(result, "prepend", self.prepend, from_bool)
-        if self.request_headers is not None:
-            result["requestHeaders"] = from_union([lambda x: from_dict(from_str, x), from_none], self.request_headers)
-        if self.response_format is not None:
-            result["responseFormat"] = from_union([lambda x: to_class(ResponseFormat, x), from_none], self.response_format)
+        _put_optional(result, "requestHeaders", self.request_headers, lambda x: from_dict(from_str, x))
+        _put_optional(result, "responseFormat", self.response_format, lambda x: to_class(ResponseFormat, x))
         _put_optional(result, "sendAdmissionId", self._send_admission_id, from_str)
         _put_optional(result, "traceparent", self.traceparent, from_str)
         _put_optional(result, "tracestate", self.tracestate, from_str)
@@ -92836,11 +91237,9 @@ class SessionAuthStatus:
     def to_dict(self) -> dict:
         result: dict = {}
         result["isAuthenticated"] = from_bool(self.is_authenticated)
-        if self.auth_type is not None:
-            result["authType"] = from_union([lambda x: to_enum(AuthInfoType, x), from_none], self.auth_type)
+        _put_optional(result, "authType", self.auth_type, lambda x: to_enum(AuthInfoType, x))
         _put_optional(result, "copilotPlan", self.copilot_plan, from_str)
-        if self.copilot_user is not None:
-            result["copilotUser"] = from_union([lambda x: to_class(CopilotUserResponse, x), from_none], self.copilot_user)
+        _put_optional(result, "copilotUser", self.copilot_user, lambda x: to_class(CopilotUserResponse, x))
         _put_optional(result, "hasGitHubToken", self.has_git_hub_token, from_bool)
         _put_optional(result, "host", self.host, from_str)
         _put_optional(result, "login", self.login, from_str)
@@ -92956,8 +91355,7 @@ class SessionGitHubAuthRefreshCopilotUserResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["status"] = to_enum(SessionGitHubAuthRefreshCopilotUserResultStatus, self.status)
-        if self.auth_info is not None:
-            result["authInfo"] = from_union([lambda x: to_class(AuthIdentity, x), from_none], self.auth_info)
+        _put_optional(result, "authInfo", self.auth_info, lambda x: to_class(AuthIdentity, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -93064,10 +91462,8 @@ class SessionLimitPredictionResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["kind"] = to_enum(SessionLimitPredictionResultKind, self.kind)
-        if self.prediction is not None:
-            result["prediction"] = from_union([lambda x: to_class(SessionLimitPredictionDetails, x), from_none], self.prediction)
-        if self.reason is not None:
-            result["reason"] = from_union([lambda x: to_enum(SessionLimitPredictionUnavailableReason, x), from_none], self.reason)
+        _put_optional(result, "prediction", self.prediction, lambda x: to_class(SessionLimitPredictionDetails, x))
+        _put_optional(result, "reason", self.reason, lambda x: to_enum(SessionLimitPredictionUnavailableReason, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -93122,8 +91518,7 @@ class _SessionModelDescribeLoadErrorResult:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.authorization is not None:
-            result["authorization"] = from_union([lambda x: to_class(ModelLoadAuthorizationError, x), from_none], self.authorization)
+        _put_optional(result, "authorization", self.authorization, lambda x: to_class(ModelLoadAuthorizationError, x))
         _put_optional(result, "requestId", self.request_id, from_str)
         _put_optional(result, "serviceRequestId", self.service_request_id, from_str)
         _put_optional(result, "settingsUrl", self.settings_url, from_str)
@@ -93170,14 +91565,10 @@ class SessionModelList:
     def to_dict(self) -> dict:
         result: dict = {}
         result["list"] = from_list(lambda x: x, self.list)
-        if self.auto is not None:
-            result["auto"] = from_union([lambda x: to_class(AutoTierMetadata, x), from_none], self.auto)
-        if self.model_price_categories is not None:
-            result["modelPriceCategories"] = from_union([lambda x: from_list(lambda x: to_class(SessionModelPriceCategory, x), x), from_none], self.model_price_categories)
-        if self.providers is not None:
-            result["providers"] = from_union([lambda x: from_list(lambda x: to_class(ModelProviderDescriptor, x), x), from_none], self.providers)
-        if self.quota_snapshots is not None:
-            result["quotaSnapshots"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.quota_snapshots)
+        _put_optional(result, "auto", self.auto, lambda x: to_class(AutoTierMetadata, x))
+        _put_optional(result, "modelPriceCategories", self.model_price_categories, lambda x: from_list(lambda x: to_class(SessionModelPriceCategory, x), x))
+        _put_optional(result, "providers", self.providers, lambda x: from_list(lambda x: to_class(ModelProviderDescriptor, x), x))
+        _put_optional(result, "quotaSnapshots", self.quota_snapshots, lambda x: from_dict(lambda x: x, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -93298,11 +91689,9 @@ class SessionModelResolveSelectionRequest:
         _put_optional(result, "cliModel", self.cli_model, from_str)
         _put_optional(result, "isStaff", self.is_staff, from_bool)
         _put_optional(result, "managedModelDefaultMode", self.managed_model_default_mode, from_str)
-        if self.models is not None:
-            result["models"] = from_union([lambda x: from_list(lambda x: to_class(ModelResolveSelectionCatalogEntry, x), x), from_none], self.models)
+        _put_optional(result, "models", self.models, lambda x: from_list(lambda x: to_class(ModelResolveSelectionCatalogEntry, x), x))
         _put_optional(result, "providerContextId", self.provider_context_id, from_str)
-        if self.provider_discovered_model_ids is not None:
-            result["providerDiscoveredModelIds"] = from_union([lambda x: from_list(from_str, x), from_none], self.provider_discovered_model_ids)
+        _put_optional(result, "providerDiscoveredModelIds", self.provider_discovered_model_ids, lambda x: from_list(from_str, x))
         _put_optional(result, "sessionModelOverride", self.session_model_override, from_str)
         return result
 
@@ -93368,20 +91757,15 @@ class SessionOpenInferenceOptions:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "allowMultipleToolCalls", self.allow_multiple_tool_calls, from_bool)
-        if self.capabilities is not None:
-            result["capabilities"] = from_union([lambda x: to_class(ModelCapabilitiesOverride, x), from_none], self.capabilities)
+        _put_optional(result, "capabilities", self.capabilities, lambda x: to_class(ModelCapabilitiesOverride, x))
         if self.default_provider is not UNSET_SENTINEL:
             result["defaultProvider"] = from_union([from_none, from_str], self.default_provider)
         _put_optional(result, "enableCitations", self.enable_citations, from_bool)
-        if self.models is not None:
-            result["models"] = from_union([lambda x: from_list(lambda x: to_class(ProviderModelConfig, x), x), from_none], self.models)
-        if self.providers is not None:
-            result["providers"] = from_union([lambda x: from_list(lambda x: to_class(NamedProviderConfig, x), x), from_none], self.providers)
+        _put_optional(result, "models", self.models, lambda x: from_list(lambda x: to_class(ProviderModelConfig, x), x))
+        _put_optional(result, "providers", self.providers, lambda x: from_list(lambda x: to_class(NamedProviderConfig, x), x))
         _put_optional(result, "reasoningEffort", self.reasoning_effort, from_str)
-        if self.reasoning_summary is not None:
-            result["reasoningSummary"] = from_union([lambda x: to_enum(ReasoningSummary, x), from_none], self.reasoning_summary)
-        if self.verbosity is not None:
-            result["verbosity"] = from_union([lambda x: to_enum(Verbosity, x), from_none], self.verbosity)
+        _put_optional(result, "reasoningSummary", self.reasoning_summary, lambda x: to_enum(ReasoningSummary, x))
+        _put_optional(result, "verbosity", self.verbosity, lambda x: to_enum(Verbosity, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -93548,62 +91932,41 @@ class SessionOpenOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.agents is not None:
-            result["agents"] = from_union([lambda x: to_class(SessionOpenAgentOptions, x), from_none], self.agents)
+        _put_optional(result, "agents", self.agents, lambda x: to_class(SessionOpenAgentOptions, x))
         _put_optional(result, "clientKind", self.client_kind, from_str)
         _put_optional(result, "clientName", self.client_name, from_str)
         _put_optional(result, "configDirectory", self.config_directory, from_str)
         _put_optional(result, "detachedFromSpawningParentEngagementId", self.detached_from_spawning_parent_engagement_id, from_str)
         _put_optional(result, "detachedFromSpawningParentSessionId", self.detached_from_spawning_parent_session_id, from_str)
         _put_optional(result, "enableConfigDiscovery", self.enable_config_discovery, from_bool)
-        if self.events is not None:
-            result["events"] = from_union([lambda x: to_class(SessionOpenEventOptions, x), from_none], self.events)
-        if self.execution is not None:
-            result["execution"] = from_union([lambda x: to_class(SessionOpenExecutionOptions, x), from_none], self.execution)
-        if self.experiments is not None:
-            result["experiments"] = from_union([lambda x: to_class(SessionOpenExperimentOptions, x), from_none], self.experiments)
-        if self.filesystem is not None:
-            result["filesystem"] = from_union([lambda x: to_class(SessionOpenFilesystemOptions, x), from_none], self.filesystem)
-        if self.git is not None:
-            result["git"] = from_union([lambda x: to_class(SessionOpenGitOptions, x), from_none], self.git)
-        if self.github is not None:
-            result["github"] = from_union([lambda x: to_class(SessionOpenGitHubOptions, x), from_none], self.github)
-        if self.hooks is not None:
-            result["hooks"] = from_union([lambda x: to_class(SessionOpenHookOptions, x), from_none], self.hooks)
-        if self.inference is not None:
-            result["inference"] = from_union([lambda x: to_class(SessionOpenInferenceOptions, x), from_none], self.inference)
-        if self.instructions is not None:
-            result["instructions"] = from_union([lambda x: to_class(SessionOpenInstructionOptions, x), from_none], self.instructions)
+        _put_optional(result, "events", self.events, lambda x: to_class(SessionOpenEventOptions, x))
+        _put_optional(result, "execution", self.execution, lambda x: to_class(SessionOpenExecutionOptions, x))
+        _put_optional(result, "experiments", self.experiments, lambda x: to_class(SessionOpenExperimentOptions, x))
+        _put_optional(result, "filesystem", self.filesystem, lambda x: to_class(SessionOpenFilesystemOptions, x))
+        _put_optional(result, "git", self.git, lambda x: to_class(SessionOpenGitOptions, x))
+        _put_optional(result, "github", self.github, lambda x: to_class(SessionOpenGitHubOptions, x))
+        _put_optional(result, "hooks", self.hooks, lambda x: to_class(SessionOpenHookOptions, x))
+        _put_optional(result, "inference", self.inference, lambda x: to_class(SessionOpenInferenceOptions, x))
+        _put_optional(result, "instructions", self.instructions, lambda x: to_class(SessionOpenInstructionOptions, x))
         _put_optional(result, "integrationId", self.integration_id, from_str)
-        if self.interaction is not None:
-            result["interaction"] = from_union([lambda x: to_class(SessionOpenInteractionOptions, x), from_none], self.interaction)
-        if self.lifecycle_diagnostics is not None:
-            result["lifecycleDiagnostics"] = from_union([lambda x: to_class(_LifecycleDiagnosticsConfiguration, x), from_none], self.lifecycle_diagnostics)
+        _put_optional(result, "interaction", self.interaction, lambda x: to_class(SessionOpenInteractionOptions, x))
+        _put_optional(result, "lifecycleDiagnostics", self.lifecycle_diagnostics, lambda x: to_class(_LifecycleDiagnosticsConfiguration, x))
         _put_optional(result, "lspClientName", self.lsp_client_name, from_str)
-        if self.mcp is not None:
-            result["mcp"] = from_union([lambda x: to_class(SessionOpenMCPOptions, x), from_none], self.mcp)
+        _put_optional(result, "mcp", self.mcp, lambda x: to_class(SessionOpenMCPOptions, x))
         _put_optional(result, "model", self.model, from_str)
         _put_optional(result, "name", self.name, from_str)
-        if self.permissions is not None:
-            result["permissions"] = from_union([lambda x: to_class(SessionOpenPermissionOptions, x), from_none], self.permissions)
-        if self.plugins is not None:
-            result["plugins"] = from_union([lambda x: to_class(SessionOpenPluginOptions, x), from_none], self.plugins)
-        if self.policy is not None:
-            result["policy"] = from_union([lambda x: to_class(SessionOpenPolicyOptions, x), from_none], self.policy)
+        _put_optional(result, "permissions", self.permissions, lambda x: to_class(SessionOpenPermissionOptions, x))
+        _put_optional(result, "plugins", self.plugins, lambda x: to_class(SessionOpenPluginOptions, x))
+        _put_optional(result, "policy", self.policy, lambda x: to_class(SessionOpenPolicyOptions, x))
         _put_optional(result, "remoteDefaultedOn", self.remote_defaulted_on, from_bool)
         _put_optional(result, "remoteExporting", self.remote_exporting, from_bool)
         _put_optional(result, "remoteSteerable", self.remote_steerable, from_bool)
-        if self.session_capabilities is not None:
-            result["sessionCapabilities"] = from_union([lambda x: from_list(lambda x: to_enum(SessionCapability, x), x), from_none], self.session_capabilities)
+        _put_optional(result, "sessionCapabilities", self.session_capabilities, lambda x: from_list(lambda x: to_enum(SessionCapability, x), x))
         _put_optional(result, "sessionId", self.session_id, from_str)
-        if self.session_lifecycle_mode is not None:
-            result["sessionLifecycleMode"] = from_union([lambda x: to_enum(SessionLifecycleMode, x), from_none], self.session_lifecycle_mode)
-        if self.skills is not None:
-            result["skills"] = from_union([lambda x: to_class(SessionOpenSkillOptions, x), from_none], self.skills)
-        if self.state is not None:
-            result["state"] = from_union([lambda x: to_class(SessionOpenStateOptions, x), from_none], self.state)
-        if self.tools is not None:
-            result["tools"] = from_union([lambda x: to_class(SessionOpenToolOptions, x), from_none], self.tools)
+        _put_optional(result, "sessionLifecycleMode", self.session_lifecycle_mode, lambda x: to_enum(SessionLifecycleMode, x))
+        _put_optional(result, "skills", self.skills, lambda x: to_class(SessionOpenSkillOptions, x))
+        _put_optional(result, "state", self.state, lambda x: to_class(SessionOpenStateOptions, x))
+        _put_optional(result, "tools", self.tools, lambda x: to_class(SessionOpenToolOptions, x))
         _put_optional(result, "workingDirectory", self.working_directory, from_str)
         return result
 
@@ -93858,20 +92221,15 @@ class SessionUpdateInferenceOptions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.capabilities is not None:
-            result["capabilities"] = from_union([lambda x: to_class(ModelCapabilitiesOverride, x), from_none], self.capabilities)
-        if self.context_tier is not None:
-            result["contextTier"] = from_union([lambda x: to_enum(OptionsUpdateContextTier, x), from_none], self.context_tier)
+        _put_optional(result, "capabilities", self.capabilities, lambda x: to_class(ModelCapabilitiesOverride, x))
+        _put_optional(result, "contextTier", self.context_tier, lambda x: to_enum(OptionsUpdateContextTier, x))
         if self.default_provider is not UNSET_SENTINEL:
             result["defaultProvider"] = from_union([from_none, from_str], self.default_provider)
         _put_optional(result, "enableReasoningSummaries", self.enable_reasoning_summaries, from_bool)
         _put_optional(result, "reasoningEffort", self.reasoning_effort, from_str)
-        if self.reasoning_summary is not None:
-            result["reasoningSummary"] = from_union([lambda x: to_enum(ReasoningSummary, x), from_none], self.reasoning_summary)
-        if self.service_tier is not None:
-            result["serviceTier"] = from_union([lambda x: to_class(ServiceTierOptions, x), from_none], self.service_tier)
-        if self.verbosity is not None:
-            result["verbosity"] = from_union([lambda x: to_enum(Verbosity, x), from_none], self.verbosity)
+        _put_optional(result, "reasoningSummary", self.reasoning_summary, lambda x: to_enum(ReasoningSummary, x))
+        _put_optional(result, "serviceTier", self.service_tier, lambda x: to_class(ServiceTierOptions, x))
+        _put_optional(result, "verbosity", self.verbosity, lambda x: to_enum(Verbosity, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -93989,49 +92347,30 @@ class SessionUpdateOptionsParams:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.agents is not None:
-            result["agents"] = from_union([lambda x: to_class(SessionUpdateAgentOptions, x), from_none], self.agents)
+        _put_optional(result, "agents", self.agents, lambda x: to_class(SessionUpdateAgentOptions, x))
         _put_optional(result, "clientName", self.client_name, from_str)
         _put_optional(result, "enableConfigDiscovery", self.enable_config_discovery, from_bool)
-        if self.events is not None:
-            result["events"] = from_union([lambda x: to_class(SessionUpdateEventOptions, x), from_none], self.events)
-        if self.execution is not None:
-            result["execution"] = from_union([lambda x: to_class(SessionUpdateExecutionOptions, x), from_none], self.execution)
-        if self.experiments is not None:
-            result["experiments"] = from_union([lambda x: to_class(SessionUpdateExperimentOptions, x), from_none], self.experiments)
-        if self.git is not None:
-            result["git"] = from_union([lambda x: to_class(SessionUpdateGitOptions, x), from_none], self.git)
-        if self.github is not None:
-            result["github"] = from_union([lambda x: to_class(SessionUpdateGitHubOptions, x), from_none], self.github)
-        if self.hooks is not None:
-            result["hooks"] = from_union([lambda x: to_class(SessionUpdateHookOptions, x), from_none], self.hooks)
-        if self.inference is not None:
-            result["inference"] = from_union([lambda x: to_class(SessionUpdateInferenceOptions, x), from_none], self.inference)
-        if self.instructions is not None:
-            result["instructions"] = from_union([lambda x: to_class(SessionUpdateInstructionOptions, x), from_none], self.instructions)
+        _put_optional(result, "events", self.events, lambda x: to_class(SessionUpdateEventOptions, x))
+        _put_optional(result, "execution", self.execution, lambda x: to_class(SessionUpdateExecutionOptions, x))
+        _put_optional(result, "experiments", self.experiments, lambda x: to_class(SessionUpdateExperimentOptions, x))
+        _put_optional(result, "git", self.git, lambda x: to_class(SessionUpdateGitOptions, x))
+        _put_optional(result, "github", self.github, lambda x: to_class(SessionUpdateGitHubOptions, x))
+        _put_optional(result, "hooks", self.hooks, lambda x: to_class(SessionUpdateHookOptions, x))
+        _put_optional(result, "inference", self.inference, lambda x: to_class(SessionUpdateInferenceOptions, x))
+        _put_optional(result, "instructions", self.instructions, lambda x: to_class(SessionUpdateInstructionOptions, x))
         _put_optional(result, "integrationId", self.integration_id, from_str)
-        if self.interaction is not None:
-            result["interaction"] = from_union([lambda x: to_class(SessionUpdateInteractionOptions, x), from_none], self.interaction)
+        _put_optional(result, "interaction", self.interaction, lambda x: to_class(SessionUpdateInteractionOptions, x))
         _put_optional(result, "lspClientName", self.lsp_client_name, from_str)
-        if self.mcp is not None:
-            result["mcp"] = from_union([lambda x: to_class(SessionUpdateMCPOptions, x), from_none], self.mcp)
+        _put_optional(result, "mcp", self.mcp, lambda x: to_class(SessionUpdateMCPOptions, x))
         _put_optional(result, "model", self.model, from_str)
-        if self.permissions is not None:
-            result["permissions"] = from_union([lambda x: to_class(SessionUpdatePermissionOptions, x), from_none], self.permissions)
-        if self.plugins is not None:
-            result["plugins"] = from_union([lambda x: to_class(SessionUpdatePluginOptions, x), from_none], self.plugins)
-        if self.policy is not None:
-            result["policy"] = from_union([lambda x: to_class(SessionUpdatePolicyOptions, x), from_none], self.policy)
-        if self.session_capabilities is not None:
-            result["sessionCapabilities"] = from_union([lambda x: from_list(lambda x: to_enum(SessionCapability, x), x), from_none], self.session_capabilities)
-        if self.settings is not None:
-            result["settings"] = from_union([lambda x: to_class(SessionSettingsPatch, x), from_none], self.settings)
-        if self.skills is not None:
-            result["skills"] = from_union([lambda x: to_class(SessionUpdateSkillOptions, x), from_none], self.skills)
-        if self.state is not None:
-            result["state"] = from_union([lambda x: to_class(SessionUpdateStateOptions, x), from_none], self.state)
-        if self.tools is not None:
-            result["tools"] = from_union([lambda x: to_class(SessionUpdateToolOptions, x), from_none], self.tools)
+        _put_optional(result, "permissions", self.permissions, lambda x: to_class(SessionUpdatePermissionOptions, x))
+        _put_optional(result, "plugins", self.plugins, lambda x: to_class(SessionUpdatePluginOptions, x))
+        _put_optional(result, "policy", self.policy, lambda x: to_class(SessionUpdatePolicyOptions, x))
+        _put_optional(result, "sessionCapabilities", self.session_capabilities, lambda x: from_list(lambda x: to_enum(SessionCapability, x), x))
+        _put_optional(result, "settings", self.settings, lambda x: to_class(SessionSettingsPatch, x))
+        _put_optional(result, "skills", self.skills, lambda x: to_class(SessionUpdateSkillOptions, x))
+        _put_optional(result, "state", self.state, lambda x: to_class(SessionUpdateStateOptions, x))
+        _put_optional(result, "tools", self.tools, lambda x: to_class(SessionUpdateToolOptions, x))
         _put_optional(result, "workingDirectory", self.working_directory, from_str)
         return result
 
@@ -94073,11 +92412,9 @@ class SessionsOpenCloud:
         result["kind"] = self.kind
         if self.on_task_created is not None:
             result["onTaskCreated"] = self.on_task_created
-        if self.options is not None:
-            result["options"] = from_union([lambda x: to_class(SessionOpenOptions, x), from_none], self.options)
+        _put_optional(result, "options", self.options, lambda x: to_class(SessionOpenOptions, x))
         _put_optional(result, "owner", self.owner, from_str)
-        if self.repository is not None:
-            result["repository"] = from_union([lambda x: to_class(RemoteSessionRepository, x), from_none], self.repository)
+        _put_optional(result, "repository", self.repository, lambda x: to_class(RemoteSessionRepository, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -94113,8 +92450,7 @@ class SessionsOpenCreate:
         result["kind"] = self.kind
         _put_optional(result, "emitStart", self.emit_start, from_bool)
         _put_optional(result, "hostConstructionToken", self.host_construction_token, from_int)
-        if self.options is not None:
-            result["options"] = from_union([lambda x: to_class(SessionOpenOptions, x), from_none], self.options)
+        _put_optional(result, "options", self.options, lambda x: to_class(SessionOpenOptions, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -94170,10 +92506,8 @@ class SessionsOpenHandoff:
             result["onConfirm"] = self.on_confirm
         if self.on_progress is not None:
             result["onProgress"] = self.on_progress
-        if self.options is not None:
-            result["options"] = from_union([lambda x: to_class(SessionOpenOptions, x), from_none], self.options)
-        if self.task_type is not None:
-            result["taskType"] = from_union([lambda x: to_enum(TaskType, x), from_none], self.task_type)
+        _put_optional(result, "options", self.options, lambda x: to_class(SessionOpenOptions, x))
+        _put_optional(result, "taskType", self.task_type, lambda x: to_enum(TaskType, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -94205,10 +92539,8 @@ class SessionsOpenRemote:
         result: dict = {}
         result["kind"] = self.kind
         result["remoteSessionId"] = from_str(self.remote_session_id)
-        if self.options is not None:
-            result["options"] = from_union([lambda x: to_class(SessionOpenOptions, x), from_none], self.options)
-        if self.repository is not None:
-            result["repository"] = from_union([lambda x: to_class(RemoteSessionRepository, x), from_none], self.repository)
+        _put_optional(result, "options", self.options, lambda x: to_class(SessionOpenOptions, x))
+        _put_optional(result, "repository", self.repository, lambda x: to_class(RemoteSessionRepository, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -94252,8 +92584,7 @@ class SessionsOpenResume:
         result["kind"] = self.kind
         result["sessionId"] = from_str(self.session_id)
         _put_optional(result, "hostConstructionToken", self.host_construction_token, from_int)
-        if self.options is not None:
-            result["options"] = from_union([lambda x: to_class(SessionOpenOptions, x), from_none], self.options)
+        _put_optional(result, "options", self.options, lambda x: to_class(SessionOpenOptions, x))
         _put_optional(result, "resume", self.resume, from_bool)
         _put_optional(result, "suppressResumeWorkspaceMetadataWriteback", self.suppress_resume_workspace_metadata_writeback, from_bool)
         return result
@@ -94286,10 +92617,8 @@ class SessionsOpenResumeLast:
     def to_dict(self) -> dict:
         result: dict = {}
         result["kind"] = self.kind
-        if self.context is not None:
-            result["context"] = from_union([lambda x: to_class(SessionContext, x), from_none], self.context)
-        if self.options is not None:
-            result["options"] = from_union([lambda x: to_class(SessionOpenOptions, x), from_none], self.options)
+        _put_optional(result, "context", self.context, lambda x: to_class(SessionContext, x))
+        _put_optional(result, "options", self.options, lambda x: to_class(SessionOpenOptions, x))
         _put_optional(result, "suppressResumeWorkspaceMetadataWriteback", self.suppress_resume_workspace_metadata_writeback, from_bool)
         return result
 
@@ -94326,8 +92655,7 @@ class SettableTokenAuthInfo:
         result["host"] = from_str(self.host)
         result["token"] = from_str(self.token)
         result["type"] = self.type
-        if self.copilot_user is not None:
-            result["copilotUser"] = from_union([lambda x: to_class(CopilotUserResponse, x), from_none], self.copilot_user)
+        _put_optional(result, "copilotUser", self.copilot_user, lambda x: to_class(CopilotUserResponse, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -94471,12 +92799,10 @@ class SlashCommandSetModelResult:
         result: dict = {}
         result["kind"] = self.kind
         result["model"] = from_str(self.model)
-        if self.auto_tier is not None:
-            result["autoTier"] = from_union([lambda x: to_enum(AutoTier, x), from_none], self.auto_tier)
+        _put_optional(result, "autoTier", self.auto_tier, lambda x: to_enum(AutoTier, x))
         _put_optional(result, "reasoningEffort", self.reasoning_effort, from_str)
         _put_optional(result, "repoScope", self.repo_scope, from_str)
-        if self.revert_on_cancel is not None:
-            result["revertOnCancel"] = from_union([lambda x: from_dict(lambda x: x, x), from_none], self.revert_on_cancel)
+        _put_optional(result, "revertOnCancel", self.revert_on_cancel, lambda x: from_dict(lambda x: x, x))
         _put_optional(result, "runtimeSettingsChanged", self.runtime_settings_changed, from_bool)
         _put_optional(result, "scope", self.scope, from_str)
         _put_optional(result, "warning", self.warning, from_str)
@@ -94546,12 +92872,10 @@ class SubagentSettingsEntry:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "autoInvoke", self.auto_invoke, from_bool)
-        if self.context_tier is not None:
-            result["contextTier"] = from_union([lambda x: to_enum(SubagentSettingsEntryContextTier, x), from_none], self.context_tier)
+        _put_optional(result, "contextTier", self.context_tier, lambda x: to_enum(SubagentSettingsEntryContextTier, x))
         _put_optional(result, "effortLevel", self.effort_level, from_str)
         _put_optional(result, "model", self.model, from_str)
-        if self.model_policy is not None:
-            result["modelPolicy"] = from_union([lambda x: to_enum(AgentModelPolicy, x), from_none], self.model_policy)
+        _put_optional(result, "modelPolicy", self.model_policy, lambda x: to_enum(AgentModelPolicy, x))
         _put_optional(result, "providerId", self.provider_id, from_str)
         return result
 
@@ -94589,11 +92913,9 @@ class SubagentSettingsConfig:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.agents is not None:
-            result["agents"] = from_union([lambda x: from_dict(lambda x: to_class(SubagentSettingsEntry, x), x), from_none], self.agents)
+        _put_optional(result, "agents", self.agents, lambda x: from_dict(lambda x: to_class(SubagentSettingsEntry, x), x))
         _put_optional(result, "contextManagementTools", self.context_management_tools, from_bool)
-        if self.disabled_subagents is not None:
-            result["disabledSubagents"] = from_union([lambda x: from_list(from_str, x), from_none], self.disabled_subagents)
+        _put_optional(result, "disabledSubagents", self.disabled_subagents, lambda x: from_list(from_str, x))
         _put_optional(result, "maxConcurrency", self.max_concurrency, from_int)
         _put_optional(result, "maxDepth", self.max_depth, from_int)
         return result
@@ -94638,8 +92960,7 @@ class TaskAnalyticsClassifyTrajectoryResult:
         result["classifications"] = from_list(lambda x: to_class(TaskAnalyticsTrajectoryClassification, x), self.classifications)
         _put_optional(result, "interactionId", self.interaction_id, from_str)
         _put_optional(result, "trajectoryFingerprint", self.trajectory_fingerprint, from_str)
-        if self.validation is not None:
-            result["validation"] = from_union([lambda x: to_class(TaskAnalyticsTrajectoryValidation, x), from_none], self.validation)
+        _put_optional(result, "validation", self.validation, lambda x: to_class(TaskAnalyticsTrajectoryValidation, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -94712,13 +93033,10 @@ class TaskAnalyticsClassifyTrajectoryRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         result["events"] = from_list(lambda x: x, self.events)
-        if self.classifiers is not None:
-            result["classifiers"] = from_union([lambda x: from_list(from_str, x), from_none], self.classifiers)
-        if self.judge is not None:
-            result["judge"] = from_union([lambda x: to_class(TaskAnalyticsJudge, x), from_none], self.judge)
+        _put_optional(result, "classifiers", self.classifiers, lambda x: from_list(from_str, x))
+        _put_optional(result, "judge", self.judge, lambda x: to_class(TaskAnalyticsJudge, x))
         _put_optional(result, "maxConcurrentRequests", self.max_concurrent_requests, from_int)
-        if self.previous_result is not None:
-            result["previousResult"] = from_union([lambda x: to_class(TaskAnalyticsClassifyTrajectoryResult, x), from_none], self.previous_result)
+        _put_optional(result, "previousResult", self.previous_result, lambda x: to_class(TaskAnalyticsClassifyTrajectoryResult, x))
         _put_optional(result, "validateOnly", self.validate_only, from_bool)
         return result
 
@@ -94759,8 +93077,7 @@ class TokenAuthInfo:
         result["host"] = from_str(self.host)
         result["token"] = from_str(self.token)
         result["type"] = self.type
-        if self.copilot_user is not None:
-            result["copilotUser"] = from_union([lambda x: to_class(CopilotUserResponse, x), from_none], self.copilot_user)
+        _put_optional(result, "copilotUser", self.copilot_user, lambda x: to_class(CopilotUserResponse, x))
         _put_optional(result, "registrationId", self.registration_id, from_str)
         return result
 
@@ -94795,8 +93112,7 @@ class TokenProviderAuthInfo:
         result["host"] = from_str(self.host)
         result["registrationId"] = from_str(self.registration_id)
         result["type"] = self.type
-        if self.copilot_user is not None:
-            result["copilotUser"] = from_union([lambda x: to_class(CopilotUserResponse, x), from_none], self.copilot_user)
+        _put_optional(result, "copilotUser", self.copilot_user, lambda x: to_class(CopilotUserResponse, x))
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.
@@ -95200,16 +93516,13 @@ class UISnapshot:
         _put_optional(result, "hasPendingRepoHooks", self.has_pending_repo_hooks, from_bool)
         _put_optional(result, "isExperimentalMode", self.is_experimental_mode, from_bool)
         _put_optional(result, "isSessionTelemetryEnabled", self.is_session_telemetry_enabled, from_bool)
-        if self.metadata is not None:
-            result["metadata"] = from_union([lambda x: to_class(SessionMetadataSnapshot, x), from_none], self.metadata)
+        _put_optional(result, "metadata", self.metadata, lambda x: to_class(SessionMetadataSnapshot, x))
         if self.plugin_activation_policy is not None:
             result["pluginActivationPolicy"] = from_union([lambda x: to_class(UIPluginActivationPolicy, x), from_none], self.plugin_activation_policy)
         if self.plugin_activation_snapshot is not None:
             result["pluginActivationSnapshot"] = from_union([lambda x: to_class(UIPluginActivationSnapshot, x), from_none], self.plugin_activation_snapshot)
-        if self.primary_event_counts is not None:
-            result["primaryEventCounts"] = from_union([lambda x: from_dict(from_int, x), from_none], self.primary_event_counts)
-        if self.repo_hook_roots is not None:
-            result["repoHookRoots"] = from_union([lambda x: from_list(from_str, x), from_none], self.repo_hook_roots)
+        _put_optional(result, "primaryEventCounts", self.primary_event_counts, lambda x: from_dict(from_int, x))
+        _put_optional(result, "repoHookRoots", self.repo_hook_roots, lambda x: from_list(from_str, x))
         _put_optional(result, "workingDirectoryRevision", self.working_directory_revision, from_int)
         return result
 
@@ -95268,8 +93581,7 @@ class UserAuthInfo:
         result["host"] = from_str(self.host)
         result["login"] = from_str(self.login)
         result["type"] = self.type
-        if self.copilot_user is not None:
-            result["copilotUser"] = from_union([lambda x: to_class(CopilotUserResponse, x), from_none], self.copilot_user)
+        _put_optional(result, "copilotUser", self.copilot_user, lambda x: to_class(CopilotUserResponse, x))
         return result
 
 class UserToolSessionApprovalExtensionPermissionAccessKind(Enum):
@@ -95452,7 +93764,6 @@ class RPC:
     ahp_session_publish_request: AhpSessionPublishRequest
     ahp_session_send_admission_request: _AhpSessionSendAdmissionRequest
     api_key_auth_info: APIKeyAuthInfo
-    attached_provider_configuration_add_model_request: AttachedProviderConfigurationAddModelRequest
     attestation_origin: AttestationOrigin
     authenticated_authority_grant: AuthenticatedAuthorityGrant
     authenticated_authority_update: AuthenticatedAuthorityUpdate
@@ -95883,8 +94194,6 @@ class RPC:
     escalate_result: EscalateResult
     event_log_read_request: EventLogReadRequest
     event_log_release_interest_result: EventLogReleaseInterestResult
-    event_log_resolve_binary_references_request: EventLogResolveBinaryReferencesRequest
-    event_log_resolve_binary_references_result: EventLogResolveBinaryReferencesResult
     event_log_tail_result: EventLogTailResult
     event_log_types: list[str] | EventLogTypes
     events_agent_scope: EventsAgentScope
@@ -96725,15 +95034,6 @@ class RPC:
     memory_import_scope: MemoryImportScope
     memory_import_status: MemoryImportStatus
     memory_mode: MemoryMode
-    memory_pressure_compaction_outcome: _MemoryPressureCompactionOutcome
-    memory_pressure_failure_kind: _MemoryPressureFailureKind
-    memory_pressure_finish_compaction_request: _MemoryPressureFinishCompactionRequest
-    memory_pressure_finish_compaction_result: _MemoryPressureFinishCompactionResult
-    memory_pressure_recorded_outcome: _MemoryPressureRecordedOutcome
-    memory_pressure_relief_outcome: _MemoryPressureReliefOutcome
-    memory_pressure_report_relief_request: _MemoryPressureReportReliefRequest
-    memory_pressure_respond_request: _MemoryPressureRespondRequest
-    memory_pressure_respond_result: _MemoryPressureRespondResult
     memory_store_request: MemoryStoreRequest
     metadata_context_attribution_result: MetadataContextAttributionResult
     metadata_context_heaviest_messages_request: MetadataContextHeaviestMessagesRequest
@@ -97630,11 +95930,6 @@ class RPC:
     session_mcp_stop_plugin_servers_result: _SessionMCPStopPluginServersResult
     session_memory_import_record_request: SessionMemoryImportRecordRequest
     session_memory_import_record_result: SessionMemoryImportRecordResult
-    session_memory_pressure_finish_compaction_request: _SessionMemoryPressureFinishCompactionRequest
-    session_memory_pressure_finish_compaction_result: _SessionMemoryPressureFinishCompactionResult
-    session_memory_pressure_report_relief_request: _SessionMemoryPressureReportReliefRequest
-    session_memory_pressure_respond_request: _SessionMemoryPressureRespondRequest
-    session_memory_pressure_respond_result: _SessionMemoryPressureRespondResult
     session_metadata_get_working_directory_context_request: SessionMetadataGetWorkingDirectoryContextRequest
     session_metadata_get_working_directory_context_result: SessionMetadataGetWorkingDirectoryContextResult
     session_metadata_snapshot: SessionMetadataSnapshot
@@ -97799,7 +96094,6 @@ class RPC:
     session_skills_get_definitions_result: SessionSkillsGetDefinitionsResult
     session_skills_inspect_inventory_result: _SessionSkillsInspectInventoryResult
     session_skills_loaded_snapshot_result: _SessionSkillsLoadedSnapshotResult
-    session_skills_source_get_diagnostics_request: SessionSkillsSourceGetDiagnosticsRequest
     sessions_list_active_activity: SessionsListActiveActivity
     sessions_list_active_request: SessionsListActiveRequest
     sessions_list_active_result: SessionsListActiveResult
@@ -97956,7 +96250,6 @@ class RPC:
     skills_discover_request: SkillsDiscoverRequest
     skills_enable_request: SkillsEnableRequest
     skill_set_enabled_request: SkillSetEnabledRequest
-    skills_get_attached_diagnostics_request: SkillsGetAttachedDiagnosticsRequest
     skills_get_discovery_paths_request: SkillsGetDiscoveryPathsRequest
     skills_get_invoked_result: SkillsGetInvokedResult
     skills_install_source_request: SkillsInstallSourceRequest
@@ -98510,7 +96803,6 @@ class RPC:
         ahp_session_publish_request = AhpSessionPublishRequest.from_dict(obj.get("AhpSessionPublishRequest"))
         ahp_session_send_admission_request = _AhpSessionSendAdmissionRequest.from_dict(obj.get("AhpSessionSendAdmissionRequest"))
         api_key_auth_info = APIKeyAuthInfo.from_dict(obj.get("ApiKeyAuthInfo"))
-        attached_provider_configuration_add_model_request = AttachedProviderConfigurationAddModelRequest.from_dict(obj.get("AttachedProviderConfigurationAddModelRequest"))
         attestation_origin = AttestationOrigin(obj.get("AttestationOrigin"))
         authenticated_authority_grant = AuthenticatedAuthorityGrant.from_dict(obj.get("AuthenticatedAuthorityGrant"))
         authenticated_authority_update = AuthenticatedAuthorityUpdate.from_dict(obj.get("AuthenticatedAuthorityUpdate"))
@@ -98941,8 +97233,6 @@ class RPC:
         escalate_result = EscalateResult.from_dict(obj.get("EscalateResult"))
         event_log_read_request = EventLogReadRequest.from_dict(obj.get("EventLogReadRequest"))
         event_log_release_interest_result = EventLogReleaseInterestResult.from_dict(obj.get("EventLogReleaseInterestResult"))
-        event_log_resolve_binary_references_request = EventLogResolveBinaryReferencesRequest.from_dict(obj.get("EventLogResolveBinaryReferencesRequest"))
-        event_log_resolve_binary_references_result = EventLogResolveBinaryReferencesResult.from_dict(obj.get("EventLogResolveBinaryReferencesResult"))
         event_log_tail_result = EventLogTailResult.from_dict(obj.get("EventLogTailResult"))
         event_log_types = from_union([lambda x: from_list(from_str, x), EventLogTypes], obj.get("EventLogTypes"))
         events_agent_scope = EventsAgentScope(obj.get("EventsAgentScope"))
@@ -99786,15 +98076,6 @@ class RPC:
         memory_import_scope = MemoryImportScope(obj.get("MemoryImportScope"))
         memory_import_status = MemoryImportStatus(obj.get("MemoryImportStatus"))
         memory_mode = MemoryMode(obj.get("MemoryMode"))
-        memory_pressure_compaction_outcome = _MemoryPressureCompactionOutcome(obj.get("MemoryPressureCompactionOutcome"))
-        memory_pressure_failure_kind = _MemoryPressureFailureKind(obj.get("MemoryPressureFailureKind"))
-        memory_pressure_finish_compaction_request = _MemoryPressureFinishCompactionRequest.from_dict(obj.get("MemoryPressureFinishCompactionRequest"))
-        memory_pressure_finish_compaction_result = _MemoryPressureFinishCompactionResult.from_dict(obj.get("MemoryPressureFinishCompactionResult"))
-        memory_pressure_recorded_outcome = _MemoryPressureRecordedOutcome(obj.get("MemoryPressureRecordedOutcome"))
-        memory_pressure_relief_outcome = _MemoryPressureReliefOutcome(obj.get("MemoryPressureReliefOutcome"))
-        memory_pressure_report_relief_request = _MemoryPressureReportReliefRequest.from_dict(obj.get("MemoryPressureReportReliefRequest"))
-        memory_pressure_respond_request = _MemoryPressureRespondRequest.from_dict(obj.get("MemoryPressureRespondRequest"))
-        memory_pressure_respond_result = _MemoryPressureRespondResult.from_dict(obj.get("MemoryPressureRespondResult"))
         memory_store_request = MemoryStoreRequest.from_dict(obj.get("MemoryStoreRequest"))
         metadata_context_attribution_result = MetadataContextAttributionResult.from_dict(obj.get("MetadataContextAttributionResult"))
         metadata_context_heaviest_messages_request = MetadataContextHeaviestMessagesRequest.from_dict(obj.get("MetadataContextHeaviestMessagesRequest"))
@@ -100693,11 +98974,6 @@ class RPC:
         session_mcp_stop_plugin_servers_result = _SessionMCPStopPluginServersResult.from_dict(obj.get("SessionMcpStopPluginServersResult"))
         session_memory_import_record_request = SessionMemoryImportRecordRequest.from_dict(obj.get("SessionMemoryImportRecordRequest"))
         session_memory_import_record_result = SessionMemoryImportRecordResult.from_dict(obj.get("SessionMemoryImportRecordResult"))
-        session_memory_pressure_finish_compaction_request = _SessionMemoryPressureFinishCompactionRequest.from_dict(obj.get("SessionMemoryPressureFinishCompactionRequest"))
-        session_memory_pressure_finish_compaction_result = _SessionMemoryPressureFinishCompactionResult.from_dict(obj.get("SessionMemoryPressureFinishCompactionResult"))
-        session_memory_pressure_report_relief_request = _SessionMemoryPressureReportReliefRequest.from_dict(obj.get("SessionMemoryPressureReportReliefRequest"))
-        session_memory_pressure_respond_request = _SessionMemoryPressureRespondRequest.from_dict(obj.get("SessionMemoryPressureRespondRequest"))
-        session_memory_pressure_respond_result = _SessionMemoryPressureRespondResult.from_dict(obj.get("SessionMemoryPressureRespondResult"))
         session_metadata_get_working_directory_context_request = SessionMetadataGetWorkingDirectoryContextRequest.from_dict(obj.get("SessionMetadataGetWorkingDirectoryContextRequest"))
         session_metadata_get_working_directory_context_result = SessionMetadataGetWorkingDirectoryContextResult.from_dict(obj.get("SessionMetadataGetWorkingDirectoryContextResult"))
         session_metadata_snapshot = SessionMetadataSnapshot.from_dict(obj.get("SessionMetadataSnapshot"))
@@ -100863,7 +99139,6 @@ class RPC:
         session_skills_get_definitions_result = SessionSkillsGetDefinitionsResult.from_dict(obj.get("SessionSkillsGetDefinitionsResult"))
         session_skills_inspect_inventory_result = _SessionSkillsInspectInventoryResult.from_dict(obj.get("SessionSkillsInspectInventoryResult"))
         session_skills_loaded_snapshot_result = _SessionSkillsLoadedSnapshotResult.from_dict(obj.get("SessionSkillsLoadedSnapshotResult"))
-        session_skills_source_get_diagnostics_request = SessionSkillsSourceGetDiagnosticsRequest.from_dict(obj.get("SessionSkillsSourceGetDiagnosticsRequest"))
         sessions_list_active_activity = SessionsListActiveActivity.from_dict(obj.get("SessionsListActiveActivity"))
         sessions_list_active_request = SessionsListActiveRequest.from_dict(obj.get("SessionsListActiveRequest"))
         sessions_list_active_result = SessionsListActiveResult.from_dict(obj.get("SessionsListActiveResult"))
@@ -101020,7 +99295,6 @@ class RPC:
         skills_discover_request = SkillsDiscoverRequest.from_dict(obj.get("SkillsDiscoverRequest"))
         skills_enable_request = SkillsEnableRequest.from_dict(obj.get("SkillsEnableRequest"))
         skill_set_enabled_request = SkillSetEnabledRequest.from_dict(obj.get("SkillSetEnabledRequest"))
-        skills_get_attached_diagnostics_request = SkillsGetAttachedDiagnosticsRequest.from_dict(obj.get("SkillsGetAttachedDiagnosticsRequest"))
         skills_get_discovery_paths_request = SkillsGetDiscoveryPathsRequest.from_dict(obj.get("SkillsGetDiscoveryPathsRequest"))
         skills_get_invoked_result = SkillsGetInvokedResult.from_dict(obj.get("SkillsGetInvokedResult"))
         skills_install_source_request = SkillsInstallSourceRequest.from_dict(obj.get("SkillsInstallSourceRequest"))
@@ -101412,7 +99686,7 @@ class RPC:
         subagent_settings = from_union([SubagentSettingsConfig.from_dict, from_none], obj.get("SubagentSettings"))
         task_progress = from_union([from_none, TaskProgress.from_dict], obj.get("TaskProgress"))
         workspace_summary = from_union([WorkspaceSummary.from_dict, from_none], obj.get("WorkspaceSummary"))
-        return RPC(abort_request, abort_result, accepted_enqueue_command_result, account, account_all_users, account_auth_changed_notification, account_authenticate_advance_request, account_authenticate_begin_request, account_authenticate_failure, account_authenticate_flow, account_authenticate_step, account_auth_info, account_credential_session_request, account_describe_auth_info_request, account_describe_auth_info_result, account_get_all_users_result, account_get_current_auth_result, account_get_gist_support_request, account_get_gist_support_result, account_get_git_hub_api_url_if_authenticated_result, account_get_host_url_request, account_get_host_url_result, account_get_quota_request, account_get_quota_result, account_get_token_env_var_result, account_get_web_url_request, account_get_web_url_result, account_health, account_kind, account_list, account_login_process_request, account_login_process_result, account_login_request, account_login_result, account_logout_current_result, account_logout_request, account_quota_snapshot, account_relay_bootstrap_config, account_set_active_request, account_subscribe_copilot_free_request, account_subscribe_copilot_free_result, account_web_reauthorize_advance_request, account_web_reauthorize_begin_request, account_web_reauthorize_request, acp_serve_request, acp_telemetry_action, acp_telemetry_reply, acp_telemetry_request, adaptive_thinking_support, agent_available_snapshot_result, agent_discovery_path, agent_discovery_path_list, agent_discovery_path_scope, agent_fetch_remote_prompt_request, agent_fetch_remote_prompt_result, agent_file_location, agent_get_current_result, agent_info, agent_info_source, agent_list, agent_list_request, agent_registry_ensure_dir_result, agent_registry_error, agent_registry_list_entries_request, agent_registry_list_entries_result, agent_registry_live_target_entry, agent_registry_live_target_entry_attention_kind, agent_registry_live_target_entry_kind, agent_registry_live_target_entry_last_terminal_event, agent_registry_live_target_entry_status, agent_registry_location_request, agent_registry_log_capture, agent_registry_log_capture_open_error_reason, agent_registry_pid_request, agent_registry_remove_entry_result, agent_registry_spawn_error, agent_registry_spawn_permission_mode, agent_registry_spawn_registry_timeout, agent_registry_spawn_request, agent_registry_spawn_result, agent_registry_spawn_spawned, agent_registry_spawn_validation_error, agent_registry_spawn_validation_error_field, agent_registry_spawn_validation_error_reason, agent_reload_result, agents_create_file_request, agents_create_file_result, agents_custom_agent_initial_model_decision_params, agents_custom_agent_initial_model_decision_result, agents_discover_request, agent_select_request, agent_select_result, agent_set_prompt_request, agents_generate_file_content_request, agents_generate_file_content_result, agents_get_available_builtins_request, agents_get_available_builtins_result, agents_get_builtin_definition_request, agents_get_builtin_definition_result, agents_get_builtin_listing_definition_request, agents_get_builtin_listing_definition_result, agents_get_builtins_result, agents_get_discovery_paths_request, agents_list_tool_categories_result, agents_load_file_prompt_request, agents_load_file_prompt_result, agents_parse_markdown_request, agents_parse_markdown_result, agents_validate_name_request, agents_validate_name_result, agents_validate_spawn_agent_name_request, agents_validate_spawn_agent_name_result, agents_validate_spawn_cwd_request, agents_validate_spawn_cwd_result, agent_tool_category, agent_tool_category_id, ahp_connection_authenticate_request, ahp_connection_create_request, ahp_connection_create_session_request, ahp_connection_create_session_result, ahp_connection_dispose_session_request, ahp_connection_event, ahp_connection_log_open_request, ahp_connection_log_request, ahp_connection_log_write_request, ahp_connection_model_selection, ahp_connection_project_options, ahp_connection_read_events_result, ahp_connection_request, ahp_connection_resource_auth_result, ahp_connections_authenticate_result, ahp_connection_select_session_request, ahp_connection_select_session_result, ahp_connection_session_options, ahp_connection_state_result, ahp_connection_transport, ahp_session_admission_callback_request, ahp_session_admission_callback_result, ahp_session_admission_phase, ahp_session_attach_request, ahp_session_attach_result, ahp_session_detach_request, ahp_session_lease_phase, ahp_session_lease_request, ahp_session_lease_result, ahp_session_metadata, ahp_session_projection_request, ahp_session_projection_result, ahp_session_publish_request, ahp_session_send_admission_request, api_key_auth_info, attached_provider_configuration_add_model_request, attestation_origin, authenticated_authority_grant, authenticated_authority_update, authenticate_interaction, authenticate_method, auth_identity, auth_identity_metadata, auth_info, auth_info_type, auth_login_account, auth_login_begun, auth_login_result_dto, auth_login_result_status, auth_login_step, authority_grant, authority_grants_update, auth_provider_descriptor, auth_providers_list, auth_validation_error, auth_validation_errors, autopilot_evaluate_idle_continuation_outcome, autopilot_evaluate_idle_continuation_result, autopilot_objective_credit_limit, autopilot_objective_get_state_result, autopilot_objective_set_stay_in_autopilot_request, autopilot_objective_state, autopilot_objective_status, autopilot_options, auto_tier_billing, auto_tier_billing_promo, auto_tier_descriptor, auto_tier_metadata, auto_tier_status, azure_ml_cancel_result, azure_ml_catalog_request, azure_ml_catalog_result, azure_ml_catalog_retry_mode, azure_ml_catalog_warning, azure_ml_discard_request, azure_ml_download_id_request, azure_ml_download_request, azure_ml_download_result, azure_ml_download_status, azure_ml_family_lease_result, azure_ml_family_release_request, azure_ml_family_request, azure_ml_gpu_memory, azure_ml_hardware_result, azure_ml_latest_request, azure_ml_license, azure_ml_model, azure_ml_profile, azure_ml_registration_kind, azure_ml_registration_operation, azure_ml_registration_request, azure_ml_registration_result, azure_ml_registry, azure_ml_resolve_request, azure_ml_resolve_result, bound_targets, bound_targets_update, builtin_agent_summary, built_in_model_catalog, built_in_model_catalog_entry, builtin_tool_descriptor, builtin_tool_format, builtin_tool_format_type, builtin_tool_input_schema, builtin_tool_input_schema_type, builtin_tool_safe_for_telemetry, builtin_tool_safe_telemetry_fields, cafe_metrics_embedded_package_identity, cafe_metrics_launch_scenario, cafe_metrics_record_cli_ready_request, cafe_metrics_record_resume_result_request, cafe_metrics_release, cafe_metrics_resolve_admission_request, cafe_metrics_resolve_admission_result, cafe_metrics_resume_outcome, cafe_metrics_resume_reason, cafe_metrics_resume_stage, cafe_metrics_shutdown_request, cafe_metrics_start_refusal, cafe_metrics_start_request, cafe_metrics_start_result, cancel_user_requested_shell_command_result, canvas_action, canvas_action_invoke_request, canvas_action_invoke_result, canvas_close_request, canvas_host_context, canvas_host_context_capabilities, canvas_json_schema, canvas_list, canvas_list_open_result, canvas_open_request, canvas_provider_close_request, canvas_provider_invoke_action_request, canvas_provider_open_request, canvas_provider_open_result, canvas_provider_register_request, canvas_provider_unregister_request, canvas_session_context, canvas_source_close_request, capi_session_options, card_digest, card_digest_algorithm, card_digest_value, catalog_agent_plugin_candidate, catalog_agent_plugin_candidate_kind, catalog_agent_plugin_candidate_provenance, catalog_agent_plugin_compatibility_tag, catalog_agent_plugin_component, catalog_agent_plugin_installability, catalog_agent_plugin_install_plan, catalog_agent_plugin_install_source, catalog_agent_plugin_marketplace_source, catalog_agent_plugin_marketplace_source_kind, catalog_agent_plugin_materialization_source, catalog_agent_plugin_materialization_source_kind, catalog_agent_plugin_media_type, catalog_agent_plugin_repository_source, catalog_agent_plugin_repository_source_kind, catalog_ai_skill_candidate, catalog_ai_skill_candidate_kind, catalog_ai_skill_candidate_provenance, catalog_ai_skill_installability, catalog_ai_skill_media_type, catalog_authentication_required_error, catalog_authentication_required_reason, catalog_candidate, catalog_candidate_kind, catalog_candidate_source, catalog_candidate_source_embedded, catalog_candidate_source_url, catalog_capability, catalog_capability_id, catalog_client_contract, catalog_contract_violation_error, catalog_contract_violation_reason, catalog_feed_available_entry, catalog_feed_available_status, catalog_feed_entry, catalog_feed_filtered_entry, catalog_feed_filtered_status, catalog_feed_unavailable_entry, catalog_feed_unavailable_reason, catalog_feed_unavailable_status, catalog_generated_feed_description, catalog_get_generated_feed_request, catalog_get_generated_feed_succeeded, catalog_get_saved_feed_request, catalog_get_saved_feed_succeeded, catalog_handle_rejected_error, catalog_handle_rejection_reason, catalog_handle_type, catalog_invalid_request_error, catalog_invalid_request_field, catalog_malformed_card_error, catalog_malformed_card_reason, catalog_materialization_reference, catalog_mcp_server_candidate, catalog_mcp_server_candidate_kind, catalog_mcp_server_candidate_provenance, catalog_mcp_server_installability, catalog_media_type, catalog_negotiated_contract, catalog_negotiation_refused_error, catalog_negotiation_refused_reason, catalog_network_failure_error, catalog_network_failure_reason, catalog_not_installable_error, catalog_not_installable_reason, catalog_plan_install_from_reference_request, catalog_plugin_repository_source, catalog_policy_rejected_error, catalog_recommend_request, catalog_reference_installation_failure_reason, catalog_reference_installation_outcome, catalog_reference_installation_result, catalog_resource_generated_feed_result, catalog_resource_identity, catalog_resource_saved_feed_result, catalog_resource_version, catalog_saved_feed_description, catalog_search_page, catalog_search_pagination, catalog_search_request, catalog_search_result, catalog_search_succeeded, catalog_search_total_count_relation, catalog_selection_cancelled, catalog_selection_decision, catalog_selection_declined, catalog_selection_foreign, catalog_selection_invalid, catalog_selection_replayed, catalog_selection_request, catalog_selection_result, catalog_selection_selected, catalog_selection_stale, catalog_selection_timed_out, catalog_selection_wrong_kind, catalog_trust_eligibility, catalog_trust_provenance, catalog_trust_snapshot, catalog_trust_snapshot_absent, catalog_trust_snapshot_absent_status, catalog_trust_snapshot_current, catalog_trust_snapshot_current_status, catalog_trust_snapshot_downgraded, catalog_trust_snapshot_downgraded_status, catalog_trust_snapshot_malformed, catalog_trust_snapshot_malformed_status, catalog_trust_snapshot_revoked, catalog_trust_snapshot_revoked_status, catalog_trust_snapshot_schema_version, catalog_trust_snapshot_stale, catalog_trust_snapshot_stale_status, catalog_trust_snapshot_unsupported, catalog_trust_snapshot_unsupported_status, catalog_trust_source, catalog_trust_tier, catalog_unavailable_error, catalog_unavailable_reason, catalog_unavailable_transport_error, catalog_unavailable_transport_reason, catalog_unsafe_retrieval_error, catalog_unsafe_retrieval_reason, catalog_unsupported_kind_error, client_metadata, client_task_cancel_reason, client_task_cancel_request, client_task_cancel_result, cloud_tasks_assemble_session_events_params, cloud_tasks_assemble_session_events_result, cloud_tasks_build_session_metadata_params, cloud_tasks_build_session_metadata_result, cloud_tasks_create_params, cloud_tasks_create_result, cloud_tasks_delete_params, cloud_tasks_delete_result, cloud_tasks_get_multiplayer_eligibility_params, cloud_tasks_get_multiplayer_eligibility_result, cloud_tasks_get_params, cloud_tasks_get_result, cloud_tasks_get_session_logs_params, cloud_tasks_get_session_logs_result, cloud_tasks_get_session_params, cloud_tasks_get_session_replay_params, cloud_tasks_get_session_replay_result, cloud_tasks_get_sharing_status_params, cloud_tasks_list_params, cloud_tasks_list_result, cloud_tasks_lookup_cloud_history_id_params, cloud_tasks_lookup_cloud_history_id_result, cloud_tasks_plan_session_logs_params, cloud_tasks_plan_session_logs_result, cloud_tasks_replay_session_events_params, cloud_tasks_replay_session_events_result, cloud_tasks_resolve_resume_target_params, cloud_tasks_resolve_resume_target_result, cloud_tasks_resolve_session_facets_params, cloud_tasks_resolve_session_facets_result, cloud_tasks_resolve_task_id_params, cloud_tasks_resolve_task_id_result, cloud_tasks_resume_working_directory, cloud_tasks_session_log, cloud_tasks_session_logs_input, cloud_tasks_set_sharing_status_params, cloud_tasks_sharing_status_result, command_list, commands_finalize_invocation_effect_request, commands_finalize_invocation_effect_result, commands_handle_pending_command_request, commands_handle_pending_command_result, commands_invocation_effect_outcome, commands_invocation_origin, commands_invoke_request, commands_list_request, commands_report_queued_command_wait_request, commands_report_queued_command_wait_result, commands_respond_to_queued_command_request, commands_respond_to_queued_command_result, completions_get_trigger_characters_result, completions_request_request, completions_request_result, configure_session_extensions_params, connect_client_info, connected_remote_session_metadata, connected_remote_session_metadata_kind, connected_remote_session_metadata_repository, connector_account_request, connector_authorization_requirement, connector_authorization_scope, connector_availability, connector_capabilities, connector_catalog_entry, connector_catalog_result, connector_catalog_status, connector_connect_request, connector_connect_result, connector_continue_request, connector_disconnect_result, connector_discovery_account, connector_discovery_account_list, connector_discovery_account_request, connector_discovery_auth_info, connector_discovery_availability, connector_discovery_capabilities, connector_discovery_catalog_entry, connector_discovery_catalog_result, connector_endpoints, connector_git_hub_cli_authorization_begin_request, connector_git_hub_cli_authorization_begun, connector_git_hub_cli_authorization_output, connector_git_hub_cli_authorization_request, connector_mcp_status, connector_payer_selection_requirement, connector_reconcile_request, connector_runtime_status, connector_session_account, connector_sso_owner, connector_sso_owner_type, connector_sso_recovery, connector_sso_requirement, connector_status, connect_remote_session_params, connect_request, connect_result, content_exclusion_check_paths_request, content_exclusion_check_paths_result, content_exclusion_path_check, content_exclusion_validate_policies_request, content_exclusion_validate_policies_result, content_filter_mode, context_board_consolidation_prompt_result, context_heaviest_message, copilot_api_token_auth_info, copilot_user_response, copilot_user_response_endpoints, copilot_user_response_quota_snapshots, copilot_user_response_quota_snapshots_chat, copilot_user_response_quota_snapshots_completions, copilot_user_response_quota_snapshots_premium_interactions, credential_context_error_code, credential_context_error_data, current_model, current_tool_metadata, customization_policy, customization_reload_outcome, customization_reload_status, customization_reload_subsystem, customizations_reload_result, debug_collect_logs_collected_entry, debug_collect_logs_destination, debug_collect_logs_entry, debug_collect_logs_entry_kind, debug_collect_logs_include, debug_collect_logs_redaction, debug_collect_logs_request, debug_collect_logs_result, debug_collect_logs_result_kind, debug_collect_logs_skipped_entry, debug_collect_logs_source, decision_answer, decision_context, decision_error_data, decision_error_kind, decision_level, decision_level_probability, decision_model_info, decision_model_limits, decision_option, decision_option_probability, decision_question, decisions_ask_request, decisions_ask_result, decision_usage, decision_violation, delegated_user_messages_update, diagnostic_cursor_status, diagnostic_entry, diagnostic_log_level, diagnostics_configuration, diagnostics_configure_request, diagnostic_severity, diagnostic_source, diagnostic_sources_configuration, diagnostics_read_request, diagnostics_read_result, discovered_canvas, discovered_extension, discovered_extension_canvas, discovered_extension_mode, discovered_extension_plugin, discovered_extensions, discovered_extensions_disable_request, discovered_extensions_enable_request, discovered_extension_source, discovered_hook, discovered_mcp_server, discovered_mcp_server_type, discovered_model, discovered_model_list, eligible_plugin_extension_entry, embedder_agent_registry_spawn_result, embedder_foreground_request, embedder_foreground_result, embedder_lifecycle_request, enqueue_command_params, enqueue_command_result, entra_auth_config, entra_token_acquire_reason, entra_token_acquire_request, entra_token_acquire_result, entra_token_get_token_request, env_auth_info, environment_capabilities, environment_kind, environments_delete_request, environments_delete_result, environments_get_request, environments_get_result, environments_list_request, environments_list_result, escalate_request, escalate_result, event_log_read_request, event_log_release_interest_result, event_log_resolve_binary_references_request, event_log_resolve_binary_references_result, event_log_tail_result, event_log_types, events_agent_scope, events_binary_references, events_cursor_status, events_read_direction, events_read_result, events_read_view, exact_arg_value, execute_command_params, execute_command_result, extension, extension_context_push_input, extension_host_mode, extension_launch_profile, extension_launch_provider_resolve_request, extension_launch_provider_resolve_result, extension_list, extension_managed_policy, extensions_configure_request, extensions_disable_request, extensions_enable_request, extensions_host_reconciliation, extensions_host_state, extension_source, extension_sources, extensions_set_management_tools_request, extension_status, external_tool_result, external_tool_text_result_for_llm, external_tool_text_result_for_llm_binary_results_for_llm, external_tool_text_result_for_llm_binary_results_for_llm_type, external_tool_text_result_for_llm_content, external_tool_text_result_for_llm_content_audio, external_tool_text_result_for_llm_content_image, external_tool_text_result_for_llm_content_resource, external_tool_text_result_for_llm_content_resource_details, external_tool_text_result_for_llm_content_resource_link, external_tool_text_result_for_llm_content_resource_link_icon, external_tool_text_result_for_llm_content_resource_link_icon_theme, external_tool_text_result_for_llm_content_shell_exit, external_tool_text_result_for_llm_content_terminal, external_tool_text_result_for_llm_content_text, feature_flag_assignments_update, feature_flag_availability, feature_flag_config_patch, feature_flag_enabled_override, feature_flag_exp_override_query, feature_flag_metadata, feature_flag_reasoning_summaries_arm, feature_flag_service_configure_params, feature_flag_service_read_params, feature_flag_service_read_result, feature_flag_service_snapshot, feature_flag_service_update_params, feature_flags_metadata_result, feature_flags_resolve_request, feature_flags_resolve_result, feature_flags_resolve_startup_gates_request, feature_flags_resolve_startup_gates_result, feature_flag_value, feedback_upload_cancel_result, feedback_upload_configuration_result, feedback_upload_operation_request, feedback_upload_outcome, feedback_upload_phase, feedback_upload_progress, feedback_upload_read_request, feedback_upload_snapshot, feedback_upload_start_for_account_request, feedback_upload_start_request, feedback_upload_status, fetch_cancel_result, fetch_create_result, fetch_file_error_data, fetch_file_error_kind, fetch_file_operation, fetch_header, fetch_proxy_env, fetch_proxy_route, fetch_read_result, fetch_redirect, fetch_request_id, fetch_resolve_proxy_request, fetch_resolve_proxy_result, fetch_response_mode, fetch_send_params, fetch_send_result, fetch_transport_error_data, fetch_transport_error_kind, file_log_level, file_log_open_request, file_log_operation, file_log_resource, file_log_write_request, filter_mapping, fleet_start_request, fleet_start_result, folder_trust_add_params, folder_trust_add_trusted_params, folder_trust_check_params, folder_trust_check_result, folder_trust_is_trusted_params, force_login_orgs_decision, forge_proposal_change_type, forge_proposal_fail_stale_request, forge_proposal_fail_stale_result, forge_proposal_manifest_entry, forge_proposal_reconcile_request, forge_proposal_reconcile_result, forge_proposal_record, forge_proposal_scope, forge_proposal_status, forge_proposal_summary, forge_proposal_trigger_mode, forge_proposal_workspace_before_request, forge_proposal_workspace_before_result, fusion_tier, gh_cli_auth_info, git_boolean_result, git_branch_request, git_change_counts_result, git_commit_all_request, git_commit_all_result, git_context_request, git_create_and_push_branch_request, git_created_worktree, git_current_branch_remote_result, git_cwd_request, git_default_branch_request, git_detect_remote_hosts_request, git_diff_changes_request, git_diff_changes_result, git_diff_change_type, git_diff_file_change, git_diff_request, git_find_root_request, git_hub_branch_pull_request, git_hub_branch_pull_request_lookup_request, git_hub_branch_pull_request_lookup_result, git_hub_branch_pull_request_lookup_status, git_hub_create_secret_gist_request, git_hub_create_secret_gist_result, git_hub_environment, git_hub_fetch_cancel_result, git_hub_fetch_header, git_hub_fetch_http_error, git_hub_fetch_operation, git_hub_fetch_operation_request, git_hub_fetch_pinned_address, git_hub_fetch_proxy_environment, git_hub_fetch_request, git_hub_fetch_request_id, git_hub_fetch_result, git_hub_fetch_retry_config, git_hub_mcp_options, git_hub_owner_option, git_hub_owners_cancel_request, git_hub_owners_cancel_result, git_hub_owners_list_request, git_hub_owners_list_result, git_hub_owners_request_id_result, git_hub_pull_request_check, git_hub_pull_request_check_status, git_hub_release_abandon_request_params, git_hub_release_abandon_request_result, git_hub_release_cancel_request, git_hub_release_cancel_result, git_hub_release_download_asset_request, git_hub_release_download_asset_result, git_hub_release_download_kind, git_hub_release_download_progress_request, git_hub_release_download_progress_result, git_hub_release_lookup_kind, git_hub_release_lookup_request, git_hub_release_lookup_result, git_hub_release_package_identity, git_hub_release_query, git_hub_release_request_id_result, git_hub_release_snapshot_asset, git_hub_release_snapshot_entry, git_hub_release_snapshot_request, git_hub_release_snapshot_result, git_hub_release_update_channel, git_hub_repository_at_path_request, git_hub_repository_at_path_result, git_hub_repository_by_id_request, git_hub_repository_by_id_result, git_hub_repository_identity, git_hub_repository_owner_name, git_hub_secret_gist_file, git_hub_secret_gist_use_case, git_hub_telemetry_client_info, git_hub_telemetry_event, git_hub_telemetry_notification, git_hub_token_acquire_reason, git_hub_token_acquire_request, git_hub_token_acquire_result, git_inherit_trust_request, git_moved_worktree, git_move_worktree_request, git_move_worktree_result, git_named_worktree_request, git_optional_string_result, git_prepared_worktree, git_read_head_file_request, git_remote_host_detection, git_remote_repository, git_remotes_result, git_repo_identifier_info, git_repo_identifier_result, git_repos_from_remotes_request, git_repos_from_remotes_result, git_resource_worktree_request, git_root_result, git_string_result, git_working_tree_status, git_working_tree_status_request, git_worktree_request, git_worktree_summary_request, global_state_diagnostics_result, global_state_load_for_config_dir_request, global_state_load_result, global_state_write_key_request, grant_caveats, grant_effect, grant_matcher, handle_pending_tool_call_request, handle_pending_tool_call_result, history_abort_manual_compaction_result, history_cancel_background_compaction_result, history_clear_context_request, history_clear_context_result, history_compact_context_window, history_compact_request, history_compact_result, history_file_restore_skip_reason, history_get_chat_messages_request, history_get_chat_messages_result, history_import_assistant_message, history_import_attachment, history_import_attachment_type, history_import_conversation_event, history_import_conversation_request, history_import_tool_completion, history_import_tool_error, history_import_tool_invocation, history_import_tool_output, history_import_tool_request, history_import_user_message, history_list_rewind_points_result, history_preview_rewind_request, history_preview_rewind_result, history_rewind_change_type, history_rewind_file_preview, history_rewind_mode, history_rewind_outcome, history_rewind_point, history_rewind_request, history_rewind_result, history_rewind_unavailable_reason, history_set_compaction_config_request, history_skipped_file_restore, history_summarize_for_handoff_result, history_truncate_request, history_truncate_result, history_was_file_change_tracking_active_result, hmac_auth_info, hook_invoke_request, hook_invoke_response, hook_origin, hook_resource_row, hooks_discover_request, hooks_discover_result, hooks_list_resources_request, hooks_list_resources_result, hook_type, host_acp_transport_options, host_agent_registry_prepare_spawn_result, host_agent_registry_spawn_prepared, host_agent_registry_spawn_request, host_application_callbacks_register_request, host_authenticate_request, host_authentication, host_authentication_cancelled_notification, host_authentication_result, host_callback_caller, host_callback_file_sinks_result, host_callbacks_register_request, host_cancel_authentication_request, host_compute_identity_result, host_configuration, host_credential_lifecycle_action, host_credential_lifecycle_request, host_credential_lifecycle_result, host_diagnostics, host_dispose_request, host_editor_attribution_request, host_empty_result, host_environment_credentials, host_error_reporting_status, host_exited_notification, host_exit_reason, host_foreground_session_publication, host_foreground_session_request, host_foreground_session_result, host_foreground_session_update, host_git_hub_environment_options, host_json_rpc_bootstrap_options, host_list_sessions_request, host_list_sessions_result, host_local_server_configuration, host_local_server_options, host_managed_session_options, host_mcp_oauth_authorization_url_request, host_mcp_oauth_flow_status_request, host_mcp_oauth_store_request, host_mcp_oauth_store_result, host_memory_snapshot_request, host_memory_snapshot_result, host_policy_pre_check_decision, host_policy_pre_check_request, host_policy_pre_check_result, host_prepare_mcp_git_hub_auth_request, host_prepare_mcp_git_hub_auth_result, host_publish_session_request, host_publish_session_result, host_ready_request, host_register_session_request, host_release_session_retention_request, host_release_session_retention_result, host_retain_session_request, host_retain_session_result, host_session_authentication, host_session_cleanup_error, host_session_cleanup_failure, host_session_cleanup_rendering_failure, host_session_cleanup_rendering_failure_kind, host_session_cleanup_request, host_session_cleanup_result, host_session_closed_request, host_session_create_callback, host_session_create_request, host_session_create_result, host_session_released_notification, host_session_release_request, host_session_summary, host_set_foreground_session_request, host_set_session_creation_policy_request, host_start_request, host_start_result, host_telemetry_configuration, host_telemetry_options, host_transport_kind, host_transport_protocol, host_transport_request, host_transport_start_request, host_transport_start_result, host_unpublish_session_request, host_unpublish_session_result, host_unregister_session_request, host_update_controls_request, host_update_controls_result, host_validate_authentication_request, ide_connection_state, image_tool_model, image_tool_model_availability, image_tool_model_operation, image_tool_model_pricing, import_diagnostic, index_kind, index_request_outcome, index_request_params, index_request_result, installation_catalogue_identity, installation_confirmation_request, installation_confirmation_response, installation_decision, installation_review, installed_plugin, installed_plugin_info, installed_plugin_source, installed_plugin_source_git_hub, installed_plugin_source_local, installed_plugin_source_url, installed_plugin_verified_source, instruction_discovery_path, instruction_discovery_path_kind, instruction_discovery_path_list, instruction_discovery_path_location, instructions_discover_repo_sources_request, instructions_discover_request, instructions_get_discovery_paths_request, instructions_get_sources_result, instructions_init_prompt_result, instruction_source, instruction_source_location, instruction_source_type, interrupt_main_turn_request, interrupt_main_turn_result, json_schema_response_format, lifecycle_diagnostics_configuration, lifecycle_diagnostics_read_request, lifecycle_diagnostics_read_result, llm_inference_headers, llm_inference_http_request_chunk_request, llm_inference_http_request_chunk_result, llm_inference_http_request_start_request, llm_inference_http_request_start_result, llm_inference_http_request_start_transport, llm_inference_http_response_chunk_error, llm_inference_http_response_chunk_request, llm_inference_http_response_chunk_result, llm_inference_http_response_start_request, llm_inference_http_response_start_result, llm_inference_set_provider_result, local_model_auto_registration, local_model_azure_ml_identity, local_model_descriptor, local_model_disk_requirement, local_model_download_progress, local_model_gpu_requirement, local_model_limits, local_model_machine_row, local_model_machine_view, local_model_notice, local_model_operation, local_models_configure_request, local_models_event, local_models_model_id_request, local_models_model_request, local_model_source, local_models_refresh_request, local_models_setup_request, local_models_snapshot, local_model_status, local_models_view, local_models_watch_request, local_model_timeline_message, local_session_metadata_value, local_skill_definition, local_skill_definition_list, local_skill_definition_source, location_permissions_cleanup_result, logged_in_user, login_provider_kind, log_request, log_result, lsp_configuration_problem, lsp_configuration_snapshot, lsp_global_configuration_request, lsp_initialize_request, lsp_probe_exit_status, lsp_probe_request, lsp_probe_result, lsp_server_summary, lsp_set_enabled_request, lsp_warmup_error, lsp_warmup_result, managed_communication_settings, managed_communication_support, managed_extension_source, managed_fusion_tier, managed_mcp_server_config, managed_model_default_mode, managed_permission_evaluation, managed_permission_operation, managed_permission_operation_kind, managed_permissions_evaluate_request, managed_permissions_evaluate_result, managed_permission_verdict, managed_plugin_assignment, managed_plugin_retry_entry, managed_plugin_retry_status, managed_session_info, managed_setting_meta, managed_settings_apply_controls_params, managed_settings_apply_controls_result, managed_settings_bypass_disable_source, managed_settings_bypass_policy_resolution, managed_settings_channel, managed_settings_compose_layer, managed_settings_compose_request, managed_settings_compose_result, managed_settings_diagnostic, managed_settings_diagnostic_severity, managed_settings_ingest_and_retain_result, managed_settings_ingest_params, managed_settings_ingest_result, managed_settings_layer, managed_settings_load_remote_control_params, managed_settings_load_remote_control_result, managed_settings_log_level, managed_settings_log_message, managed_settings_meta, managed_settings_parse_client_value_params, managed_settings_parse_client_value_result, managed_settings_policy_helper_authority, managed_settings_policy_helper_reason, managed_settings_read_device_result, managed_settings_read_result, managed_settings_resolve_bypass_disable_transition_params, managed_settings_resolve_bypass_disable_transition_result, managed_settings_resolved_data, managed_settings_resolve_device_force_login_orgs_gate_params, managed_settings_resolve_effective_value_params, managed_settings_resolve_effective_value_result, managed_settings_resolve_request, managed_settings_resolve_result, managed_settings_resolve_startup_policy_params, managed_settings_resolve_startup_policy_result, managed_settings_retain_policy_params, managed_settings_schema_result, managed_settings_server_policy_cache_mode, managed_settings_server_policy_resolution, managed_settings_validate_request, managed_settings_validate_result, managed_settings_values, marketplace_add_result, marketplace_browse_result, marketplace_info, marketplace_list_result, marketplace_migration_result, marketplace_migration_status, marketplace_plugin_info, marketplace_refresh_entry, marketplace_refresh_result, marketplace_remove_result, mcp_additional_config_source, mcp_allowed_server, mcp_apply_install_request, mcp_apply_uninstall_request, mcp_apps_call_tool_request, mcp_apps_diagnose_capability, mcp_apps_diagnose_request, mcp_apps_diagnose_result, mcp_apps_diagnose_server, mcp_apps_host_context, mcp_apps_host_context_details, mcp_apps_host_context_details_available_display_mode, mcp_apps_host_context_details_display_mode, mcp_apps_host_context_details_platform, mcp_apps_host_context_details_theme, mcp_apps_list_tools_request, mcp_apps_list_tools_result, mcp_apps_read_resource_request, mcp_apps_read_resource_result, mcp_apps_resource_content, mcp_apps_set_host_context_details, mcp_apps_set_host_context_details_available_display_mode, mcp_apps_set_host_context_details_display_mode, mcp_apps_set_host_context_details_platform, mcp_apps_set_host_context_details_theme, mcp_apps_set_host_context_request, mcp_call_tool_request, mcp_call_tool_result, mcp_cancel_sampling_execution_params, mcp_cancel_sampling_execution_result, mcp_computer_use_apply_configuration_request, mcp_computer_use_apply_configuration_result, mcp_config_add_request, mcp_config_compose_additional_request, mcp_config_compose_additional_result, mcp_config_disable_request, mcp_config_enable_request, mcp_config_file, mcp_config_files_request, mcp_config_files_result, mcp_config_for_config_dir_request, mcp_config_list, mcp_config_list_request, mcp_config_merge_sources_request, mcp_config_merge_sources_result, mcp_config_read_request, mcp_config_read_result, mcp_config_read_view, mcp_config_remove_request, mcp_config_source_diagnostic, mcp_config_state, mcp_config_update_request, mcp_configured_server, mcp_configured_server_list, mcp_configured_server_state, mcp_configure_git_hub_request, mcp_configure_git_hub_result, mcp_config_user_server_names_result, mcp_config_write_request, mcp_diagnostic_details, mcp_diagnostic_direction, mcp_diagnostic_kind, mcp_diagnostic_source_configuration, mcp_disable_request, mcp_discover_plugin_servers_request, mcp_discover_request, mcp_discover_result, mcp_discovery_diagnostic, mcp_discovery_memory_config, mcp_discovery_options, mcp_discovery_server_config, mcp_elicitation_form_mode, mcp_enable_request, mcp_execute_sampling_params, mcp_execute_sampling_request, mcp_execute_sampling_result, mcp_external_client_exchange_request, mcp_external_client_request, mcp_external_client_result, mcp_external_client_snapshot, mcp_failed_server, mcp_filtered_server, mcp_get_config_state_request, mcp_git_hub_auth_prepare_request, mcp_git_hub_auth_prepare_result, mcp_git_hub_invocation_tool_options, mcp_git_hub_resolve_invocation_request, mcp_git_hub_resolve_invocation_result, mcp_git_hub_workspace, mcp_headers_handle_pending_headers_refresh_request, mcp_headers_handle_pending_headers_refresh_request_request, mcp_headers_handle_pending_headers_refresh_request_result, mcp_host_state, mcp_ide_client_callback, mcp_ide_client_callback_result, mcp_ide_client_operation, mcp_ide_client_request, mcp_ide_client_result, mcp_ide_client_snapshot, mcp_ide_config, mcp_installation_failure_reason, mcp_installation_input, mcp_installation_management_outcome, mcp_installation_management_result, mcp_installation_operation_request, mcp_installation_operation_status, mcp_installation_outcome, mcp_installation_remote_configuration, mcp_installation_result, mcp_installation_review, mcp_installation_secret, mcp_installation_secret_storage, mcp_installations_request, mcp_installation_state, mcp_installation_summary, mcp_install_plan, mcp_invocation_audience, mcp_is_server_running_request, mcp_is_server_running_result, mcp_list_builtin_server_names_result, mcp_list_tools_request, mcp_list_tools_result, mcp_oauth_authenticate_request, mcp_oauth_authenticate_result, mcp_oauth_authentication_state_changed_request, mcp_oauth_authorization_url_callback, mcp_oauth_cancel_login_request, mcp_oauth_cancel_login_result, mcp_oauth_check_dcr_support_request, mcp_oauth_check_dcr_support_result, mcp_oauth_complete_request, mcp_oauth_dispose_store_request, mcp_oauth_fetch_protected_resource_metadata_request, mcp_oauth_fetch_protected_resource_metadata_result, mcp_oauth_flow_identity_request, mcp_oauth_flow_static_client_config, mcp_oauth_flow_status_callback, mcp_oauth_flow_store, mcp_oauth_handle_pending_request, mcp_oauth_handle_pending_result, mcp_oauth_is_microsoft_authorization_server_request, mcp_oauth_is_microsoft_authorization_server_result, mcp_oauth_login_grant_type, mcp_oauth_login_request, mcp_oauth_login_result, mcp_oauth_pending_request_response, mcp_oauth_prepare_login_request, mcp_oauth_prepare_login_result, mcp_oauth_probe_needs_auth_reason, mcp_oauth_probe_request, mcp_oauth_probe_result, mcp_oauth_respond_request, mcp_oauth_respond_result, mcp_oauth_save_static_client_secret_request, mcp_oauth_static_client_config, mcp_oauth_static_client_config_request, mcp_oauth_static_client_config_result, mcp_oauth_stored_grant_request, mcp_oauth_store_key_request, mcp_oauth_test_connection_request, mcp_oauth_test_connection_result, mcp_oauth_test_connection_transport, mcp_owned_oauth_login_status, mcp_plan_configuration_change, mcp_plan_configuration_operation, mcp_plan_enum_value_type, mcp_plan_install_planned, mcp_plan_install_request, mcp_plan_install_result, mcp_plan_install_source, mcp_plan_install_source_candidate, mcp_plan_install_source_candidate_kind, mcp_plan_install_source_card, mcp_plan_install_source_card_kind, mcp_plan_package_install_method, mcp_plan_package_transport, mcp_plan_policy_decision, mcp_plan_policy_result, mcp_plan_policy_source, mcp_plan_provenance, mcp_plan_remote_install_method, mcp_plan_remote_transport, mcp_plan_required_value, mcp_plan_required_value_enum, mcp_plan_required_value_enum_kind, mcp_plan_required_value_scalar, mcp_plan_required_value_scalar_kind, mcp_plan_resource_identity, mcp_plan_scalar_value_type, mcp_plan_scope, mcp_plan_secret_placeholder, mcp_plan_secret_reference, mcp_plan_target, mcp_plan_transport_choice, mcp_plan_transport_choice_package, mcp_plan_transport_choice_remote, mcp_plan_uninstall_request, mcp_plan_value_category, mcp_prepared_install, mcp_prepare_install_request, mcp_prompt, mcp_prompt_argument, mcp_prompt_icon, mcp_prompt_message, mcp_prompt_role, mcp_prompts_get_request, mcp_prompts_get_result, mcp_prompts_list_request, mcp_prompts_list_result, mcp_register_external_client_request, mcp_registry_cancel_request, mcp_registry_cancel_result, mcp_registry_filter_config_request, mcp_registry_filter_config_result, mcp_registry_policy, mcp_registry_policy_filter_kind, mcp_registry_policy_log, mcp_registry_policy_log_level, mcp_registry_request_id_result, mcp_registry_resolve_policy_request, mcp_registry_resolve_policy_result, mcp_registry_search_request, mcp_registry_search_result, mcp_release_session_disable_request, mcp_reload_config, mcp_reload_with_config_request, mcp_remove_git_hub_result, mcp_resolve_git_hub_config_request, mcp_resolve_git_hub_config_result, mcp_resource, mcp_resource_annotations, mcp_resource_content, mcp_resource_icon, mcp_resources_list_request, mcp_resources_list_result, mcp_resources_list_templates_request, mcp_resources_list_templates_result, mcp_resources_read_request, mcp_resources_read_result, mcp_resource_template, mcp_restart_server_request, mcp_safe_for_telemetry, mcp_safe_for_telemetry_fields, mcp_sampling_execution_action, mcp_sampling_execution_result, mcp_secret_delete_request, mcp_secret_delete_server_request, mcp_secret_save_request, mcp_secret_save_result, mcp_serializable_server_config, mcp_server, mcp_server_auth_config, mcp_server_auth_config_redirect_port, mcp_server_card_embedded, mcp_server_card_embedded_kind, mcp_server_card_media_type, mcp_server_card_reference, mcp_server_card_url, mcp_server_card_url_kind, mcp_server_config, mcp_server_config_defer_tools, mcp_server_config_http, mcp_server_config_http_oauth_grant_type, mcp_server_config_http_type, mcp_server_config_local, mcp_server_config_local_type, mcp_server_config_memory, mcp_server_config_memory_type, mcp_server_config_stdio, mcp_server_config_stdio_type, mcp_server_failure_info, mcp_server_list, mcp_server_needs_auth_info, mcp_server_ownership, mcp_servers_config, mcp_server_tool_token_breakdown, mcp_set_env_value_mode_details, mcp_set_env_value_mode_params, mcp_set_env_value_mode_result, mcp_should_exclude_git_hub_tools_request, mcp_should_exclude_git_hub_tools_result, mcp_source_file, mcp_source_plugin, mcp_source_ref, mcp_start_server_config, mcp_start_server_request, mcp_start_servers_result, mcp_stop_plugin_servers_request, mcp_stop_plugin_servers_result, mcp_stop_server_request, mcp_task_metadata, mcp_tool_annotations, mcp_tool_icon, mcp_tool_icon_theme, mcp_tool_result, mcp_tools, mcp_tool_token_breakdown_result, mcp_tool_token_count, mcp_tool_ui, mcp_tool_ui_visibility, mcp_uninstall_plan, mcp_unregister_external_client_request, memories_import_semantic_request, memories_import_semantic_result, memory_configuration, memory_import_counts, memory_import_item_result, memory_import_record_request, memory_import_record_result, memory_import_request, memory_import_result, memory_import_scope, memory_import_status, memory_mode, memory_pressure_compaction_outcome, memory_pressure_failure_kind, memory_pressure_finish_compaction_request, memory_pressure_finish_compaction_result, memory_pressure_recorded_outcome, memory_pressure_relief_outcome, memory_pressure_report_relief_request, memory_pressure_respond_request, memory_pressure_respond_result, memory_store_request, metadata_context_attribution_result, metadata_context_heaviest_messages_request, metadata_context_heaviest_messages_result, metadata_context_info_request, metadata_context_info_result, metadata_get_working_directory_context_request, metadata_get_working_directory_context_result, metadata_is_processing_result, metadata_recompute_context_tokens_request, metadata_recompute_context_tokens_result, metadata_record_context_change_request, metadata_record_context_change_result, metadata_set_working_directory_request, metadata_set_working_directory_result, metadata_snapshot_current_mode, metadata_snapshot_remote_metadata, metadata_snapshot_remote_metadata_repository, metadata_snapshot_remote_metadata_task_type, metadata_update_client_metadata_request, model, model_apply_requested_session_limits_request, model_apply_requested_session_limits_result, model_apply_startup_overlay_request, model_artifact_details, model_billing, model_billing_promo, model_billing_token_prices, model_billing_token_prices_long_context, model_capabilities, model_capabilities_limits, model_capabilities_limits_vision, model_capabilities_override, model_capabilities_override_limits, model_capabilities_override_limits_vision, model_capabilities_override_supports, model_capabilities_supports, model_clear_startup_seed_request, model_clear_startup_seed_result, model_context_tier_option, model_custom_model, model_default_resolution_billing, model_default_resolution_catalog_entry, model_default_resolution_custom_model, model_default_resolution_issue, model_default_resolution_policy, model_describe_client_catalog_request, model_describe_client_catalog_result, model_generate_branch_slug_request, model_generate_branch_slug_result, model_get_complementary_critic_result, model_get_reasoning_summaries_request, model_get_reasoning_summaries_result, model_get_repository_policy_request, model_get_repository_policy_result, model_list, model_list_request, model_load_authorization_error, model_load_error_details, model_load_error_request, model_message, model_picker_category, model_picker_persistence_request, model_picker_price_category, model_picker_settings_context, model_policy, model_policy_state, model_provider_adapter_catalog, model_provider_adapter_descriptor, model_provider_adapter_operation_descriptor, model_provider_attribution, model_provider_automatic_discovery_mode, model_provider_automatic_discovery_policy, model_provider_availability_request, model_provider_availability_result, model_provider_configuration_disposition, model_provider_configuration_plan, model_provider_descriptor, model_provider_discovered_models_result, model_provider_discover_request, model_provider_discover_result, model_provider_discovery_network_scope, model_provider_get_status_request, model_provider_instance, model_provider_instance_reference, model_provider_models_list_request, model_provider_operation_outcome, model_provider_operation_outcome_code, model_provider_prepare_configuration_request, model_provider_provenance, model_provider_provenance_source, model_provider_save_configuration_request, model_provider_status, model_provider_warning, model_refine_prompt_request, model_resolve_default_request, model_resolve_default_result, model_selection_policy, model_selection_policy_entry, model_set_allowed_models_request, model_set_allowed_models_result, model_set_reasoning_effort_request, model_set_reasoning_effort_result, model_set_service_tier_request, model_set_service_tier_result, models_list_request, models_list_token_price_units_request, models_resolve_startup_configuration_request, models_resolve_startup_configuration_result, model_startup_admission_request, model_startup_admission_result, model_switch_auto_tier_request, model_switch_auto_tier_result, model_switch_auto_tier_status, model_switch_confirmation, model_switch_fusion_tier_request, model_switch_to_request, model_switch_to_result, model_token_price_unit, model_token_price_unit_list, model_warning_text, mode_set_request, mode_set_result, move_mcp_loading_to_background_result, named_provider_config, name_generate_request, name_get_result, name_set_auto_request, name_set_auto_result, name_set_request, network_authenticate_basic_options, network_authenticate_basic_request, network_authenticate_basic_result, network_authenticate_negotiate_options, network_authenticate_negotiate_request, network_authenticate_negotiate_result, network_resolve_proxy_options, network_resolve_proxy_request, network_resolve_proxy_result, network_scope, network_set_provider_request, next_action_interaction_action, next_action_prediction_options, next_action_prediction_report_interaction_request, next_action_prediction_report_sessions_request, next_action_prediction_update_input_request, next_action_reported_session, next_action_reported_turn, open_canvas_instance, options_update_additional_content_exclusion_policy, options_update_additional_content_exclusion_policy_rule, options_update_additional_content_exclusion_policy_rule_source, options_update_additional_content_exclusion_policy_scope, options_update_context_tier, options_update_env_value_mode, options_update_reasoning_summary, options_update_tool_filter_precedence, parsed_agent_markdown, pending_external_tool_request, pending_external_tool_request_list, pending_permission_request, pending_permission_request_list, permission_decision, permission_decision_approved, permission_decision_approved_for_location, permission_decision_approved_for_session, permission_decision_approve_for_location, permission_decision_approve_for_location_approval, permission_decision_approve_for_location_approval_commands, permission_decision_approve_for_location_approval_custom_tool, permission_decision_approve_for_location_approval_extension_env_access, permission_decision_approve_for_location_approval_extension_launch, permission_decision_approve_for_location_approval_extension_management, permission_decision_approve_for_location_approval_extension_permission_access, permission_decision_approve_for_location_approval_mcp, permission_decision_approve_for_location_approval_mcp_sampling, permission_decision_approve_for_location_approval_memory, permission_decision_approve_for_location_approval_read, permission_decision_approve_for_location_approval_workflow, permission_decision_approve_for_location_approval_write, permission_decision_approve_for_session, permission_decision_approve_for_session_approval, permission_decision_approve_for_session_approval_commands, permission_decision_approve_for_session_approval_custom_tool, permission_decision_approve_for_session_approval_extension_env_access, permission_decision_approve_for_session_approval_extension_launch, permission_decision_approve_for_session_approval_extension_management, permission_decision_approve_for_session_approval_extension_permission_access, permission_decision_approve_for_session_approval_mcp, permission_decision_approve_for_session_approval_mcp_sampling, permission_decision_approve_for_session_approval_memory, permission_decision_approve_for_session_approval_read, permission_decision_approve_for_session_approval_workflow, permission_decision_approve_for_session_approval_write, permission_decision_approve_once, permission_decision_approve_permanently, permission_decision_approve_read_only_for_session, permission_decision_cancelled, permission_decision_context, permission_decision_denied_by_content_exclusion_policy, permission_decision_denied_by_permission_request_hook, permission_decision_denied_by_rules, permission_decision_denied_interactively_by_user, permission_decision_denied_no_approval_rule_and_could_not_request_from_user, permission_decision_outcome, permission_decision_reject, permission_decision_request, permission_decision_surface, permission_decision_user_not_available, permission_location_add_tool_approval_params, permission_location_apply_params, permission_location_apply_result, permission_location_check_sampling_approval_params, permission_location_resolve_params, permission_location_resolve_result, permission_location_type, permission_mode_source, permission_paths_add_params, permission_paths_allowed_check_params, permission_paths_allowed_check_result, permission_paths_config, permission_paths_list, permission_paths_update_primary_params, permission_paths_workspace_check_params, permission_paths_workspace_check_result, permission_pending_prompt_shown_notification, permission_prompt_shown_notification, permission_request_result, permission_response_capability, permission_rules_set, permissions_additional_directories_list_result, permissions_allow_all_baseline, permissions_capabilities, permissions_check_sampling_approval_request, permissions_check_sampling_approval_result, permissions_clear_resume_escalation_request, permissions_clear_resume_escalation_result, permissions_configure_additional_content_exclusion_policy, permissions_configure_additional_content_exclusion_policy_rule, permissions_configure_additional_content_exclusion_policy_rule_source, permissions_configure_additional_content_exclusion_policy_scope, permissions_configure_assisted_approval_context, permissions_configure_host_policy_pre_check, permissions_configure_params, permissions_configure_result, permissions_evaluate_managed_denial_request, permissions_evaluate_managed_denial_result, permissions_evaluate_managed_policy_params, permissions_evaluate_managed_policy_result, permissions_extension_approval, permissions_extension_approvals_grant_request, permissions_extension_approvals_grant_result, permissions_extension_approvals_list_request, permissions_extension_approvals_list_result, permissions_extension_approvals_revoke_request, permissions_extension_approvals_revoke_result, permissions_folder_trust_add_trusted_result, permissions_get_allow_all_result, permissions_get_mode_request, permissions_get_mode_result, permissions_locations_add_tool_approval_details, permissions_locations_add_tool_approval_details_commands, permissions_locations_add_tool_approval_details_custom_tool, permissions_locations_add_tool_approval_details_extension_env_access, permissions_locations_add_tool_approval_details_extension_launch, permissions_locations_add_tool_approval_details_extension_management, permissions_locations_add_tool_approval_details_extension_permission_access, permissions_locations_add_tool_approval_details_mcp, permissions_locations_add_tool_approval_details_mcp_sampling, permissions_locations_add_tool_approval_details_memory, permissions_locations_add_tool_approval_details_read, permissions_locations_add_tool_approval_details_workflow, permissions_locations_add_tool_approval_details_write, permissions_locations_add_tool_approval_result, permissions_managed_review_required_request, permissions_modify_rules_params, permissions_modify_rules_result, permissions_modify_rules_scope, permissions_notify_prompt_shown_result, permissions_paths_add_result, permissions_paths_list_request, permissions_paths_update_primary_result, permissions_pending_requests_request, permissions_record_pre_service_decision_request, permissions_reset_session_approvals_request, permissions_reset_session_approvals_result, permissions_set_approve_all_request, permissions_set_approve_all_result, permissions_set_approve_all_source, permissions_set_mode_request, permissions_set_mode_result, permissions_set_required_request, permissions_set_required_result, permissions_set_runtime_owned_custom_tools_request, permissions_urls_set_unrestricted_mode_result, permission_urls_config, permission_urls_set_unrestricted_mode_params, persistence_barrier_request, persistence_write_raw_json_locked_request, persistence_write_raw_json_locked_result, ping_request, ping_result, plan_read_result, plan_read_sql_todos_result, plan_read_sql_todos_with_dependencies_result, plan_sql_todo_dependency, plan_sql_todos_row, plan_update_request, plugin, plugin_activation_status, plugin_apply_install_request, plugin_builtin_discover_request, plugin_builtin_discover_result, plugin_check_update_request, plugin_directory_metadata, plugin_inspect_inventory_request, plugin_installation_failure_reason, plugin_installation_file_review, plugin_installation_location, plugin_installation_management_outcome, plugin_installation_management_result, plugin_installation_mcp_server_review, plugin_installation_mcp_transport, plugin_installation_outcome, plugin_installation_result, plugin_installation_review, plugin_installation_source, plugin_installation_summary, plugin_install_plan, plugin_install_result, plugin_install_staging_mode, plugin_invocation_inventory_entry, plugin_invocation_inventory_result, plugin_list, plugin_list_result, plugin_marketplace_check_update_request, plugin_marketplace_live_state, plugin_marketplace_search_entry, plugin_marketplace_search_error, plugin_marketplace_search_request, plugin_marketplace_search_result, plugin_plan_install_request, plugin_policy_diagnostic, plugin_policy_resolve_invocation_request, plugin_policy_resolve_invocation_result, plugins_activate_request, plugins_activate_result, plugins_builtin_resolve_activation_request, plugins_builtin_resolve_activation_result, plugins_builtin_set_request, plugins_disable_request, plugins_enable_request, plugins_install_request, plugins_invocation_request, plugins_list_request, plugins_marketplaces_add_request, plugins_marketplaces_browse_request, plugins_marketplaces_refresh_request, plugins_marketplaces_remove_request, plugin_sources_resolve_request, plugin_sources_resolve_result, plugins_reload_request, plugins_resolve_activation_result, plugins_scan_directories_request, plugins_scan_directories_result, plugins_uninstall_request, plugins_update_request, plugin_update_all_entry, plugin_update_all_result, plugin_update_check_result, plugin_update_result, pr_auto_goal, pr_auto_start_request, pr_auto_state, pr_auto_status_result, pr_auto_stop_request, pr_auto_stop_result, pr_auto_transport_mode, process_login_account, process_login_context, process_login_persistence, process_login_policy_context, protocol_append_mode, protocol_customize_mode, protocol_external_tool_bound_target, protocol_external_tool_defer, protocol_external_tool_definition, protocol_external_tool_exposure, protocol_external_tool_namespace, protocol_external_tool_target_arguments, protocol_external_tool_target_binding, protocol_image_generation_options, protocol_marker_section_override, protocol_programmatic_tool_calling_options, protocol_replace_mode, protocol_section_override, protocol_static_section_action, protocol_static_section_override, protocol_status_response, protocol_system_message_append_config, protocol_system_message_config, protocol_system_message_customize_config, protocol_system_message_replace_config, provider_add_request, provider_add_result, provider_config_azure, provider_config_model_provider, provider_config_transport, provider_config_type, provider_config_wire_api, provider_endpoint, provider_endpoint_transport, provider_endpoint_type, provider_endpoint_wire_api, provider_get_endpoint_request, provider_model_config, provider_monthly_usage, provider_monthly_usage_scope, provider_monthly_usage_state, provider_quota_access_state, provider_quota_budget_metadata, provider_quota_capacity_state, provider_quota_observation_kind, provider_quota_quantity_kind, provider_quota_state, provider_quota_unit, provider_session_token, provider_status, provider_sync_request, provider_sync_result, provider_token_acquire_request, provider_token_acquire_result, provider_update_model_request, provider_update_provider_request, provider_withdraw_request, provider_withdraw_result, pull_request_target, push_attachment, push_attachment_blob, push_attachment_directory, push_attachment_file, push_attachment_file_line_range, push_attachment_git_hub_actions_job, push_attachment_git_hub_commit, push_attachment_git_hub_file, push_attachment_git_hub_file_diff, push_attachment_git_hub_file_diff_side, push_attachment_git_hub_reference, push_attachment_git_hub_reference_type, push_attachment_git_hub_release, push_attachment_git_hub_repository, push_attachment_git_hub_snippet, push_attachment_git_hub_tree_comparison, push_attachment_git_hub_tree_comparison_side, push_attachment_git_hub_url, push_attachment_selection, push_attachment_selection_details, push_attachment_selection_details_end, push_attachment_selection_details_start, push_git_hub_repo_ref, queue_append_steering_request, queue_begin_deferred_idle_drain_request, queue_begin_deferred_idle_drain_result, queue_consume_system_notifications_request, queued_command_handled, queued_command_not_handled, queued_command_result, queued_command_wait_requirement, queue_defer_session_idle_request, queue_duplicate_at_request, queue_duplicate_at_result, queue_enqueue_resume_pending_result, queue_finish_deferred_idle_drain_request, queue_finish_deferred_idle_drain_result, queue_has_pending_result, queue_insert_at_request, queue_insert_at_result, queue_insert_message, queue_move_item_request, queue_move_item_result, queue_pending_items, queue_pending_items_kind, queue_pending_items_result, queue_remove_at_request, queue_remove_at_result, queue_remove_most_recent_result, queue_send_now_request, queue_send_now_result, queue_set_drain_paused_request, queue_snapshot_result, queue_update_text_request, queue_update_text_result, queue_withdraw_message_request, queue_withdraw_message_result, quota, quota_cache_policy, register_event_interest_params, register_event_interest_result, release_event_interest_params, remote_attach_mission_control_request, remote_attach_mission_control_result, remote_check_send_admission_request, remote_control_config, remote_control_config_existing_mc_session, remote_control_status, remote_control_status_active, remote_control_status_connecting, remote_control_status_error, remote_control_status_off, remote_control_status_result, remote_control_stop_result, remote_control_transfer_result, remote_enable_request, remote_enable_result, remote_get_frontend_url_request, remote_get_frontend_url_result, remote_host_authenticate_resources_request, remote_host_authenticate_resources_result, remote_host_command, remote_host_command_request, remote_host_command_result, remote_host_create_request, remote_host_create_result, remote_host_create_session_request, remote_host_create_session_result, remote_host_empty_result, remote_host_pending_message_kind, remote_host_request, remote_host_resource_authentication, remote_host_session_changed, remote_host_session_request, remote_host_state_changed, remote_host_state_result, remote_host_transport, remote_notify_steerable_changed_request, remote_notify_steerable_changed_result, remote_session_connection_result, remote_session_host_status, remote_session_metadata_repository, remote_session_metadata_task_type, remote_session_metadata_value, remote_session_mode, remote_session_page_entry, remote_session_page_failure, remote_session_repository, remote_wait_for_start_request, remote_wait_for_start_result, repo_settings_edit_request, repo_settings_edit_scope, repo_settings_read_raw_request, repo_settings_read_raw_result, repo_settings_write_all_request, repo_settings_write_key_request, repository_allowed_model_policy, repository_disabled_key, repository_disabled_names_request, repository_disabled_names_result, repository_target, research_list_reports_result, research_stored_report, response_format, runtime_command_catalog_request, runtime_host_configuration, runtime_host_exp_audience, runtime_open_browser_request, sandbox_apply_defaults_request, sandbox_authored_filesystem, sandbox_authored_filesystem_platform, sandbox_authored_filesystem_platforms, sandbox_check_enforcement_command_result, sandbox_check_platform_support_result, sandbox_check_windows_host_loopback_support_result, sandbox_config, sandbox_config_auth, sandbox_configs_equal_params, sandbox_configs_equal_result, sandbox_config_source, sandbox_config_user_policy, sandbox_config_user_policy_filesystem, sandbox_config_user_policy_filesystem_platform, sandbox_config_user_policy_filesystem_platforms, sandbox_config_user_policy_network, sandbox_config_user_policy_network_proxy, sandbox_config_user_policy_seatbelt, sandbox_consume_onboarding_result, sandbox_credentials_config, sandbox_credential_suggestion, sandbox_credential_suggestions_result, sandbox_disable_for_session_request, sandbox_disable_for_session_result, sandbox_docs_url_result, sandbox_effective_for_optional_params, sandbox_effective_for_optional_result, sandbox_enforcement_command_allowed_params, sandbox_enforcement_status, sandbox_execution_target, sandbox_filter_picker_candidates_params, sandbox_filter_picker_candidates_result, sandbox_fix_command, sandbox_get_remote_mcp_egress_request, sandbox_get_remote_mcp_egress_result, sandbox_get_temporary_directory_result, sandbox_get_unsupported_message_result, sandbox_get_unsupported_setting_disabled_notice_result, sandbox_grant_path_for_request_request, sandbox_grant_path_for_request_result, sandbox_host_capability, sandbox_host_capability_name, sandbox_host_support, sandbox_input_kind, sandbox_install_plan, sandbox_invoke_owned_request, sandbox_invoke_owned_result, sandbox_learning_mode_start_params, sandbox_learning_mode_start_result, sandbox_masked_env_var, sandbox_normalize_input_params, sandbox_normalize_input_result, sandbox_owned_operation, sandbox_path_branch, sandbox_path_grant_warning_params, sandbox_path_grant_warning_result, sandbox_path_list_edit, sandbox_path_list_key, sandbox_picker_candidate, sandbox_policy_presentation_params, sandbox_policy_presentation_result, sandbox_prepare_picker_policy_params, sandbox_prepare_picker_policy_result, sandbox_proxy_ca_check_installation_support_result, sandbox_proxy_ca_check_relevance_result, sandbox_proxy_ca_create_result, sandbox_proxy_ca_get_declined_result, sandbox_proxy_ca_profile_request, sandbox_proxy_ca_request, sandbox_proxy_ca_rotate_if_untrusted_result, sandbox_proxy_ca_state, sandbox_proxy_ca_status, sandbox_proxy_ca_trust_certificate_request, sandbox_proxy_secret_get_result, sandbox_proxy_secret_location, sandbox_proxy_secret_save_request, sandbox_proxy_secret_save_result, sandbox_requirement, sandbox_requirement_fix, sandbox_requirement_kind, sandbox_requirements_report, sandbox_requirement_status, sandbox_requirements_verification, sandbox_reset_session_choices_request, sandbox_resolve_floored_config_params, sandbox_resolve_floored_config_result, sandbox_session_change, sandbox_session_choice, sandbox_session_state, sandbox_settings_apply_defaults_result, sandbox_settings_get_path_result, sandbox_settings_load_request, sandbox_settings_load_result, sandbox_settings_persist_path_grant_request, sandbox_settings_update_request, sandbox_transport_owner, sandbox_unsupported_startup_notice_params, sandbox_unsupported_startup_notice_result, sandbox_verification_check, saved_provider_configuration_add_model_request, saved_provider_configuration_add_model_result, saved_provider_configuration_provider, saved_provider_configuration_provider_input, saved_provider_configuration_read_result, saved_provider_configuration_remove_model_request, saved_provider_configuration_remove_model_result, saved_provider_configuration_type, saved_provider_configuration_update_model_request, saved_provider_configuration_update_model_result, saved_provider_configuration_update_provider_request, saved_provider_configuration_update_provider_result, saved_provider_credential_status, schedule_add_at_request, schedule_add_cron_request, schedule_add_request, schedule_add_result, schedule_add_self_paced_request, schedule_entry, schedule_has_self_paced_result, schedule_list, schedule_rearm_self_paced_request, schedule_stop_request, schedule_stop_result, secret_filter_format, secrets_add_filter_values_request, secrets_add_filter_values_result, secrets_filter_request, secrets_filter_result, secrets_remove_filter_values_request, secrets_remove_filter_values_result, semantic_import_diagnostic, semantic_memory_conflict_policy, semantic_memory_import_counts, semantic_memory_import_item_result, semantic_memory_import_item_status, semantic_session_import_counts, send_agent_mode, send_and_wait_result, send_attachments_to_message_params, send_message_item, send_message_lifetime, send_message_position, send_message_role, send_messages_request, send_messages_result, send_mode, send_request, send_result, send_system_notification_request, server_agent_list, server_instruction_source_list, server_skill, server_skill_list, session_account_get_quota_request, session_activity, session_agent_list_request, session_auth_apply_selection_request, session_auth_apply_selection_result, session_auth_login_request, session_auth_logout_user_request, session_auth_state, session_auth_state_request, session_auth_status, session_auth_switch_request, session_bulk_delete_result, session_cancel_all_background_agents_result, session_capability, session_commands_list_request, session_completion_item, session_connected_ide_info, session_connectors_git_hub_cli_authorization_complete_result, session_context, session_context_host_type, session_dynamic_context_config, session_dynamic_context_get_config_response, session_dynamic_context_set_config_request, session_enrich_metadata_result, session_entitlements, session_event_log_publish_request, session_event_log_publish_result, session_event_publish_request, session_event_publish_result, session_extensions_configure_host_request, session_extensions_get_host_state_result, session_extensions_inspect_service_result, session_extensions_set_management_tools_enabled_request, session_extensions_set_management_tools_enabled_result, session_feature_flag_configuration, session_feature_flags_configure_request, session_feature_flags_configure_result, session_feature_flags_mode, session_feature_flags_read_request, session_feature_flags_read_result, session_feature_flags_update_request, session_feature_flags_update_result, session_fs_append_file_request, session_fs_error, session_fs_error_code, session_fs_exists_request, session_fs_exists_result, session_fs_mkdir_request, session_fs_readdir_request, session_fs_readdir_result, session_fs_readdir_with_types_entry, session_fs_readdir_with_types_entry_type, session_fs_readdir_with_types_request, session_fs_readdir_with_types_result, session_fs_read_file_bytes_request, session_fs_read_file_bytes_result, session_fs_read_file_range_request, session_fs_read_file_range_result, session_fs_read_file_request, session_fs_read_file_result, session_fs_rename_request, session_fs_rm_request, session_fs_set_provider_capabilities, session_fs_set_provider_conventions, session_fs_set_provider_request, session_fs_set_provider_result, session_fs_sqlite_exists_request, session_fs_sqlite_exists_result, session_fs_sqlite_query_request, session_fs_sqlite_query_result, session_fs_sqlite_query_type, session_fs_sqlite_transaction_error, session_fs_sqlite_transaction_error_class, session_fs_sqlite_transaction_request, session_fs_sqlite_transaction_result, session_fs_sqlite_transaction_statement, session_fs_stat_request, session_fs_stat_result, session_fs_write_file_bytes_request, session_fs_write_file_request, session_git_hub_auth_apply_selection_request, session_git_hub_auth_apply_selection_result, session_git_hub_auth_get_all_auth_available_result, session_git_hub_auth_logout_user_result, session_git_hub_auth_refresh_copilot_user_request, session_git_hub_auth_refresh_copilot_user_result, session_git_hub_auth_resolve_current_state_request, session_git_hub_auth_wait_for_staff_mode_activation_result, session_handoff_confirmation_request, session_handoff_confirmation_response, session_handoff_progress_notification, session_history_compact_request, session_history_import_conversation_request, session_host_get_callback_file_sinks_result, session_host_update_controls_request, session_host_update_controls_result, session_import_counts, session_import_request, session_import_result, session_index_request_request, session_index_request_result, session_installed_plugin, session_installed_plugin_source, session_installed_plugin_source_git_hub, session_installed_plugin_source_local, session_installed_plugin_source_url, session_lifecycle_mode, session_limit_prediction_baseline_data, session_limit_prediction_client_type, session_limit_prediction_details, session_limit_prediction_predict_request, session_limit_prediction_request, session_limit_prediction_result, session_limit_prediction_source, session_limit_prediction_tier, session_limit_prediction_tier_option, session_limit_prediction_unavailable_reason, session_list, session_list_entry, session_list_filter, session_load_deferred_repo_hooks_result, session_loaded_skill_snapshot_entry, session_log_level, session_lsp_diagnose_request, session_lsp_diagnose_result, session_lsp_list_result, session_lsp_set_request, session_lsp_start_result, session_managed_bypass_permissions_mode, session_managed_permissions, session_managed_sandbox, session_managed_sandbox_permissions, session_managed_settings, session_management_close_request, session_management_close_result, session_management_configure_request, session_management_create_host_request, session_management_create_request, session_management_create_result, session_management_list_request, session_management_list_result, session_management_message_request, session_management_message_result, session_management_policy, session_management_scope, session_management_tool_overrides, session_mcp_apps_call_tool_result, session_mcp_call_tool_request, session_mcp_external_client_exchange_request, session_mcp_external_client_exchange_result, session_mcp_ide_state_result, session_mcp_inspect_configuration_request, session_mcp_oauth_authenticate_request, session_mcp_oauth_authenticate_result, session_mcp_oauth_cancel_flow_request, session_mcp_oauth_cancel_login_request, session_mcp_oauth_cancel_login_result, session_mcp_oauth_dispose_store_request, session_mcp_oauth_has_valid_tokens_request, session_mcp_oauth_has_valid_tokens_result, session_mcp_oauth_prepare_flow_request, session_mcp_oauth_prepare_login_request, session_mcp_oauth_prepare_login_result, session_mcp_oauth_save_static_client_secret_request, session_mcp_oauth_store_key_request, session_mcp_oauth_store_key_result, session_mcp_oauth_test_connection_request, session_mcp_oauth_test_connection_result, session_mcp_oauth_try_refresh_tokens_request, session_mcp_oauth_try_refresh_tokens_result, session_mcp_set_connected_ide_info_params, session_mcp_source_ide_client_request, session_mcp_source_ide_client_result, session_mcp_stop_plugin_servers_request, session_mcp_stop_plugin_servers_result, session_memory_import_record_request, session_memory_import_record_result, session_memory_pressure_finish_compaction_request, session_memory_pressure_finish_compaction_result, session_memory_pressure_report_relief_request, session_memory_pressure_respond_request, session_memory_pressure_respond_result, session_metadata_get_working_directory_context_request, session_metadata_get_working_directory_context_result, session_metadata_snapshot, session_mode, session_model_apply_requested_session_limits_request, session_model_apply_requested_session_limits_result, session_model_clear_startup_seed_request, session_model_clear_startup_seed_result, session_model_describe_client_catalog_request, session_model_describe_client_catalog_result, session_model_describe_load_error_request, session_model_describe_load_error_result, session_model_generate_branch_slug_request, session_model_generate_branch_slug_result, session_model_get_complementary_critic_result, session_model_get_repository_policy_request, session_model_get_repository_policy_result, session_model_get_selection_policy_result, session_model_list, session_model_list_request, session_model_price_category, session_model_refine_prompt_request, session_model_refine_prompt_result, session_model_resolve_default_request, session_model_resolve_default_result, session_name_generate_request, session_name_generate_result, session_name_match, session_open_agent_options, session_open_event_options, session_open_execution_options, session_open_experiment_options, session_open_filesystem_options, session_open_git_hub_options, session_open_git_options, session_open_hook_options, session_open_inference_options, session_open_instruction_options, session_open_interaction_options, session_open_mcp_options, session_open_options, session_open_options_additional_content_exclusion_policy, session_open_options_additional_content_exclusion_policy_rule, session_open_options_additional_content_exclusion_policy_rule_source, session_open_options_additional_content_exclusion_policy_scope, session_open_options_env_value_mode, session_open_options_reasoning_summary, session_open_params, session_open_permission_options, session_open_plugin_options, session_open_policy_options, session_open_result, session_open_skill_options, session_open_state_options, session_open_tool_options, session_permissions_check_sampling_approval_request, session_permissions_check_sampling_approval_result, session_permissions_evaluate_managed_denial_request, session_permissions_evaluate_managed_denial_result, session_permissions_get_allow_all_result, session_permissions_get_required_result, session_permissions_locations_check_sampling_approval_result, session_permissions_managed_review_required_request, session_permissions_managed_review_required_result, session_permissions_notify_pending_prompt_shown_request, session_permissions_record_pre_service_decision_request, session_persistence_barrier_phase, session_persistence_barrier_request, session_persistence_barrier_result, session_persistence_flush_request, session_plugin_defaults, session_plugin_inspect_extension_contributions_request, session_plugin_inspect_extension_contributions_result, session_plugin_inventory_entry, session_plugin_inventory_result, session_plugins_disable_request, session_plugins_enable_request, session_plugins_install_request, session_plugins_marketplaces_refresh_request, session_plugins_reload_request, session_plugins_resolve_activation_result, session_plugins_retry_managed_request, session_plugins_retry_managed_result, session_provider_get_endpoint_request, session_providers_models_diagnose_request, session_providers_models_diagnose_result, session_provider_update_model_request, session_provider_update_provider_request, session_prune_result, session_quota_plan_tier, session_release_view_request, session_release_view_result, session_remote_publish_state_request, session_remote_read_projection_request, session_remote_read_projection_result, session_remote_reattach_request, session_remote_reattach_result, session_remote_send_with_admission_request, session_repository_disabled_names_request, session_retain_view_result, session_sandbox_get_remote_mcp_egress_request, session_sandbox_get_remote_mcp_egress_result, session_sandbox_get_state_result, session_sandbox_invoke_owned_request, session_sandbox_invoke_owned_result, session_sandbox_reset_session_choices_request, session_sandbox_reset_session_choices_result, sessions_binary_asset, sessions_binary_asset_type, sessions_bulk_delete_request, sessions_check_in_use_request, sessions_check_in_use_result, sessions_client_metadata_entry, sessions_close_request, sessions_close_result, sessions_create_workspace_request, sessions_create_workspace_result, sessions_delete_request, session_send_admission_request, sessions_enrich_metadata_request, session_set_credentials_params, session_set_credentials_result, session_settings_built_in_tool_availability_snapshot, session_settings_evaluate_predicate_request, session_settings_evaluate_predicate_result, session_settings_job_snapshot, session_settings_model_snapshot, session_settings_online_evaluation_snapshot, session_settings_patch, session_settings_predicate_name, session_settings_repo_snapshot, session_settings_snapshot, session_settings_validation_snapshot, sessions_find_by_name_request, sessions_find_by_name_result, sessions_find_by_prefix_request, sessions_find_by_prefix_result, sessions_find_by_task_id_request, sessions_find_by_task_id_result, sessions_fork_request, sessions_fork_result, sessions_get_board_entry_count_request, sessions_get_board_entry_count_result, sessions_get_client_metadata_request, sessions_get_client_metadata_result, sessions_get_event_file_path_request, sessions_get_event_file_path_result, sessions_get_last_for_context_request, sessions_get_last_for_context_result, sessions_get_metadata_request, sessions_get_metadata_result, sessions_get_persisted_remote_steerable_request, sessions_get_persisted_remote_steerable_result, sessions_has_events_request, sessions_has_events_result, sessions_import_semantic_request, sessions_import_semantic_result, session_sizes, session_skill_inventory_entry, session_skill_resource_install_request, session_skill_resource_remove_request, session_skills_get_definitions_result, session_skills_inspect_inventory_result, session_skills_loaded_snapshot_result, session_skills_source_get_diagnostics_request, sessions_list_active_activity, sessions_list_active_request, sessions_list_active_result, sessions_list_non_empty_session_ids_request, sessions_list_non_empty_session_ids_result, sessions_list_remote_page_request, sessions_list_remote_page_result, sessions_list_request, sessions_load_deferred_repo_hooks_request, sessions_load_workspace_request, sessions_load_workspace_result, sessions_open_attach, sessions_open_cloud, sessions_open_create, sessions_open_handoff, sessions_open_handoff_task_type, sessions_open_progress, sessions_open_progress_status, sessions_open_progress_step, sessions_open_remote, sessions_open_resume, sessions_open_resume_last, sessions_open_status, session_source, sessions_prune_old_request, sessions_read_binary_asset_request, sessions_read_binary_asset_result, sessions_read_persisted_events_request, sessions_release_lock_request, sessions_release_lock_result, sessions_reload_plugin_hooks_request, sessions_reload_plugin_hooks_result, sessions_save_request, sessions_save_result, sessions_set_additional_plugins_request, sessions_set_additional_plugins_result, sessions_set_remote_control_steering_request, sessions_start_remote_control_request, sessions_stop_remote_control_request, sessions_transfer_remote_control_request, sessions_update_workspace_fields_request, sessions_update_workspace_fields_result, session_suspend_request, sessions_validate_name_request, sessions_validate_name_result, session_telemetry_engagement, session_ui_handle_pending_fusion_feedback_request, session_ui_register_direct_auto_mode_switch_handler_request, session_ui_submit_fusion_feedback_detail_request, session_update_agent_options, session_update_event_options, session_update_execution_options, session_update_experiment_options, session_update_git_hub_options, session_update_git_options, session_update_hook_options, session_update_inference_options, session_update_instruction_options, session_update_interaction_options, session_update_mcp_options, session_update_options_params, session_update_options_result, session_update_permission_options, session_update_plugin_options, session_update_policy_options, session_update_skill_options, session_update_state_options, session_update_tool_options, session_usage_set_code_changes_request, session_view_release_request, session_view_release_result, session_view_retain_result, session_visibility_status, session_workflow_pause_at_checkpoint_result, session_working_directory_context, session_working_directory_context_host_type, session_working_directory_context_with_client, settable_auth_info, settable_token_auth_info, settings_edit_operation, settings_edit_result, settings_edit_status, settings_redact_value_for_display_request, settings_redact_value_for_display_result, settings_remove_raw_key_request, settings_remove_raw_key_result, shell_build_interactive_environment_request, shell_build_interactive_environment_result, shell_cancel_user_requested_request, shell_credentials, shell_exec_request, shell_exec_result, shell_execute_user_requested_request, shell_init_profile, shell_init_script, shell_init_script_shell, shell_kill_request, shell_kill_result, shell_kill_signal, shell_options, shutdown_request, skill, skill_apply_install_request, skill_apply_uninstall_request, skill_discovery_path, skill_discovery_path_list, skill_discovery_scope, skill_installation_failure_reason, skill_installation_file_review, skill_installation_location, skill_installation_management_outcome, skill_installation_management_result, skill_installation_operation_request, skill_installation_operation_status, skill_installation_outcome, skill_installation_ownership_state, skill_installation_result, skill_installation_review, skill_installation_scope, skill_installation_session_state, skill_installation_source, skill_installations_request, skill_installation_summary, skill_install_plan, skill_install_source_kind, skill_install_source_scope, skill_list, skill_plan_install_request, skill_plan_uninstall_request, skill_provider_descriptor, skill_provider_list_request, skill_provider_list_result, skill_provider_read_request, skill_provider_read_result, skill_remove_source_entry, skill_remove_source_kind, skill_resource_context, skill_resource_discover_request, skill_resource_discover_result, skill_resource_install_kind, skill_resource_install_request, skill_resource_install_result, skill_resource_install_scope, skill_resource_remove_kind, skill_resource_remove_request, skill_resource_remove_result, skill_resource_set_enabled_request, skills_cache_generation, skill_scan_inputs, skill_scan_source, skills_config_set_disabled_skills_request, skills_config_set_skill_disabled_request, skills_disable_request, skills_discover_request, skills_enable_request, skill_set_enabled_request, skills_get_attached_diagnostics_request, skills_get_discovery_paths_request, skills_get_invoked_result, skills_install_source_request, skills_install_source_result, skills_invoked_skill, skills_load_diagnostics, skills_load_request, skills_load_result, skills_remove_source_inventory, skills_remove_source_outcome, skills_remove_source_request, skills_remove_source_result, skill_uninstall_plan, slash_command_add_timeline_entry_result, slash_command_agent_prompt_result, slash_command_completed_result, slash_command_info, slash_command_input, slash_command_input_choice, slash_command_input_completion, slash_command_invocation_result, slash_command_kind, slash_command_model_picker_dialog, slash_command_select_subcommand_option, slash_command_select_subcommand_result, slash_command_set_model_result, slash_command_set_plan_model_result, slash_command_show_dialog_result, slash_command_text_result, slash_command_timeline_entry, spawn_agent_name_validation_reason, spawn_cwd_validation_reason, spawn_validatable_agent, staff_log_level_migration_status, staff_update_channel_migration_status, standalone_extension_admission, subagent_settings_config, subagent_settings_entry, subagent_settings_entry_context_tier, system_message_block, target_provider, task_agent_info, task_agent_progress, task_analytics_classify_trajectory_request, task_analytics_classify_trajectory_result, task_analytics_judge, task_analytics_trajectory_classification, task_analytics_trajectory_validation, task_client_active_status, task_client_execution_mode, task_client_info, task_client_owner, task_client_owner_kind, task_client_owner_presence, task_client_progress, task_client_status, task_client_type, task_client_update, task_complete_data, task_completion_decision, task_execution_mode, task_info, task_kind, task_list, task_progress_line, tasks_cancel_request, tasks_cancel_result, tasks_get_current_promotable_result, tasks_get_progress_request, tasks_get_progress_result, task_shell_info, task_shell_info_attachment_mode, task_shell_output_exit, task_shell_progress, tasks_promote_current_to_background_result, tasks_promote_to_background_request, tasks_promote_to_background_result, tasks_read_output_request, tasks_read_output_result, tasks_refresh_result, tasks_register_request, tasks_register_result, tasks_remove_request, tasks_remove_result, tasks_send_message_request, tasks_send_message_result, tasks_start_agent_request, tasks_start_agent_result, task_status, tasks_update_request, tasks_update_result, tasks_wait_for_pending_result, team_plugin_marketplace, team_plugin_marketplace_source, telemetry_set_feature_overrides_request, token_auth_info, token_price_unit, token_provider_auth_info, tool, tool_list, tool_result, tool_result_expanded, tool_result_new_message, tool_result_type, tools_execute_request, tools_get_builtin_descriptors_request, tools_get_builtin_descriptors_result, tools_get_current_metadata_result, tools_get_subagent_settings_result, tools_initialize_and_validate_result, tools_list_pending_requests_request, tools_list_request, tools_report_progress_request, tools_set_request, tools_set_result, tools_shell_descriptor_config, tools_task_complete_event_data_request, tools_update_subagent_settings_result, ui_auto_mode_switch_response, ui_background_agent_task, ui_elicitation_array_any_of_field, ui_elicitation_array_any_of_field_items, ui_elicitation_array_any_of_field_items_any_of, ui_elicitation_array_enum_field, ui_elicitation_array_enum_field_items, ui_elicitation_field_value, ui_elicitation_prompt, ui_elicitation_request, ui_elicitation_response, ui_elicitation_response_action, ui_elicitation_response_content, ui_elicitation_result, ui_elicitation_schema, ui_elicitation_schema_property, ui_elicitation_schema_property_boolean, ui_elicitation_schema_property_number, ui_elicitation_schema_property_number_type, ui_elicitation_schema_property_string, ui_elicitation_schema_property_string_format, ui_elicitation_snapshot_schema, ui_elicitation_string_enum_field, ui_elicitation_string_one_of_field, ui_elicitation_string_one_of_field_one_of, ui_ephemeral_query_request, ui_ephemeral_query_result, ui_exit_plan_mode_action, ui_exit_plan_mode_response, ui_form_elicitation_prompt, ui_fusion_feedback_request, ui_handle_pending_auto_mode_switch_request, ui_handle_pending_elicitation_request, ui_handle_pending_exit_plan_mode_request, ui_handle_pending_result, ui_handle_pending_sampling_request, ui_handle_pending_sampling_response, ui_handle_pending_session_limits_exhausted_request, ui_handle_pending_user_input_request, ui_pending_elicitation, ui_pending_plan_approval, ui_pending_user_input, ui_plan_approval_prompt, ui_plugin_activation_context, ui_plugin_activation_decision, ui_plugin_activation_policy, ui_plugin_activation_snapshot, ui_plugin_activation_warning, ui_plugin_trust_context, ui_register_direct_auto_mode_switch_handler_request, ui_register_direct_auto_mode_switch_handler_result, ui_service_log_entry, ui_service_task, ui_session_limits_exhausted_response, ui_session_limits_exhausted_response_action, ui_snapshot, ui_submit_fusion_feedback_detail_request, ui_thread_run_request, ui_unregister_direct_auto_mode_switch_handler_request, ui_unregister_direct_auto_mode_switch_handler_result, ui_url_elicitation_prompt, ui_user_input_prompt, ui_user_input_response, unsupported_enqueue_command_result, update_subagent_settings_request, usage_get_metrics_result, usage_set_code_changes_request, user_auth_info, user_requested_shell_command_result, user_setting_metadata, user_settings_apply_top_key_request, user_settings_apply_top_key_result, user_settings_build_runtime_request, user_settings_build_runtime_result, user_settings_document_request, user_settings_edit_request, user_settings_for_context_request, user_settings_for_working_directory_request, user_settings_get_or_create_ahp_environment_compute_id_result, user_settings_get_paths_request, user_settings_get_paths_result, user_settings_get_result, user_settings_governance_keys_result, user_settings_host_context, user_settings_load_and_merge_repo_request, user_settings_load_and_merge_repo_result, user_settings_load_for_config_dir_json_result, user_settings_load_for_config_dir_request, user_settings_load_for_config_dir_result, user_settings_load_for_edit_result, user_settings_load_for_working_directory_result, user_settings_load_repo_request, user_settings_load_repo_result, user_settings_load_with_warning_request, user_settings_load_with_warning_result, user_settings_merge_managed_and_user_params, user_settings_merge_managed_and_user_result, user_settings_merge_repo_value_params, user_settings_merge_repo_value_result, user_settings_migrate_obsolete_on_disk_request, user_settings_migrate_obsolete_on_disk_result, user_settings_migrate_obsolete_on_disk_status, user_settings_migrate_staff_log_level_once_request, user_settings_migrate_staff_log_level_once_result, user_settings_migrate_staff_update_channel_once_result, user_settings_normalize_request, user_settings_normalize_result, user_settings_path_result, user_settings_problem, user_settings_problem_location, user_settings_problem_source, user_settings_problems_request, user_settings_problems_result, user_settings_repo_hook_sources, user_settings_reset_staff_model_selection_once_request, user_settings_reset_staff_model_selection_once_result, user_settings_set_hook_disabled_request, user_settings_set_hook_disabled_result, user_settings_set_request, user_settings_unknown_keys_warning_request, user_settings_unknown_keys_warning_result, user_settings_update_request, user_settings_update_result, user_settings_validate_request, user_settings_validate_result, user_settings_validation_issue, user_settings_write_all_if_unchanged_request, user_settings_write_all_if_unchanged_result, user_settings_write_all_request, user_settings_write_key_request, user_settings_write_keys_request, user_settings_write_keys_result, user_tool_session_approval_extension_permission_access, utility_prompt_result, utility_prompt_result_kind, visibility_get_result, visibility_set_request, visibility_set_result, workflow_abort_request, workflow_ack_result, workflow_agent_context_observation, workflow_agent_model_observation, workflow_agent_options, workflow_agent_reasoning_effort_observation, workflow_agent_request, workflow_agent_result, workflow_agent_summary, workflow_cancel_request, workflow_current_phase, workflow_declared_limits, workflow_durable_operation, workflow_execute_request, workflow_execute_result, workflow_get_run_progress_request, workflow_get_run_request, workflow_journal_get_request, workflow_journal_get_result, workflow_journal_put_request, workflow_list_runs_request, workflow_list_runs_result, workflow_log_line, workflow_log_line_kind, workflow_log_request, workflow_pause_checkpoint_action, workflow_pause_checkpoint_request, workflow_pause_checkpoint_result, workflow_pause_info, workflow_pause_request, workflow_phase_observation, workflow_phase_status, workflow_progress_line, workflow_progress_page, workflow_resume_request, workflow_resume_result, workflow_run_consumed, workflow_run_detail, workflow_run_failure, workflow_run_failure_kind, workflow_run_limits, workflow_run_options, workflow_run_request, workflow_run_result, workflow_run_status, workflow_run_summary, workflow_run_terminal, workflow_tool_resume_request, workflow_tool_run_options, workflow_tool_run_request, workspace_diff_contents, workspace_diff_file_change, workspace_diff_file_change_type, workspace_diff_mode, workspace_diff_result, workspaces_add_summary_request, workspaces_add_summary_result, workspaces_autopilot_objective_exists_result, workspaces_checkpoints, workspaces_create_directory_request, workspaces_create_file_request, workspaces_delete_autopilot_objective_result, workspaces_diff_request, workspaces_ensure_request, workspaces_get_workspace_result, workspaces_list_checkpoints_result, workspaces_list_files_result, workspaces_read_autopilot_objective_result, workspaces_read_checkpoint_request, workspaces_read_checkpoint_result, workspaces_read_file_request, workspaces_read_file_result, workspaces_remove_path_request, workspaces_rename_path_request, workspaces_save_large_paste_request, workspaces_save_large_paste_result, workspaces_stat_file_request, workspaces_stat_file_result, workspaces_truncate_summaries_request, workspace_summary_host_type, workspaces_update_metadata_request, workspaces_workspace_details_host_type, workspaces_write_autopilot_objective_request, workspaces_write_autopilot_objective_result, account_get_active_result, azure_ml_status_result, connector_session_account_result, host_authenticate_result, host_set_foreground_session_result, managed_settings_current_snapshot_result, session_auth_info_result, session_auth_state_result, session_context_attribution, session_context_info, subagent_settings, task_progress, workspace_summary, extensions_begin_process_shutdown_result=extensions_begin_process_shutdown_result, models_host_auto_availability_result=models_host_auto_availability_result, session_mcp_get_third_party_policy_result=session_mcp_get_third_party_policy_result, session_model_is_auto_available_for_picker_result=session_model_is_auto_available_for_picker_result, _agent_generated_metadata=_agent_generated_metadata, _agent_metadata_generation=_agent_metadata_generation, _agent_metadata_generation_request=_agent_metadata_generation_request, _agent_metadata_generation_result=_agent_metadata_generation_result, _agent_metadata_generation_result_error=_agent_metadata_generation_result_error, _agent_metadata_generation_result_success=_agent_metadata_generation_result_success, _agent_metadata_model=_agent_metadata_model, _agent_start_metadata_generation_request=_agent_start_metadata_generation_request, extensions_set_disabled_request=extensions_set_disabled_request, host_public_identity=host_public_identity, host_sealing_key=host_sealing_key, metadata_get_live_metadata_result=metadata_get_live_metadata_result, model_claim_startup_deprecation_warnings_result=model_claim_startup_deprecation_warnings_result, model_get_current_request=model_get_current_request, model_get_provider_reasoning_default_request=model_get_provider_reasoning_default_request, model_get_provider_reasoning_default_result=model_get_provider_reasoning_default_result, model_get_selection_policy_request=model_get_selection_policy_request, model_host_auto_availability_request=model_host_auto_availability_request, model_initialize_reasoning_summaries_request=model_initialize_reasoning_summaries_request, model_initialize_reasoning_summaries_result=model_initialize_reasoning_summaries_result, model_resolve_selection_catalog_entry=model_resolve_selection_catalog_entry, model_resolve_selection_current=model_resolve_selection_current, model_resolve_selection_environment=model_resolve_selection_environment, model_resolve_selection_request=model_resolve_selection_request, model_resolve_selection_result=model_resolve_selection_result, model_resolve_selection_settings=model_resolve_selection_settings, model_selection_snapshot=model_selection_snapshot, models_headless_configuration_message=models_headless_configuration_message, models_resolve_headless_configuration_request=models_resolve_headless_configuration_request, models_resolve_headless_configuration_result=models_resolve_headless_configuration_result, next_action_prediction_suggest_result=next_action_prediction_suggest_result, provider_context_resolve_request=provider_context_resolve_request, provider_context_resolve_result=provider_context_resolve_result, session_model_get_current_request=session_model_get_current_request, session_model_get_selection_policy_request=session_model_get_selection_policy_request, session_model_resolve_selection_request=session_model_resolve_selection_request, session_model_resolve_selection_result=session_model_resolve_selection_result, sessions_list_local_request=sessions_list_local_request)
+        return RPC(abort_request, abort_result, accepted_enqueue_command_result, account, account_all_users, account_auth_changed_notification, account_authenticate_advance_request, account_authenticate_begin_request, account_authenticate_failure, account_authenticate_flow, account_authenticate_step, account_auth_info, account_credential_session_request, account_describe_auth_info_request, account_describe_auth_info_result, account_get_all_users_result, account_get_current_auth_result, account_get_gist_support_request, account_get_gist_support_result, account_get_git_hub_api_url_if_authenticated_result, account_get_host_url_request, account_get_host_url_result, account_get_quota_request, account_get_quota_result, account_get_token_env_var_result, account_get_web_url_request, account_get_web_url_result, account_health, account_kind, account_list, account_login_process_request, account_login_process_result, account_login_request, account_login_result, account_logout_current_result, account_logout_request, account_quota_snapshot, account_relay_bootstrap_config, account_set_active_request, account_subscribe_copilot_free_request, account_subscribe_copilot_free_result, account_web_reauthorize_advance_request, account_web_reauthorize_begin_request, account_web_reauthorize_request, acp_serve_request, acp_telemetry_action, acp_telemetry_reply, acp_telemetry_request, adaptive_thinking_support, agent_available_snapshot_result, agent_discovery_path, agent_discovery_path_list, agent_discovery_path_scope, agent_fetch_remote_prompt_request, agent_fetch_remote_prompt_result, agent_file_location, agent_get_current_result, agent_info, agent_info_source, agent_list, agent_list_request, agent_registry_ensure_dir_result, agent_registry_error, agent_registry_list_entries_request, agent_registry_list_entries_result, agent_registry_live_target_entry, agent_registry_live_target_entry_attention_kind, agent_registry_live_target_entry_kind, agent_registry_live_target_entry_last_terminal_event, agent_registry_live_target_entry_status, agent_registry_location_request, agent_registry_log_capture, agent_registry_log_capture_open_error_reason, agent_registry_pid_request, agent_registry_remove_entry_result, agent_registry_spawn_error, agent_registry_spawn_permission_mode, agent_registry_spawn_registry_timeout, agent_registry_spawn_request, agent_registry_spawn_result, agent_registry_spawn_spawned, agent_registry_spawn_validation_error, agent_registry_spawn_validation_error_field, agent_registry_spawn_validation_error_reason, agent_reload_result, agents_create_file_request, agents_create_file_result, agents_custom_agent_initial_model_decision_params, agents_custom_agent_initial_model_decision_result, agents_discover_request, agent_select_request, agent_select_result, agent_set_prompt_request, agents_generate_file_content_request, agents_generate_file_content_result, agents_get_available_builtins_request, agents_get_available_builtins_result, agents_get_builtin_definition_request, agents_get_builtin_definition_result, agents_get_builtin_listing_definition_request, agents_get_builtin_listing_definition_result, agents_get_builtins_result, agents_get_discovery_paths_request, agents_list_tool_categories_result, agents_load_file_prompt_request, agents_load_file_prompt_result, agents_parse_markdown_request, agents_parse_markdown_result, agents_validate_name_request, agents_validate_name_result, agents_validate_spawn_agent_name_request, agents_validate_spawn_agent_name_result, agents_validate_spawn_cwd_request, agents_validate_spawn_cwd_result, agent_tool_category, agent_tool_category_id, ahp_connection_authenticate_request, ahp_connection_create_request, ahp_connection_create_session_request, ahp_connection_create_session_result, ahp_connection_dispose_session_request, ahp_connection_event, ahp_connection_log_open_request, ahp_connection_log_request, ahp_connection_log_write_request, ahp_connection_model_selection, ahp_connection_project_options, ahp_connection_read_events_result, ahp_connection_request, ahp_connection_resource_auth_result, ahp_connections_authenticate_result, ahp_connection_select_session_request, ahp_connection_select_session_result, ahp_connection_session_options, ahp_connection_state_result, ahp_connection_transport, ahp_session_admission_callback_request, ahp_session_admission_callback_result, ahp_session_admission_phase, ahp_session_attach_request, ahp_session_attach_result, ahp_session_detach_request, ahp_session_lease_phase, ahp_session_lease_request, ahp_session_lease_result, ahp_session_metadata, ahp_session_projection_request, ahp_session_projection_result, ahp_session_publish_request, ahp_session_send_admission_request, api_key_auth_info, attestation_origin, authenticated_authority_grant, authenticated_authority_update, authenticate_interaction, authenticate_method, auth_identity, auth_identity_metadata, auth_info, auth_info_type, auth_login_account, auth_login_begun, auth_login_result_dto, auth_login_result_status, auth_login_step, authority_grant, authority_grants_update, auth_provider_descriptor, auth_providers_list, auth_validation_error, auth_validation_errors, autopilot_evaluate_idle_continuation_outcome, autopilot_evaluate_idle_continuation_result, autopilot_objective_credit_limit, autopilot_objective_get_state_result, autopilot_objective_set_stay_in_autopilot_request, autopilot_objective_state, autopilot_objective_status, autopilot_options, auto_tier_billing, auto_tier_billing_promo, auto_tier_descriptor, auto_tier_metadata, auto_tier_status, azure_ml_cancel_result, azure_ml_catalog_request, azure_ml_catalog_result, azure_ml_catalog_retry_mode, azure_ml_catalog_warning, azure_ml_discard_request, azure_ml_download_id_request, azure_ml_download_request, azure_ml_download_result, azure_ml_download_status, azure_ml_family_lease_result, azure_ml_family_release_request, azure_ml_family_request, azure_ml_gpu_memory, azure_ml_hardware_result, azure_ml_latest_request, azure_ml_license, azure_ml_model, azure_ml_profile, azure_ml_registration_kind, azure_ml_registration_operation, azure_ml_registration_request, azure_ml_registration_result, azure_ml_registry, azure_ml_resolve_request, azure_ml_resolve_result, bound_targets, bound_targets_update, builtin_agent_summary, built_in_model_catalog, built_in_model_catalog_entry, builtin_tool_descriptor, builtin_tool_format, builtin_tool_format_type, builtin_tool_input_schema, builtin_tool_input_schema_type, builtin_tool_safe_for_telemetry, builtin_tool_safe_telemetry_fields, cafe_metrics_embedded_package_identity, cafe_metrics_launch_scenario, cafe_metrics_record_cli_ready_request, cafe_metrics_record_resume_result_request, cafe_metrics_release, cafe_metrics_resolve_admission_request, cafe_metrics_resolve_admission_result, cafe_metrics_resume_outcome, cafe_metrics_resume_reason, cafe_metrics_resume_stage, cafe_metrics_shutdown_request, cafe_metrics_start_refusal, cafe_metrics_start_request, cafe_metrics_start_result, cancel_user_requested_shell_command_result, canvas_action, canvas_action_invoke_request, canvas_action_invoke_result, canvas_close_request, canvas_host_context, canvas_host_context_capabilities, canvas_json_schema, canvas_list, canvas_list_open_result, canvas_open_request, canvas_provider_close_request, canvas_provider_invoke_action_request, canvas_provider_open_request, canvas_provider_open_result, canvas_provider_register_request, canvas_provider_unregister_request, canvas_session_context, canvas_source_close_request, capi_session_options, card_digest, card_digest_algorithm, card_digest_value, catalog_agent_plugin_candidate, catalog_agent_plugin_candidate_kind, catalog_agent_plugin_candidate_provenance, catalog_agent_plugin_compatibility_tag, catalog_agent_plugin_component, catalog_agent_plugin_installability, catalog_agent_plugin_install_plan, catalog_agent_plugin_install_source, catalog_agent_plugin_marketplace_source, catalog_agent_plugin_marketplace_source_kind, catalog_agent_plugin_materialization_source, catalog_agent_plugin_materialization_source_kind, catalog_agent_plugin_media_type, catalog_agent_plugin_repository_source, catalog_agent_plugin_repository_source_kind, catalog_ai_skill_candidate, catalog_ai_skill_candidate_kind, catalog_ai_skill_candidate_provenance, catalog_ai_skill_installability, catalog_ai_skill_media_type, catalog_authentication_required_error, catalog_authentication_required_reason, catalog_candidate, catalog_candidate_kind, catalog_candidate_source, catalog_candidate_source_embedded, catalog_candidate_source_url, catalog_capability, catalog_capability_id, catalog_client_contract, catalog_contract_violation_error, catalog_contract_violation_reason, catalog_feed_available_entry, catalog_feed_available_status, catalog_feed_entry, catalog_feed_filtered_entry, catalog_feed_filtered_status, catalog_feed_unavailable_entry, catalog_feed_unavailable_reason, catalog_feed_unavailable_status, catalog_generated_feed_description, catalog_get_generated_feed_request, catalog_get_generated_feed_succeeded, catalog_get_saved_feed_request, catalog_get_saved_feed_succeeded, catalog_handle_rejected_error, catalog_handle_rejection_reason, catalog_handle_type, catalog_invalid_request_error, catalog_invalid_request_field, catalog_malformed_card_error, catalog_malformed_card_reason, catalog_materialization_reference, catalog_mcp_server_candidate, catalog_mcp_server_candidate_kind, catalog_mcp_server_candidate_provenance, catalog_mcp_server_installability, catalog_media_type, catalog_negotiated_contract, catalog_negotiation_refused_error, catalog_negotiation_refused_reason, catalog_network_failure_error, catalog_network_failure_reason, catalog_not_installable_error, catalog_not_installable_reason, catalog_plan_install_from_reference_request, catalog_plugin_repository_source, catalog_policy_rejected_error, catalog_recommend_request, catalog_reference_installation_failure_reason, catalog_reference_installation_outcome, catalog_reference_installation_result, catalog_resource_generated_feed_result, catalog_resource_identity, catalog_resource_saved_feed_result, catalog_resource_version, catalog_saved_feed_description, catalog_search_page, catalog_search_pagination, catalog_search_request, catalog_search_result, catalog_search_succeeded, catalog_search_total_count_relation, catalog_selection_cancelled, catalog_selection_decision, catalog_selection_declined, catalog_selection_foreign, catalog_selection_invalid, catalog_selection_replayed, catalog_selection_request, catalog_selection_result, catalog_selection_selected, catalog_selection_stale, catalog_selection_timed_out, catalog_selection_wrong_kind, catalog_trust_eligibility, catalog_trust_provenance, catalog_trust_snapshot, catalog_trust_snapshot_absent, catalog_trust_snapshot_absent_status, catalog_trust_snapshot_current, catalog_trust_snapshot_current_status, catalog_trust_snapshot_downgraded, catalog_trust_snapshot_downgraded_status, catalog_trust_snapshot_malformed, catalog_trust_snapshot_malformed_status, catalog_trust_snapshot_revoked, catalog_trust_snapshot_revoked_status, catalog_trust_snapshot_schema_version, catalog_trust_snapshot_stale, catalog_trust_snapshot_stale_status, catalog_trust_snapshot_unsupported, catalog_trust_snapshot_unsupported_status, catalog_trust_source, catalog_trust_tier, catalog_unavailable_error, catalog_unavailable_reason, catalog_unavailable_transport_error, catalog_unavailable_transport_reason, catalog_unsafe_retrieval_error, catalog_unsafe_retrieval_reason, catalog_unsupported_kind_error, client_metadata, client_task_cancel_reason, client_task_cancel_request, client_task_cancel_result, cloud_tasks_assemble_session_events_params, cloud_tasks_assemble_session_events_result, cloud_tasks_build_session_metadata_params, cloud_tasks_build_session_metadata_result, cloud_tasks_create_params, cloud_tasks_create_result, cloud_tasks_delete_params, cloud_tasks_delete_result, cloud_tasks_get_multiplayer_eligibility_params, cloud_tasks_get_multiplayer_eligibility_result, cloud_tasks_get_params, cloud_tasks_get_result, cloud_tasks_get_session_logs_params, cloud_tasks_get_session_logs_result, cloud_tasks_get_session_params, cloud_tasks_get_session_replay_params, cloud_tasks_get_session_replay_result, cloud_tasks_get_sharing_status_params, cloud_tasks_list_params, cloud_tasks_list_result, cloud_tasks_lookup_cloud_history_id_params, cloud_tasks_lookup_cloud_history_id_result, cloud_tasks_plan_session_logs_params, cloud_tasks_plan_session_logs_result, cloud_tasks_replay_session_events_params, cloud_tasks_replay_session_events_result, cloud_tasks_resolve_resume_target_params, cloud_tasks_resolve_resume_target_result, cloud_tasks_resolve_session_facets_params, cloud_tasks_resolve_session_facets_result, cloud_tasks_resolve_task_id_params, cloud_tasks_resolve_task_id_result, cloud_tasks_resume_working_directory, cloud_tasks_session_log, cloud_tasks_session_logs_input, cloud_tasks_set_sharing_status_params, cloud_tasks_sharing_status_result, command_list, commands_finalize_invocation_effect_request, commands_finalize_invocation_effect_result, commands_handle_pending_command_request, commands_handle_pending_command_result, commands_invocation_effect_outcome, commands_invocation_origin, commands_invoke_request, commands_list_request, commands_report_queued_command_wait_request, commands_report_queued_command_wait_result, commands_respond_to_queued_command_request, commands_respond_to_queued_command_result, completions_get_trigger_characters_result, completions_request_request, completions_request_result, configure_session_extensions_params, connect_client_info, connected_remote_session_metadata, connected_remote_session_metadata_kind, connected_remote_session_metadata_repository, connector_account_request, connector_authorization_requirement, connector_authorization_scope, connector_availability, connector_capabilities, connector_catalog_entry, connector_catalog_result, connector_catalog_status, connector_connect_request, connector_connect_result, connector_continue_request, connector_disconnect_result, connector_discovery_account, connector_discovery_account_list, connector_discovery_account_request, connector_discovery_auth_info, connector_discovery_availability, connector_discovery_capabilities, connector_discovery_catalog_entry, connector_discovery_catalog_result, connector_endpoints, connector_git_hub_cli_authorization_begin_request, connector_git_hub_cli_authorization_begun, connector_git_hub_cli_authorization_output, connector_git_hub_cli_authorization_request, connector_mcp_status, connector_payer_selection_requirement, connector_reconcile_request, connector_runtime_status, connector_session_account, connector_sso_owner, connector_sso_owner_type, connector_sso_recovery, connector_sso_requirement, connector_status, connect_remote_session_params, connect_request, connect_result, content_exclusion_check_paths_request, content_exclusion_check_paths_result, content_exclusion_path_check, content_exclusion_validate_policies_request, content_exclusion_validate_policies_result, content_filter_mode, context_board_consolidation_prompt_result, context_heaviest_message, copilot_api_token_auth_info, copilot_user_response, copilot_user_response_endpoints, copilot_user_response_quota_snapshots, copilot_user_response_quota_snapshots_chat, copilot_user_response_quota_snapshots_completions, copilot_user_response_quota_snapshots_premium_interactions, credential_context_error_code, credential_context_error_data, current_model, current_tool_metadata, customization_policy, customization_reload_outcome, customization_reload_status, customization_reload_subsystem, customizations_reload_result, debug_collect_logs_collected_entry, debug_collect_logs_destination, debug_collect_logs_entry, debug_collect_logs_entry_kind, debug_collect_logs_include, debug_collect_logs_redaction, debug_collect_logs_request, debug_collect_logs_result, debug_collect_logs_result_kind, debug_collect_logs_skipped_entry, debug_collect_logs_source, decision_answer, decision_context, decision_error_data, decision_error_kind, decision_level, decision_level_probability, decision_model_info, decision_model_limits, decision_option, decision_option_probability, decision_question, decisions_ask_request, decisions_ask_result, decision_usage, decision_violation, delegated_user_messages_update, diagnostic_cursor_status, diagnostic_entry, diagnostic_log_level, diagnostics_configuration, diagnostics_configure_request, diagnostic_severity, diagnostic_source, diagnostic_sources_configuration, diagnostics_read_request, diagnostics_read_result, discovered_canvas, discovered_extension, discovered_extension_canvas, discovered_extension_mode, discovered_extension_plugin, discovered_extensions, discovered_extensions_disable_request, discovered_extensions_enable_request, discovered_extension_source, discovered_hook, discovered_mcp_server, discovered_mcp_server_type, discovered_model, discovered_model_list, eligible_plugin_extension_entry, embedder_agent_registry_spawn_result, embedder_foreground_request, embedder_foreground_result, embedder_lifecycle_request, enqueue_command_params, enqueue_command_result, entra_auth_config, entra_token_acquire_reason, entra_token_acquire_request, entra_token_acquire_result, entra_token_get_token_request, env_auth_info, environment_capabilities, environment_kind, environments_delete_request, environments_delete_result, environments_get_request, environments_get_result, environments_list_request, environments_list_result, escalate_request, escalate_result, event_log_read_request, event_log_release_interest_result, event_log_tail_result, event_log_types, events_agent_scope, events_binary_references, events_cursor_status, events_read_direction, events_read_result, events_read_view, exact_arg_value, execute_command_params, execute_command_result, extension, extension_context_push_input, extension_host_mode, extension_launch_profile, extension_launch_provider_resolve_request, extension_launch_provider_resolve_result, extension_list, extension_managed_policy, extensions_configure_request, extensions_disable_request, extensions_enable_request, extensions_host_reconciliation, extensions_host_state, extension_source, extension_sources, extensions_set_management_tools_request, extension_status, external_tool_result, external_tool_text_result_for_llm, external_tool_text_result_for_llm_binary_results_for_llm, external_tool_text_result_for_llm_binary_results_for_llm_type, external_tool_text_result_for_llm_content, external_tool_text_result_for_llm_content_audio, external_tool_text_result_for_llm_content_image, external_tool_text_result_for_llm_content_resource, external_tool_text_result_for_llm_content_resource_details, external_tool_text_result_for_llm_content_resource_link, external_tool_text_result_for_llm_content_resource_link_icon, external_tool_text_result_for_llm_content_resource_link_icon_theme, external_tool_text_result_for_llm_content_shell_exit, external_tool_text_result_for_llm_content_terminal, external_tool_text_result_for_llm_content_text, feature_flag_assignments_update, feature_flag_availability, feature_flag_config_patch, feature_flag_enabled_override, feature_flag_exp_override_query, feature_flag_metadata, feature_flag_reasoning_summaries_arm, feature_flag_service_configure_params, feature_flag_service_read_params, feature_flag_service_read_result, feature_flag_service_snapshot, feature_flag_service_update_params, feature_flags_metadata_result, feature_flags_resolve_request, feature_flags_resolve_result, feature_flags_resolve_startup_gates_request, feature_flags_resolve_startup_gates_result, feature_flag_value, feedback_upload_cancel_result, feedback_upload_configuration_result, feedback_upload_operation_request, feedback_upload_outcome, feedback_upload_phase, feedback_upload_progress, feedback_upload_read_request, feedback_upload_snapshot, feedback_upload_start_for_account_request, feedback_upload_start_request, feedback_upload_status, fetch_cancel_result, fetch_create_result, fetch_file_error_data, fetch_file_error_kind, fetch_file_operation, fetch_header, fetch_proxy_env, fetch_proxy_route, fetch_read_result, fetch_redirect, fetch_request_id, fetch_resolve_proxy_request, fetch_resolve_proxy_result, fetch_response_mode, fetch_send_params, fetch_send_result, fetch_transport_error_data, fetch_transport_error_kind, file_log_level, file_log_open_request, file_log_operation, file_log_resource, file_log_write_request, filter_mapping, fleet_start_request, fleet_start_result, folder_trust_add_params, folder_trust_add_trusted_params, folder_trust_check_params, folder_trust_check_result, folder_trust_is_trusted_params, force_login_orgs_decision, forge_proposal_change_type, forge_proposal_fail_stale_request, forge_proposal_fail_stale_result, forge_proposal_manifest_entry, forge_proposal_reconcile_request, forge_proposal_reconcile_result, forge_proposal_record, forge_proposal_scope, forge_proposal_status, forge_proposal_summary, forge_proposal_trigger_mode, forge_proposal_workspace_before_request, forge_proposal_workspace_before_result, fusion_tier, gh_cli_auth_info, git_boolean_result, git_branch_request, git_change_counts_result, git_commit_all_request, git_commit_all_result, git_context_request, git_create_and_push_branch_request, git_created_worktree, git_current_branch_remote_result, git_cwd_request, git_default_branch_request, git_detect_remote_hosts_request, git_diff_changes_request, git_diff_changes_result, git_diff_change_type, git_diff_file_change, git_diff_request, git_find_root_request, git_hub_branch_pull_request, git_hub_branch_pull_request_lookup_request, git_hub_branch_pull_request_lookup_result, git_hub_branch_pull_request_lookup_status, git_hub_create_secret_gist_request, git_hub_create_secret_gist_result, git_hub_environment, git_hub_fetch_cancel_result, git_hub_fetch_header, git_hub_fetch_http_error, git_hub_fetch_operation, git_hub_fetch_operation_request, git_hub_fetch_pinned_address, git_hub_fetch_proxy_environment, git_hub_fetch_request, git_hub_fetch_request_id, git_hub_fetch_result, git_hub_fetch_retry_config, git_hub_mcp_options, git_hub_owner_option, git_hub_owners_cancel_request, git_hub_owners_cancel_result, git_hub_owners_list_request, git_hub_owners_list_result, git_hub_owners_request_id_result, git_hub_pull_request_check, git_hub_pull_request_check_status, git_hub_release_abandon_request_params, git_hub_release_abandon_request_result, git_hub_release_cancel_request, git_hub_release_cancel_result, git_hub_release_download_asset_request, git_hub_release_download_asset_result, git_hub_release_download_kind, git_hub_release_download_progress_request, git_hub_release_download_progress_result, git_hub_release_lookup_kind, git_hub_release_lookup_request, git_hub_release_lookup_result, git_hub_release_package_identity, git_hub_release_query, git_hub_release_request_id_result, git_hub_release_snapshot_asset, git_hub_release_snapshot_entry, git_hub_release_snapshot_request, git_hub_release_snapshot_result, git_hub_release_update_channel, git_hub_repository_at_path_request, git_hub_repository_at_path_result, git_hub_repository_by_id_request, git_hub_repository_by_id_result, git_hub_repository_identity, git_hub_repository_owner_name, git_hub_secret_gist_file, git_hub_secret_gist_use_case, git_hub_telemetry_client_info, git_hub_telemetry_event, git_hub_telemetry_notification, git_hub_token_acquire_reason, git_hub_token_acquire_request, git_hub_token_acquire_result, git_inherit_trust_request, git_moved_worktree, git_move_worktree_request, git_move_worktree_result, git_named_worktree_request, git_optional_string_result, git_prepared_worktree, git_read_head_file_request, git_remote_host_detection, git_remote_repository, git_remotes_result, git_repo_identifier_info, git_repo_identifier_result, git_repos_from_remotes_request, git_repos_from_remotes_result, git_resource_worktree_request, git_root_result, git_string_result, git_working_tree_status, git_working_tree_status_request, git_worktree_request, git_worktree_summary_request, global_state_diagnostics_result, global_state_load_for_config_dir_request, global_state_load_result, global_state_write_key_request, grant_caveats, grant_effect, grant_matcher, handle_pending_tool_call_request, handle_pending_tool_call_result, history_abort_manual_compaction_result, history_cancel_background_compaction_result, history_clear_context_request, history_clear_context_result, history_compact_context_window, history_compact_request, history_compact_result, history_file_restore_skip_reason, history_get_chat_messages_request, history_get_chat_messages_result, history_import_assistant_message, history_import_attachment, history_import_attachment_type, history_import_conversation_event, history_import_conversation_request, history_import_tool_completion, history_import_tool_error, history_import_tool_invocation, history_import_tool_output, history_import_tool_request, history_import_user_message, history_list_rewind_points_result, history_preview_rewind_request, history_preview_rewind_result, history_rewind_change_type, history_rewind_file_preview, history_rewind_mode, history_rewind_outcome, history_rewind_point, history_rewind_request, history_rewind_result, history_rewind_unavailable_reason, history_set_compaction_config_request, history_skipped_file_restore, history_summarize_for_handoff_result, history_truncate_request, history_truncate_result, history_was_file_change_tracking_active_result, hmac_auth_info, hook_invoke_request, hook_invoke_response, hook_origin, hook_resource_row, hooks_discover_request, hooks_discover_result, hooks_list_resources_request, hooks_list_resources_result, hook_type, host_acp_transport_options, host_agent_registry_prepare_spawn_result, host_agent_registry_spawn_prepared, host_agent_registry_spawn_request, host_application_callbacks_register_request, host_authenticate_request, host_authentication, host_authentication_cancelled_notification, host_authentication_result, host_callback_caller, host_callback_file_sinks_result, host_callbacks_register_request, host_cancel_authentication_request, host_compute_identity_result, host_configuration, host_credential_lifecycle_action, host_credential_lifecycle_request, host_credential_lifecycle_result, host_diagnostics, host_dispose_request, host_editor_attribution_request, host_empty_result, host_environment_credentials, host_error_reporting_status, host_exited_notification, host_exit_reason, host_foreground_session_publication, host_foreground_session_request, host_foreground_session_result, host_foreground_session_update, host_git_hub_environment_options, host_json_rpc_bootstrap_options, host_list_sessions_request, host_list_sessions_result, host_local_server_configuration, host_local_server_options, host_managed_session_options, host_mcp_oauth_authorization_url_request, host_mcp_oauth_flow_status_request, host_mcp_oauth_store_request, host_mcp_oauth_store_result, host_memory_snapshot_request, host_memory_snapshot_result, host_policy_pre_check_decision, host_policy_pre_check_request, host_policy_pre_check_result, host_prepare_mcp_git_hub_auth_request, host_prepare_mcp_git_hub_auth_result, host_publish_session_request, host_publish_session_result, host_ready_request, host_register_session_request, host_release_session_retention_request, host_release_session_retention_result, host_retain_session_request, host_retain_session_result, host_session_authentication, host_session_cleanup_error, host_session_cleanup_failure, host_session_cleanup_rendering_failure, host_session_cleanup_rendering_failure_kind, host_session_cleanup_request, host_session_cleanup_result, host_session_closed_request, host_session_create_callback, host_session_create_request, host_session_create_result, host_session_released_notification, host_session_release_request, host_session_summary, host_set_foreground_session_request, host_set_session_creation_policy_request, host_start_request, host_start_result, host_telemetry_configuration, host_telemetry_options, host_transport_kind, host_transport_protocol, host_transport_request, host_transport_start_request, host_transport_start_result, host_unpublish_session_request, host_unpublish_session_result, host_unregister_session_request, host_update_controls_request, host_update_controls_result, host_validate_authentication_request, ide_connection_state, image_tool_model, image_tool_model_availability, image_tool_model_operation, image_tool_model_pricing, import_diagnostic, index_kind, index_request_outcome, index_request_params, index_request_result, installation_catalogue_identity, installation_confirmation_request, installation_confirmation_response, installation_decision, installation_review, installed_plugin, installed_plugin_info, installed_plugin_source, installed_plugin_source_git_hub, installed_plugin_source_local, installed_plugin_source_url, installed_plugin_verified_source, instruction_discovery_path, instruction_discovery_path_kind, instruction_discovery_path_list, instruction_discovery_path_location, instructions_discover_repo_sources_request, instructions_discover_request, instructions_get_discovery_paths_request, instructions_get_sources_result, instructions_init_prompt_result, instruction_source, instruction_source_location, instruction_source_type, interrupt_main_turn_request, interrupt_main_turn_result, json_schema_response_format, lifecycle_diagnostics_configuration, lifecycle_diagnostics_read_request, lifecycle_diagnostics_read_result, llm_inference_headers, llm_inference_http_request_chunk_request, llm_inference_http_request_chunk_result, llm_inference_http_request_start_request, llm_inference_http_request_start_result, llm_inference_http_request_start_transport, llm_inference_http_response_chunk_error, llm_inference_http_response_chunk_request, llm_inference_http_response_chunk_result, llm_inference_http_response_start_request, llm_inference_http_response_start_result, llm_inference_set_provider_result, local_model_auto_registration, local_model_azure_ml_identity, local_model_descriptor, local_model_disk_requirement, local_model_download_progress, local_model_gpu_requirement, local_model_limits, local_model_machine_row, local_model_machine_view, local_model_notice, local_model_operation, local_models_configure_request, local_models_event, local_models_model_id_request, local_models_model_request, local_model_source, local_models_refresh_request, local_models_setup_request, local_models_snapshot, local_model_status, local_models_view, local_models_watch_request, local_model_timeline_message, local_session_metadata_value, local_skill_definition, local_skill_definition_list, local_skill_definition_source, location_permissions_cleanup_result, logged_in_user, login_provider_kind, log_request, log_result, lsp_configuration_problem, lsp_configuration_snapshot, lsp_global_configuration_request, lsp_initialize_request, lsp_probe_exit_status, lsp_probe_request, lsp_probe_result, lsp_server_summary, lsp_set_enabled_request, lsp_warmup_error, lsp_warmup_result, managed_communication_settings, managed_communication_support, managed_extension_source, managed_fusion_tier, managed_mcp_server_config, managed_model_default_mode, managed_permission_evaluation, managed_permission_operation, managed_permission_operation_kind, managed_permissions_evaluate_request, managed_permissions_evaluate_result, managed_permission_verdict, managed_plugin_assignment, managed_plugin_retry_entry, managed_plugin_retry_status, managed_session_info, managed_setting_meta, managed_settings_apply_controls_params, managed_settings_apply_controls_result, managed_settings_bypass_disable_source, managed_settings_bypass_policy_resolution, managed_settings_channel, managed_settings_compose_layer, managed_settings_compose_request, managed_settings_compose_result, managed_settings_diagnostic, managed_settings_diagnostic_severity, managed_settings_ingest_and_retain_result, managed_settings_ingest_params, managed_settings_ingest_result, managed_settings_layer, managed_settings_load_remote_control_params, managed_settings_load_remote_control_result, managed_settings_log_level, managed_settings_log_message, managed_settings_meta, managed_settings_parse_client_value_params, managed_settings_parse_client_value_result, managed_settings_policy_helper_authority, managed_settings_policy_helper_reason, managed_settings_read_device_result, managed_settings_read_result, managed_settings_resolve_bypass_disable_transition_params, managed_settings_resolve_bypass_disable_transition_result, managed_settings_resolved_data, managed_settings_resolve_device_force_login_orgs_gate_params, managed_settings_resolve_effective_value_params, managed_settings_resolve_effective_value_result, managed_settings_resolve_request, managed_settings_resolve_result, managed_settings_resolve_startup_policy_params, managed_settings_resolve_startup_policy_result, managed_settings_retain_policy_params, managed_settings_schema_result, managed_settings_server_policy_cache_mode, managed_settings_server_policy_resolution, managed_settings_validate_request, managed_settings_validate_result, managed_settings_values, marketplace_add_result, marketplace_browse_result, marketplace_info, marketplace_list_result, marketplace_migration_result, marketplace_migration_status, marketplace_plugin_info, marketplace_refresh_entry, marketplace_refresh_result, marketplace_remove_result, mcp_additional_config_source, mcp_allowed_server, mcp_apply_install_request, mcp_apply_uninstall_request, mcp_apps_call_tool_request, mcp_apps_diagnose_capability, mcp_apps_diagnose_request, mcp_apps_diagnose_result, mcp_apps_diagnose_server, mcp_apps_host_context, mcp_apps_host_context_details, mcp_apps_host_context_details_available_display_mode, mcp_apps_host_context_details_display_mode, mcp_apps_host_context_details_platform, mcp_apps_host_context_details_theme, mcp_apps_list_tools_request, mcp_apps_list_tools_result, mcp_apps_read_resource_request, mcp_apps_read_resource_result, mcp_apps_resource_content, mcp_apps_set_host_context_details, mcp_apps_set_host_context_details_available_display_mode, mcp_apps_set_host_context_details_display_mode, mcp_apps_set_host_context_details_platform, mcp_apps_set_host_context_details_theme, mcp_apps_set_host_context_request, mcp_call_tool_request, mcp_call_tool_result, mcp_cancel_sampling_execution_params, mcp_cancel_sampling_execution_result, mcp_computer_use_apply_configuration_request, mcp_computer_use_apply_configuration_result, mcp_config_add_request, mcp_config_compose_additional_request, mcp_config_compose_additional_result, mcp_config_disable_request, mcp_config_enable_request, mcp_config_file, mcp_config_files_request, mcp_config_files_result, mcp_config_for_config_dir_request, mcp_config_list, mcp_config_list_request, mcp_config_merge_sources_request, mcp_config_merge_sources_result, mcp_config_read_request, mcp_config_read_result, mcp_config_read_view, mcp_config_remove_request, mcp_config_source_diagnostic, mcp_config_state, mcp_config_update_request, mcp_configured_server, mcp_configured_server_list, mcp_configured_server_state, mcp_configure_git_hub_request, mcp_configure_git_hub_result, mcp_config_user_server_names_result, mcp_config_write_request, mcp_diagnostic_details, mcp_diagnostic_direction, mcp_diagnostic_kind, mcp_diagnostic_source_configuration, mcp_disable_request, mcp_discover_plugin_servers_request, mcp_discover_request, mcp_discover_result, mcp_discovery_diagnostic, mcp_discovery_memory_config, mcp_discovery_options, mcp_discovery_server_config, mcp_elicitation_form_mode, mcp_enable_request, mcp_execute_sampling_params, mcp_execute_sampling_request, mcp_execute_sampling_result, mcp_external_client_exchange_request, mcp_external_client_request, mcp_external_client_result, mcp_external_client_snapshot, mcp_failed_server, mcp_filtered_server, mcp_get_config_state_request, mcp_git_hub_auth_prepare_request, mcp_git_hub_auth_prepare_result, mcp_git_hub_invocation_tool_options, mcp_git_hub_resolve_invocation_request, mcp_git_hub_resolve_invocation_result, mcp_git_hub_workspace, mcp_headers_handle_pending_headers_refresh_request, mcp_headers_handle_pending_headers_refresh_request_request, mcp_headers_handle_pending_headers_refresh_request_result, mcp_host_state, mcp_ide_client_callback, mcp_ide_client_callback_result, mcp_ide_client_operation, mcp_ide_client_request, mcp_ide_client_result, mcp_ide_client_snapshot, mcp_ide_config, mcp_installation_failure_reason, mcp_installation_input, mcp_installation_management_outcome, mcp_installation_management_result, mcp_installation_operation_request, mcp_installation_operation_status, mcp_installation_outcome, mcp_installation_remote_configuration, mcp_installation_result, mcp_installation_review, mcp_installation_secret, mcp_installation_secret_storage, mcp_installations_request, mcp_installation_state, mcp_installation_summary, mcp_install_plan, mcp_invocation_audience, mcp_is_server_running_request, mcp_is_server_running_result, mcp_list_builtin_server_names_result, mcp_list_tools_request, mcp_list_tools_result, mcp_oauth_authenticate_request, mcp_oauth_authenticate_result, mcp_oauth_authentication_state_changed_request, mcp_oauth_authorization_url_callback, mcp_oauth_cancel_login_request, mcp_oauth_cancel_login_result, mcp_oauth_check_dcr_support_request, mcp_oauth_check_dcr_support_result, mcp_oauth_complete_request, mcp_oauth_dispose_store_request, mcp_oauth_fetch_protected_resource_metadata_request, mcp_oauth_fetch_protected_resource_metadata_result, mcp_oauth_flow_identity_request, mcp_oauth_flow_static_client_config, mcp_oauth_flow_status_callback, mcp_oauth_flow_store, mcp_oauth_handle_pending_request, mcp_oauth_handle_pending_result, mcp_oauth_is_microsoft_authorization_server_request, mcp_oauth_is_microsoft_authorization_server_result, mcp_oauth_login_grant_type, mcp_oauth_login_request, mcp_oauth_login_result, mcp_oauth_pending_request_response, mcp_oauth_prepare_login_request, mcp_oauth_prepare_login_result, mcp_oauth_probe_needs_auth_reason, mcp_oauth_probe_request, mcp_oauth_probe_result, mcp_oauth_respond_request, mcp_oauth_respond_result, mcp_oauth_save_static_client_secret_request, mcp_oauth_static_client_config, mcp_oauth_static_client_config_request, mcp_oauth_static_client_config_result, mcp_oauth_stored_grant_request, mcp_oauth_store_key_request, mcp_oauth_test_connection_request, mcp_oauth_test_connection_result, mcp_oauth_test_connection_transport, mcp_owned_oauth_login_status, mcp_plan_configuration_change, mcp_plan_configuration_operation, mcp_plan_enum_value_type, mcp_plan_install_planned, mcp_plan_install_request, mcp_plan_install_result, mcp_plan_install_source, mcp_plan_install_source_candidate, mcp_plan_install_source_candidate_kind, mcp_plan_install_source_card, mcp_plan_install_source_card_kind, mcp_plan_package_install_method, mcp_plan_package_transport, mcp_plan_policy_decision, mcp_plan_policy_result, mcp_plan_policy_source, mcp_plan_provenance, mcp_plan_remote_install_method, mcp_plan_remote_transport, mcp_plan_required_value, mcp_plan_required_value_enum, mcp_plan_required_value_enum_kind, mcp_plan_required_value_scalar, mcp_plan_required_value_scalar_kind, mcp_plan_resource_identity, mcp_plan_scalar_value_type, mcp_plan_scope, mcp_plan_secret_placeholder, mcp_plan_secret_reference, mcp_plan_target, mcp_plan_transport_choice, mcp_plan_transport_choice_package, mcp_plan_transport_choice_remote, mcp_plan_uninstall_request, mcp_plan_value_category, mcp_prepared_install, mcp_prepare_install_request, mcp_prompt, mcp_prompt_argument, mcp_prompt_icon, mcp_prompt_message, mcp_prompt_role, mcp_prompts_get_request, mcp_prompts_get_result, mcp_prompts_list_request, mcp_prompts_list_result, mcp_register_external_client_request, mcp_registry_cancel_request, mcp_registry_cancel_result, mcp_registry_filter_config_request, mcp_registry_filter_config_result, mcp_registry_policy, mcp_registry_policy_filter_kind, mcp_registry_policy_log, mcp_registry_policy_log_level, mcp_registry_request_id_result, mcp_registry_resolve_policy_request, mcp_registry_resolve_policy_result, mcp_registry_search_request, mcp_registry_search_result, mcp_release_session_disable_request, mcp_reload_config, mcp_reload_with_config_request, mcp_remove_git_hub_result, mcp_resolve_git_hub_config_request, mcp_resolve_git_hub_config_result, mcp_resource, mcp_resource_annotations, mcp_resource_content, mcp_resource_icon, mcp_resources_list_request, mcp_resources_list_result, mcp_resources_list_templates_request, mcp_resources_list_templates_result, mcp_resources_read_request, mcp_resources_read_result, mcp_resource_template, mcp_restart_server_request, mcp_safe_for_telemetry, mcp_safe_for_telemetry_fields, mcp_sampling_execution_action, mcp_sampling_execution_result, mcp_secret_delete_request, mcp_secret_delete_server_request, mcp_secret_save_request, mcp_secret_save_result, mcp_serializable_server_config, mcp_server, mcp_server_auth_config, mcp_server_auth_config_redirect_port, mcp_server_card_embedded, mcp_server_card_embedded_kind, mcp_server_card_media_type, mcp_server_card_reference, mcp_server_card_url, mcp_server_card_url_kind, mcp_server_config, mcp_server_config_defer_tools, mcp_server_config_http, mcp_server_config_http_oauth_grant_type, mcp_server_config_http_type, mcp_server_config_local, mcp_server_config_local_type, mcp_server_config_memory, mcp_server_config_memory_type, mcp_server_config_stdio, mcp_server_config_stdio_type, mcp_server_failure_info, mcp_server_list, mcp_server_needs_auth_info, mcp_server_ownership, mcp_servers_config, mcp_server_tool_token_breakdown, mcp_set_env_value_mode_details, mcp_set_env_value_mode_params, mcp_set_env_value_mode_result, mcp_should_exclude_git_hub_tools_request, mcp_should_exclude_git_hub_tools_result, mcp_source_file, mcp_source_plugin, mcp_source_ref, mcp_start_server_config, mcp_start_server_request, mcp_start_servers_result, mcp_stop_plugin_servers_request, mcp_stop_plugin_servers_result, mcp_stop_server_request, mcp_task_metadata, mcp_tool_annotations, mcp_tool_icon, mcp_tool_icon_theme, mcp_tool_result, mcp_tools, mcp_tool_token_breakdown_result, mcp_tool_token_count, mcp_tool_ui, mcp_tool_ui_visibility, mcp_uninstall_plan, mcp_unregister_external_client_request, memories_import_semantic_request, memories_import_semantic_result, memory_configuration, memory_import_counts, memory_import_item_result, memory_import_record_request, memory_import_record_result, memory_import_request, memory_import_result, memory_import_scope, memory_import_status, memory_mode, memory_store_request, metadata_context_attribution_result, metadata_context_heaviest_messages_request, metadata_context_heaviest_messages_result, metadata_context_info_request, metadata_context_info_result, metadata_get_working_directory_context_request, metadata_get_working_directory_context_result, metadata_is_processing_result, metadata_recompute_context_tokens_request, metadata_recompute_context_tokens_result, metadata_record_context_change_request, metadata_record_context_change_result, metadata_set_working_directory_request, metadata_set_working_directory_result, metadata_snapshot_current_mode, metadata_snapshot_remote_metadata, metadata_snapshot_remote_metadata_repository, metadata_snapshot_remote_metadata_task_type, metadata_update_client_metadata_request, model, model_apply_requested_session_limits_request, model_apply_requested_session_limits_result, model_apply_startup_overlay_request, model_artifact_details, model_billing, model_billing_promo, model_billing_token_prices, model_billing_token_prices_long_context, model_capabilities, model_capabilities_limits, model_capabilities_limits_vision, model_capabilities_override, model_capabilities_override_limits, model_capabilities_override_limits_vision, model_capabilities_override_supports, model_capabilities_supports, model_clear_startup_seed_request, model_clear_startup_seed_result, model_context_tier_option, model_custom_model, model_default_resolution_billing, model_default_resolution_catalog_entry, model_default_resolution_custom_model, model_default_resolution_issue, model_default_resolution_policy, model_describe_client_catalog_request, model_describe_client_catalog_result, model_generate_branch_slug_request, model_generate_branch_slug_result, model_get_complementary_critic_result, model_get_reasoning_summaries_request, model_get_reasoning_summaries_result, model_get_repository_policy_request, model_get_repository_policy_result, model_list, model_list_request, model_load_authorization_error, model_load_error_details, model_load_error_request, model_message, model_picker_category, model_picker_persistence_request, model_picker_price_category, model_picker_settings_context, model_policy, model_policy_state, model_provider_adapter_catalog, model_provider_adapter_descriptor, model_provider_adapter_operation_descriptor, model_provider_attribution, model_provider_automatic_discovery_mode, model_provider_automatic_discovery_policy, model_provider_availability_request, model_provider_availability_result, model_provider_configuration_disposition, model_provider_configuration_plan, model_provider_descriptor, model_provider_discovered_models_result, model_provider_discover_request, model_provider_discover_result, model_provider_discovery_network_scope, model_provider_get_status_request, model_provider_instance, model_provider_instance_reference, model_provider_models_list_request, model_provider_operation_outcome, model_provider_operation_outcome_code, model_provider_prepare_configuration_request, model_provider_provenance, model_provider_provenance_source, model_provider_save_configuration_request, model_provider_status, model_provider_warning, model_refine_prompt_request, model_resolve_default_request, model_resolve_default_result, model_selection_policy, model_selection_policy_entry, model_set_allowed_models_request, model_set_allowed_models_result, model_set_reasoning_effort_request, model_set_reasoning_effort_result, model_set_service_tier_request, model_set_service_tier_result, models_list_request, models_list_token_price_units_request, models_resolve_startup_configuration_request, models_resolve_startup_configuration_result, model_startup_admission_request, model_startup_admission_result, model_switch_auto_tier_request, model_switch_auto_tier_result, model_switch_auto_tier_status, model_switch_confirmation, model_switch_fusion_tier_request, model_switch_to_request, model_switch_to_result, model_token_price_unit, model_token_price_unit_list, model_warning_text, mode_set_request, mode_set_result, move_mcp_loading_to_background_result, named_provider_config, name_generate_request, name_get_result, name_set_auto_request, name_set_auto_result, name_set_request, network_authenticate_basic_options, network_authenticate_basic_request, network_authenticate_basic_result, network_authenticate_negotiate_options, network_authenticate_negotiate_request, network_authenticate_negotiate_result, network_resolve_proxy_options, network_resolve_proxy_request, network_resolve_proxy_result, network_scope, network_set_provider_request, next_action_interaction_action, next_action_prediction_options, next_action_prediction_report_interaction_request, next_action_prediction_report_sessions_request, next_action_prediction_update_input_request, next_action_reported_session, next_action_reported_turn, open_canvas_instance, options_update_additional_content_exclusion_policy, options_update_additional_content_exclusion_policy_rule, options_update_additional_content_exclusion_policy_rule_source, options_update_additional_content_exclusion_policy_scope, options_update_context_tier, options_update_env_value_mode, options_update_reasoning_summary, options_update_tool_filter_precedence, parsed_agent_markdown, pending_external_tool_request, pending_external_tool_request_list, pending_permission_request, pending_permission_request_list, permission_decision, permission_decision_approved, permission_decision_approved_for_location, permission_decision_approved_for_session, permission_decision_approve_for_location, permission_decision_approve_for_location_approval, permission_decision_approve_for_location_approval_commands, permission_decision_approve_for_location_approval_custom_tool, permission_decision_approve_for_location_approval_extension_env_access, permission_decision_approve_for_location_approval_extension_launch, permission_decision_approve_for_location_approval_extension_management, permission_decision_approve_for_location_approval_extension_permission_access, permission_decision_approve_for_location_approval_mcp, permission_decision_approve_for_location_approval_mcp_sampling, permission_decision_approve_for_location_approval_memory, permission_decision_approve_for_location_approval_read, permission_decision_approve_for_location_approval_workflow, permission_decision_approve_for_location_approval_write, permission_decision_approve_for_session, permission_decision_approve_for_session_approval, permission_decision_approve_for_session_approval_commands, permission_decision_approve_for_session_approval_custom_tool, permission_decision_approve_for_session_approval_extension_env_access, permission_decision_approve_for_session_approval_extension_launch, permission_decision_approve_for_session_approval_extension_management, permission_decision_approve_for_session_approval_extension_permission_access, permission_decision_approve_for_session_approval_mcp, permission_decision_approve_for_session_approval_mcp_sampling, permission_decision_approve_for_session_approval_memory, permission_decision_approve_for_session_approval_read, permission_decision_approve_for_session_approval_workflow, permission_decision_approve_for_session_approval_write, permission_decision_approve_once, permission_decision_approve_permanently, permission_decision_approve_read_only_for_session, permission_decision_cancelled, permission_decision_context, permission_decision_denied_by_content_exclusion_policy, permission_decision_denied_by_permission_request_hook, permission_decision_denied_by_rules, permission_decision_denied_interactively_by_user, permission_decision_denied_no_approval_rule_and_could_not_request_from_user, permission_decision_outcome, permission_decision_reject, permission_decision_request, permission_decision_surface, permission_decision_user_not_available, permission_location_add_tool_approval_params, permission_location_apply_params, permission_location_apply_result, permission_location_check_sampling_approval_params, permission_location_resolve_params, permission_location_resolve_result, permission_location_type, permission_mode_source, permission_paths_add_params, permission_paths_allowed_check_params, permission_paths_allowed_check_result, permission_paths_config, permission_paths_list, permission_paths_update_primary_params, permission_paths_workspace_check_params, permission_paths_workspace_check_result, permission_pending_prompt_shown_notification, permission_prompt_shown_notification, permission_request_result, permission_response_capability, permission_rules_set, permissions_additional_directories_list_result, permissions_allow_all_baseline, permissions_capabilities, permissions_check_sampling_approval_request, permissions_check_sampling_approval_result, permissions_clear_resume_escalation_request, permissions_clear_resume_escalation_result, permissions_configure_additional_content_exclusion_policy, permissions_configure_additional_content_exclusion_policy_rule, permissions_configure_additional_content_exclusion_policy_rule_source, permissions_configure_additional_content_exclusion_policy_scope, permissions_configure_assisted_approval_context, permissions_configure_host_policy_pre_check, permissions_configure_params, permissions_configure_result, permissions_evaluate_managed_denial_request, permissions_evaluate_managed_denial_result, permissions_evaluate_managed_policy_params, permissions_evaluate_managed_policy_result, permissions_extension_approval, permissions_extension_approvals_grant_request, permissions_extension_approvals_grant_result, permissions_extension_approvals_list_request, permissions_extension_approvals_list_result, permissions_extension_approvals_revoke_request, permissions_extension_approvals_revoke_result, permissions_folder_trust_add_trusted_result, permissions_get_allow_all_result, permissions_get_mode_request, permissions_get_mode_result, permissions_locations_add_tool_approval_details, permissions_locations_add_tool_approval_details_commands, permissions_locations_add_tool_approval_details_custom_tool, permissions_locations_add_tool_approval_details_extension_env_access, permissions_locations_add_tool_approval_details_extension_launch, permissions_locations_add_tool_approval_details_extension_management, permissions_locations_add_tool_approval_details_extension_permission_access, permissions_locations_add_tool_approval_details_mcp, permissions_locations_add_tool_approval_details_mcp_sampling, permissions_locations_add_tool_approval_details_memory, permissions_locations_add_tool_approval_details_read, permissions_locations_add_tool_approval_details_workflow, permissions_locations_add_tool_approval_details_write, permissions_locations_add_tool_approval_result, permissions_managed_review_required_request, permissions_modify_rules_params, permissions_modify_rules_result, permissions_modify_rules_scope, permissions_notify_prompt_shown_result, permissions_paths_add_result, permissions_paths_list_request, permissions_paths_update_primary_result, permissions_pending_requests_request, permissions_record_pre_service_decision_request, permissions_reset_session_approvals_request, permissions_reset_session_approvals_result, permissions_set_approve_all_request, permissions_set_approve_all_result, permissions_set_approve_all_source, permissions_set_mode_request, permissions_set_mode_result, permissions_set_required_request, permissions_set_required_result, permissions_set_runtime_owned_custom_tools_request, permissions_urls_set_unrestricted_mode_result, permission_urls_config, permission_urls_set_unrestricted_mode_params, persistence_barrier_request, persistence_write_raw_json_locked_request, persistence_write_raw_json_locked_result, ping_request, ping_result, plan_read_result, plan_read_sql_todos_result, plan_read_sql_todos_with_dependencies_result, plan_sql_todo_dependency, plan_sql_todos_row, plan_update_request, plugin, plugin_activation_status, plugin_apply_install_request, plugin_builtin_discover_request, plugin_builtin_discover_result, plugin_check_update_request, plugin_directory_metadata, plugin_inspect_inventory_request, plugin_installation_failure_reason, plugin_installation_file_review, plugin_installation_location, plugin_installation_management_outcome, plugin_installation_management_result, plugin_installation_mcp_server_review, plugin_installation_mcp_transport, plugin_installation_outcome, plugin_installation_result, plugin_installation_review, plugin_installation_source, plugin_installation_summary, plugin_install_plan, plugin_install_result, plugin_install_staging_mode, plugin_invocation_inventory_entry, plugin_invocation_inventory_result, plugin_list, plugin_list_result, plugin_marketplace_check_update_request, plugin_marketplace_live_state, plugin_marketplace_search_entry, plugin_marketplace_search_error, plugin_marketplace_search_request, plugin_marketplace_search_result, plugin_plan_install_request, plugin_policy_diagnostic, plugin_policy_resolve_invocation_request, plugin_policy_resolve_invocation_result, plugins_activate_request, plugins_activate_result, plugins_builtin_resolve_activation_request, plugins_builtin_resolve_activation_result, plugins_builtin_set_request, plugins_disable_request, plugins_enable_request, plugins_install_request, plugins_invocation_request, plugins_list_request, plugins_marketplaces_add_request, plugins_marketplaces_browse_request, plugins_marketplaces_refresh_request, plugins_marketplaces_remove_request, plugin_sources_resolve_request, plugin_sources_resolve_result, plugins_reload_request, plugins_resolve_activation_result, plugins_scan_directories_request, plugins_scan_directories_result, plugins_uninstall_request, plugins_update_request, plugin_update_all_entry, plugin_update_all_result, plugin_update_check_result, plugin_update_result, pr_auto_goal, pr_auto_start_request, pr_auto_state, pr_auto_status_result, pr_auto_stop_request, pr_auto_stop_result, pr_auto_transport_mode, process_login_account, process_login_context, process_login_persistence, process_login_policy_context, protocol_append_mode, protocol_customize_mode, protocol_external_tool_bound_target, protocol_external_tool_defer, protocol_external_tool_definition, protocol_external_tool_exposure, protocol_external_tool_namespace, protocol_external_tool_target_arguments, protocol_external_tool_target_binding, protocol_image_generation_options, protocol_marker_section_override, protocol_programmatic_tool_calling_options, protocol_replace_mode, protocol_section_override, protocol_static_section_action, protocol_static_section_override, protocol_status_response, protocol_system_message_append_config, protocol_system_message_config, protocol_system_message_customize_config, protocol_system_message_replace_config, provider_add_request, provider_add_result, provider_config_azure, provider_config_model_provider, provider_config_transport, provider_config_type, provider_config_wire_api, provider_endpoint, provider_endpoint_transport, provider_endpoint_type, provider_endpoint_wire_api, provider_get_endpoint_request, provider_model_config, provider_monthly_usage, provider_monthly_usage_scope, provider_monthly_usage_state, provider_quota_access_state, provider_quota_budget_metadata, provider_quota_capacity_state, provider_quota_observation_kind, provider_quota_quantity_kind, provider_quota_state, provider_quota_unit, provider_session_token, provider_status, provider_sync_request, provider_sync_result, provider_token_acquire_request, provider_token_acquire_result, provider_update_model_request, provider_update_provider_request, provider_withdraw_request, provider_withdraw_result, pull_request_target, push_attachment, push_attachment_blob, push_attachment_directory, push_attachment_file, push_attachment_file_line_range, push_attachment_git_hub_actions_job, push_attachment_git_hub_commit, push_attachment_git_hub_file, push_attachment_git_hub_file_diff, push_attachment_git_hub_file_diff_side, push_attachment_git_hub_reference, push_attachment_git_hub_reference_type, push_attachment_git_hub_release, push_attachment_git_hub_repository, push_attachment_git_hub_snippet, push_attachment_git_hub_tree_comparison, push_attachment_git_hub_tree_comparison_side, push_attachment_git_hub_url, push_attachment_selection, push_attachment_selection_details, push_attachment_selection_details_end, push_attachment_selection_details_start, push_git_hub_repo_ref, queue_append_steering_request, queue_begin_deferred_idle_drain_request, queue_begin_deferred_idle_drain_result, queue_consume_system_notifications_request, queued_command_handled, queued_command_not_handled, queued_command_result, queued_command_wait_requirement, queue_defer_session_idle_request, queue_duplicate_at_request, queue_duplicate_at_result, queue_enqueue_resume_pending_result, queue_finish_deferred_idle_drain_request, queue_finish_deferred_idle_drain_result, queue_has_pending_result, queue_insert_at_request, queue_insert_at_result, queue_insert_message, queue_move_item_request, queue_move_item_result, queue_pending_items, queue_pending_items_kind, queue_pending_items_result, queue_remove_at_request, queue_remove_at_result, queue_remove_most_recent_result, queue_send_now_request, queue_send_now_result, queue_set_drain_paused_request, queue_snapshot_result, queue_update_text_request, queue_update_text_result, queue_withdraw_message_request, queue_withdraw_message_result, quota, quota_cache_policy, register_event_interest_params, register_event_interest_result, release_event_interest_params, remote_attach_mission_control_request, remote_attach_mission_control_result, remote_check_send_admission_request, remote_control_config, remote_control_config_existing_mc_session, remote_control_status, remote_control_status_active, remote_control_status_connecting, remote_control_status_error, remote_control_status_off, remote_control_status_result, remote_control_stop_result, remote_control_transfer_result, remote_enable_request, remote_enable_result, remote_get_frontend_url_request, remote_get_frontend_url_result, remote_host_authenticate_resources_request, remote_host_authenticate_resources_result, remote_host_command, remote_host_command_request, remote_host_command_result, remote_host_create_request, remote_host_create_result, remote_host_create_session_request, remote_host_create_session_result, remote_host_empty_result, remote_host_pending_message_kind, remote_host_request, remote_host_resource_authentication, remote_host_session_changed, remote_host_session_request, remote_host_state_changed, remote_host_state_result, remote_host_transport, remote_notify_steerable_changed_request, remote_notify_steerable_changed_result, remote_session_connection_result, remote_session_host_status, remote_session_metadata_repository, remote_session_metadata_task_type, remote_session_metadata_value, remote_session_mode, remote_session_page_entry, remote_session_page_failure, remote_session_repository, remote_wait_for_start_request, remote_wait_for_start_result, repo_settings_edit_request, repo_settings_edit_scope, repo_settings_read_raw_request, repo_settings_read_raw_result, repo_settings_write_all_request, repo_settings_write_key_request, repository_allowed_model_policy, repository_disabled_key, repository_disabled_names_request, repository_disabled_names_result, repository_target, research_list_reports_result, research_stored_report, response_format, runtime_command_catalog_request, runtime_host_configuration, runtime_host_exp_audience, runtime_open_browser_request, sandbox_apply_defaults_request, sandbox_authored_filesystem, sandbox_authored_filesystem_platform, sandbox_authored_filesystem_platforms, sandbox_check_enforcement_command_result, sandbox_check_platform_support_result, sandbox_check_windows_host_loopback_support_result, sandbox_config, sandbox_config_auth, sandbox_configs_equal_params, sandbox_configs_equal_result, sandbox_config_source, sandbox_config_user_policy, sandbox_config_user_policy_filesystem, sandbox_config_user_policy_filesystem_platform, sandbox_config_user_policy_filesystem_platforms, sandbox_config_user_policy_network, sandbox_config_user_policy_network_proxy, sandbox_config_user_policy_seatbelt, sandbox_consume_onboarding_result, sandbox_credentials_config, sandbox_credential_suggestion, sandbox_credential_suggestions_result, sandbox_disable_for_session_request, sandbox_disable_for_session_result, sandbox_docs_url_result, sandbox_effective_for_optional_params, sandbox_effective_for_optional_result, sandbox_enforcement_command_allowed_params, sandbox_enforcement_status, sandbox_execution_target, sandbox_filter_picker_candidates_params, sandbox_filter_picker_candidates_result, sandbox_fix_command, sandbox_get_remote_mcp_egress_request, sandbox_get_remote_mcp_egress_result, sandbox_get_temporary_directory_result, sandbox_get_unsupported_message_result, sandbox_get_unsupported_setting_disabled_notice_result, sandbox_grant_path_for_request_request, sandbox_grant_path_for_request_result, sandbox_host_capability, sandbox_host_capability_name, sandbox_host_support, sandbox_input_kind, sandbox_install_plan, sandbox_invoke_owned_request, sandbox_invoke_owned_result, sandbox_learning_mode_start_params, sandbox_learning_mode_start_result, sandbox_masked_env_var, sandbox_normalize_input_params, sandbox_normalize_input_result, sandbox_owned_operation, sandbox_path_branch, sandbox_path_grant_warning_params, sandbox_path_grant_warning_result, sandbox_path_list_edit, sandbox_path_list_key, sandbox_picker_candidate, sandbox_policy_presentation_params, sandbox_policy_presentation_result, sandbox_prepare_picker_policy_params, sandbox_prepare_picker_policy_result, sandbox_proxy_ca_check_installation_support_result, sandbox_proxy_ca_check_relevance_result, sandbox_proxy_ca_create_result, sandbox_proxy_ca_get_declined_result, sandbox_proxy_ca_profile_request, sandbox_proxy_ca_request, sandbox_proxy_ca_rotate_if_untrusted_result, sandbox_proxy_ca_state, sandbox_proxy_ca_status, sandbox_proxy_ca_trust_certificate_request, sandbox_proxy_secret_get_result, sandbox_proxy_secret_location, sandbox_proxy_secret_save_request, sandbox_proxy_secret_save_result, sandbox_requirement, sandbox_requirement_fix, sandbox_requirement_kind, sandbox_requirements_report, sandbox_requirement_status, sandbox_requirements_verification, sandbox_reset_session_choices_request, sandbox_resolve_floored_config_params, sandbox_resolve_floored_config_result, sandbox_session_change, sandbox_session_choice, sandbox_session_state, sandbox_settings_apply_defaults_result, sandbox_settings_get_path_result, sandbox_settings_load_request, sandbox_settings_load_result, sandbox_settings_persist_path_grant_request, sandbox_settings_update_request, sandbox_transport_owner, sandbox_unsupported_startup_notice_params, sandbox_unsupported_startup_notice_result, sandbox_verification_check, saved_provider_configuration_add_model_request, saved_provider_configuration_add_model_result, saved_provider_configuration_provider, saved_provider_configuration_provider_input, saved_provider_configuration_read_result, saved_provider_configuration_remove_model_request, saved_provider_configuration_remove_model_result, saved_provider_configuration_type, saved_provider_configuration_update_model_request, saved_provider_configuration_update_model_result, saved_provider_configuration_update_provider_request, saved_provider_configuration_update_provider_result, saved_provider_credential_status, schedule_add_at_request, schedule_add_cron_request, schedule_add_request, schedule_add_result, schedule_add_self_paced_request, schedule_entry, schedule_has_self_paced_result, schedule_list, schedule_rearm_self_paced_request, schedule_stop_request, schedule_stop_result, secret_filter_format, secrets_add_filter_values_request, secrets_add_filter_values_result, secrets_filter_request, secrets_filter_result, secrets_remove_filter_values_request, secrets_remove_filter_values_result, semantic_import_diagnostic, semantic_memory_conflict_policy, semantic_memory_import_counts, semantic_memory_import_item_result, semantic_memory_import_item_status, semantic_session_import_counts, send_agent_mode, send_and_wait_result, send_attachments_to_message_params, send_message_item, send_message_lifetime, send_message_position, send_message_role, send_messages_request, send_messages_result, send_mode, send_request, send_result, send_system_notification_request, server_agent_list, server_instruction_source_list, server_skill, server_skill_list, session_account_get_quota_request, session_activity, session_agent_list_request, session_auth_apply_selection_request, session_auth_apply_selection_result, session_auth_login_request, session_auth_logout_user_request, session_auth_state, session_auth_state_request, session_auth_status, session_auth_switch_request, session_bulk_delete_result, session_cancel_all_background_agents_result, session_capability, session_commands_list_request, session_completion_item, session_connected_ide_info, session_connectors_git_hub_cli_authorization_complete_result, session_context, session_context_host_type, session_dynamic_context_config, session_dynamic_context_get_config_response, session_dynamic_context_set_config_request, session_enrich_metadata_result, session_entitlements, session_event_log_publish_request, session_event_log_publish_result, session_event_publish_request, session_event_publish_result, session_extensions_configure_host_request, session_extensions_get_host_state_result, session_extensions_inspect_service_result, session_extensions_set_management_tools_enabled_request, session_extensions_set_management_tools_enabled_result, session_feature_flag_configuration, session_feature_flags_configure_request, session_feature_flags_configure_result, session_feature_flags_mode, session_feature_flags_read_request, session_feature_flags_read_result, session_feature_flags_update_request, session_feature_flags_update_result, session_fs_append_file_request, session_fs_error, session_fs_error_code, session_fs_exists_request, session_fs_exists_result, session_fs_mkdir_request, session_fs_readdir_request, session_fs_readdir_result, session_fs_readdir_with_types_entry, session_fs_readdir_with_types_entry_type, session_fs_readdir_with_types_request, session_fs_readdir_with_types_result, session_fs_read_file_bytes_request, session_fs_read_file_bytes_result, session_fs_read_file_range_request, session_fs_read_file_range_result, session_fs_read_file_request, session_fs_read_file_result, session_fs_rename_request, session_fs_rm_request, session_fs_set_provider_capabilities, session_fs_set_provider_conventions, session_fs_set_provider_request, session_fs_set_provider_result, session_fs_sqlite_exists_request, session_fs_sqlite_exists_result, session_fs_sqlite_query_request, session_fs_sqlite_query_result, session_fs_sqlite_query_type, session_fs_sqlite_transaction_error, session_fs_sqlite_transaction_error_class, session_fs_sqlite_transaction_request, session_fs_sqlite_transaction_result, session_fs_sqlite_transaction_statement, session_fs_stat_request, session_fs_stat_result, session_fs_write_file_bytes_request, session_fs_write_file_request, session_git_hub_auth_apply_selection_request, session_git_hub_auth_apply_selection_result, session_git_hub_auth_get_all_auth_available_result, session_git_hub_auth_logout_user_result, session_git_hub_auth_refresh_copilot_user_request, session_git_hub_auth_refresh_copilot_user_result, session_git_hub_auth_resolve_current_state_request, session_git_hub_auth_wait_for_staff_mode_activation_result, session_handoff_confirmation_request, session_handoff_confirmation_response, session_handoff_progress_notification, session_history_compact_request, session_history_import_conversation_request, session_host_get_callback_file_sinks_result, session_host_update_controls_request, session_host_update_controls_result, session_import_counts, session_import_request, session_import_result, session_index_request_request, session_index_request_result, session_installed_plugin, session_installed_plugin_source, session_installed_plugin_source_git_hub, session_installed_plugin_source_local, session_installed_plugin_source_url, session_lifecycle_mode, session_limit_prediction_baseline_data, session_limit_prediction_client_type, session_limit_prediction_details, session_limit_prediction_predict_request, session_limit_prediction_request, session_limit_prediction_result, session_limit_prediction_source, session_limit_prediction_tier, session_limit_prediction_tier_option, session_limit_prediction_unavailable_reason, session_list, session_list_entry, session_list_filter, session_load_deferred_repo_hooks_result, session_loaded_skill_snapshot_entry, session_log_level, session_lsp_diagnose_request, session_lsp_diagnose_result, session_lsp_list_result, session_lsp_set_request, session_lsp_start_result, session_managed_bypass_permissions_mode, session_managed_permissions, session_managed_sandbox, session_managed_sandbox_permissions, session_managed_settings, session_management_close_request, session_management_close_result, session_management_configure_request, session_management_create_host_request, session_management_create_request, session_management_create_result, session_management_list_request, session_management_list_result, session_management_message_request, session_management_message_result, session_management_policy, session_management_scope, session_management_tool_overrides, session_mcp_apps_call_tool_result, session_mcp_call_tool_request, session_mcp_external_client_exchange_request, session_mcp_external_client_exchange_result, session_mcp_ide_state_result, session_mcp_inspect_configuration_request, session_mcp_oauth_authenticate_request, session_mcp_oauth_authenticate_result, session_mcp_oauth_cancel_flow_request, session_mcp_oauth_cancel_login_request, session_mcp_oauth_cancel_login_result, session_mcp_oauth_dispose_store_request, session_mcp_oauth_has_valid_tokens_request, session_mcp_oauth_has_valid_tokens_result, session_mcp_oauth_prepare_flow_request, session_mcp_oauth_prepare_login_request, session_mcp_oauth_prepare_login_result, session_mcp_oauth_save_static_client_secret_request, session_mcp_oauth_store_key_request, session_mcp_oauth_store_key_result, session_mcp_oauth_test_connection_request, session_mcp_oauth_test_connection_result, session_mcp_oauth_try_refresh_tokens_request, session_mcp_oauth_try_refresh_tokens_result, session_mcp_set_connected_ide_info_params, session_mcp_source_ide_client_request, session_mcp_source_ide_client_result, session_mcp_stop_plugin_servers_request, session_mcp_stop_plugin_servers_result, session_memory_import_record_request, session_memory_import_record_result, session_metadata_get_working_directory_context_request, session_metadata_get_working_directory_context_result, session_metadata_snapshot, session_mode, session_model_apply_requested_session_limits_request, session_model_apply_requested_session_limits_result, session_model_clear_startup_seed_request, session_model_clear_startup_seed_result, session_model_describe_client_catalog_request, session_model_describe_client_catalog_result, session_model_describe_load_error_request, session_model_describe_load_error_result, session_model_generate_branch_slug_request, session_model_generate_branch_slug_result, session_model_get_complementary_critic_result, session_model_get_repository_policy_request, session_model_get_repository_policy_result, session_model_get_selection_policy_result, session_model_list, session_model_list_request, session_model_price_category, session_model_refine_prompt_request, session_model_refine_prompt_result, session_model_resolve_default_request, session_model_resolve_default_result, session_name_generate_request, session_name_generate_result, session_name_match, session_open_agent_options, session_open_event_options, session_open_execution_options, session_open_experiment_options, session_open_filesystem_options, session_open_git_hub_options, session_open_git_options, session_open_hook_options, session_open_inference_options, session_open_instruction_options, session_open_interaction_options, session_open_mcp_options, session_open_options, session_open_options_additional_content_exclusion_policy, session_open_options_additional_content_exclusion_policy_rule, session_open_options_additional_content_exclusion_policy_rule_source, session_open_options_additional_content_exclusion_policy_scope, session_open_options_env_value_mode, session_open_options_reasoning_summary, session_open_params, session_open_permission_options, session_open_plugin_options, session_open_policy_options, session_open_result, session_open_skill_options, session_open_state_options, session_open_tool_options, session_permissions_check_sampling_approval_request, session_permissions_check_sampling_approval_result, session_permissions_evaluate_managed_denial_request, session_permissions_evaluate_managed_denial_result, session_permissions_get_allow_all_result, session_permissions_get_required_result, session_permissions_locations_check_sampling_approval_result, session_permissions_managed_review_required_request, session_permissions_managed_review_required_result, session_permissions_notify_pending_prompt_shown_request, session_permissions_record_pre_service_decision_request, session_persistence_barrier_phase, session_persistence_barrier_request, session_persistence_barrier_result, session_persistence_flush_request, session_plugin_defaults, session_plugin_inspect_extension_contributions_request, session_plugin_inspect_extension_contributions_result, session_plugin_inventory_entry, session_plugin_inventory_result, session_plugins_disable_request, session_plugins_enable_request, session_plugins_install_request, session_plugins_marketplaces_refresh_request, session_plugins_reload_request, session_plugins_resolve_activation_result, session_plugins_retry_managed_request, session_plugins_retry_managed_result, session_provider_get_endpoint_request, session_providers_models_diagnose_request, session_providers_models_diagnose_result, session_provider_update_model_request, session_provider_update_provider_request, session_prune_result, session_quota_plan_tier, session_release_view_request, session_release_view_result, session_remote_publish_state_request, session_remote_read_projection_request, session_remote_read_projection_result, session_remote_reattach_request, session_remote_reattach_result, session_remote_send_with_admission_request, session_repository_disabled_names_request, session_retain_view_result, session_sandbox_get_remote_mcp_egress_request, session_sandbox_get_remote_mcp_egress_result, session_sandbox_get_state_result, session_sandbox_invoke_owned_request, session_sandbox_invoke_owned_result, session_sandbox_reset_session_choices_request, session_sandbox_reset_session_choices_result, sessions_binary_asset, sessions_binary_asset_type, sessions_bulk_delete_request, sessions_check_in_use_request, sessions_check_in_use_result, sessions_client_metadata_entry, sessions_close_request, sessions_close_result, sessions_create_workspace_request, sessions_create_workspace_result, sessions_delete_request, session_send_admission_request, sessions_enrich_metadata_request, session_set_credentials_params, session_set_credentials_result, session_settings_built_in_tool_availability_snapshot, session_settings_evaluate_predicate_request, session_settings_evaluate_predicate_result, session_settings_job_snapshot, session_settings_model_snapshot, session_settings_online_evaluation_snapshot, session_settings_patch, session_settings_predicate_name, session_settings_repo_snapshot, session_settings_snapshot, session_settings_validation_snapshot, sessions_find_by_name_request, sessions_find_by_name_result, sessions_find_by_prefix_request, sessions_find_by_prefix_result, sessions_find_by_task_id_request, sessions_find_by_task_id_result, sessions_fork_request, sessions_fork_result, sessions_get_board_entry_count_request, sessions_get_board_entry_count_result, sessions_get_client_metadata_request, sessions_get_client_metadata_result, sessions_get_event_file_path_request, sessions_get_event_file_path_result, sessions_get_last_for_context_request, sessions_get_last_for_context_result, sessions_get_metadata_request, sessions_get_metadata_result, sessions_get_persisted_remote_steerable_request, sessions_get_persisted_remote_steerable_result, sessions_has_events_request, sessions_has_events_result, sessions_import_semantic_request, sessions_import_semantic_result, session_sizes, session_skill_inventory_entry, session_skill_resource_install_request, session_skill_resource_remove_request, session_skills_get_definitions_result, session_skills_inspect_inventory_result, session_skills_loaded_snapshot_result, sessions_list_active_activity, sessions_list_active_request, sessions_list_active_result, sessions_list_non_empty_session_ids_request, sessions_list_non_empty_session_ids_result, sessions_list_remote_page_request, sessions_list_remote_page_result, sessions_list_request, sessions_load_deferred_repo_hooks_request, sessions_load_workspace_request, sessions_load_workspace_result, sessions_open_attach, sessions_open_cloud, sessions_open_create, sessions_open_handoff, sessions_open_handoff_task_type, sessions_open_progress, sessions_open_progress_status, sessions_open_progress_step, sessions_open_remote, sessions_open_resume, sessions_open_resume_last, sessions_open_status, session_source, sessions_prune_old_request, sessions_read_binary_asset_request, sessions_read_binary_asset_result, sessions_read_persisted_events_request, sessions_release_lock_request, sessions_release_lock_result, sessions_reload_plugin_hooks_request, sessions_reload_plugin_hooks_result, sessions_save_request, sessions_save_result, sessions_set_additional_plugins_request, sessions_set_additional_plugins_result, sessions_set_remote_control_steering_request, sessions_start_remote_control_request, sessions_stop_remote_control_request, sessions_transfer_remote_control_request, sessions_update_workspace_fields_request, sessions_update_workspace_fields_result, session_suspend_request, sessions_validate_name_request, sessions_validate_name_result, session_telemetry_engagement, session_ui_handle_pending_fusion_feedback_request, session_ui_register_direct_auto_mode_switch_handler_request, session_ui_submit_fusion_feedback_detail_request, session_update_agent_options, session_update_event_options, session_update_execution_options, session_update_experiment_options, session_update_git_hub_options, session_update_git_options, session_update_hook_options, session_update_inference_options, session_update_instruction_options, session_update_interaction_options, session_update_mcp_options, session_update_options_params, session_update_options_result, session_update_permission_options, session_update_plugin_options, session_update_policy_options, session_update_skill_options, session_update_state_options, session_update_tool_options, session_usage_set_code_changes_request, session_view_release_request, session_view_release_result, session_view_retain_result, session_visibility_status, session_workflow_pause_at_checkpoint_result, session_working_directory_context, session_working_directory_context_host_type, session_working_directory_context_with_client, settable_auth_info, settable_token_auth_info, settings_edit_operation, settings_edit_result, settings_edit_status, settings_redact_value_for_display_request, settings_redact_value_for_display_result, settings_remove_raw_key_request, settings_remove_raw_key_result, shell_build_interactive_environment_request, shell_build_interactive_environment_result, shell_cancel_user_requested_request, shell_credentials, shell_exec_request, shell_exec_result, shell_execute_user_requested_request, shell_init_profile, shell_init_script, shell_init_script_shell, shell_kill_request, shell_kill_result, shell_kill_signal, shell_options, shutdown_request, skill, skill_apply_install_request, skill_apply_uninstall_request, skill_discovery_path, skill_discovery_path_list, skill_discovery_scope, skill_installation_failure_reason, skill_installation_file_review, skill_installation_location, skill_installation_management_outcome, skill_installation_management_result, skill_installation_operation_request, skill_installation_operation_status, skill_installation_outcome, skill_installation_ownership_state, skill_installation_result, skill_installation_review, skill_installation_scope, skill_installation_session_state, skill_installation_source, skill_installations_request, skill_installation_summary, skill_install_plan, skill_install_source_kind, skill_install_source_scope, skill_list, skill_plan_install_request, skill_plan_uninstall_request, skill_provider_descriptor, skill_provider_list_request, skill_provider_list_result, skill_provider_read_request, skill_provider_read_result, skill_remove_source_entry, skill_remove_source_kind, skill_resource_context, skill_resource_discover_request, skill_resource_discover_result, skill_resource_install_kind, skill_resource_install_request, skill_resource_install_result, skill_resource_install_scope, skill_resource_remove_kind, skill_resource_remove_request, skill_resource_remove_result, skill_resource_set_enabled_request, skills_cache_generation, skill_scan_inputs, skill_scan_source, skills_config_set_disabled_skills_request, skills_config_set_skill_disabled_request, skills_disable_request, skills_discover_request, skills_enable_request, skill_set_enabled_request, skills_get_discovery_paths_request, skills_get_invoked_result, skills_install_source_request, skills_install_source_result, skills_invoked_skill, skills_load_diagnostics, skills_load_request, skills_load_result, skills_remove_source_inventory, skills_remove_source_outcome, skills_remove_source_request, skills_remove_source_result, skill_uninstall_plan, slash_command_add_timeline_entry_result, slash_command_agent_prompt_result, slash_command_completed_result, slash_command_info, slash_command_input, slash_command_input_choice, slash_command_input_completion, slash_command_invocation_result, slash_command_kind, slash_command_model_picker_dialog, slash_command_select_subcommand_option, slash_command_select_subcommand_result, slash_command_set_model_result, slash_command_set_plan_model_result, slash_command_show_dialog_result, slash_command_text_result, slash_command_timeline_entry, spawn_agent_name_validation_reason, spawn_cwd_validation_reason, spawn_validatable_agent, staff_log_level_migration_status, staff_update_channel_migration_status, standalone_extension_admission, subagent_settings_config, subagent_settings_entry, subagent_settings_entry_context_tier, system_message_block, target_provider, task_agent_info, task_agent_progress, task_analytics_classify_trajectory_request, task_analytics_classify_trajectory_result, task_analytics_judge, task_analytics_trajectory_classification, task_analytics_trajectory_validation, task_client_active_status, task_client_execution_mode, task_client_info, task_client_owner, task_client_owner_kind, task_client_owner_presence, task_client_progress, task_client_status, task_client_type, task_client_update, task_complete_data, task_completion_decision, task_execution_mode, task_info, task_kind, task_list, task_progress_line, tasks_cancel_request, tasks_cancel_result, tasks_get_current_promotable_result, tasks_get_progress_request, tasks_get_progress_result, task_shell_info, task_shell_info_attachment_mode, task_shell_output_exit, task_shell_progress, tasks_promote_current_to_background_result, tasks_promote_to_background_request, tasks_promote_to_background_result, tasks_read_output_request, tasks_read_output_result, tasks_refresh_result, tasks_register_request, tasks_register_result, tasks_remove_request, tasks_remove_result, tasks_send_message_request, tasks_send_message_result, tasks_start_agent_request, tasks_start_agent_result, task_status, tasks_update_request, tasks_update_result, tasks_wait_for_pending_result, team_plugin_marketplace, team_plugin_marketplace_source, telemetry_set_feature_overrides_request, token_auth_info, token_price_unit, token_provider_auth_info, tool, tool_list, tool_result, tool_result_expanded, tool_result_new_message, tool_result_type, tools_execute_request, tools_get_builtin_descriptors_request, tools_get_builtin_descriptors_result, tools_get_current_metadata_result, tools_get_subagent_settings_result, tools_initialize_and_validate_result, tools_list_pending_requests_request, tools_list_request, tools_report_progress_request, tools_set_request, tools_set_result, tools_shell_descriptor_config, tools_task_complete_event_data_request, tools_update_subagent_settings_result, ui_auto_mode_switch_response, ui_background_agent_task, ui_elicitation_array_any_of_field, ui_elicitation_array_any_of_field_items, ui_elicitation_array_any_of_field_items_any_of, ui_elicitation_array_enum_field, ui_elicitation_array_enum_field_items, ui_elicitation_field_value, ui_elicitation_prompt, ui_elicitation_request, ui_elicitation_response, ui_elicitation_response_action, ui_elicitation_response_content, ui_elicitation_result, ui_elicitation_schema, ui_elicitation_schema_property, ui_elicitation_schema_property_boolean, ui_elicitation_schema_property_number, ui_elicitation_schema_property_number_type, ui_elicitation_schema_property_string, ui_elicitation_schema_property_string_format, ui_elicitation_snapshot_schema, ui_elicitation_string_enum_field, ui_elicitation_string_one_of_field, ui_elicitation_string_one_of_field_one_of, ui_ephemeral_query_request, ui_ephemeral_query_result, ui_exit_plan_mode_action, ui_exit_plan_mode_response, ui_form_elicitation_prompt, ui_fusion_feedback_request, ui_handle_pending_auto_mode_switch_request, ui_handle_pending_elicitation_request, ui_handle_pending_exit_plan_mode_request, ui_handle_pending_result, ui_handle_pending_sampling_request, ui_handle_pending_sampling_response, ui_handle_pending_session_limits_exhausted_request, ui_handle_pending_user_input_request, ui_pending_elicitation, ui_pending_plan_approval, ui_pending_user_input, ui_plan_approval_prompt, ui_plugin_activation_context, ui_plugin_activation_decision, ui_plugin_activation_policy, ui_plugin_activation_snapshot, ui_plugin_activation_warning, ui_plugin_trust_context, ui_register_direct_auto_mode_switch_handler_request, ui_register_direct_auto_mode_switch_handler_result, ui_service_log_entry, ui_service_task, ui_session_limits_exhausted_response, ui_session_limits_exhausted_response_action, ui_snapshot, ui_submit_fusion_feedback_detail_request, ui_thread_run_request, ui_unregister_direct_auto_mode_switch_handler_request, ui_unregister_direct_auto_mode_switch_handler_result, ui_url_elicitation_prompt, ui_user_input_prompt, ui_user_input_response, unsupported_enqueue_command_result, update_subagent_settings_request, usage_get_metrics_result, usage_set_code_changes_request, user_auth_info, user_requested_shell_command_result, user_setting_metadata, user_settings_apply_top_key_request, user_settings_apply_top_key_result, user_settings_build_runtime_request, user_settings_build_runtime_result, user_settings_document_request, user_settings_edit_request, user_settings_for_context_request, user_settings_for_working_directory_request, user_settings_get_or_create_ahp_environment_compute_id_result, user_settings_get_paths_request, user_settings_get_paths_result, user_settings_get_result, user_settings_governance_keys_result, user_settings_host_context, user_settings_load_and_merge_repo_request, user_settings_load_and_merge_repo_result, user_settings_load_for_config_dir_json_result, user_settings_load_for_config_dir_request, user_settings_load_for_config_dir_result, user_settings_load_for_edit_result, user_settings_load_for_working_directory_result, user_settings_load_repo_request, user_settings_load_repo_result, user_settings_load_with_warning_request, user_settings_load_with_warning_result, user_settings_merge_managed_and_user_params, user_settings_merge_managed_and_user_result, user_settings_merge_repo_value_params, user_settings_merge_repo_value_result, user_settings_migrate_obsolete_on_disk_request, user_settings_migrate_obsolete_on_disk_result, user_settings_migrate_obsolete_on_disk_status, user_settings_migrate_staff_log_level_once_request, user_settings_migrate_staff_log_level_once_result, user_settings_migrate_staff_update_channel_once_result, user_settings_normalize_request, user_settings_normalize_result, user_settings_path_result, user_settings_problem, user_settings_problem_location, user_settings_problem_source, user_settings_problems_request, user_settings_problems_result, user_settings_repo_hook_sources, user_settings_reset_staff_model_selection_once_request, user_settings_reset_staff_model_selection_once_result, user_settings_set_hook_disabled_request, user_settings_set_hook_disabled_result, user_settings_set_request, user_settings_unknown_keys_warning_request, user_settings_unknown_keys_warning_result, user_settings_update_request, user_settings_update_result, user_settings_validate_request, user_settings_validate_result, user_settings_validation_issue, user_settings_write_all_if_unchanged_request, user_settings_write_all_if_unchanged_result, user_settings_write_all_request, user_settings_write_key_request, user_settings_write_keys_request, user_settings_write_keys_result, user_tool_session_approval_extension_permission_access, utility_prompt_result, utility_prompt_result_kind, visibility_get_result, visibility_set_request, visibility_set_result, workflow_abort_request, workflow_ack_result, workflow_agent_context_observation, workflow_agent_model_observation, workflow_agent_options, workflow_agent_reasoning_effort_observation, workflow_agent_request, workflow_agent_result, workflow_agent_summary, workflow_cancel_request, workflow_current_phase, workflow_declared_limits, workflow_durable_operation, workflow_execute_request, workflow_execute_result, workflow_get_run_progress_request, workflow_get_run_request, workflow_journal_get_request, workflow_journal_get_result, workflow_journal_put_request, workflow_list_runs_request, workflow_list_runs_result, workflow_log_line, workflow_log_line_kind, workflow_log_request, workflow_pause_checkpoint_action, workflow_pause_checkpoint_request, workflow_pause_checkpoint_result, workflow_pause_info, workflow_pause_request, workflow_phase_observation, workflow_phase_status, workflow_progress_line, workflow_progress_page, workflow_resume_request, workflow_resume_result, workflow_run_consumed, workflow_run_detail, workflow_run_failure, workflow_run_failure_kind, workflow_run_limits, workflow_run_options, workflow_run_request, workflow_run_result, workflow_run_status, workflow_run_summary, workflow_run_terminal, workflow_tool_resume_request, workflow_tool_run_options, workflow_tool_run_request, workspace_diff_contents, workspace_diff_file_change, workspace_diff_file_change_type, workspace_diff_mode, workspace_diff_result, workspaces_add_summary_request, workspaces_add_summary_result, workspaces_autopilot_objective_exists_result, workspaces_checkpoints, workspaces_create_directory_request, workspaces_create_file_request, workspaces_delete_autopilot_objective_result, workspaces_diff_request, workspaces_ensure_request, workspaces_get_workspace_result, workspaces_list_checkpoints_result, workspaces_list_files_result, workspaces_read_autopilot_objective_result, workspaces_read_checkpoint_request, workspaces_read_checkpoint_result, workspaces_read_file_request, workspaces_read_file_result, workspaces_remove_path_request, workspaces_rename_path_request, workspaces_save_large_paste_request, workspaces_save_large_paste_result, workspaces_stat_file_request, workspaces_stat_file_result, workspaces_truncate_summaries_request, workspace_summary_host_type, workspaces_update_metadata_request, workspaces_workspace_details_host_type, workspaces_write_autopilot_objective_request, workspaces_write_autopilot_objective_result, account_get_active_result, azure_ml_status_result, connector_session_account_result, host_authenticate_result, host_set_foreground_session_result, managed_settings_current_snapshot_result, session_auth_info_result, session_auth_state_result, session_context_attribution, session_context_info, subagent_settings, task_progress, workspace_summary, extensions_begin_process_shutdown_result=extensions_begin_process_shutdown_result, models_host_auto_availability_result=models_host_auto_availability_result, session_mcp_get_third_party_policy_result=session_mcp_get_third_party_policy_result, session_model_is_auto_available_for_picker_result=session_model_is_auto_available_for_picker_result, _agent_generated_metadata=_agent_generated_metadata, _agent_metadata_generation=_agent_metadata_generation, _agent_metadata_generation_request=_agent_metadata_generation_request, _agent_metadata_generation_result=_agent_metadata_generation_result, _agent_metadata_generation_result_error=_agent_metadata_generation_result_error, _agent_metadata_generation_result_success=_agent_metadata_generation_result_success, _agent_metadata_model=_agent_metadata_model, _agent_start_metadata_generation_request=_agent_start_metadata_generation_request, extensions_set_disabled_request=extensions_set_disabled_request, host_public_identity=host_public_identity, host_sealing_key=host_sealing_key, metadata_get_live_metadata_result=metadata_get_live_metadata_result, model_claim_startup_deprecation_warnings_result=model_claim_startup_deprecation_warnings_result, model_get_current_request=model_get_current_request, model_get_provider_reasoning_default_request=model_get_provider_reasoning_default_request, model_get_provider_reasoning_default_result=model_get_provider_reasoning_default_result, model_get_selection_policy_request=model_get_selection_policy_request, model_host_auto_availability_request=model_host_auto_availability_request, model_initialize_reasoning_summaries_request=model_initialize_reasoning_summaries_request, model_initialize_reasoning_summaries_result=model_initialize_reasoning_summaries_result, model_resolve_selection_catalog_entry=model_resolve_selection_catalog_entry, model_resolve_selection_current=model_resolve_selection_current, model_resolve_selection_environment=model_resolve_selection_environment, model_resolve_selection_request=model_resolve_selection_request, model_resolve_selection_result=model_resolve_selection_result, model_resolve_selection_settings=model_resolve_selection_settings, model_selection_snapshot=model_selection_snapshot, models_headless_configuration_message=models_headless_configuration_message, models_resolve_headless_configuration_request=models_resolve_headless_configuration_request, models_resolve_headless_configuration_result=models_resolve_headless_configuration_result, next_action_prediction_suggest_result=next_action_prediction_suggest_result, provider_context_resolve_request=provider_context_resolve_request, provider_context_resolve_result=provider_context_resolve_result, session_model_get_current_request=session_model_get_current_request, session_model_get_selection_policy_request=session_model_get_selection_policy_request, session_model_resolve_selection_request=session_model_resolve_selection_request, session_model_resolve_selection_result=session_model_resolve_selection_result, sessions_list_local_request=sessions_list_local_request)
 
     def to_dict(self) -> dict:
         result: dict = {}
@@ -101567,7 +99841,6 @@ class RPC:
         result["AhpSessionPublishRequest"] = to_class(AhpSessionPublishRequest, self.ahp_session_publish_request)
         result["AhpSessionSendAdmissionRequest"] = to_class(_AhpSessionSendAdmissionRequest, self.ahp_session_send_admission_request)
         result["ApiKeyAuthInfo"] = to_class(APIKeyAuthInfo, self.api_key_auth_info)
-        result["AttachedProviderConfigurationAddModelRequest"] = to_class(AttachedProviderConfigurationAddModelRequest, self.attached_provider_configuration_add_model_request)
         result["AttestationOrigin"] = to_enum(AttestationOrigin, self.attestation_origin)
         result["AuthenticatedAuthorityGrant"] = to_class(AuthenticatedAuthorityGrant, self.authenticated_authority_grant)
         result["AuthenticatedAuthorityUpdate"] = to_class(AuthenticatedAuthorityUpdate, self.authenticated_authority_update)
@@ -101998,8 +100271,6 @@ class RPC:
         result["EscalateResult"] = to_class(EscalateResult, self.escalate_result)
         result["EventLogReadRequest"] = to_class(EventLogReadRequest, self.event_log_read_request)
         result["EventLogReleaseInterestResult"] = to_class(EventLogReleaseInterestResult, self.event_log_release_interest_result)
-        result["EventLogResolveBinaryReferencesRequest"] = to_class(EventLogResolveBinaryReferencesRequest, self.event_log_resolve_binary_references_request)
-        result["EventLogResolveBinaryReferencesResult"] = to_class(EventLogResolveBinaryReferencesResult, self.event_log_resolve_binary_references_result)
         result["EventLogTailResult"] = to_class(EventLogTailResult, self.event_log_tail_result)
         result["EventLogTypes"] = from_union([lambda x: from_list(from_str, x), lambda x: to_enum(EventLogTypes, x)], self.event_log_types)
         result["EventsAgentScope"] = to_enum(EventsAgentScope, self.events_agent_scope)
@@ -102843,15 +101114,6 @@ class RPC:
         result["MemoryImportScope"] = to_enum(MemoryImportScope, self.memory_import_scope)
         result["MemoryImportStatus"] = to_enum(MemoryImportStatus, self.memory_import_status)
         result["MemoryMode"] = to_enum(MemoryMode, self.memory_mode)
-        result["MemoryPressureCompactionOutcome"] = to_enum(_MemoryPressureCompactionOutcome, self.memory_pressure_compaction_outcome)
-        result["MemoryPressureFailureKind"] = to_enum(_MemoryPressureFailureKind, self.memory_pressure_failure_kind)
-        result["MemoryPressureFinishCompactionRequest"] = to_class(_MemoryPressureFinishCompactionRequest, self.memory_pressure_finish_compaction_request)
-        result["MemoryPressureFinishCompactionResult"] = to_class(_MemoryPressureFinishCompactionResult, self.memory_pressure_finish_compaction_result)
-        result["MemoryPressureRecordedOutcome"] = to_enum(_MemoryPressureRecordedOutcome, self.memory_pressure_recorded_outcome)
-        result["MemoryPressureReliefOutcome"] = to_enum(_MemoryPressureReliefOutcome, self.memory_pressure_relief_outcome)
-        result["MemoryPressureReportReliefRequest"] = to_class(_MemoryPressureReportReliefRequest, self.memory_pressure_report_relief_request)
-        result["MemoryPressureRespondRequest"] = to_class(_MemoryPressureRespondRequest, self.memory_pressure_respond_request)
-        result["MemoryPressureRespondResult"] = to_class(_MemoryPressureRespondResult, self.memory_pressure_respond_result)
         result["MemoryStoreRequest"] = to_class(MemoryStoreRequest, self.memory_store_request)
         result["MetadataContextAttributionResult"] = to_class(MetadataContextAttributionResult, self.metadata_context_attribution_result)
         result["MetadataContextHeaviestMessagesRequest"] = to_class(MetadataContextHeaviestMessagesRequest, self.metadata_context_heaviest_messages_request)
@@ -103750,11 +102012,6 @@ class RPC:
         result["SessionMcpStopPluginServersResult"] = to_class(_SessionMCPStopPluginServersResult, self.session_mcp_stop_plugin_servers_result)
         result["SessionMemoryImportRecordRequest"] = to_class(SessionMemoryImportRecordRequest, self.session_memory_import_record_request)
         result["SessionMemoryImportRecordResult"] = to_class(SessionMemoryImportRecordResult, self.session_memory_import_record_result)
-        result["SessionMemoryPressureFinishCompactionRequest"] = to_class(_SessionMemoryPressureFinishCompactionRequest, self.session_memory_pressure_finish_compaction_request)
-        result["SessionMemoryPressureFinishCompactionResult"] = to_class(_SessionMemoryPressureFinishCompactionResult, self.session_memory_pressure_finish_compaction_result)
-        result["SessionMemoryPressureReportReliefRequest"] = to_class(_SessionMemoryPressureReportReliefRequest, self.session_memory_pressure_report_relief_request)
-        result["SessionMemoryPressureRespondRequest"] = to_class(_SessionMemoryPressureRespondRequest, self.session_memory_pressure_respond_request)
-        result["SessionMemoryPressureRespondResult"] = to_class(_SessionMemoryPressureRespondResult, self.session_memory_pressure_respond_result)
         result["SessionMetadataGetWorkingDirectoryContextRequest"] = to_class(SessionMetadataGetWorkingDirectoryContextRequest, self.session_metadata_get_working_directory_context_request)
         result["SessionMetadataGetWorkingDirectoryContextResult"] = to_class(SessionMetadataGetWorkingDirectoryContextResult, self.session_metadata_get_working_directory_context_result)
         result["SessionMetadataSnapshot"] = to_class(SessionMetadataSnapshot, self.session_metadata_snapshot)
@@ -103920,7 +102177,6 @@ class RPC:
         result["SessionSkillsGetDefinitionsResult"] = to_class(SessionSkillsGetDefinitionsResult, self.session_skills_get_definitions_result)
         result["SessionSkillsInspectInventoryResult"] = to_class(_SessionSkillsInspectInventoryResult, self.session_skills_inspect_inventory_result)
         result["SessionSkillsLoadedSnapshotResult"] = to_class(_SessionSkillsLoadedSnapshotResult, self.session_skills_loaded_snapshot_result)
-        result["SessionSkillsSourceGetDiagnosticsRequest"] = to_class(SessionSkillsSourceGetDiagnosticsRequest, self.session_skills_source_get_diagnostics_request)
         result["SessionsListActiveActivity"] = to_class(SessionsListActiveActivity, self.sessions_list_active_activity)
         result["SessionsListActiveRequest"] = to_class(SessionsListActiveRequest, self.sessions_list_active_request)
         result["SessionsListActiveResult"] = to_class(SessionsListActiveResult, self.sessions_list_active_result)
@@ -104077,7 +102333,6 @@ class RPC:
         result["SkillsDiscoverRequest"] = to_class(SkillsDiscoverRequest, self.skills_discover_request)
         result["SkillsEnableRequest"] = to_class(SkillsEnableRequest, self.skills_enable_request)
         result["SkillSetEnabledRequest"] = to_class(SkillSetEnabledRequest, self.skill_set_enabled_request)
-        result["SkillsGetAttachedDiagnosticsRequest"] = to_class(SkillsGetAttachedDiagnosticsRequest, self.skills_get_attached_diagnostics_request)
         result["SkillsGetDiscoveryPathsRequest"] = to_class(SkillsGetDiscoveryPathsRequest, self.skills_get_discovery_paths_request)
         result["SkillsGetInvokedResult"] = to_class(SkillsGetInvokedResult, self.skills_get_invoked_result)
         result["SkillsInstallSourceRequest"] = to_class(SkillsInstallSourceRequest, self.skills_install_source_request)
@@ -104419,91 +102674,53 @@ class RPC:
         result["WorkspacesWriteAutopilotObjectiveRequest"] = to_class(WorkspacesWriteAutopilotObjectiveRequest, self.workspaces_write_autopilot_objective_request)
         result["WorkspacesWriteAutopilotObjectiveResult"] = to_class(WorkspacesWriteAutopilotObjectiveResult, self.workspaces_write_autopilot_objective_result)
         result["AccountGetActiveResult"] = from_union([lambda x: to_class(Account, x), from_none], self.account_get_active_result)
-        if self._agent_generated_metadata is not None:
-            result["AgentGeneratedMetadata"] = from_union([lambda x: to_class(_AgentGeneratedMetadata, x), from_none], self._agent_generated_metadata)
-        if self._agent_metadata_generation is not None:
-            result["AgentMetadataGeneration"] = from_union([lambda x: to_class(_AgentMetadataGeneration, x), from_none], self._agent_metadata_generation)
-        if self._agent_metadata_generation_request is not None:
-            result["AgentMetadataGenerationRequest"] = from_union([lambda x: to_class(_AgentMetadataGenerationRequest, x), from_none], self._agent_metadata_generation_request)
-        if self._agent_metadata_generation_result is not None:
-            result["AgentMetadataGenerationResult"] = from_union([lambda x: (x).to_dict(), from_none], self._agent_metadata_generation_result)
-        if self._agent_metadata_generation_result_error is not None:
-            result["AgentMetadataGenerationResultError"] = from_union([lambda x: to_class(_AgentMetadataGenerationResultError, x), from_none], self._agent_metadata_generation_result_error)
-        if self._agent_metadata_generation_result_success is not None:
-            result["AgentMetadataGenerationResultSuccess"] = from_union([lambda x: to_class(_AgentMetadataGenerationResultSuccess, x), from_none], self._agent_metadata_generation_result_success)
-        if self._agent_metadata_model is not None:
-            result["AgentMetadataModel"] = from_union([lambda x: to_class(_AgentMetadataModel, x), from_none], self._agent_metadata_model)
-        if self._agent_start_metadata_generation_request is not None:
-            result["AgentStartMetadataGenerationRequest"] = from_union([lambda x: to_class(_AgentStartMetadataGenerationRequest, x), from_none], self._agent_start_metadata_generation_request)
+        _put_optional(result, "AgentGeneratedMetadata", self._agent_generated_metadata, lambda x: to_class(_AgentGeneratedMetadata, x))
+        _put_optional(result, "AgentMetadataGeneration", self._agent_metadata_generation, lambda x: to_class(_AgentMetadataGeneration, x))
+        _put_optional(result, "AgentMetadataGenerationRequest", self._agent_metadata_generation_request, lambda x: to_class(_AgentMetadataGenerationRequest, x))
+        _put_optional(result, "AgentMetadataGenerationResult", self._agent_metadata_generation_result, lambda x: (x).to_dict())
+        _put_optional(result, "AgentMetadataGenerationResultError", self._agent_metadata_generation_result_error, lambda x: to_class(_AgentMetadataGenerationResultError, x))
+        _put_optional(result, "AgentMetadataGenerationResultSuccess", self._agent_metadata_generation_result_success, lambda x: to_class(_AgentMetadataGenerationResultSuccess, x))
+        _put_optional(result, "AgentMetadataModel", self._agent_metadata_model, lambda x: to_class(_AgentMetadataModel, x))
+        _put_optional(result, "AgentStartMetadataGenerationRequest", self._agent_start_metadata_generation_request, lambda x: to_class(_AgentStartMetadataGenerationRequest, x))
         result["AzureMlStatusResult"] = from_union([lambda x: to_class(AzureMlDownloadStatus, x), from_none], self.azure_ml_status_result)
         result["ConnectorSessionAccountResult"] = from_union([lambda x: to_class(ConnectorSessionAccount, x), from_none], self.connector_session_account_result)
-        if self.extensions_set_disabled_request is not None:
-            result["ExtensionsSetDisabledRequest"] = from_union([lambda x: to_class(ExtensionsSetDisabledRequest, x), from_none], self.extensions_set_disabled_request)
+        _put_optional(result, "ExtensionsSetDisabledRequest", self.extensions_set_disabled_request, lambda x: to_class(ExtensionsSetDisabledRequest, x))
         result["HostAuthenticateResult"] = from_union([lambda x: to_class(HostAuthenticationResult, x), from_none], self.host_authenticate_result)
-        if self.host_public_identity is not None:
-            result["HostPublicIdentity"] = from_union([lambda x: to_class(HostPublicIdentity, x), from_none], self.host_public_identity)
-        if self.host_sealing_key is not None:
-            result["HostSealingKey"] = from_union([lambda x: to_class(HostSealingKey, x), from_none], self.host_sealing_key)
+        _put_optional(result, "HostPublicIdentity", self.host_public_identity, lambda x: to_class(HostPublicIdentity, x))
+        _put_optional(result, "HostSealingKey", self.host_sealing_key, lambda x: to_class(HostSealingKey, x))
         result["HostSetForegroundSessionResult"] = from_union([lambda x: to_class(_HostForegroundSessionUpdate, x), from_none], self.host_set_foreground_session_result)
         result["ManagedSettingsCurrentSnapshotResult"] = from_union([lambda x: to_class(ManagedSettingsResolvedData, x), from_none], self.managed_settings_current_snapshot_result)
-        if self.metadata_get_live_metadata_result is not None:
-            result["MetadataGetLiveMetadataResult"] = from_union([lambda x: to_class(_MetadataGetLiveMetadataResult, x), from_none], self.metadata_get_live_metadata_result)
-        if self.model_claim_startup_deprecation_warnings_result is not None:
-            result["ModelClaimStartupDeprecationWarningsResult"] = from_union([lambda x: to_class(_ModelClaimStartupDeprecationWarningsResult, x), from_none], self.model_claim_startup_deprecation_warnings_result)
-        if self.model_get_current_request is not None:
-            result["ModelGetCurrentRequest"] = from_union([lambda x: to_class(_ModelGetCurrentRequest, x), from_none], self.model_get_current_request)
-        if self.model_get_provider_reasoning_default_request is not None:
-            result["ModelGetProviderReasoningDefaultRequest"] = from_union([lambda x: to_class(_ModelGetProviderReasoningDefaultRequest, x), from_none], self.model_get_provider_reasoning_default_request)
-        if self.model_get_provider_reasoning_default_result is not None:
-            result["ModelGetProviderReasoningDefaultResult"] = from_union([lambda x: to_class(_ModelGetProviderReasoningDefaultResult, x), from_none], self.model_get_provider_reasoning_default_result)
-        if self.model_get_selection_policy_request is not None:
-            result["ModelGetSelectionPolicyRequest"] = from_union([lambda x: to_class(_ModelGetSelectionPolicyRequest, x), from_none], self.model_get_selection_policy_request)
-        if self.model_host_auto_availability_request is not None:
-            result["ModelHostAutoAvailabilityRequest"] = from_union([lambda x: to_class(_ModelHostAutoAvailabilityRequest, x), from_none], self.model_host_auto_availability_request)
-        if self.model_initialize_reasoning_summaries_request is not None:
-            result["ModelInitializeReasoningSummariesRequest"] = from_union([lambda x: to_class(_ModelInitializeReasoningSummariesRequest, x), from_none], self.model_initialize_reasoning_summaries_request)
-        if self.model_initialize_reasoning_summaries_result is not None:
-            result["ModelInitializeReasoningSummariesResult"] = from_union([lambda x: to_class(_ModelInitializeReasoningSummariesResult, x), from_none], self.model_initialize_reasoning_summaries_result)
-        if self.model_resolve_selection_catalog_entry is not None:
-            result["ModelResolveSelectionCatalogEntry"] = from_union([lambda x: to_class(ModelResolveSelectionCatalogEntry, x), from_none], self.model_resolve_selection_catalog_entry)
-        if self.model_resolve_selection_current is not None:
-            result["ModelResolveSelectionCurrent"] = from_union([lambda x: to_class(ModelResolveSelectionCurrent, x), from_none], self.model_resolve_selection_current)
-        if self.model_resolve_selection_environment is not None:
-            result["ModelResolveSelectionEnvironment"] = from_union([lambda x: to_class(ModelResolveSelectionEnvironment, x), from_none], self.model_resolve_selection_environment)
-        if self.model_resolve_selection_request is not None:
-            result["ModelResolveSelectionRequest"] = from_union([lambda x: to_class(ModelResolveSelectionRequest, x), from_none], self.model_resolve_selection_request)
-        if self.model_resolve_selection_result is not None:
-            result["ModelResolveSelectionResult"] = from_union([lambda x: to_class(ModelResolveSelectionResult, x), from_none], self.model_resolve_selection_result)
-        if self.model_resolve_selection_settings is not None:
-            result["ModelResolveSelectionSettings"] = from_union([lambda x: to_class(ModelResolveSelectionSettings, x), from_none], self.model_resolve_selection_settings)
-        if self.model_selection_snapshot is not None:
-            result["ModelSelectionSnapshot"] = from_union([lambda x: to_class(_ModelSelectionSnapshot, x), from_none], self.model_selection_snapshot)
-        if self.models_headless_configuration_message is not None:
-            result["ModelsHeadlessConfigurationMessage"] = from_union([lambda x: to_class(_ModelsHeadlessConfigurationMessage, x), from_none], self.models_headless_configuration_message)
-        if self.models_resolve_headless_configuration_request is not None:
-            result["ModelsResolveHeadlessConfigurationRequest"] = from_union([lambda x: to_class(_ModelsResolveHeadlessConfigurationRequest, x), from_none], self.models_resolve_headless_configuration_request)
-        if self.models_resolve_headless_configuration_result is not None:
-            result["ModelsResolveHeadlessConfigurationResult"] = from_union([lambda x: to_class(_ModelsResolveHeadlessConfigurationResult, x), from_none], self.models_resolve_headless_configuration_result)
-        if self.next_action_prediction_suggest_result is not None:
-            result["NextActionPredictionSuggestResult"] = from_union([lambda x: to_class(NextActionPredictionSuggestResult, x), from_none], self.next_action_prediction_suggest_result)
-        if self.provider_context_resolve_request is not None:
-            result["ProviderContextResolveRequest"] = from_union([lambda x: to_class(_ProviderContextResolveRequest, x), from_none], self.provider_context_resolve_request)
-        if self.provider_context_resolve_result is not None:
-            result["ProviderContextResolveResult"] = from_union([lambda x: to_class(_ProviderContextResolveResult, x), from_none], self.provider_context_resolve_result)
+        _put_optional(result, "MetadataGetLiveMetadataResult", self.metadata_get_live_metadata_result, lambda x: to_class(_MetadataGetLiveMetadataResult, x))
+        _put_optional(result, "ModelClaimStartupDeprecationWarningsResult", self.model_claim_startup_deprecation_warnings_result, lambda x: to_class(_ModelClaimStartupDeprecationWarningsResult, x))
+        _put_optional(result, "ModelGetCurrentRequest", self.model_get_current_request, lambda x: to_class(_ModelGetCurrentRequest, x))
+        _put_optional(result, "ModelGetProviderReasoningDefaultRequest", self.model_get_provider_reasoning_default_request, lambda x: to_class(_ModelGetProviderReasoningDefaultRequest, x))
+        _put_optional(result, "ModelGetProviderReasoningDefaultResult", self.model_get_provider_reasoning_default_result, lambda x: to_class(_ModelGetProviderReasoningDefaultResult, x))
+        _put_optional(result, "ModelGetSelectionPolicyRequest", self.model_get_selection_policy_request, lambda x: to_class(_ModelGetSelectionPolicyRequest, x))
+        _put_optional(result, "ModelHostAutoAvailabilityRequest", self.model_host_auto_availability_request, lambda x: to_class(_ModelHostAutoAvailabilityRequest, x))
+        _put_optional(result, "ModelInitializeReasoningSummariesRequest", self.model_initialize_reasoning_summaries_request, lambda x: to_class(_ModelInitializeReasoningSummariesRequest, x))
+        _put_optional(result, "ModelInitializeReasoningSummariesResult", self.model_initialize_reasoning_summaries_result, lambda x: to_class(_ModelInitializeReasoningSummariesResult, x))
+        _put_optional(result, "ModelResolveSelectionCatalogEntry", self.model_resolve_selection_catalog_entry, lambda x: to_class(ModelResolveSelectionCatalogEntry, x))
+        _put_optional(result, "ModelResolveSelectionCurrent", self.model_resolve_selection_current, lambda x: to_class(ModelResolveSelectionCurrent, x))
+        _put_optional(result, "ModelResolveSelectionEnvironment", self.model_resolve_selection_environment, lambda x: to_class(ModelResolveSelectionEnvironment, x))
+        _put_optional(result, "ModelResolveSelectionRequest", self.model_resolve_selection_request, lambda x: to_class(ModelResolveSelectionRequest, x))
+        _put_optional(result, "ModelResolveSelectionResult", self.model_resolve_selection_result, lambda x: to_class(ModelResolveSelectionResult, x))
+        _put_optional(result, "ModelResolveSelectionSettings", self.model_resolve_selection_settings, lambda x: to_class(ModelResolveSelectionSettings, x))
+        _put_optional(result, "ModelSelectionSnapshot", self.model_selection_snapshot, lambda x: to_class(_ModelSelectionSnapshot, x))
+        _put_optional(result, "ModelsHeadlessConfigurationMessage", self.models_headless_configuration_message, lambda x: to_class(_ModelsHeadlessConfigurationMessage, x))
+        _put_optional(result, "ModelsResolveHeadlessConfigurationRequest", self.models_resolve_headless_configuration_request, lambda x: to_class(_ModelsResolveHeadlessConfigurationRequest, x))
+        _put_optional(result, "ModelsResolveHeadlessConfigurationResult", self.models_resolve_headless_configuration_result, lambda x: to_class(_ModelsResolveHeadlessConfigurationResult, x))
+        _put_optional(result, "NextActionPredictionSuggestResult", self.next_action_prediction_suggest_result, lambda x: to_class(NextActionPredictionSuggestResult, x))
+        _put_optional(result, "ProviderContextResolveRequest", self.provider_context_resolve_request, lambda x: to_class(_ProviderContextResolveRequest, x))
+        _put_optional(result, "ProviderContextResolveResult", self.provider_context_resolve_result, lambda x: to_class(_ProviderContextResolveResult, x))
         result["SessionAuthInfoResult"] = from_union([lambda x: to_class(AuthIdentity, x), from_none], self.session_auth_info_result)
         result["SessionAuthStateResult"] = from_union([lambda x: to_class(SessionAuthState, x), from_none], self.session_auth_state_result)
         result["SessionContextAttribution"] = from_union([lambda x: to_class(SessionContextAttribution, x), from_none], self.session_context_attribution)
         result["SessionContextInfo"] = from_union([lambda x: to_class(SessionContextInfo, x), from_none], self.session_context_info)
-        if self.session_model_get_current_request is not None:
-            result["SessionModelGetCurrentRequest"] = from_union([lambda x: to_class(_SessionModelGetCurrentRequest, x), from_none], self.session_model_get_current_request)
-        if self.session_model_get_selection_policy_request is not None:
-            result["SessionModelGetSelectionPolicyRequest"] = from_union([lambda x: to_class(_ModelGetSelectionPolicyRequest, x), from_none], self.session_model_get_selection_policy_request)
-        if self.session_model_resolve_selection_request is not None:
-            result["SessionModelResolveSelectionRequest"] = from_union([lambda x: to_class(SessionModelResolveSelectionRequest, x), from_none], self.session_model_resolve_selection_request)
-        if self.session_model_resolve_selection_result is not None:
-            result["SessionModelResolveSelectionResult"] = from_union([lambda x: to_class(_SessionModelResolveSelectionResult, x), from_none], self.session_model_resolve_selection_result)
-        if self.sessions_list_local_request is not None:
-            result["SessionsListLocalRequest"] = from_union([lambda x: to_class(_SessionsListLocalRequest, x), from_none], self.sessions_list_local_request)
+        _put_optional(result, "SessionModelGetCurrentRequest", self.session_model_get_current_request, lambda x: to_class(_SessionModelGetCurrentRequest, x))
+        _put_optional(result, "SessionModelGetSelectionPolicyRequest", self.session_model_get_selection_policy_request, lambda x: to_class(_ModelGetSelectionPolicyRequest, x))
+        _put_optional(result, "SessionModelResolveSelectionRequest", self.session_model_resolve_selection_request, lambda x: to_class(SessionModelResolveSelectionRequest, x))
+        _put_optional(result, "SessionModelResolveSelectionResult", self.session_model_resolve_selection_result, lambda x: to_class(_SessionModelResolveSelectionResult, x))
+        _put_optional(result, "SessionsListLocalRequest", self.sessions_list_local_request, lambda x: to_class(_SessionsListLocalRequest, x))
         result["SubagentSettings"] = from_union([lambda x: to_class(SubagentSettingsConfig, x), from_none], self.subagent_settings)
         result["TaskProgress"] = from_union([from_none, lambda x: to_class(TaskProgress, x)], self.task_progress)
         result["WorkspaceSummary"] = from_union([lambda x: to_class(WorkspaceSummary, x), from_none], self.workspace_summary)
@@ -104551,12 +102768,9 @@ class _ModelGetSelectionCatalogRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "excludeAutoTierModels", self.exclude_auto_tier_models, from_bool)
-        if self.excluded_azure_registries is not None:
-            result["excludedAzureRegistries"] = from_union([lambda x: from_list(from_str, x), from_none], self.excluded_azure_registries)
-        if self.excluded_model_ids is not None:
-            result["excludedModelIds"] = from_union([lambda x: from_list(from_str, x), from_none], self.excluded_model_ids)
-        if self.excluded_model_kinds is not None:
-            result["excludedModelKinds"] = from_union([lambda x: from_list(from_str, x), from_none], self.excluded_model_kinds)
+        _put_optional(result, "excludedAzureRegistries", self.excluded_azure_registries, lambda x: from_list(from_str, x))
+        _put_optional(result, "excludedModelIds", self.excluded_model_ids, lambda x: from_list(from_str, x))
+        _put_optional(result, "excludedModelKinds", self.excluded_model_kinds, lambda x: from_list(from_str, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -104879,8 +103093,7 @@ class _ModelSelectionCatalog:
         result["subscriptionUnavailable"] = from_list(lambda x: to_class(_ModelSelectionCatalogUnavailable, x), self.subscription_unavailable)
         result["tokenBasedBilling"] = from_bool(self.token_based_billing)
         _put_optional(result, "autoDiscountPercent", self.auto_discount_percent, to_float)
-        if self.auto_tier_metadata is not None:
-            result["autoTierMetadata"] = from_union([lambda x: to_class(AutoTierMetadata, x), from_none], self.auto_tier_metadata)
+        _put_optional(result, "autoTierMetadata", self.auto_tier_metadata, lambda x: to_class(AutoTierMetadata, x))
         _put_optional(result, "defaultModelId", self.default_model_id, from_str)
         _put_optional(result, "managedModelId", self.managed_model_id, from_str)
         _put_optional(result, "settingsLink", self.settings_link, from_str)
@@ -105028,12 +103241,9 @@ class _SessionModelGetSelectionCatalogRequest:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "excludeAutoTierModels", self.exclude_auto_tier_models, from_bool)
-        if self.excluded_azure_registries is not None:
-            result["excludedAzureRegistries"] = from_union([lambda x: from_list(from_str, x), from_none], self.excluded_azure_registries)
-        if self.excluded_model_ids is not None:
-            result["excludedModelIds"] = from_union([lambda x: from_list(from_str, x), from_none], self.excluded_model_ids)
-        if self.excluded_model_kinds is not None:
-            result["excludedModelKinds"] = from_union([lambda x: from_list(from_str, x), from_none], self.excluded_model_kinds)
+        _put_optional(result, "excludedAzureRegistries", self.excluded_azure_registries, lambda x: from_list(from_str, x))
+        _put_optional(result, "excludedModelIds", self.excluded_model_ids, lambda x: from_list(from_str, x))
+        _put_optional(result, "excludedModelKinds", self.excluded_model_kinds, lambda x: from_list(from_str, x))
         return result
 
 # Internal: this type is an internal SDK API and is not part of the public surface.
@@ -105137,8 +103347,7 @@ class _SessionModelGetSelectionCatalogResult:
         result["subscriptionUnavailable"] = from_list(lambda x: to_class(_ModelSelectionCatalogUnavailable, x), self.subscription_unavailable)
         result["tokenBasedBilling"] = from_bool(self.token_based_billing)
         _put_optional(result, "autoDiscountPercent", self.auto_discount_percent, to_float)
-        if self.auto_tier_metadata is not None:
-            result["autoTierMetadata"] = from_union([lambda x: to_class(AutoTierMetadata, x), from_none], self.auto_tier_metadata)
+        _put_optional(result, "autoTierMetadata", self.auto_tier_metadata, lambda x: to_class(AutoTierMetadata, x))
         _put_optional(result, "defaultModelId", self.default_model_id, from_str)
         _put_optional(result, "managedModelId", self.managed_model_id, from_str)
         _put_optional(result, "settingsLink", self.settings_link, from_str)
@@ -109019,17 +107228,6 @@ class _InternalServerRemoteApi:
 
 
 # Experimental: this API group is experimental and may change or be removed.
-class _InternalServerProvidersSourceApi:
-    def __init__(self, client: "JsonRpcClient"):
-        self._client = client
-
-    async def _add_model(self, params: AttachedProviderConfigurationAddModelRequest, *, timeout: float | None = None) -> SavedProviderConfigurationAddModelResult:
-        "Forwards a saved-model addition over the original authenticated local attachment to its owning server. Requires private CLI-host admission and fails if that attachment is no longer active; never saves to the controller as a fallback.\n\nArgs:\n    params: Saves through the exact authenticated local attachment that discovered a model.\n\nReturns:\n    Result of adding a model to the saved provider configuration.\n\n:meta private:\n\nInternal SDK API; not part of the public surface."
-        params_dict = {k: v for k, v in params.to_dict().items() if v is not None or k in ["attachId","configuration"]}
-        return SavedProviderConfigurationAddModelResult.from_dict(await self._client.request("providersSource.addModel", params_dict, **_timeout_kwargs(timeout)))
-
-
-# Experimental: this API group is experimental and may change or be removed.
 class _InternalServerToolsLargeOutputApi:
     def __init__(self, client: "JsonRpcClient"):
         self._client = client
@@ -109636,7 +107834,6 @@ class _InternalServerRpc:
         self.hooks = _InternalServerHooksApi(client)
         self.models = _InternalServerModelsApi(client)
         self.remote = _InternalServerRemoteApi(client)
-        self.providers_source = _InternalServerProvidersSourceApi(client)
         self.tools = _InternalServerToolsApi(client)
         self.mcp = _InternalServerMcpApi(client)
         self.extensions = _InternalServerExtensionsApi(client)
@@ -112535,12 +110732,6 @@ class _InternalEventLogApi:
         params_dict["sessionId"] = self._session_id
         return _SessionEventLogPublishResult.from_dict(await self._client.request("session.eventLog.publish", params_dict, **_timeout_kwargs(timeout)))
 
-    async def _resolve_binary_references(self, params: EventLogResolveBinaryReferencesRequest, *, timeout: float | None = None) -> EventLogResolveBinaryReferencesResult:
-        "Resolves the binary-asset references in one session event payload to inline data, from the session's asset registry. A user message's blob attachments regain their data, and its file attachments lose internal asset metadata. The result omits the payload when the event carries no reference.\n\nArgs:\n    params: Type and payload of a session event whose binary-asset references to resolve.\n\nReturns:\n    Event payload with its binary-asset references resolved to inline data.\n\n:meta private:\n\nInternal SDK API; not part of the public surface."
-        params_dict: dict[str, Any] = {k: v for k, v in params.to_dict().items() if v is not None or k in ["eventType","data"]}
-        params_dict["sessionId"] = self._session_id
-        return EventLogResolveBinaryReferencesResult.from_dict(await self._client.request("session.eventLog.resolveBinaryReferences", params_dict, **_timeout_kwargs(timeout)))
-
 
 # Experimental: this API group is experimental and may change or be removed.
 class _InternalRemoteApi:
@@ -112835,19 +111026,6 @@ class _InternalSkillsApi:
 
 
 # Experimental: this API group is experimental and may change or be removed.
-class _InternalSkillsSourceApi:
-    def __init__(self, client: "JsonRpcClient", session_id: str):
-        self._client = client
-        self._session_id = session_id
-
-    async def _get_diagnostics(self, params: SessionSkillsSourceGetDiagnosticsRequest, *, timeout: float | None = None) -> SkillsLoadDiagnostics:
-        "Reads skill diagnostics from the original authenticated local attachment without reloading definitions.\n\nArgs:\n    params: Reads skill diagnostics through the original authenticated local attachment.\n\nReturns:\n    Diagnostics from reloading skill definitions, with warnings and errors as separate lists.\n\n:meta private:\n\nInternal SDK API; not part of the public surface."
-        params_dict: dict[str, Any] = {k: v for k, v in params.to_dict().items() if v is not None or k in ["attachId"]}
-        params_dict["sessionId"] = self._session_id
-        return SkillsLoadDiagnostics.from_dict(await self._client.request("session.skillsSource.getDiagnostics", params_dict, **_timeout_kwargs(timeout)))
-
-
-# Experimental: this API group is experimental and may change or be removed.
 class _InternalDiagnosticsLifecycleApi:
     def __init__(self, client: "JsonRpcClient", session_id: str):
         self._client = client
@@ -113138,31 +111316,6 @@ class _InternalHistoryApi:
 
 
 # Experimental: this API group is experimental and may change or be removed.
-class _InternalMemoryPressureApi:
-    def __init__(self, client: "JsonRpcClient", session_id: str):
-        self._client = client
-        self._session_id = session_id
-
-    async def _respond(self, params: _SessionMemoryPressureRespondRequest, *, timeout: float | None = None) -> _SessionMemoryPressureRespondResult:
-        "Decides whether host memory pressure that the host's own relief did not clear warrants an emergency compaction of this session. Retires delivered idle agents first, then applies the session's compaction eligibility and cooldown and the process-wide gate that admits one emergency compaction at a time. A returned attempt holds the gate until the host reports it with `memoryPressure.finishCompaction`. Requires the trusted in-process CLI host.\n\nArgs:\n    params: Host heap reading for a memory-pressure response that host relief did not clear.\n\nReturns:\n    The runtime's decision for a memory-pressure response.\n\n:meta private:\n\nInternal SDK API; not part of the public surface."
-        params_dict: dict[str, Any] = {k: v for k, v in params.to_dict().items() if v is not None or k in ["criticalPressure"]}
-        params_dict["sessionId"] = self._session_id
-        return _SessionMemoryPressureRespondResult.from_dict(await self._client.request("session.memoryPressure.respond", params_dict, **_timeout_kwargs(timeout)))
-
-    async def _finish_compaction(self, params: _SessionMemoryPressureFinishCompactionRequest, *, timeout: float | None = None) -> _SessionMemoryPressureFinishCompactionResult:
-        "Records how an emergency compaction attempt from `memoryPressure.respond` ended, releases the process-wide gate, and reports the outcome to telemetry. Requires the trusted in-process CLI host.\n\nArgs:\n    params: Outcome of an emergency compaction attempt that `memoryPressure.respond` started.\n\nReturns:\n    Result of finishing an emergency compaction attempt.\n\n:meta private:\n\nInternal SDK API; not part of the public surface."
-        params_dict: dict[str, Any] = {k: v for k, v in params.to_dict().items() if v is not None or k in ["attempt","outcome"]}
-        params_dict["sessionId"] = self._session_id
-        return _SessionMemoryPressureFinishCompactionResult.from_dict(await self._client.request("session.memoryPressure.finishCompaction", params_dict, **_timeout_kwargs(timeout)))
-
-    async def _report_relief(self, params: _SessionMemoryPressureReportReliefRequest, *, timeout: float | None = None) -> None:
-        "Reports to telemetry a memory-pressure response that the host ended before it called `memoryPressure.respond`. Repeated outcomes are thinned. Requires the trusted in-process CLI host.\n\nArgs:\n    params: A memory-pressure response that the host ended before it asked for a runtime decision.\n\n:meta private:\n\nInternal SDK API; not part of the public surface."
-        params_dict: dict[str, Any] = {k: v for k, v in params.to_dict().items() if v is not None or k in ["outcome"]}
-        params_dict["sessionId"] = self._session_id
-        await self._client.request("session.memoryPressure.reportRelief", params_dict, **_timeout_kwargs(timeout))
-
-
-# Experimental: this API group is experimental and may change or be removed.
 class _InternalQueueApi:
     def __init__(self, client: "JsonRpcClient", session_id: str):
         self._client = client
@@ -113364,7 +111517,6 @@ class _InternalSessionRpc:
         self.customizations = _InternalCustomizationsApi(client, session_id)
         self.agent = _InternalAgentApi(client, session_id)
         self.skills = _InternalSkillsApi(client, session_id)
-        self.skills_source = _InternalSkillsSourceApi(client, session_id)
         self.diagnostics = _InternalDiagnosticsApi(client, session_id)
         self.connectors = _InternalConnectorsApi(client, session_id)
         self.managed_settings = _InternalManagedSettingsApi(client, session_id)
@@ -113378,7 +111530,6 @@ class _InternalSessionRpc:
         self.metadata = _InternalMetadataApi(client, session_id)
         self.settings = _InternalSettingsApi(client, session_id)
         self.history = _InternalHistoryApi(client, session_id)
-        self.memory_pressure = _InternalMemoryPressureApi(client, session_id)
         self.queue = _InternalQueueApi(client, session_id)
         self.usage = _InternalUsageApi(client, session_id)
         self.schedule = _InternalScheduleApi(client, session_id)
@@ -114406,7 +112557,6 @@ __all__ = [
     "AhpSessionProjectionResult",
     "AhpSessionPublishRequest",
     "ApprovalKind",
-    "AttachedProviderConfigurationAddModelRequest",
     "AttestationOrigin",
     "AuthIdentity",
     "AuthIdentityMetadata",
@@ -114856,8 +113006,6 @@ __all__ = [
     "EventLogApi",
     "EventLogReadRequest",
     "EventLogReleaseInterestResult",
-    "EventLogResolveBinaryReferencesRequest",
-    "EventLogResolveBinaryReferencesResult",
     "EventLogTailResult",
     "EventLogTypes",
     "EventsAgentScope",
@@ -116608,7 +114756,6 @@ __all__ = [
     "SessionSettingsValidationSnapshot",
     "SessionSizes",
     "SessionSkillsGetDefinitionsResult",
-    "SessionSkillsSourceGetDiagnosticsRequest",
     "SessionSource",
     "SessionSuspendRequest",
     "SessionTelemetryEngagement",
@@ -116797,7 +114944,6 @@ __all__ = [
     "SkillsDisableRequest",
     "SkillsDiscoverRequest",
     "SkillsEnableRequest",
-    "SkillsGetAttachedDiagnosticsRequest",
     "SkillsGetDiscoveryPathsRequest",
     "SkillsGetInvokedResult",
     "SkillsInstallSourceRequest",

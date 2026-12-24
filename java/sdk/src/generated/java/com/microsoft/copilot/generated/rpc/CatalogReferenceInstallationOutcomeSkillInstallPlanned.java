@@ -68,8 +68,7 @@ public record CatalogReferenceInstallationOutcomeSkillInstallPlanned(
          * @since 2.0.0
          */
         public CatalogReferenceInstallationOutcomeSkillInstallPlanned build() {
-            if (plan == null) throw new IllegalStateException("Missing required property: plan");
-            return new CatalogReferenceInstallationOutcomeSkillInstallPlanned(plan, "skill-install-planned");
+            return new CatalogReferenceInstallationOutcomeSkillInstallPlanned(WireJson.required(plan, "plan"), "skill-install-planned");
         }
     }
 }

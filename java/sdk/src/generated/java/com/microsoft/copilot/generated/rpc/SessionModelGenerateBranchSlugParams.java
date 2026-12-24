@@ -130,10 +130,8 @@ record SessionModelGenerateBranchSlugParams(
          * @since 2.0.0
          */
         public SessionModelGenerateBranchSlugParams build() {
-            if (conversation == null) throw new IllegalStateException("Missing required property: conversation");
-            if (changeSummary == null) throw new IllegalStateException("Missing required property: changeSummary");
-            if (fallbackPrefix == null) throw new IllegalStateException("Missing required property: fallbackPrefix");
-            return new SessionModelGenerateBranchSlugParams(sessionId, conversation, changeSummary, taskPrompt, fallbackPrefix);
+            return new SessionModelGenerateBranchSlugParams(sessionId, WireJson.required(conversation, "conversation"), WireJson.required(changeSummary, "changeSummary"), taskPrompt,
+                    WireJson.required(fallbackPrefix, "fallbackPrefix"));
         }
     }
 }

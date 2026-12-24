@@ -77,8 +77,7 @@ public final class SessionExtensionsAttachmentsPushedEvent extends SessionEvent 
              * @since 2.0.0
              */
             public SessionExtensionsAttachmentsPushedEventData build() {
-                if (attachments == null) throw new IllegalStateException("Missing required property: attachments");
-                return new SessionExtensionsAttachmentsPushedEventData(attachments);
+                return new SessionExtensionsAttachmentsPushedEventData(WireJson.required(attachments, "attachments"));
             }
         }
     }

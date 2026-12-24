@@ -324,7 +324,9 @@ record SessionModelApplyStartupOverlayParams(
          * @since 2.0.0
          */
         public SessionModelApplyStartupOverlayParams build() {
-            return new SessionModelApplyStartupOverlayParams(sessionId, deviceManagedModel, serverManagedModel, policyHelperModel, modelDefaultMode, savedModel, savedModelProviderId, autoTier, repoModel, repoModelProviderId, repoReasoningEffort, repoContextTier, repoAutoTier, cliModel, deferredResume, startupModelPolicyPending, managedReasoningEffort, managedContextTier);
+            return new SessionModelApplyStartupOverlayParams(sessionId, deviceManagedModel, serverManagedModel, policyHelperModel, modelDefaultMode, savedModel, savedModelProviderId, autoTier,
+                    repoModel, repoModelProviderId, repoReasoningEffort, repoContextTier, repoAutoTier, cliModel, deferredResume, startupModelPolicyPending, managedReasoningEffort,
+                    managedContextTier);
         }
     }
 }

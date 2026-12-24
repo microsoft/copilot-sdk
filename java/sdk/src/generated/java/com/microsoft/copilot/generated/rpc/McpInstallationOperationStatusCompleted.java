@@ -96,10 +96,8 @@ public record McpInstallationOperationStatusCompleted(
          * @since 2.0.0
          */
         public McpInstallationOperationStatusCompleted build() {
-            if (operationId == null) throw new IllegalStateException("Missing required property: operationId");
-            if (cancellationRequested == null) throw new IllegalStateException("Missing required property: cancellationRequested");
-            if (outcome == null) throw new IllegalStateException("Missing required property: outcome");
-            return new McpInstallationOperationStatusCompleted(operationId, cancellationRequested, outcome, "completed");
+            return new McpInstallationOperationStatusCompleted(WireJson.required(operationId, "operationId"), WireJson.required(cancellationRequested, "cancellationRequested"),
+                    WireJson.required(outcome, "outcome"), "completed");
         }
     }
 }

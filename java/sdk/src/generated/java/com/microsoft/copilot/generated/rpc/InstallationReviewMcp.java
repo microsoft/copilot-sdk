@@ -68,9 +68,8 @@ public final class InstallationReviewMcp extends InstallationReview {
          * @since 2.0.0
          */
         public InstallationReviewMcp build() {
-            if (review == null) throw new IllegalStateException("Missing required property: review");
             InstallationReviewMcp instance = new InstallationReviewMcp();
-            instance.setReview(review);
+            instance.setReview(WireJson.required(review, "review"));
             return instance;
         }
     }

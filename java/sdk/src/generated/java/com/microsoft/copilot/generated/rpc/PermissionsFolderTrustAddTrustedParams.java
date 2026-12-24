@@ -84,8 +84,7 @@ public record PermissionsFolderTrustAddTrustedParams(
          * @since 2.0.0
          */
         public PermissionsFolderTrustAddTrustedParams build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            return new PermissionsFolderTrustAddTrustedParams(path, configDir);
+            return new PermissionsFolderTrustAddTrustedParams(WireJson.required(path, "path"), configDir);
         }
     }
 }

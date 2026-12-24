@@ -66,8 +66,7 @@ public record SessionsSetRemoteControlSteeringParams(
          * @since 2.0.0
          */
         public SessionsSetRemoteControlSteeringParams build() {
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            return new SessionsSetRemoteControlSteeringParams(enabled);
+            return new SessionsSetRemoteControlSteeringParams(WireJson.required(enabled, "enabled"));
         }
     }
 }

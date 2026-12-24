@@ -114,10 +114,7 @@ public record SessionFsAppendFileParams(
          * @since 2.0.0
          */
         public SessionFsAppendFileParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (content == null) throw new IllegalStateException("Missing required property: content");
-            return new SessionFsAppendFileParams(sessionId, path, content, mode);
+            return new SessionFsAppendFileParams(WireJson.required(sessionId, "sessionId"), WireJson.required(path, "path"), WireJson.required(content, "content"), mode);
         }
     }
 }

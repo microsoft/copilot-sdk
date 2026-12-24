@@ -66,8 +66,7 @@ public record SessionModelSetReasoningEffortResult(
          * @since 2.0.0
          */
         public SessionModelSetReasoningEffortResult build() {
-            if (reasoningEffort == null) throw new IllegalStateException("Missing required property: reasoningEffort");
-            return new SessionModelSetReasoningEffortResult(reasoningEffort);
+            return new SessionModelSetReasoningEffortResult(WireJson.required(reasoningEffort, "reasoningEffort"));
         }
     }
 }

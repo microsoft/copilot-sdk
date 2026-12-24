@@ -295,7 +295,9 @@ public record SessionPermissionsConfigureParams(
          * @since 2.0.0
          */
         public SessionPermissionsConfigureParams build() {
-            return new SessionPermissionsConfigureParams(sessionId, approveAllToolPermissionRequests, approveAllReadPermissionRequests, rules, paths, urls, additionalContentExclusionPolicies, assistedApprovalInstructions, assistedApprovalContext, authenticatedAuthority, hostPolicyPermissionHandler, hostPolicyPreCheck, boundTargets, approveReadOnlyShellPermissionRequests, delegatedUserMessages, authorityGrants);
+            return new SessionPermissionsConfigureParams(sessionId, approveAllToolPermissionRequests, approveAllReadPermissionRequests, rules, paths, urls, additionalContentExclusionPolicies,
+                    assistedApprovalInstructions, assistedApprovalContext, authenticatedAuthority, hostPolicyPermissionHandler, hostPolicyPreCheck, boundTargets,
+                    approveReadOnlyShellPermissionRequests, delegatedUserMessages, authorityGrants);
         }
     }
 }

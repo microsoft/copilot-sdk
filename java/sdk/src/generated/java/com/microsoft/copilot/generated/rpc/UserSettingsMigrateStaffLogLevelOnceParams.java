@@ -80,8 +80,7 @@ record UserSettingsMigrateStaffLogLevelOnceParams(
          * @since 2.0.0
          */
         public UserSettingsMigrateStaffLogLevelOnceParams build() {
-            if (context == null) throw new IllegalStateException("Missing required property: context");
-            return new UserSettingsMigrateStaffLogLevelOnceParams(context, cachedCompletedAt);
+            return new UserSettingsMigrateStaffLogLevelOnceParams(WireJson.required(context, "context"), cachedCompletedAt);
         }
     }
 }

@@ -91,10 +91,7 @@ public record McpInstallationInput(
          * @since 2.0.0
          */
         public McpInstallationInput build() {
-            if (category == null) throw new IllegalStateException("Missing required property: category");
-            if (key == null) throw new IllegalStateException("Missing required property: key");
-            if (value == null) throw new IllegalStateException("Missing required property: value");
-            return new McpInstallationInput(category, key, value);
+            return new McpInstallationInput(WireJson.required(category, "category"), WireJson.required(key, "key"), WireJson.required(value, "value"));
         }
     }
 }

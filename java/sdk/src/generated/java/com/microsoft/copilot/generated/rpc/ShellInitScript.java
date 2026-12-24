@@ -77,9 +77,7 @@ public record ShellInitScript(
          * @since 2.0.0
          */
         public ShellInitScript build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (shell == null) throw new IllegalStateException("Missing required property: shell");
-            return new ShellInitScript(path, shell);
+            return new ShellInitScript(WireJson.required(path, "path"), WireJson.required(shell, "shell"));
         }
     }
 }

@@ -77,9 +77,7 @@ record PluginPolicyDiagnostic(
          * @since 2.0.0
          */
         public PluginPolicyDiagnostic build() {
-            if (level == null) throw new IllegalStateException("Missing required property: level");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new PluginPolicyDiagnostic(level, message);
+            return new PluginPolicyDiagnostic(WireJson.required(level, "level"), WireJson.required(message, "message"));
         }
     }
 }

@@ -95,11 +95,9 @@ public final class ConnectorConnectResultConsentRequired extends ConnectorConnec
          * @since 2.0.0
          */
         public ConnectorConnectResultConsentRequired build() {
-            if (consentUrl == null) throw new IllegalStateException("Missing required property: consentUrl");
-            if (continuationId == null) throw new IllegalStateException("Missing required property: continuationId");
             ConnectorConnectResultConsentRequired instance = new ConnectorConnectResultConsentRequired();
-            instance.setConsentUrl(consentUrl);
-            instance.setContinuationId(continuationId);
+            instance.setConsentUrl(WireJson.required(consentUrl, "consentUrl"));
+            instance.setContinuationId(WireJson.required(continuationId, "continuationId"));
             return instance;
         }
     }

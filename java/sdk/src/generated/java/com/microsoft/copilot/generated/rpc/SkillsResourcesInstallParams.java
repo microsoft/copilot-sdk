@@ -108,9 +108,7 @@ record SkillsResourcesInstallParams(
          * @since 2.0.0
          */
         public SkillsResourcesInstallParams build() {
-            if (host == null) throw new IllegalStateException("Missing required property: host");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            return new SkillsResourcesInstallParams(host, source, project, userAgent);
+            return new SkillsResourcesInstallParams(WireJson.required(host, "host"), WireJson.required(source, "source"), project, userAgent);
         }
     }
 }

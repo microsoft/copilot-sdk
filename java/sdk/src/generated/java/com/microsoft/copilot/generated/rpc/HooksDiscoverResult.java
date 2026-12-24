@@ -95,10 +95,7 @@ public record HooksDiscoverResult(
          * @since 2.0.0
          */
         public HooksDiscoverResult build() {
-            if (hooks == null) throw new IllegalStateException("Missing required property: hooks");
-            if (warnings == null) throw new IllegalStateException("Missing required property: warnings");
-            if (errors == null) throw new IllegalStateException("Missing required property: errors");
-            return new HooksDiscoverResult(hooks, warnings, errors);
+            return new HooksDiscoverResult(WireJson.required(hooks, "hooks"), WireJson.required(warnings, "warnings"), WireJson.required(errors, "errors"));
         }
     }
 }

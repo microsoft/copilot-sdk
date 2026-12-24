@@ -70,8 +70,7 @@ public record BuiltinToolInputSchema(
          * @since 2.0.0
          */
         public BuiltinToolInputSchema build() {
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            return new BuiltinToolInputSchema(type);
+            return new BuiltinToolInputSchema(WireJson.required(type, "type"));
         }
     }
 }

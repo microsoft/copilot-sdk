@@ -122,12 +122,8 @@ public record SessionWorkspacesStatFileResult(
          * @since 2.0.0
          */
         public SessionWorkspacesStatFileResult build() {
-            if (isFile == null) throw new IllegalStateException("Missing required property: isFile");
-            if (isDirectory == null) throw new IllegalStateException("Missing required property: isDirectory");
-            if (size == null) throw new IllegalStateException("Missing required property: size");
-            if (mtimeMs == null) throw new IllegalStateException("Missing required property: mtimeMs");
-            if (birthtimeMs == null) throw new IllegalStateException("Missing required property: birthtimeMs");
-            return new SessionWorkspacesStatFileResult(isFile, isDirectory, size, mtimeMs, birthtimeMs);
+            return new SessionWorkspacesStatFileResult(WireJson.required(isFile, "isFile"), WireJson.required(isDirectory, "isDirectory"), WireJson.required(size, "size"),
+                    WireJson.required(mtimeMs, "mtimeMs"), WireJson.required(birthtimeMs, "birthtimeMs"));
         }
     }
 }

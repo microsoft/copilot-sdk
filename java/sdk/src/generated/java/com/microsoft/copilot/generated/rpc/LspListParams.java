@@ -66,8 +66,7 @@ public record LspListParams(
          * @since 2.0.0
          */
         public LspListParams build() {
-            if (workingDirectory == null) throw new IllegalStateException("Missing required property: workingDirectory");
-            return new LspListParams(workingDirectory);
+            return new LspListParams(WireJson.required(workingDirectory, "workingDirectory"));
         }
     }
 }

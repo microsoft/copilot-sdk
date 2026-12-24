@@ -85,9 +85,7 @@ record GitHubReleaseSnapshotAsset(
          * @since 2.0.0
          */
         public GitHubReleaseSnapshotAsset build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (browserDownloadUrl == null) throw new IllegalStateException("Missing required property: browser_download_url");
-            return new GitHubReleaseSnapshotAsset(name, browserDownloadUrl);
+            return new GitHubReleaseSnapshotAsset(WireJson.required(name, "name"), WireJson.required(browserDownloadUrl, "browser_download_url"));
         }
     }
 }

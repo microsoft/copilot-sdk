@@ -77,8 +77,7 @@ public record CommandsChangedCommand(
          * @since 2.0.0
          */
         public CommandsChangedCommand build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new CommandsChangedCommand(name, description);
+            return new CommandsChangedCommand(WireJson.required(name, "name"), description);
         }
     }
 }

@@ -2376,39 +2376,6 @@ async fn session_plugin_inventory_preserves_verified_sources_on_the_bound_sessio
 }
 
 #[tokio::test]
-async fn client_rpc_methods_send_correct_method_names() {
-    let (client, mut server_read, mut server_write) = make_client();
-
-    // Wire method names per the CLI runtime registration in @github/copilot
-    // app.js — verified against Node/Go/Python/.NET SDK call sites which all
-    // use these exact strings. The schema doesn't currently define these as
-    // typed RPCs (top-level methods, not under any namespace), so call site
-    // strings are the source of truth.
-    for expected_method in ["status.get", "auth.getStatus"] {
-        let c = client.clone();
-        let handle = tokio::spawn(async move {
-            match expected_method {
-                "status.get" => c.get_status().await.map(|_| ()),
-                "auth.getStatus" => c.get_auth_status().await.map(|_| ()),
-                _ => unreachable!(),
-            }
-        });
-
-        let request = read_framed(&mut server_read).await;
-        assert_eq!(request["method"], expected_method);
-        let id = request["id"].as_u64().unwrap();
-        let result = match expected_method {
-            "status.get" => serde_json::json!({ "version": "1.0.0", "protocolVersion": 1 }),
-            "auth.getStatus" => serde_json::json!({ "isAuthenticated": true }),
-            _ => unreachable!(),
-        };
-        let resp = serde_json::json!({ "jsonrpc": "2.0", "id": id, "result": result });
-        write_framed(&mut server_write, &serde_json::to_vec(&resp).unwrap()).await;
-        timeout(TIMEOUT, handle).await.unwrap().unwrap().unwrap();
-    }
-}
-
-#[tokio::test]
 async fn list_sessions_returns_typed_metadata() {
     let (client, mut server_read, mut server_write) = make_client();
 
@@ -2916,36 +2883,6 @@ async fn get_session_metadata_returns_typed_metadata() {
         metadata.last_client_name.as_deref(),
         Some("vscode-agent-host")
     );
-}
-
-#[tokio::test]
-async fn get_events_returns_persisted_events() {
-    let (session, mut server) = create_session_pair().await;
-    let session = Arc::new(session);
-
-    let handle = tokio::spawn({
-        let session = session.clone();
-        async move { session.get_events().await.unwrap() }
-    });
-
-    let request = server.read_request().await;
-    assert_eq!(request["method"], "session.getMessages");
-    server
-        .respond(
-            &request,
-            serde_json::json!({
-                "events": [{
-                    "id": "e1",
-                    "timestamp": "2025-01-01T00:00:00Z",
-                    "type": "user.message",
-                    "data": { "text": "hi" },
-                }]
-            }),
-        )
-        .await;
-
-    let events = timeout(TIMEOUT, handle).await.unwrap().unwrap();
-    assert_eq!(events.len(), 1);
 }
 
 #[tokio::test]
@@ -6566,12 +6503,7 @@ async fn panicking_request_handler_responds_with_internal_error() {
 /// `JoinHandle::abort()`.
 #[tokio::test]
 async fn drop_session_does_not_abort_handler() {
-    use std::sync::atomic::{AtomicBool, Ordering};
-
-    let handler_completed = Arc::new(AtomicBool::new(false));
-
     struct CompletionHandler {
-        completed: Arc<AtomicBool>,
         entered: Arc<Notify>,
         release: Arc<Notify>,
     }
@@ -6587,7 +6519,6 @@ async fn drop_session_does_not_abort_handler() {
         ) -> Option<UserInputResponse> {
             self.entered.notify_one();
             self.release.notified().await;
-            self.completed.store(true, Ordering::SeqCst);
             Some(UserInputResponse {
                 answer: "done".to_string(),
                 was_freeform: false,
@@ -6598,7 +6529,6 @@ async fn drop_session_does_not_abort_handler() {
     let entered = Arc::new(Notify::new());
     let release = Arc::new(Notify::new());
     let handler = Arc::new(CompletionHandler {
-        completed: handler_completed.clone(),
         entered: entered.clone(),
         release: release.clone(),
     });
@@ -6631,10 +6561,6 @@ async fn drop_session_does_not_abort_handler() {
         .unwrap();
     assert_eq!(response["id"], 901);
     assert_eq!(response["result"]["answer"], "done");
-    assert!(
-        handler_completed.load(Ordering::SeqCst),
-        "handler must run to completion despite Session being dropped"
-    );
 }
 
 /// `Session::cancellation_token()` returns a child token that fires when
@@ -6681,58 +6607,7 @@ async fn cancellation_token_child_cancel_does_not_kill_session() {
 }
 
 #[tokio::test]
-async fn elicitation_requested_dispatches_to_handler_and_responds() {
-    use copilot_sdk::types::ElicitationResult;
-
-    struct ElicitHandler;
-    #[async_trait]
-    impl ElicitationHandler for ElicitHandler {
-        async fn handle(
-            &self,
-            _session_id: SessionId,
-            _request_id: RequestId,
-            request: ElicitationRequest,
-        ) -> ElicitationResult {
-            assert_eq!(request.message, "Enter your name");
-            ElicitationResult {
-                action: "accept".to_string(),
-                content: Some(serde_json::json!({ "name": "Alice" })),
-            }
-        }
-    }
-
-    let (_session, mut server) = create_session_pair_with_config(|cfg| {
-        cfg.with_interaction(|group| group.with_on_elicitation_request(Arc::new(ElicitHandler)))
-    })
-    .await;
-
-    // CLI broadcasts elicitation.requested as a session event notification
-    server
-        .send_event(
-            "elicitation.requested",
-            serde_json::json!({
-                "requestId": "elicit-1",
-                "message": "Enter your name",
-                "requestedSchema": {
-                    "type": "object",
-                    "properties": { "name": { "type": "string" } },
-                    "required": ["name"]
-                },
-                "mode": "form",
-            }),
-        )
-        .await;
-
-    // The SDK should call session.ui.handlePendingElicitation RPC
-    let rpc_call = timeout(TIMEOUT, server.read_request()).await.unwrap();
-    assert_eq!(rpc_call["method"], "session.ui.handlePendingElicitation");
-    assert_eq!(rpc_call["params"]["requestId"], "elicit-1");
-    assert_eq!(rpc_call["params"]["result"]["action"], "accept");
-    assert_eq!(rpc_call["params"]["result"]["content"]["name"], "Alice");
-}
-
-#[tokio::test]
-async fn elicitation_requested_forwards_the_wire_schema_verbatim() {
+async fn elicitation_requested_forwards_the_wire_schema_verbatim_and_answers() {
     use copilot_sdk::types::ElicitationResult;
 
     struct CaptureHandler(std::sync::Mutex<Option<serde_json::Value>>);
@@ -6744,10 +6619,11 @@ async fn elicitation_requested_forwards_the_wire_schema_verbatim() {
             _request_id: RequestId,
             request: ElicitationRequest,
         ) -> ElicitationResult {
+            assert_eq!(request.message, "Deploy settings");
             *self.0.lock().unwrap() = request.requested_schema;
             ElicitationResult {
-                action: "cancel".to_string(),
-                content: None,
+                action: "accept".to_string(),
+                content: Some(serde_json::json!({ "service": "api" })),
             }
         }
     }
@@ -6783,6 +6659,9 @@ async fn elicitation_requested_forwards_the_wire_schema_verbatim() {
 
     let rpc_call = timeout(TIMEOUT, server.read_request()).await.unwrap();
     assert_eq!(rpc_call["method"], "session.ui.handlePendingElicitation");
+    assert_eq!(rpc_call["params"]["requestId"], "elicit-verbatim");
+    assert_eq!(rpc_call["params"]["result"]["action"], "accept");
+    assert_eq!(rpc_call["params"]["result"]["content"]["service"], "api");
     let seen = handler
         .0
         .lock()

@@ -85,9 +85,7 @@ public record FetchResolveProxyResult(
          * @since 2.0.0
          */
         public FetchResolveProxyResult build() {
-            if (routes == null) throw new IllegalStateException("Missing required property: routes");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            return new FetchResolveProxyResult(routes, source);
+            return new FetchResolveProxyResult(WireJson.required(routes, "routes"), WireJson.required(source, "source"));
         }
     }
 }

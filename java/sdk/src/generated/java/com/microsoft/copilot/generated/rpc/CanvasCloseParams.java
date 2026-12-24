@@ -144,11 +144,8 @@ public record CanvasCloseParams(
          * @since 2.0.0
          */
         public CanvasCloseParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (extensionId == null) throw new IllegalStateException("Missing required property: extensionId");
-            if (canvasId == null) throw new IllegalStateException("Missing required property: canvasId");
-            if (instanceId == null) throw new IllegalStateException("Missing required property: instanceId");
-            return new CanvasCloseParams(sessionId, extensionId, canvasId, instanceId, host, session);
+            return new CanvasCloseParams(WireJson.required(sessionId, "sessionId"), WireJson.required(extensionId, "extensionId"), WireJson.required(canvasId, "canvasId"),
+                    WireJson.required(instanceId, "instanceId"), host, session);
         }
     }
 }

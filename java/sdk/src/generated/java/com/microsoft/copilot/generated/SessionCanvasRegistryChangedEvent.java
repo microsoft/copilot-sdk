@@ -85,8 +85,7 @@ public final class SessionCanvasRegistryChangedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionCanvasRegistryChangedEventData build() {
-                if (canvases == null) throw new IllegalStateException("Missing required property: canvases");
-                return new SessionCanvasRegistryChangedEventData(canvases);
+                return new SessionCanvasRegistryChangedEventData(WireJson.required(canvases, "canvases"));
             }
         }
     }

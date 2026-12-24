@@ -63,8 +63,7 @@ public record HistoryImportToolOutput(
          * @since 2.0.0
          */
         public HistoryImportToolOutput build() {
-            if (content == null) throw new IllegalStateException("Missing required property: content");
-            return new HistoryImportToolOutput(content);
+            return new HistoryImportToolOutput(WireJson.required(content, "content"));
         }
     }
 }

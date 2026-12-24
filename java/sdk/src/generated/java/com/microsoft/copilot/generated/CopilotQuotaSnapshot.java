@@ -217,14 +217,10 @@ public record CopilotQuotaSnapshot(
          * @since 2.0.0
          */
         public CopilotQuotaSnapshot build() {
-            if (isUnlimitedEntitlement == null) throw new IllegalStateException("Missing required property: isUnlimitedEntitlement");
-            if (entitlementRequests == null) throw new IllegalStateException("Missing required property: entitlementRequests");
-            if (usedRequests == null) throw new IllegalStateException("Missing required property: usedRequests");
-            if (usageAllowedWithExhaustedQuota == null) throw new IllegalStateException("Missing required property: usageAllowedWithExhaustedQuota");
-            if (overage == null) throw new IllegalStateException("Missing required property: overage");
-            if (overageAllowedWithExhaustedQuota == null) throw new IllegalStateException("Missing required property: overageAllowedWithExhaustedQuota");
-            if (remainingPercentage == null) throw new IllegalStateException("Missing required property: remainingPercentage");
-            return new CopilotQuotaSnapshot(isUnlimitedEntitlement, entitlementRequests, usedRequests, usageAllowedWithExhaustedQuota, overage, overageAllowedWithExhaustedQuota, remainingPercentage, resetDateEpochMs, resetDateEstimated, hasQuota, tokenBasedBilling, overageEntitlement);
+            return new CopilotQuotaSnapshot(WireJson.required(isUnlimitedEntitlement, "isUnlimitedEntitlement"), WireJson.required(entitlementRequests, "entitlementRequests"),
+                    WireJson.required(usedRequests, "usedRequests"), WireJson.required(usageAllowedWithExhaustedQuota, "usageAllowedWithExhaustedQuota"), WireJson.required(overage, "overage"),
+                    WireJson.required(overageAllowedWithExhaustedQuota, "overageAllowedWithExhaustedQuota"), WireJson.required(remainingPercentage, "remainingPercentage"), resetDateEpochMs,
+                    resetDateEstimated, hasQuota, tokenBasedBilling, overageEntitlement);
         }
     }
 }

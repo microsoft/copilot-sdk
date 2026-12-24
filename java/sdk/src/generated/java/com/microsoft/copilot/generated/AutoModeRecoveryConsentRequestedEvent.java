@@ -160,11 +160,8 @@ public final class AutoModeRecoveryConsentRequestedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public AutoModeRecoveryConsentRequestedEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                if (originalModel == null) throw new IllegalStateException("Missing required property: originalModel");
-                if (allowAlways == null) throw new IllegalStateException("Missing required property: allowAlways");
-                if (errorCode == null) throw new IllegalStateException("Missing required property: errorCode");
-                return new AutoModeRecoveryConsentRequestedEventData(requestId, originalModel, allowAlways, interactionId, originatingMessageId, errorCode, retryAfterSeconds);
+                return new AutoModeRecoveryConsentRequestedEventData(WireJson.required(requestId, "requestId"), WireJson.required(originalModel, "originalModel"),
+                        WireJson.required(allowAlways, "allowAlways"), interactionId, originatingMessageId, WireJson.required(errorCode, "errorCode"), retryAfterSeconds);
             }
         }
     }

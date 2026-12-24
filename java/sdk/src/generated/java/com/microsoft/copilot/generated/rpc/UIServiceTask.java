@@ -232,16 +232,9 @@ public record UIServiceTask(
          * @since 2.0.0
          */
         public UIServiceTask build() {
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (serviceKind == null) throw new IllegalStateException("Missing required property: serviceKind");
-            if (serviceId == null) throw new IllegalStateException("Missing required property: serviceId");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (ready == null) throw new IllegalStateException("Missing required property: ready");
-            if (startedAt == null) throw new IllegalStateException("Missing required property: startedAt");
-            if (log == null) throw new IllegalStateException("Missing required property: log");
-            return new UIServiceTask(type, id, serviceKind, serviceId, description, status, ready, phase, percentage, startedAt, completedAt, error, log);
+            return new UIServiceTask(WireJson.required(type, "type"), WireJson.required(id, "id"), WireJson.required(serviceKind, "serviceKind"), WireJson.required(serviceId, "serviceId"),
+                    WireJson.required(description, "description"), WireJson.required(status, "status"), WireJson.required(ready, "ready"), phase, percentage,
+                    WireJson.required(startedAt, "startedAt"), completedAt, error, WireJson.required(log, "log"));
         }
     }
 }

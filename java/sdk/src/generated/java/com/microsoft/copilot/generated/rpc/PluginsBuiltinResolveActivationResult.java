@@ -85,9 +85,7 @@ record PluginsBuiltinResolveActivationResult(
          * @since 2.0.0
          */
         public PluginsBuiltinResolveActivationResult build() {
-            if (browserEnabled == null) throw new IllegalStateException("Missing required property: browserEnabled");
-            if (timedOut == null) throw new IllegalStateException("Missing required property: timedOut");
-            return new PluginsBuiltinResolveActivationResult(browserEnabled, timedOut);
+            return new PluginsBuiltinResolveActivationResult(WireJson.required(browserEnabled, "browserEnabled"), WireJson.required(timedOut, "timedOut"));
         }
     }
 }

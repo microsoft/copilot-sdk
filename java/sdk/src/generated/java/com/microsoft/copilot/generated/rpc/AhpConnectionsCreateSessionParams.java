@@ -100,11 +100,10 @@ record AhpConnectionsCreateSessionParams(
          * @since 2.0.0
          */
         public AhpConnectionsCreateSessionParams build() {
-            if (connectionId == null) throw new IllegalStateException("Missing required property: connectionId");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && text == null) $explicitNulls.add("text");
             if ($presence2 && options == null) $explicitNulls.add("options");
-            return new AhpConnectionsCreateSessionParams(connectionId, text, options, $explicitNulls);
+            return new AhpConnectionsCreateSessionParams(WireJson.required(connectionId, "connectionId"), text, options, $explicitNulls);
         }
     }
 

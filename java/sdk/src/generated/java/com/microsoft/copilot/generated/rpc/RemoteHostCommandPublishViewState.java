@@ -71,9 +71,8 @@ final class RemoteHostCommandPublishViewState extends RemoteHostCommand {
          * @since 2.0.0
          */
         public RemoteHostCommandPublishViewState build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: view");
             RemoteHostCommandPublishViewState instance = new RemoteHostCommandPublishViewState();
-            instance.setView(view);
+            instance.setView(WireJson.required(view, "view", $presence0));
             return instance;
         }
     }

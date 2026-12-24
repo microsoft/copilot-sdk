@@ -134,10 +134,8 @@ public record ShutdownAgentMetric(
          * @since 2.0.0
          */
         public ShutdownAgentMetric build() {
-            if (totalApiDurationMs == null) throw new IllegalStateException("Missing required property: totalApiDurationMs");
-            if (totalNanoAiu == null) throw new IllegalStateException("Missing required property: totalNanoAiu");
-            if (modelMetrics == null) throw new IllegalStateException("Missing required property: modelMetrics");
-            return new ShutdownAgentMetric(agentName, agentDisplayName, invocationCount, totalApiDurationMs, totalNanoAiu, modelMetrics);
+            return new ShutdownAgentMetric(agentName, agentDisplayName, invocationCount, WireJson.required(totalApiDurationMs, "totalApiDurationMs"), WireJson.required(totalNanoAiu, "totalNanoAiu"),
+                    WireJson.required(modelMetrics, "modelMetrics"));
         }
     }
 }

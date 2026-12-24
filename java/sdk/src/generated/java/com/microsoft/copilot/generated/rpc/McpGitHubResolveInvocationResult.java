@@ -104,10 +104,9 @@ record McpGitHubResolveInvocationResult(
          * @since 2.0.0
          */
         public McpGitHubResolveInvocationResult build() {
-            if (timedOut == null) throw new IllegalStateException("Missing required property: timedOut");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence0 && server == null) $explicitNulls.add("server");
-            return new McpGitHubResolveInvocationResult(server, timedOut, warning, $explicitNulls);
+            return new McpGitHubResolveInvocationResult(server, WireJson.required(timedOut, "timedOut"), warning, $explicitNulls);
         }
     }
 

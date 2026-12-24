@@ -160,10 +160,7 @@ public record NextActionSuggestion(
          * @since 2.0.0
          */
         public NextActionSuggestion build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (text == null) throw new IllegalStateException("Missing required property: text");
-            return new NextActionSuggestion(id, kind, text, answers, continues, applied, externalInstruction);
+            return new NextActionSuggestion(WireJson.required(id, "id"), WireJson.required(kind, "kind"), WireJson.required(text, "text"), answers, continues, applied, externalInstruction);
         }
     }
 }

@@ -97,10 +97,7 @@ record UserSettingsWriteKeysParams(
          * @since 2.0.0
          */
         public UserSettingsWriteKeysParams build() {
-            if (context == null) throw new IllegalStateException("Missing required property: context");
-            if (settings == null) throw new IllegalStateException("Missing required property: settings");
-            if (deleteKeys == null) throw new IllegalStateException("Missing required property: deleteKeys");
-            return new UserSettingsWriteKeysParams(context, settings, deleteKeys);
+            return new UserSettingsWriteKeysParams(WireJson.required(context, "context"), WireJson.required(settings, "settings"), WireJson.required(deleteKeys, "deleteKeys"));
         }
     }
 }

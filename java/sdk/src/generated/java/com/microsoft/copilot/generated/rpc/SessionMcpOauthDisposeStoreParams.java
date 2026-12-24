@@ -80,8 +80,7 @@ record SessionMcpOauthDisposeStoreParams(
          * @since 2.0.0
          */
         public SessionMcpOauthDisposeStoreParams build() {
-            if (storeId == null) throw new IllegalStateException("Missing required property: storeId");
-            return new SessionMcpOauthDisposeStoreParams(sessionId, storeId);
+            return new SessionMcpOauthDisposeStoreParams(sessionId, WireJson.required(storeId, "storeId"));
         }
     }
 }

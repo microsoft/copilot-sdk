@@ -100,8 +100,7 @@ record ModelEnablePolicyResult(
          * @since 2.0.0
          */
         public ModelEnablePolicyResult build() {
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            return new ModelEnablePolicyResult(type, error, canBeEnabled);
+            return new ModelEnablePolicyResult(WireJson.required(type, "type"), error, canBeEnabled);
         }
     }
 }

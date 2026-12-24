@@ -67,8 +67,7 @@ public record SecretsAddFilterValuesParams(
          * @since 2.0.0
          */
         public SecretsAddFilterValuesParams build() {
-            if (values == null) throw new IllegalStateException("Missing required property: values");
-            return new SecretsAddFilterValuesParams(values);
+            return new SecretsAddFilterValuesParams(WireJson.required(values, "values"));
         }
     }
 }

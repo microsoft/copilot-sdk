@@ -130,12 +130,8 @@ public record DecisionModelInfo(
          * @since 2.0.0
          */
         public DecisionModelInfo build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (isDefault == null) throw new IllegalStateException("Missing required property: isDefault");
-            if (limits == null) throw new IllegalStateException("Missing required property: limits");
-            if (supportsRefusals == null) throw new IllegalStateException("Missing required property: supportsRefusals");
-            return new DecisionModelInfo(id, name, isDefault, limits, supportsRefusals);
+            return new DecisionModelInfo(WireJson.required(id, "id"), WireJson.required(name, "name"), WireJson.required(isDefault, "isDefault"), WireJson.required(limits, "limits"),
+                    WireJson.required(supportsRefusals, "supportsRefusals"));
         }
     }
 }

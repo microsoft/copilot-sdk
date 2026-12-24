@@ -100,10 +100,7 @@ public record AuthProviderDescriptor(
          * @since 2.0.0
          */
         public AuthProviderDescriptor build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (label == null) throw new IllegalStateException("Missing required property: label");
-            if (available == null) throw new IllegalStateException("Missing required property: available");
-            return new AuthProviderDescriptor(kind, label, available);
+            return new AuthProviderDescriptor(WireJson.required(kind, "kind"), WireJson.required(label, "label"), WireJson.required(available, "available"));
         }
     }
 }

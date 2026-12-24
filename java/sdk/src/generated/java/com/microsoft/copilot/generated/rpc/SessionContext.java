@@ -119,8 +119,7 @@ public record SessionContext(
          * @since 2.0.0
          */
         public SessionContext build() {
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
-            return new SessionContext(cwd, gitRoot, repository, hostType, branch);
+            return new SessionContext(WireJson.required(cwd, "cwd"), gitRoot, repository, hostType, branch);
         }
     }
 }

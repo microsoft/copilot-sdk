@@ -70,8 +70,7 @@ record GitHubFetchCancelResult(
          * @since 2.0.0
          */
         public GitHubFetchCancelResult build() {
-            if (canceled == null) throw new IllegalStateException("Missing required property: canceled");
-            return new GitHubFetchCancelResult(canceled);
+            return new GitHubFetchCancelResult(WireJson.required(canceled, "canceled"));
         }
     }
 }

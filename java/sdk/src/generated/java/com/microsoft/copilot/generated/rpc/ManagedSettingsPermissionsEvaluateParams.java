@@ -82,9 +82,7 @@ public record ManagedSettingsPermissionsEvaluateParams(
          * @since 2.0.0
          */
         public ManagedSettingsPermissionsEvaluateParams build() {
-            if (context == null) throw new IllegalStateException("Missing required property: context");
-            if (operations == null) throw new IllegalStateException("Missing required property: operations");
-            return new ManagedSettingsPermissionsEvaluateParams(context, operations);
+            return new ManagedSettingsPermissionsEvaluateParams(WireJson.required(context, "context"), WireJson.required(operations, "operations"));
         }
     }
 }

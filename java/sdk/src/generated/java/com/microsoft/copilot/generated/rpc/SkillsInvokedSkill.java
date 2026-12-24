@@ -148,11 +148,8 @@ public record SkillsInvokedSkill(
          * @since 2.0.0
          */
         public SkillsInvokedSkill build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (content == null) throw new IllegalStateException("Missing required property: content");
-            if (invokedAtTurn == null) throw new IllegalStateException("Missing required property: invokedAtTurn");
-            return new SkillsInvokedSkill(name, path, content, arguments, allowedTools, disableModelInvocation, invokedAtTurn);
+            return new SkillsInvokedSkill(WireJson.required(name, "name"), WireJson.required(path, "path"), WireJson.required(content, "content"), arguments, allowedTools, disableModelInvocation,
+                    WireJson.required(invokedAtTurn, "invokedAtTurn"));
         }
     }
 }

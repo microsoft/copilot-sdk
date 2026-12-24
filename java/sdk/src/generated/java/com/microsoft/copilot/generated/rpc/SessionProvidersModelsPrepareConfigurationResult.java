@@ -145,13 +145,8 @@ public record SessionProvidersModelsPrepareConfigurationResult(
          * @since 2.0.0
          */
         public SessionProvidersModelsPrepareConfigurationResult build() {
-            if (provider == null) throw new IllegalStateException("Missing required property: provider");
-            if (model == null) throw new IllegalStateException("Missing required property: model");
-            if (selectionId == null) throw new IllegalStateException("Missing required property: selectionId");
-            if (providerDisposition == null) throw new IllegalStateException("Missing required property: providerDisposition");
-            if (modelDisposition == null) throw new IllegalStateException("Missing required property: modelDisposition");
-            if (warnings == null) throw new IllegalStateException("Missing required property: warnings");
-            return new SessionProvidersModelsPrepareConfigurationResult(provider, model, selectionId, providerDisposition, modelDisposition, warnings);
+            return new SessionProvidersModelsPrepareConfigurationResult(WireJson.required(provider, "provider"), WireJson.required(model, "model"), WireJson.required(selectionId, "selectionId"),
+                    WireJson.required(providerDisposition, "providerDisposition"), WireJson.required(modelDisposition, "modelDisposition"), WireJson.required(warnings, "warnings"));
         }
     }
 }

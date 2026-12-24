@@ -87,11 +87,9 @@ public final class PluginInstallationResultCatalogInvalidRequestError extends Pl
          * @since 2.0.0
          */
         public PluginInstallationResultCatalogInvalidRequestError build() {
-            if (field == null) throw new IllegalStateException("Missing required property: field");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             PluginInstallationResultCatalogInvalidRequestError instance = new PluginInstallationResultCatalogInvalidRequestError();
-            instance.setField(field);
-            instance.setMessage(message);
+            instance.setField(WireJson.required(field, "field"));
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

@@ -216,18 +216,13 @@ public record AzureMlDownloadResult(
          * @since 2.0.0
          */
         public AzureMlDownloadResult build() {
-            if (primaryPath == null) throw new IllegalStateException("Missing required property: primaryPath");
-            if (manifestPath == null) throw new IllegalStateException("Missing required property: manifestPath");
-            if (totalBytes == null) throw new IllegalStateException("Missing required property: totalBytes");
-            if (reused == null) throw new IllegalStateException("Missing required property: reused");
-            if (!$presence4) throw new IllegalStateException("Missing required property: serveOptions");
-            if (maxConcurrent == null) throw new IllegalStateException("Missing required property: maxConcurrent");
-            if (extraFiles == null) throw new IllegalStateException("Missing required property: extraFiles");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence7 && totalFailures == null) $explicitNulls.add("totalFailures");
             if ($presence8 && receivedBytes == null) $explicitNulls.add("receivedBytes");
             if ($presence9 && resumed == null) $explicitNulls.add("resumed");
-            return new AzureMlDownloadResult(primaryPath, manifestPath, totalBytes, reused, serveOptions, maxConcurrent, extraFiles, totalFailures, receivedBytes, resumed, $explicitNulls);
+            return new AzureMlDownloadResult(WireJson.required(primaryPath, "primaryPath"), WireJson.required(manifestPath, "manifestPath"), WireJson.required(totalBytes, "totalBytes"),
+                    WireJson.required(reused, "reused"), WireJson.required(serveOptions, "serveOptions", $presence4), WireJson.required(maxConcurrent, "maxConcurrent"),
+                    WireJson.required(extraFiles, "extraFiles"), totalFailures, receivedBytes, resumed, $explicitNulls);
         }
     }
 

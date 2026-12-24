@@ -78,8 +78,7 @@ public record Quota(
          * @since 2.0.0
          */
         public Quota build() {
-            if (meters == null) throw new IllegalStateException("Missing required property: meters");
-            return new Quota(meters, details);
+            return new Quota(WireJson.required(meters, "meters"), details);
         }
     }
 }

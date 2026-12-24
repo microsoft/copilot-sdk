@@ -80,8 +80,7 @@ public record SessionAbortResult(
          * @since 2.0.0
          */
         public SessionAbortResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new SessionAbortResult(success, error);
+            return new SessionAbortResult(WireJson.required(success, "success"), error);
         }
     }
 }

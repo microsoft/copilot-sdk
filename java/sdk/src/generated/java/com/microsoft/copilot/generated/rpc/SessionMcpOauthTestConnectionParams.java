@@ -130,8 +130,7 @@ record SessionMcpOauthTestConnectionParams(
          * @since 2.0.0
          */
         public SessionMcpOauthTestConnectionParams build() {
-            if (url == null) throw new IllegalStateException("Missing required property: url");
-            return new SessionMcpOauthTestConnectionParams(sessionId, url, type, headers, sandboxProxy);
+            return new SessionMcpOauthTestConnectionParams(sessionId, WireJson.required(url, "url"), type, headers, sandboxProxy);
         }
     }
 }

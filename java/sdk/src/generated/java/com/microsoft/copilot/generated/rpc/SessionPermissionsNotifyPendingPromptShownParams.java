@@ -84,8 +84,7 @@ public record SessionPermissionsNotifyPendingPromptShownParams(
          * @since 2.0.0
          */
         public SessionPermissionsNotifyPendingPromptShownParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            return new SessionPermissionsNotifyPendingPromptShownParams(sessionId, requestId);
+            return new SessionPermissionsNotifyPendingPromptShownParams(sessionId, WireJson.required(requestId, "requestId"));
         }
     }
 }

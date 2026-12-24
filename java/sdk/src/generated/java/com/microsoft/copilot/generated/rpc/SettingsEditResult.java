@@ -70,8 +70,7 @@ record SettingsEditResult(
          * @since 2.0.0
          */
         public SettingsEditResult build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new SettingsEditResult(status);
+            return new SettingsEditResult(WireJson.required(status, "status"));
         }
     }
 }

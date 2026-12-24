@@ -77,8 +77,7 @@ public record SpawnValidatableAgent(
          * @since 2.0.0
          */
         public SpawnValidatableAgent build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new SpawnValidatableAgent(name, id);
+            return new SpawnValidatableAgent(WireJson.required(name, "name"), id);
         }
     }
 }

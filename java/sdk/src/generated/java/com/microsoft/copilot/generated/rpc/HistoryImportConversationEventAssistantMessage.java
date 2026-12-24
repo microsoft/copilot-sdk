@@ -68,9 +68,8 @@ public final class HistoryImportConversationEventAssistantMessage extends Histor
          * @since 2.0.0
          */
         public HistoryImportConversationEventAssistantMessage build() {
-            if (data == null) throw new IllegalStateException("Missing required property: data");
             HistoryImportConversationEventAssistantMessage instance = new HistoryImportConversationEventAssistantMessage();
-            instance.setData(data);
+            instance.setData(WireJson.required(data, "data"));
             return instance;
         }
     }

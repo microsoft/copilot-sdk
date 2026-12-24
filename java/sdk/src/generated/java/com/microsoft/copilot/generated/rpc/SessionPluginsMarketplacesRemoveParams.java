@@ -94,8 +94,7 @@ public record SessionPluginsMarketplacesRemoveParams(
          * @since 2.0.0
          */
         public SessionPluginsMarketplacesRemoveParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new SessionPluginsMarketplacesRemoveParams(sessionId, name, force);
+            return new SessionPluginsMarketplacesRemoveParams(sessionId, WireJson.required(name, "name"), force);
         }
     }
 }

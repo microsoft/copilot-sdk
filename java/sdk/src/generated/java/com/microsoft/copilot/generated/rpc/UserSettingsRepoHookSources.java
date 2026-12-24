@@ -78,9 +78,7 @@ record UserSettingsRepoHookSources(
          * @since 2.0.0
          */
         public UserSettingsRepoHookSources build() {
-            if (directories == null) throw new IllegalStateException("Missing required property: directories");
-            if (hasInlineHooks == null) throw new IllegalStateException("Missing required property: hasInlineHooks");
-            return new UserSettingsRepoHookSources(directories, hasInlineHooks);
+            return new UserSettingsRepoHookSources(WireJson.required(directories, "directories"), WireJson.required(hasInlineHooks, "hasInlineHooks"));
         }
     }
 }

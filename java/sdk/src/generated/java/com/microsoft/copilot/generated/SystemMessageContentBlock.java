@@ -91,8 +91,7 @@ public record SystemMessageContentBlock(
          * @since 2.0.0
          */
         public SystemMessageContentBlock build() {
-            if (content == null) throw new IllegalStateException("Missing required property: content");
-            return new SystemMessageContentBlock(content, isStatic, cacheBreakpoint);
+            return new SystemMessageContentBlock(WireJson.required(content, "content"), isStatic, cacheBreakpoint);
         }
     }
 }

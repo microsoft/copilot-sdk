@@ -87,11 +87,9 @@ public final class SkillInstallationResultOutcome extends SkillInstallationResul
          * @since 2.0.0
          */
         public SkillInstallationResultOutcome build() {
-            if (outcome == null) throw new IllegalStateException("Missing required property: outcome");
-            if (negotiated == null) throw new IllegalStateException("Missing required property: negotiated");
             SkillInstallationResultOutcome instance = new SkillInstallationResultOutcome();
-            instance.setOutcome(outcome);
-            instance.setNegotiated(negotiated);
+            instance.setOutcome(WireJson.required(outcome, "outcome"));
+            instance.setNegotiated(WireJson.required(negotiated, "negotiated"));
             return instance;
         }
     }

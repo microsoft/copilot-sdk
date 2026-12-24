@@ -82,9 +82,8 @@ public record McpInstallationOperationStatusAwaitingConfirmation(
          * @since 2.0.0
          */
         public McpInstallationOperationStatusAwaitingConfirmation build() {
-            if (operationId == null) throw new IllegalStateException("Missing required property: operationId");
-            if (cancellationRequested == null) throw new IllegalStateException("Missing required property: cancellationRequested");
-            return new McpInstallationOperationStatusAwaitingConfirmation(operationId, cancellationRequested, "awaiting-confirmation");
+            return new McpInstallationOperationStatusAwaitingConfirmation(WireJson.required(operationId, "operationId"), WireJson.required(cancellationRequested, "cancellationRequested"),
+                    "awaiting-confirmation");
         }
     }
 }

@@ -66,8 +66,7 @@ public record SessionMcpHeadersHandlePendingHeadersRefreshRequestResult(
          * @since 2.0.0
          */
         public SessionMcpHeadersHandlePendingHeadersRefreshRequestResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new SessionMcpHeadersHandlePendingHeadersRefreshRequestResult(success);
+            return new SessionMcpHeadersHandlePendingHeadersRefreshRequestResult(WireJson.required(success, "success"));
         }
     }
 }

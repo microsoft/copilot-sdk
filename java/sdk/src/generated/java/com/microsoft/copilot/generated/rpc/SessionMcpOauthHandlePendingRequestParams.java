@@ -99,9 +99,7 @@ public record SessionMcpOauthHandlePendingRequestParams(
          * @since 2.0.0
          */
         public SessionMcpOauthHandlePendingRequestParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (result == null) throw new IllegalStateException("Missing required property: result");
-            return new SessionMcpOauthHandlePendingRequestParams(sessionId, requestId, result);
+            return new SessionMcpOauthHandlePendingRequestParams(sessionId, WireJson.required(requestId, "requestId"), WireJson.required(result, "result"));
         }
     }
 }

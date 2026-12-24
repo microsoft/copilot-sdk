@@ -133,9 +133,7 @@ public record MarketplaceInfo(
          * @since 2.0.0
          */
         public MarketplaceInfo build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            return new MarketplaceInfo(name, source, isDefault, managed, available, team);
+            return new MarketplaceInfo(WireJson.required(name, "name"), WireJson.required(source, "source"), isDefault, managed, available, team);
         }
     }
 }

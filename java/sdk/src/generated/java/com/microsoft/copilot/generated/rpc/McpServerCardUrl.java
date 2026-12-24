@@ -82,9 +82,7 @@ public record McpServerCardUrl(
          * @since 2.0.0
          */
         public McpServerCardUrl build() {
-            if (mediaType == null) throw new IllegalStateException("Missing required property: mediaType");
-            if (url == null) throw new IllegalStateException("Missing required property: url");
-            return new McpServerCardUrl("url", mediaType, url);
+            return new McpServerCardUrl("url", WireJson.required(mediaType, "mediaType"), WireJson.required(url, "url"));
         }
     }
 }

@@ -108,11 +108,9 @@ public final class McpOauthProbeResultNeedsAuth extends McpOauthProbeResult {
          * @since 2.0.0
          */
         public McpOauthProbeResultNeedsAuth build() {
-            if (httpResponse == null) throw new IllegalStateException("Missing required property: httpResponse");
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
             McpOauthProbeResultNeedsAuth instance = new McpOauthProbeResultNeedsAuth();
-            instance.setHttpResponse(httpResponse);
-            instance.setReason(reason);
+            instance.setHttpResponse(WireJson.required(httpResponse, "httpResponse"));
+            instance.setReason(WireJson.required(reason, "reason"));
             instance.setWwwAuthenticateParams(wwwAuthenticateParams);
             return instance;
         }

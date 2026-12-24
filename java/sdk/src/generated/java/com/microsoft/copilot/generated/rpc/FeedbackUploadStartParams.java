@@ -66,8 +66,7 @@ record FeedbackUploadStartParams(
          * @since 2.0.0
          */
         public FeedbackUploadStartParams build() {
-            if (affirmativeConsent == null) throw new IllegalStateException("Missing required property: affirmativeConsent");
-            return new FeedbackUploadStartParams(affirmativeConsent);
+            return new FeedbackUploadStartParams(WireJson.required(affirmativeConsent, "affirmativeConsent"));
         }
     }
 }

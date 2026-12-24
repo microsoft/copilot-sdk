@@ -73,9 +73,8 @@ public final class ConnectorEndpointsRegional extends ConnectorEndpoints {
          * @since 2.0.0
          */
         public ConnectorEndpointsRegional build() {
-            if (regions == null) throw new IllegalStateException("Missing required property: regions");
             ConnectorEndpointsRegional instance = new ConnectorEndpointsRegional();
-            instance.setRegions(regions);
+            instance.setRegions(WireJson.required(regions, "regions"));
             return instance;
         }
     }

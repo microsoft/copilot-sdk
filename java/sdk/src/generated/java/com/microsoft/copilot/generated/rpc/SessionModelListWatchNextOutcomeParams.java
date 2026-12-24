@@ -84,8 +84,7 @@ record SessionModelListWatchNextOutcomeParams(
          * @since 2.0.0
          */
         public SessionModelListWatchNextOutcomeParams build() {
-            if (watchId == null) throw new IllegalStateException("Missing required property: watchId");
-            return new SessionModelListWatchNextOutcomeParams(sessionId, watchId);
+            return new SessionModelListWatchNextOutcomeParams(sessionId, WireJson.required(watchId, "watchId"));
         }
     }
 }

@@ -611,8 +611,11 @@ public final class SessionCompactionCompleteEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionCompactionCompleteEventData build() {
-                if (success == null) throw new IllegalStateException("Missing required property: success");
-                return new SessionCompactionCompleteEventData(success, outcome, outcomeReason, failureReason, compactionAttemptId, model, initialModel, reasoningEffort, error, preCompactionTokens, postCompactionTokens, preCompactionMessagesLength, messagesRemoved, tokensRemoved, tokenAccountingBasis, customInstructions, summaryContent, responsesReasoning, activeWorkflowSummary, behaviorModelId, checkpointNumber, checkpointPath, compactionTokensUsed, requestId, serviceRequestId, clientRequestId, systemTokens, conversationTokens, toolDefinitionsTokens, statusCode, tokenLimit, targetPromptTokenLimit, switchTargetModel, trigger, execution, summarizerProgress, attemptMetrics, failureDiagnostics, fusion);
+                return new SessionCompactionCompleteEventData(WireJson.required(success, "success"), outcome, outcomeReason, failureReason, compactionAttemptId, model, initialModel, reasoningEffort,
+                        error, preCompactionTokens, postCompactionTokens, preCompactionMessagesLength, messagesRemoved, tokensRemoved, tokenAccountingBasis, customInstructions, summaryContent,
+                        responsesReasoning, activeWorkflowSummary, behaviorModelId, checkpointNumber, checkpointPath, compactionTokensUsed, requestId, serviceRequestId, clientRequestId, systemTokens,
+                        conversationTokens, toolDefinitionsTokens, statusCode, tokenLimit, targetPromptTokenLimit, switchTargetModel, trigger, execution, summarizerProgress, attemptMetrics,
+                        failureDiagnostics, fusion);
             }
         }
     }

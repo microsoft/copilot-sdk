@@ -63,8 +63,7 @@ record SandboxConsumeOnboardingResult(
          * @since 2.0.0
          */
         public SandboxConsumeOnboardingResult build() {
-            if (firstEnable == null) throw new IllegalStateException("Missing required property: firstEnable");
-            return new SandboxConsumeOnboardingResult(firstEnable);
+            return new SandboxConsumeOnboardingResult(WireJson.required(firstEnable, "firstEnable"));
         }
     }
 }

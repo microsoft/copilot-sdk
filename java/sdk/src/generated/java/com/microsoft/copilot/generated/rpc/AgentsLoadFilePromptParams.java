@@ -66,8 +66,7 @@ record AgentsLoadFilePromptParams(
          * @since 2.0.0
          */
         public AgentsLoadFilePromptParams build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            return new AgentsLoadFilePromptParams(path);
+            return new AgentsLoadFilePromptParams(WireJson.required(path, "path"));
         }
     }
 }

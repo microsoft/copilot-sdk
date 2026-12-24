@@ -66,8 +66,7 @@ record SkillProviderReadResult(
          * @since 2.0.0
          */
         public SkillProviderReadResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: markdown");
-            return new SkillProviderReadResult(markdown);
+            return new SkillProviderReadResult(WireJson.required(markdown, "markdown", $presence0));
         }
     }
 }

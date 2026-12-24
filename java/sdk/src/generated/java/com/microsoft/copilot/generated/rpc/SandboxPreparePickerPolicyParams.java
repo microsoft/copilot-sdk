@@ -84,10 +84,9 @@ record SandboxPreparePickerPolicyParams(
          * @since 2.0.0
          */
         public SandboxPreparePickerPolicyParams build() {
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && sandbox == null) $explicitNulls.add("sandbox");
-            return new SandboxPreparePickerPolicyParams(cwd, sandbox, $explicitNulls);
+            return new SandboxPreparePickerPolicyParams(WireJson.required(cwd, "cwd"), sandbox, $explicitNulls);
         }
     }
 

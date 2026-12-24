@@ -84,8 +84,7 @@ public record SessionEventLogReleaseInterestParams(
          * @since 2.0.0
          */
         public SessionEventLogReleaseInterestParams build() {
-            if (handle == null) throw new IllegalStateException("Missing required property: handle");
-            return new SessionEventLogReleaseInterestParams(sessionId, handle);
+            return new SessionEventLogReleaseInterestParams(sessionId, WireJson.required(handle, "handle"));
         }
     }
 }

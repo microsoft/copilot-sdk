@@ -84,8 +84,7 @@ public record SessionProviderUpdateModelParams(
          * @since 2.0.0
          */
         public SessionProviderUpdateModelParams build() {
-            if (model == null) throw new IllegalStateException("Missing required property: model");
-            return new SessionProviderUpdateModelParams(sessionId, model);
+            return new SessionProviderUpdateModelParams(sessionId, WireJson.required(model, "model"));
         }
     }
 }

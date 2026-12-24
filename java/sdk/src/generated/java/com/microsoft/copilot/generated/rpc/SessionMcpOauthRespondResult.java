@@ -66,8 +66,7 @@ public record SessionMcpOauthRespondResult(
          * @since 2.0.0
          */
         public SessionMcpOauthRespondResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new SessionMcpOauthRespondResult(success);
+            return new SessionMcpOauthRespondResult(WireJson.required(success, "success"));
         }
     }
 }

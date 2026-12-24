@@ -118,10 +118,9 @@ public record SessionMcpRestartServerParams(
          * @since 2.0.0
          */
         public SessionMcpRestartServerParams build() {
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && config == null) $explicitNulls.add("config");
-            return new SessionMcpRestartServerParams(sessionId, serverName, config, expectedInstallationId, $explicitNulls);
+            return new SessionMcpRestartServerParams(sessionId, WireJson.required(serverName, "serverName"), config, expectedInstallationId, $explicitNulls);
         }
     }
 

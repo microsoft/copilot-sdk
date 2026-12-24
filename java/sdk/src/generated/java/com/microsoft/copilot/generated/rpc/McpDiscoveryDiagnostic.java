@@ -105,10 +105,7 @@ public record McpDiscoveryDiagnostic(
          * @since 2.0.0
          */
         public McpDiscoveryDiagnostic build() {
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new McpDiscoveryDiagnostic(source, path, reason, message);
+            return new McpDiscoveryDiagnostic(WireJson.required(source, "source"), path, WireJson.required(reason, "reason"), WireJson.required(message, "message"));
         }
     }
 }

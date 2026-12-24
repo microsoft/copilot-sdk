@@ -145,8 +145,7 @@ public record TaskAnalyticsClassifyTrajectoryParams(
          * @since 2.0.0
          */
         public TaskAnalyticsClassifyTrajectoryParams build() {
-            if (events == null) throw new IllegalStateException("Missing required property: events");
-            return new TaskAnalyticsClassifyTrajectoryParams(events, classifiers, maxConcurrentRequests, judge, validateOnly, previousResult);
+            return new TaskAnalyticsClassifyTrajectoryParams(WireJson.required(events, "events"), classifiers, maxConcurrentRequests, judge, validateOnly, previousResult);
         }
     }
 }

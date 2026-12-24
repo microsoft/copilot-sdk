@@ -124,8 +124,7 @@ public record SessionsReadPersistedEventsParams(
          * @since 2.0.0
          */
         public SessionsReadPersistedEventsParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new SessionsReadPersistedEventsParams(sessionId, cursor, max, direction, binaryReferences);
+            return new SessionsReadPersistedEventsParams(WireJson.required(sessionId, "sessionId"), cursor, max, direction, binaryReferences);
         }
     }
 }

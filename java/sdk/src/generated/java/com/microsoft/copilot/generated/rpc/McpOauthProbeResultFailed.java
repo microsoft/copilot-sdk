@@ -88,9 +88,8 @@ public final class McpOauthProbeResultFailed extends McpOauthProbeResult {
          * @since 2.0.0
          */
         public McpOauthProbeResultFailed build() {
-            if (error == null) throw new IllegalStateException("Missing required property: error");
             McpOauthProbeResultFailed instance = new McpOauthProbeResultFailed();
-            instance.setError(error);
+            instance.setError(WireJson.required(error, "error"));
             instance.setHttpResponse(httpResponse);
             return instance;
         }

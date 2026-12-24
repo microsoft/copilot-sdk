@@ -144,8 +144,7 @@ public record HostStartResult(
          * @since 2.0.0
          */
         public HostStartResult build() {
-            if (hostId == null) throw new IllegalStateException("Missing required property: hostId");
-            return new HostStartResult(hostId, url, token, environmentId, pid, publicIdentity);
+            return new HostStartResult(WireJson.required(hostId, "hostId"), url, token, environmentId, pid, publicIdentity);
         }
     }
 }

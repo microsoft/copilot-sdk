@@ -105,11 +105,7 @@ public record ContextHeaviestMessage(
          * @since 2.0.0
          */
         public ContextHeaviestMessage build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (label == null) throw new IllegalStateException("Missing required property: label");
-            if (role == null) throw new IllegalStateException("Missing required property: role");
-            if (tokens == null) throw new IllegalStateException("Missing required property: tokens");
-            return new ContextHeaviestMessage(id, label, role, tokens);
+            return new ContextHeaviestMessage(WireJson.required(id, "id"), WireJson.required(label, "label"), WireJson.required(role, "role"), WireJson.required(tokens, "tokens"));
         }
     }
 }

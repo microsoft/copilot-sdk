@@ -117,9 +117,7 @@ public record SessionWorkflowRunParams(
          * @since 2.0.0
          */
         public SessionWorkflowRunParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (!$presence2) throw new IllegalStateException("Missing required property: args");
-            return new SessionWorkflowRunParams(sessionId, name, args, options);
+            return new SessionWorkflowRunParams(sessionId, WireJson.required(name, "name"), WireJson.required(args, "args", $presence2), options);
         }
     }
 }

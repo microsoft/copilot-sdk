@@ -91,10 +91,8 @@ record SessionsListActiveActivity(
          * @since 2.0.0
          */
         public SessionsListActiveActivity build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (turnControllerActive == null) throw new IllegalStateException("Missing required property: turnControllerActive");
-            if (hasActiveResumeWork == null) throw new IllegalStateException("Missing required property: hasActiveResumeWork");
-            return new SessionsListActiveActivity(sessionId, turnControllerActive, hasActiveResumeWork);
+            return new SessionsListActiveActivity(WireJson.required(sessionId, "sessionId"), WireJson.required(turnControllerActive, "turnControllerActive"),
+                    WireJson.required(hasActiveResumeWork, "hasActiveResumeWork"));
         }
     }
 }

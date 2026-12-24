@@ -99,8 +99,7 @@ public record SessionSandboxDisableForSessionParams(
          * @since 2.0.0
          */
         public SessionSandboxDisableForSessionParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            return new SessionSandboxDisableForSessionParams(sessionId, requestId, decisionContext);
+            return new SessionSandboxDisableForSessionParams(sessionId, WireJson.required(requestId, "requestId"), decisionContext);
         }
     }
 }

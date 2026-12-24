@@ -85,9 +85,7 @@ public record ModelProviderWarning(
          * @since 2.0.0
          */
         public ModelProviderWarning build() {
-            if (code == null) throw new IllegalStateException("Missing required property: code");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new ModelProviderWarning(code, message);
+            return new ModelProviderWarning(WireJson.required(code, "code"), WireJson.required(message, "message"));
         }
     }
 }

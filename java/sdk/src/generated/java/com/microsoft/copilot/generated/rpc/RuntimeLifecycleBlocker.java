@@ -189,15 +189,9 @@ record RuntimeLifecycleBlocker(
          * @since 2.0.0
          */
         public RuntimeLifecycleBlocker build() {
-            if (blockerId == null) throw new IllegalStateException("Missing required property: blockerId");
-            if (requirement == null) throw new IllegalStateException("Missing required property: requirement");
-            if (system == null) throw new IllegalStateException("Missing required property: system");
-            if (operationId == null) throw new IllegalStateException("Missing required property: operationId");
-            if (operationRevision == null) throw new IllegalStateException("Missing required property: operationRevision");
-            if (currentPhase == null) throw new IllegalStateException("Missing required property: currentPhase");
-            if (currentStep == null) throw new IllegalStateException("Missing required property: currentStep");
-            if (timing == null) throw new IllegalStateException("Missing required property: timing");
-            return new RuntimeLifecycleBlocker(blockerId, requirement, system, operationId, operationRevision, currentPhase, currentStep, operationDisposition, timing);
+            return new RuntimeLifecycleBlocker(WireJson.required(blockerId, "blockerId"), WireJson.required(requirement, "requirement"), WireJson.required(system, "system"),
+                    WireJson.required(operationId, "operationId"), WireJson.required(operationRevision, "operationRevision"), WireJson.required(currentPhase, "currentPhase"),
+                    WireJson.required(currentStep, "currentStep"), operationDisposition, WireJson.required(timing, "timing"));
         }
     }
 }

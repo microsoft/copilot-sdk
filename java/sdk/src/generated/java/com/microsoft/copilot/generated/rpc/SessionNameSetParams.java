@@ -84,8 +84,7 @@ public record SessionNameSetParams(
          * @since 2.0.0
          */
         public SessionNameSetParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new SessionNameSetParams(sessionId, name);
+            return new SessionNameSetParams(sessionId, WireJson.required(name, "name"));
         }
     }
 }

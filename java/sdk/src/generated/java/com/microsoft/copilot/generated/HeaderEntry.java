@@ -77,9 +77,7 @@ public record HeaderEntry(
          * @since 2.0.0
          */
         public HeaderEntry build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (value == null) throw new IllegalStateException("Missing required property: value");
-            return new HeaderEntry(name, value);
+            return new HeaderEntry(WireJson.required(name, "name"), WireJson.required(value, "value"));
         }
     }
 }

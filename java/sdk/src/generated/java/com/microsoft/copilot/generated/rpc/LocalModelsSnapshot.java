@@ -101,10 +101,7 @@ public record LocalModelsSnapshot(
          * @since 2.0.0
          */
         public LocalModelsSnapshot build() {
-            if (revision == null) throw new IllegalStateException("Missing required property: revision");
-            if (state == null) throw new IllegalStateException("Missing required property: state");
-            if (events == null) throw new IllegalStateException("Missing required property: events");
-            return new LocalModelsSnapshot(revision, state, events);
+            return new LocalModelsSnapshot(WireJson.required(revision, "revision"), WireJson.required(state, "state"), WireJson.required(events, "events"));
         }
     }
 }

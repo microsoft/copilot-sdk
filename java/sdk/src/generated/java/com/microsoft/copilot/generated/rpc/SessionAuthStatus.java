@@ -162,8 +162,7 @@ public record SessionAuthStatus(
          * @since 2.0.0
          */
         public SessionAuthStatus build() {
-            if (isAuthenticated == null) throw new IllegalStateException("Missing required property: isAuthenticated");
-            return new SessionAuthStatus(isAuthenticated, hasGitHubToken, authType, host, login, statusMessage, copilotPlan, copilotUser);
+            return new SessionAuthStatus(WireJson.required(isAuthenticated, "isAuthenticated"), hasGitHubToken, authType, host, login, statusMessage, copilotPlan, copilotUser);
         }
     }
 }

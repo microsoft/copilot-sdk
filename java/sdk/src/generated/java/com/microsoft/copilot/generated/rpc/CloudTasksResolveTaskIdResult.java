@@ -175,8 +175,7 @@ record CloudTasksResolveTaskIdResult(
          * @since 2.0.0
          */
         public CloudTasksResolveTaskIdResult build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            return new CloudTasksResolveTaskIdResult(kind, sessionId, metadataJson, diagnostic, errorMessage, errorStatusCode, errorKind, errorPayloadJson);
+            return new CloudTasksResolveTaskIdResult(WireJson.required(kind, "kind"), sessionId, metadataJson, diagnostic, errorMessage, errorStatusCode, errorKind, errorPayloadJson);
         }
     }
 }

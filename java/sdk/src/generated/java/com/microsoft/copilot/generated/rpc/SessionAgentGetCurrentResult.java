@@ -69,8 +69,7 @@ public record SessionAgentGetCurrentResult(
          * @since 2.0.0
          */
         public SessionAgentGetCurrentResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: agent");
-            return new SessionAgentGetCurrentResult(agent);
+            return new SessionAgentGetCurrentResult(WireJson.required(agent, "agent", $presence0));
         }
     }
 }

@@ -66,8 +66,7 @@ record SessionsValidateNameParams(
          * @since 2.0.0
          */
         public SessionsValidateNameParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new SessionsValidateNameParams(name);
+            return new SessionsValidateNameParams(WireJson.required(name, "name"));
         }
     }
 }

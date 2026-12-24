@@ -67,8 +67,7 @@ public record AgentsDiscoverResult(
          * @since 2.0.0
          */
         public AgentsDiscoverResult build() {
-            if (agents == null) throw new IllegalStateException("Missing required property: agents");
-            return new AgentsDiscoverResult(agents);
+            return new AgentsDiscoverResult(WireJson.required(agents, "agents"));
         }
     }
 }

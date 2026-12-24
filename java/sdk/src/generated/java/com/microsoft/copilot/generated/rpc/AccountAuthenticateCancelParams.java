@@ -69,8 +69,7 @@ public record AccountAuthenticateCancelParams(
          * @since 2.0.0
          */
         public AccountAuthenticateCancelParams build() {
-            if (flowId == null) throw new IllegalStateException("Missing required property: flowId");
-            return new AccountAuthenticateCancelParams(flowId);
+            return new AccountAuthenticateCancelParams(WireJson.required(flowId, "flowId"));
         }
     }
 }

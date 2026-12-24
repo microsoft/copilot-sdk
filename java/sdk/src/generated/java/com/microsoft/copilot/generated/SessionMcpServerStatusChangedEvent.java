@@ -132,9 +132,7 @@ public final class SessionMcpServerStatusChangedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionMcpServerStatusChangedEventData build() {
-                if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-                if (status == null) throw new IllegalStateException("Missing required property: status");
-                return new SessionMcpServerStatusChangedEventData(serverName, status, error, errorClassification, configSource);
+                return new SessionMcpServerStatusChangedEventData(WireJson.required(serverName, "serverName"), WireJson.required(status, "status"), error, errorClassification, configSource);
             }
         }
     }

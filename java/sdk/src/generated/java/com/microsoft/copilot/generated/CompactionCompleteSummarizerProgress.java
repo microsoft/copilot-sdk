@@ -301,11 +301,10 @@ public record CompactionCompleteSummarizerProgress(
          * @since 2.0.0
          */
         public CompactionCompleteSummarizerProgress build() {
-            if (durationMs == null) throw new IllegalStateException("Missing required property: durationMs");
-            if (attemptCount == null) throw new IllegalStateException("Missing required property: attemptCount");
-            if (streamEventCount == null) throw new IllegalStateException("Missing required property: streamEventCount");
-            if (outputEventCount == null) throw new IllegalStateException("Missing required property: outputEventCount");
-            return new CompactionCompleteSummarizerProgress(durationMs, attemptCount, attemptAgeMs, attemptSettled, timeToFirstTokenMs, timeToFirstOutputMs, timeToFirstAnswerOutputMs, streamEventCount, outputEventCount, maxStreamEventGapMs, maxOutputGapBeforeAnswerMs, maxOutputGapAfterAnswerMs, idleMs, sinceLastOutputMs, answerChars, reasoningChars, inputTokensEstimate, inputShrunk);
+            return new CompactionCompleteSummarizerProgress(WireJson.required(durationMs, "durationMs"), WireJson.required(attemptCount, "attemptCount"), attemptAgeMs, attemptSettled,
+                    timeToFirstTokenMs, timeToFirstOutputMs, timeToFirstAnswerOutputMs, WireJson.required(streamEventCount, "streamEventCount"),
+                    WireJson.required(outputEventCount, "outputEventCount"), maxStreamEventGapMs, maxOutputGapBeforeAnswerMs, maxOutputGapAfterAnswerMs, idleMs, sinceLastOutputMs, answerChars,
+                    reasoningChars, inputTokensEstimate, inputShrunk);
         }
     }
 }

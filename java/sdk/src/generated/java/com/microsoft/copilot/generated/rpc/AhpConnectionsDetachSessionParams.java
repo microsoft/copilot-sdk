@@ -80,9 +80,7 @@ record AhpConnectionsDetachSessionParams(
          * @since 2.0.0
          */
         public AhpConnectionsDetachSessionParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (attachmentId == null) throw new IllegalStateException("Missing required property: attachmentId");
-            return new AhpConnectionsDetachSessionParams(sessionId, attachmentId);
+            return new AhpConnectionsDetachSessionParams(WireJson.required(sessionId, "sessionId"), WireJson.required(attachmentId, "attachmentId"));
         }
     }
 }

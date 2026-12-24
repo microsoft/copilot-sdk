@@ -69,8 +69,7 @@ record HostCancelAuthenticationParams(
          * @since 2.0.0
          */
         public HostCancelAuthenticationParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            return new HostCancelAuthenticationParams(requestId);
+            return new HostCancelAuthenticationParams(WireJson.required(requestId, "requestId"));
         }
     }
 }

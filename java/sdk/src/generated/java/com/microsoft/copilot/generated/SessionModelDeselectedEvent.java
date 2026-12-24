@@ -90,9 +90,7 @@ public final class SessionModelDeselectedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionModelDeselectedEventData build() {
-                if (previousModel == null) throw new IllegalStateException("Missing required property: previousModel");
-                if (reason == null) throw new IllegalStateException("Missing required property: reason");
-                return new SessionModelDeselectedEventData(previousModel, reason);
+                return new SessionModelDeselectedEventData(WireJson.required(previousModel, "previousModel"), WireJson.required(reason, "reason"));
             }
         }
     }

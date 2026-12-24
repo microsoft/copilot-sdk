@@ -105,11 +105,8 @@ public record HistoryImportAttachment(
          * @since 2.0.0
          */
         public HistoryImportAttachment build() {
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            if (mimeType == null) throw new IllegalStateException("Missing required property: mimeType");
-            if (displayName == null) throw new IllegalStateException("Missing required property: displayName");
-            if (data == null) throw new IllegalStateException("Missing required property: data");
-            return new HistoryImportAttachment(type, mimeType, displayName, data);
+            return new HistoryImportAttachment(WireJson.required(type, "type"), WireJson.required(mimeType, "mimeType"), WireJson.required(displayName, "displayName"),
+                    WireJson.required(data, "data"));
         }
     }
 }

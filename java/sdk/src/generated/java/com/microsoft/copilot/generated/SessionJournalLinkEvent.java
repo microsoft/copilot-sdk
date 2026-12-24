@@ -104,10 +104,7 @@ public final class SessionJournalLinkEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionJournalLinkEventData build() {
-                if (version == null) throw new IllegalStateException("Missing required property: version");
-                if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-                if (previousFile == null) throw new IllegalStateException("Missing required property: previousFile");
-                return new SessionJournalLinkEventData(version, sessionId, previousFile);
+                return new SessionJournalLinkEventData(WireJson.required(version, "version"), WireJson.required(sessionId, "sessionId"), WireJson.required(previousFile, "previousFile"));
             }
         }
     }

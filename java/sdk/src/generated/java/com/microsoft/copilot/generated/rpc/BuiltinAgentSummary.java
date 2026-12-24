@@ -77,9 +77,7 @@ record BuiltinAgentSummary(
          * @since 2.0.0
          */
         public BuiltinAgentSummary build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            return new BuiltinAgentSummary(name, description);
+            return new BuiltinAgentSummary(WireJson.required(name, "name"), WireJson.required(description, "description"));
         }
     }
 }

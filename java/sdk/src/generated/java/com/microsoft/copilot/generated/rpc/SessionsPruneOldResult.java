@@ -123,12 +123,8 @@ public record SessionsPruneOldResult(
          * @since 2.0.0
          */
         public SessionsPruneOldResult build() {
-            if (deleted == null) throw new IllegalStateException("Missing required property: deleted");
-            if (candidates == null) throw new IllegalStateException("Missing required property: candidates");
-            if (skipped == null) throw new IllegalStateException("Missing required property: skipped");
-            if (freedBytes == null) throw new IllegalStateException("Missing required property: freedBytes");
-            if (dryRun == null) throw new IllegalStateException("Missing required property: dryRun");
-            return new SessionsPruneOldResult(deleted, candidates, skipped, freedBytes, dryRun);
+            return new SessionsPruneOldResult(WireJson.required(deleted, "deleted"), WireJson.required(candidates, "candidates"), WireJson.required(skipped, "skipped"),
+                    WireJson.required(freedBytes, "freedBytes"), WireJson.required(dryRun, "dryRun"));
         }
     }
 }

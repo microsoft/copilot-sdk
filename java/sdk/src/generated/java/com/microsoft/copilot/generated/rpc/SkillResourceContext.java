@@ -77,9 +77,7 @@ record SkillResourceContext(
          * @since 2.0.0
          */
         public SkillResourceContext build() {
-            if (context == null) throw new IllegalStateException("Missing required property: context");
-            if (workingDirectory == null) throw new IllegalStateException("Missing required property: workingDirectory");
-            return new SkillResourceContext(context, workingDirectory);
+            return new SkillResourceContext(WireJson.required(context, "context"), WireJson.required(workingDirectory, "workingDirectory"));
         }
     }
 }

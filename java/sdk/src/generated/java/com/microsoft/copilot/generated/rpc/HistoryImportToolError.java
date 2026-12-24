@@ -77,8 +77,7 @@ public record HistoryImportToolError(
          * @since 2.0.0
          */
         public HistoryImportToolError build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new HistoryImportToolError(message, code);
+            return new HistoryImportToolError(WireJson.required(message, "message"), code);
         }
     }
 }

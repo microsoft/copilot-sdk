@@ -104,8 +104,7 @@ public final class AssistantTurnEndEvent extends SessionEvent {
              * @since 2.0.0
              */
             public AssistantTurnEndEventData build() {
-                if (turnId == null) throw new IllegalStateException("Missing required property: turnId");
-                return new AssistantTurnEndEventData(turnId, model, parentToolCallId);
+                return new AssistantTurnEndEventData(WireJson.required(turnId, "turnId"), model, parentToolCallId);
             }
         }
     }

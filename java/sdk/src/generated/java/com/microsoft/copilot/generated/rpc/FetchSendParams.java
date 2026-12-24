@@ -329,10 +329,9 @@ Explicit zero permits only an empty body. Exceeding the limit fails without trun
          * @since 2.0.0
          */
         public FetchSendParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (url == null) throw new IllegalStateException("Missing required property: url");
-            if (responseMode == null) throw new IllegalStateException("Missing required property: responseMode");
-            return new FetchSendParams(requestId, url, responseMode, destinationPath, credentialContextId, method, headers, body, redirect, timeoutMs, readTimeoutMs, bodyLimitBytes, disableConnectionReuse, proxyEnv, pinnedAddresses, allowLocalhost, proxyNegotiateAuth, proxyNegotiateSpn);
+            return new FetchSendParams(WireJson.required(requestId, "requestId"), WireJson.required(url, "url"), WireJson.required(responseMode, "responseMode"), destinationPath, credentialContextId,
+                    method, headers, body, redirect, timeoutMs, readTimeoutMs, bodyLimitBytes, disableConnectionReuse, proxyEnv, pinnedAddresses, allowLocalhost, proxyNegotiateAuth,
+                    proxyNegotiateSpn);
         }
     }
 }

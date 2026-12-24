@@ -197,12 +197,10 @@ record FeatureFlagsResolveParams(
          * @since 2.0.0
          */
         public FeatureFlagsResolveParams build() {
-            if (isStaff == null) throw new IllegalStateException("Missing required property: isStaff");
-            if (isExperimental == null) throw new IllegalStateException("Missing required property: isExperimental");
-            if (isTeam == null) throw new IllegalStateException("Missing required property: isTeam");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence8 && config == null) $explicitNulls.add("config");
-            return new FeatureFlagsResolveParams(workingDirectory, isStaff, isExperimental, isTeam, isStaffGitHub, isStaffMicrosoft, baseFlags, environment, config, flagOverrides, $explicitNulls);
+            return new FeatureFlagsResolveParams(workingDirectory, WireJson.required(isStaff, "isStaff"), WireJson.required(isExperimental, "isExperimental"), WireJson.required(isTeam, "isTeam"),
+                    isStaffGitHub, isStaffMicrosoft, baseFlags, environment, config, flagOverrides, $explicitNulls);
         }
     }
 

@@ -168,19 +168,13 @@ public final class FetchSendResultText extends FetchSendResult {
          * @since 2.0.0
          */
         public FetchSendResultText build() {
-            if (url == null) throw new IllegalStateException("Missing required property: url");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (statusText == null) throw new IllegalStateException("Missing required property: statusText");
-            if (headers == null) throw new IllegalStateException("Missing required property: headers");
-            if (bodyText == null) throw new IllegalStateException("Missing required property: bodyText");
-            if (endedAtUnverifiedEof == null) throw new IllegalStateException("Missing required property: endedAtUnverifiedEof");
             FetchSendResultText instance = new FetchSendResultText();
-            instance.setUrl(url);
-            instance.setStatus(status);
-            instance.setStatusText(statusText);
-            instance.setHeaders(headers);
-            instance.setBodyText(bodyText);
-            instance.setEndedAtUnverifiedEof(endedAtUnverifiedEof);
+            instance.setUrl(WireJson.required(url, "url"));
+            instance.setStatus(WireJson.required(status, "status"));
+            instance.setStatusText(WireJson.required(statusText, "statusText"));
+            instance.setHeaders(WireJson.required(headers, "headers"));
+            instance.setBodyText(WireJson.required(bodyText, "bodyText"));
+            instance.setEndedAtUnverifiedEof(WireJson.required(endedAtUnverifiedEof, "endedAtUnverifiedEof"));
             return instance;
         }
     }

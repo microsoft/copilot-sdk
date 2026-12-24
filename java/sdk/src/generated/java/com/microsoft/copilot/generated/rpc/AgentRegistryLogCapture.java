@@ -105,8 +105,7 @@ public record AgentRegistryLogCapture(
          * @since 2.0.0
          */
         public AgentRegistryLogCapture build() {
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            return new AgentRegistryLogCapture(enabled, path, openError, openErrorReason);
+            return new AgentRegistryLogCapture(WireJson.required(enabled, "enabled"), path, openError, openErrorReason);
         }
     }
 }

@@ -131,9 +131,7 @@ instead of invoking the resume factory. Cold sessions still use the factory. */
          * @since 2.0.0
          */
         public HostCreateSessionParams build() {
-            if (handoffId == null) throw new IllegalStateException("Missing required property: handoffId");
-            if (config == null) throw new IllegalStateException("Missing required property: config");
-            return new HostCreateSessionParams(authentication, handoffId, resume, preferResident, config);
+            return new HostCreateSessionParams(authentication, WireJson.required(handoffId, "handoffId"), resume, preferResident, WireJson.required(config, "config"));
         }
     }
 }

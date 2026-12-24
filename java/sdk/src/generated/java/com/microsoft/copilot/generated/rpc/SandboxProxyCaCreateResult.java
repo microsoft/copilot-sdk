@@ -69,8 +69,7 @@ public record SandboxProxyCaCreateResult(
          * @since 2.0.0
          */
         public SandboxProxyCaCreateResult build() {
-            if (certificatePath == null) throw new IllegalStateException("Missing required property: certificatePath");
-            return new SandboxProxyCaCreateResult(certificatePath);
+            return new SandboxProxyCaCreateResult(WireJson.required(certificatePath, "certificatePath"));
         }
     }
 }

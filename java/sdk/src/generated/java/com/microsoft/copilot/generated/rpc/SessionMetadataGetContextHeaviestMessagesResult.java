@@ -81,9 +81,7 @@ public record SessionMetadataGetContextHeaviestMessagesResult(
          * @since 2.0.0
          */
         public SessionMetadataGetContextHeaviestMessagesResult build() {
-            if (totalTokens == null) throw new IllegalStateException("Missing required property: totalTokens");
-            if (messages == null) throw new IllegalStateException("Missing required property: messages");
-            return new SessionMetadataGetContextHeaviestMessagesResult(totalTokens, messages);
+            return new SessionMetadataGetContextHeaviestMessagesResult(WireJson.required(totalTokens, "totalTokens"), WireJson.required(messages, "messages"));
         }
     }
 }

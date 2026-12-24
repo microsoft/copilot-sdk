@@ -218,13 +218,9 @@ public record PolicyHelperFailure(
          * @since 2.0.0
          */
         public PolicyHelperFailure build() {
-            if (category == null) throw new IllegalStateException("Missing required property: category");
-            if (failureMode == null) throw new IllegalStateException("Missing required property: failureMode");
-            if (severity == null) throw new IllegalStateException("Missing required property: severity");
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            if (previousPolicyRetained == null) throw new IllegalStateException("Missing required property: previousPolicyRetained");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new PolicyHelperFailure(category, failureMode, severity, reason, authority, previousPolicyRetained, code, message, remediation, helpLink, details, diagnostic);
+            return new PolicyHelperFailure(WireJson.required(category, "category"), WireJson.required(failureMode, "failureMode"), WireJson.required(severity, "severity"),
+                    WireJson.required(reason, "reason"), authority, WireJson.required(previousPolicyRetained, "previousPolicyRetained"), code, WireJson.required(message, "message"), remediation,
+                    helpLink, details, diagnostic);
         }
     }
 }

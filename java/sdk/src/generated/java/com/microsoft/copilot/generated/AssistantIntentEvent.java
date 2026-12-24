@@ -76,8 +76,7 @@ public final class AssistantIntentEvent extends SessionEvent {
              * @since 2.0.0
              */
             public AssistantIntentEventData build() {
-                if (intent == null) throw new IllegalStateException("Missing required property: intent");
-                return new AssistantIntentEventData(intent);
+                return new AssistantIntentEventData(WireJson.required(intent, "intent"));
             }
         }
     }

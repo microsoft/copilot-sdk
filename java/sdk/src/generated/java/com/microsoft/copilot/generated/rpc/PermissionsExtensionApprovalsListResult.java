@@ -70,8 +70,7 @@ public record PermissionsExtensionApprovalsListResult(
          * @since 2.0.0
          */
         public PermissionsExtensionApprovalsListResult build() {
-            if (approvals == null) throw new IllegalStateException("Missing required property: approvals");
-            return new PermissionsExtensionApprovalsListResult(approvals);
+            return new PermissionsExtensionApprovalsListResult(WireJson.required(approvals, "approvals"));
         }
     }
 }

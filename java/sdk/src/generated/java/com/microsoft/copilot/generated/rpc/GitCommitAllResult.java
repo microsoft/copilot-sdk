@@ -77,9 +77,7 @@ record GitCommitAllResult(
          * @since 2.0.0
          */
         public GitCommitAllResult build() {
-            if (commitHash == null) throw new IllegalStateException("Missing required property: commitHash");
-            if (commitMessage == null) throw new IllegalStateException("Missing required property: commitMessage");
-            return new GitCommitAllResult(commitHash, commitMessage);
+            return new GitCommitAllResult(WireJson.required(commitHash, "commitHash"), WireJson.required(commitMessage, "commitMessage"));
         }
     }
 }

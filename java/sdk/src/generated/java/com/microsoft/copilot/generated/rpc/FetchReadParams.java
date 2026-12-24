@@ -66,8 +66,7 @@ public record FetchReadParams(
          * @since 2.0.0
          */
         public FetchReadParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            return new FetchReadParams(requestId);
+            return new FetchReadParams(WireJson.required(requestId, "requestId"));
         }
     }
 }

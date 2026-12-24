@@ -110,13 +110,10 @@ final class GitHubFetchResultCircuitBreaker extends GitHubFetchResult {
          * @since 2.0.0
          */
         public GitHubFetchResultCircuitBreaker build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            if (host == null) throw new IllegalStateException("Missing required property: host");
-            if (timeUntilRetryMs == null) throw new IllegalStateException("Missing required property: timeUntilRetryMs");
             GitHubFetchResultCircuitBreaker instance = new GitHubFetchResultCircuitBreaker();
-            instance.setMessage(message);
-            instance.setHost(host);
-            instance.setTimeUntilRetryMs(timeUntilRetryMs);
+            instance.setMessage(WireJson.required(message, "message"));
+            instance.setHost(WireJson.required(host, "host"));
+            instance.setTimeUntilRetryMs(WireJson.required(timeUntilRetryMs, "timeUntilRetryMs"));
             return instance;
         }
     }

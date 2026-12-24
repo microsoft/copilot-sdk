@@ -144,8 +144,7 @@ public record SessionWorkflowGetRunProgressParams(
          * @since 2.0.0
          */
         public SessionWorkflowGetRunProgressParams build() {
-            if (runId == null) throw new IllegalStateException("Missing required property: runId");
-            return new SessionWorkflowGetRunProgressParams(sessionId, runId, phaseId, afterSeq, beforeSeq, limit);
+            return new SessionWorkflowGetRunProgressParams(sessionId, WireJson.required(runId, "runId"), phaseId, afterSeq, beforeSeq, limit);
         }
     }
 }

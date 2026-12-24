@@ -70,8 +70,7 @@ record ConnectorGitHubCliAuthorizationOutput(
          * @since 2.0.0
          */
         public ConnectorGitHubCliAuthorizationOutput build() {
-            if (output == null) throw new IllegalStateException("Missing required property: output");
-            return new ConnectorGitHubCliAuthorizationOutput(output);
+            return new ConnectorGitHubCliAuthorizationOutput(WireJson.required(output, "output"));
         }
     }
 }

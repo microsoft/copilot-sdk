@@ -80,8 +80,7 @@ public record PluginsActivateResult(
          * @since 2.0.0
          */
         public PluginsActivateResult build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new PluginsActivateResult(status, message);
+            return new PluginsActivateResult(WireJson.required(status, "status"), message);
         }
     }
 }

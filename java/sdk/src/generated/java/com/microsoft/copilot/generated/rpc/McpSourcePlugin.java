@@ -91,8 +91,7 @@ public record McpSourcePlugin(
          * @since 2.0.0
          */
         public McpSourcePlugin build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            return new McpSourcePlugin(id, name, version);
+            return new McpSourcePlugin(WireJson.required(id, "id"), name, version);
         }
     }
 }

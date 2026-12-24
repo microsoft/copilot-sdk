@@ -145,17 +145,12 @@ public final class SkillInstallationReviewUninstall extends SkillInstallationRev
          * @since 2.0.0
          */
         public SkillInstallationReviewUninstall build() {
-            if (installation == null) throw new IllegalStateException("Missing required property: installation");
-            if (filesModified == null) throw new IllegalStateException("Missing required property: filesModified");
-            if (files == null) throw new IllegalStateException("Missing required property: files");
-            if (totalBytes == null) throw new IllegalStateException("Missing required property: totalBytes");
-            if (catalogue == null) throw new IllegalStateException("Missing required property: catalogue");
             SkillInstallationReviewUninstall instance = new SkillInstallationReviewUninstall();
-            instance.setInstallation(installation);
-            instance.setFilesModified(filesModified);
-            instance.setFiles(files);
-            instance.setTotalBytes(totalBytes);
-            instance.setCatalogue(catalogue);
+            instance.setInstallation(WireJson.required(installation, "installation"));
+            instance.setFilesModified(WireJson.required(filesModified, "filesModified"));
+            instance.setFiles(WireJson.required(files, "files"));
+            instance.setTotalBytes(WireJson.required(totalBytes, "totalBytes"));
+            instance.setCatalogue(WireJson.required(catalogue, "catalogue"));
             return instance;
         }
     }

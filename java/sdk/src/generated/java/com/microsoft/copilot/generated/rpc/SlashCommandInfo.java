@@ -260,11 +260,9 @@ public record SlashCommandInfo(
          * @since 2.0.0
          */
         public SlashCommandInfo build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (allowDuringAgentExecution == null) throw new IllegalStateException("Missing required property: allowDuringAgentExecution");
-            return new SlashCommandInfo(name, displayName, source, stopsQueueProcessing, availableAtSessionStart, cliArgsJson, skillName, pluginName, aliases, description, kind, input, allowDuringAgentExecution, experimental, schedulable);
+            return new SlashCommandInfo(WireJson.required(name, "name"), displayName, source, stopsQueueProcessing, availableAtSessionStart, cliArgsJson, skillName, pluginName, aliases,
+                    WireJson.required(description, "description"), WireJson.required(kind, "kind"), input, WireJson.required(allowDuringAgentExecution, "allowDuringAgentExecution"), experimental,
+                    schedulable);
         }
     }
 }

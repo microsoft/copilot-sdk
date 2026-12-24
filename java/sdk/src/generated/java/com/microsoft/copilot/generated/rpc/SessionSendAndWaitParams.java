@@ -123,9 +123,7 @@ record SessionSendAndWaitParams(
              * @since 2.0.0
              */
             public SessionSendAndWaitParamsResponseFormat build() {
-                if (jsonSchema == null) throw new IllegalStateException("Missing required property: jsonSchema");
-                if (type == null) throw new IllegalStateException("Missing required property: type");
-                return new SessionSendAndWaitParamsResponseFormat(jsonSchema, type);
+                return new SessionSendAndWaitParamsResponseFormat(WireJson.required(jsonSchema, "jsonSchema"), WireJson.required(type, "type"));
             }
         }
     }
@@ -393,8 +391,8 @@ record SessionSendAndWaitParams(
          * @since 2.0.0
          */
         public SessionSendAndWaitParams build() {
-            if (prompt == null) throw new IllegalStateException("Missing required property: prompt");
-            return new SessionSendAndWaitParams(sessionId, maxToolTurns, prompt, displayPrompt, attachments, mode, prepend, billable, requiredTool, source, agentAuthored, agentMode, requestHeaders, responseFormat, traceparent, tracestate, clientTurnId, wait_);
+            return new SessionSendAndWaitParams(sessionId, maxToolTurns, WireJson.required(prompt, "prompt"), displayPrompt, attachments, mode, prepend, billable, requiredTool, source, agentAuthored,
+                    agentMode, requestHeaders, responseFormat, traceparent, tracestate, clientTurnId, wait_);
         }
     }
 }

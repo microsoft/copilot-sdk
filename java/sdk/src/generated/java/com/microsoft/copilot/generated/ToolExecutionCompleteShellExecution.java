@@ -70,8 +70,7 @@ public record ToolExecutionCompleteShellExecution(
          * @since 2.0.0
          */
         public ToolExecutionCompleteShellExecution build() {
-            if (exitCode == null) throw new IllegalStateException("Missing required property: exitCode");
-            return new ToolExecutionCompleteShellExecution(exitCode);
+            return new ToolExecutionCompleteShellExecution(WireJson.required(exitCode, "exitCode"));
         }
     }
 }

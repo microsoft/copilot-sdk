@@ -114,8 +114,7 @@ public record SessionConnectorsReconcileParams(
          * @since 2.0.0
          */
         public SessionConnectorsReconcileParams build() {
-            if (accountId == null) throw new IllegalStateException("Missing required property: accountId");
-            return new SessionConnectorsReconcileParams(sessionId, accountId, refreshCatalog, forceConnectorName);
+            return new SessionConnectorsReconcileParams(sessionId, WireJson.required(accountId, "accountId"), refreshCatalog, forceConnectorName);
         }
     }
 }

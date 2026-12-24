@@ -94,10 +94,7 @@ record UserSettingsRepositoryDisabledNamesParams(
          * @since 2.0.0
          */
         public UserSettingsRepositoryDisabledNamesParams build() {
-            if (context == null) throw new IllegalStateException("Missing required property: context");
-            if (workingDirectory == null) throw new IllegalStateException("Missing required property: workingDirectory");
-            if (key == null) throw new IllegalStateException("Missing required property: key");
-            return new UserSettingsRepositoryDisabledNamesParams(context, workingDirectory, key);
+            return new UserSettingsRepositoryDisabledNamesParams(WireJson.required(context, "context"), WireJson.required(workingDirectory, "workingDirectory"), WireJson.required(key, "key"));
         }
     }
 }

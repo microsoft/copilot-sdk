@@ -116,10 +116,7 @@ public record SessionFsSqliteQueryParams(
          * @since 2.0.0
          */
         public SessionFsSqliteQueryParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (query == null) throw new IllegalStateException("Missing required property: query");
-            if (queryType == null) throw new IllegalStateException("Missing required property: queryType");
-            return new SessionFsSqliteQueryParams(sessionId, query, queryType, params);
+            return new SessionFsSqliteQueryParams(WireJson.required(sessionId, "sessionId"), WireJson.required(query, "query"), WireJson.required(queryType, "queryType"), params);
         }
     }
 }

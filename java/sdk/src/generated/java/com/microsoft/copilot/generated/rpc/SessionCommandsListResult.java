@@ -67,8 +67,7 @@ public record SessionCommandsListResult(
          * @since 2.0.0
          */
         public SessionCommandsListResult build() {
-            if (commands == null) throw new IllegalStateException("Missing required property: commands");
-            return new SessionCommandsListResult(commands);
+            return new SessionCommandsListResult(WireJson.required(commands, "commands"));
         }
     }
 }

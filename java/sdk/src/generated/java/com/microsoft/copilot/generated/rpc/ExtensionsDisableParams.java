@@ -70,8 +70,7 @@ public record ExtensionsDisableParams(
          * @since 2.0.0
          */
         public ExtensionsDisableParams build() {
-            if (ids == null) throw new IllegalStateException("Missing required property: ids");
-            return new ExtensionsDisableParams(ids);
+            return new ExtensionsDisableParams(WireJson.required(ids, "ids"));
         }
     }
 }

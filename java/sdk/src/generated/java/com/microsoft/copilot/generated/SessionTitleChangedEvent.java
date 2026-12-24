@@ -76,8 +76,7 @@ public final class SessionTitleChangedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionTitleChangedEventData build() {
-                if (title == null) throw new IllegalStateException("Missing required property: title");
-                return new SessionTitleChangedEventData(title);
+                return new SessionTitleChangedEventData(WireJson.required(title, "title"));
             }
         }
     }

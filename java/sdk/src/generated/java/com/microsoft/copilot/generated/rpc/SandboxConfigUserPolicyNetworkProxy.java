@@ -91,8 +91,7 @@ public record SandboxConfigUserPolicyNetworkProxy(
          * @since 2.0.0
          */
         public SandboxConfigUserPolicyNetworkProxy build() {
-            if (url == null) throw new IllegalStateException("Missing required property: url");
-            return new SandboxConfigUserPolicyNetworkProxy(url, username, password);
+            return new SandboxConfigUserPolicyNetworkProxy(WireJson.required(url, "url"), username, password);
         }
     }
 }

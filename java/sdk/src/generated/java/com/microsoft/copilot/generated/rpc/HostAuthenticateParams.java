@@ -84,9 +84,7 @@ record HostAuthenticateParams(
          * @since 2.0.0
          */
         public HostAuthenticateParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (token == null) throw new IllegalStateException("Missing required property: token");
-            return new HostAuthenticateParams(requestId, token);
+            return new HostAuthenticateParams(WireJson.required(requestId, "requestId"), WireJson.required(token, "token"));
         }
     }
 }

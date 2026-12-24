@@ -95,10 +95,7 @@ public record PluginsScanDirectoriesResult(
          * @since 2.0.0
          */
         public PluginsScanDirectoriesResult build() {
-            if (plugins == null) throw new IllegalStateException("Missing required property: plugins");
-            if (directories == null) throw new IllegalStateException("Missing required property: directories");
-            if (warnings == null) throw new IllegalStateException("Missing required property: warnings");
-            return new PluginsScanDirectoriesResult(plugins, directories, warnings);
+            return new PluginsScanDirectoriesResult(WireJson.required(plugins, "plugins"), WireJson.required(directories, "directories"), WireJson.required(warnings, "warnings"));
         }
     }
 }

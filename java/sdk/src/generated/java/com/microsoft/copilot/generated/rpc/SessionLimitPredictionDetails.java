@@ -176,15 +176,9 @@ public record SessionLimitPredictionDetails(
          * @since 2.0.0
          */
         public SessionLimitPredictionDetails build() {
-            if (clientType == null) throw new IllegalStateException("Missing required property: clientType");
-            if (modelId == null) throw new IllegalStateException("Missing required property: modelId");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (sourceKey == null) throw new IllegalStateException("Missing required property: sourceKey");
-            if (tiers == null) throw new IllegalStateException("Missing required property: tiers");
-            if (baselineData == null) throw new IllegalStateException("Missing required property: baselineData");
-            if (recommendedTier == null) throw new IllegalStateException("Missing required property: recommendedTier");
-            if (recommendedCap == null) throw new IllegalStateException("Missing required property: recommendedCap");
-            return new SessionLimitPredictionDetails(clientType, modelId, source, sourceKey, family, tiers, baselineData, recommendedTier, recommendedCap);
+            return new SessionLimitPredictionDetails(WireJson.required(clientType, "clientType"), WireJson.required(modelId, "modelId"), WireJson.required(source, "source"),
+                    WireJson.required(sourceKey, "sourceKey"), family, WireJson.required(tiers, "tiers"), WireJson.required(baselineData, "baselineData"),
+                    WireJson.required(recommendedTier, "recommendedTier"), WireJson.required(recommendedCap, "recommendedCap"));
         }
     }
 }

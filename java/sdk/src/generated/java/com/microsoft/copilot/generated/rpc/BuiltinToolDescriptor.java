@@ -223,17 +223,10 @@ public record BuiltinToolDescriptor(
          * @since 2.0.0
          */
         public BuiltinToolDescriptor build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (!$presence1) throw new IllegalStateException("Missing required property: title");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            if (!$presence3) throw new IllegalStateException("Missing required property: inputSchema");
-            if (!$presence4) throw new IllegalStateException("Missing required property: instructions");
-            if (!$presence5) throw new IllegalStateException("Missing required property: type");
-            if (!$presence6) throw new IllegalStateException("Missing required property: format");
-            if (!$presence7) throw new IllegalStateException("Missing required property: safeForTelemetry");
-            if (isTerminal == null) throw new IllegalStateException("Missing required property: isTerminal");
-            if (hasSummariseIntention == null) throw new IllegalStateException("Missing required property: hasSummariseIntention");
-            return new BuiltinToolDescriptor(name, title, description, inputSchema, instructions, type, format, safeForTelemetry, isTerminal, hasSummariseIntention);
+            return new BuiltinToolDescriptor(WireJson.required(name, "name"), WireJson.required(title, "title", $presence1), WireJson.required(description, "description"),
+                    WireJson.required(inputSchema, "inputSchema", $presence3), WireJson.required(instructions, "instructions", $presence4), WireJson.required(type, "type", $presence5),
+                    WireJson.required(format, "format", $presence6), WireJson.required(safeForTelemetry, "safeForTelemetry", $presence7), WireJson.required(isTerminal, "isTerminal"),
+                    WireJson.required(hasSummariseIntention, "hasSummariseIntention"));
         }
     }
 }

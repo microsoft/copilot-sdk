@@ -99,9 +99,7 @@ public record SessionManagementMessageParams(
          * @since 2.0.0
          */
         public SessionManagementMessageParams build() {
-            if (targetSessionId == null) throw new IllegalStateException("Missing required property: targetSessionId");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new SessionManagementMessageParams(sessionId, targetSessionId, message);
+            return new SessionManagementMessageParams(sessionId, WireJson.required(targetSessionId, "targetSessionId"), WireJson.required(message, "message"));
         }
     }
 }

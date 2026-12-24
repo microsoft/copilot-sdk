@@ -115,11 +115,8 @@ public record ConnectorsRefreshResult(
          * @since 2.0.0
          */
         public ConnectorsRefreshResult build() {
-            if (accountId == null) throw new IllegalStateException("Missing required property: accountId");
-            if (revision == null) throw new IllegalStateException("Missing required property: revision");
-            if (refreshedAtMs == null) throw new IllegalStateException("Missing required property: refreshedAtMs");
-            if (connectors == null) throw new IllegalStateException("Missing required property: connectors");
-            return new ConnectorsRefreshResult(accountId, revision, refreshedAtMs, connectors);
+            return new ConnectorsRefreshResult(WireJson.required(accountId, "accountId"), WireJson.required(revision, "revision"), WireJson.required(refreshedAtMs, "refreshedAtMs"),
+                    WireJson.required(connectors, "connectors"));
         }
     }
 }

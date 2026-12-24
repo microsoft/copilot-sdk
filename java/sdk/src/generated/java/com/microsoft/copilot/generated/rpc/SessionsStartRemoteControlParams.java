@@ -80,9 +80,7 @@ public record SessionsStartRemoteControlParams(
          * @since 2.0.0
          */
         public SessionsStartRemoteControlParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (config == null) throw new IllegalStateException("Missing required property: config");
-            return new SessionsStartRemoteControlParams(sessionId, config);
+            return new SessionsStartRemoteControlParams(WireJson.required(sessionId, "sessionId"), WireJson.required(config, "config"));
         }
     }
 }

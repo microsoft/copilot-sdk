@@ -99,9 +99,7 @@ public record SessionQueueInsertAtParams(
          * @since 2.0.0
          */
         public SessionQueueInsertAtParams build() {
-            if (position == null) throw new IllegalStateException("Missing required property: position");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new SessionQueueInsertAtParams(sessionId, position, message);
+            return new SessionQueueInsertAtParams(sessionId, WireJson.required(position, "position"), WireJson.required(message, "message"));
         }
     }
 }

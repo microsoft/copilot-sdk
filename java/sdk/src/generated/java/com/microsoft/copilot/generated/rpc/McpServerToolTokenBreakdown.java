@@ -101,10 +101,7 @@ public record McpServerToolTokenBreakdown(
          * @since 2.0.0
          */
         public McpServerToolTokenBreakdown build() {
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-            if (totalTokens == null) throw new IllegalStateException("Missing required property: totalTokens");
-            if (tools == null) throw new IllegalStateException("Missing required property: tools");
-            return new McpServerToolTokenBreakdown(serverName, totalTokens, tools);
+            return new McpServerToolTokenBreakdown(WireJson.required(serverName, "serverName"), WireJson.required(totalTokens, "totalTokens"), WireJson.required(tools, "tools"));
         }
     }
 }

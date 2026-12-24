@@ -69,8 +69,7 @@ record SandboxProxySecretSaveParams(
          * @since 2.0.0
          */
         public SandboxProxySecretSaveParams build() {
-            if (value == null) throw new IllegalStateException("Missing required property: value");
-            return new SandboxProxySecretSaveParams(value);
+            return new SandboxProxySecretSaveParams(WireJson.required(value, "value"));
         }
     }
 }

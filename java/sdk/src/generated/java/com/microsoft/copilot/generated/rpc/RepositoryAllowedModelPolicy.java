@@ -116,10 +116,7 @@ record RepositoryAllowedModelPolicy(
          * @since 2.0.0
          */
         public RepositoryAllowedModelPolicy build() {
-            if (globs == null) throw new IllegalStateException("Missing required property: globs");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (sourceLabel == null) throw new IllegalStateException("Missing required property: sourceLabel");
-            return new RepositoryAllowedModelPolicy(globs, fallbackModel, source, sourceLabel);
+            return new RepositoryAllowedModelPolicy(WireJson.required(globs, "globs"), fallbackModel, WireJson.required(source, "source"), WireJson.required(sourceLabel, "sourceLabel"));
         }
     }
 }

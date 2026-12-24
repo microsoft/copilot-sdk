@@ -476,20 +476,6 @@ record ManagedSettingsIngestResult(
          * @since 2.0.0
          */
         public ManagedSettingsIngestResult build() {
-            if (serverFetchFailed == null) throw new IllegalStateException("Missing required property: serverFetchFailed");
-            if (serverTokenUnavailable == null) throw new IllegalStateException("Missing required property: serverTokenUnavailable");
-            if (serverResolution == null) throw new IllegalStateException("Missing required property: serverResolution");
-            if (serverRetryableFailure == null) throw new IllegalStateException("Missing required property: serverRetryableFailure");
-            if (serverCacheFallback == null) throw new IllegalStateException("Missing required property: serverCacheFallback");
-            if (serverSourceFound == null) throw new IllegalStateException("Missing required property: serverSourceFound");
-            if (serverForcedRefreshFailure == null) throw new IllegalStateException("Missing required property: serverForcedRefreshFailure");
-            if (deviceLoadFailed == null) throw new IllegalStateException("Missing required property: deviceLoadFailed");
-            if (deviceSourceFound == null) throw new IllegalStateException("Missing required property: deviceSourceFound");
-            if (deviceSandboxUndetermined == null) throw new IllegalStateException("Missing required property: deviceSandboxUndetermined");
-            if (policyHelperLoadFailed == null) throw new IllegalStateException("Missing required property: policyHelperLoadFailed");
-            if (policyHelperConfigured == null) throw new IllegalStateException("Missing required property: policyHelperConfigured");
-            if (policyHelperFailClosed == null) throw new IllegalStateException("Missing required property: policyHelperFailClosed");
-            if (logMessages == null) throw new IllegalStateException("Missing required property: logMessages");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence0 && settings == null) $explicitNulls.add("settings");
             if ($presence1 && permissions == null) $explicitNulls.add("permissions");
@@ -499,7 +485,16 @@ record ManagedSettingsIngestResult(
             if ($presence16 && deviceResponse == null) $explicitNulls.add("deviceResponse");
             if ($presence18 && deviceSandboxFloor == null) $explicitNulls.add("deviceSandboxFloor");
             if ($presence21 && policyHelperResponse == null) $explicitNulls.add("policyHelperResponse");
-            return new ManagedSettingsIngestResult(settings, permissions, serverFetchFailed, serverTokenUnavailable, serverFetchError, serverResolution, serverRetryableFailure, serverCacheFallback, serverSourceFound, serverResponse, serverSandboxFloor, serverSandboxFloorAdvisory, serverForcedRefreshFailure, serverClientUpdateRequired, serverClientUpdateRequested, serverPermissionsFloor, deviceResponse, deviceLoadFailed, deviceSandboxFloor, deviceSourceFound, deviceSandboxUndetermined, policyHelperResponse, policyHelperAuthority, policyHelperLoadFailed, policyHelperFailure, policyHelperDiagnostics, policyHelperConfigured, policyHelperFailClosed, logMessages, $explicitNulls);
+            return new ManagedSettingsIngestResult(settings, permissions, WireJson.required(serverFetchFailed, "serverFetchFailed"),
+                    WireJson.required(serverTokenUnavailable, "serverTokenUnavailable"), serverFetchError, WireJson.required(serverResolution, "serverResolution"),
+                    WireJson.required(serverRetryableFailure, "serverRetryableFailure"), WireJson.required(serverCacheFallback, "serverCacheFallback"),
+                    WireJson.required(serverSourceFound, "serverSourceFound"), serverResponse, serverSandboxFloor, serverSandboxFloorAdvisory,
+                    WireJson.required(serverForcedRefreshFailure, "serverForcedRefreshFailure"), serverClientUpdateRequired, serverClientUpdateRequested, serverPermissionsFloor, deviceResponse,
+                    WireJson.required(deviceLoadFailed, "deviceLoadFailed"), deviceSandboxFloor, WireJson.required(deviceSourceFound, "deviceSourceFound"),
+                    WireJson.required(deviceSandboxUndetermined, "deviceSandboxUndetermined"), policyHelperResponse, policyHelperAuthority,
+                    WireJson.required(policyHelperLoadFailed, "policyHelperLoadFailed"), policyHelperFailure, policyHelperDiagnostics,
+                    WireJson.required(policyHelperConfigured, "policyHelperConfigured"), WireJson.required(policyHelperFailClosed, "policyHelperFailClosed"),
+                    WireJson.required(logMessages, "logMessages"), $explicitNulls);
         }
     }
 

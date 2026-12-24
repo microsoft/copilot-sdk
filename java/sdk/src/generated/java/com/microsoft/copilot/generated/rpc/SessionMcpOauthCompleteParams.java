@@ -99,9 +99,7 @@ public record SessionMcpOauthCompleteParams(
          * @since 2.0.0
          */
         public SessionMcpOauthCompleteParams build() {
-            if (authorizationId == null) throw new IllegalStateException("Missing required property: authorizationId");
-            if (callbackUrl == null) throw new IllegalStateException("Missing required property: callbackUrl");
-            return new SessionMcpOauthCompleteParams(sessionId, authorizationId, callbackUrl);
+            return new SessionMcpOauthCompleteParams(sessionId, WireJson.required(authorizationId, "authorizationId"), WireJson.required(callbackUrl, "callbackUrl"));
         }
     }
 }

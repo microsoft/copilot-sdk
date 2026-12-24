@@ -66,8 +66,7 @@ public record SessionQueueAppendSteeringResult(
          * @since 2.0.0
          */
         public SessionQueueAppendSteeringResult build() {
-            if (updated == null) throw new IllegalStateException("Missing required property: updated");
-            return new SessionQueueAppendSteeringResult(updated);
+            return new SessionQueueAppendSteeringResult(WireJson.required(updated, "updated"));
         }
     }
 }

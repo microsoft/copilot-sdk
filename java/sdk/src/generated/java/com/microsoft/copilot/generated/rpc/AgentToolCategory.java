@@ -92,10 +92,7 @@ public record AgentToolCategory(
          * @since 2.0.0
          */
         public AgentToolCategory build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (label == null) throw new IllegalStateException("Missing required property: label");
-            if (tools == null) throw new IllegalStateException("Missing required property: tools");
-            return new AgentToolCategory(id, label, tools);
+            return new AgentToolCategory(WireJson.required(id, "id"), WireJson.required(label, "label"), WireJson.required(tools, "tools"));
         }
     }
 }

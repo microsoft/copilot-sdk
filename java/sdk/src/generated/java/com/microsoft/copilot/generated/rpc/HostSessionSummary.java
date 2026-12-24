@@ -145,12 +145,8 @@ public record HostSessionSummary(
          * @since 2.0.0
          */
         public HostSessionSummary build() {
-            if (resource == null) throw new IllegalStateException("Missing required property: resource");
-            if (title == null) throw new IllegalStateException("Missing required property: title");
-            if (createdAt == null) throw new IllegalStateException("Missing required property: createdAt");
-            if (modifiedAt == null) throw new IllegalStateException("Missing required property: modifiedAt");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new HostSessionSummary(resource, title, createdAt, modifiedAt, status, activity);
+            return new HostSessionSummary(WireJson.required(resource, "resource"), WireJson.required(title, "title"), WireJson.required(createdAt, "createdAt"),
+                    WireJson.required(modifiedAt, "modifiedAt"), WireJson.required(status, "status"), activity);
         }
     }
 }

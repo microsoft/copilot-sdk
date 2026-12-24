@@ -99,8 +99,7 @@ public record SessionSandboxGrantPathForRequestParams(
          * @since 2.0.0
          */
         public SessionSandboxGrantPathForRequestParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            return new SessionSandboxGrantPathForRequestParams(sessionId, requestId, decisionContext);
+            return new SessionSandboxGrantPathForRequestParams(sessionId, WireJson.required(requestId, "requestId"), decisionContext);
         }
     }
 }

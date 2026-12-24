@@ -177,9 +177,8 @@ candidate had none. */
          * @since 2.0.0
          */
         public InstallationCatalogueIdentity build() {
-            if (displayName == null) throw new IllegalStateException("Missing required property: displayName");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            return new InstallationCatalogueIdentity(resourceId, itemUrl, displayName, description, publisher, version, source, trustAtInstall, iconUrl);
+            return new InstallationCatalogueIdentity(resourceId, itemUrl, WireJson.required(displayName, "displayName"), description, publisher, version, WireJson.required(source, "source"),
+                    trustAtInstall, iconUrl);
         }
     }
 }

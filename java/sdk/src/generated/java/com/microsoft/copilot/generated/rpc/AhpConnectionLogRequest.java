@@ -63,8 +63,7 @@ record AhpConnectionLogRequest(
          * @since 2.0.0
          */
         public AhpConnectionLogRequest build() {
-            if (logId == null) throw new IllegalStateException("Missing required property: logId");
-            return new AhpConnectionLogRequest(logId);
+            return new AhpConnectionLogRequest(WireJson.required(logId, "logId"));
         }
     }
 }

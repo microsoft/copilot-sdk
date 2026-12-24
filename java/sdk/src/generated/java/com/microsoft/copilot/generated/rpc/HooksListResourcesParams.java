@@ -80,8 +80,7 @@ record HooksListResourcesParams(
          * @since 2.0.0
          */
         public HooksListResourcesParams build() {
-            if (workingDirectory == null) throw new IllegalStateException("Missing required property: workingDirectory");
-            return new HooksListResourcesParams(workingDirectory, configDir);
+            return new HooksListResourcesParams(WireJson.required(workingDirectory, "workingDirectory"), configDir);
         }
     }
 }

@@ -87,9 +87,8 @@ public final class SlashCommandInvocationResultShowDialog extends SlashCommandIn
          * @since 2.0.0
          */
         public SlashCommandInvocationResultShowDialog build() {
-            if (dialog == null) throw new IllegalStateException("Missing required property: dialog");
             SlashCommandInvocationResultShowDialog instance = new SlashCommandInvocationResultShowDialog();
-            instance.setDialog(dialog);
+            instance.setDialog(WireJson.required(dialog, "dialog"));
             instance.setRuntimeSettingsChanged(runtimeSettingsChanged);
             return instance;
         }

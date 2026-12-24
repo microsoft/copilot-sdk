@@ -77,9 +77,7 @@ public record IdeRange(
          * @since 2.0.0
          */
         public IdeRange build() {
-            if (start == null) throw new IllegalStateException("Missing required property: start");
-            if (end == null) throw new IllegalStateException("Missing required property: end");
-            return new IdeRange(start, end);
+            return new IdeRange(WireJson.required(start, "start"), WireJson.required(end, "end"));
         }
     }
 }

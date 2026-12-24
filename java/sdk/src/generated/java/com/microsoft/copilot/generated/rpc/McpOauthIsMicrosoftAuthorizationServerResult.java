@@ -70,8 +70,7 @@ record McpOauthIsMicrosoftAuthorizationServerResult(
          * @since 2.0.0
          */
         public McpOauthIsMicrosoftAuthorizationServerResult build() {
-            if (isMicrosoftAuthorizationServer == null) throw new IllegalStateException("Missing required property: isMicrosoftAuthorizationServer");
-            return new McpOauthIsMicrosoftAuthorizationServerResult(isMicrosoftAuthorizationServer);
+            return new McpOauthIsMicrosoftAuthorizationServerResult(WireJson.required(isMicrosoftAuthorizationServer, "isMicrosoftAuthorizationServer"));
         }
     }
 }

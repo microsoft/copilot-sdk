@@ -100,9 +100,7 @@ public final class SessionManagedPluginProgressEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionManagedPluginProgressEventData build() {
-                if (phase == null) throw new IllegalStateException("Missing required property: phase");
-                if (pluginSpecs == null) throw new IllegalStateException("Missing required property: pluginSpecs");
-                return new SessionManagedPluginProgressEventData(phase, pluginSpecs);
+                return new SessionManagedPluginProgressEventData(WireJson.required(phase, "phase"), WireJson.required(pluginSpecs, "pluginSpecs"));
             }
         }
     }

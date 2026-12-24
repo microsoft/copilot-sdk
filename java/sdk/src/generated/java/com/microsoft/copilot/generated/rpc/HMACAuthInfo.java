@@ -106,11 +106,9 @@ public final class HMACAuthInfo extends AuthInfo {
          * @since 2.0.0
          */
         public HMACAuthInfo build() {
-            if (host == null) throw new IllegalStateException("Missing required property: host");
-            if (hmac == null) throw new IllegalStateException("Missing required property: hmac");
             HMACAuthInfo instance = new HMACAuthInfo();
-            instance.setHost(host);
-            instance.setHmac(hmac);
+            instance.setHost(WireJson.required(host, "host"));
+            instance.setHmac(WireJson.required(hmac, "hmac"));
             instance.setCopilotUser(copilotUser);
             return instance;
         }

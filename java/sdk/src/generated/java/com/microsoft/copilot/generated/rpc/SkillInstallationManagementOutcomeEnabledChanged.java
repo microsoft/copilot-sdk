@@ -83,9 +83,7 @@ public record SkillInstallationManagementOutcomeEnabledChanged(
          * @since 2.0.0
          */
         public SkillInstallationManagementOutcomeEnabledChanged build() {
-            if (installation == null) throw new IllegalStateException("Missing required property: installation");
-            if (diagnostics == null) throw new IllegalStateException("Missing required property: diagnostics");
-            return new SkillInstallationManagementOutcomeEnabledChanged(installation, diagnostics, "enabled-changed");
+            return new SkillInstallationManagementOutcomeEnabledChanged(WireJson.required(installation, "installation"), WireJson.required(diagnostics, "diagnostics"), "enabled-changed");
         }
     }
 }

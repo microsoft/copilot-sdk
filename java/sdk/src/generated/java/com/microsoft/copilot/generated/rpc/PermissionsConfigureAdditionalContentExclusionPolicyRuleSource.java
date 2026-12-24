@@ -77,9 +77,7 @@ public record PermissionsConfigureAdditionalContentExclusionPolicyRuleSource(
          * @since 2.0.0
          */
         public PermissionsConfigureAdditionalContentExclusionPolicyRuleSource build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            return new PermissionsConfigureAdditionalContentExclusionPolicyRuleSource(name, type);
+            return new PermissionsConfigureAdditionalContentExclusionPolicyRuleSource(WireJson.required(name, "name"), WireJson.required(type, "type"));
         }
     }
 }

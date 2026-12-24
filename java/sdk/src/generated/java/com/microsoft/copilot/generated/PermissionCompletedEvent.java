@@ -149,9 +149,7 @@ public final class PermissionCompletedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public PermissionCompletedEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                if (result == null) throw new IllegalStateException("Missing required property: result");
-                return new PermissionCompletedEventData(requestId, toolCallId, recoveryEpisodeId, blocker, result, decisionSource);
+                return new PermissionCompletedEventData(WireJson.required(requestId, "requestId"), toolCallId, recoveryEpisodeId, blocker, WireJson.required(result, "result"), decisionSource);
             }
         }
     }

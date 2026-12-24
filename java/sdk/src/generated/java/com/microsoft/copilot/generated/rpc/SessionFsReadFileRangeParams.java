@@ -114,10 +114,7 @@ public record SessionFsReadFileRangeParams(
          * @since 2.0.0
          */
         public SessionFsReadFileRangeParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (offset == null) throw new IllegalStateException("Missing required property: offset");
-            return new SessionFsReadFileRangeParams(sessionId, path, offset, length);
+            return new SessionFsReadFileRangeParams(WireJson.required(sessionId, "sessionId"), WireJson.required(path, "path"), WireJson.required(offset, "offset"), length);
         }
     }
 }

@@ -105,11 +105,7 @@ record ProcessLoginAccount(
          * @since 2.0.0
          */
         public ProcessLoginAccount build() {
-            if (selectionId == null) throw new IllegalStateException("Missing required property: selectionId");
-            if (host == null) throw new IllegalStateException("Missing required property: host");
-            if (login == null) throw new IllegalStateException("Missing required property: login");
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            return new ProcessLoginAccount(selectionId, host, login, kind);
+            return new ProcessLoginAccount(WireJson.required(selectionId, "selectionId"), WireJson.required(host, "host"), WireJson.required(login, "login"), WireJson.required(kind, "kind"));
         }
     }
 }

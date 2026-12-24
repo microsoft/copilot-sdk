@@ -128,13 +128,11 @@ record GitCreateWorktreeFromBaseParams(
          * @since 2.0.0
          */
         public GitCreateWorktreeFromBaseParams build() {
-            if (gitRoot == null) throw new IllegalStateException("Missing required property: gitRoot");
-            if (branch == null) throw new IllegalStateException("Missing required property: branch");
-            if (allowSuffix == null) throw new IllegalStateException("Missing required property: allowSuffix");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && baseRef == null) $explicitNulls.add("baseRef");
             if ($presence4 && pathTemplate == null) $explicitNulls.add("pathTemplate");
-            return new GitCreateWorktreeFromBaseParams(gitRoot, branch, allowSuffix, baseRef, pathTemplate, $explicitNulls);
+            return new GitCreateWorktreeFromBaseParams(WireJson.required(gitRoot, "gitRoot"), WireJson.required(branch, "branch"), WireJson.required(allowSuffix, "allowSuffix"), baseRef,
+                    pathTemplate, $explicitNulls);
         }
     }
 

@@ -160,13 +160,8 @@ record RuntimeLifecycleSystemStateData(
          * @since 2.0.0
          */
         public RuntimeLifecycleSystemStateData build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (incarnationId == null) throw new IllegalStateException("Missing required property: incarnationId");
-            if (system == null) throw new IllegalStateException("Missing required property: system");
-            if (systemRevision == null) throw new IllegalStateException("Missing required property: systemRevision");
-            if (changedOperation == null) throw new IllegalStateException("Missing required property: changedOperation");
-            if (activeOperations == null) throw new IllegalStateException("Missing required property: activeOperations");
-            return new RuntimeLifecycleSystemStateData(sessionId, incarnationId, system, systemRevision, condition, changedOperation, activeOperations);
+            return new RuntimeLifecycleSystemStateData(WireJson.required(sessionId, "sessionId"), WireJson.required(incarnationId, "incarnationId"), WireJson.required(system, "system"),
+                    WireJson.required(systemRevision, "systemRevision"), condition, WireJson.required(changedOperation, "changedOperation"), WireJson.required(activeOperations, "activeOperations"));
         }
     }
 }

@@ -118,11 +118,8 @@ public final class CommandExecuteEvent extends SessionEvent {
              * @since 2.0.0
              */
             public CommandExecuteEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                if (command == null) throw new IllegalStateException("Missing required property: command");
-                if (commandName == null) throw new IllegalStateException("Missing required property: commandName");
-                if (args == null) throw new IllegalStateException("Missing required property: args");
-                return new CommandExecuteEventData(requestId, command, commandName, args);
+                return new CommandExecuteEventData(WireJson.required(requestId, "requestId"), WireJson.required(command, "command"), WireJson.required(commandName, "commandName"),
+                        WireJson.required(args, "args"));
             }
         }
     }

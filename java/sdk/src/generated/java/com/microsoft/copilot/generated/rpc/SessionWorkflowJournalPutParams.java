@@ -132,11 +132,8 @@ public record SessionWorkflowJournalPutParams(
          * @since 2.0.0
          */
         public SessionWorkflowJournalPutParams build() {
-            if (runId == null) throw new IllegalStateException("Missing required property: runId");
-            if (executionToken == null) throw new IllegalStateException("Missing required property: executionToken");
-            if (key == null) throw new IllegalStateException("Missing required property: key");
-            if (!$presence4) throw new IllegalStateException("Missing required property: resultJson");
-            return new SessionWorkflowJournalPutParams(sessionId, runId, executionToken, key, resultJson);
+            return new SessionWorkflowJournalPutParams(sessionId, WireJson.required(runId, "runId"), WireJson.required(executionToken, "executionToken"), WireJson.required(key, "key"),
+                    WireJson.required(resultJson, "resultJson", $presence4));
         }
     }
 }

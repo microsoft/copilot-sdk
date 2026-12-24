@@ -129,9 +129,7 @@ record SessionScheduleAddParams(
          * @since 2.0.0
          */
         public SessionScheduleAddParams build() {
-            if (interval == null) throw new IllegalStateException("Missing required property: interval");
-            if (prompt == null) throw new IllegalStateException("Missing required property: prompt");
-            return new SessionScheduleAddParams(sessionId, interval, prompt, recurring, displayPrompt);
+            return new SessionScheduleAddParams(sessionId, WireJson.required(interval, "interval"), WireJson.required(prompt, "prompt"), recurring, displayPrompt);
         }
     }
 }

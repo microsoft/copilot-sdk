@@ -77,9 +77,7 @@ public record SessionOpenOptionsAdditionalContentExclusionPolicyRuleSource(
          * @since 2.0.0
          */
         public SessionOpenOptionsAdditionalContentExclusionPolicyRuleSource build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            return new SessionOpenOptionsAdditionalContentExclusionPolicyRuleSource(name, type);
+            return new SessionOpenOptionsAdditionalContentExclusionPolicyRuleSource(WireJson.required(name, "name"), WireJson.required(type, "type"));
         }
     }
 }

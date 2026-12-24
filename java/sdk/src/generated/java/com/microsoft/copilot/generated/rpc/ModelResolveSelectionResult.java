@@ -91,8 +91,7 @@ record ModelResolveSelectionResult(
          * @since 2.0.0
          */
         public ModelResolveSelectionResult build() {
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            return new ModelResolveSelectionResult(modelId, providerId, source);
+            return new ModelResolveSelectionResult(modelId, providerId, WireJson.required(source, "source"));
         }
     }
 }

@@ -67,8 +67,7 @@ public record SessionsGetSizesResult(
          * @since 2.0.0
          */
         public SessionsGetSizesResult build() {
-            if (sizes == null) throw new IllegalStateException("Missing required property: sizes");
-            return new SessionsGetSizesResult(sizes);
+            return new SessionsGetSizesResult(WireJson.required(sizes, "sizes"));
         }
     }
 }

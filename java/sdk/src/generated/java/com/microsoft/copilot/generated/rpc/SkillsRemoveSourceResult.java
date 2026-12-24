@@ -106,10 +106,7 @@ public record SkillsRemoveSourceResult(
          * @since 2.0.0
          */
         public SkillsRemoveSourceResult build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (skillDirectories == null) throw new IllegalStateException("Missing required property: skillDirectories");
-            return new SkillsRemoveSourceResult(kind, path, name, skillDirectories);
+            return new SkillsRemoveSourceResult(WireJson.required(kind, "kind"), WireJson.required(path, "path"), name, WireJson.required(skillDirectories, "skillDirectories"));
         }
     }
 }

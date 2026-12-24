@@ -104,9 +104,7 @@ public final class CommandQueuedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public CommandQueuedEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                if (command == null) throw new IllegalStateException("Missing required property: command");
-                return new CommandQueuedEventData(requestId, command, scheduled);
+                return new CommandQueuedEventData(WireJson.required(requestId, "requestId"), WireJson.required(command, "command"), scheduled);
             }
         }
     }

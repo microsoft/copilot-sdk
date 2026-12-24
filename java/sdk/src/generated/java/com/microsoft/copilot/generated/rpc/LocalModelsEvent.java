@@ -126,12 +126,9 @@ public record LocalModelsEvent(
          * @since 2.0.0
          */
         public LocalModelsEvent build() {
-            if (revision == null) throw new IllegalStateException("Missing required property: revision");
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            if (requiresDevAccess == null) throw new IllegalStateException("Missing required property: requiresDevAccess");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && message == null) $explicitNulls.add("message");
-            return new LocalModelsEvent(revision, type, requiresDevAccess, message, $explicitNulls);
+            return new LocalModelsEvent(WireJson.required(revision, "revision"), WireJson.required(type, "type"), WireJson.required(requiresDevAccess, "requiresDevAccess"), message, $explicitNulls);
         }
     }
 

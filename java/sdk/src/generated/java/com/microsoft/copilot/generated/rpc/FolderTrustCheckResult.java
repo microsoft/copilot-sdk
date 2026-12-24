@@ -63,8 +63,7 @@ public record FolderTrustCheckResult(
          * @since 2.0.0
          */
         public FolderTrustCheckResult build() {
-            if (trusted == null) throw new IllegalStateException("Missing required property: trusted");
-            return new FolderTrustCheckResult(trusted);
+            return new FolderTrustCheckResult(WireJson.required(trusted, "trusted"));
         }
     }
 }

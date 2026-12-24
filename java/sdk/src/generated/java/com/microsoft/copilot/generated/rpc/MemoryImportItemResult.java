@@ -134,13 +134,10 @@ public record MemoryImportItemResult(
          * @since 2.0.0
          */
         public MemoryImportItemResult build() {
-            if (line == null) throw new IllegalStateException("Missing required property: line");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (code == null) throw new IllegalStateException("Missing required property: code");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && externalId == null) $explicitNulls.add("externalId");
-            return new MemoryImportItemResult(line, externalId, status, code, message, $explicitNulls);
+            return new MemoryImportItemResult(WireJson.required(line, "line"), externalId, WireJson.required(status, "status"), WireJson.required(code, "code"), WireJson.required(message, "message"),
+                    $explicitNulls);
         }
     }
 

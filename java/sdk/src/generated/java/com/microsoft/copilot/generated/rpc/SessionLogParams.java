@@ -159,8 +159,7 @@ public record SessionLogParams(
          * @since 2.0.0
          */
         public SessionLogParams build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new SessionLogParams(sessionId, message, level, type, ephemeral, url, tip);
+            return new SessionLogParams(sessionId, WireJson.required(message, "message"), level, type, ephemeral, url, tip);
         }
     }
 }

@@ -150,14 +150,11 @@ public record LocalModelsConfigureParams(
          * @since 2.0.0
          */
         public LocalModelsConfigureParams build() {
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            if (catalogEnabled == null) throw new IllegalStateException("Missing required property: catalogEnabled");
-            if (includeDev == null) throw new IllegalStateException("Missing required property: includeDev");
-            if (streamerMode == null) throw new IllegalStateException("Missing required property: streamerMode");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence0 && sessionId == null) $explicitNulls.add("sessionId");
             if ($presence5 && diagnosticLogPath == null) $explicitNulls.add("diagnosticLogPath");
-            return new LocalModelsConfigureParams(sessionId, enabled, catalogEnabled, includeDev, streamerMode, diagnosticLogPath, $explicitNulls);
+            return new LocalModelsConfigureParams(sessionId, WireJson.required(enabled, "enabled"), WireJson.required(catalogEnabled, "catalogEnabled"), WireJson.required(includeDev, "includeDev"),
+                    WireJson.required(streamerMode, "streamerMode"), diagnosticLogPath, $explicitNulls);
         }
     }
 

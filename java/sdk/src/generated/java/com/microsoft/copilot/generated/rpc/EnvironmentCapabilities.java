@@ -116,8 +116,7 @@ public record EnvironmentCapabilities(
          * @since 2.0.0
          */
         public EnvironmentCapabilities build() {
-            if (features == null) throw new IllegalStateException("Missing required property: features");
-            return new EnvironmentCapabilities(ahpVersion, features, maxSessions, currentSessions);
+            return new EnvironmentCapabilities(ahpVersion, WireJson.required(features, "features"), maxSessions, currentSessions);
         }
     }
 }

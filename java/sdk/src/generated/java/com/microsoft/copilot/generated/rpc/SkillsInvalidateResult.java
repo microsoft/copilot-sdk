@@ -66,8 +66,7 @@ public record SkillsInvalidateResult(
          * @since 2.0.0
          */
         public SkillsInvalidateResult build() {
-            if (generation == null) throw new IllegalStateException("Missing required property: generation");
-            return new SkillsInvalidateResult(generation);
+            return new SkillsInvalidateResult(WireJson.required(generation, "generation"));
         }
     }
 }

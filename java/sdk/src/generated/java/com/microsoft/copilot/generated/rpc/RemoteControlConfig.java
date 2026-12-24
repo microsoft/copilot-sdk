@@ -133,11 +133,8 @@ public record RemoteControlConfig(
          * @since 2.0.0
          */
         public RemoteControlConfig build() {
-            if (remote == null) throw new IllegalStateException("Missing required property: remote");
-            if (steerable == null) throw new IllegalStateException("Missing required property: steerable");
-            if (explicit == null) throw new IllegalStateException("Missing required property: explicit");
-            if (silent == null) throw new IllegalStateException("Missing required property: silent");
-            return new RemoteControlConfig(remote, steerable, explicit, silent, taskId, existingMcSession);
+            return new RemoteControlConfig(WireJson.required(remote, "remote"), WireJson.required(steerable, "steerable"), WireJson.required(explicit, "explicit"),
+                    WireJson.required(silent, "silent"), taskId, existingMcSession);
         }
     }
 }

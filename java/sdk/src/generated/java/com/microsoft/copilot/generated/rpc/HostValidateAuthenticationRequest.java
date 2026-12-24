@@ -100,10 +100,7 @@ record HostValidateAuthenticationRequest(
          * @since 2.0.0
          */
         public HostValidateAuthenticationRequest build() {
-            if (hostId == null) throw new IllegalStateException("Missing required property: hostId");
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (token == null) throw new IllegalStateException("Missing required property: token");
-            return new HostValidateAuthenticationRequest(hostId, requestId, token);
+            return new HostValidateAuthenticationRequest(WireJson.required(hostId, "hostId"), WireJson.required(requestId, "requestId"), WireJson.required(token, "token"));
         }
     }
 }

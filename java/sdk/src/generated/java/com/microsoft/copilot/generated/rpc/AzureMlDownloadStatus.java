@@ -170,15 +170,13 @@ public record AzureMlDownloadStatus(
          * @since 2.0.0
          */
         public AzureMlDownloadStatus build() {
-            if (phase == null) throw new IllegalStateException("Missing required property: phase");
-            if (completedBytes == null) throw new IllegalStateException("Missing required property: completedBytes");
-            if (totalBytes == null) throw new IllegalStateException("Missing required property: totalBytes");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && retryAttempt == null) $explicitNulls.add("retryAttempt");
             if ($presence4 && maxAttempts == null) $explicitNulls.add("maxAttempts");
             if ($presence5 && retryReason == null) $explicitNulls.add("retryReason");
             if ($presence6 && retryDelayMs == null) $explicitNulls.add("retryDelayMs");
-            return new AzureMlDownloadStatus(phase, completedBytes, totalBytes, retryAttempt, maxAttempts, retryReason, retryDelayMs, $explicitNulls);
+            return new AzureMlDownloadStatus(WireJson.required(phase, "phase"), WireJson.required(completedBytes, "completedBytes"), WireJson.required(totalBytes, "totalBytes"), retryAttempt,
+                    maxAttempts, retryReason, retryDelayMs, $explicitNulls);
         }
     }
 

@@ -69,8 +69,7 @@ public record AccountAuthenticateBeginResult(
          * @since 2.0.0
          */
         public AccountAuthenticateBeginResult build() {
-            if (flowId == null) throw new IllegalStateException("Missing required property: flowId");
-            return new AccountAuthenticateBeginResult(flowId);
+            return new AccountAuthenticateBeginResult(WireJson.required(flowId, "flowId"));
         }
     }
 }

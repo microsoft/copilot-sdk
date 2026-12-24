@@ -79,8 +79,7 @@ public final class IdeSelectionChangedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public IdeSelectionChangedEventData build() {
-                if (!$presence0) throw new IllegalStateException("Missing required property: selection");
-                return new IdeSelectionChangedEventData(selection);
+                return new IdeSelectionChangedEventData(WireJson.required(selection, "selection", $presence0));
             }
         }
     }

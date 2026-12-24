@@ -66,8 +66,7 @@ public record SessionPermissionsModifyRulesResult(
          * @since 2.0.0
          */
         public SessionPermissionsModifyRulesResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new SessionPermissionsModifyRulesResult(success);
+            return new SessionPermissionsModifyRulesResult(WireJson.required(success, "success"));
         }
     }
 }

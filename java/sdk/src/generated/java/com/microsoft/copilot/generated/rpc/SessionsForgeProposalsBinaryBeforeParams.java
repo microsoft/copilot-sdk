@@ -69,8 +69,7 @@ record SessionsForgeProposalsBinaryBeforeParams(
          * @since 2.0.0
          */
         public SessionsForgeProposalsBinaryBeforeParams build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            return new SessionsForgeProposalsBinaryBeforeParams(id);
+            return new SessionsForgeProposalsBinaryBeforeParams(WireJson.required(id, "id"));
         }
     }
 }

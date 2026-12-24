@@ -68,9 +68,8 @@ public final class CatalogSelectionReplayed extends CatalogSelectionResult {
          * @since 2.0.0
          */
         public CatalogSelectionReplayed build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             CatalogSelectionReplayed instance = new CatalogSelectionReplayed();
-            instance.setMessage(message);
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

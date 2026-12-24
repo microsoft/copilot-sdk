@@ -70,8 +70,7 @@ public record SessionSandboxGetCredentialSuggestionsResult(
          * @since 2.0.0
          */
         public SessionSandboxGetCredentialSuggestionsResult build() {
-            if (suggestions == null) throw new IllegalStateException("Missing required property: suggestions");
-            return new SessionSandboxGetCredentialSuggestionsResult(suggestions);
+            return new SessionSandboxGetCredentialSuggestionsResult(WireJson.required(suggestions, "suggestions"));
         }
     }
 }

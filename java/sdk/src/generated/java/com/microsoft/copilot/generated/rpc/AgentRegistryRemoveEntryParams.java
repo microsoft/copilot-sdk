@@ -94,9 +94,7 @@ record AgentRegistryRemoveEntryParams(
          * @since 2.0.0
          */
         public AgentRegistryRemoveEntryParams build() {
-            if (homeDir == null) throw new IllegalStateException("Missing required property: homeDir");
-            if (pid == null) throw new IllegalStateException("Missing required property: pid");
-            return new AgentRegistryRemoveEntryParams(copilotHome, homeDir, pid);
+            return new AgentRegistryRemoveEntryParams(copilotHome, WireJson.required(homeDir, "homeDir"), WireJson.required(pid, "pid"));
         }
     }
 }

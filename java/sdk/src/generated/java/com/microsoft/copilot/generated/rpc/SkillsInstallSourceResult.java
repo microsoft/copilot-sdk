@@ -123,10 +123,7 @@ public record SkillsInstallSourceResult(
          * @since 2.0.0
          */
         public SkillsInstallSourceResult build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (skillDirectories == null) throw new IllegalStateException("Missing required property: skillDirectories");
-            return new SkillsInstallSourceResult(kind, path, name, scope, skillDirectories);
+            return new SkillsInstallSourceResult(WireJson.required(kind, "kind"), WireJson.required(path, "path"), name, scope, WireJson.required(skillDirectories, "skillDirectories"));
         }
     }
 }

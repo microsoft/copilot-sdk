@@ -84,8 +84,7 @@ public record RuntimeHostForegroundSessionChangeResult(
          * @since 2.0.0
          */
         public RuntimeHostForegroundSessionChangeResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new RuntimeHostForegroundSessionChangeResult(success, error);
+            return new RuntimeHostForegroundSessionChangeResult(WireJson.required(success, "success"), error);
         }
     }
 }

@@ -125,11 +125,9 @@ final class RemoteHostCommandCompleteExitPlanInput extends RemoteHostCommand {
          * @since 2.0.0
          */
         public RemoteHostCommandCompleteExitPlanInput build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (approved == null) throw new IllegalStateException("Missing required property: approved");
             RemoteHostCommandCompleteExitPlanInput instance = new RemoteHostCommandCompleteExitPlanInput();
-            instance.setRequestId(requestId);
-            instance.setApproved(approved);
+            instance.setRequestId(WireJson.required(requestId, "requestId"));
+            instance.setApproved(WireJson.required(approved, "approved"));
             instance.setSelectedAction(selectedAction);
             instance.setFeedback(feedback);
             return instance;

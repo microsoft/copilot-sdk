@@ -119,8 +119,7 @@ record McpOauthFlowStaticClientConfig(
          * @since 2.0.0
          */
         public McpOauthFlowStaticClientConfig build() {
-            if (clientId == null) throw new IllegalStateException("Missing required property: clientId");
-            return new McpOauthFlowStaticClientConfig(clientId, clientSecret, publicClient, grantType, scope);
+            return new McpOauthFlowStaticClientConfig(WireJson.required(clientId, "clientId"), clientSecret, publicClient, grantType, scope);
         }
     }
 }

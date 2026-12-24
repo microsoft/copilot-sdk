@@ -80,8 +80,7 @@ public record SessionOptionsUpdateResult(
          * @since 2.0.0
          */
         public SessionOptionsUpdateResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new SessionOptionsUpdateResult(success, pluginHookCount);
+            return new SessionOptionsUpdateResult(WireJson.required(success, "success"), pluginHookCount);
         }
     }
 }

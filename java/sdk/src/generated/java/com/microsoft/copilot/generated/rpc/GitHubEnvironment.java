@@ -206,11 +206,8 @@ public record GitHubEnvironment(
          * @since 2.0.0
          */
         public GitHubEnvironment build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new GitHubEnvironment(id, name, kind, status, capabilities, ownerId, ownerType, orgId, labels, lastHeartbeatAt);
+            return new GitHubEnvironment(WireJson.required(id, "id"), WireJson.required(name, "name"), WireJson.required(kind, "kind"), WireJson.required(status, "status"), capabilities, ownerId,
+                    ownerType, orgId, labels, lastHeartbeatAt);
         }
     }
 }

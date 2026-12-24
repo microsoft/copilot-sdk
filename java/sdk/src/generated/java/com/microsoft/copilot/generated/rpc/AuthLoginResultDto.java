@@ -116,8 +116,7 @@ record AuthLoginResultDto(
          * @since 2.0.0
          */
         public AuthLoginResultDto build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new AuthLoginResultDto(status, host, login, accounts);
+            return new AuthLoginResultDto(WireJson.required(status, "status"), host, login, accounts);
         }
     }
 }

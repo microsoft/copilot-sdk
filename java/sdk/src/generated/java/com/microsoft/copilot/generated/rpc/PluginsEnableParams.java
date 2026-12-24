@@ -81,8 +81,7 @@ public record PluginsEnableParams(
          * @since 2.0.0
          */
         public PluginsEnableParams build() {
-            if (names == null) throw new IllegalStateException("Missing required property: names");
-            return new PluginsEnableParams(names, workingDirectory);
+            return new PluginsEnableParams(WireJson.required(names, "names"), workingDirectory);
         }
     }
 }

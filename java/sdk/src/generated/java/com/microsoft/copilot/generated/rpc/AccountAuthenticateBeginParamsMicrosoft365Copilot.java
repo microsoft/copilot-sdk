@@ -72,9 +72,8 @@ public final class AccountAuthenticateBeginParamsMicrosoft365Copilot extends Acc
          * @since 2.0.0
          */
         public AccountAuthenticateBeginParamsMicrosoft365Copilot build() {
-            if (baseAccountId == null) throw new IllegalStateException("Missing required property: baseAccountId");
             AccountAuthenticateBeginParamsMicrosoft365Copilot instance = new AccountAuthenticateBeginParamsMicrosoft365Copilot();
-            instance.setBaseAccountId(baseAccountId);
+            instance.setBaseAccountId(WireJson.required(baseAccountId, "baseAccountId"));
             return instance;
         }
     }

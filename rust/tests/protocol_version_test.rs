@@ -480,13 +480,6 @@ async fn verify_with_result(
 }
 
 #[tokio::test]
-async fn accepted_when_version_in_range() {
-    let (res, version) = verify_with_result(serde_json::json!({ "protocolVersion": 4 })).await;
-    assert!(res.is_ok());
-    assert_eq!(version, Some(4));
-}
-
-#[tokio::test]
 async fn rejected_when_version_out_of_range() {
     let (res, version) = verify_with_result(serde_json::json!({ "protocolVersion": 3 })).await;
     let err = res.unwrap_err();

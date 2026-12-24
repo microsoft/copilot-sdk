@@ -91,10 +91,7 @@ public record CatalogAiSkillCandidateProvenance(
          * @since 2.0.0
          */
         public CatalogAiSkillCandidateProvenance build() {
-            if (authority == null) throw new IllegalStateException("Missing required property: authority");
-            if (observedAt == null) throw new IllegalStateException("Missing required property: observedAt");
-            if (mediaType == null) throw new IllegalStateException("Missing required property: mediaType");
-            return new CatalogAiSkillCandidateProvenance(authority, observedAt, mediaType);
+            return new CatalogAiSkillCandidateProvenance(WireJson.required(authority, "authority"), WireJson.required(observedAt, "observedAt"), WireJson.required(mediaType, "mediaType"));
         }
     }
 }

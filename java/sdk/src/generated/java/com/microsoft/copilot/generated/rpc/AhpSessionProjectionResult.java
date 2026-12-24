@@ -91,10 +91,7 @@ record AhpSessionProjectionResult(
          * @since 2.0.0
          */
         public AhpSessionProjectionResult build() {
-            if (revision == null) throw new IllegalStateException("Missing required property: revision");
-            if (snapshotJson == null) throw new IllegalStateException("Missing required property: snapshotJson");
-            if (closed == null) throw new IllegalStateException("Missing required property: closed");
-            return new AhpSessionProjectionResult(revision, snapshotJson, closed);
+            return new AhpSessionProjectionResult(WireJson.required(revision, "revision"), WireJson.required(snapshotJson, "snapshotJson"), WireJson.required(closed, "closed"));
         }
     }
 }

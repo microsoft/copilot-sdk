@@ -67,8 +67,7 @@ public record PluginsMarketplacesRefreshResult(
          * @since 2.0.0
          */
         public PluginsMarketplacesRefreshResult build() {
-            if (results == null) throw new IllegalStateException("Missing required property: results");
-            return new PluginsMarketplacesRefreshResult(results);
+            return new PluginsMarketplacesRefreshResult(WireJson.required(results, "results"));
         }
     }
 }

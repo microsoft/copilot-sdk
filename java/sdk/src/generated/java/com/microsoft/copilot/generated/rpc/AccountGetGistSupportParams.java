@@ -66,8 +66,7 @@ record AccountGetGistSupportParams(
          * @since 2.0.0
          */
         public AccountGetGistSupportParams build() {
-            if (identity == null) throw new IllegalStateException("Missing required property: identity");
-            return new AccountGetGistSupportParams(identity);
+            return new AccountGetGistSupportParams(WireJson.required(identity, "identity"));
         }
     }
 }

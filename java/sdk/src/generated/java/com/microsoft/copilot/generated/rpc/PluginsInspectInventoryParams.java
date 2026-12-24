@@ -152,12 +152,10 @@ record PluginsInspectInventoryParams(
          * @since 2.0.0
          */
         public PluginsInspectInventoryParams build() {
-            if (workingDirectory == null) throw new IllegalStateException("Missing required property: workingDirectory");
-            if (!$presence1) throw new IllegalStateException("Missing required property: configOverride");
-            if (seedEnabledPluginsFromInstalled == null) throw new IllegalStateException("Missing required property: seedEnabledPluginsFromInstalled");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && managedSettings == null) $explicitNulls.add("managedSettings");
-            return new PluginsInspectInventoryParams(workingDirectory, configOverride, seedEnabledPluginsFromInstalled, managedSettings, pluginDirectories, includeUninstalled, $explicitNulls);
+            return new PluginsInspectInventoryParams(WireJson.required(workingDirectory, "workingDirectory"), WireJson.required(configOverride, "configOverride", $presence1),
+                    WireJson.required(seedEnabledPluginsFromInstalled, "seedEnabledPluginsFromInstalled"), managedSettings, pluginDirectories, includeUninstalled, $explicitNulls);
         }
     }
 

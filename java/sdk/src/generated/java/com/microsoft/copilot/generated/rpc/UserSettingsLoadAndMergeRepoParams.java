@@ -82,9 +82,7 @@ record UserSettingsLoadAndMergeRepoParams(
          * @since 2.0.0
          */
         public UserSettingsLoadAndMergeRepoParams build() {
-            if (repoRoot == null) throw new IllegalStateException("Missing required property: repoRoot");
-            if (userSettings == null) throw new IllegalStateException("Missing required property: userSettings");
-            return new UserSettingsLoadAndMergeRepoParams(repoRoot, userSettings);
+            return new UserSettingsLoadAndMergeRepoParams(WireJson.required(repoRoot, "repoRoot"), WireJson.required(userSettings, "userSettings"));
         }
     }
 }

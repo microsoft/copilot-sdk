@@ -77,9 +77,7 @@ public record SessionModelPriceCategory(
          * @since 2.0.0
          */
         public SessionModelPriceCategory build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (priceCategory == null) throw new IllegalStateException("Missing required property: priceCategory");
-            return new SessionModelPriceCategory(id, priceCategory);
+            return new SessionModelPriceCategory(WireJson.required(id, "id"), WireJson.required(priceCategory, "priceCategory"));
         }
     }
 }

@@ -99,9 +99,7 @@ public final class WorkflowRunUpdatedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public WorkflowRunUpdatedEventData build() {
-                if (runId == null) throw new IllegalStateException("Missing required property: runId");
-                if (revision == null) throw new IllegalStateException("Missing required property: revision");
-                return new WorkflowRunUpdatedEventData(runId, revision);
+                return new WorkflowRunUpdatedEventData(WireJson.required(runId, "runId"), WireJson.required(revision, "revision"));
             }
         }
     }

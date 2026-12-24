@@ -80,9 +80,7 @@ record GitCommitAllParams(
          * @since 2.0.0
          */
         public GitCommitAllParams build() {
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new GitCommitAllParams(cwd, message);
+            return new GitCommitAllParams(WireJson.required(cwd, "cwd"), WireJson.required(message, "message"));
         }
     }
 }

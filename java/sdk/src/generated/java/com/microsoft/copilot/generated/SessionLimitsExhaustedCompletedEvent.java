@@ -90,9 +90,7 @@ public final class SessionLimitsExhaustedCompletedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionLimitsExhaustedCompletedEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                if (response == null) throw new IllegalStateException("Missing required property: response");
-                return new SessionLimitsExhaustedCompletedEventData(requestId, response);
+                return new SessionLimitsExhaustedCompletedEventData(WireJson.required(requestId, "requestId"), WireJson.required(response, "response"));
             }
         }
     }

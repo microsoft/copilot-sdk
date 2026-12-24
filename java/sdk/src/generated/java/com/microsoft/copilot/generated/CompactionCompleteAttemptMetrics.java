@@ -455,8 +455,11 @@ public record CompactionCompleteAttemptMetrics(
          * @since 2.0.0
          */
         public CompactionCompleteAttemptMetrics build() {
-            if (durationMs == null) throw new IllegalStateException("Missing required property: durationMs");
-            return new CompactionCompleteAttemptMetrics(durationMs, blockingWaitMs, dispatchWaitMs, applyDelayMs, suspendedMs, summarizerReasoningEffort, requestedReasoningEffort, deadlinePolicy, deadlineLimitMs, deadlineOvershootMs, triggerThreshold, maxOutputTokens, capacitySource, capacityRefreshOutcome, inferredContextLimitTokens, failedRequestCount, failedRequestInputTokensEstimate, cancelledRequestCount, retryWaitMs, lastRetryAfterMs, shrinkRemovedAttachments, shrinkStrippedReasoning, contextLimitShrinkCount, contextLimitOmittedToolOutputs, failureOperation, summarizerSetupStage, admissionInputTokens, admissionLimitTokens, admissionOutputReserveTokens);
+            return new CompactionCompleteAttemptMetrics(WireJson.required(durationMs, "durationMs"), blockingWaitMs, dispatchWaitMs, applyDelayMs, suspendedMs, summarizerReasoningEffort,
+                    requestedReasoningEffort, deadlinePolicy, deadlineLimitMs, deadlineOvershootMs, triggerThreshold, maxOutputTokens, capacitySource, capacityRefreshOutcome,
+                    inferredContextLimitTokens, failedRequestCount, failedRequestInputTokensEstimate, cancelledRequestCount, retryWaitMs, lastRetryAfterMs, shrinkRemovedAttachments,
+                    shrinkStrippedReasoning, contextLimitShrinkCount, contextLimitOmittedToolOutputs, failureOperation, summarizerSetupStage, admissionInputTokens, admissionLimitTokens,
+                    admissionOutputReserveTokens);
         }
     }
 }

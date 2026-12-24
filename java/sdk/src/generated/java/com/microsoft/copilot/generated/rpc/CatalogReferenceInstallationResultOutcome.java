@@ -87,11 +87,9 @@ public final class CatalogReferenceInstallationResultOutcome extends CatalogRefe
          * @since 2.0.0
          */
         public CatalogReferenceInstallationResultOutcome build() {
-            if (outcome == null) throw new IllegalStateException("Missing required property: outcome");
-            if (negotiated == null) throw new IllegalStateException("Missing required property: negotiated");
             CatalogReferenceInstallationResultOutcome instance = new CatalogReferenceInstallationResultOutcome();
-            instance.setOutcome(outcome);
-            instance.setNegotiated(negotiated);
+            instance.setOutcome(WireJson.required(outcome, "outcome"));
+            instance.setNegotiated(WireJson.required(negotiated, "negotiated"));
             return instance;
         }
     }

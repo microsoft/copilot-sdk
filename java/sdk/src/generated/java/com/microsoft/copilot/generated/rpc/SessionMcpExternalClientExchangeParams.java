@@ -84,8 +84,7 @@ record SessionMcpExternalClientExchangeParams(
          * @since 2.0.0
          */
         public SessionMcpExternalClientExchangeParams build() {
-            if (request == null) throw new IllegalStateException("Missing required property: request");
-            return new SessionMcpExternalClientExchangeParams(sessionId, request);
+            return new SessionMcpExternalClientExchangeParams(sessionId, WireJson.required(request, "request"));
         }
     }
 }

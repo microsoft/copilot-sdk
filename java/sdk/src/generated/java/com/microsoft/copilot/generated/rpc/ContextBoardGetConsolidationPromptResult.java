@@ -66,8 +66,7 @@ public record ContextBoardGetConsolidationPromptResult(
          * @since 2.0.0
          */
         public ContextBoardGetConsolidationPromptResult build() {
-            if (prompt == null) throw new IllegalStateException("Missing required property: prompt");
-            return new ContextBoardGetConsolidationPromptResult(prompt);
+            return new ContextBoardGetConsolidationPromptResult(WireJson.required(prompt, "prompt"));
         }
     }
 }

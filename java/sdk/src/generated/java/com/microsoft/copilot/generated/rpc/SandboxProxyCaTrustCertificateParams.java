@@ -100,8 +100,7 @@ public record SandboxProxyCaTrustCertificateParams(
          * @since 2.0.0
          */
         public SandboxProxyCaTrustCertificateParams build() {
-            if (allowHosts == null) throw new IllegalStateException("Missing required property: allowHosts");
-            return new SandboxProxyCaTrustCertificateParams(certificateFile, allowHosts, configDir);
+            return new SandboxProxyCaTrustCertificateParams(certificateFile, WireJson.required(allowHosts, "allowHosts"), configDir);
         }
     }
 }

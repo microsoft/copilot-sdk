@@ -85,9 +85,7 @@ public record SessionFsSqliteTransactionError(
          * @since 2.0.0
          */
         public SessionFsSqliteTransactionError build() {
-            if (errorClass == null) throw new IllegalStateException("Missing required property: errorClass");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new SessionFsSqliteTransactionError(errorClass, message);
+            return new SessionFsSqliteTransactionError(WireJson.required(errorClass, "errorClass"), WireJson.required(message, "message"));
         }
     }
 }

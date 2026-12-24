@@ -220,9 +220,8 @@ record PrAutoStatusResult(
          * @since 2.0.0
          */
         public PrAutoStatusResult build() {
-            if (active == null) throw new IllegalStateException("Missing required property: active");
-            if (state == null) throw new IllegalStateException("Missing required property: state");
-            return new PrAutoStatusResult(active, state, owner, repo, number, goal, headSha, transportMode, blockedReason, summary, instructions);
+            return new PrAutoStatusResult(WireJson.required(active, "active"), WireJson.required(state, "state"), owner, repo, number, goal, headSha, transportMode, blockedReason, summary,
+                    instructions);
         }
     }
 }

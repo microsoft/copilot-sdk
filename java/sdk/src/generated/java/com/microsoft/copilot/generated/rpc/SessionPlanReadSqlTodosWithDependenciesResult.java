@@ -81,9 +81,7 @@ public record SessionPlanReadSqlTodosWithDependenciesResult(
          * @since 2.0.0
          */
         public SessionPlanReadSqlTodosWithDependenciesResult build() {
-            if (rows == null) throw new IllegalStateException("Missing required property: rows");
-            if (dependencies == null) throw new IllegalStateException("Missing required property: dependencies");
-            return new SessionPlanReadSqlTodosWithDependenciesResult(rows, dependencies);
+            return new SessionPlanReadSqlTodosWithDependenciesResult(WireJson.required(rows, "rows"), WireJson.required(dependencies, "dependencies"));
         }
     }
 }

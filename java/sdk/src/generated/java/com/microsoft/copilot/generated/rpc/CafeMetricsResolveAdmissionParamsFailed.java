@@ -72,9 +72,8 @@ final class CafeMetricsResolveAdmissionParamsFailed extends CafeMetricsResolveAd
          * @since 2.0.0
          */
         public CafeMetricsResolveAdmissionParamsFailed build() {
-            if (lookupDurationMs == null) throw new IllegalStateException("Missing required property: lookupDurationMs");
             CafeMetricsResolveAdmissionParamsFailed instance = new CafeMetricsResolveAdmissionParamsFailed();
-            instance.setLookupDurationMs(lookupDurationMs);
+            instance.setLookupDurationMs(WireJson.required(lookupDurationMs, "lookupDurationMs"));
             return instance;
         }
     }

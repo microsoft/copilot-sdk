@@ -70,8 +70,7 @@ record SessionAuthApplySelectionResult(
          * @since 2.0.0
          */
         public SessionAuthApplySelectionResult build() {
-            if (applied == null) throw new IllegalStateException("Missing required property: applied");
-            return new SessionAuthApplySelectionResult(applied);
+            return new SessionAuthApplySelectionResult(WireJson.required(applied, "applied"));
         }
     }
 }

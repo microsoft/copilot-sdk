@@ -147,11 +147,8 @@ record CloudTasksSetSharingStatusParams(
          * @since 2.0.0
          */
         public CloudTasksSetSharingStatusParams build() {
-            if (!$presence1) throw new IllegalStateException("Missing required property: authInfo");
-            if (integrationId == null) throw new IllegalStateException("Missing required property: integrationId");
-            if (taskId == null) throw new IllegalStateException("Missing required property: taskId");
-            if (sharingStatus == null) throw new IllegalStateException("Missing required property: sharingStatus");
-            return new CloudTasksSetSharingStatusParams(baseUrl, authInfo, authContextId, integrationId, taskId, sharingStatus);
+            return new CloudTasksSetSharingStatusParams(baseUrl, WireJson.required(authInfo, "authInfo", $presence1), authContextId, WireJson.required(integrationId, "integrationId"),
+                    WireJson.required(taskId, "taskId"), WireJson.required(sharingStatus, "sharingStatus"));
         }
     }
 }

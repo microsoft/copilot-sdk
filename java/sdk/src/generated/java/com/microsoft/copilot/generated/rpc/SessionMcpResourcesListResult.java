@@ -81,8 +81,7 @@ public record SessionMcpResourcesListResult(
          * @since 2.0.0
          */
         public SessionMcpResourcesListResult build() {
-            if (resources == null) throw new IllegalStateException("Missing required property: resources");
-            return new SessionMcpResourcesListResult(resources, nextCursor);
+            return new SessionMcpResourcesListResult(WireJson.required(resources, "resources"), nextCursor);
         }
     }
 }

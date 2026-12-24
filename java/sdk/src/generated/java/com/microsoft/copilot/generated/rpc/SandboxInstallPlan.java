@@ -101,10 +101,7 @@ public record SandboxInstallPlan(
          * @since 2.0.0
          */
         public SandboxInstallPlan build() {
-            if (packageManager == null) throw new IllegalStateException("Missing required property: packageManager");
-            if (packages == null) throw new IllegalStateException("Missing required property: packages");
-            if (argv == null) throw new IllegalStateException("Missing required property: argv");
-            return new SandboxInstallPlan(packageManager, packages, argv);
+            return new SandboxInstallPlan(WireJson.required(packageManager, "packageManager"), WireJson.required(packages, "packages"), WireJson.required(argv, "argv"));
         }
     }
 }

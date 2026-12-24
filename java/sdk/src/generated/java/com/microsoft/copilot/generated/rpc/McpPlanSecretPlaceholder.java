@@ -91,9 +91,7 @@ public record McpPlanSecretPlaceholder(
          * @since 2.0.0
          */
         public McpPlanSecretPlaceholder build() {
-            if (key == null) throw new IllegalStateException("Missing required property: key");
-            if (placeholder == null) throw new IllegalStateException("Missing required property: placeholder");
-            return new McpPlanSecretPlaceholder(key, placeholder, title);
+            return new McpPlanSecretPlaceholder(WireJson.required(key, "key"), WireJson.required(placeholder, "placeholder"), title);
         }
     }
 }

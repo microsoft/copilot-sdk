@@ -87,11 +87,9 @@ public final class CatalogResourceGeneratedFeedResultCatalogUnavailableError ext
          * @since 2.0.0
          */
         public CatalogResourceGeneratedFeedResultCatalogUnavailableError build() {
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             CatalogResourceGeneratedFeedResultCatalogUnavailableError instance = new CatalogResourceGeneratedFeedResultCatalogUnavailableError();
-            instance.setReason(reason);
-            instance.setMessage(message);
+            instance.setReason(WireJson.required(reason, "reason"));
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

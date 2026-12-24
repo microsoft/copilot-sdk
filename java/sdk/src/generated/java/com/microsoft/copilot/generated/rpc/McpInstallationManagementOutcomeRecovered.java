@@ -69,8 +69,7 @@ public record McpInstallationManagementOutcomeRecovered(
          * @since 2.0.0
          */
         public McpInstallationManagementOutcomeRecovered build() {
-            if (installations == null) throw new IllegalStateException("Missing required property: installations");
-            return new McpInstallationManagementOutcomeRecovered(installations, "recovered");
+            return new McpInstallationManagementOutcomeRecovered(WireJson.required(installations, "installations"), "recovered");
         }
     }
 }

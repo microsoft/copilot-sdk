@@ -119,11 +119,8 @@ record SemanticMemoryImportItemResult(
          * @since 2.0.0
          */
         public SemanticMemoryImportItemResult build() {
-            if (line == null) throw new IllegalStateException("Missing required property: line");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (code == null) throw new IllegalStateException("Missing required property: code");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new SemanticMemoryImportItemResult(line, externalId, status, code, message);
+            return new SemanticMemoryImportItemResult(WireJson.required(line, "line"), externalId, WireJson.required(status, "status"), WireJson.required(code, "code"),
+                    WireJson.required(message, "message"));
         }
     }
 }

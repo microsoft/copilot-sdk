@@ -189,12 +189,8 @@ public record ServerSkill(
          * @since 2.0.0
          */
         public ServerSkill build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (userInvocable == null) throw new IllegalStateException("Missing required property: userInvocable");
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            return new ServerSkill(pluginId, name, commandName, description, source, userInvocable, enabled, path, projectPath, argumentHint);
+            return new ServerSkill(pluginId, WireJson.required(name, "name"), commandName, WireJson.required(description, "description"), WireJson.required(source, "source"),
+                    WireJson.required(userInvocable, "userInvocable"), WireJson.required(enabled, "enabled"), path, projectPath, argumentHint);
         }
     }
 }

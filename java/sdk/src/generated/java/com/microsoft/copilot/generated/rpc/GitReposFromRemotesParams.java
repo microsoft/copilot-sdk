@@ -66,8 +66,7 @@ record GitReposFromRemotesParams(
          * @since 2.0.0
          */
         public GitReposFromRemotesParams build() {
-            if (gitRoot == null) throw new IllegalStateException("Missing required property: gitRoot");
-            return new GitReposFromRemotesParams(gitRoot);
+            return new GitReposFromRemotesParams(WireJson.required(gitRoot, "gitRoot"));
         }
     }
 }

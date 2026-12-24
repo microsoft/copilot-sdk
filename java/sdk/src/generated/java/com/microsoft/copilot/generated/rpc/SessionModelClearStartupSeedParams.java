@@ -161,8 +161,8 @@ clear never resolves against empty inputs. The install happens even when the see
          * @since 2.0.0
          */
         public SessionModelClearStartupSeedParams build() {
-            if (expectedModel == null) throw new IllegalStateException("Missing required property: expectedModel");
-            return new SessionModelClearStartupSeedParams(sessionId, expectedModel, expectedProviderId, sessionModelOverride, configProviderId, isStaff, gptDefaultModelEnabled);
+            return new SessionModelClearStartupSeedParams(sessionId, WireJson.required(expectedModel, "expectedModel"), expectedProviderId, sessionModelOverride, configProviderId, isStaff,
+                    gptDefaultModelEnabled);
         }
     }
 }

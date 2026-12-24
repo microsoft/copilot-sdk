@@ -100,10 +100,7 @@ public record ModelProviderRef(
          * @since 2.0.0
          */
         public ModelProviderRef build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (label == null) throw new IllegalStateException("Missing required property: label");
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            return new ModelProviderRef(id, label, kind);
+            return new ModelProviderRef(WireJson.required(id, "id"), WireJson.required(label, "label"), WireJson.required(kind, "kind"));
         }
     }
 }

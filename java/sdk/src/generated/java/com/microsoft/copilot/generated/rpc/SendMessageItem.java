@@ -198,8 +198,7 @@ Provider-format adaptation described by `role` still applies. */
          * @since 2.0.0
          */
         public SendMessageItem build() {
-            if (prompt == null) throw new IllegalStateException("Missing required property: prompt");
-            return new SendMessageItem(prompt, role, lifetime, position, displayPrompt, attachments, billable, requiredTool, source);
+            return new SendMessageItem(WireJson.required(prompt, "prompt"), role, lifetime, position, displayPrompt, attachments, billable, requiredTool, source);
         }
     }
 }

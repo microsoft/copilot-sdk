@@ -133,8 +133,7 @@ public record WorkflowRunTerminal(
          * @since 2.0.0
          */
         public WorkflowRunTerminal build() {
-            if (!$presence4) throw new IllegalStateException("Missing required property: pauseInfo");
-            return new WorkflowRunTerminal(reason, failure, error, resultPreview, pauseInfo);
+            return new WorkflowRunTerminal(reason, failure, error, resultPreview, WireJson.required(pauseInfo, "pauseInfo", $presence4));
         }
     }
 }

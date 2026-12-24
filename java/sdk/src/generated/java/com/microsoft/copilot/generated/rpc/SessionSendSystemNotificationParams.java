@@ -120,11 +120,10 @@ record SessionSendSystemNotificationParams(
          * @since 2.0.0
          */
         public SessionSendSystemNotificationParams build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && kind == null) $explicitNulls.add("kind");
             if ($presence3 && options == null) $explicitNulls.add("options");
-            return new SessionSendSystemNotificationParams(sessionId, message, kind, options, $explicitNulls);
+            return new SessionSendSystemNotificationParams(sessionId, WireJson.required(message, "message"), kind, options, $explicitNulls);
         }
     }
 

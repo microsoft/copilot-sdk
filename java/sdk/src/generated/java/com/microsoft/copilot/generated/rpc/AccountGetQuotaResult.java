@@ -99,9 +99,7 @@ public record AccountGetQuotaResult(
          * @since 2.0.0
          */
         public AccountGetQuotaResult build() {
-            if (meters == null) throw new IllegalStateException("Missing required property: meters");
-            if (quotaSnapshots == null) throw new IllegalStateException("Missing required property: quotaSnapshots");
-            return new AccountGetQuotaResult(meters, details, quotaSnapshots);
+            return new AccountGetQuotaResult(WireJson.required(meters, "meters"), details, WireJson.required(quotaSnapshots, "quotaSnapshots"));
         }
     }
 }

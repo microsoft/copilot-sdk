@@ -68,9 +68,8 @@ public final class InstallationReviewSkill extends InstallationReview {
          * @since 2.0.0
          */
         public InstallationReviewSkill build() {
-            if (review == null) throw new IllegalStateException("Missing required property: review");
             InstallationReviewSkill instance = new InstallationReviewSkill();
-            instance.setReview(review);
+            instance.setReview(WireJson.required(review, "review"));
             return instance;
         }
     }

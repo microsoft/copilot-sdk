@@ -122,10 +122,8 @@ public record SessionHistoryCompactResult(
          * @since 2.0.0
          */
         public SessionHistoryCompactResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            if (tokensRemoved == null) throw new IllegalStateException("Missing required property: tokensRemoved");
-            if (messagesRemoved == null) throw new IllegalStateException("Missing required property: messagesRemoved");
-            return new SessionHistoryCompactResult(success, tokensRemoved, messagesRemoved, summaryContent, contextWindow);
+            return new SessionHistoryCompactResult(WireJson.required(success, "success"), WireJson.required(tokensRemoved, "tokensRemoved"), WireJson.required(messagesRemoved, "messagesRemoved"),
+                    summaryContent, contextWindow);
         }
     }
 }

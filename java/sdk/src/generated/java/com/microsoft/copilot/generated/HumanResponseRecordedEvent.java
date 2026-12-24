@@ -135,10 +135,7 @@ public final class HumanResponseRecordedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public HumanResponseRecordedEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                if (actor == null) throw new IllegalStateException("Missing required property: actor");
-                if (response == null) throw new IllegalStateException("Missing required property: response");
-                return new HumanResponseRecordedEventData(requestId, toolCallId, actor, response, predicted);
+                return new HumanResponseRecordedEventData(WireJson.required(requestId, "requestId"), toolCallId, WireJson.required(actor, "actor"), WireJson.required(response, "response"), predicted);
             }
         }
     }

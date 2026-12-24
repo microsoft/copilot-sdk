@@ -85,8 +85,7 @@ record GitHubFetchHttpError(
          * @since 2.0.0
          */
         public GitHubFetchHttpError build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new GitHubFetchHttpError(message, responseBodyJson);
+            return new GitHubFetchHttpError(WireJson.required(message, "message"), responseBodyJson);
         }
     }
 }

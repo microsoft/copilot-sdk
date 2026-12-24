@@ -81,10 +81,9 @@ record McpIdeClientResult(
          * @since 2.0.0
          */
         public McpIdeClientResult build() {
-            if (applied == null) throw new IllegalStateException("Missing required property: applied");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && token == null) $explicitNulls.add("token");
-            return new McpIdeClientResult(applied, token, $explicitNulls);
+            return new McpIdeClientResult(WireJson.required(applied, "applied"), token, $explicitNulls);
         }
     }
 

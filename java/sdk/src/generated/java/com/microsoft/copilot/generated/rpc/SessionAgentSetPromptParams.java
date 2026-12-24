@@ -99,9 +99,7 @@ public record SessionAgentSetPromptParams(
          * @since 2.0.0
          */
         public SessionAgentSetPromptParams build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (prompt == null) throw new IllegalStateException("Missing required property: prompt");
-            return new SessionAgentSetPromptParams(sessionId, id, prompt);
+            return new SessionAgentSetPromptParams(sessionId, WireJson.required(id, "id"), WireJson.required(prompt, "prompt"));
         }
     }
 }

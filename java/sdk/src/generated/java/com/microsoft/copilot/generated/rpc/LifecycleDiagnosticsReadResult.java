@@ -131,11 +131,8 @@ record LifecycleDiagnosticsReadResult(
          * @since 2.0.0
          */
         public LifecycleDiagnosticsReadResult build() {
-            if (events == null) throw new IllegalStateException("Missing required property: events");
-            if (cursor == null) throw new IllegalStateException("Missing required property: cursor");
-            if (cursorStatus == null) throw new IllegalStateException("Missing required property: cursorStatus");
-            if (hasMore == null) throw new IllegalStateException("Missing required property: hasMore");
-            return new LifecycleDiagnosticsReadResult(events, cursor, cursorStatus, droppedCount, hasMore);
+            return new LifecycleDiagnosticsReadResult(WireJson.required(events, "events"), WireJson.required(cursor, "cursor"), WireJson.required(cursorStatus, "cursorStatus"), droppedCount,
+                    WireJson.required(hasMore, "hasMore"));
         }
     }
 }

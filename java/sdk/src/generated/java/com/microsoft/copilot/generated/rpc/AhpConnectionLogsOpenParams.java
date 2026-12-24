@@ -95,10 +95,7 @@ record AhpConnectionLogsOpenParams(
          * @since 2.0.0
          */
         public AhpConnectionLogsOpenParams build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (environmentJson == null) throw new IllegalStateException("Missing required property: environmentJson");
-            if (secretValues == null) throw new IllegalStateException("Missing required property: secretValues");
-            return new AhpConnectionLogsOpenParams(path, environmentJson, secretValues);
+            return new AhpConnectionLogsOpenParams(WireJson.required(path, "path"), WireJson.required(environmentJson, "environmentJson"), WireJson.required(secretValues, "secretValues"));
         }
     }
 }

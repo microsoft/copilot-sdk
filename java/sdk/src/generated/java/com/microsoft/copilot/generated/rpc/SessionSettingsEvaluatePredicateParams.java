@@ -99,8 +99,7 @@ record SessionSettingsEvaluatePredicateParams(
          * @since 2.0.0
          */
         public SessionSettingsEvaluatePredicateParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new SessionSettingsEvaluatePredicateParams(sessionId, name, toolName);
+            return new SessionSettingsEvaluatePredicateParams(sessionId, WireJson.required(name, "name"), toolName);
         }
     }
 }

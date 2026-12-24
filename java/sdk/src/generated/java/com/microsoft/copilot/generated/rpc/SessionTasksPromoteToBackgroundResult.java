@@ -66,8 +66,7 @@ public record SessionTasksPromoteToBackgroundResult(
          * @since 2.0.0
          */
         public SessionTasksPromoteToBackgroundResult build() {
-            if (promoted == null) throw new IllegalStateException("Missing required property: promoted");
-            return new SessionTasksPromoteToBackgroundResult(promoted);
+            return new SessionTasksPromoteToBackgroundResult(WireJson.required(promoted, "promoted"));
         }
     }
 }

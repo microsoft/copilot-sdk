@@ -114,9 +114,7 @@ public record SessionUiHandlePendingElicitationParams(
          * @since 2.0.0
          */
         public SessionUiHandlePendingElicitationParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (result == null) throw new IllegalStateException("Missing required property: result");
-            return new SessionUiHandlePendingElicitationParams(sessionId, requestId, result, decisionContext);
+            return new SessionUiHandlePendingElicitationParams(sessionId, WireJson.required(requestId, "requestId"), WireJson.required(result, "result"), decisionContext);
         }
     }
 }

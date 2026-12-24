@@ -70,8 +70,7 @@ record ForgeProposalBeginResult(
          * @since 2.0.0
          */
         public ForgeProposalBeginResult build() {
-            if (proposal == null) throw new IllegalStateException("Missing required property: proposal");
-            return new ForgeProposalBeginResult(proposal);
+            return new ForgeProposalBeginResult(WireJson.required(proposal, "proposal"));
         }
     }
 }

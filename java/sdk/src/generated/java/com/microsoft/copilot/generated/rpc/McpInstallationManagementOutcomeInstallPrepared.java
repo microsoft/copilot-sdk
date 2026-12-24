@@ -68,8 +68,7 @@ public record McpInstallationManagementOutcomeInstallPrepared(
          * @since 2.0.0
          */
         public McpInstallationManagementOutcomeInstallPrepared build() {
-            if (operation == null) throw new IllegalStateException("Missing required property: operation");
-            return new McpInstallationManagementOutcomeInstallPrepared(operation, "install-prepared");
+            return new McpInstallationManagementOutcomeInstallPrepared(WireJson.required(operation, "operation"), "install-prepared");
         }
     }
 }

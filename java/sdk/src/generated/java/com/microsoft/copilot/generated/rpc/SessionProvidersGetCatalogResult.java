@@ -70,8 +70,7 @@ public record SessionProvidersGetCatalogResult(
          * @since 2.0.0
          */
         public SessionProvidersGetCatalogResult build() {
-            if (providers == null) throw new IllegalStateException("Missing required property: providers");
-            return new SessionProvidersGetCatalogResult(providers);
+            return new SessionProvidersGetCatalogResult(WireJson.required(providers, "providers"));
         }
     }
 }

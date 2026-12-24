@@ -80,8 +80,7 @@ public record PluginsMarketplacesAddParams(
          * @since 2.0.0
          */
         public PluginsMarketplacesAddParams build() {
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            return new PluginsMarketplacesAddParams(source, workingDirectory);
+            return new PluginsMarketplacesAddParams(WireJson.required(source, "source"), workingDirectory);
         }
     }
 }

@@ -63,8 +63,7 @@ record AgentsLoadFilePromptResult(
          * @since 2.0.0
          */
         public AgentsLoadFilePromptResult build() {
-            if (prompt == null) throw new IllegalStateException("Missing required property: prompt");
-            return new AgentsLoadFilePromptResult(prompt);
+            return new AgentsLoadFilePromptResult(WireJson.required(prompt, "prompt"));
         }
     }
 }

@@ -84,8 +84,7 @@ record SessionGitHubAuthLogoutUserParams(
          * @since 2.0.0
          */
         public SessionGitHubAuthLogoutUserParams build() {
-            if (authInfo == null) throw new IllegalStateException("Missing required property: authInfo");
-            return new SessionGitHubAuthLogoutUserParams(sessionId, authInfo);
+            return new SessionGitHubAuthLogoutUserParams(sessionId, WireJson.required(authInfo, "authInfo"));
         }
     }
 }

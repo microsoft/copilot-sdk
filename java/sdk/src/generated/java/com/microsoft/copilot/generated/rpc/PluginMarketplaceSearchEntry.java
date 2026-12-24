@@ -188,17 +188,13 @@ public record PluginMarketplaceSearchEntry(
          * @since 2.0.0
          */
         public PluginMarketplaceSearchEntry build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (marketplace == null) throw new IllegalStateException("Missing required property: marketplace");
-            if (installSpec == null) throw new IllegalStateException("Missing required property: installSpec");
-            if (installed == null) throw new IllegalStateException("Missing required property: installed");
-            if (!$presence8) throw new IllegalStateException("Missing required property: metadata");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence4 && live == null) $explicitNulls.add("live");
             if ($presence5 && description == null) $explicitNulls.add("description");
             if ($presence6 && version == null) $explicitNulls.add("version");
             if ($presence7 && sourceUrl == null) $explicitNulls.add("sourceUrl");
-            return new PluginMarketplaceSearchEntry(name, marketplace, installSpec, installed, live, description, version, sourceUrl, metadata, $explicitNulls);
+            return new PluginMarketplaceSearchEntry(WireJson.required(name, "name"), WireJson.required(marketplace, "marketplace"), WireJson.required(installSpec, "installSpec"),
+                    WireJson.required(installed, "installed"), live, description, version, sourceUrl, WireJson.required(metadata, "metadata", $presence8), $explicitNulls);
         }
     }
 

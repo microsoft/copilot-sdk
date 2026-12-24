@@ -94,9 +94,7 @@ public record UIElicitationSnapshotSchema(
          * @since 2.0.0
          */
         public UIElicitationSnapshotSchema build() {
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            if (properties == null) throw new IllegalStateException("Missing required property: properties");
-            return new UIElicitationSnapshotSchema(type, properties, required);
+            return new UIElicitationSnapshotSchema(WireJson.required(type, "type"), WireJson.required(properties, "properties"), required);
         }
     }
 }

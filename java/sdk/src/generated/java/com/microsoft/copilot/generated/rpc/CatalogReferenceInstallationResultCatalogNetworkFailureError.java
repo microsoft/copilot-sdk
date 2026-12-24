@@ -125,13 +125,11 @@ public final class CatalogReferenceInstallationResultCatalogNetworkFailureError 
          * @since 2.0.0
          */
         public CatalogReferenceInstallationResultCatalogNetworkFailureError build() {
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             CatalogReferenceInstallationResultCatalogNetworkFailureError instance = new CatalogReferenceInstallationResultCatalogNetworkFailureError();
-            instance.setReason(reason);
+            instance.setReason(WireJson.required(reason, "reason"));
             instance.setStatusCode(statusCode);
             instance.setRetryAfterSeconds(retryAfterSeconds);
-            instance.setMessage(message);
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

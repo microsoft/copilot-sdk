@@ -137,12 +137,8 @@ public record SessionFsStatResult(
          * @since 2.0.0
          */
         public SessionFsStatResult build() {
-            if (isFile == null) throw new IllegalStateException("Missing required property: isFile");
-            if (isDirectory == null) throw new IllegalStateException("Missing required property: isDirectory");
-            if (size == null) throw new IllegalStateException("Missing required property: size");
-            if (mtime == null) throw new IllegalStateException("Missing required property: mtime");
-            if (birthtime == null) throw new IllegalStateException("Missing required property: birthtime");
-            return new SessionFsStatResult(isFile, isDirectory, size, mtime, birthtime, error);
+            return new SessionFsStatResult(WireJson.required(isFile, "isFile"), WireJson.required(isDirectory, "isDirectory"), WireJson.required(size, "size"), WireJson.required(mtime, "mtime"),
+                    WireJson.required(birthtime, "birthtime"), error);
         }
     }
 }

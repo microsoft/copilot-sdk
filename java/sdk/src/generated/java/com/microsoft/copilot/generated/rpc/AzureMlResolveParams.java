@@ -99,10 +99,7 @@ public record AzureMlResolveParams(
          * @since 2.0.0
          */
         public AzureMlResolveParams build() {
-            if (registry == null) throw new IllegalStateException("Missing required property: registry");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (version == null) throw new IllegalStateException("Missing required property: version");
-            return new AzureMlResolveParams(registry, name, version);
+            return new AzureMlResolveParams(WireJson.required(registry, "registry"), WireJson.required(name, "name"), WireJson.required(version, "version"));
         }
     }
 }

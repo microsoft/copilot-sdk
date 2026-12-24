@@ -76,8 +76,7 @@ public final class SessionMcpServerRemovedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionMcpServerRemovedEventData build() {
-                if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-                return new SessionMcpServerRemovedEventData(serverName);
+                return new SessionMcpServerRemovedEventData(WireJson.required(serverName, "serverName"));
             }
         }
     }

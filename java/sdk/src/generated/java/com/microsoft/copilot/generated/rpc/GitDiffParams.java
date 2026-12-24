@@ -80,8 +80,7 @@ record GitDiffParams(
          * @since 2.0.0
          */
         public GitDiffParams build() {
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
-            return new GitDiffParams(cwd, ignoreWhitespace);
+            return new GitDiffParams(WireJson.required(cwd, "cwd"), ignoreWhitespace);
         }
     }
 }

@@ -82,9 +82,7 @@ public record SkillInstallationManagementOutcomeRolledBack(
          * @since 2.0.0
          */
         public SkillInstallationManagementOutcomeRolledBack build() {
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            if (operationId == null) throw new IllegalStateException("Missing required property: operation_id");
-            return new SkillInstallationManagementOutcomeRolledBack(reason, operationId, "rolled-back");
+            return new SkillInstallationManagementOutcomeRolledBack(WireJson.required(reason, "reason"), WireJson.required(operationId, "operation_id"), "rolled-back");
         }
     }
 }

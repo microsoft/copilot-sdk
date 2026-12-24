@@ -64,8 +64,7 @@ record McpConfigFilesResult(
          * @since 2.0.0
          */
         public McpConfigFilesResult build() {
-            if (files == null) throw new IllegalStateException("Missing required property: files");
-            return new McpConfigFilesResult(files);
+            return new McpConfigFilesResult(WireJson.required(files, "files"));
         }
     }
 }

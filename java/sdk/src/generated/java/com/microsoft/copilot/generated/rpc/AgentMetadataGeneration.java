@@ -70,8 +70,7 @@ record AgentMetadataGeneration(
          * @since 2.0.0
          */
         public AgentMetadataGeneration build() {
-            if (generationId == null) throw new IllegalStateException("Missing required property: generationId");
-            return new AgentMetadataGeneration(generationId);
+            return new AgentMetadataGeneration(WireJson.required(generationId, "generationId"));
         }
     }
 }

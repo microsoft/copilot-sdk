@@ -66,8 +66,7 @@ public record AgentsGenerateFileContentResult(
          * @since 2.0.0
          */
         public AgentsGenerateFileContentResult build() {
-            if (content == null) throw new IllegalStateException("Missing required property: content");
-            return new AgentsGenerateFileContentResult(content);
+            return new AgentsGenerateFileContentResult(WireJson.required(content, "content"));
         }
     }
 }

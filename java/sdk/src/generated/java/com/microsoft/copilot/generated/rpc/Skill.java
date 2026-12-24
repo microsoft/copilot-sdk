@@ -231,12 +231,8 @@ public record Skill(
          * @since 2.0.0
          */
         public Skill build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (userInvocable == null) throw new IllegalStateException("Missing required property: userInvocable");
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            return new Skill(pluginId, name, declaredName, commandName, isCommand, description, source, mcpOrigin, userInvocable, enabled, path, pluginName, argumentHint);
+            return new Skill(pluginId, WireJson.required(name, "name"), declaredName, commandName, isCommand, WireJson.required(description, "description"), WireJson.required(source, "source"),
+                    mcpOrigin, WireJson.required(userInvocable, "userInvocable"), WireJson.required(enabled, "enabled"), path, pluginName, argumentHint);
         }
     }
 }

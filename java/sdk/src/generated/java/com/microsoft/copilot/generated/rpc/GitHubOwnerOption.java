@@ -77,9 +77,7 @@ record GitHubOwnerOption(
          * @since 2.0.0
          */
         public GitHubOwnerOption build() {
-            if (login == null) throw new IllegalStateException("Missing required property: login");
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            return new GitHubOwnerOption(login, type);
+            return new GitHubOwnerOption(WireJson.required(login, "login"), WireJson.required(type, "type"));
         }
     }
 }

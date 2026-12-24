@@ -217,7 +217,8 @@ public record CopilotUserResponseQuotaSnapshotsPremiumInteractions(
          * @since 2.0.0
          */
         public CopilotUserResponseQuotaSnapshotsPremiumInteractions build() {
-            return new CopilotUserResponseQuotaSnapshotsPremiumInteractions(entitlement, overageCount, overagePermitted, percentRemaining, quotaId, quotaRemaining, remaining, unlimited, timestampUtc, hasQuota, quotaResetAt, tokenBasedBilling);
+            return new CopilotUserResponseQuotaSnapshotsPremiumInteractions(entitlement, overageCount, overagePermitted, percentRemaining, quotaId, quotaRemaining, remaining, unlimited, timestampUtc,
+                    hasQuota, quotaResetAt, tokenBasedBilling);
         }
     }
 }

@@ -373,27 +373,13 @@ public record WorkflowRunSummary(
          * @since 2.0.0
          */
         public WorkflowRunSummary build() {
-            if (runId == null) throw new IllegalStateException("Missing required property: runId");
-            if (workflowName == null) throw new IllegalStateException("Missing required property: workflowName");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (revision == null) throw new IllegalStateException("Missing required property: revision");
-            if (createdAt == null) throw new IllegalStateException("Missing required property: createdAt");
-            if (!$presence6) throw new IllegalStateException("Missing required property: startedAt");
-            if (updatedAt == null) throw new IllegalStateException("Missing required property: updatedAt");
-            if (!$presence8) throw new IllegalStateException("Missing required property: completedAt");
-            if (!$presence9) throw new IllegalStateException("Missing required property: currentPhase");
-            if (declaredPhaseCount == null) throw new IllegalStateException("Missing required property: declaredPhaseCount");
-            if (liveAgentCount == null) throw new IllegalStateException("Missing required property: liveAgentCount");
-            if (totalSpawnedAgentCount == null) throw new IllegalStateException("Missing required property: totalSpawnedAgentCount");
-            if (consumed == null) throw new IllegalStateException("Missing required property: consumed");
-            if (declaredLimits == null) throw new IllegalStateException("Missing required property: declaredLimits");
-            if (!$presence15) throw new IllegalStateException("Missing required property: approved");
-            if (observedAt == null) throw new IllegalStateException("Missing required property: observedAt");
-            if (!$presence17) throw new IllegalStateException("Missing required property: activeSegmentStartedAt");
-            if (!$presence18) throw new IllegalStateException("Missing required property: terminal");
-            if (canResume == null) throw new IllegalStateException("Missing required property: canResume");
-            return new WorkflowRunSummary(runId, workflowName, description, status, revision, createdAt, startedAt, updatedAt, completedAt, currentPhase, declaredPhaseCount, liveAgentCount, totalSpawnedAgentCount, consumed, declaredLimits, approved, observedAt, activeSegmentStartedAt, terminal, canResume);
+            return new WorkflowRunSummary(WireJson.required(runId, "runId"), WireJson.required(workflowName, "workflowName"), WireJson.required(description, "description"),
+                    WireJson.required(status, "status"), WireJson.required(revision, "revision"), WireJson.required(createdAt, "createdAt"), WireJson.required(startedAt, "startedAt", $presence6),
+                    WireJson.required(updatedAt, "updatedAt"), WireJson.required(completedAt, "completedAt", $presence8), WireJson.required(currentPhase, "currentPhase", $presence9),
+                    WireJson.required(declaredPhaseCount, "declaredPhaseCount"), WireJson.required(liveAgentCount, "liveAgentCount"),
+                    WireJson.required(totalSpawnedAgentCount, "totalSpawnedAgentCount"), WireJson.required(consumed, "consumed"), WireJson.required(declaredLimits, "declaredLimits"),
+                    WireJson.required(approved, "approved", $presence15), WireJson.required(observedAt, "observedAt"),
+                    WireJson.required(activeSegmentStartedAt, "activeSegmentStartedAt", $presence17), WireJson.required(terminal, "terminal", $presence18), WireJson.required(canResume, "canResume"));
         }
     }
 }

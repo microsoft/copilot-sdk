@@ -115,8 +115,7 @@ public record GrantCaveats(
          * @since 2.0.0
          */
         public GrantCaveats build() {
-            if (expiresAt == null) throw new IllegalStateException("Missing required property: expiresAt");
-            return new GrantCaveats(expiresAt, turnId, invalidateOnSteering, maxUses);
+            return new GrantCaveats(WireJson.required(expiresAt, "expiresAt"), turnId, invalidateOnSteering, maxUses);
         }
     }
 }

@@ -66,8 +66,7 @@ record SessionsGetBoardEntryCountParams(
          * @since 2.0.0
          */
         public SessionsGetBoardEntryCountParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new SessionsGetBoardEntryCountParams(sessionId);
+            return new SessionsGetBoardEntryCountParams(WireJson.required(sessionId, "sessionId"));
         }
     }
 }

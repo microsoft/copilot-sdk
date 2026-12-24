@@ -71,9 +71,8 @@ final class RemoteHostCommandSetModel extends RemoteHostCommand {
          * @since 2.0.0
          */
         public RemoteHostCommandSetModel build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: model");
             RemoteHostCommandSetModel instance = new RemoteHostCommandSetModel();
-            instance.setModel(model);
+            instance.setModel(WireJson.required(model, "model", $presence0));
             return instance;
         }
     }

@@ -84,8 +84,7 @@ public record SessionPermissionsFolderTrustIsTrustedParams(
          * @since 2.0.0
          */
         public SessionPermissionsFolderTrustIsTrustedParams build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            return new SessionPermissionsFolderTrustIsTrustedParams(sessionId, path);
+            return new SessionPermissionsFolderTrustIsTrustedParams(sessionId, WireJson.required(path, "path"));
         }
     }
 }

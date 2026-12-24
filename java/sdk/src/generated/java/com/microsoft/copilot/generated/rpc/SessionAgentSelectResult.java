@@ -66,8 +66,7 @@ public record SessionAgentSelectResult(
          * @since 2.0.0
          */
         public SessionAgentSelectResult build() {
-            if (agent == null) throw new IllegalStateException("Missing required property: agent");
-            return new SessionAgentSelectResult(agent);
+            return new SessionAgentSelectResult(WireJson.required(agent, "agent"));
         }
     }
 }

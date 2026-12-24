@@ -91,10 +91,7 @@ record McpOauthAuthorizationUrlCallback(
          * @since 2.0.0
          */
         public McpOauthAuthorizationUrlCallback build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (flowId == null) throw new IllegalStateException("Missing required property: flowId");
-            if (authorizationUrl == null) throw new IllegalStateException("Missing required property: authorizationUrl");
-            return new McpOauthAuthorizationUrlCallback(sessionId, flowId, authorizationUrl);
+            return new McpOauthAuthorizationUrlCallback(WireJson.required(sessionId, "sessionId"), WireJson.required(flowId, "flowId"), WireJson.required(authorizationUrl, "authorizationUrl"));
         }
     }
 }

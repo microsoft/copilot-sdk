@@ -114,9 +114,7 @@ public record SessionUiHandlePendingFusionFeedbackParams(
          * @since 2.0.0
          */
         public SessionUiHandlePendingFusionFeedbackParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (response == null) throw new IllegalStateException("Missing required property: response");
-            return new SessionUiHandlePendingFusionFeedbackParams(sessionId, requestId, response, detail);
+            return new SessionUiHandlePendingFusionFeedbackParams(sessionId, WireJson.required(requestId, "requestId"), WireJson.required(response, "response"), detail);
         }
     }
 }

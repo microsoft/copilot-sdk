@@ -98,11 +98,9 @@ record GitInheritWorktreeTrustParams(
          * @since 2.0.0
          */
         public GitInheritWorktreeTrustParams build() {
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (destination == null) throw new IllegalStateException("Missing required property: destination");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && configDir == null) $explicitNulls.add("configDir");
-            return new GitInheritWorktreeTrustParams(source, destination, configDir, $explicitNulls);
+            return new GitInheritWorktreeTrustParams(WireJson.required(source, "source"), WireJson.required(destination, "destination"), configDir, $explicitNulls);
         }
     }
 

@@ -185,7 +185,8 @@ public record SkillsDiscoverParams(
         public SkillsDiscoverParams build() {
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence4 && configOverride == null) $explicitNulls.add("configOverride");
-            return new SkillsDiscoverParams(configDir, homeDirectory, builtinDir, blockUserAndWorkspaceSkills, configOverride, projectPaths, skillDirectories, ignoredSkillsLocations, excludeHostSkills, $explicitNulls);
+            return new SkillsDiscoverParams(configDir, homeDirectory, builtinDir, blockUserAndWorkspaceSkills, configOverride, projectPaths, skillDirectories, ignoredSkillsLocations,
+                    excludeHostSkills, $explicitNulls);
         }
     }
 

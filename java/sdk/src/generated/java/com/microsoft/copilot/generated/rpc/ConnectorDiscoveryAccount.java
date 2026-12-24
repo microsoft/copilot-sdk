@@ -85,9 +85,7 @@ public record ConnectorDiscoveryAccount(
          * @since 2.0.0
          */
         public ConnectorDiscoveryAccount build() {
-            if (accountId == null) throw new IllegalStateException("Missing required property: accountId");
-            if (authInfo == null) throw new IllegalStateException("Missing required property: authInfo");
-            return new ConnectorDiscoveryAccount(accountId, authInfo);
+            return new ConnectorDiscoveryAccount(WireJson.required(accountId, "accountId"), WireJson.required(authInfo, "authInfo"));
         }
     }
 }

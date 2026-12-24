@@ -100,10 +100,7 @@ public record BuiltinToolFormat(
          * @since 2.0.0
          */
         public BuiltinToolFormat build() {
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            if (syntax == null) throw new IllegalStateException("Missing required property: syntax");
-            if (definition == null) throw new IllegalStateException("Missing required property: definition");
-            return new BuiltinToolFormat(type, syntax, definition);
+            return new BuiltinToolFormat(WireJson.required(type, "type"), WireJson.required(syntax, "syntax"), WireJson.required(definition, "definition"));
         }
     }
 }

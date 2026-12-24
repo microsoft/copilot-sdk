@@ -81,8 +81,7 @@ public record PluginsMarketplacesRemoveResult(
          * @since 2.0.0
          */
         public PluginsMarketplacesRemoveResult build() {
-            if (removed == null) throw new IllegalStateException("Missing required property: removed");
-            return new PluginsMarketplacesRemoveResult(removed, dependentPlugins);
+            return new PluginsMarketplacesRemoveResult(WireJson.required(removed, "removed"), dependentPlugins);
         }
     }
 }

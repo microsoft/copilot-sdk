@@ -94,10 +94,7 @@ public record SessionTasksRegisterResult(
          * @since 2.0.0
          */
         public SessionTasksRegisterResult build() {
-            if (task == null) throw new IllegalStateException("Missing required property: task");
-            if (created == null) throw new IllegalStateException("Missing required property: created");
-            if (reclaimed == null) throw new IllegalStateException("Missing required property: reclaimed");
-            return new SessionTasksRegisterResult(task, created, reclaimed);
+            return new SessionTasksRegisterResult(WireJson.required(task, "task"), WireJson.required(created, "created"), WireJson.required(reclaimed, "reclaimed"));
         }
     }
 }

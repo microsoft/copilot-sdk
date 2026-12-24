@@ -68,9 +68,8 @@ final class AccountLoginProcessParamsComplete extends AccountLoginProcessParams 
          * @since 2.0.0
          */
         public AccountLoginProcessParamsComplete build() {
-            if (ownerId == null) throw new IllegalStateException("Missing required property: ownerId");
             AccountLoginProcessParamsComplete instance = new AccountLoginProcessParamsComplete();
-            instance.setOwnerId(ownerId);
+            instance.setOwnerId(WireJson.required(ownerId, "ownerId"));
             return instance;
         }
     }

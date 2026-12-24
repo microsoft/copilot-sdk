@@ -129,12 +129,8 @@ public record TasksCancelParams(
          * @since 2.0.0
          */
         public TasksCancelParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (clientTaskId == null) throw new IllegalStateException("Missing required property: clientTaskId");
-            if (cancellationId == null) throw new IllegalStateException("Missing required property: cancellationId");
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            return new TasksCancelParams(sessionId, id, clientTaskId, cancellationId, reason);
+            return new TasksCancelParams(WireJson.required(sessionId, "sessionId"), WireJson.required(id, "id"), WireJson.required(clientTaskId, "clientTaskId"),
+                    WireJson.required(cancellationId, "cancellationId"), WireJson.required(reason, "reason"));
         }
     }
 }

@@ -102,9 +102,7 @@ public record SessionToolsTaskCompleteEventDataParams(
          * @since 2.0.0
          */
         public SessionToolsTaskCompleteEventDataParams build() {
-            if (!$presence1) throw new IllegalStateException("Missing required property: toolArgs");
-            if (finalResult == null) throw new IllegalStateException("Missing required property: finalResult");
-            return new SessionToolsTaskCompleteEventDataParams(sessionId, toolArgs, finalResult);
+            return new SessionToolsTaskCompleteEventDataParams(sessionId, WireJson.required(toolArgs, "toolArgs", $presence1), WireJson.required(finalResult, "finalResult"));
         }
     }
 }

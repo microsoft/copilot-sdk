@@ -168,12 +168,8 @@ public final class SessionBinaryAssetEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionBinaryAssetEventData build() {
-                if (assetId == null) throw new IllegalStateException("Missing required property: assetId");
-                if (type == null) throw new IllegalStateException("Missing required property: type");
-                if (mimeType == null) throw new IllegalStateException("Missing required property: mimeType");
-                if (byteLength == null) throw new IllegalStateException("Missing required property: byteLength");
-                if (data == null) throw new IllegalStateException("Missing required property: data");
-                return new SessionBinaryAssetEventData(assetId, type, mimeType, byteLength, data, description, metadata);
+                return new SessionBinaryAssetEventData(WireJson.required(assetId, "assetId"), WireJson.required(type, "type"), WireJson.required(mimeType, "mimeType"),
+                        WireJson.required(byteLength, "byteLength"), WireJson.required(data, "data"), description, metadata);
             }
         }
     }

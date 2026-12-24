@@ -84,8 +84,7 @@ public record HostTransportsStartResult(
          * @since 2.0.0
          */
         public HostTransportsStartResult build() {
-            if (transportId == null) throw new IllegalStateException("Missing required property: transportId");
-            return new HostTransportsStartResult(transportId, address);
+            return new HostTransportsStartResult(WireJson.required(transportId, "transportId"), address);
         }
     }
 }

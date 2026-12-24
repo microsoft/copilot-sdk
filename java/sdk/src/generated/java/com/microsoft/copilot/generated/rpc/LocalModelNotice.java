@@ -91,10 +91,7 @@ public record LocalModelNotice(
          * @since 2.0.0
          */
         public LocalModelNotice build() {
-            if (modelId == null) throw new IllegalStateException("Missing required property: modelId");
-            if (tone == null) throw new IllegalStateException("Missing required property: tone");
-            if (text == null) throw new IllegalStateException("Missing required property: text");
-            return new LocalModelNotice(modelId, tone, text);
+            return new LocalModelNotice(WireJson.required(modelId, "modelId"), WireJson.required(tone, "tone"), WireJson.required(text, "text"));
         }
     }
 }

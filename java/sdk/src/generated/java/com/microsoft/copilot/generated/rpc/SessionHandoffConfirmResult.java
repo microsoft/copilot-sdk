@@ -66,8 +66,7 @@ public record SessionHandoffConfirmResult(
          * @since 2.0.0
          */
         public SessionHandoffConfirmResult build() {
-            if (confirmed == null) throw new IllegalStateException("Missing required property: confirmed");
-            return new SessionHandoffConfirmResult(confirmed);
+            return new SessionHandoffConfirmResult(WireJson.required(confirmed, "confirmed"));
         }
     }
 }

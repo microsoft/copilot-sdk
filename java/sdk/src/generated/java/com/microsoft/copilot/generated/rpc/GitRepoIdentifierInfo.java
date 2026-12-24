@@ -91,10 +91,7 @@ record GitRepoIdentifierInfo(
          * @since 2.0.0
          */
         public GitRepoIdentifierInfo build() {
-            if (identifier == null) throw new IllegalStateException("Missing required property: identifier");
-            if (hostType == null) throw new IllegalStateException("Missing required property: hostType");
-            if (host == null) throw new IllegalStateException("Missing required property: host");
-            return new GitRepoIdentifierInfo(identifier, hostType, host);
+            return new GitRepoIdentifierInfo(WireJson.required(identifier, "identifier"), WireJson.required(hostType, "hostType"), WireJson.required(host, "host"));
         }
     }
 }

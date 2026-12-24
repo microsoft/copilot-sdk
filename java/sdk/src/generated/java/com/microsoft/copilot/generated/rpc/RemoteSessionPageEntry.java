@@ -119,8 +119,7 @@ record RemoteSessionPageEntry(
          * @since 2.0.0
          */
         public RemoteSessionPageEntry build() {
-            if (metadata == null) throw new IllegalStateException("Missing required property: metadata");
-            return new RemoteSessionPageEntry(metadata, environmentKind, environmentId, hostSessionId, hasSession);
+            return new RemoteSessionPageEntry(WireJson.required(metadata, "metadata"), environmentKind, environmentId, hostSessionId, hasSession);
         }
     }
 }

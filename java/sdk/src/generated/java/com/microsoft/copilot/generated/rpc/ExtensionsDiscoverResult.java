@@ -81,9 +81,7 @@ public record ExtensionsDiscoverResult(
          * @since 2.0.0
          */
         public ExtensionsDiscoverResult build() {
-            if (extensions == null) throw new IllegalStateException("Missing required property: extensions");
-            if (mode == null) throw new IllegalStateException("Missing required property: mode");
-            return new ExtensionsDiscoverResult(extensions, mode);
+            return new ExtensionsDiscoverResult(WireJson.required(extensions, "extensions"), WireJson.required(mode, "mode"));
         }
     }
 }

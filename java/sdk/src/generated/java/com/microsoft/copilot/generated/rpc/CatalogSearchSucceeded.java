@@ -145,15 +145,11 @@ public final class CatalogSearchSucceeded extends CatalogSearchResult {
          * @since 2.0.0
          */
         public CatalogSearchSucceeded build() {
-            if (searchId == null) throw new IllegalStateException("Missing required property: searchId");
-            if (candidates == null) throw new IllegalStateException("Missing required property: candidates");
-            if (truncated == null) throw new IllegalStateException("Missing required property: truncated");
-            if (negotiated == null) throw new IllegalStateException("Missing required property: negotiated");
             CatalogSearchSucceeded instance = new CatalogSearchSucceeded();
-            instance.setSearchId(searchId);
-            instance.setCandidates(candidates);
-            instance.setTruncated(truncated);
-            instance.setNegotiated(negotiated);
+            instance.setSearchId(WireJson.required(searchId, "searchId"));
+            instance.setCandidates(WireJson.required(candidates, "candidates"));
+            instance.setTruncated(WireJson.required(truncated, "truncated"));
+            instance.setNegotiated(WireJson.required(negotiated, "negotiated"));
             instance.setPagination(pagination);
             return instance;
         }

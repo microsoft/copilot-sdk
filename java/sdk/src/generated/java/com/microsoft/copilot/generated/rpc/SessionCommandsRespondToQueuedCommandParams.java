@@ -99,9 +99,7 @@ public record SessionCommandsRespondToQueuedCommandParams(
          * @since 2.0.0
          */
         public SessionCommandsRespondToQueuedCommandParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (result == null) throw new IllegalStateException("Missing required property: result");
-            return new SessionCommandsRespondToQueuedCommandParams(sessionId, requestId, result);
+            return new SessionCommandsRespondToQueuedCommandParams(sessionId, WireJson.required(requestId, "requestId"), WireJson.required(result, "result"));
         }
     }
 }

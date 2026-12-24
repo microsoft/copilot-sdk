@@ -66,8 +66,7 @@ record FeedbackUploadCancelParams(
          * @since 2.0.0
          */
         public FeedbackUploadCancelParams build() {
-            if (operationId == null) throw new IllegalStateException("Missing required property: operationId");
-            return new FeedbackUploadCancelParams(operationId);
+            return new FeedbackUploadCancelParams(WireJson.required(operationId, "operationId"));
         }
     }
 }

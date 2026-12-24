@@ -67,8 +67,7 @@ public record SessionPermissionsPendingRequestsResult(
          * @since 2.0.0
          */
         public SessionPermissionsPendingRequestsResult build() {
-            if (items == null) throw new IllegalStateException("Missing required property: items");
-            return new SessionPermissionsPendingRequestsResult(items);
+            return new SessionPermissionsPendingRequestsResult(WireJson.required(items, "items"));
         }
     }
 }

@@ -77,9 +77,7 @@ public record McpServerFailureInfo(
          * @since 2.0.0
          */
         public McpServerFailureInfo build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            if (timestamp == null) throw new IllegalStateException("Missing required property: timestamp");
-            return new McpServerFailureInfo(message, timestamp);
+            return new McpServerFailureInfo(WireJson.required(message, "message"), WireJson.required(timestamp, "timestamp"));
         }
     }
 }

@@ -121,8 +121,7 @@ public record McpAppsResourceContent(
          * @since 2.0.0
          */
         public McpAppsResourceContent build() {
-            if (uri == null) throw new IllegalStateException("Missing required property: uri");
-            return new McpAppsResourceContent(uri, mimeType, text, blob, meta);
+            return new McpAppsResourceContent(WireJson.required(uri, "uri"), mimeType, text, blob, meta);
         }
     }
 }

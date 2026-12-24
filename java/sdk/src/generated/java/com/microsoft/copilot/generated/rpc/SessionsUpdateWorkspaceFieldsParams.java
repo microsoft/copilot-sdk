@@ -94,10 +94,7 @@ record SessionsUpdateWorkspaceFieldsParams(
          * @since 2.0.0
          */
         public SessionsUpdateWorkspaceFieldsParams build() {
-            if (sessionsHome == null) throw new IllegalStateException("Missing required property: sessionsHome");
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (fieldsJson == null) throw new IllegalStateException("Missing required property: fieldsJson");
-            return new SessionsUpdateWorkspaceFieldsParams(sessionsHome, sessionId, fieldsJson);
+            return new SessionsUpdateWorkspaceFieldsParams(WireJson.required(sessionsHome, "sessionsHome"), WireJson.required(sessionId, "sessionId"), WireJson.required(fieldsJson, "fieldsJson"));
         }
     }
 }

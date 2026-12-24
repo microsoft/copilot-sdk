@@ -85,9 +85,7 @@ public record FusionFollowUpRecommendation(
          * @since 2.0.0
          */
         public FusionFollowUpRecommendation build() {
-            if (userTurn == null) throw new IllegalStateException("Missing required property: userTurn");
-            if (compactionTurn == null) throw new IllegalStateException("Missing required property: compactionTurn");
-            return new FusionFollowUpRecommendation(userTurn, compactionTurn);
+            return new FusionFollowUpRecommendation(WireJson.required(userTurn, "userTurn"), WireJson.required(compactionTurn, "compactionTurn"));
         }
     }
 }

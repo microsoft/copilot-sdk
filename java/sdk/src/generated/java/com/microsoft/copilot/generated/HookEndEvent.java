@@ -150,12 +150,10 @@ public final class HookEndEvent extends SessionEvent {
              * @since 2.0.0
              */
             public HookEndEventData build() {
-                if (hookInvocationId == null) throw new IllegalStateException("Missing required property: hookInvocationId");
-                if (hookType == null) throw new IllegalStateException("Missing required property: hookType");
-                if (success == null) throw new IllegalStateException("Missing required property: success");
                 java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
                 if ($presence2 && output == null) $explicitNulls.add("output");
-                return new HookEndEventData(hookInvocationId, hookType, output, success, error, parentToolCallId, $explicitNulls);
+                return new HookEndEventData(WireJson.required(hookInvocationId, "hookInvocationId"), WireJson.required(hookType, "hookType"), output, WireJson.required(success, "success"), error,
+                        parentToolCallId, $explicitNulls);
             }
         }
 

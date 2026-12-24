@@ -75,9 +75,8 @@ public final class AccountAuthenticateStepOpenUrl extends AccountAuthenticateSte
          * @since 2.0.0
          */
         public AccountAuthenticateStepOpenUrl build() {
-            if (url == null) throw new IllegalStateException("Missing required property: url");
             AccountAuthenticateStepOpenUrl instance = new AccountAuthenticateStepOpenUrl();
-            instance.setUrl(url);
+            instance.setUrl(WireJson.required(url, "url"));
             return instance;
         }
     }

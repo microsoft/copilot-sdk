@@ -97,10 +97,7 @@ public record UserSettingMetadata(
          * @since 2.0.0
          */
         public UserSettingMetadata build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: value");
-            if (!$presence1) throw new IllegalStateException("Missing required property: default");
-            if (isDefault == null) throw new IllegalStateException("Missing required property: isDefault");
-            return new UserSettingMetadata(value, default_, isDefault);
+            return new UserSettingMetadata(WireJson.required(value, "value", $presence0), WireJson.required(default_, "default", $presence1), WireJson.required(isDefault, "isDefault"));
         }
     }
 }

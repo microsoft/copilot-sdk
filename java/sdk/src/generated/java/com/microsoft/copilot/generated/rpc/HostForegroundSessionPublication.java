@@ -100,10 +100,8 @@ record HostForegroundSessionPublication(
          * @since 2.0.0
          */
         public HostForegroundSessionPublication build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (selectionId == null) throw new IllegalStateException("Missing required property: selectionId");
-            if (sessionGeneration == null) throw new IllegalStateException("Missing required property: sessionGeneration");
-            return new HostForegroundSessionPublication(sessionId, selectionId, sessionGeneration);
+            return new HostForegroundSessionPublication(WireJson.required(sessionId, "sessionId"), WireJson.required(selectionId, "selectionId"),
+                    WireJson.required(sessionGeneration, "sessionGeneration"));
         }
     }
 }

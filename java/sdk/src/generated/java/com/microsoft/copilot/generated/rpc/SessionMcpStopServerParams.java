@@ -114,8 +114,7 @@ public record SessionMcpStopServerParams(
          * @since 2.0.0
          */
         public SessionMcpStopServerParams build() {
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-            return new SessionMcpStopServerParams(sessionId, expectedInstallationId, serverName, transport);
+            return new SessionMcpStopServerParams(sessionId, expectedInstallationId, WireJson.required(serverName, "serverName"), transport);
         }
     }
 }

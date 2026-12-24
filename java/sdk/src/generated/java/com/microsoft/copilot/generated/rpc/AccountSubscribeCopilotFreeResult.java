@@ -91,8 +91,7 @@ record AccountSubscribeCopilotFreeResult(
          * @since 2.0.0
          */
         public AccountSubscribeCopilotFreeResult build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            return new AccountSubscribeCopilotFreeResult(kind, status, message);
+            return new AccountSubscribeCopilotFreeResult(WireJson.required(kind, "kind"), status, message);
         }
     }
 }

@@ -100,9 +100,7 @@ public record SessionProviderSyncResult(
          * @since 2.0.0
          */
         public SessionProviderSyncResult build() {
-            if (models == null) throw new IllegalStateException("Missing required property: models");
-            if (selectionIds == null) throw new IllegalStateException("Missing required property: selectionIds");
-            return new SessionProviderSyncResult(models, selectionIds, modelDeselected);
+            return new SessionProviderSyncResult(WireJson.required(models, "models"), WireJson.required(selectionIds, "selectionIds"), modelDeselected);
         }
     }
 }

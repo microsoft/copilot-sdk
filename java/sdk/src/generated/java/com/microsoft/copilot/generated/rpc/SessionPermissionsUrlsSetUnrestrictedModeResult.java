@@ -66,8 +66,7 @@ public record SessionPermissionsUrlsSetUnrestrictedModeResult(
          * @since 2.0.0
          */
         public SessionPermissionsUrlsSetUnrestrictedModeResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new SessionPermissionsUrlsSetUnrestrictedModeResult(success);
+            return new SessionPermissionsUrlsSetUnrestrictedModeResult(WireJson.required(success, "success"));
         }
     }
 }

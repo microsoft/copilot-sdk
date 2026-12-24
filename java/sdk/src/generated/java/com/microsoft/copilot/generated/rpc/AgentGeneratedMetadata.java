@@ -100,10 +100,7 @@ record AgentGeneratedMetadata(
          * @since 2.0.0
          */
         public AgentGeneratedMetadata build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            if (instructions == null) throw new IllegalStateException("Missing required property: instructions");
-            return new AgentGeneratedMetadata(name, description, instructions);
+            return new AgentGeneratedMetadata(WireJson.required(name, "name"), WireJson.required(description, "description"), WireJson.required(instructions, "instructions"));
         }
     }
 }

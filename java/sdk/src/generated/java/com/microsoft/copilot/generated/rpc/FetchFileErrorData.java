@@ -100,9 +100,7 @@ public record FetchFileErrorData(
          * @since 2.0.0
          */
         public FetchFileErrorData build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (operation == null) throw new IllegalStateException("Missing required property: operation");
-            return new FetchFileErrorData(kind, operation, osErrorCode);
+            return new FetchFileErrorData(WireJson.required(kind, "kind"), WireJson.required(operation, "operation"), osErrorCode);
         }
     }
 }

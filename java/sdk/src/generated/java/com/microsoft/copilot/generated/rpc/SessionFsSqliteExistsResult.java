@@ -66,8 +66,7 @@ public record SessionFsSqliteExistsResult(
          * @since 2.0.0
          */
         public SessionFsSqliteExistsResult build() {
-            if (exists == null) throw new IllegalStateException("Missing required property: exists");
-            return new SessionFsSqliteExistsResult(exists);
+            return new SessionFsSqliteExistsResult(WireJson.required(exists, "exists"));
         }
     }
 }

@@ -69,8 +69,7 @@ public record LocalModelsDeleteModelParams(
          * @since 2.0.0
          */
         public LocalModelsDeleteModelParams build() {
-            if (model == null) throw new IllegalStateException("Missing required property: model");
-            return new LocalModelsDeleteModelParams(model);
+            return new LocalModelsDeleteModelParams(WireJson.required(model, "model"));
         }
     }
 }

@@ -92,8 +92,7 @@ record UserSettingsMigrateStaffLogLevelOnceResult(
          * @since 2.0.0
          */
         public UserSettingsMigrateStaffLogLevelOnceResult build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new UserSettingsMigrateStaffLogLevelOnceResult(status, completedAt, settings);
+            return new UserSettingsMigrateStaffLogLevelOnceResult(WireJson.required(status, "status"), completedAt, settings);
         }
     }
 }

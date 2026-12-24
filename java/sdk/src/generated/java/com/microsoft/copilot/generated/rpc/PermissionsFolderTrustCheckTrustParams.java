@@ -80,8 +80,7 @@ record PermissionsFolderTrustCheckTrustParams(
          * @since 2.0.0
          */
         public PermissionsFolderTrustCheckTrustParams build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            return new PermissionsFolderTrustCheckTrustParams(path, configDir);
+            return new PermissionsFolderTrustCheckTrustParams(WireJson.required(path, "path"), configDir);
         }
     }
 }

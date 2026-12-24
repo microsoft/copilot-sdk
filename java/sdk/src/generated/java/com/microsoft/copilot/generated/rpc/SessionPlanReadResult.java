@@ -100,10 +100,7 @@ public record SessionPlanReadResult(
          * @since 2.0.0
          */
         public SessionPlanReadResult build() {
-            if (exists == null) throw new IllegalStateException("Missing required property: exists");
-            if (!$presence1) throw new IllegalStateException("Missing required property: content");
-            if (!$presence2) throw new IllegalStateException("Missing required property: path");
-            return new SessionPlanReadResult(exists, content, path);
+            return new SessionPlanReadResult(WireJson.required(exists, "exists"), WireJson.required(content, "content", $presence1), WireJson.required(path, "path", $presence2));
         }
     }
 }

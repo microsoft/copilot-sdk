@@ -144,11 +144,8 @@ public final class SessionManagedSettingsEnforcedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionManagedSettingsEnforcedEventData build() {
-                if (action == null) throw new IllegalStateException("Missing required property: action");
-                if (setting == null) throw new IllegalStateException("Missing required property: setting");
-                if (failClosed == null) throw new IllegalStateException("Missing required property: failClosed");
-                if (message == null) throw new IllegalStateException("Missing required property: message");
-                return new SessionManagedSettingsEnforcedEventData(action, escalation, setting, failClosed, message);
+                return new SessionManagedSettingsEnforcedEventData(WireJson.required(action, "action"), escalation, WireJson.required(setting, "setting"), WireJson.required(failClosed, "failClosed"),
+                        WireJson.required(message, "message"));
             }
         }
     }

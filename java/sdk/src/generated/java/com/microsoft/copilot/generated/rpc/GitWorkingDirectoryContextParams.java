@@ -100,11 +100,10 @@ record GitWorkingDirectoryContextParams(
          * @since 2.0.0
          */
         public GitWorkingDirectoryContextParams build() {
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && includeDefaultBranch == null) $explicitNulls.add("includeDefaultBranch");
             if ($presence2 && includeBaseCommit == null) $explicitNulls.add("includeBaseCommit");
-            return new GitWorkingDirectoryContextParams(cwd, includeDefaultBranch, includeBaseCommit, $explicitNulls);
+            return new GitWorkingDirectoryContextParams(WireJson.required(cwd, "cwd"), includeDefaultBranch, includeBaseCommit, $explicitNulls);
         }
     }
 

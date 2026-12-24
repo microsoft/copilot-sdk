@@ -77,11 +77,9 @@ final class RuntimeLifecycleProgressStateDiagnosticEvent extends LifecycleDiagno
          * @since 2.0.0
          */
         public RuntimeLifecycleProgressStateDiagnosticEvent build() {
-            if (timestamp == null) throw new IllegalStateException("Missing required property: timestamp");
-            if (data == null) throw new IllegalStateException("Missing required property: data");
             RuntimeLifecycleProgressStateDiagnosticEvent instance = new RuntimeLifecycleProgressStateDiagnosticEvent();
-            instance.setTimestamp(timestamp);
-            instance.setData(data);
+            instance.setTimestamp(WireJson.required(timestamp, "timestamp"));
+            instance.setData(WireJson.required(data, "data"));
             return instance;
         }
     }

@@ -66,8 +66,7 @@ record AccountDescribeAuthInfoParams(
          * @since 2.0.0
          */
         public AccountDescribeAuthInfoParams build() {
-            if (identity == null) throw new IllegalStateException("Missing required property: identity");
-            return new AccountDescribeAuthInfoParams(identity);
+            return new AccountDescribeAuthInfoParams(WireJson.required(identity, "identity"));
         }
     }
 }

@@ -68,9 +68,8 @@ public final class CatalogSelectionWrongKind extends CatalogSelectionResult {
          * @since 2.0.0
          */
         public CatalogSelectionWrongKind build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             CatalogSelectionWrongKind instance = new CatalogSelectionWrongKind();
-            instance.setMessage(message);
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

@@ -130,9 +130,7 @@ public record SensitivityLabel(
          * @since 2.0.0
          */
         public SensitivityLabel build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new SensitivityLabel(id, name, color, tooltip, isEncrypted);
+            return new SensitivityLabel(WireJson.required(id, "id"), WireJson.required(name, "name"), color, tooltip, isEncrypted);
         }
     }
 }

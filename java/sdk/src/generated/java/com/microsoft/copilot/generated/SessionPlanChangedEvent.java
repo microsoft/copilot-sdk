@@ -76,8 +76,7 @@ public final class SessionPlanChangedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionPlanChangedEventData build() {
-                if (operation == null) throw new IllegalStateException("Missing required property: operation");
-                return new SessionPlanChangedEventData(operation);
+                return new SessionPlanChangedEventData(WireJson.required(operation, "operation"));
             }
         }
     }

@@ -85,8 +85,7 @@ public record SessionProviderWithdrawParams(
          * @since 2.0.0
          */
         public SessionProviderWithdrawParams build() {
-            if (models == null) throw new IllegalStateException("Missing required property: models");
-            return new SessionProviderWithdrawParams(sessionId, models);
+            return new SessionProviderWithdrawParams(sessionId, WireJson.required(models, "models"));
         }
     }
 }

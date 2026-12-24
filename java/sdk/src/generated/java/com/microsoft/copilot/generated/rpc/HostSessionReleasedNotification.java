@@ -85,9 +85,7 @@ record HostSessionReleasedNotification(
          * @since 2.0.0
          */
         public HostSessionReleasedNotification build() {
-            if (hostId == null) throw new IllegalStateException("Missing required property: hostId");
-            if (handoffId == null) throw new IllegalStateException("Missing required property: handoffId");
-            return new HostSessionReleasedNotification(hostId, handoffId);
+            return new HostSessionReleasedNotification(WireJson.required(hostId, "hostId"), WireJson.required(handoffId, "handoffId"));
         }
     }
 }

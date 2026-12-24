@@ -75,9 +75,8 @@ final class AuthLoginStepError extends AuthLoginStep {
          * @since 2.0.0
          */
         public AuthLoginStepError build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             AuthLoginStepError instance = new AuthLoginStepError();
-            instance.setMessage(message);
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

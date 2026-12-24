@@ -117,10 +117,7 @@ record CloudTasksGetParams(
          * @since 2.0.0
          */
         public CloudTasksGetParams build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: authInfo");
-            if (integrationId == null) throw new IllegalStateException("Missing required property: integrationId");
-            if (taskId == null) throw new IllegalStateException("Missing required property: taskId");
-            return new CloudTasksGetParams(authInfo, authContextId, integrationId, taskId);
+            return new CloudTasksGetParams(WireJson.required(authInfo, "authInfo", $presence0), authContextId, WireJson.required(integrationId, "integrationId"), WireJson.required(taskId, "taskId"));
         }
     }
 }

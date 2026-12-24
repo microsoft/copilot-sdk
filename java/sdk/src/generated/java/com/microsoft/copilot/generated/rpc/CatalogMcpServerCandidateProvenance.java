@@ -91,10 +91,7 @@ public record CatalogMcpServerCandidateProvenance(
          * @since 2.0.0
          */
         public CatalogMcpServerCandidateProvenance build() {
-            if (authority == null) throw new IllegalStateException("Missing required property: authority");
-            if (observedAt == null) throw new IllegalStateException("Missing required property: observedAt");
-            if (mediaType == null) throw new IllegalStateException("Missing required property: mediaType");
-            return new CatalogMcpServerCandidateProvenance(authority, observedAt, mediaType);
+            return new CatalogMcpServerCandidateProvenance(WireJson.required(authority, "authority"), WireJson.required(observedAt, "observedAt"), WireJson.required(mediaType, "mediaType"));
         }
     }
 }

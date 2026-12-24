@@ -100,8 +100,7 @@ record SessionAgentStartMetadataGenerationParams(
          * @since 2.0.0
          */
         public SessionAgentStartMetadataGenerationParams build() {
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            return new SessionAgentStartMetadataGenerationParams(sessionId, description, availableModels);
+            return new SessionAgentStartMetadataGenerationParams(sessionId, WireJson.required(description, "description"), availableModels);
         }
     }
 }

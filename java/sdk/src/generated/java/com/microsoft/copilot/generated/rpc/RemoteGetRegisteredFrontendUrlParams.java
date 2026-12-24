@@ -69,8 +69,7 @@ record RemoteGetRegisteredFrontendUrlParams(
          * @since 2.0.0
          */
         public RemoteGetRegisteredFrontendUrlParams build() {
-            if (publicSessionId == null) throw new IllegalStateException("Missing required property: publicSessionId");
-            return new RemoteGetRegisteredFrontendUrlParams(publicSessionId);
+            return new RemoteGetRegisteredFrontendUrlParams(WireJson.required(publicSessionId, "publicSessionId"));
         }
     }
 }

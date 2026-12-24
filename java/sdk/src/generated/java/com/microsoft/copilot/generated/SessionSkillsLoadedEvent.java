@@ -119,8 +119,7 @@ public final class SessionSkillsLoadedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionSkillsLoadedEventData build() {
-                if (skills == null) throw new IllegalStateException("Missing required property: skills");
-                return new SessionSkillsLoadedEventData(skills, warnings, errors, truncation);
+                return new SessionSkillsLoadedEventData(WireJson.required(skills, "skills"), warnings, errors, truncation);
             }
         }
     }

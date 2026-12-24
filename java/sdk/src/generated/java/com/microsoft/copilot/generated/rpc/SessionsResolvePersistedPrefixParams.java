@@ -80,8 +80,7 @@ record SessionsResolvePersistedPrefixParams(
          * @since 2.0.0
          */
         public SessionsResolvePersistedPrefixParams build() {
-            if (prefix == null) throw new IllegalStateException("Missing required property: prefix");
-            return new SessionsResolvePersistedPrefixParams(prefix, configDir);
+            return new SessionsResolvePersistedPrefixParams(WireJson.required(prefix, "prefix"), configDir);
         }
     }
 }

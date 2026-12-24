@@ -119,10 +119,7 @@ record GitDiffFileChange(
          * @since 2.0.0
          */
         public GitDiffFileChange build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (diff == null) throw new IllegalStateException("Missing required property: diff");
-            if (changeType == null) throw new IllegalStateException("Missing required property: changeType");
-            return new GitDiffFileChange(path, diff, changeType, oldPath, isTruncated);
+            return new GitDiffFileChange(WireJson.required(path, "path"), WireJson.required(diff, "diff"), WireJson.required(changeType, "changeType"), oldPath, isTruncated);
         }
     }
 }

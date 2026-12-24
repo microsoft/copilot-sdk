@@ -125,13 +125,11 @@ public final class CatalogResourceGeneratedFeedResultCatalogNetworkFailureError 
          * @since 2.0.0
          */
         public CatalogResourceGeneratedFeedResultCatalogNetworkFailureError build() {
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             CatalogResourceGeneratedFeedResultCatalogNetworkFailureError instance = new CatalogResourceGeneratedFeedResultCatalogNetworkFailureError();
-            instance.setReason(reason);
+            instance.setReason(WireJson.required(reason, "reason"));
             instance.setStatusCode(statusCode);
             instance.setRetryAfterSeconds(retryAfterSeconds);
-            instance.setMessage(message);
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

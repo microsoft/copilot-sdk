@@ -70,8 +70,7 @@ record GitHubFetchRequestId(
          * @since 2.0.0
          */
         public GitHubFetchRequestId build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            return new GitHubFetchRequestId(requestId);
+            return new GitHubFetchRequestId(WireJson.required(requestId, "requestId"));
         }
     }
 }

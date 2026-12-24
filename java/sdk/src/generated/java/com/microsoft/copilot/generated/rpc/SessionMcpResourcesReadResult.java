@@ -67,8 +67,7 @@ public record SessionMcpResourcesReadResult(
          * @since 2.0.0
          */
         public SessionMcpResourcesReadResult build() {
-            if (contents == null) throw new IllegalStateException("Missing required property: contents");
-            return new SessionMcpResourcesReadResult(contents);
+            return new SessionMcpResourcesReadResult(WireJson.required(contents, "contents"));
         }
     }
 }

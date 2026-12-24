@@ -106,13 +106,10 @@ public final class LocalModelGpuRequirementInsufficient extends LocalModelGpuReq
          * @since 2.0.0
          */
         public LocalModelGpuRequirementInsufficient build() {
-            if (availableBytes == null) throw new IllegalStateException("Missing required property: availableBytes");
-            if (requiredBytes == null) throw new IllegalStateException("Missing required property: requiredBytes");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
             LocalModelGpuRequirementInsufficient instance = new LocalModelGpuRequirementInsufficient();
-            instance.setAvailableBytes(availableBytes);
-            instance.setRequiredBytes(requiredBytes);
-            instance.setDescription(description);
+            instance.setAvailableBytes(WireJson.required(availableBytes, "availableBytes"));
+            instance.setRequiredBytes(WireJson.required(requiredBytes, "requiredBytes"));
+            instance.setDescription(WireJson.required(description, "description"));
             return instance;
         }
     }

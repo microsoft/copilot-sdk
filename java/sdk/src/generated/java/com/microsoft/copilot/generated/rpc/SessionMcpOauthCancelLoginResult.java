@@ -66,8 +66,7 @@ public record SessionMcpOauthCancelLoginResult(
          * @since 2.0.0
          */
         public SessionMcpOauthCancelLoginResult build() {
-            if (cancelled == null) throw new IllegalStateException("Missing required property: cancelled");
-            return new SessionMcpOauthCancelLoginResult(cancelled);
+            return new SessionMcpOauthCancelLoginResult(WireJson.required(cancelled, "cancelled"));
         }
     }
 }

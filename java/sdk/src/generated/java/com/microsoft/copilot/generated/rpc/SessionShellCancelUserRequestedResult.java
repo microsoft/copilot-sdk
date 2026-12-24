@@ -66,8 +66,7 @@ public record SessionShellCancelUserRequestedResult(
          * @since 2.0.0
          */
         public SessionShellCancelUserRequestedResult build() {
-            if (cancelled == null) throw new IllegalStateException("Missing required property: cancelled");
-            return new SessionShellCancelUserRequestedResult(cancelled);
+            return new SessionShellCancelUserRequestedResult(WireJson.required(cancelled, "cancelled"));
         }
     }
 }

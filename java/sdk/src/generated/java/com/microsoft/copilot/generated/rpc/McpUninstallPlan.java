@@ -147,14 +147,9 @@ public record McpUninstallPlan(
          * @since 2.0.0
          */
         public McpUninstallPlan build() {
-            if (planHandle == null) throw new IllegalStateException("Missing required property: planHandle");
-            if (operationId == null) throw new IllegalStateException("Missing required property: operationId");
-            if (expiresAtEpochMs == null) throw new IllegalStateException("Missing required property: expiresAtEpochMs");
-            if (installation == null) throw new IllegalStateException("Missing required property: installation");
-            if (restoresPreviousConfiguration == null) throw new IllegalStateException("Missing required property: restoresPreviousConfiguration");
-            if (ownedSecretCount == null) throw new IllegalStateException("Missing required property: ownedSecretCount");
-            if (preservesSharedAuthentication == null) throw new IllegalStateException("Missing required property: preservesSharedAuthentication");
-            return new McpUninstallPlan(planHandle, operationId, expiresAtEpochMs, installation, restoresPreviousConfiguration, ownedSecretCount, preservesSharedAuthentication);
+            return new McpUninstallPlan(WireJson.required(planHandle, "planHandle"), WireJson.required(operationId, "operationId"), WireJson.required(expiresAtEpochMs, "expiresAtEpochMs"),
+                    WireJson.required(installation, "installation"), WireJson.required(restoresPreviousConfiguration, "restoresPreviousConfiguration"),
+                    WireJson.required(ownedSecretCount, "ownedSecretCount"), WireJson.required(preservesSharedAuthentication, "preservesSharedAuthentication"));
         }
     }
 }

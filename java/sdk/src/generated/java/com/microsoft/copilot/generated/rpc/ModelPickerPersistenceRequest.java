@@ -86,8 +86,7 @@ public record ModelPickerPersistenceRequest(
          * @since 2.0.0
          */
         public ModelPickerPersistenceRequest build() {
-            if (settingsContext == null) throw new IllegalStateException("Missing required property: settingsContext");
-            return new ModelPickerPersistenceRequest(settingsContext, reasoningEffortExplicit, contextTierExplicit);
+            return new ModelPickerPersistenceRequest(WireJson.required(settingsContext, "settingsContext"), reasoningEffortExplicit, contextTierExplicit);
         }
     }
 }

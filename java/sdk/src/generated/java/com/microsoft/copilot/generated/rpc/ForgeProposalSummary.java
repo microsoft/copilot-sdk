@@ -119,12 +119,8 @@ record ForgeProposalSummary(
          * @since 2.0.0
          */
         public ForgeProposalSummary build() {
-            if (fileCount == null) throw new IllegalStateException("Missing required property: file_count");
-            if (addedCount == null) throw new IllegalStateException("Missing required property: added_count");
-            if (modifiedCount == null) throw new IllegalStateException("Missing required property: modified_count");
-            if (deletedCount == null) throw new IllegalStateException("Missing required property: deleted_count");
-            if (renamedCount == null) throw new IllegalStateException("Missing required property: renamed_count");
-            return new ForgeProposalSummary(fileCount, addedCount, modifiedCount, deletedCount, renamedCount);
+            return new ForgeProposalSummary(WireJson.required(fileCount, "file_count"), WireJson.required(addedCount, "added_count"), WireJson.required(modifiedCount, "modified_count"),
+                    WireJson.required(deletedCount, "deleted_count"), WireJson.required(renamedCount, "renamed_count"));
         }
     }
 }

@@ -84,8 +84,7 @@ public record SessionAutopilotObjectiveSetStayInAutopilotParams(
          * @since 2.0.0
          */
         public SessionAutopilotObjectiveSetStayInAutopilotParams build() {
-            if (value == null) throw new IllegalStateException("Missing required property: value");
-            return new SessionAutopilotObjectiveSetStayInAutopilotParams(sessionId, value);
+            return new SessionAutopilotObjectiveSetStayInAutopilotParams(sessionId, WireJson.required(value, "value"));
         }
     }
 }

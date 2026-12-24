@@ -66,8 +66,7 @@ record RuntimeOpenPlatformBrowserParams(
          * @since 2.0.0
          */
         public RuntimeOpenPlatformBrowserParams build() {
-            if (url == null) throw new IllegalStateException("Missing required property: url");
-            return new RuntimeOpenPlatformBrowserParams(url);
+            return new RuntimeOpenPlatformBrowserParams(WireJson.required(url, "url"));
         }
     }
 }

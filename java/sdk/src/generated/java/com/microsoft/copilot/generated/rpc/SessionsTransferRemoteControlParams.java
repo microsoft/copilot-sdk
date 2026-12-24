@@ -80,8 +80,7 @@ public record SessionsTransferRemoteControlParams(
          * @since 2.0.0
          */
         public SessionsTransferRemoteControlParams build() {
-            if (toSessionId == null) throw new IllegalStateException("Missing required property: toSessionId");
-            return new SessionsTransferRemoteControlParams(toSessionId, expectedFromSessionId);
+            return new SessionsTransferRemoteControlParams(WireJson.required(toSessionId, "toSessionId"), expectedFromSessionId);
         }
     }
 }

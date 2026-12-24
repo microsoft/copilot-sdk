@@ -70,8 +70,7 @@ record HostReleaseSessionRetentionResult(
          * @since 2.0.0
          */
         public HostReleaseSessionRetentionResult build() {
-            if (released == null) throw new IllegalStateException("Missing required property: released");
-            return new HostReleaseSessionRetentionResult(released);
+            return new HostReleaseSessionRetentionResult(WireJson.required(released, "released"));
         }
     }
 }

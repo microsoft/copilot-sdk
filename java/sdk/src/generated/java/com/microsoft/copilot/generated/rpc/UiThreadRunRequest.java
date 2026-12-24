@@ -70,8 +70,7 @@ public record UiThreadRunRequest(
          * @since 2.0.0
          */
         public UiThreadRunRequest build() {
-            if (actionId == null) throw new IllegalStateException("Missing required property: actionId");
-            return new UiThreadRunRequest(actionId);
+            return new UiThreadRunRequest(WireJson.required(actionId, "actionId"));
         }
     }
 }

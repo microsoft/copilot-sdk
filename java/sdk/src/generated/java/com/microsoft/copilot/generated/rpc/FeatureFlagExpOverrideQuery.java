@@ -85,9 +85,7 @@ public record FeatureFlagExpOverrideQuery(
          * @since 2.0.0
          */
         public FeatureFlagExpOverrideQuery build() {
-            if (flag == null) throw new IllegalStateException("Missing required property: flag");
-            if (expFlag == null) throw new IllegalStateException("Missing required property: expFlag");
-            return new FeatureFlagExpOverrideQuery(flag, expFlag);
+            return new FeatureFlagExpOverrideQuery(WireJson.required(flag, "flag"), WireJson.required(expFlag, "expFlag"));
         }
     }
 }

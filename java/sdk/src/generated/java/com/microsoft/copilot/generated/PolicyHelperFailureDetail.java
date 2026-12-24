@@ -77,8 +77,7 @@ public record PolicyHelperFailureDetail(
          * @since 2.0.0
          */
         public PolicyHelperFailureDetail build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new PolicyHelperFailureDetail(path, message);
+            return new PolicyHelperFailureDetail(path, WireJson.required(message, "message"));
         }
     }
 }

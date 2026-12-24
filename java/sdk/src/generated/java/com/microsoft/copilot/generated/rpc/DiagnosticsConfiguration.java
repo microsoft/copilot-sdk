@@ -70,8 +70,7 @@ public record DiagnosticsConfiguration(
          * @since 2.0.0
          */
         public DiagnosticsConfiguration build() {
-            if (sources == null) throw new IllegalStateException("Missing required property: sources");
-            return new DiagnosticsConfiguration(sources);
+            return new DiagnosticsConfiguration(WireJson.required(sources, "sources"));
         }
     }
 }

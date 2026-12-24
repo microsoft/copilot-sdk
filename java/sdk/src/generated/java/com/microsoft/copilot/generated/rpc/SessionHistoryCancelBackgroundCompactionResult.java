@@ -66,8 +66,7 @@ public record SessionHistoryCancelBackgroundCompactionResult(
          * @since 2.0.0
          */
         public SessionHistoryCancelBackgroundCompactionResult build() {
-            if (cancelled == null) throw new IllegalStateException("Missing required property: cancelled");
-            return new SessionHistoryCancelBackgroundCompactionResult(cancelled);
+            return new SessionHistoryCancelBackgroundCompactionResult(WireJson.required(cancelled, "cancelled"));
         }
     }
 }

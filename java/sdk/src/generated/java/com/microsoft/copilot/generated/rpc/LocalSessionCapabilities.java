@@ -108,10 +108,7 @@ record LocalSessionCapabilities(
          * @since 2.0.0
          */
         public LocalSessionCapabilities build() {
-            if (entitlements == null) throw new IllegalStateException("Missing required property: entitlements");
-            if (snapshots == null) throw new IllegalStateException("Missing required property: snapshots");
-            if (ui == null) throw new IllegalStateException("Missing required property: ui");
-            return new LocalSessionCapabilities(entitlements, snapshots, providerQuotas, ui);
+            return new LocalSessionCapabilities(WireJson.required(entitlements, "entitlements"), WireJson.required(snapshots, "snapshots"), providerQuotas, WireJson.required(ui, "ui"));
         }
     }
 }

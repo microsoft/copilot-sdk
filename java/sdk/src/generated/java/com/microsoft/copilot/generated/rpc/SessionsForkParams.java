@@ -94,8 +94,7 @@ public record SessionsForkParams(
          * @since 2.0.0
          */
         public SessionsForkParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new SessionsForkParams(sessionId, toEventId, name);
+            return new SessionsForkParams(WireJson.required(sessionId, "sessionId"), toEventId, name);
         }
     }
 }

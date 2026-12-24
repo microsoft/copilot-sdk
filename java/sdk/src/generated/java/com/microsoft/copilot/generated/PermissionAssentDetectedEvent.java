@@ -101,9 +101,7 @@ public final class PermissionAssentDetectedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public PermissionAssentDetectedEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                if (turnIndex == null) throw new IllegalStateException("Missing required property: turnIndex");
-                return new PermissionAssentDetectedEventData(requestId, turnIndex);
+                return new PermissionAssentDetectedEventData(WireJson.required(requestId, "requestId"), WireJson.required(turnIndex, "turnIndex"));
             }
         }
     }

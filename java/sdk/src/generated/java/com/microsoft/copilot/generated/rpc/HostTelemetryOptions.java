@@ -130,12 +130,8 @@ record HostTelemetryOptions(
          * @since 2.0.0
          */
         public HostTelemetryOptions build() {
-            if (clientType == null) throw new IllegalStateException("Missing required property: clientType");
-            if (serverMode == null) throw new IllegalStateException("Missing required property: serverMode");
-            if (hasCustomProvider == null) throw new IllegalStateException("Missing required property: hasCustomProvider");
-            if (configStaff == null) throw new IllegalStateException("Missing required property: configStaff");
-            if (streamerMode == null) throw new IllegalStateException("Missing required property: streamerMode");
-            return new HostTelemetryOptions(clientType, serverMode, hasCustomProvider, configStaff, streamerMode);
+            return new HostTelemetryOptions(WireJson.required(clientType, "clientType"), WireJson.required(serverMode, "serverMode"), WireJson.required(hasCustomProvider, "hasCustomProvider"),
+                    WireJson.required(configStaff, "configStaff"), WireJson.required(streamerMode, "streamerMode"));
         }
     }
 }

@@ -80,9 +80,7 @@ record RepoSettingsReadRawParams(
          * @since 2.0.0
          */
         public RepoSettingsReadRawParams build() {
-            if (repoRoot == null) throw new IllegalStateException("Missing required property: repoRoot");
-            if (scope == null) throw new IllegalStateException("Missing required property: scope");
-            return new RepoSettingsReadRawParams(repoRoot, scope);
+            return new RepoSettingsReadRawParams(WireJson.required(repoRoot, "repoRoot"), WireJson.required(scope, "scope"));
         }
     }
 }

@@ -64,8 +64,7 @@ public record ServerInstructionSourceList(
          * @since 2.0.0
          */
         public ServerInstructionSourceList build() {
-            if (sources == null) throw new IllegalStateException("Missing required property: sources");
-            return new ServerInstructionSourceList(sources);
+            return new ServerInstructionSourceList(WireJson.required(sources, "sources"));
         }
     }
 }

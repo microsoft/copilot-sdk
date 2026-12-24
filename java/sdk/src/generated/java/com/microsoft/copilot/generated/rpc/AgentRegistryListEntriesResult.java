@@ -78,8 +78,7 @@ record AgentRegistryListEntriesResult(
          * @since 2.0.0
          */
         public AgentRegistryListEntriesResult build() {
-            if (entries == null) throw new IllegalStateException("Missing required property: entries");
-            return new AgentRegistryListEntriesResult(entries, error);
+            return new AgentRegistryListEntriesResult(WireJson.required(entries, "entries"), error);
         }
     }
 }

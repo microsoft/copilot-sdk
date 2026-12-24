@@ -69,8 +69,7 @@ public record SessionWorkspacesAutopilotObjectiveExistsResult(
          * @since 2.0.0
          */
         public SessionWorkspacesAutopilotObjectiveExistsResult build() {
-            if (exists == null) throw new IllegalStateException("Missing required property: exists");
-            return new SessionWorkspacesAutopilotObjectiveExistsResult(exists);
+            return new SessionWorkspacesAutopilotObjectiveExistsResult(WireJson.required(exists, "exists"));
         }
     }
 }

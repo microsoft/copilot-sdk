@@ -80,8 +80,7 @@ public record SecretsFilterParams(
          * @since 2.0.0
          */
         public SecretsFilterParams build() {
-            if (text == null) throw new IllegalStateException("Missing required property: text");
-            return new SecretsFilterParams(text, format);
+            return new SecretsFilterParams(WireJson.required(text, "text"), format);
         }
     }
 }

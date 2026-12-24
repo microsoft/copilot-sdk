@@ -85,8 +85,7 @@ public record ModelProviderOperationOutcome(
          * @since 2.0.0
          */
         public ModelProviderOperationOutcome build() {
-            if (code == null) throw new IllegalStateException("Missing required property: code");
-            return new ModelProviderOperationOutcome(code, message);
+            return new ModelProviderOperationOutcome(WireJson.required(code, "code"), message);
         }
     }
 }

@@ -165,12 +165,10 @@ public record DiscoveredMcpServer(
          * @since 2.0.0
          */
         public DiscoveredMcpServer build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence6 && configuration == null) $explicitNulls.add("configuration");
-            return new DiscoveredMcpServer(name, type, source, sourcePlugin, sourcePluginVersion, effectiveSource, configuration, enabled, $explicitNulls);
+            return new DiscoveredMcpServer(WireJson.required(name, "name"), type, WireJson.required(source, "source"), sourcePlugin, sourcePluginVersion, effectiveSource, configuration,
+                    WireJson.required(enabled, "enabled"), $explicitNulls);
         }
     }
 

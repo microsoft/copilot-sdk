@@ -160,10 +160,8 @@ public final class SessionUsageInfoEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionUsageInfoEventData build() {
-                if (tokenLimit == null) throw new IllegalStateException("Missing required property: tokenLimit");
-                if (currentTokens == null) throw new IllegalStateException("Missing required property: currentTokens");
-                if (messagesLength == null) throw new IllegalStateException("Missing required property: messagesLength");
-                return new SessionUsageInfoEventData(tokenLimit, currentTokens, messagesLength, systemTokens, conversationTokens, toolDefinitionsTokens, isInitial);
+                return new SessionUsageInfoEventData(WireJson.required(tokenLimit, "tokenLimit"), WireJson.required(currentTokens, "currentTokens"),
+                        WireJson.required(messagesLength, "messagesLength"), systemTokens, conversationTokens, toolDefinitionsTokens, isInitial);
             }
         }
     }

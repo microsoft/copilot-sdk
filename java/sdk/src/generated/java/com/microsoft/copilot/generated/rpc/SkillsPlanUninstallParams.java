@@ -94,10 +94,7 @@ public record SkillsPlanUninstallParams(
          * @since 2.0.0
          */
         public SkillsPlanUninstallParams build() {
-            if (contract == null) throw new IllegalStateException("Missing required property: contract");
-            if (installationId == null) throw new IllegalStateException("Missing required property: installationId");
-            if (policySessionId == null) throw new IllegalStateException("Missing required property: policySessionId");
-            return new SkillsPlanUninstallParams(contract, installationId, policySessionId);
+            return new SkillsPlanUninstallParams(WireJson.required(contract, "contract"), WireJson.required(installationId, "installationId"), WireJson.required(policySessionId, "policySessionId"));
         }
     }
 }

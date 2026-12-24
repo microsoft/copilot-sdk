@@ -85,9 +85,7 @@ public record FeatureFlagReasoningSummariesArm(
          * @since 2.0.0
          */
         public FeatureFlagReasoningSummariesArm build() {
-            if (offByDefault == null) throw new IllegalStateException("Missing required property: offByDefault");
-            if (hintEnabled == null) throw new IllegalStateException("Missing required property: hintEnabled");
-            return new FeatureFlagReasoningSummariesArm(offByDefault, hintEnabled);
+            return new FeatureFlagReasoningSummariesArm(WireJson.required(offByDefault, "offByDefault"), WireJson.required(hintEnabled, "hintEnabled"));
         }
     }
 }

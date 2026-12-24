@@ -67,8 +67,7 @@ public record ShellBuildInteractiveEnvironmentResult(
          * @since 2.0.0
          */
         public ShellBuildInteractiveEnvironmentResult build() {
-            if (environment == null) throw new IllegalStateException("Missing required property: environment");
-            return new ShellBuildInteractiveEnvironmentResult(environment);
+            return new ShellBuildInteractiveEnvironmentResult(WireJson.required(environment, "environment"));
         }
     }
 

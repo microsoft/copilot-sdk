@@ -85,9 +85,7 @@ record ModelListWatchPublication(
          * @since 2.0.0
          */
         public ModelListWatchPublication build() {
-            if (generation == null) throw new IllegalStateException("Missing required property: generation");
-            if (outcome == null) throw new IllegalStateException("Missing required property: outcome");
-            return new ModelListWatchPublication(generation, outcome);
+            return new ModelListWatchPublication(WireJson.required(generation, "generation"), WireJson.required(outcome, "outcome"));
         }
     }
 }

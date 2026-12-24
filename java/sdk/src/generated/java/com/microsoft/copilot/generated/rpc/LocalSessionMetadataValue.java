@@ -203,11 +203,8 @@ public record LocalSessionMetadataValue(
          * @since 2.0.0
          */
         public LocalSessionMetadataValue build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (startTime == null) throw new IllegalStateException("Missing required property: startTime");
-            if (modifiedTime == null) throw new IllegalStateException("Missing required property: modifiedTime");
-            if (isRemote == null) throw new IllegalStateException("Missing required property: isRemote");
-            return new LocalSessionMetadataValue(sessionId, startTime, modifiedTime, summary, name, clientName, isRemote, isDetached, context, mcTaskId, lastClientName);
+            return new LocalSessionMetadataValue(WireJson.required(sessionId, "sessionId"), WireJson.required(startTime, "startTime"), WireJson.required(modifiedTime, "modifiedTime"), summary, name,
+                    clientName, WireJson.required(isRemote, "isRemote"), isDetached, context, mcTaskId, lastClientName);
         }
     }
 }

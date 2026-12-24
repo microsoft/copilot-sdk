@@ -330,11 +330,11 @@ public record SessionModelSwitchToParams(
          * @since 2.0.0
          */
         public SessionModelSwitchToParams build() {
-            if (modelId == null) throw new IllegalStateException("Missing required property: modelId");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && autoTier == null) $explicitNulls.add("autoTier");
             if ($presence5 && reasoningEffort == null) $explicitNulls.add("reasoningEffort");
-            return new SessionModelSwitchToParams(sessionId, modelId, providerId, autoTier, fusionTier, reasoningEffort, reasoningSummary, verbosity, modelCapabilities, contextTier, source, deferIfModelChangeQueued, compactionDecision, runCompactionPreflight, repoScope, modelChangeScope, requireAvailable, pickerPersistence, $explicitNulls);
+            return new SessionModelSwitchToParams(sessionId, WireJson.required(modelId, "modelId"), providerId, autoTier, fusionTier, reasoningEffort, reasoningSummary, verbosity, modelCapabilities,
+                    contextTier, source, deferIfModelChangeQueued, compactionDecision, runCompactionPreflight, repoScope, modelChangeScope, requireAvailable, pickerPersistence, $explicitNulls);
         }
     }
 

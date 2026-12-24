@@ -110,10 +110,8 @@ record UserSettingsBuildRuntimeParams(
          * @since 2.0.0
          */
         public UserSettingsBuildRuntimeParams build() {
-            if (workingDirectory == null) throw new IllegalStateException("Missing required property: workingDirectory");
-            if (environment == null) throw new IllegalStateException("Missing required property: environment");
-            if (platform == null) throw new IllegalStateException("Missing required property: platform");
-            return new UserSettingsBuildRuntimeParams(overrides, workingDirectory, environment, platform);
+            return new UserSettingsBuildRuntimeParams(overrides, WireJson.required(workingDirectory, "workingDirectory"), WireJson.required(environment, "environment"),
+                    WireJson.required(platform, "platform"));
         }
     }
 }

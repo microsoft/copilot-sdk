@@ -160,9 +160,7 @@ public record DecisionsAskParams(
          * @since 2.0.0
          */
         public DecisionsAskParams build() {
-            if (context == null) throw new IllegalStateException("Missing required property: context");
-            if (questions == null) throw new IllegalStateException("Missing required property: questions");
-            return new DecisionsAskParams(selectionId, gitHubToken, model, context, questions, timeoutMs, purpose);
+            return new DecisionsAskParams(selectionId, gitHubToken, model, WireJson.required(context, "context"), WireJson.required(questions, "questions"), timeoutMs, purpose);
         }
     }
 }

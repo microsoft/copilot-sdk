@@ -189,13 +189,9 @@ public final class SessionPermissionRecoveryEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionPermissionRecoveryEventData build() {
-                if (episodeId == null) throw new IllegalStateException("Missing required property: episodeId");
-                if (status == null) throw new IllegalStateException("Missing required property: status");
-                if (onBlocked == null) throw new IllegalStateException("Missing required property: onBlocked");
-                if (reason == null) throw new IllegalStateException("Missing required property: reason");
-                if (maxAttempts == null) throw new IllegalStateException("Missing required property: maxAttempts");
-                if (attempts == null) throw new IllegalStateException("Missing required property: attempts");
-                return new SessionPermissionRecoveryEventData(episodeId, ownerSessionId, ownerAgentId, status, onBlocked, reason, maxAttempts, attempts, runState);
+                return new SessionPermissionRecoveryEventData(WireJson.required(episodeId, "episodeId"), ownerSessionId, ownerAgentId, WireJson.required(status, "status"),
+                        WireJson.required(onBlocked, "onBlocked"), WireJson.required(reason, "reason"), WireJson.required(maxAttempts, "maxAttempts"), WireJson.required(attempts, "attempts"),
+                        runState);
             }
         }
     }

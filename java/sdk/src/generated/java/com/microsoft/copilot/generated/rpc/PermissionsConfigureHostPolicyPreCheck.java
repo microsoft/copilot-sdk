@@ -77,9 +77,7 @@ public record PermissionsConfigureHostPolicyPreCheck(
          * @since 2.0.0
          */
         public PermissionsConfigureHostPolicyPreCheck build() {
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            if (policyRevision == null) throw new IllegalStateException("Missing required property: policyRevision");
-            return new PermissionsConfigureHostPolicyPreCheck(enabled, policyRevision);
+            return new PermissionsConfigureHostPolicyPreCheck(WireJson.required(enabled, "enabled"), WireJson.required(policyRevision, "policyRevision"));
         }
     }
 }

@@ -112,8 +112,7 @@ public record SessionMcpPromptsListResult(
          * @since 2.0.0
          */
         public SessionMcpPromptsListResult build() {
-            if (prompts == null) throw new IllegalStateException("Missing required property: prompts");
-            return new SessionMcpPromptsListResult(prompts, nextCursor, meta, additionalProperties);
+            return new SessionMcpPromptsListResult(WireJson.required(prompts, "prompts"), nextCursor, meta, additionalProperties);
         }
     }
 }

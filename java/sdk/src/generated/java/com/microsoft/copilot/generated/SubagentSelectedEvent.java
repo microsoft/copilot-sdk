@@ -108,10 +108,7 @@ public final class SubagentSelectedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SubagentSelectedEventData build() {
-                if (agentName == null) throw new IllegalStateException("Missing required property: agentName");
-                if (agentDisplayName == null) throw new IllegalStateException("Missing required property: agentDisplayName");
-                if (!$presence2) throw new IllegalStateException("Missing required property: tools");
-                return new SubagentSelectedEventData(agentName, agentDisplayName, tools);
+                return new SubagentSelectedEventData(WireJson.required(agentName, "agentName"), WireJson.required(agentDisplayName, "agentDisplayName"), WireJson.required(tools, "tools", $presence2));
             }
         }
     }

@@ -4,6 +4,19 @@
 #![deny(rustdoc::broken_intra_doc_links)]
 #![cfg_attr(test, allow(clippy::unwrap_used))]
 
+// Shared by handwritten and schema-generated types.
+macro_rules! experimental_type_docs {
+    () => {
+        r#"
+<div class="warning">
+
+**Experimental.** This type is part of an experimental wire-protocol surface
+and may change or be removed in future SDK or CLI releases.
+
+</div>"#
+    };
+}
+
 #[cfg(feature = "in-process")]
 #[doc(hidden)]
 pub use ffi::{InProcessPermissionUpdate, InProcessSessionHost};
@@ -3723,16 +3736,6 @@ impl Client {
     /// `rpc()` when you want a method without a hand-written wrapper.
     pub fn rpc(&self) -> crate::generated::rpc::ClientRpc<'_> {
         crate::generated::rpc::ClientRpc { client: self }
-    }
-
-    /// Send a JSON-RPC request and wait for the response.
-    #[allow(dead_code, reason = "convenience for future internal use")]
-    pub(crate) async fn send_request(
-        &self,
-        method: &str,
-        params: Option<serde_json::Value>,
-    ) -> Result<JsonRpcResponse> {
-        self.inner.rpc.send_request(method, params).await
     }
 
     /// Send a JSON-RPC request, check for errors, and return the result value.

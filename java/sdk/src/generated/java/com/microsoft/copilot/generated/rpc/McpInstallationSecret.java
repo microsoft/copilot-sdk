@@ -77,9 +77,7 @@ public record McpInstallationSecret(
          * @since 2.0.0
          */
         public McpInstallationSecret build() {
-            if (placeholder == null) throw new IllegalStateException("Missing required property: placeholder");
-            if (value == null) throw new IllegalStateException("Missing required property: value");
-            return new McpInstallationSecret(placeholder, value);
+            return new McpInstallationSecret(WireJson.required(placeholder, "placeholder"), WireJson.required(value, "value"));
         }
     }
 }

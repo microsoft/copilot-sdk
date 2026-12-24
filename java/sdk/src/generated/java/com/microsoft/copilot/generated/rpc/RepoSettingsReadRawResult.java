@@ -80,9 +80,7 @@ record RepoSettingsReadRawResult(
          * @since 2.0.0
          */
         public RepoSettingsReadRawResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: config");
-            if (invalid == null) throw new IllegalStateException("Missing required property: invalid");
-            return new RepoSettingsReadRawResult(config, invalid);
+            return new RepoSettingsReadRawResult(WireJson.required(config, "config", $presence0), WireJson.required(invalid, "invalid"));
         }
     }
 }

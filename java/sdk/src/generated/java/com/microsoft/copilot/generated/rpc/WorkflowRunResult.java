@@ -181,12 +181,10 @@ public record WorkflowRunResult(
          * @since 2.0.0
          */
         public WorkflowRunResult build() {
-            if (runId == null) throw new IllegalStateException("Missing required property: runId");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && result == null) $explicitNulls.add("result");
             if ($presence7 && snapshot == null) $explicitNulls.add("snapshot");
-            return new WorkflowRunResult(runId, attempt, status, result, error, failure, reason, snapshot, pauseInfo, $explicitNulls);
+            return new WorkflowRunResult(WireJson.required(runId, "runId"), attempt, WireJson.required(status, "status"), result, error, failure, reason, snapshot, pauseInfo, $explicitNulls);
         }
     }
 

@@ -87,10 +87,9 @@ record SandboxGetLearningModeStartParams(
          * @since 2.0.0
          */
         public SandboxGetLearningModeStartParams build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: config");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && managedSandbox == null) $explicitNulls.add("managedSandbox");
-            return new SandboxGetLearningModeStartParams(config, managedSandbox, $explicitNulls);
+            return new SandboxGetLearningModeStartParams(WireJson.required(config, "config", $presence0), managedSandbox, $explicitNulls);
         }
     }
 

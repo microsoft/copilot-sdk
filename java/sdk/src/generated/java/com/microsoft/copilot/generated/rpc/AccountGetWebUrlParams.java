@@ -80,8 +80,7 @@ record AccountGetWebUrlParams(
          * @since 2.0.0
          */
         public AccountGetWebUrlParams build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            return new AccountGetWebUrlParams(path, identity);
+            return new AccountGetWebUrlParams(WireJson.required(path, "path"), identity);
         }
     }
 }

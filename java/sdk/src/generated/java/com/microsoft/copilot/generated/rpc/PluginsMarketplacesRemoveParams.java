@@ -80,8 +80,7 @@ public record PluginsMarketplacesRemoveParams(
          * @since 2.0.0
          */
         public PluginsMarketplacesRemoveParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new PluginsMarketplacesRemoveParams(name, force);
+            return new PluginsMarketplacesRemoveParams(WireJson.required(name, "name"), force);
         }
     }
 }

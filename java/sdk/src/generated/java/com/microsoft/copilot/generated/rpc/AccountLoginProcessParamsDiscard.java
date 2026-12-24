@@ -68,9 +68,8 @@ final class AccountLoginProcessParamsDiscard extends AccountLoginProcessParams {
          * @since 2.0.0
          */
         public AccountLoginProcessParamsDiscard build() {
-            if (ownerId == null) throw new IllegalStateException("Missing required property: ownerId");
             AccountLoginProcessParamsDiscard instance = new AccountLoginProcessParamsDiscard();
-            instance.setOwnerId(ownerId);
+            instance.setOwnerId(WireJson.required(ownerId, "ownerId"));
             return instance;
         }
     }

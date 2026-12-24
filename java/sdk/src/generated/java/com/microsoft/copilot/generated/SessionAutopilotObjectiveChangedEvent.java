@@ -104,8 +104,7 @@ public final class SessionAutopilotObjectiveChangedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionAutopilotObjectiveChangedEventData build() {
-                if (operation == null) throw new IllegalStateException("Missing required property: operation");
-                return new SessionAutopilotObjectiveChangedEventData(operation, id, status);
+                return new SessionAutopilotObjectiveChangedEventData(WireJson.required(operation, "operation"), id, status);
             }
         }
     }

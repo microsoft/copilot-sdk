@@ -105,8 +105,7 @@ public record MetadataSnapshotRemoteMetadata(
          * @since 2.0.0
          */
         public MetadataSnapshotRemoteMetadata build() {
-            if (repository == null) throw new IllegalStateException("Missing required property: repository");
-            return new MetadataSnapshotRemoteMetadata(resourceId, repository, pullRequestNumber, taskType);
+            return new MetadataSnapshotRemoteMetadata(resourceId, WireJson.required(repository, "repository"), pullRequestNumber, taskType);
         }
     }
 }

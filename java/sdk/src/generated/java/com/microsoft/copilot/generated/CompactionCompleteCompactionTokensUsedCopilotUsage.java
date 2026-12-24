@@ -92,8 +92,7 @@ public record CompactionCompleteCompactionTokensUsedCopilotUsage(
          * @since 2.0.0
          */
         public CompactionCompleteCompactionTokensUsedCopilotUsage build() {
-            if (totalNanoAiu == null) throw new IllegalStateException("Missing required property: totalNanoAiu");
-            return new CompactionCompleteCompactionTokensUsedCopilotUsage(model, tokenDetails, totalNanoAiu);
+            return new CompactionCompleteCompactionTokensUsedCopilotUsage(model, tokenDetails, WireJson.required(totalNanoAiu, "totalNanoAiu"));
         }
     }
 }

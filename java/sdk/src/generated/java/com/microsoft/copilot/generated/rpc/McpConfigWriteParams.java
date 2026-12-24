@@ -94,8 +94,7 @@ record McpConfigWriteParams(
          * @since 2.0.0
          */
         public McpConfigWriteParams build() {
-            if (configJson == null) throw new IllegalStateException("Missing required property: configJson");
-            return new McpConfigWriteParams(configDir, subDir, configJson);
+            return new McpConfigWriteParams(configDir, subDir, WireJson.required(configJson, "configJson"));
         }
     }
 }

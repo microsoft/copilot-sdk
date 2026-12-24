@@ -68,9 +68,8 @@ final class RemoteHostCommandBindUserRequestedShell extends RemoteHostCommand {
          * @since 2.0.0
          */
         public RemoteHostCommandBindUserRequestedShell build() {
-            if (nativeSessionId == null) throw new IllegalStateException("Missing required property: nativeSessionId");
             RemoteHostCommandBindUserRequestedShell instance = new RemoteHostCommandBindUserRequestedShell();
-            instance.setNativeSessionId(nativeSessionId);
+            instance.setNativeSessionId(WireJson.required(nativeSessionId, "nativeSessionId"));
             return instance;
         }
     }

@@ -137,9 +137,7 @@ public record PluginsInstallResult(
          * @since 2.0.0
          */
         public PluginsInstallResult build() {
-            if (plugin == null) throw new IllegalStateException("Missing required property: plugin");
-            if (skillsInstalled == null) throw new IllegalStateException("Missing required property: skillsInstalled");
-            return new PluginsInstallResult(plugin, skillsInstalled, stagingMode, postInstallMessage, deprecationWarning, warnings);
+            return new PluginsInstallResult(WireJson.required(plugin, "plugin"), WireJson.required(skillsInstalled, "skillsInstalled"), stagingMode, postInstallMessage, deprecationWarning, warnings);
         }
     }
 }

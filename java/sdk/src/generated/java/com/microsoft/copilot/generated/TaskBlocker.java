@@ -115,11 +115,8 @@ public record TaskBlocker(
          * @since 2.0.0
          */
         public TaskBlocker build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            if (resumable == null) throw new IllegalStateException("Missing required property: resumable");
-            if (permissionRecovery == null) throw new IllegalStateException("Missing required property: permissionRecovery");
-            return new TaskBlocker(kind, reason, resumable, permissionRecovery);
+            return new TaskBlocker(WireJson.required(kind, "kind"), WireJson.required(reason, "reason"), WireJson.required(resumable, "resumable"),
+                    WireJson.required(permissionRecovery, "permissionRecovery"));
         }
     }
 }

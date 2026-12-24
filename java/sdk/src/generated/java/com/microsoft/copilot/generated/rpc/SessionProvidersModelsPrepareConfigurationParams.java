@@ -99,9 +99,7 @@ public record SessionProvidersModelsPrepareConfigurationParams(
          * @since 2.0.0
          */
         public SessionProvidersModelsPrepareConfigurationParams build() {
-            if (instance == null) throw new IllegalStateException("Missing required property: instance");
-            if (model == null) throw new IllegalStateException("Missing required property: model");
-            return new SessionProvidersModelsPrepareConfigurationParams(sessionId, instance, model);
+            return new SessionProvidersModelsPrepareConfigurationParams(sessionId, WireJson.required(instance, "instance"), WireJson.required(model, "model"));
         }
     }
 }

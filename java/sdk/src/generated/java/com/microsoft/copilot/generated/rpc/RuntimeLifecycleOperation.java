@@ -175,14 +175,8 @@ record RuntimeLifecycleOperation(
          * @since 2.0.0
          */
         public RuntimeLifecycleOperation build() {
-            if (operationId == null) throw new IllegalStateException("Missing required property: operationId");
-            if (operationRevision == null) throw new IllegalStateException("Missing required property: operationRevision");
-            if (trigger == null) throw new IllegalStateException("Missing required property: trigger");
-            if (phase == null) throw new IllegalStateException("Missing required property: phase");
-            if (step == null) throw new IllegalStateException("Missing required property: step");
-            if (timing == null) throw new IllegalStateException("Missing required property: timing");
-            if (blockers == null) throw new IllegalStateException("Missing required property: blockers");
-            return new RuntimeLifecycleOperation(operationId, operationRevision, trigger, phase, step, disposition, timing, blockers);
+            return new RuntimeLifecycleOperation(WireJson.required(operationId, "operationId"), WireJson.required(operationRevision, "operationRevision"), WireJson.required(trigger, "trigger"),
+                    WireJson.required(phase, "phase"), WireJson.required(step, "step"), disposition, WireJson.required(timing, "timing"), WireJson.required(blockers, "blockers"));
         }
     }
 }

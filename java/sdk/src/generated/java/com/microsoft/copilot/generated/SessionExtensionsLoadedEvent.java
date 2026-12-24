@@ -77,8 +77,7 @@ public final class SessionExtensionsLoadedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionExtensionsLoadedEventData build() {
-                if (extensions == null) throw new IllegalStateException("Missing required property: extensions");
-                return new SessionExtensionsLoadedEventData(extensions);
+                return new SessionExtensionsLoadedEventData(WireJson.required(extensions, "extensions"));
             }
         }
     }

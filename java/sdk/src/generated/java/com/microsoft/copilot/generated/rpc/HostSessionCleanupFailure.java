@@ -115,11 +115,8 @@ record HostSessionCleanupFailure(
          * @since 2.0.0
          */
         public HostSessionCleanupFailure build() {
-            if (nativeSessionId == null) throw new IllegalStateException("Missing required property: nativeSessionId");
-            if (registrationToken == null) throw new IllegalStateException("Missing required property: registrationToken");
-            if (generation == null) throw new IllegalStateException("Missing required property: generation");
-            if (failure == null) throw new IllegalStateException("Missing required property: failure");
-            return new HostSessionCleanupFailure(nativeSessionId, registrationToken, generation, failure);
+            return new HostSessionCleanupFailure(WireJson.required(nativeSessionId, "nativeSessionId"), WireJson.required(registrationToken, "registrationToken"),
+                    WireJson.required(generation, "generation"), WireJson.required(failure, "failure"));
         }
     }
 }

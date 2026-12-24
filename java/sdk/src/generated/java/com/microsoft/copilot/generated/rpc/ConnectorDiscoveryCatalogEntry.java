@@ -190,10 +190,8 @@ public record ConnectorDiscoveryCatalogEntry(
          * @since 2.0.0
          */
         public ConnectorDiscoveryCatalogEntry build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (displayName == null) throw new IllegalStateException("Missing required property: displayName");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new ConnectorDiscoveryCatalogEntry(name, displayName, description, logo, tier, releaseTag, documentation, endpoints, status);
+            return new ConnectorDiscoveryCatalogEntry(WireJson.required(name, "name"), WireJson.required(displayName, "displayName"), description, logo, tier, releaseTag, documentation, endpoints,
+                    WireJson.required(status, "status"));
         }
     }
 }

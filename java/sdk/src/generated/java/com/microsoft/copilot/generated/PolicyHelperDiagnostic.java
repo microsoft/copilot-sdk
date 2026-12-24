@@ -119,9 +119,7 @@ public record PolicyHelperDiagnostic(
          * @since 2.0.0
          */
         public PolicyHelperDiagnostic build() {
-            if (code == null) throw new IllegalStateException("Missing required property: code");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new PolicyHelperDiagnostic(code, message, remediation, severity, helpLink);
+            return new PolicyHelperDiagnostic(WireJson.required(code, "code"), WireJson.required(message, "message"), remediation, severity, helpLink);
         }
     }
 }

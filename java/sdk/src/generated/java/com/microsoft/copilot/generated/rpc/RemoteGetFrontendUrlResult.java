@@ -73,8 +73,7 @@ public record RemoteGetFrontendUrlResult(
          * @since 2.0.0
          */
         public RemoteGetFrontendUrlResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: frontendUrl");
-            return new RemoteGetFrontendUrlResult(frontendUrl);
+            return new RemoteGetFrontendUrlResult(WireJson.required(frontendUrl, "frontendUrl", $presence0));
         }
     }
 }

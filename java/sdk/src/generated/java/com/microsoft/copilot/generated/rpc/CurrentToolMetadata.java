@@ -163,9 +163,8 @@ public record CurrentToolMetadata(
          * @since 2.0.0
          */
         public CurrentToolMetadata build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            return new CurrentToolMetadata(name, namespacedName, mcpServerName, mcpToolName, description, inputSchema, deferLoading, mcpServerDisplayName);
+            return new CurrentToolMetadata(WireJson.required(name, "name"), namespacedName, mcpServerName, mcpToolName, WireJson.required(description, "description"), inputSchema, deferLoading,
+                    mcpServerDisplayName);
         }
     }
 }

@@ -77,9 +77,7 @@ record HostPolicyPreCheckResult(
          * @since 2.0.0
          */
         public HostPolicyPreCheckResult build() {
-            if (decision == null) throw new IllegalStateException("Missing required property: decision");
-            if (policyRevision == null) throw new IllegalStateException("Missing required property: policyRevision");
-            return new HostPolicyPreCheckResult(decision, policyRevision);
+            return new HostPolicyPreCheckResult(WireJson.required(decision, "decision"), WireJson.required(policyRevision, "policyRevision"));
         }
     }
 }

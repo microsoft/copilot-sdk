@@ -92,9 +92,7 @@ public record McpOauthHttpResponse(
          * @since 2.0.0
          */
         public McpOauthHttpResponse build() {
-            if (statusCode == null) throw new IllegalStateException("Missing required property: statusCode");
-            if (headers == null) throw new IllegalStateException("Missing required property: headers");
-            return new McpOauthHttpResponse(statusCode, headers, body);
+            return new McpOauthHttpResponse(WireJson.required(statusCode, "statusCode"), WireJson.required(headers, "headers"), body);
         }
     }
 }

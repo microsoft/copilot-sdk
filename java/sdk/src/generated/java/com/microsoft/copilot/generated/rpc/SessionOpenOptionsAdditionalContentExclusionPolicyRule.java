@@ -106,9 +106,7 @@ public record SessionOpenOptionsAdditionalContentExclusionPolicyRule(
          * @since 2.0.0
          */
         public SessionOpenOptionsAdditionalContentExclusionPolicyRule build() {
-            if (paths == null) throw new IllegalStateException("Missing required property: paths");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            return new SessionOpenOptionsAdditionalContentExclusionPolicyRule(paths, ifAnyMatch, ifNoneMatch, source);
+            return new SessionOpenOptionsAdditionalContentExclusionPolicyRule(WireJson.required(paths, "paths"), ifAnyMatch, ifNoneMatch, WireJson.required(source, "source"));
         }
     }
 }

@@ -80,8 +80,7 @@ public record PluginsInstallParams(
          * @since 2.0.0
          */
         public PluginsInstallParams build() {
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            return new PluginsInstallParams(source, workingDirectory);
+            return new PluginsInstallParams(WireJson.required(source, "source"), workingDirectory);
         }
     }
 }

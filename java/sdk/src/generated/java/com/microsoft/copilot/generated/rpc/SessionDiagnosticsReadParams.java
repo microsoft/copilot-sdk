@@ -130,8 +130,7 @@ public record SessionDiagnosticsReadParams(
          * @since 2.0.0
          */
         public SessionDiagnosticsReadParams build() {
-            if (sources == null) throw new IllegalStateException("Missing required property: sources");
-            return new SessionDiagnosticsReadParams(sessionId, sources, cursor, max, waitMs);
+            return new SessionDiagnosticsReadParams(sessionId, WireJson.required(sources, "sources"), cursor, max, waitMs);
         }
     }
 }

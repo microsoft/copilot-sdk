@@ -124,10 +124,7 @@ public record SessionFsSqliteQueryResult(
          * @since 2.0.0
          */
         public SessionFsSqliteQueryResult build() {
-            if (rows == null) throw new IllegalStateException("Missing required property: rows");
-            if (columns == null) throw new IllegalStateException("Missing required property: columns");
-            if (rowsAffected == null) throw new IllegalStateException("Missing required property: rowsAffected");
-            return new SessionFsSqliteQueryResult(rows, columns, rowsAffected, lastInsertRowid, error);
+            return new SessionFsSqliteQueryResult(WireJson.required(rows, "rows"), WireJson.required(columns, "columns"), WireJson.required(rowsAffected, "rowsAffected"), lastInsertRowid, error);
         }
     }
 }

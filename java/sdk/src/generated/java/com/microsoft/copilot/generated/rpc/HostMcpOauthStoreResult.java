@@ -104,10 +104,9 @@ record HostMcpOauthStoreResult(
          * @since 2.0.0
          */
         public HostMcpOauthStoreResult build() {
-            if (ok == null) throw new IllegalStateException("Missing required property: ok");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && value == null) $explicitNulls.add("value");
-            return new HostMcpOauthStoreResult(ok, value, error, $explicitNulls);
+            return new HostMcpOauthStoreResult(WireJson.required(ok, "ok"), value, error, $explicitNulls);
         }
     }
 

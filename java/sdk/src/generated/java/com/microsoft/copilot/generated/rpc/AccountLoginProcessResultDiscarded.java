@@ -68,9 +68,8 @@ final class AccountLoginProcessResultDiscarded extends AccountLoginProcessResult
          * @since 2.0.0
          */
         public AccountLoginProcessResultDiscarded build() {
-            if (removed == null) throw new IllegalStateException("Missing required property: removed");
             AccountLoginProcessResultDiscarded instance = new AccountLoginProcessResultDiscarded();
-            instance.setRemoved(removed);
+            instance.setRemoved(WireJson.required(removed, "removed"));
             return instance;
         }
     }

@@ -81,9 +81,7 @@ public record SessionMcpOauthPrepareLoginResult(
          * @since 2.0.0
          */
         public SessionMcpOauthPrepareLoginResult build() {
-            if (loginId == null) throw new IllegalStateException("Missing required property: loginId");
-            if (expiresAt == null) throw new IllegalStateException("Missing required property: expiresAt");
-            return new SessionMcpOauthPrepareLoginResult(loginId, expiresAt);
+            return new SessionMcpOauthPrepareLoginResult(WireJson.required(loginId, "loginId"), WireJson.required(expiresAt, "expiresAt"));
         }
     }
 }

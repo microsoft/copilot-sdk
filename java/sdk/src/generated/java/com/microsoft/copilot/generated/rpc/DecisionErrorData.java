@@ -116,8 +116,7 @@ public record DecisionErrorData(
          * @since 2.0.0
          */
         public DecisionErrorData build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            return new DecisionErrorData(kind, violations, statusCode, retryAfterMs);
+            return new DecisionErrorData(WireJson.required(kind, "kind"), violations, statusCode, retryAfterMs);
         }
     }
 }

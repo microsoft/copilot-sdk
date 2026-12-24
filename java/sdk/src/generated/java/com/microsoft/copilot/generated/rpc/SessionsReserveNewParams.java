@@ -66,8 +66,7 @@ record SessionsReserveNewParams(
          * @since 2.0.0
          */
         public SessionsReserveNewParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new SessionsReserveNewParams(sessionId);
+            return new SessionsReserveNewParams(WireJson.required(sessionId, "sessionId"));
         }
     }
 }

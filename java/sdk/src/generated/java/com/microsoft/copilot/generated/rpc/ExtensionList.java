@@ -92,8 +92,7 @@ public record ExtensionList(
          * @since 2.0.0
          */
         public ExtensionList build() {
-            if (extensions == null) throw new IllegalStateException("Missing required property: extensions");
-            return new ExtensionList(extensions, configured, explicitOptOut);
+            return new ExtensionList(WireJson.required(extensions, "extensions"), configured, explicitOptOut);
         }
     }
 }

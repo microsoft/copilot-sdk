@@ -87,11 +87,9 @@ public final class McpPlanInstallPlanned extends McpPlanInstallResult {
          * @since 2.0.0
          */
         public McpPlanInstallPlanned build() {
-            if (plan == null) throw new IllegalStateException("Missing required property: plan");
-            if (negotiated == null) throw new IllegalStateException("Missing required property: negotiated");
             McpPlanInstallPlanned instance = new McpPlanInstallPlanned();
-            instance.setPlan(plan);
-            instance.setNegotiated(negotiated);
+            instance.setPlan(WireJson.required(plan, "plan"));
+            instance.setNegotiated(WireJson.required(negotiated, "negotiated"));
             return instance;
         }
     }

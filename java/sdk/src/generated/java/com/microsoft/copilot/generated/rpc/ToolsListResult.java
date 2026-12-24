@@ -67,8 +67,7 @@ public record ToolsListResult(
          * @since 2.0.0
          */
         public ToolsListResult build() {
-            if (tools == null) throw new IllegalStateException("Missing required property: tools");
-            return new ToolsListResult(tools);
+            return new ToolsListResult(WireJson.required(tools, "tools"));
         }
     }
 }

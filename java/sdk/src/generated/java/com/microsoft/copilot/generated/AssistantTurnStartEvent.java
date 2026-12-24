@@ -146,8 +146,7 @@ public final class AssistantTurnStartEvent extends SessionEvent {
              * @since 2.0.0
              */
             public AssistantTurnStartEventData build() {
-                if (turnId == null) throw new IllegalStateException("Missing required property: turnId");
-                return new AssistantTurnStartEventData(toolTurnBudget, turnId, model, interactionId, parentToolCallId, agentMode);
+                return new AssistantTurnStartEventData(toolTurnBudget, WireJson.required(turnId, "turnId"), model, interactionId, parentToolCallId, agentMode);
             }
         }
     }

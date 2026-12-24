@@ -80,9 +80,7 @@ record GitReadHeadFileParams(
          * @since 2.0.0
          */
         public GitReadHeadFileParams build() {
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            return new GitReadHeadFileParams(cwd, path);
+            return new GitReadHeadFileParams(WireJson.required(cwd, "cwd"), WireJson.required(path, "path"));
         }
     }
 }

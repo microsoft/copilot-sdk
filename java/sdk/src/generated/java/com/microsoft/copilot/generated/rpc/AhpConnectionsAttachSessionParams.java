@@ -122,12 +122,8 @@ record AhpConnectionsAttachSessionParams(
          * @since 2.0.0
          */
         public AhpConnectionsAttachSessionParams build() {
-            if (connectionId == null) throw new IllegalStateException("Missing required property: connectionId");
-            if (sessionUri == null) throw new IllegalStateException("Missing required property: sessionUri");
-            if (optionsJson == null) throw new IllegalStateException("Missing required property: optionsJson");
-            if (processWorkingDirectory == null) throw new IllegalStateException("Missing required property: processWorkingDirectory");
-            if (featureFlagServiceJson == null) throw new IllegalStateException("Missing required property: featureFlagServiceJson");
-            return new AhpConnectionsAttachSessionParams(connectionId, sessionUri, optionsJson, processWorkingDirectory, featureFlagServiceJson);
+            return new AhpConnectionsAttachSessionParams(WireJson.required(connectionId, "connectionId"), WireJson.required(sessionUri, "sessionUri"), WireJson.required(optionsJson, "optionsJson"),
+                    WireJson.required(processWorkingDirectory, "processWorkingDirectory"), WireJson.required(featureFlagServiceJson, "featureFlagServiceJson"));
         }
     }
 }

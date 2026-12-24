@@ -67,8 +67,7 @@ public record SessionWorkspacesListCheckpointsResult(
          * @since 2.0.0
          */
         public SessionWorkspacesListCheckpointsResult build() {
-            if (checkpoints == null) throw new IllegalStateException("Missing required property: checkpoints");
-            return new SessionWorkspacesListCheckpointsResult(checkpoints);
+            return new SessionWorkspacesListCheckpointsResult(WireJson.required(checkpoints, "checkpoints"));
         }
     }
 }

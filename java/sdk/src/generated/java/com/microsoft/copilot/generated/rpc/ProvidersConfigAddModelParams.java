@@ -99,9 +99,7 @@ public record ProvidersConfigAddModelParams(
          * @since 2.0.0
          */
         public ProvidersConfigAddModelParams build() {
-            if (provider == null) throw new IllegalStateException("Missing required property: provider");
-            if (model == null) throw new IllegalStateException("Missing required property: model");
-            return new ProvidersConfigAddModelParams(provider, model, credential);
+            return new ProvidersConfigAddModelParams(WireJson.required(provider, "provider"), WireJson.required(model, "model"), credential);
         }
     }
 }

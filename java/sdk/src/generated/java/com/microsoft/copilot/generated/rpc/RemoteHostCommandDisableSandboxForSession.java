@@ -87,9 +87,8 @@ final class RemoteHostCommandDisableSandboxForSession extends RemoteHostCommand 
          * @since 2.0.0
          */
         public RemoteHostCommandDisableSandboxForSession build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
             RemoteHostCommandDisableSandboxForSession instance = new RemoteHostCommandDisableSandboxForSession();
-            instance.setRequestId(requestId);
+            instance.setRequestId(WireJson.required(requestId, "requestId"));
             instance.setDecisionContext(decisionContext);
             return instance;
         }

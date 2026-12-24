@@ -63,8 +63,7 @@ record SessionSettingsEvaluatePredicateResult(
          * @since 2.0.0
          */
         public SessionSettingsEvaluatePredicateResult build() {
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            return new SessionSettingsEvaluatePredicateResult(enabled);
+            return new SessionSettingsEvaluatePredicateResult(WireJson.required(enabled, "enabled"));
         }
     }
 }

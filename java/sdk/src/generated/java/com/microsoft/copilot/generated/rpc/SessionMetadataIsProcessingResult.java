@@ -66,8 +66,7 @@ public record SessionMetadataIsProcessingResult(
          * @since 2.0.0
          */
         public SessionMetadataIsProcessingResult build() {
-            if (processing == null) throw new IllegalStateException("Missing required property: processing");
-            return new SessionMetadataIsProcessingResult(processing);
+            return new SessionMetadataIsProcessingResult(WireJson.required(processing, "processing"));
         }
     }
 }

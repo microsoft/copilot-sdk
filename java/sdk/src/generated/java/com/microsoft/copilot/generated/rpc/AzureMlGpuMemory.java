@@ -115,11 +115,8 @@ public record AzureMlGpuMemory(
          * @since 2.0.0
          */
         public AzureMlGpuMemory build() {
-            if (totalBytes == null) throw new IllegalStateException("Missing required property: totalBytes");
-            if (dedicatedBytes == null) throw new IllegalStateException("Missing required property: dedicatedBytes");
-            if (sharedBytes == null) throw new IllegalStateException("Missing required property: sharedBytes");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            return new AzureMlGpuMemory(totalBytes, dedicatedBytes, sharedBytes, description);
+            return new AzureMlGpuMemory(WireJson.required(totalBytes, "totalBytes"), WireJson.required(dedicatedBytes, "dedicatedBytes"), WireJson.required(sharedBytes, "sharedBytes"),
+                    WireJson.required(description, "description"));
         }
     }
 }

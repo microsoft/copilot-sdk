@@ -66,8 +66,7 @@ public record SessionEventLogRegisterInterestResult(
          * @since 2.0.0
          */
         public SessionEventLogRegisterInterestResult build() {
-            if (handle == null) throw new IllegalStateException("Missing required property: handle");
-            return new SessionEventLogRegisterInterestResult(handle);
+            return new SessionEventLogRegisterInterestResult(WireJson.required(handle, "handle"));
         }
     }
 }

@@ -84,8 +84,7 @@ public record SessionAgentSelectParams(
          * @since 2.0.0
          */
         public SessionAgentSelectParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new SessionAgentSelectParams(sessionId, name);
+            return new SessionAgentSelectParams(sessionId, WireJson.required(name, "name"));
         }
     }
 }

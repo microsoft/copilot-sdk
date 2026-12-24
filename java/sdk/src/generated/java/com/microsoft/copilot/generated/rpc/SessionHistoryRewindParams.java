@@ -99,9 +99,7 @@ public record SessionHistoryRewindParams(
          * @since 2.0.0
          */
         public SessionHistoryRewindParams build() {
-            if (eventId == null) throw new IllegalStateException("Missing required property: eventId");
-            if (mode == null) throw new IllegalStateException("Missing required property: mode");
-            return new SessionHistoryRewindParams(sessionId, eventId, mode);
+            return new SessionHistoryRewindParams(sessionId, WireJson.required(eventId, "eventId"), WireJson.required(mode, "mode"));
         }
     }
 }

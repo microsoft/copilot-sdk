@@ -163,17 +163,12 @@ final class RemoteHostCommandCompleteUserInput extends RemoteHostCommand {
          * @since 2.0.0
          */
         public RemoteHostCommandCompleteUserInput build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (isText == null) throw new IllegalStateException("Missing required property: isText");
-            if (answer == null) throw new IllegalStateException("Missing required property: answer");
-            if (wasFreeform == null) throw new IllegalStateException("Missing required property: wasFreeform");
-            if (dismissed == null) throw new IllegalStateException("Missing required property: dismissed");
             RemoteHostCommandCompleteUserInput instance = new RemoteHostCommandCompleteUserInput();
-            instance.setRequestId(requestId);
-            instance.setIsText(isText);
-            instance.setAnswer(answer);
-            instance.setWasFreeform(wasFreeform);
-            instance.setDismissed(dismissed);
+            instance.setRequestId(WireJson.required(requestId, "requestId"));
+            instance.setIsText(WireJson.required(isText, "isText"));
+            instance.setAnswer(WireJson.required(answer, "answer"));
+            instance.setWasFreeform(WireJson.required(wasFreeform, "wasFreeform"));
+            instance.setDismissed(WireJson.required(dismissed, "dismissed"));
             instance.setQuestionId(questionId);
             return instance;
         }

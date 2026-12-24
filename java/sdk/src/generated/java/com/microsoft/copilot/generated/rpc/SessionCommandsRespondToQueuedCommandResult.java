@@ -66,8 +66,7 @@ public record SessionCommandsRespondToQueuedCommandResult(
          * @since 2.0.0
          */
         public SessionCommandsRespondToQueuedCommandResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new SessionCommandsRespondToQueuedCommandResult(success);
+            return new SessionCommandsRespondToQueuedCommandResult(WireJson.required(success, "success"));
         }
     }
 }

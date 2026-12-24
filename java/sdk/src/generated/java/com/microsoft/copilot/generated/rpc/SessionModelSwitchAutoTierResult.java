@@ -167,12 +167,12 @@ public record SessionModelSwitchAutoTierResult(
          * @since 2.0.0
          */
         public SessionModelSwitchAutoTierResult build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && pendingAutoTier == null) $explicitNulls.add("pendingAutoTier");
             if ($presence5 && activatingAutoTier == null) $explicitNulls.add("activatingAutoTier");
             if ($presence6 && supersededAutoTier == null) $explicitNulls.add("supersededAutoTier");
-            return new SessionModelSwitchAutoTierResult(status, effectiveAutoTier, effectiveFusionTier, pendingAutoTier, pendingFusionTier, activatingAutoTier, supersededAutoTier, $explicitNulls);
+            return new SessionModelSwitchAutoTierResult(WireJson.required(status, "status"), effectiveAutoTier, effectiveFusionTier, pendingAutoTier, pendingFusionTier, activatingAutoTier,
+                    supersededAutoTier, $explicitNulls);
         }
     }
 

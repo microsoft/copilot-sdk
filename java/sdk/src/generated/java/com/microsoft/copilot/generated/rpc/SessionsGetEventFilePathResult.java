@@ -63,8 +63,7 @@ record SessionsGetEventFilePathResult(
          * @since 2.0.0
          */
         public SessionsGetEventFilePathResult build() {
-            if (filePath == null) throw new IllegalStateException("Missing required property: filePath");
-            return new SessionsGetEventFilePathResult(filePath);
+            return new SessionsGetEventFilePathResult(WireJson.required(filePath, "filePath"));
         }
     }
 }

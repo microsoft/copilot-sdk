@@ -123,12 +123,8 @@ public record CatalogMaterializationReference(
          * @since 2.0.0
          */
         public CatalogMaterializationReference build() {
-            if (resourceId == null) throw new IllegalStateException("Missing required property: resourceId");
-            if (revisionId == null) throw new IllegalStateException("Missing required property: revisionId");
-            if (schemaVersion == null) throw new IllegalStateException("Missing required property: schemaVersion");
-            if (descriptorDigest == null) throw new IllegalStateException("Missing required property: descriptorDigest");
-            if (bundleDigest == null) throw new IllegalStateException("Missing required property: bundleDigest");
-            return new CatalogMaterializationReference(resourceId, revisionId, schemaVersion, descriptorDigest, bundleDigest);
+            return new CatalogMaterializationReference(WireJson.required(resourceId, "resourceId"), WireJson.required(revisionId, "revisionId"), WireJson.required(schemaVersion, "schemaVersion"),
+                    WireJson.required(descriptorDigest, "descriptorDigest"), WireJson.required(bundleDigest, "bundleDigest"));
         }
     }
 }

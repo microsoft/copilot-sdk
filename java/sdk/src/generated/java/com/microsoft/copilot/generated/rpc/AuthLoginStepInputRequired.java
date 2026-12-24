@@ -75,9 +75,8 @@ final class AuthLoginStepInputRequired extends AuthLoginStep {
          * @since 2.0.0
          */
         public AuthLoginStepInputRequired build() {
-            if (prompt == null) throw new IllegalStateException("Missing required property: prompt");
             AuthLoginStepInputRequired instance = new AuthLoginStepInputRequired();
-            instance.setPrompt(prompt);
+            instance.setPrompt(WireJson.required(prompt, "prompt"));
             return instance;
         }
     }

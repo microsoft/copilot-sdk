@@ -91,10 +91,7 @@ public record WorkspacesCheckpoints(
          * @since 2.0.0
          */
         public WorkspacesCheckpoints build() {
-            if (number == null) throw new IllegalStateException("Missing required property: number");
-            if (title == null) throw new IllegalStateException("Missing required property: title");
-            if (filename == null) throw new IllegalStateException("Missing required property: filename");
-            return new WorkspacesCheckpoints(number, title, filename);
+            return new WorkspacesCheckpoints(WireJson.required(number, "number"), WireJson.required(title, "title"), WireJson.required(filename, "filename"));
         }
     }
 }

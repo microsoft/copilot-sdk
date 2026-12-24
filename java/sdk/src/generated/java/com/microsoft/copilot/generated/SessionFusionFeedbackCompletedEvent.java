@@ -190,10 +190,8 @@ before the next prompt applied that tier. */
              * @since 2.0.0
              */
             public SessionFusionFeedbackCompletedEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                if (reason == null) throw new IllegalStateException("Missing required property: reason");
-                if (response == null) throw new IllegalStateException("Missing required property: response");
-                return new SessionFusionFeedbackCompletedEventData(requestId, reason, modelChangeEventId, previousAutoTier, autoTier, newModel, resolvedModel, response);
+                return new SessionFusionFeedbackCompletedEventData(WireJson.required(requestId, "requestId"), WireJson.required(reason, "reason"), modelChangeEventId, previousAutoTier, autoTier,
+                        newModel, resolvedModel, WireJson.required(response, "response"));
             }
         }
     }

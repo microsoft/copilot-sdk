@@ -90,8 +90,7 @@ public final class SessionContextClearedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionContextClearedEventData build() {
-                if (messagesCleared == null) throw new IllegalStateException("Missing required property: messagesCleared");
-                return new SessionContextClearedEventData(initialMessage, messagesCleared);
+                return new SessionContextClearedEventData(initialMessage, WireJson.required(messagesCleared, "messagesCleared"));
             }
         }
     }

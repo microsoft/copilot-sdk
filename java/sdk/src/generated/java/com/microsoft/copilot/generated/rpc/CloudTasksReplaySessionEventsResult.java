@@ -72,8 +72,7 @@ record CloudTasksReplaySessionEventsResult(
          * @since 2.0.0
          */
         public CloudTasksReplaySessionEventsResult build() {
-            if (events == null) throw new IllegalStateException("Missing required property: events");
-            return new CloudTasksReplaySessionEventsResult(events);
+            return new CloudTasksReplaySessionEventsResult(WireJson.required(events, "events"));
         }
     }
 }

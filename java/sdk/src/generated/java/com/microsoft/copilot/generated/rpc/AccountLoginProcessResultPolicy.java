@@ -88,11 +88,9 @@ final class AccountLoginProcessResultPolicy extends AccountLoginProcessResult {
          * @since 2.0.0
          */
         public AccountLoginProcessResultPolicy build() {
-            if (decision == null) throw new IllegalStateException("Missing required property: decision");
-            if (warnings == null) throw new IllegalStateException("Missing required property: warnings");
             AccountLoginProcessResultPolicy instance = new AccountLoginProcessResultPolicy();
-            instance.setDecision(decision);
-            instance.setWarnings(warnings);
+            instance.setDecision(WireJson.required(decision, "decision"));
+            instance.setWarnings(WireJson.required(warnings, "warnings"));
             return instance;
         }
     }

@@ -92,8 +92,7 @@ public record AssistantUsageCopilotUsage(
          * @since 2.0.0
          */
         public AssistantUsageCopilotUsage build() {
-            if (totalNanoAiu == null) throw new IllegalStateException("Missing required property: totalNanoAiu");
-            return new AssistantUsageCopilotUsage(model, tokenDetails, totalNanoAiu);
+            return new AssistantUsageCopilotUsage(model, tokenDetails, WireJson.required(totalNanoAiu, "totalNanoAiu"));
         }
     }
 }

@@ -66,8 +66,7 @@ record GitRepositoryIdentifierParams(
          * @since 2.0.0
          */
         public GitRepositoryIdentifierParams build() {
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
-            return new GitRepositoryIdentifierParams(cwd);
+            return new GitRepositoryIdentifierParams(WireJson.required(cwd, "cwd"));
         }
     }
 }

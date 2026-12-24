@@ -108,8 +108,7 @@ record SessionsListRemotePageParams(
          * @since 2.0.0
          */
         public SessionsListRemotePageParams build() {
-            if (maxRecords == null) throw new IllegalStateException("Missing required property: maxRecords");
-            return new SessionsListRemotePageParams(continuation, maxRecords, integrationId, selectionId);
+            return new SessionsListRemotePageParams(continuation, WireJson.required(maxRecords, "maxRecords"), integrationId, selectionId);
         }
     }
 }

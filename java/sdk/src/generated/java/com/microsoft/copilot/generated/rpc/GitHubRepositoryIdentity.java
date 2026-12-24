@@ -91,10 +91,7 @@ record GitHubRepositoryIdentity(
          * @since 2.0.0
          */
         public GitHubRepositoryIdentity build() {
-            if (owner == null) throw new IllegalStateException("Missing required property: owner");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (host == null) throw new IllegalStateException("Missing required property: host");
-            return new GitHubRepositoryIdentity(owner, name, host);
+            return new GitHubRepositoryIdentity(WireJson.required(owner, "owner"), WireJson.required(name, "name"), WireJson.required(host, "host"));
         }
     }
 }

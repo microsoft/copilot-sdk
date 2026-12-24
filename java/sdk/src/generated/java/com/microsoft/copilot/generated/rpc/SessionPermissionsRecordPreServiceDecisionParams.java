@@ -150,10 +150,8 @@ record SessionPermissionsRecordPreServiceDecisionParams(
          * @since 2.0.0
          */
         public SessionPermissionsRecordPreServiceDecisionParams build() {
-            if (!$presence1) throw new IllegalStateException("Missing required property: request");
-            if (!$presence2) throw new IllegalStateException("Missing required property: result");
-            if (decidedBy == null) throw new IllegalStateException("Missing required property: decidedBy");
-            return new SessionPermissionsRecordPreServiceDecisionParams(sessionId, request, result, decidedBy, permissionMode, agentMode);
+            return new SessionPermissionsRecordPreServiceDecisionParams(sessionId, WireJson.required(request, "request", $presence1), WireJson.required(result, "result", $presence2),
+                    WireJson.required(decidedBy, "decidedBy"), permissionMode, agentMode);
         }
     }
 }

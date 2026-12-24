@@ -67,8 +67,7 @@ public record SessionsFindByNameResult(
          * @since 2.0.0
          */
         public SessionsFindByNameResult build() {
-            if (matches == null) throw new IllegalStateException("Missing required property: matches");
-            return new SessionsFindByNameResult(matches);
+            return new SessionsFindByNameResult(WireJson.required(matches, "matches"));
         }
     }
 }

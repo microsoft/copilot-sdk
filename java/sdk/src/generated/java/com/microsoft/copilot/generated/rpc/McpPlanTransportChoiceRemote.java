@@ -125,12 +125,8 @@ public record McpPlanTransportChoiceRemote(
          * @since 2.0.0
          */
         public McpPlanTransportChoiceRemote build() {
-            if (choiceId == null) throw new IllegalStateException("Missing required property: choiceId");
-            if (transport == null) throw new IllegalStateException("Missing required property: transport");
-            if (endpoint == null) throw new IllegalStateException("Missing required property: endpoint");
-            if (requiredValues == null) throw new IllegalStateException("Missing required property: requiredValues");
-            if (secretPlaceholders == null) throw new IllegalStateException("Missing required property: secretPlaceholders");
-            return new McpPlanTransportChoiceRemote(choiceId, transport, "remote", endpoint, requiredValues, secretPlaceholders);
+            return new McpPlanTransportChoiceRemote(WireJson.required(choiceId, "choiceId"), WireJson.required(transport, "transport"), "remote", WireJson.required(endpoint, "endpoint"),
+                    WireJson.required(requiredValues, "requiredValues"), WireJson.required(secretPlaceholders, "secretPlaceholders"));
         }
     }
 }

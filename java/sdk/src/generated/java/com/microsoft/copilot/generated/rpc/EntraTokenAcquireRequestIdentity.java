@@ -115,11 +115,9 @@ public final class EntraTokenAcquireRequestIdentity extends EntraTokenAcquireReq
          * @since 2.0.0
          */
         public EntraTokenAcquireRequestIdentity build() {
-            if (clientId == null) throw new IllegalStateException("Missing required property: clientId");
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
             EntraTokenAcquireRequestIdentity instance = new EntraTokenAcquireRequestIdentity();
-            instance.setClientId(clientId);
-            instance.setReason(reason);
+            instance.setClientId(WireJson.required(clientId, "clientId"));
+            instance.setReason(WireJson.required(reason, "reason"));
             instance.setAccountId(accountId);
             return instance;
         }

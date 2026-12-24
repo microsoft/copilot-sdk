@@ -80,9 +80,7 @@ record SkillsResourcesRemoveParams(
          * @since 2.0.0
          */
         public SkillsResourcesRemoveParams build() {
-            if (host == null) throw new IllegalStateException("Missing required property: host");
-            if (target == null) throw new IllegalStateException("Missing required property: target");
-            return new SkillsResourcesRemoveParams(host, target);
+            return new SkillsResourcesRemoveParams(WireJson.required(host, "host"), WireJson.required(target, "target"));
         }
     }
 }

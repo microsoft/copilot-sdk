@@ -280,8 +280,8 @@ public record SandboxConfig(
          * @since 2.0.0
          */
         public SandboxConfig build() {
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            return new SandboxConfig(enabled, userPolicy, addCurrentWorkingDirectory, sandboxMcpServers, computerUseBypass, sandboxLspServers, sandboxExtensions, allowBypass, managedMcpRoutingLocked, managedLspRoutingLocked, managedExtensionsRoutingLocked, auth, credentials, allowDevToolAccess, allowTempStorage);
+            return new SandboxConfig(WireJson.required(enabled, "enabled"), userPolicy, addCurrentWorkingDirectory, sandboxMcpServers, computerUseBypass, sandboxLspServers, sandboxExtensions,
+                    allowBypass, managedMcpRoutingLocked, managedLspRoutingLocked, managedExtensionsRoutingLocked, auth, credentials, allowDevToolAccess, allowTempStorage);
         }
     }
 }

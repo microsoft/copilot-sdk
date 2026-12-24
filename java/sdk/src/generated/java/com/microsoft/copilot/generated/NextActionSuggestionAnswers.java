@@ -86,9 +86,7 @@ public record NextActionSuggestionAnswers(
          * @since 2.0.0
          */
         public NextActionSuggestionAnswers build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (fields == null) throw new IllegalStateException("Missing required property: fields");
-            return new NextActionSuggestionAnswers(requestId, fields);
+            return new NextActionSuggestionAnswers(WireJson.required(requestId, "requestId"), WireJson.required(fields, "fields"));
         }
     }
 }

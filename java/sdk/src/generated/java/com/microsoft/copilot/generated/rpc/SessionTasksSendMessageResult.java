@@ -80,8 +80,7 @@ public record SessionTasksSendMessageResult(
          * @since 2.0.0
          */
         public SessionTasksSendMessageResult build() {
-            if (sent == null) throw new IllegalStateException("Missing required property: sent");
-            return new SessionTasksSendMessageResult(sent, error);
+            return new SessionTasksSendMessageResult(WireJson.required(sent, "sent"), error);
         }
     }
 }

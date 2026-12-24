@@ -68,8 +68,7 @@ public record McpInstallationManagementOutcomeRefused(
          * @since 2.0.0
          */
         public McpInstallationManagementOutcomeRefused build() {
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            return new McpInstallationManagementOutcomeRefused(reason, "refused");
+            return new McpInstallationManagementOutcomeRefused(WireJson.required(reason, "reason"), "refused");
         }
     }
 }

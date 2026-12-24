@@ -120,9 +120,7 @@ record QueueSnapshotResult(
          * @since 2.0.0
          */
         public QueueSnapshotResult build() {
-            if (items == null) throw new IllegalStateException("Missing required property: items");
-            if (steeringMessages == null) throw new IllegalStateException("Missing required property: steeringMessages");
-            return new QueueSnapshotResult(inFlightModelChangeId, items, steeringMessages, itemOrders, steeringMessageOrders);
+            return new QueueSnapshotResult(inFlightModelChangeId, WireJson.required(items, "items"), WireJson.required(steeringMessages, "steeringMessages"), itemOrders, steeringMessageOrders);
         }
     }
 }

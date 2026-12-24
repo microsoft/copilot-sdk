@@ -161,9 +161,7 @@ public final class SessionHandoffEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionHandoffEventData build() {
-                if (handoffTime == null) throw new IllegalStateException("Missing required property: handoffTime");
-                if (sourceType == null) throw new IllegalStateException("Missing required property: sourceType");
-                return new SessionHandoffEventData(handoffTime, sourceType, repository, context, summary, remoteSessionId, host);
+                return new SessionHandoffEventData(WireJson.required(handoffTime, "handoffTime"), WireJson.required(sourceType, "sourceType"), repository, context, summary, remoteSessionId, host);
             }
         }
     }

@@ -115,9 +115,7 @@ public record ConnectorSsoRequirement(
          * @since 2.0.0
          */
         public ConnectorSsoRequirement build() {
-            if (accountId == null) throw new IllegalStateException("Missing required property: accountId");
-            if (recovery == null) throw new IllegalStateException("Missing required property: recovery");
-            return new ConnectorSsoRequirement(accountId, ssoUrl, owner, recovery);
+            return new ConnectorSsoRequirement(WireJson.required(accountId, "accountId"), ssoUrl, owner, WireJson.required(recovery, "recovery"));
         }
     }
 }

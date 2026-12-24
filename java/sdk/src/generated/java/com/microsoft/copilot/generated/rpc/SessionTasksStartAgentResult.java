@@ -66,8 +66,7 @@ public record SessionTasksStartAgentResult(
          * @since 2.0.0
          */
         public SessionTasksStartAgentResult build() {
-            if (agentId == null) throw new IllegalStateException("Missing required property: agentId");
-            return new SessionTasksStartAgentResult(agentId);
+            return new SessionTasksStartAgentResult(WireJson.required(agentId, "agentId"));
         }
     }
 }

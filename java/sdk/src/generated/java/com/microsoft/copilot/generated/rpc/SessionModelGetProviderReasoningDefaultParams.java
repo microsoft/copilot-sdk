@@ -129,9 +129,8 @@ record SessionModelGetProviderReasoningDefaultParams(
          * @since 2.0.0
          */
         public SessionModelGetProviderReasoningDefaultParams build() {
-            if (providerConfigured == null) throw new IllegalStateException("Missing required property: providerConfigured");
-            if (altProvidersEnabled == null) throw new IllegalStateException("Missing required property: altProvidersEnabled");
-            return new SessionModelGetProviderReasoningDefaultParams(sessionId, providerConfigured, altProvidersEnabled, agentModel, modelFamily);
+            return new SessionModelGetProviderReasoningDefaultParams(sessionId, WireJson.required(providerConfigured, "providerConfigured"),
+                    WireJson.required(altProvidersEnabled, "altProvidersEnabled"), agentModel, modelFamily);
         }
     }
 }

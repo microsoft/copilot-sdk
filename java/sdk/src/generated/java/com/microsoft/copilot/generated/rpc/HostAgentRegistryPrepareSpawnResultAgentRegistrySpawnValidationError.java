@@ -110,12 +110,10 @@ public final class HostAgentRegistryPrepareSpawnResultAgentRegistrySpawnValidati
          * @since 2.0.0
          */
         public HostAgentRegistryPrepareSpawnResultAgentRegistrySpawnValidationError build() {
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             HostAgentRegistryPrepareSpawnResultAgentRegistrySpawnValidationError instance = new HostAgentRegistryPrepareSpawnResultAgentRegistrySpawnValidationError();
-            instance.setReason(reason);
+            instance.setReason(WireJson.required(reason, "reason"));
             instance.setField(field);
-            instance.setMessage(message);
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

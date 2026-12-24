@@ -111,11 +111,8 @@ public record IdeFileReference(
          * @since 2.0.0
          */
         public IdeFileReference build() {
-            if (filePath == null) throw new IllegalStateException("Missing required property: filePath");
-            if (fileUrl == null) throw new IllegalStateException("Missing required property: fileUrl");
-            if (!$presence2) throw new IllegalStateException("Missing required property: selection");
-            if (!$presence3) throw new IllegalStateException("Missing required property: selectedText");
-            return new IdeFileReference(filePath, fileUrl, selection, selectedText);
+            return new IdeFileReference(WireJson.required(filePath, "filePath"), WireJson.required(fileUrl, "fileUrl"), WireJson.required(selection, "selection", $presence2),
+                    WireJson.required(selectedText, "selectedText", $presence3));
         }
     }
 }

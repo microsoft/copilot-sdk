@@ -77,9 +77,7 @@ public record McpPlanTarget(
          * @since 2.0.0
          */
         public McpPlanTarget build() {
-            if (scope == null) throw new IllegalStateException("Missing required property: scope");
-            if (configKey == null) throw new IllegalStateException("Missing required property: configKey");
-            return new McpPlanTarget(scope, configKey);
+            return new McpPlanTarget(WireJson.required(scope, "scope"), WireJson.required(configKey, "configKey"));
         }
     }
 }

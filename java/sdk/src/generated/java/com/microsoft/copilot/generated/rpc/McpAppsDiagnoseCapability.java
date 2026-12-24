@@ -91,10 +91,8 @@ public record McpAppsDiagnoseCapability(
          * @since 2.0.0
          */
         public McpAppsDiagnoseCapability build() {
-            if (sessionHasMcpApps == null) throw new IllegalStateException("Missing required property: sessionHasMcpApps");
-            if (featureFlagEnabled == null) throw new IllegalStateException("Missing required property: featureFlagEnabled");
-            if (advertised == null) throw new IllegalStateException("Missing required property: advertised");
-            return new McpAppsDiagnoseCapability(sessionHasMcpApps, featureFlagEnabled, advertised);
+            return new McpAppsDiagnoseCapability(WireJson.required(sessionHasMcpApps, "sessionHasMcpApps"), WireJson.required(featureFlagEnabled, "featureFlagEnabled"),
+                    WireJson.required(advertised, "advertised"));
         }
     }
 }

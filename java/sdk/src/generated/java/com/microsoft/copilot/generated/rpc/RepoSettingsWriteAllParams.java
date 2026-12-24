@@ -97,10 +97,7 @@ record RepoSettingsWriteAllParams(
          * @since 2.0.0
          */
         public RepoSettingsWriteAllParams build() {
-            if (repoRoot == null) throw new IllegalStateException("Missing required property: repoRoot");
-            if (scope == null) throw new IllegalStateException("Missing required property: scope");
-            if (!$presence2) throw new IllegalStateException("Missing required property: settings");
-            return new RepoSettingsWriteAllParams(repoRoot, scope, settings);
+            return new RepoSettingsWriteAllParams(WireJson.required(repoRoot, "repoRoot"), WireJson.required(scope, "scope"), WireJson.required(settings, "settings", $presence2));
         }
     }
 }

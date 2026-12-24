@@ -115,11 +115,8 @@ record HostEnvironmentCredentials(
          * @since 2.0.0
          */
         public HostEnvironmentCredentials build() {
-            if (token == null) throw new IllegalStateException("Missing required property: token");
-            if (gitHubHost == null) throw new IllegalStateException("Missing required property: githubHost");
-            if (gitHubApiUrl == null) throw new IllegalStateException("Missing required property: githubApiUrl");
-            if (missionControlUrl == null) throw new IllegalStateException("Missing required property: missionControlUrl");
-            return new HostEnvironmentCredentials(token, gitHubHost, gitHubApiUrl, missionControlUrl);
+            return new HostEnvironmentCredentials(WireJson.required(token, "token"), WireJson.required(gitHubHost, "githubHost"), WireJson.required(gitHubApiUrl, "githubApiUrl"),
+                    WireJson.required(missionControlUrl, "missionControlUrl"));
         }
     }
 }

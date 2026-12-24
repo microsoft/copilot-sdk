@@ -152,12 +152,8 @@ record SessionsForgeProposalsReconcileParams(
          * @since 2.0.0
          */
         public SessionsForgeProposalsReconcileParams build() {
-            if (scope == null) throw new IllegalStateException("Missing required property: scope");
-            if (triggerMode == null) throw new IllegalStateException("Missing required property: triggerMode");
-            if (fingerprint == null) throw new IllegalStateException("Missing required property: fingerprint");
-            if (manifest == null) throw new IllegalStateException("Missing required property: manifest");
-            if (summary == null) throw new IllegalStateException("Missing required property: summary");
-            return new SessionsForgeProposalsReconcileParams(scope, proposalId, triggerMode, fingerprint, manifest, summary, workspaceBeforeByPath);
+            return new SessionsForgeProposalsReconcileParams(WireJson.required(scope, "scope"), proposalId, WireJson.required(triggerMode, "triggerMode"),
+                    WireJson.required(fingerprint, "fingerprint"), WireJson.required(manifest, "manifest"), WireJson.required(summary, "summary"), workspaceBeforeByPath);
         }
     }
 }

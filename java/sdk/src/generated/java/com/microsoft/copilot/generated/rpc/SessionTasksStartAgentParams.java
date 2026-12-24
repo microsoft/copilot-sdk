@@ -144,10 +144,7 @@ public record SessionTasksStartAgentParams(
          * @since 2.0.0
          */
         public SessionTasksStartAgentParams build() {
-            if (agentType == null) throw new IllegalStateException("Missing required property: agentType");
-            if (prompt == null) throw new IllegalStateException("Missing required property: prompt");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new SessionTasksStartAgentParams(sessionId, agentType, prompt, name, description, model);
+            return new SessionTasksStartAgentParams(sessionId, WireJson.required(agentType, "agentType"), WireJson.required(prompt, "prompt"), WireJson.required(name, "name"), description, model);
         }
     }
 }

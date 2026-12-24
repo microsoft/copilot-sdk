@@ -122,10 +122,8 @@ public record SessionModelStartupAdmissionResult(
          * @since 2.0.0
          */
         public SessionModelStartupAdmissionResult build() {
-            if (catalogReady == null) throw new IllegalStateException("Missing required property: catalogReady");
-            if (requiresEnablement == null) throw new IllegalStateException("Missing required property: requiresEnablement");
-            if (claimedEnablement == null) throw new IllegalStateException("Missing required property: claimedEnablement");
-            return new SessionModelStartupAdmissionResult(selectedModel, catalogReady, requiresEnablement, claimedEnablement, modelToEnable);
+            return new SessionModelStartupAdmissionResult(selectedModel, WireJson.required(catalogReady, "catalogReady"), WireJson.required(requiresEnablement, "requiresEnablement"),
+                    WireJson.required(claimedEnablement, "claimedEnablement"), modelToEnable);
         }
     }
 }

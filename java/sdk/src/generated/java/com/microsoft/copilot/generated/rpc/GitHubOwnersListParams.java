@@ -87,9 +87,7 @@ record GitHubOwnersListParams(
          * @since 2.0.0
          */
         public GitHubOwnersListParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (!$presence1) throw new IllegalStateException("Missing required property: authInfo");
-            return new GitHubOwnersListParams(requestId, authInfo);
+            return new GitHubOwnersListParams(WireJson.required(requestId, "requestId"), WireJson.required(authInfo, "authInfo", $presence1));
         }
     }
 }

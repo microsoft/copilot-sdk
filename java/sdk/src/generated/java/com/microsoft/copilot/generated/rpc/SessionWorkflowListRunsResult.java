@@ -136,11 +136,10 @@ public record SessionWorkflowListRunsResult(
          * @since 2.0.0
          */
         public SessionWorkflowListRunsResult build() {
-            if (runs == null) throw new IllegalStateException("Missing required property: runs");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && oldestSeq == null) $explicitNulls.add("oldestSeq");
             if ($presence2 && newestSeq == null) $explicitNulls.add("newestSeq");
-            return new SessionWorkflowListRunsResult(runs, oldestSeq, newestSeq, hasMoreNewer, omittedOlder, $explicitNulls);
+            return new SessionWorkflowListRunsResult(WireJson.required(runs, "runs"), oldestSeq, newestSeq, hasMoreNewer, omittedOlder, $explicitNulls);
         }
     }
 

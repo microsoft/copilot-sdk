@@ -301,8 +301,8 @@ public record SessionWorkspacesGetWorkspaceResult(
              * @since 2.0.0
              */
             public SessionWorkspacesGetWorkspaceResultWorkspace build() {
-                if (id == null) throw new IllegalStateException("Missing required property: id");
-                return new SessionWorkspacesGetWorkspaceResultWorkspace(id, cwd, gitRoot, repository, hostType, branch, name, clientName, userNamed, summaryCount, createdAt, updatedAt, remoteSteerable, mcTaskId, mcSessionId, mcLastEventId, chronicleSyncDismissed);
+                return new SessionWorkspacesGetWorkspaceResultWorkspace(WireJson.required(id, "id"), cwd, gitRoot, repository, hostType, branch, name, clientName, userNamed, summaryCount, createdAt,
+                        updatedAt, remoteSteerable, mcTaskId, mcSessionId, mcLastEventId, chronicleSyncDismissed);
             }
         }
     }
@@ -360,8 +360,7 @@ public record SessionWorkspacesGetWorkspaceResult(
          * @since 2.0.0
          */
         public SessionWorkspacesGetWorkspaceResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: workspace");
-            return new SessionWorkspacesGetWorkspaceResult(workspace, path);
+            return new SessionWorkspacesGetWorkspaceResult(WireJson.required(workspace, "workspace", $presence0), path);
         }
     }
 }

@@ -176,9 +176,7 @@ record AgentMetadataModel(
          * @since 2.0.0
          */
         public AgentMetadataModel build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new AgentMetadataModel(id, name, billingMultiplier, family, vendor, supportedEndpoints, reasoningEfforts, adaptiveThinking);
+            return new AgentMetadataModel(WireJson.required(id, "id"), WireJson.required(name, "name"), billingMultiplier, family, vendor, supportedEndpoints, reasoningEfforts, adaptiveThinking);
         }
     }
 }

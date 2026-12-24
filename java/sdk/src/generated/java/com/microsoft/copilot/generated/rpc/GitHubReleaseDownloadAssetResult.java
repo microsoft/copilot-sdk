@@ -160,8 +160,7 @@ record GitHubReleaseDownloadAssetResult(
          * @since 2.0.0
          */
         public GitHubReleaseDownloadAssetResult build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            return new GitHubReleaseDownloadAssetResult(kind, path, sizeBytes, sha256, status, statusText, message);
+            return new GitHubReleaseDownloadAssetResult(WireJson.required(kind, "kind"), path, sizeBytes, sha256, status, statusText, message);
         }
     }
 }

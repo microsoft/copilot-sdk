@@ -285,14 +285,11 @@ public record SessionFeatureFlagsConfigureParams(
          * @since 2.0.0
          */
         public SessionFeatureFlagsConfigureParams build() {
-            if (isStaff == null) throw new IllegalStateException("Missing required property: isStaff");
-            if (isExperimental == null) throw new IllegalStateException("Missing required property: isExperimental");
-            if (isTeam == null) throw new IllegalStateException("Missing required property: isTeam");
-            if (online == null) throw new IllegalStateException("Missing required property: online");
-            if (streamerMode == null) throw new IllegalStateException("Missing required property: streamerMode");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence6 && config == null) $explicitNulls.add("config");
-            return new SessionFeatureFlagsConfigureParams(sessionId, isStaff, isStaffGitHub, isStaffMicrosoft, isExperimental, isTeam, config, flagOverrides, initialSessionFlags, expFlagOverrides, environment, online, assignments, streamerMode, firstLaunchAtMillis, $explicitNulls);
+            return new SessionFeatureFlagsConfigureParams(sessionId, WireJson.required(isStaff, "isStaff"), isStaffGitHub, isStaffMicrosoft, WireJson.required(isExperimental, "isExperimental"),
+                    WireJson.required(isTeam, "isTeam"), config, flagOverrides, initialSessionFlags, expFlagOverrides, environment, WireJson.required(online, "online"), assignments,
+                    WireJson.required(streamerMode, "streamerMode"), firstLaunchAtMillis, $explicitNulls);
         }
     }
 

@@ -105,9 +105,7 @@ record ForgeProposalScope(
          * @since 2.0.0
          */
         public ForgeProposalScope build() {
-            if (gitRootPath == null) throw new IllegalStateException("Missing required property: git_root_path");
-            if (branchName == null) throw new IllegalStateException("Missing required property: branch_name");
-            return new ForgeProposalScope(repoOwner, repoName, gitRootPath, branchName);
+            return new ForgeProposalScope(repoOwner, repoName, WireJson.required(gitRootPath, "git_root_path"), WireJson.required(branchName, "branch_name"));
         }
     }
 }

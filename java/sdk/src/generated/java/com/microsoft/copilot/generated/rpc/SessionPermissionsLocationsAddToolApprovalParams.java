@@ -99,9 +99,7 @@ public record SessionPermissionsLocationsAddToolApprovalParams(
          * @since 2.0.0
          */
         public SessionPermissionsLocationsAddToolApprovalParams build() {
-            if (locationKey == null) throw new IllegalStateException("Missing required property: locationKey");
-            if (approval == null) throw new IllegalStateException("Missing required property: approval");
-            return new SessionPermissionsLocationsAddToolApprovalParams(sessionId, locationKey, approval);
+            return new SessionPermissionsLocationsAddToolApprovalParams(sessionId, WireJson.required(locationKey, "locationKey"), WireJson.required(approval, "approval"));
         }
     }
 }

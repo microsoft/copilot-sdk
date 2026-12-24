@@ -193,9 +193,7 @@ public record McpResource(
          * @since 2.0.0
          */
         public McpResource build() {
-            if (uri == null) throw new IllegalStateException("Missing required property: uri");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new McpResource(uri, name, title, description, mimeType, size, icons, annotations, meta, additionalProperties);
+            return new McpResource(WireJson.required(uri, "uri"), WireJson.required(name, "name"), title, description, mimeType, size, icons, annotations, meta, additionalProperties);
         }
     }
 }

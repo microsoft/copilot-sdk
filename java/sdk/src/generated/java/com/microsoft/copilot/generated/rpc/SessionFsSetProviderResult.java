@@ -66,8 +66,7 @@ public record SessionFsSetProviderResult(
          * @since 2.0.0
          */
         public SessionFsSetProviderResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new SessionFsSetProviderResult(success);
+            return new SessionFsSetProviderResult(WireJson.required(success, "success"));
         }
     }
 }

@@ -370,11 +370,6 @@ record ProviderQuotaState(
          * @since 2.0.0
          */
         public ProviderQuotaState build() {
-            if (provider == null) throw new IllegalStateException("Missing required property: provider");
-            if (quotaId == null) throw new IllegalStateException("Missing required property: quotaId");
-            if (unit == null) throw new IllegalStateException("Missing required property: unit");
-            if (accessState == null) throw new IllegalStateException("Missing required property: accessState");
-            if (capacityState == null) throw new IllegalStateException("Missing required property: capacityState");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence14 && hasQuota == null) $explicitNulls.add("hasQuota");
             if ($presence15 && entitledQuantity == null) $explicitNulls.add("entitledQuantity");
@@ -382,7 +377,9 @@ record ProviderQuotaState(
             if ($presence17 && reason == null) $explicitNulls.add("reason");
             if ($presence18 && source == null) $explicitNulls.add("source");
             if ($presence19 && service == null) $explicitNulls.add("service");
-            return new ProviderQuotaState(provider, quotaId, unit, accessState, capacityState, observationKind, quantityKind, acquisitionStatus, observedAt, httpStatus, acquisitionError, budgetMetadata, monthlyUsage, compatibilityKey, hasQuota, entitledQuantity, availableQuantity, reason, source, service, $explicitNulls);
+            return new ProviderQuotaState(WireJson.required(provider, "provider"), WireJson.required(quotaId, "quotaId"), WireJson.required(unit, "unit"),
+                    WireJson.required(accessState, "accessState"), WireJson.required(capacityState, "capacityState"), observationKind, quantityKind, acquisitionStatus, observedAt, httpStatus,
+                    acquisitionError, budgetMetadata, monthlyUsage, compatibilityKey, hasQuota, entitledQuantity, availableQuantity, reason, source, service, $explicitNulls);
         }
     }
 

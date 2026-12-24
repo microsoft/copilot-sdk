@@ -260,17 +260,10 @@ public record LocalSkillDefinition(
          * @since 2.0.0
          */
         public LocalSkillDefinition build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (filePath == null) throw new IllegalStateException("Missing required property: filePath");
-            if (baseDir == null) throw new IllegalStateException("Missing required property: baseDir");
-            if (allowedTools == null) throw new IllegalStateException("Missing required property: allowedTools");
-            if (content == null) throw new IllegalStateException("Missing required property: content");
-            if (userInvocable == null) throw new IllegalStateException("Missing required property: userInvocable");
-            if (disableModelInvocation == null) throw new IllegalStateException("Missing required property: disableModelInvocation");
-            if (isCommand == null) throw new IllegalStateException("Missing required property: isCommand");
-            return new LocalSkillDefinition(name, description, source, filePath, baseDir, repositoryBoundary, allowedTools, content, userInvocable, disableModelInvocation, isCommand, argumentHint, pluginName, pluginVersion, invocationName);
+            return new LocalSkillDefinition(WireJson.required(name, "name"), WireJson.required(description, "description"), WireJson.required(source, "source"),
+                    WireJson.required(filePath, "filePath"), WireJson.required(baseDir, "baseDir"), repositoryBoundary, WireJson.required(allowedTools, "allowedTools"),
+                    WireJson.required(content, "content"), WireJson.required(userInvocable, "userInvocable"), WireJson.required(disableModelInvocation, "disableModelInvocation"),
+                    WireJson.required(isCommand, "isCommand"), argumentHint, pluginName, pluginVersion, invocationName);
         }
     }
 }

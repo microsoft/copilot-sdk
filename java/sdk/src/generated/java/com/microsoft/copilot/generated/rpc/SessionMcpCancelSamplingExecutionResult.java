@@ -66,8 +66,7 @@ public record SessionMcpCancelSamplingExecutionResult(
          * @since 2.0.0
          */
         public SessionMcpCancelSamplingExecutionResult build() {
-            if (cancelled == null) throw new IllegalStateException("Missing required property: cancelled");
-            return new SessionMcpCancelSamplingExecutionResult(cancelled);
+            return new SessionMcpCancelSamplingExecutionResult(WireJson.required(cancelled, "cancelled"));
         }
     }
 }

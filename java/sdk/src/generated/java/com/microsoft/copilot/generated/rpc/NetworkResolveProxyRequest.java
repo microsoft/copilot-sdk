@@ -63,8 +63,7 @@ public record NetworkResolveProxyRequest(
          * @since 2.0.0
          */
         public NetworkResolveProxyRequest build() {
-            if (url == null) throw new IllegalStateException("Missing required property: url");
-            return new NetworkResolveProxyRequest(url);
+            return new NetworkResolveProxyRequest(WireJson.required(url, "url"));
         }
     }
 }

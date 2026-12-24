@@ -330,7 +330,9 @@ record GlobalStateLoadResult(
          * @since 2.0.0
          */
         public GlobalStateLoadResult build() {
-            return new GlobalStateLoadResult(installedPlugins, recentModelIds, firstLaunchAt, askedSetupTerminals, suppressInitFolders, sandboxOnboardingShown, sandboxCredentialProxyCaDeclined, appTipShown, reasoningSummariesCleanupDone, lastLoggedInUser, loggedInUsers, staff, staffGitHub, staffMicrosoft, staffModelResetAt, staffLogLevelMigrationAt, staffUpdateChannelMigrationAt, trustedFolders, autoFeedbackLastPromptedAt, feedbackNudgeLastShownAt);
+            return new GlobalStateLoadResult(installedPlugins, recentModelIds, firstLaunchAt, askedSetupTerminals, suppressInitFolders, sandboxOnboardingShown, sandboxCredentialProxyCaDeclined,
+                    appTipShown, reasoningSummariesCleanupDone, lastLoggedInUser, loggedInUsers, staff, staffGitHub, staffMicrosoft, staffModelResetAt, staffLogLevelMigrationAt,
+                    staffUpdateChannelMigrationAt, trustedFolders, autoFeedbackLastPromptedAt, feedbackNudgeLastShownAt);
         }
     }
 }

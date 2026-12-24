@@ -87,8 +87,7 @@ public record SessionPermissionsManagedReviewRequiredParams(
          * @since 2.0.0
          */
         public SessionPermissionsManagedReviewRequiredParams build() {
-            if (!$presence1) throw new IllegalStateException("Missing required property: request");
-            return new SessionPermissionsManagedReviewRequiredParams(sessionId, request);
+            return new SessionPermissionsManagedReviewRequiredParams(sessionId, WireJson.required(request, "request", $presence1));
         }
     }
 }

@@ -80,9 +80,7 @@ record AhpConnectionsDisposeSessionParams(
          * @since 2.0.0
          */
         public AhpConnectionsDisposeSessionParams build() {
-            if (connectionId == null) throw new IllegalStateException("Missing required property: connectionId");
-            if (sessionUri == null) throw new IllegalStateException("Missing required property: sessionUri");
-            return new AhpConnectionsDisposeSessionParams(connectionId, sessionUri);
+            return new AhpConnectionsDisposeSessionParams(WireJson.required(connectionId, "connectionId"), WireJson.required(sessionUri, "sessionUri"));
         }
     }
 }

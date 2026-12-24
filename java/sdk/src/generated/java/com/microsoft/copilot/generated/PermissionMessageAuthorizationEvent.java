@@ -218,15 +218,10 @@ public final class PermissionMessageAuthorizationEvent extends SessionEvent {
              * @since 2.0.0
              */
             public PermissionMessageAuthorizationEventData build() {
-                if (recordId == null) throw new IllegalStateException("Missing required property: recordId");
-                if (turnIndex == null) throw new IllegalStateException("Missing required property: turnIndex");
-                if (polarity == null) throw new IllegalStateException("Missing required property: polarity");
-                if (actionClass == null) throw new IllegalStateException("Missing required property: actionClass");
-                if (spanStart == null) throw new IllegalStateException("Missing required property: spanStart");
-                if (spanEnd == null) throw new IllegalStateException("Missing required property: spanEnd");
                 java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
                 if ($presence8 && world == null) $explicitNulls.add("world");
-                return new PermissionMessageAuthorizationEventData(recordId, turnIndex, polarity, actionClass, spanStart, spanEnd, targetMembers, task, world, $explicitNulls);
+                return new PermissionMessageAuthorizationEventData(WireJson.required(recordId, "recordId"), WireJson.required(turnIndex, "turnIndex"), WireJson.required(polarity, "polarity"),
+                        WireJson.required(actionClass, "actionClass"), WireJson.required(spanStart, "spanStart"), WireJson.required(spanEnd, "spanEnd"), targetMembers, task, world, $explicitNulls);
             }
         }
 

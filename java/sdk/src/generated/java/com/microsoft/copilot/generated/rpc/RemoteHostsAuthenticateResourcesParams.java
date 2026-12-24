@@ -81,8 +81,7 @@ record RemoteHostsAuthenticateResourcesParams(
          * @since 2.0.0
          */
         public RemoteHostsAuthenticateResourcesParams build() {
-            if (hostId == null) throw new IllegalStateException("Missing required property: hostId");
-            return new RemoteHostsAuthenticateResourcesParams(hostId, extraResources);
+            return new RemoteHostsAuthenticateResourcesParams(WireJson.required(hostId, "hostId"), extraResources);
         }
     }
 }

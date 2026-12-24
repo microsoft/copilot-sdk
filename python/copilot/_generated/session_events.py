@@ -572,12 +572,10 @@ class AssistantFusionPhaseCompletedData:
         _put_optional(result, "endedWithBackgroundWork", self.ended_with_background_work, from_bool)
         if self._projection_message is not None:
             result["projectionMessage"] = self._projection_message
-        if self._projection_mode is not None:
-            result["projectionMode"] = from_union([from_none, lambda x: to_enum(_FusionProjectionMode, x)], self._projection_mode)
+        _put_optional(result, "projectionMode", self._projection_mode, lambda x: to_enum(_FusionProjectionMode, x))
         _put_optional(result, "readOnly", self.read_only, from_bool)
         _put_optional(result, "reasoningEffort", self.reasoning_effort, from_str)
-        if self._staged_terminal is not None:
-            result["stagedTerminal"] = from_union([from_none, lambda x: to_class(_FusionStagedTerminal, x)], self._staged_terminal)
+        _put_optional(result, "stagedTerminal", self._staged_terminal, lambda x: to_class(_FusionStagedTerminal, x))
         return result
 
 
@@ -698,10 +696,8 @@ class AssistantMessageReasoningBlocks:
     def to_dict(self) -> dict:
         result: dict = {}
         result["provider"] = from_str(self.provider)
-        if self.blocks is not None:
-            result["blocks"] = from_union([from_none, lambda x: from_list(lambda x: x, x)], self.blocks)
-        if self.ordered_blocks is not None:
-            result["orderedBlocks"] = from_union([from_none, lambda x: from_list(lambda x: x, x)], self.ordered_blocks)
+        _put_optional(result, "blocks", self.blocks, lambda x: from_list(lambda x: x, x))
+        _put_optional(result, "orderedBlocks", self.ordered_blocks, lambda x: from_list(lambda x: x, x))
         return result
 
 
@@ -730,12 +726,9 @@ class AssistantMessageServerTools:
         result: dict = {}
         result["provider"] = from_str(self.provider)
         _put_optional(result, "advisorModel", self.advisor_model, from_str)
-        if self.function_call_namespaces is not None:
-            result["functionCallNamespaces"] = from_union([from_none, lambda x: from_dict(from_str, x)], self.function_call_namespaces)
-        if self.items is not None:
-            result["items"] = from_union([from_none, lambda x: from_list(lambda x: x, x)], self.items)
-        if self.raw_content_blocks is not None:
-            result["rawContentBlocks"] = from_union([from_none, lambda x: from_list(lambda x: x, x)], self.raw_content_blocks)
+        _put_optional(result, "functionCallNamespaces", self.function_call_namespaces, lambda x: from_dict(from_str, x))
+        _put_optional(result, "items", self.items, lambda x: from_list(lambda x: x, x))
+        _put_optional(result, "rawContentBlocks", self.raw_content_blocks, lambda x: from_list(lambda x: x, x))
         return result
 
 
@@ -904,8 +897,7 @@ class BinaryAssetReference:
         result["mimeType"] = from_str(self.mime_type)
         result["type"] = to_enum(BinaryAssetReferenceType, self.type)
         _put_optional(result, "description", self.description, from_str)
-        if self.metadata is not None:
-            result["metadata"] = from_union([from_none, lambda x: from_dict(lambda x: x, x)], self.metadata)
+        _put_optional(result, "metadata", self.metadata, lambda x: from_dict(lambda x: x, x))
         return result
 
 
@@ -970,8 +962,7 @@ class CanvasRegistryChangedCanvas:
         result["description"] = from_str(self.description)
         result["displayName"] = from_str(self.display_name)
         result["extensionId"] = from_str(self.extension_id)
-        if self.actions is not None:
-            result["actions"] = from_union([from_none, lambda x: from_list(lambda x: to_class(CanvasRegistryChangedCanvasAction, x), x)], self.actions)
+        _put_optional(result, "actions", self.actions, lambda x: from_list(lambda x: to_class(CanvasRegistryChangedCanvasAction, x), x))
         _put_optional(result, "extensionName", self.extension_name, from_str)
         _put_optional(result, "icon", self.icon, from_str)
         if self.input_schema is not None:
@@ -1131,8 +1122,7 @@ class CitationReference:
         result: dict = {}
         result["sourceId"] = from_str(self.source_id)
         _put_optional(result, "citedText", self.cited_text, from_str)
-        if self.location is not None:
-            result["location"] = from_union([from_none, lambda x: x.to_dict()], self.location)
+        _put_optional(result, "location", self.location, lambda x: x.to_dict())
         if self.provider_metadata is not None:
             result["providerMetadata"] = self.provider_metadata
         return result
@@ -1236,8 +1226,7 @@ class EscalationAvailability:
     def to_dict(self) -> dict:
         result: dict = {}
         result["available"] = from_bool(self.available)
-        if self.target is not None:
-            result["target"] = from_union([from_none, lambda x: to_class(EscalationTarget, x)], self.target)
+        _put_optional(result, "target", self.target, lambda x: to_class(EscalationTarget, x))
         _put_optional(result, "unavailableReason", self.unavailable_reason, from_str)
         return result
 
@@ -1266,8 +1255,7 @@ class EscalationTarget:
         result["modelId"] = from_str(self.model_id)
         _put_optional(result, "pattern", self.pattern, from_str)
         _put_optional(result, "reasoningEffort", self.reasoning_effort, from_str)
-        if self.steps is not None:
-            result["steps"] = from_union([from_none, lambda x: from_list(lambda x: to_class(EscalationTargetStep, x), x)], self.steps)
+        _put_optional(result, "steps", self.steps, lambda x: from_list(lambda x: to_class(EscalationTargetStep, x), x))
         return result
 
 
@@ -1604,11 +1592,9 @@ class NextActionSuggestion:
         result["id"] = from_str(self.id)
         result["kind"] = to_enum(NextActionSuggestionKind, self.kind)
         result["text"] = from_str(self.text)
-        if self.answers is not None:
-            result["answers"] = from_union([from_none, lambda x: to_class(NextActionSuggestionAnswers, x)], self.answers)
+        _put_optional(result, "answers", self.answers, lambda x: to_class(NextActionSuggestionAnswers, x))
         _put_optional(result, "applied", self.applied, from_bool)
-        if self.continues is not None:
-            result["continues"] = from_union([from_none, lambda x: to_class(NextActionSuggestionContinues, x)], self.continues)
+        _put_optional(result, "continues", self.continues, lambda x: to_class(NextActionSuggestionContinues, x))
         _put_optional(result, "externalInstruction", self.external_instruction, from_bool)
         return result
 
@@ -1633,8 +1619,7 @@ class NextActionSuggestionAnswerField:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "field", self.field, from_str)
-        if self.selected_options is not None:
-            result["selectedOptions"] = from_union([from_none, lambda x: from_list(from_str, x)], self.selected_options)
+        _put_optional(result, "selectedOptions", self.selected_options, lambda x: from_list(from_str, x))
         _put_optional(result, "text", self.text, from_str)
         return result
 
@@ -1713,8 +1698,7 @@ class OmittedBinaryResult:
         result["omittedReason"] = to_enum(OmittedBinaryOmittedReason, self.omitted_reason)
         result["type"] = to_enum(OmittedBinaryType, self.type)
         _put_optional(result, "description", self.description, from_str)
-        if self.metadata is not None:
-            result["metadata"] = from_union([from_none, lambda x: from_dict(lambda x: x, x)], self.metadata)
+        _put_optional(result, "metadata", self.metadata, lambda x: from_dict(lambda x: x, x))
         return result
 
 
@@ -1774,13 +1758,10 @@ class PermissionAssistedApproval:
     def to_dict(self) -> dict:
         result: dict = {}
         result["recommendation"] = to_enum(AssistedApprovalRecommendation, self.recommendation)
-        if self.approval_required_command_segments is not None:
-            result["approvalRequiredCommandSegments"] = from_union([from_none, lambda x: from_list(to_int, x)], self.approval_required_command_segments)
-        if self.evaluation is not None:
-            result["evaluation"] = from_union([from_none, lambda x: to_class(PermissionApprovalEvaluation, x)], self.evaluation)
+        _put_optional(result, "approvalRequiredCommandSegments", self.approval_required_command_segments, lambda x: from_list(to_int, x))
+        _put_optional(result, "evaluation", self.evaluation, lambda x: to_class(PermissionApprovalEvaluation, x))
         _put_optional(result, "evaluationId", self.evaluation_id, from_str)
-        if self.failure_reason is not None:
-            result["failureReason"] = from_union([from_none, lambda x: to_enum(AssistedApprovalJudgeFailureReason, x)], self.failure_reason)
+        _put_optional(result, "failureReason", self.failure_reason, lambda x: to_enum(AssistedApprovalJudgeFailureReason, x))
         _put_optional(result, "model", self.model, from_str)
         _put_optional(result, "reason", self.reason, from_str)
         _put_optional(result, "userFeedbackUpload", self.user_feedback_upload, from_bool)
@@ -1905,8 +1886,7 @@ class PermissionMessageAuthorizationData:
         result["spanEnd"] = to_int(self.span_end)
         result["spanStart"] = to_int(self.span_start)
         result["turnIndex"] = to_int(self.turn_index)
-        if self.target_members is not None:
-            result["targetMembers"] = from_union([from_none, lambda x: from_list(from_str, x)], self.target_members)
+        _put_optional(result, "targetMembers", self.target_members, lambda x: from_list(from_str, x))
         _put_optional(result, "task", self.task, from_str)
         if self.world is not None:
             result["world"] = self.world
@@ -2015,8 +1995,7 @@ class PermissionSandboxPathGrant:
         result["path"] = from_str(self.path)
         _put_optional(result, "deniedPath", self.denied_path, from_str)
         _put_optional(result, "persistedPath", self.persisted_path, from_str)
-        if self.removed_readonly_paths is not None:
-            result["removedReadonlyPaths"] = from_union([from_none, lambda x: from_list(from_str, x)], self.removed_readonly_paths)
+        _put_optional(result, "removedReadonlyPaths", self.removed_readonly_paths, lambda x: from_list(from_str, x))
         _put_optional(result, "rerunMayRepeatSideEffects", self.rerun_may_repeat_side_effects, from_bool)
         return result
 
@@ -2098,8 +2077,7 @@ class ServiceTierOptions:
         result: dict = {}
         result["tier"] = to_enum(ServiceTier, self.tier)
         _put_optional(result, "timeoutSeconds", self.timeout_seconds, to_int)
-        if self.fallback_tier is not None:
-            result["fallbackTier"] = from_union([from_none, lambda x: to_enum(ServiceTier, x)], self.fallback_tier)
+        _put_optional(result, "fallbackTier", self.fallback_tier, lambda x: to_enum(ServiceTier, x))
         return result
 
 
@@ -2154,25 +2132,19 @@ class SessionAutoModeResolvedData:
     def to_dict(self) -> dict:
         result: dict = {}
         result["chosenModel"] = from_str(self.chosen_model)
-        if self.auto_tier is not None:
-            result["autoTier"] = from_union([from_none, lambda x: to_enum(AutoTier, x)], self.auto_tier)
-        if self.available_models is not None:
-            result["availableModels"] = from_union([from_none, lambda x: from_list(from_str, x)], self.available_models)
-        if self.candidate_models is not None:
-            result["candidateModels"] = from_union([from_none, lambda x: from_list(from_str, x)], self.candidate_models)
-        if self.category_scores is not None:
-            result["categoryScores"] = from_union([from_none, lambda x: from_dict(to_float, x)], self.category_scores)
+        _put_optional(result, "autoTier", self.auto_tier, lambda x: to_enum(AutoTier, x))
+        _put_optional(result, "availableModels", self.available_models, lambda x: from_list(from_str, x))
+        _put_optional(result, "candidateModels", self.candidate_models, lambda x: from_list(from_str, x))
+        _put_optional(result, "categoryScores", self.category_scores, lambda x: from_dict(to_float, x))
         _put_optional(result, "chosenShortfall", self.chosen_shortfall, to_float)
         _put_optional(result, "confidence", self.confidence, to_float)
         _put_optional(result, "endToEndLatencyMs", self.end_to_end_latency_ms, to_float)
-        if self.escalation is not None:
-            result["escalation"] = from_union([from_none, lambda x: to_class(EscalationAvailability, x)], self.escalation)
+        _put_optional(result, "escalation", self.escalation, lambda x: to_class(EscalationAvailability, x))
         _put_optional(result, "fallback", self.fallback, from_bool)
         _put_optional(result, "fallbackReason", self.fallback_reason, from_str)
         _put_optional(result, "hasImage", self.has_image, from_bool)
         _put_optional(result, "predictedLabel", self.predicted_label, from_str)
-        if self.reasoning_bucket is not None:
-            result["reasoningBucket"] = from_union([from_none, lambda x: to_enum(AutoModeResolvedReasoningBucket, x)], self.reasoning_bucket)
+        _put_optional(result, "reasoningBucket", self.reasoning_bucket, lambda x: to_enum(AutoModeResolvedReasoningBucket, x))
         _put_optional(result, "routerLatencyMs", self.router_latency_ms, to_float)
         _put_optional(result, "routingMethod", self.routing_method, from_str)
         _put_optional(result, "selectionReason", self.selection_reason, from_str)
@@ -2401,8 +2373,7 @@ class SessionCompletionReceiptData:
         result["sourceEventId"] = from_str(self.source_event_id)
         result["stopReason"] = to_enum(CompletionReceiptStopReason, self.stop_reason)
         result["successfulToolCount"] = to_int(self.successful_tool_count)
-        if self.final_tool is not None:
-            result["finalTool"] = from_union([from_none, lambda x: to_class(CompletionReceiptFinalTool, x)], self.final_tool)
+        _put_optional(result, "finalTool", self.final_tool, lambda x: to_class(CompletionReceiptFinalTool, x))
         return result
 
 
@@ -2427,8 +2398,7 @@ class SessionEscalatedData:
         result: dict = {}
         result["fromModel"] = from_str(self.from_model)
         result["target"] = to_class(EscalationTarget, self.target)
-        if self.hydra_scores is not None:
-            result["hydraScores"] = from_union([from_none, lambda x: from_dict(to_float, x)], self.hydra_scores)
+        _put_optional(result, "hydraScores", self.hydra_scores, lambda x: from_dict(to_float, x))
         return result
 
 
@@ -2776,17 +2746,13 @@ class SessionFusionResolvedData:
         result["secondaryModel"] = from_union([from_none, from_str], self.secondary_model)
         result["syntheticModel"] = from_str(self.synthetic_model)
         result["turnId"] = from_str(self.turn_id)
-        if self.critics is not None:
-            result["critics"] = from_union([from_none, lambda x: from_list(lambda x: to_class(FusionCritic, x), x)], self.critics)
-        if self.escalation is not None:
-            result["escalation"] = from_union([from_none, lambda x: to_class(EscalationAvailability, x)], self.escalation)
-        if self.follow_up is not None:
-            result["followUp"] = from_union([from_none, lambda x: to_class(FusionFollowUpRecommendation, x)], self.follow_up)
+        _put_optional(result, "critics", self.critics, lambda x: from_list(lambda x: to_class(FusionCritic, x), x))
+        _put_optional(result, "escalation", self.escalation, lambda x: to_class(EscalationAvailability, x))
+        _put_optional(result, "followUp", self.follow_up, lambda x: to_class(FusionFollowUpRecommendation, x))
         _put_optional(result, "hint", self.hint, from_str)
         _put_optional(result, "judgeModel", self.judge_model, from_str)
         _put_optional(result, "modelUniverseVersion", self.model_universe_version, from_str)
-        if self.phase_plan is not None:
-            result["phasePlan"] = from_union([from_none, lambda x: from_list(lambda x: to_class(FusionPhasePlanStep, x), x)], self.phase_plan)
+        _put_optional(result, "phasePlan", self.phase_plan, lambda x: from_list(lambda x: to_class(FusionPhasePlanStep, x), x))
         _put_optional(result, "planVersion", self.plan_version, from_str)
         _put_optional(result, "policyVersion", self.policy_version, from_str)
         _put_optional(result, "primaryReasoningEffort", self.primary_reasoning_effort, from_str)
@@ -2796,8 +2762,7 @@ class SessionFusionResolvedData:
         _put_optional(result, "ruleId", self.rule_id, from_str)
         _put_optional(result, "ruleIndex", self.rule_index, to_int)
         _put_optional(result, "ruleName", self.rule_name, from_str)
-        if self.scores is not None:
-            result["scores"] = from_union([from_none, lambda x: to_class(FusionScores, x)], self.scores)
+        _put_optional(result, "scores", self.scores, lambda x: to_class(FusionScores, x))
         _put_optional(result, "selectedRuleId", self.selected_rule_id, from_str)
         _put_optional(result, "routerArm", self.router_arm, from_str)
         return result
@@ -2920,8 +2885,7 @@ class SessionManagedSettingsEnforcedData:
         result["failClosed"] = from_bool(self.fail_closed)
         result["message"] = from_str(self.message)
         result["setting"] = from_str(self.setting)
-        if self.escalation is not None:
-            result["escalation"] = from_union([from_none, lambda x: to_enum(ManagedSettingsEnforcedEscalation, x)], self.escalation)
+        _put_optional(result, "escalation", self.escalation, lambda x: to_enum(ManagedSettingsEnforcedEscalation, x))
         return result
 
 
@@ -2976,18 +2940,14 @@ class SessionManagedSettingsResolvedData:
         result["source"] = to_enum(ManagedSettingsResolvedSource, self.source)
         _put_optional(result, "clientManaged", self.client_managed, from_bool)
         _put_optional(result, "permissionsAllowIntersected", self.permissions_allow_intersected, from_bool)
-        if self.permissions_context is not None:
-            result["permissionsContext"] = from_union([from_none, lambda x: to_class(ManagedPermissionsContext, x)], self.permissions_context)
-        if self.policy_helper_capabilities is not None:
-            result["policyHelperCapabilities"] = from_union([from_none, lambda x: to_class(PolicyHelperCapabilities, x)], self.policy_helper_capabilities)
-        if self.policy_helper_failure is not None:
-            result["policyHelperFailure"] = from_union([from_none, lambda x: to_class(PolicyHelperFailure, x)], self.policy_helper_failure)
+        _put_optional(result, "permissionsContext", self.permissions_context, lambda x: to_class(ManagedPermissionsContext, x))
+        _put_optional(result, "policyHelperCapabilities", self.policy_helper_capabilities, lambda x: to_class(PolicyHelperCapabilities, x))
+        _put_optional(result, "policyHelperFailure", self.policy_helper_failure, lambda x: to_class(PolicyHelperFailure, x))
         _put_optional(result, "policyHelperManaged", self.policy_helper_managed, from_bool)
         _put_optional(result, "sandboxEnabledByUndeterminedPolicy", self.sandbox_enabled_by_undetermined_policy, from_bool)
         if self.settings is not None:
             result["settings"] = self.settings
-        if self.policy_helper_diagnostics is not None:
-            result["policyHelperDiagnostics"] = from_union([from_none, lambda x: from_list(lambda x: to_class(PolicyHelperDiagnostic, x), x)], self.policy_helper_diagnostics)
+        _put_optional(result, "policyHelperDiagnostics", self.policy_helper_diagnostics, lambda x: from_list(lambda x: to_class(PolicyHelperDiagnostic, x), x))
         return result
 
 
@@ -3014,10 +2974,8 @@ class SessionPermissionsChangedData:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "assistedApprovalModel", self.assisted_approval_model, from_str)
-        if self.mode is not None:
-            result["mode"] = from_union([from_none, lambda x: to_enum(PermissionMode, x)], self.mode)
-        if self.previous_mode is not None:
-            result["previousMode"] = from_union([from_none, lambda x: to_enum(PermissionMode, x)], self.previous_mode)
+        _put_optional(result, "mode", self.mode, lambda x: to_enum(PermissionMode, x))
+        _put_optional(result, "previousMode", self.previous_mode, lambda x: to_enum(PermissionMode, x))
         return result
 
 
@@ -3051,11 +3009,9 @@ class SessionSensitivityLabelObservationData:
         result["outcome"] = to_enum(SensitivityLabelOutcome, self.outcome)
         result["provider"] = to_class(ModelProviderRef, self.provider)
         result["turnId"] = from_str(self.turn_id)
-        if self.failure is not None:
-            result["failure"] = from_union([from_none, lambda x: to_class(SensitivityLabelFailure, x)], self.failure)
+        _put_optional(result, "failure", self.failure, lambda x: to_class(SensitivityLabelFailure, x))
         _put_optional(result, "interactionId", self.interaction_id, from_str)
-        if self.label is not None:
-            result["label"] = from_union([from_none, lambda x: to_class(SensitivityLabel, x)], self.label)
+        _put_optional(result, "label", self.label, lambda x: to_class(SensitivityLabel, x))
         _put_optional(result, "requestId", self.request_id, from_str)
         return result
 
@@ -3219,20 +3175,14 @@ class ToolExecutionUsage:
         result: dict = {}
         result["model"] = from_str(self.model)
         result["requestId"] = from_str(self.request_id)
-        if self.accounting is not None:
-            result["accounting"] = from_union([from_none, lambda x: to_class(UsageAccountingIdentity, x)], self.accounting)
-        if self.copilot_usage is not None:
-            result["copilotUsage"] = from_union([from_none, lambda x: to_class(AssistantUsageCopilotUsage, x)], self.copilot_usage)
+        _put_optional(result, "accounting", self.accounting, lambda x: to_class(UsageAccountingIdentity, x))
+        _put_optional(result, "copilotUsage", self.copilot_usage, lambda x: to_class(AssistantUsageCopilotUsage, x))
         _put_optional(result, "inputTokens", self.input_tokens, to_int)
-        if self.input_tokens_details is not None:
-            result["inputTokensDetails"] = from_union([from_none, lambda x: to_class(ToolExecutionUsageTokenDetails, x)], self.input_tokens_details)
+        _put_optional(result, "inputTokensDetails", self.input_tokens_details, lambda x: to_class(ToolExecutionUsageTokenDetails, x))
         _put_optional(result, "outputTokens", self.output_tokens, to_int)
-        if self.output_tokens_details is not None:
-            result["outputTokensDetails"] = from_union([from_none, lambda x: to_class(ToolExecutionUsageTokenDetails, x)], self.output_tokens_details)
-        if self.provider is not None:
-            result["provider"] = from_union([from_none, lambda x: to_class(ModelProviderRef, x)], self.provider)
-        if self._quota_snapshots is not None:
-            result["quotaSnapshots"] = from_union([from_none, lambda x: from_dict(lambda x: x, x)], self._quota_snapshots)
+        _put_optional(result, "outputTokensDetails", self.output_tokens_details, lambda x: to_class(ToolExecutionUsageTokenDetails, x))
+        _put_optional(result, "provider", self.provider, lambda x: to_class(ModelProviderRef, x))
+        _put_optional(result, "quotaSnapshots", self._quota_snapshots, lambda x: from_dict(lambda x: x, x))
         _put_optional(result, "totalTokens", self.total_tokens, to_int)
         return result
 
@@ -3412,20 +3362,15 @@ class AgentInterruptedData:
         result["elapsedMs"] = to_timedelta(self.elapsed)
         result["turn"] = to_int(self.turn)
         _put_optional(result, "apiEndpoint", self.api_endpoint, from_str)
-        if self.cancel_phase is not None:
-            result["cancelPhase"] = from_union([from_none, lambda x: to_enum(AgentInterruptedCancelPhase, x)], self.cancel_phase)
+        _put_optional(result, "cancelPhase", self.cancel_phase, lambda x: to_enum(AgentInterruptedCancelPhase, x))
         _put_optional(result, "interruptedAgentCount", self.interrupted_agent_count, to_int)
         _put_optional(result, "model", self.model, from_str)
         _put_optional(result, "outputTtftMs", self.output_ttft, to_timedelta)
         _put_optional(result, "reasoningEffort", self.reasoning_effort, from_str)
-        if self.safe_tool_names is not None:
-            result["safeToolNames"] = from_union([from_none, lambda x: from_list(from_str, x)], self.safe_tool_names)
-        if self.tool_call_ids is not None:
-            result["toolCallIds"] = from_union([from_none, lambda x: from_list(from_str, x)], self.tool_call_ids)
-        if self.tool_names is not None:
-            result["toolNames"] = from_union([from_none, lambda x: from_list(from_str, x)], self.tool_names)
-        if self.transport is not None:
-            result["transport"] = from_union([from_none, lambda x: to_enum(ModelCallFailureTransport, x)], self.transport)
+        _put_optional(result, "safeToolNames", self.safe_tool_names, lambda x: from_list(from_str, x))
+        _put_optional(result, "toolCallIds", self.tool_call_ids, lambda x: from_list(from_str, x))
+        _put_optional(result, "toolNames", self.tool_names, lambda x: from_list(from_str, x))
+        _put_optional(result, "transport", self.transport, lambda x: to_enum(ModelCallFailureTransport, x))
         return result
 
 
@@ -3533,30 +3478,25 @@ class AssistantMessageData:
         _put_optional(result, "apiCallId", self.api_call_id, from_str)
         _put_optional(result, "chunkCount", self.chunk_count, to_int)
         _put_optional(result, "chunkIndex", self.chunk_index, to_int)
-        if self.citations is not None:
-            result["citations"] = from_union([from_none, lambda x: to_class(Citations, x)], self.citations)
+        _put_optional(result, "citations", self.citations, lambda x: to_class(Citations, x))
         _put_optional(result, "clientRequestId", self.client_request_id, from_str)
         _put_optional(result, "encryptedContent", self.encrypted_content, from_str)
-        if self.fusion is not None:
-            result["fusion"] = from_union([from_none, lambda x: to_class(FusionAttribution, x)], self.fusion)
+        _put_optional(result, "fusion", self.fusion, lambda x: to_class(FusionAttribution, x))
         _put_optional(result, "interactionId", self.interaction_id, from_str)
         _put_optional(result, "model", self.model, from_str)
         _put_optional(result, "originatingMessageId", self.originating_message_id, from_str)
         _put_optional(result, "outputTokens", self.output_tokens, to_int)
         _put_optional(result, "phase", self.phase, from_str)
         _put_optional(result, "providerId", self.provider_id, from_str)
-        if self.reasoning_blocks is not None:
-            result["reasoningBlocks"] = from_union([from_none, lambda x: to_class(AssistantMessageReasoningBlocks, x)], self.reasoning_blocks)
+        _put_optional(result, "reasoningBlocks", self.reasoning_blocks, lambda x: to_class(AssistantMessageReasoningBlocks, x))
         _put_optional(result, "reasoningOpaque", self.reasoning_opaque, from_str)
         _put_optional(result, "reasoningText", self.reasoning_text, from_str)
         _put_optional(result, "reasoningWireField", self.reasoning_wire_field, from_str)
         _put_optional(result, "requestId", self.request_id, from_str)
         _put_optional(result, "rte", self.rte, from_bool)
-        if self.server_tools is not None:
-            result["serverTools"] = from_union([from_none, lambda x: to_class(AssistantMessageServerTools, x)], self.server_tools)
+        _put_optional(result, "serverTools", self.server_tools, lambda x: to_class(AssistantMessageServerTools, x))
         _put_optional(result, "serviceRequestId", self.service_request_id, from_str)
-        if self.tool_requests is not None:
-            result["toolRequests"] = from_union([from_none, lambda x: from_list(lambda x: to_class(AssistantMessageToolRequest, x), x)], self.tool_requests)
+        _put_optional(result, "toolRequests", self.tool_requests, lambda x: from_list(lambda x: to_class(AssistantMessageToolRequest, x), x))
         _put_optional(result, "turnId", self.turn_id, from_str)
         return result
 
@@ -3582,8 +3522,7 @@ class AssistantMessageDeltaData:
         result: dict = {}
         result["deltaContent"] = from_str(self.delta_content)
         result["messageId"] = from_str(self.message_id)
-        if self.fusion is not None:
-            result["fusion"] = from_union([from_none, lambda x: to_class(FusionAttribution, x)], self.fusion)
+        _put_optional(result, "fusion", self.fusion, lambda x: to_class(FusionAttribution, x))
         return result
 
 
@@ -3607,8 +3546,7 @@ class AssistantMessageStartData:
     def to_dict(self) -> dict:
         result: dict = {}
         result["messageId"] = from_str(self.message_id)
-        if self.fusion is not None:
-            result["fusion"] = from_union([from_none, lambda x: to_class(FusionAttribution, x)], self.fusion)
+        _put_optional(result, "fusion", self.fusion, lambda x: to_class(FusionAttribution, x))
         _put_optional(result, "phase", self.phase, from_str)
         return result
 
@@ -3649,15 +3587,13 @@ class AssistantMessageToolRequest:
         result["toolCallId"] = from_str(self.tool_call_id)
         if self.arguments is not None:
             result["arguments"] = self.arguments
-        if self.caller is not None:
-            result["caller"] = from_union([from_none, lambda x: to_class(AssistantMessageToolRequestCaller, x)], self.caller)
+        _put_optional(result, "caller", self.caller, lambda x: to_class(AssistantMessageToolRequestCaller, x))
         _put_optional(result, "intentionSummary", self.intention_summary, from_str)
         _put_optional(result, "mcpServerDisplayName", self.mcp_server_display_name, from_str)
         _put_optional(result, "mcpServerName", self.mcp_server_name, from_str)
         _put_optional(result, "mcpToolName", self.mcp_tool_name, from_str)
         _put_optional(result, "toolTitle", self.tool_title, from_str)
-        if self.type is not None:
-            result["type"] = from_union([from_none, lambda x: to_enum(AssistantMessageToolRequestType, x)], self.type)
+        _put_optional(result, "type", self.type, lambda x: to_enum(AssistantMessageToolRequestType, x))
         return result
 
 
@@ -3714,8 +3650,7 @@ class AssistantReasoningData:
         result["content"] = from_str(self.content)
         result["reasoningId"] = from_str(self.reasoning_id)
         _put_optional(result, "apiCallId", self.api_call_id, from_str)
-        if self.fusion is not None:
-            result["fusion"] = from_union([from_none, lambda x: to_class(FusionAttribution, x)], self.fusion)
+        _put_optional(result, "fusion", self.fusion, lambda x: to_class(FusionAttribution, x))
         _put_optional(result, "isByok", self.is_byok, from_bool)
         _put_optional(result, "model", self.model, from_str)
         _put_optional(result, "rte", self.rte, from_bool)
@@ -3744,8 +3679,7 @@ class AssistantReasoningDeltaData:
         result: dict = {}
         result["deltaContent"] = from_str(self.delta_content)
         result["reasoningId"] = from_str(self.reasoning_id)
-        if self.fusion is not None:
-            result["fusion"] = from_union([from_none, lambda x: to_class(FusionAttribution, x)], self.fusion)
+        _put_optional(result, "fusion", self.fusion, lambda x: to_class(FusionAttribution, x))
         return result
 
 
@@ -3806,10 +3740,8 @@ class AssistantServiceTierWaitData:
         result["retryAfterSeconds"] = to_float(self.retry_after_seconds)
         result["serviceTier"] = from_str(self.service_tier)
         result["turnId"] = from_str(self.turn_id)
-        if self.discarded_message_ids is not None:
-            result["discardedMessageIds"] = from_union([from_none, lambda x: from_list(from_str, x)], self.discarded_message_ids)
-        if self.discarded_reasoning_ids is not None:
-            result["discardedReasoningIds"] = from_union([from_none, lambda x: from_list(from_str, x)], self.discarded_reasoning_ids)
+        _put_optional(result, "discardedMessageIds", self.discarded_message_ids, lambda x: from_list(from_str, x))
+        _put_optional(result, "discardedReasoningIds", self.discarded_reasoning_ids, lambda x: from_list(from_str, x))
         _put_optional(result, "model", self.model, from_str)
         return result
 
@@ -3855,11 +3787,9 @@ class AssistantToolCallDeltaData:
         result: dict = {}
         result["inputDelta"] = from_str(self.input_delta)
         result["toolCallId"] = from_str(self.tool_call_id)
-        if self.fusion is not None:
-            result["fusion"] = from_union([from_none, lambda x: to_class(FusionAttribution, x)], self.fusion)
+        _put_optional(result, "fusion", self.fusion, lambda x: to_class(FusionAttribution, x))
         _put_optional(result, "toolName", self.tool_name, from_str)
-        if self.tool_type is not None:
-            result["toolType"] = from_union([from_none, lambda x: to_enum(AssistantMessageToolRequestType, x)], self.tool_type)
+        _put_optional(result, "toolType", self.tool_type, lambda x: to_enum(AssistantMessageToolRequestType, x))
         return result
 
 
@@ -3937,13 +3867,11 @@ class AssistantTurnStartData:
     def to_dict(self) -> dict:
         result: dict = {}
         result["turnId"] = from_str(self.turn_id)
-        if self.agent_mode is not None:
-            result["agentMode"] = from_union([from_none, lambda x: to_enum(SessionMode, x)], self.agent_mode)
+        _put_optional(result, "agentMode", self.agent_mode, lambda x: to_enum(SessionMode, x))
         _put_optional(result, "interactionId", self.interaction_id, from_str)
         _put_optional(result, "model", self.model, from_str)
         _put_optional(result, "parentToolCallId", self.parent_tool_call_id, from_str)
-        if self._tool_turn_budget is not None:
-            result["toolTurnBudget"] = from_union([from_none, lambda x: to_class(ToolTurnBudget, x)], self._tool_turn_budget)
+        _put_optional(result, "toolTurnBudget", self._tool_turn_budget, lambda x: to_class(ToolTurnBudget, x))
         return result
 
 
@@ -3968,8 +3896,7 @@ class AssistantUsageCopilotUsage:
         result: dict = {}
         result["totalNanoAiu"] = to_float(self.total_nano_aiu)
         _put_optional(result, "model", self.model, from_str)
-        if self._token_details is not None:
-            result["tokenDetails"] = from_union([from_none, lambda x: from_list(lambda x: to_class(AssistantUsageCopilotUsageTokenDetail, x), x)], self._token_details)
+        _put_optional(result, "tokenDetails", self._token_details, lambda x: from_list(lambda x: to_class(AssistantUsageCopilotUsageTokenDetail, x), x))
         return result
 
 
@@ -4203,14 +4130,11 @@ class AssistantUsageData:
         result: dict = {}
         result["model"] = from_str(self.model)
         _put_optional(result, "acceptedPredictionTokens", self.accepted_prediction_tokens, to_int)
-        if self.accounting is not None:
-            result["accounting"] = from_union([from_none, lambda x: to_class(UsageAccountingIdentity, x)], self.accounting)
+        _put_optional(result, "accounting", self.accounting, lambda x: to_class(UsageAccountingIdentity, x))
         _put_optional(result, "afterResume", self._after_resume, from_bool)
-        if self.ai_credits_status is not None:
-            result["aiCreditsStatus"] = from_union([from_none, lambda x: to_enum(AiCreditsStatus, x)], self.ai_credits_status)
+        _put_optional(result, "aiCreditsStatus", self.ai_credits_status, lambda x: to_enum(AiCreditsStatus, x))
         _put_optional(result, "apiCallId", self.api_call_id, from_str)
-        if self.api_endpoint is not None:
-            result["apiEndpoint"] = from_union([from_none, lambda x: to_enum(AssistantUsageApiEndpoint, x)], self.api_endpoint)
+        _put_optional(result, "apiEndpoint", self.api_endpoint, lambda x: to_enum(AssistantUsageApiEndpoint, x))
         _put_optional(result, "attemptIndex", self._attempt_index, to_int)
         _put_optional(result, "availableToolCount", self._available_tool_count, to_int)
         _put_optional(result, "byokKind", self.byok_kind, from_str)
@@ -4221,15 +4145,13 @@ class AssistantUsageData:
         _put_optional(result, "cacheTtlSeconds", self._cache_ttl_seconds, to_int)
         _put_optional(result, "cacheWriteTokens", self.cache_write_tokens, to_int)
         _put_optional(result, "contentFilterTriggered", self.content_filter_triggered, from_bool)
-        if self.copilot_usage is not None:
-            result["copilotUsage"] = from_union([from_none, lambda x: to_class(AssistantUsageCopilotUsage, x)], self.copilot_usage)
+        _put_optional(result, "copilotUsage", self.copilot_usage, lambda x: to_class(AssistantUsageCopilotUsage, x))
         _put_optional(result, "cost", self.cost, to_float)
         _put_optional(result, "customToolCallCount", self._custom_tool_call_count, to_int)
         _put_optional(result, "duration", self.duration, to_timedelta_int)
         _put_optional(result, "finishReason", self.finish_reason, from_str)
         _put_optional(result, "frontierSource", self._frontier_source, from_str)
-        if self.fusion is not None:
-            result["fusion"] = from_union([from_none, lambda x: to_class(FusionAttribution, x)], self.fusion)
+        _put_optional(result, "fusion", self.fusion, lambda x: to_class(FusionAttribution, x))
         _put_optional(result, "inferenceGateway", self.inference_gateway, from_bool)
         _put_optional(result, "initiator", self.initiator, from_str)
         _put_optional(result, "inputTokens", self.input_tokens, to_int)
@@ -4250,27 +4172,20 @@ class AssistantUsageData:
         _put_optional(result, "outputTtftMs", self.output_ttft, to_timedelta)
         _put_optional(result, "promptCacheCreditsBucket", self._prompt_cache_credits_bucket, from_str)
         _put_optional(result, "promptCacheTtlReason", self._prompt_cache_ttl_reason, from_str)
-        if self.provider is not None:
-            result["provider"] = from_union([from_none, lambda x: to_class(ModelProviderRef, x)], self.provider)
+        _put_optional(result, "provider", self.provider, lambda x: to_class(ModelProviderRef, x))
         _put_optional(result, "providerCallId", self.provider_call_id, from_str)
         _put_optional(result, "providerType", self._provider_type, from_str)
-        if self.quota is not None:
-            result["quota"] = from_union([from_none, lambda x: to_class(Quota, x)], self.quota)
-        if self._quota_snapshots is not None:
-            result["quotaSnapshots"] = from_union([from_none, lambda x: from_dict(lambda x: to_class(_AssistantUsageQuotaSnapshot, x), x)], self._quota_snapshots)
+        _put_optional(result, "quota", self.quota, lambda x: to_class(Quota, x))
+        _put_optional(result, "quotaSnapshots", self._quota_snapshots, lambda x: from_dict(lambda x: to_class(_AssistantUsageQuotaSnapshot, x), x))
         _put_optional(result, "reasoningEffort", self.reasoning_effort, from_str)
-        if self.reasoning_summary is not None:
-            result["reasoningSummary"] = from_union([from_none, lambda x: to_enum(ReasoningSummary, x)], self.reasoning_summary)
+        _put_optional(result, "reasoningSummary", self.reasoning_summary, lambda x: to_enum(ReasoningSummary, x))
         _put_optional(result, "reasoningTokens", self.reasoning_tokens, to_int)
         _put_optional(result, "rejectedPredictionTokens", self.rejected_prediction_tokens, to_int)
         _put_optional(result, "requestBodyBytes", self.request_body_bytes, to_int)
-        if self.request_body_compression_fallback is not None:
-            result["requestBodyCompressionFallback"] = from_union([from_none, lambda x: to_enum(ModelCallRequestBodyCompressionFallback, x)], self.request_body_compression_fallback)
-        if self.request_body_compression_fallback_from is not None:
-            result["requestBodyCompressionFallbackFrom"] = from_union([from_none, lambda x: to_enum(ModelCallRequestBodyEncoding, x)], self.request_body_compression_fallback_from)
+        _put_optional(result, "requestBodyCompressionFallback", self.request_body_compression_fallback, lambda x: to_enum(ModelCallRequestBodyCompressionFallback, x))
+        _put_optional(result, "requestBodyCompressionFallbackFrom", self.request_body_compression_fallback_from, lambda x: to_enum(ModelCallRequestBodyEncoding, x))
         _put_optional(result, "requestBodyCompressionRejectedStatus", self.request_body_compression_rejected_status, to_int)
-        if self.request_body_encoding is not None:
-            result["requestBodyEncoding"] = from_union([from_none, lambda x: to_enum(ModelCallRequestBodyEncoding, x)], self.request_body_encoding)
+        _put_optional(result, "requestBodyEncoding", self.request_body_encoding, lambda x: to_enum(ModelCallRequestBodyEncoding, x))
         _put_optional(result, "requestBodyWireBytes", self.request_body_wire_bytes, to_int)
         _put_optional(result, "responseModel", self.response_model, from_str)
         _put_optional(result, "resumeGeneration", self._resume_generation, from_str)
@@ -4279,21 +4194,16 @@ class AssistantUsageData:
         _put_optional(result, "rte", self.rte, from_bool)
         _put_optional(result, "serviceRequestId", self.service_request_id, from_str)
         _put_optional(result, "thinkingDroppedBlocks", self._thinking_dropped_blocks, to_int)
-        if self._thinking_dropped_reasons is not None:
-            result["thinkingDroppedReasons"] = from_union([from_none, lambda x: from_list(from_str, x)], self._thinking_dropped_reasons)
+        _put_optional(result, "thinkingDroppedReasons", self._thinking_dropped_reasons, lambda x: from_list(from_str, x))
         _put_optional(result, "timeToFirstTokenMs", self.time_to_first_token, to_timedelta)
-        if self._tool_counts is not None:
-            result["toolCounts"] = from_union([from_none, lambda x: from_dict(to_int, x)], self._tool_counts)
+        _put_optional(result, "toolCounts", self._tool_counts, lambda x: from_dict(to_int, x))
         _put_optional(result, "toolTokenCount", self._tool_token_count, to_int)
-        if self.transport is not None:
-            result["transport"] = from_union([from_none, lambda x: to_enum(AssistantUsageTransport, x)], self.transport)
+        _put_optional(result, "transport", self.transport, lambda x: to_enum(AssistantUsageTransport, x))
         _put_optional(result, "unmatchedToolResultCount", self._unmatched_tool_result_count, to_int)
         _put_optional(result, "websocketFallbackAfterMs", self.websocket_fallback_after, to_timedelta_int)
         _put_optional(result, "websocketFallbackCloseCode", self.websocket_fallback_close_code, to_int)
-        if self.websocket_fallback_error_kind is not None:
-            result["websocketFallbackErrorKind"] = from_union([from_none, lambda x: to_enum(ModelCallWebSocketFallbackErrorKind, x)], self.websocket_fallback_error_kind)
-        if self.websocket_fallback_reason is not None:
-            result["websocketFallbackReason"] = from_union([from_none, lambda x: to_enum(ModelCallWebSocketFallbackReason, x)], self.websocket_fallback_reason)
+        _put_optional(result, "websocketFallbackErrorKind", self.websocket_fallback_error_kind, lambda x: to_enum(ModelCallWebSocketFallbackErrorKind, x))
+        _put_optional(result, "websocketFallbackReason", self.websocket_fallback_reason, lambda x: to_enum(ModelCallWebSocketFallbackReason, x))
         _put_optional(result, "websocketFallbackReconnectAttempted", self.websocket_fallback_reconnect_attempted, from_bool)
         _put_optional(result, "websocketFallbackStartedThisCall", self.websocket_fallback_started_this_call, from_bool)
         _put_optional(result, "websocketFallbackStatusCode", self.websocket_fallback_status_code, to_int)
@@ -4390,8 +4300,7 @@ class AttachmentBlob:
         _put_optional(result, "byteLength", self.byte_length, to_int)
         _put_optional(result, "data", self.data, from_str)
         _put_optional(result, "displayName", self.display_name, from_str)
-        if self.omitted_reason is not None:
-            result["omittedReason"] = from_union([from_none, lambda x: to_enum(OmittedBinaryOmittedReason, x)], self.omitted_reason)
+        _put_optional(result, "omittedReason", self.omitted_reason, lambda x: to_enum(OmittedBinaryOmittedReason, x))
         return result
 
 
@@ -4457,8 +4366,7 @@ class AttachmentExtensionContext:
         _put_optional(result, "instanceId", self.instance_id, from_str)
         if self.payload is not None:
             result["payload"] = self.payload
-        if self.sensitivity_label is not None:
-            result["sensitivityLabel"] = from_union([from_none, lambda x: to_class(SensitivityLabel, x)], self.sensitivity_label)
+        _put_optional(result, "sensitivityLabel", self.sensitivity_label, lambda x: to_class(SensitivityLabel, x))
         return result
 
 
@@ -4496,11 +4404,9 @@ class AttachmentFile:
         result["type"] = self.type
         _put_optional(result, "assetId", self.asset_id, from_str)
         _put_optional(result, "byteLength", self.byte_length, to_int)
-        if self.line_range is not None:
-            result["lineRange"] = from_union([from_none, lambda x: to_class(AttachmentFileLineRange, x)], self.line_range)
+        _put_optional(result, "lineRange", self.line_range, lambda x: to_class(AttachmentFileLineRange, x))
         _put_optional(result, "mimeType", self.mime_type, from_str)
-        if self.omitted_reason is not None:
-            result["omittedReason"] = from_union([from_none, lambda x: to_enum(OmittedBinaryOmittedReason, x)], self.omitted_reason)
+        _put_optional(result, "omittedReason", self.omitted_reason, lambda x: to_enum(OmittedBinaryOmittedReason, x))
         _put_optional(result, "taggedFilesEntry", self.tagged_files_entry, from_str)
         return result
 
@@ -4640,10 +4546,8 @@ class AttachmentGitHubFileDiff:
         result: dict = {}
         result["type"] = self.type
         result["url"] = from_str(self.url)
-        if self.base is not None:
-            result["base"] = from_union([from_none, lambda x: to_class(AttachmentGitHubFileDiffSide, x)], self.base)
-        if self.head is not None:
-            result["head"] = from_union([from_none, lambda x: to_class(AttachmentGitHubFileDiffSide, x)], self.head)
+        _put_optional(result, "base", self.base, lambda x: to_class(AttachmentGitHubFileDiffSide, x))
+        _put_optional(result, "head", self.head, lambda x: to_class(AttachmentGitHubFileDiffSide, x))
         return result
 
 
@@ -4972,8 +4876,7 @@ class AutoModeRecoveryConsentCompletedData:
         result: dict = {}
         result["reason"] = from_str(self.reason)
         result["requestId"] = from_str(self.request_id)
-        if self.response is not None:
-            result["response"] = from_union([from_none, lambda x: to_enum(AutoModeSwitchResponse, x)], self.response)
+        _put_optional(result, "response", self.response, lambda x: to_enum(AutoModeSwitchResponse, x))
         return result
 
 
@@ -5102,8 +5005,7 @@ class CapabilitiesChangedData:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.ui is not None:
-            result["ui"] = from_union([from_none, lambda x: to_class(CapabilitiesChangedUI, x)], self.ui)
+        _put_optional(result, "ui", self.ui, lambda x: to_class(CapabilitiesChangedUI, x))
         return result
 
 
@@ -5404,19 +5306,16 @@ class CompactionCompleteCompactionTokensUsed:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.ai_credits_status is not None:
-            result["aiCreditsStatus"] = from_union([from_none, lambda x: to_enum(AiCreditsStatus, x)], self.ai_credits_status)
+        _put_optional(result, "aiCreditsStatus", self.ai_credits_status, lambda x: to_enum(AiCreditsStatus, x))
         _put_optional(result, "cacheReadTokens", self.cache_read_tokens, to_int)
         _put_optional(result, "cacheWriteTokens", self.cache_write_tokens, to_int)
-        if self._copilot_usage is not None:
-            result["copilotUsage"] = from_union([from_none, lambda x: to_class(_CompactionCompleteCompactionTokensUsedCopilotUsage, x)], self._copilot_usage)
+        _put_optional(result, "copilotUsage", self._copilot_usage, lambda x: to_class(_CompactionCompleteCompactionTokensUsedCopilotUsage, x))
         _put_optional(result, "duration", self.duration, to_timedelta_int)
         _put_optional(result, "inputTokens", self.input_tokens, to_int)
         _put_optional(result, "model", self.model, from_str)
         _put_optional(result, "modelDisplayName", self.model_display_name, from_str)
         _put_optional(result, "outputTokens", self.output_tokens, to_int)
-        if self.provider is not None:
-            result["provider"] = from_union([from_none, lambda x: to_class(ModelProviderRef, x)], self.provider)
+        _put_optional(result, "provider", self.provider, lambda x: to_class(ModelProviderRef, x))
         _put_optional(result, "requestCount", self.request_count, to_int)
         return result
 
@@ -5443,8 +5342,7 @@ class _CompactionCompleteCompactionTokensUsedCopilotUsage:
         result: dict = {}
         result["totalNanoAiu"] = to_float(self.total_nano_aiu)
         _put_optional(result, "model", self._model, from_str)
-        if self._token_details is not None:
-            result["tokenDetails"] = from_union([from_none, lambda x: from_list(lambda x: to_class(CompactionCompleteCompactionTokensUsedCopilotUsageTokenDetail, x), x)], self._token_details)
+        _put_optional(result, "tokenDetails", self._token_details, lambda x: from_list(lambda x: to_class(CompactionCompleteCompactionTokensUsedCopilotUsageTokenDetail, x), x))
         return result
 
 
@@ -5738,10 +5636,8 @@ class CustomAgentsUpdatedAgent:
         result["userInvocable"] = from_bool(self.user_invocable)
         _put_optional(result, "disableModelInvocation", self.disable_model_invocation, from_bool)
         _put_optional(result, "model", self.model, from_str)
-        if self.model_policy is not None:
-            result["modelPolicy"] = from_union([from_none, lambda x: to_enum(AgentModelPolicy, x)], self.model_policy)
-        if self.models is not None:
-            result["models"] = from_union([from_none, lambda x: from_list(from_str, x)], self.models)
+        _put_optional(result, "modelPolicy", self.model_policy, lambda x: to_enum(AgentModelPolicy, x))
+        _put_optional(result, "models", self.models, lambda x: from_list(from_str, x))
         return result
 
 
@@ -5766,12 +5662,9 @@ class ElicitationCompletedData:
     def to_dict(self) -> dict:
         result: dict = {}
         result["requestId"] = from_str(self.request_id)
-        if self.action is not None:
-            result["action"] = from_union([from_none, lambda x: to_enum(ElicitationCompletedAction, x)], self.action)
-        if self.content is not None:
-            result["content"] = from_union([from_none, lambda x: from_dict(lambda x: x, x)], self.content)
-        if self._meta is not None:
-            result["_meta"] = from_union([from_none, lambda x: from_dict(lambda x: x, x)], self._meta)
+        _put_optional(result, "action", self.action, lambda x: to_enum(ElicitationCompletedAction, x))
+        _put_optional(result, "content", self.content, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "_meta", self._meta, lambda x: from_dict(lambda x: x, x))
         return result
 
 
@@ -5809,14 +5702,11 @@ class ElicitationRequestedData:
         result["requestId"] = from_str(self.request_id)
         _put_optional(result, "elicitationSource", self.elicitation_source, from_str)
         _put_optional(result, "elicitationSourceDisplayName", self.elicitation_source_display_name, from_str)
-        if self.mode is not None:
-            result["mode"] = from_union([from_none, lambda x: to_enum(ElicitationRequestedMode, x)], self.mode)
-        if self.requested_schema is not None:
-            result["requestedSchema"] = from_union([from_none, lambda x: to_class(ElicitationRequestedSchema, x)], self.requested_schema)
+        _put_optional(result, "mode", self.mode, lambda x: to_enum(ElicitationRequestedMode, x))
+        _put_optional(result, "requestedSchema", self.requested_schema, lambda x: to_class(ElicitationRequestedSchema, x))
         _put_optional(result, "toolCallId", self.tool_call_id, from_str)
         _put_optional(result, "url", self.url, from_str)
-        if self._meta is not None:
-            result["_meta"] = from_union([from_none, lambda x: from_dict(lambda x: x, x)], self._meta)
+        _put_optional(result, "_meta", self._meta, lambda x: from_dict(lambda x: x, x))
         return result
 
 
@@ -5840,8 +5730,7 @@ class ElicitationRequestedSchema:
         result: dict = {}
         result["properties"] = from_dict(lambda x: x, self.properties)
         result["type"] = from_str(self.type)
-        if self.required is not None:
-            result["required"] = from_union([from_none, lambda x: from_list(from_str, x)], self.required)
+        _put_optional(result, "required", self.required, lambda x: from_list(from_str, x))
         return result
 
 
@@ -5919,8 +5808,7 @@ class ExitPlanModeCompletedData:
         _put_optional(result, "approved", self.approved, from_bool)
         _put_optional(result, "autoApproveEdits", self.auto_approve_edits, from_bool)
         _put_optional(result, "feedback", self.feedback, from_str)
-        if self.selected_action is not None:
-            result["selectedAction"] = from_union([from_none, lambda x: to_enum(ExitPlanModeAction, x)], self.selected_action)
+        _put_optional(result, "selectedAction", self.selected_action, lambda x: to_enum(ExitPlanModeAction, x))
         return result
 
 
@@ -6067,10 +5955,8 @@ class GitHubMcpToolConfig:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.additional_tools is not None:
-            result["additionalTools"] = from_union([from_none, lambda x: from_list(from_str, x)], self.additional_tools)
-        if self.additional_toolsets is not None:
-            result["additionalToolsets"] = from_union([from_none, lambda x: from_list(from_str, x)], self.additional_toolsets)
+        _put_optional(result, "additionalTools", self.additional_tools, lambda x: from_list(from_str, x))
+        _put_optional(result, "additionalToolsets", self.additional_toolsets, lambda x: from_list(from_str, x))
         _put_optional(result, "enableAllTools", self.enable_all_tools, from_bool)
         _put_optional(result, "enableInsidersMode", self.enable_insiders_mode, from_bool)
         return result
@@ -6172,8 +6058,7 @@ class HookEndData:
         result["hookInvocationId"] = from_str(self.hook_invocation_id)
         result["hookType"] = from_str(self.hook_type)
         result["success"] = from_bool(self.success)
-        if self.error is not None:
-            result["error"] = from_union([from_none, lambda x: to_class(HookEndError, x)], self.error)
+        _put_optional(result, "error", self.error, lambda x: to_class(HookEndError, x))
         if self.output is not None:
             result["output"] = self.output
         _put_optional(result, "parentToolCallId", self.parent_tool_call_id, from_str)
@@ -6359,29 +6244,22 @@ class HumanResponseRecordedResponse:
     def to_dict(self) -> dict:
         result: dict = {}
         result["responseKind"] = to_enum(HumanResponseRecordedResponseResponseKind, self.response_kind)
-        if self.action is not None:
-            result["action"] = from_union([from_none, lambda x: to_enum(HumanResponseAskUserAction, x)], self.action)
-        if self.actions is not None:
-            result["actions"] = from_union([from_none, lambda x: from_list(lambda x: to_enum(ExitPlanModeAction, x), x)], self.actions)
+        _put_optional(result, "action", self.action, lambda x: to_enum(HumanResponseAskUserAction, x))
+        _put_optional(result, "actions", self.actions, lambda x: from_list(lambda x: to_enum(ExitPlanModeAction, x), x))
         _put_optional(result, "allowFreeform", self.allow_freeform, from_bool)
         _put_optional(result, "answer", self.answer, from_str)
         _put_optional(result, "approved", self.approved, from_bool)
         _put_optional(result, "autoApproveEdits", self.auto_approve_edits, from_bool)
-        if self.choices is not None:
-            result["choices"] = from_union([from_none, lambda x: from_list(from_str, x)], self.choices)
-        if self.content is not None:
-            result["content"] = from_union([from_none, lambda x: from_dict(lambda x: x, x)], self.content)
+        _put_optional(result, "choices", self.choices, lambda x: from_list(from_str, x))
+        _put_optional(result, "content", self.content, lambda x: from_dict(lambda x: x, x))
         _put_optional(result, "dismissed", self.dismissed, from_bool)
         _put_optional(result, "feedback", self.feedback, from_str)
         _put_optional(result, "message", self.message, from_str)
         _put_optional(result, "planContent", self.plan_content, from_str)
         _put_optional(result, "question", self.question, from_str)
-        if self.recommended_action is not None:
-            result["recommendedAction"] = from_union([from_none, lambda x: to_enum(ExitPlanModeAction, x)], self.recommended_action)
-        if self.requested_schema is not None:
-            result["requestedSchema"] = from_union([from_none, lambda x: to_class(ElicitationRequestedSchema, x)], self.requested_schema)
-        if self.selected_action is not None:
-            result["selectedAction"] = from_union([from_none, lambda x: to_enum(ExitPlanModeAction, x)], self.selected_action)
+        _put_optional(result, "recommendedAction", self.recommended_action, lambda x: to_enum(ExitPlanModeAction, x))
+        _put_optional(result, "requestedSchema", self.requested_schema, lambda x: to_class(ElicitationRequestedSchema, x))
+        _put_optional(result, "selectedAction", self.selected_action, lambda x: to_enum(ExitPlanModeAction, x))
         _put_optional(result, "summary", self.summary, from_str)
         _put_optional(result, "wasFreeform", self.was_freeform, from_bool)
         return result
@@ -6451,12 +6329,9 @@ class IdeConnectionChangedData:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.connected_ide is not None:
-            result["connectedIde"] = from_union([from_none, lambda x: to_class(IdeConnectedInfo, x)], self.connected_ide)
-        if self.retained_ide is not None:
-            result["retainedIde"] = from_union([from_none, lambda x: to_class(IdeConnectedInfo, x)], self.retained_ide)
-        if self.selection is not None:
-            result["selection"] = from_union([from_none, lambda x: to_class(IdeSelection, x)], self.selection)
+        _put_optional(result, "connectedIde", self.connected_ide, lambda x: to_class(IdeConnectedInfo, x))
+        _put_optional(result, "retainedIde", self.retained_ide, lambda x: to_class(IdeConnectedInfo, x))
+        _put_optional(result, "selection", self.selection, lambda x: to_class(IdeSelection, x))
         return result
 
 
@@ -6766,14 +6641,10 @@ class McpAppToolCallCompleteData:
         result["serverName"] = from_str(self.server_name)
         result["success"] = from_bool(self.success)
         result["toolName"] = from_str(self.tool_name)
-        if self.arguments is not None:
-            result["arguments"] = from_union([from_none, lambda x: from_dict(lambda x: x, x)], self.arguments)
-        if self.error is not None:
-            result["error"] = from_union([from_none, lambda x: to_class(McpAppToolCallCompleteError, x)], self.error)
-        if self.result is not None:
-            result["result"] = from_union([from_none, lambda x: from_dict(lambda x: x, x)], self.result)
-        if self.tool_meta is not None:
-            result["toolMeta"] = from_union([from_none, lambda x: to_class(McpAppToolCallCompleteToolMeta, x)], self.tool_meta)
+        _put_optional(result, "arguments", self.arguments, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "error", self.error, lambda x: to_class(McpAppToolCallCompleteError, x))
+        _put_optional(result, "result", self.result, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "toolMeta", self.tool_meta, lambda x: to_class(McpAppToolCallCompleteToolMeta, x))
         return result
 
 
@@ -6807,8 +6678,7 @@ class McpAppToolCallCompleteToolMeta:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.ui is not None:
-            result["ui"] = from_union([from_none, lambda x: to_class(McpAppToolCallCompleteToolMetaUI, x)], self.ui)
+        _put_optional(result, "ui", self.ui, lambda x: to_class(McpAppToolCallCompleteToolMetaUI, x))
         return result
 
 
@@ -6829,8 +6699,7 @@ class McpAppToolCallCompleteToolMetaUI:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "resourceUri", self.resource_uri, from_str)
-        if self.visibility is not None:
-            result["visibility"] = from_union([from_none, lambda x: from_list(from_str, x)], self.visibility)
+        _put_optional(result, "visibility", self.visibility, lambda x: from_list(from_str, x))
         return result
 
 
@@ -6987,14 +6856,11 @@ class McpOauthRequiredData:
         result["requestId"] = from_str(self.request_id)
         result["serverName"] = from_str(self.server_name)
         result["serverUrl"] = from_str(self.server_url)
-        if self.http_response is not None:
-            result["httpResponse"] = from_union([from_none, lambda x: to_class(McpOauthHttpResponse, x)], self.http_response)
+        _put_optional(result, "httpResponse", self.http_response, lambda x: to_class(McpOauthHttpResponse, x))
         _put_optional(result, "resourceMetadata", self.resource_metadata, from_str)
         _put_optional(result, "runtimeRefreshSupported", self.runtime_refresh_supported, from_bool)
-        if self.static_client_config is not None:
-            result["staticClientConfig"] = from_union([from_none, lambda x: to_class(McpOauthRequiredStaticClientConfig, x)], self.static_client_config)
-        if self.www_authenticate_params is not None:
-            result["wwwAuthenticateParams"] = from_union([from_none, lambda x: to_class(McpOauthWWWAuthenticateParams, x)], self.www_authenticate_params)
+        _put_optional(result, "staticClientConfig", self.static_client_config, lambda x: to_class(McpOauthRequiredStaticClientConfig, x))
+        _put_optional(result, "wwwAuthenticateParams", self.www_authenticate_params, lambda x: to_class(McpOauthWWWAuthenticateParams, x))
         _put_optional(result, "configuredScope", self.configured_scope, from_str)
         return result
 
@@ -7137,12 +7003,9 @@ class McpServersLoadedServer:
         _put_optional(result, "error", self.error, from_str)
         _put_optional(result, "pluginName", self.plugin_name, from_str)
         _put_optional(result, "pluginVersion", self.plugin_version, from_str)
-        if self.server_metadata is not None:
-            result["serverMetadata"] = from_union([from_none, lambda x: to_class(McpServerMetadata, x)], self.server_metadata)
-        if self.source is not None:
-            result["source"] = from_union([from_none, lambda x: to_enum(McpServerSource, x)], self.source)
-        if self.transport is not None:
-            result["transport"] = from_union([from_none, lambda x: to_enum(McpServerTransport, x)], self.transport)
+        _put_optional(result, "serverMetadata", self.server_metadata, lambda x: to_class(McpServerMetadata, x))
+        _put_optional(result, "source", self.source, lambda x: to_enum(McpServerSource, x))
+        _put_optional(result, "transport", self.transport, lambda x: to_enum(McpServerTransport, x))
         return result
 
 
@@ -7334,19 +7197,15 @@ class ModelCallFailureData:
         result: dict = {}
         result["source"] = to_enum(ModelCallFailureSource, self.source)
         _put_optional(result, "apiCallId", self.api_call_id, from_str)
-        if self.api_endpoint is not None:
-            result["apiEndpoint"] = from_union([from_none, lambda x: to_enum(AssistantUsageApiEndpoint, x)], self.api_endpoint)
-        if self.bad_request_kind is not None:
-            result["badRequestKind"] = from_union([from_none, lambda x: to_enum(ModelCallFailureBadRequestKind, x)], self.bad_request_kind)
+        _put_optional(result, "apiEndpoint", self.api_endpoint, lambda x: to_enum(AssistantUsageApiEndpoint, x))
+        _put_optional(result, "badRequestKind", self.bad_request_kind, lambda x: to_enum(ModelCallFailureBadRequestKind, x))
         _put_optional(result, "byokKind", self.byok_kind, from_str)
         _put_optional(result, "durationMs", self.duration, to_timedelta_int)
         _put_optional(result, "errorCode", self.error_code, from_str)
         _put_optional(result, "errorMessage", self.error_message, from_str)
         _put_optional(result, "errorType", self.error_type, from_str)
-        if self.failure_kind is not None:
-            result["failureKind"] = from_union([from_none, lambda x: to_enum(ModelCallFailureKind, x)], self.failure_kind)
-        if self.fusion is not None:
-            result["fusion"] = from_union([from_none, lambda x: to_class(FusionAttribution, x)], self.fusion)
+        _put_optional(result, "failureKind", self.failure_kind, lambda x: to_enum(ModelCallFailureKind, x))
+        _put_optional(result, "fusion", self.fusion, lambda x: to_class(FusionAttribution, x))
         _put_optional(result, "incompleteStreamReason", self.incomplete_stream_reason, from_str)
         _put_optional(result, "inferenceGateway", self.inference_gateway, from_bool)
         _put_optional(result, "initiator", self.initiator, from_str)
@@ -7360,26 +7219,19 @@ class ModelCallFailureData:
         _put_optional(result, "model", self.model, from_str)
         _put_optional(result, "modelProvider", self.model_provider, from_str)
         _put_optional(result, "parentToolCallId", self.parent_tool_call_id, from_str)
-        if self._product_state_error is not None:
-            result["productStateError"] = from_union([from_none, lambda x: to_enum(_ModelCallProductStateError, x)], self._product_state_error)
+        _put_optional(result, "productStateError", self._product_state_error, lambda x: to_enum(_ModelCallProductStateError, x))
         _put_optional(result, "providerCallId", self.provider_call_id, from_str)
         _put_optional(result, "providerType", self._provider_type, from_str)
-        if self.quota is not None:
-            result["quota"] = from_union([from_none, lambda x: to_class(Quota, x)], self.quota)
-        if self._quota_snapshots is not None:
-            result["quotaSnapshots"] = from_union([from_none, lambda x: from_dict(lambda x: to_class(_AssistantUsageQuotaSnapshot, x), x)], self._quota_snapshots)
+        _put_optional(result, "quota", self.quota, lambda x: to_class(Quota, x))
+        _put_optional(result, "quotaSnapshots", self._quota_snapshots, lambda x: from_dict(lambda x: to_class(_AssistantUsageQuotaSnapshot, x), x))
         _put_optional(result, "reasoningEffort", self.reasoning_effort, from_str)
         _put_optional(result, "requestBodyBytes", self.request_body_bytes, to_int)
-        if self.request_body_compression_fallback is not None:
-            result["requestBodyCompressionFallback"] = from_union([from_none, lambda x: to_enum(ModelCallRequestBodyCompressionFallback, x)], self.request_body_compression_fallback)
-        if self.request_body_compression_fallback_from is not None:
-            result["requestBodyCompressionFallbackFrom"] = from_union([from_none, lambda x: to_enum(ModelCallRequestBodyEncoding, x)], self.request_body_compression_fallback_from)
+        _put_optional(result, "requestBodyCompressionFallback", self.request_body_compression_fallback, lambda x: to_enum(ModelCallRequestBodyCompressionFallback, x))
+        _put_optional(result, "requestBodyCompressionFallbackFrom", self.request_body_compression_fallback_from, lambda x: to_enum(ModelCallRequestBodyEncoding, x))
         _put_optional(result, "requestBodyCompressionRejectedStatus", self.request_body_compression_rejected_status, to_int)
-        if self.request_body_encoding is not None:
-            result["requestBodyEncoding"] = from_union([from_none, lambda x: to_enum(ModelCallRequestBodyEncoding, x)], self.request_body_encoding)
+        _put_optional(result, "requestBodyEncoding", self.request_body_encoding, lambda x: to_enum(ModelCallRequestBodyEncoding, x))
         _put_optional(result, "requestBodyWireBytes", self.request_body_wire_bytes, to_int)
-        if self.request_fingerprint is not None:
-            result["requestFingerprint"] = from_union([from_none, lambda x: to_class(ModelCallFailureRequestFingerprint, x)], self.request_fingerprint)
+        _put_optional(result, "requestFingerprint", self.request_fingerprint, lambda x: to_class(ModelCallFailureRequestFingerprint, x))
         _put_optional(result, "responseIdsFromGitHub", self._response_ids_from_git_hub, from_bool)
         _put_optional(result, "retryAttempt", self.retry_attempt, to_int)
         _put_optional(result, "rte", self.rte, from_bool)
@@ -7387,8 +7239,7 @@ class ModelCallFailureData:
         _put_optional(result, "serviceRequestId", self.service_request_id, from_str)
         _put_optional(result, "statusCode", self.status_code, to_int)
         _put_optional(result, "streamDoneReceived", self.stream_done_received, from_bool)
-        if self.transport is not None:
-            result["transport"] = from_union([from_none, lambda x: to_enum(ModelCallFailureTransport, x)], self.transport)
+        _put_optional(result, "transport", self.transport, lambda x: to_enum(ModelCallFailureTransport, x))
         _put_optional(result, "transportConnectStage", self.transport_connect_stage, from_bool)
         _put_optional(result, "transportErrorKind", self.transport_error_kind, from_str)
         _put_optional(result, "transportErrorOrigin", self.transport_error_origin, from_str)
@@ -7401,10 +7252,8 @@ class ModelCallFailureData:
         _put_optional(result, "websocketConnectionReused", self.websocket_connection_reused, from_bool)
         _put_optional(result, "websocketFallbackAfterMs", self.websocket_fallback_after, to_timedelta_int)
         _put_optional(result, "websocketFallbackCloseCode", self.websocket_fallback_close_code, to_int)
-        if self.websocket_fallback_error_kind is not None:
-            result["websocketFallbackErrorKind"] = from_union([from_none, lambda x: to_enum(ModelCallWebSocketFallbackErrorKind, x)], self.websocket_fallback_error_kind)
-        if self.websocket_fallback_reason is not None:
-            result["websocketFallbackReason"] = from_union([from_none, lambda x: to_enum(ModelCallWebSocketFallbackReason, x)], self.websocket_fallback_reason)
+        _put_optional(result, "websocketFallbackErrorKind", self.websocket_fallback_error_kind, lambda x: to_enum(ModelCallWebSocketFallbackErrorKind, x))
+        _put_optional(result, "websocketFallbackReason", self.websocket_fallback_reason, lambda x: to_enum(ModelCallWebSocketFallbackReason, x))
         _put_optional(result, "websocketFallbackReconnectAttempted", self.websocket_fallback_reconnect_attempted, from_bool)
         _put_optional(result, "websocketFallbackStartedThisCall", self.websocket_fallback_started_this_call, from_bool)
         _put_optional(result, "websocketFallbackStatusCode", self.websocket_fallback_status_code, to_int)
@@ -7549,8 +7398,7 @@ class ModelCallStartData:
     def to_dict(self) -> dict:
         result: dict = {}
         result["turnId"] = from_str(self.turn_id)
-        if self.fusion is not None:
-            result["fusion"] = from_union([from_none, lambda x: to_class(FusionAttribution, x)], self.fusion)
+        _put_optional(result, "fusion", self.fusion, lambda x: to_class(FusionAttribution, x))
         _put_optional(result, "model", self.model, from_str)
         _put_optional(result, "parentToolCallId", self.parent_tool_call_id, from_str)
         _put_optional(result, "previousResponseId", self._previous_response_id, from_str)
@@ -7753,10 +7601,8 @@ class PermissionCompletedData:
         result: dict = {}
         result["requestId"] = from_str(self.request_id)
         result["result"] = self.result.to_dict()
-        if self.blocker is not None:
-            result["blocker"] = from_union([from_none, lambda x: to_class(TaskBlocker, x)], self.blocker)
-        if self.decision_source is not None:
-            result["decisionSource"] = from_union([from_none, lambda x: to_enum(PermissionDecisionSource, x)], self.decision_source)
+        _put_optional(result, "blocker", self.blocker, lambda x: to_class(TaskBlocker, x))
+        _put_optional(result, "decisionSource", self.decision_source, lambda x: to_enum(PermissionDecisionSource, x))
         _put_optional(result, "recoveryEpisodeId", self.recovery_episode_id, from_str)
         _put_optional(result, "toolCallId", self.tool_call_id, from_str)
         return result
@@ -7914,15 +7760,13 @@ class PermissionPromptRequestCommands:
         result["fullCommandText"] = from_str(self.full_command_text)
         result["intention"] = from_str(self.intention)
         result["kind"] = self.kind
-        if self.assisted_approval is not None:
-            result["assistedApproval"] = from_union([from_none, lambda x: to_class(PermissionAssistedApproval, x)], self.assisted_approval)
+        _put_optional(result, "assistedApproval", self.assisted_approval, lambda x: to_class(PermissionAssistedApproval, x))
         _put_optional(result, "managedApprovalRequired", self.managed_approval_required, from_bool)
         _put_optional(result, "readOnly", self.read_only, from_bool)
         _put_optional(result, "requestSandboxBypass", self.request_sandbox_bypass, from_bool)
         _put_optional(result, "requestSandboxBypassReason", self.request_sandbox_bypass_reason, from_str)
         _put_optional(result, "requestSandboxPermissive", self.request_sandbox_permissive, from_bool)
-        if self.sandbox_path_grant is not None:
-            result["sandboxPathGrant"] = from_union([from_none, lambda x: to_class(PermissionSandboxPathGrant, x)], self.sandbox_path_grant)
+        _put_optional(result, "sandboxPathGrant", self.sandbox_path_grant, lambda x: to_class(PermissionSandboxPathGrant, x))
         _put_optional(result, "toolCallId", self.tool_call_id, from_str)
         _put_optional(result, "warning", self.warning, from_str)
         return result
@@ -7957,8 +7801,7 @@ class PermissionPromptRequestCustomTool:
         result["toolName"] = from_str(self.tool_name)
         if self.args is not None:
             result["args"] = self.args
-        if self.assisted_approval is not None:
-            result["assistedApproval"] = from_union([from_none, lambda x: to_class(PermissionAssistedApproval, x)], self.assisted_approval)
+        _put_optional(result, "assistedApproval", self.assisted_approval, lambda x: to_class(PermissionAssistedApproval, x))
         _put_optional(result, "toolCallId", self.tool_call_id, from_str)
         return result
 
@@ -7988,8 +7831,7 @@ class PermissionPromptRequestExtensionEnvAccess:
         result["environmentVariables"] = from_list(from_str, self.environment_variables)
         result["extensionName"] = from_str(self.extension_name)
         result["kind"] = self.kind
-        if self.assisted_approval is not None:
-            result["assistedApproval"] = from_union([from_none, lambda x: to_class(PermissionAssistedApproval, x)], self.assisted_approval)
+        _put_optional(result, "assistedApproval", self.assisted_approval, lambda x: to_class(PermissionAssistedApproval, x))
         _put_optional(result, "toolCallId", self.tool_call_id, from_str)
         return result
 
@@ -8021,10 +7863,8 @@ class PermissionPromptRequestExtensionLaunch:
         result: dict = {}
         result["extensionName"] = from_str(self.extension_name)
         result["kind"] = self.kind
-        if self.assisted_approval is not None:
-            result["assistedApproval"] = from_union([from_none, lambda x: to_class(PermissionAssistedApproval, x)], self.assisted_approval)
-        if self.capabilities is not None:
-            result["capabilities"] = from_union([from_none, lambda x: from_list(from_str, x)], self.capabilities)
+        _put_optional(result, "assistedApproval", self.assisted_approval, lambda x: to_class(PermissionAssistedApproval, x))
+        _put_optional(result, "capabilities", self.capabilities, lambda x: from_list(from_str, x))
         _put_optional(result, "rememberedConsent", self.remembered_consent, from_bool)
         _put_optional(result, "toolCallId", self.tool_call_id, from_str)
         return result
@@ -8054,8 +7894,7 @@ class PermissionPromptRequestExtensionManagement:
         result: dict = {}
         result["kind"] = self.kind
         result["operation"] = from_str(self.operation)
-        if self.assisted_approval is not None:
-            result["assistedApproval"] = from_union([from_none, lambda x: to_class(PermissionAssistedApproval, x)], self.assisted_approval)
+        _put_optional(result, "assistedApproval", self.assisted_approval, lambda x: to_class(PermissionAssistedApproval, x))
         _put_optional(result, "extensionName", self.extension_name, from_str)
         _put_optional(result, "toolCallId", self.tool_call_id, from_str)
         return result
@@ -8087,8 +7926,7 @@ class PermissionPromptRequestHook:
         result: dict = {}
         result["kind"] = self.kind
         result["toolName"] = from_str(self.tool_name)
-        if self.assisted_approval is not None:
-            result["assistedApproval"] = from_union([from_none, lambda x: to_class(PermissionAssistedApproval, x)], self.assisted_approval)
+        _put_optional(result, "assistedApproval", self.assisted_approval, lambda x: to_class(PermissionAssistedApproval, x))
         _put_optional(result, "hookMessage", self.hook_message, from_str)
         if self.tool_args is not None:
             result["toolArgs"] = self.tool_args
@@ -8135,11 +7973,9 @@ class PermissionPromptRequestMcp:
         result["toolTitle"] = from_str(self.tool_title)
         if self.args is not None:
             result["args"] = self.args
-        if self.assisted_approval is not None:
-            result["assistedApproval"] = from_union([from_none, lambda x: to_class(PermissionAssistedApproval, x)], self.assisted_approval)
+        _put_optional(result, "assistedApproval", self.assisted_approval, lambda x: to_class(PermissionAssistedApproval, x))
         _put_optional(result, "canOfferServerWideApproval", self.can_offer_server_wide_approval, from_bool)
-        if self.permission_recommendation is not None:
-            result["permissionRecommendation"] = from_union([from_none, lambda x: to_enum(PermissionRecommendation, x)], self.permission_recommendation)
+        _put_optional(result, "permissionRecommendation", self.permission_recommendation, lambda x: to_enum(PermissionRecommendation, x))
         _put_optional(result, "serverDisplayName", self.server_display_name, from_str)
         _put_optional(result, "toolCallId", self.tool_call_id, from_str)
         return result
@@ -8177,13 +8013,10 @@ class PermissionPromptRequestMemory:
         result: dict = {}
         result["fact"] = from_str(self.fact)
         result["kind"] = self.kind
-        if self.action is not None:
-            result["action"] = from_union([from_none, lambda x: to_enum(PermissionRequestMemoryAction, x)], self.action)
-        if self.assisted_approval is not None:
-            result["assistedApproval"] = from_union([from_none, lambda x: to_class(PermissionAssistedApproval, x)], self.assisted_approval)
+        _put_optional(result, "action", self.action, lambda x: to_enum(PermissionRequestMemoryAction, x))
+        _put_optional(result, "assistedApproval", self.assisted_approval, lambda x: to_class(PermissionAssistedApproval, x))
         _put_optional(result, "citations", self.citations, from_str)
-        if self.direction is not None:
-            result["direction"] = from_union([from_none, lambda x: to_enum(PermissionRequestMemoryDirection, x)], self.direction)
+        _put_optional(result, "direction", self.direction, lambda x: to_enum(PermissionRequestMemoryDirection, x))
         _put_optional(result, "reason", self.reason, from_str)
         _put_optional(result, "subject", self.subject, from_str)
         _put_optional(result, "toolCallId", self.tool_call_id, from_str)
@@ -8222,12 +8055,10 @@ class PermissionPromptRequestPath:
         result["accessKind"] = to_enum(PermissionPromptRequestPathAccessKind, self.access_kind)
         result["kind"] = self.kind
         result["paths"] = from_list(from_str, self.paths)
-        if self.assisted_approval is not None:
-            result["assistedApproval"] = from_union([from_none, lambda x: to_class(PermissionAssistedApproval, x)], self.assisted_approval)
+        _put_optional(result, "assistedApproval", self.assisted_approval, lambda x: to_class(PermissionAssistedApproval, x))
         _put_optional(result, "fullCommandText", self.full_command_text, from_str)
         _put_optional(result, "intention", self.intention, from_str)
-        if self.read_only_directories is not None:
-            result["readOnlyDirectories"] = from_union([from_none, lambda x: from_list(from_str, x)], self.read_only_directories)
+        _put_optional(result, "readOnlyDirectories", self.read_only_directories, lambda x: from_list(from_str, x))
         _put_optional(result, "toolCallId", self.tool_call_id, from_str)
         return result
 
@@ -8262,8 +8093,7 @@ class PermissionPromptRequestRead:
         result["intention"] = from_str(self.intention)
         result["kind"] = self.kind
         result["path"] = from_str(self.path)
-        if self.assisted_approval is not None:
-            result["assistedApproval"] = from_union([from_none, lambda x: to_class(PermissionAssistedApproval, x)], self.assisted_approval)
+        _put_optional(result, "assistedApproval", self.assisted_approval, lambda x: to_class(PermissionAssistedApproval, x))
         _put_optional(result, "managedApprovalRequired", self.managed_approval_required, from_bool)
         _put_optional(result, "resolvedPath", self.resolved_path, from_str)
         _put_optional(result, "toolCallId", self.tool_call_id, from_str)
@@ -8305,8 +8135,7 @@ class PermissionPromptRequestUrl:
         result["intention"] = from_str(self.intention)
         result["kind"] = self.kind
         result["url"] = from_str(self.url)
-        if self.assisted_approval is not None:
-            result["assistedApproval"] = from_union([from_none, lambda x: to_class(PermissionAssistedApproval, x)], self.assisted_approval)
+        _put_optional(result, "assistedApproval", self.assisted_approval, lambda x: to_class(PermissionAssistedApproval, x))
         _put_optional(result, "managedApprovalRequired", self.managed_approval_required, from_bool)
         _put_optional(result, "parentDomainPattern", self.parent_domain_pattern, from_str)
         _put_optional(result, "redirectedFrom", self.redirected_from, from_str)
@@ -8375,8 +8204,7 @@ class PermissionPromptRequestWorkflow:
         result["phases"] = from_list(lambda x: to_class(WorkflowPermissionPhase, x), self.phases)
         if self.args is not None:
             result["args"] = self.args
-        if self.assisted_approval is not None:
-            result["assistedApproval"] = from_union([from_none, lambda x: to_class(PermissionAssistedApproval, x)], self.assisted_approval)
+        _put_optional(result, "assistedApproval", self.assisted_approval, lambda x: to_class(PermissionAssistedApproval, x))
         _put_optional(result, "declaredMaxAiCredits", self.declared_max_ai_credits, to_float)
         _put_optional(result, "declaredMaxConcurrentSubagents", self.declared_max_concurrent_subagents, to_int)
         _put_optional(result, "declaredMaxTotalSubagents", self.declared_max_total_subagents, to_int)
@@ -8430,10 +8258,8 @@ class PermissionPromptRequestWrite:
         result["fileName"] = from_str(self.file_name)
         result["intention"] = from_str(self.intention)
         result["kind"] = self.kind
-        if self.assisted_approval is not None:
-            result["assistedApproval"] = from_union([from_none, lambda x: to_class(PermissionAssistedApproval, x)], self.assisted_approval)
-        if self.file_edits is not None:
-            result["fileEdits"] = from_union([from_none, lambda x: from_list(lambda x: to_class(PermissionWriteFileEdit, x), x)], self.file_edits)
+        _put_optional(result, "assistedApproval", self.assisted_approval, lambda x: to_class(PermissionAssistedApproval, x))
+        _put_optional(result, "fileEdits", self.file_edits, lambda x: from_list(lambda x: to_class(PermissionWriteFileEdit, x), x))
         _put_optional(result, "managedApprovalRequired", self.managed_approval_required, from_bool)
         _put_optional(result, "newFileContents", self.new_file_contents, from_str)
         _put_optional(result, "resolvedPath", self.resolved_path, from_str)
@@ -8520,8 +8346,7 @@ class PermissionRecoveryData:
         result["status"] = to_enum(PermissionRecoveryStatus, self.status)
         _put_optional(result, "ownerAgentId", self.owner_agent_id, from_str)
         _put_optional(result, "ownerSessionId", self.owner_session_id, from_str)
-        if self.run_state is not None:
-            result["runState"] = from_union([from_none, lambda x: to_class(PermissionRecoveryRunState, x)], self.run_state)
+        _put_optional(result, "runState", self.run_state, lambda x: to_class(PermissionRecoveryRunState, x))
         return result
 
 
@@ -8613,8 +8438,7 @@ class PermissionRequestExtensionLaunch:
         result: dict = {}
         result["extensionName"] = from_str(self.extension_name)
         result["kind"] = self.kind
-        if self.capabilities is not None:
-            result["capabilities"] = from_union([from_none, lambda x: from_list(from_str, x)], self.capabilities)
+        _put_optional(result, "capabilities", self.capabilities, lambda x: from_list(from_str, x))
         _put_optional(result, "managedApprovalRequired", self.managed_approval_required, from_bool)
         _put_optional(result, "toolCallId", self.tool_call_id, from_str)
         return result
@@ -8722,8 +8546,7 @@ class PermissionRequestMcp:
         if self.args is not None:
             result["args"] = self.args
         _put_optional(result, "managedApprovalRequired", self.managed_approval_required, from_bool)
-        if self.permission_recommendation is not None:
-            result["permissionRecommendation"] = from_union([from_none, lambda x: to_enum(PermissionRecommendation, x)], self.permission_recommendation)
+        _put_optional(result, "permissionRecommendation", self.permission_recommendation, lambda x: to_enum(PermissionRecommendation, x))
         _put_optional(result, "serverDisplayName", self.server_display_name, from_str)
         _put_optional(result, "toolCallId", self.tool_call_id, from_str)
         return result
@@ -8767,18 +8590,14 @@ class PermissionRequestMemory:
         result: dict = {}
         result["fact"] = from_str(self.fact)
         result["kind"] = self.kind
-        if self.action is not None:
-            result["action"] = from_union([from_none, lambda x: to_enum(PermissionRequestMemoryAction, x)], self.action)
-        if self.assisted_approval is not None:
-            result["assistedApproval"] = from_union([from_none, lambda x: to_class(PermissionAssistedApproval, x)], self.assisted_approval)
+        _put_optional(result, "action", self.action, lambda x: to_enum(PermissionRequestMemoryAction, x))
+        _put_optional(result, "assistedApproval", self.assisted_approval, lambda x: to_class(PermissionAssistedApproval, x))
         _put_optional(result, "citations", self.citations, from_str)
-        if self.direction is not None:
-            result["direction"] = from_union([from_none, lambda x: to_enum(PermissionRequestMemoryDirection, x)], self.direction)
+        _put_optional(result, "direction", self.direction, lambda x: to_enum(PermissionRequestMemoryDirection, x))
         _put_optional(result, "managedApprovalRequired", self.managed_approval_required, from_bool)
         _put_optional(result, "reason", self.reason, from_str)
         _put_optional(result, "repoNwo", self.repo_nwo, from_str)
-        if self.scope is not None:
-            result["scope"] = from_union([from_none, lambda x: to_enum(PermissionRequestMemoryScope, x)], self.scope)
+        _put_optional(result, "scope", self.scope, lambda x: to_enum(PermissionRequestMemoryScope, x))
         _put_optional(result, "subject", self.subject, from_str)
         _put_optional(result, "toolCallId", self.tool_call_id, from_str)
         return result
@@ -8822,8 +8641,7 @@ class PermissionRequestRead:
         _put_optional(result, "requestSandboxBypass", self.request_sandbox_bypass, from_bool)
         _put_optional(result, "requestSandboxBypassReason", self.request_sandbox_bypass_reason, from_str)
         _put_optional(result, "resolvedPath", self.resolved_path, from_str)
-        if self.sandbox_path_grant is not None:
-            result["sandboxPathGrant"] = from_union([from_none, lambda x: to_class(PermissionSandboxPathGrant, x)], self.sandbox_path_grant)
+        _put_optional(result, "sandboxPathGrant", self.sandbox_path_grant, lambda x: to_class(PermissionSandboxPathGrant, x))
         _put_optional(result, "toolCallId", self.tool_call_id, from_str)
         return result
 
@@ -8888,18 +8706,15 @@ class PermissionRequestShell:
         result["kind"] = self.kind
         result["possiblePaths"] = from_list(from_str, self.possible_paths)
         result["possibleUrls"] = from_list(lambda x: to_class(PermissionRequestShellPossibleUrl, x), self.possible_urls)
-        if self.command_segments is not None:
-            result["commandSegments"] = from_union([from_none, lambda x: from_list(lambda x: to_class(PermissionRequestShellCommandSegment, x), x)], self.command_segments)
+        _put_optional(result, "commandSegments", self.command_segments, lambda x: from_list(lambda x: to_class(PermissionRequestShellCommandSegment, x), x))
         _put_optional(result, "managedApprovalRequired", self.managed_approval_required, from_bool)
         _put_optional(result, "readOnly", self.read_only, from_bool)
         _put_optional(result, "requestSandboxBypass", self.request_sandbox_bypass, from_bool)
         _put_optional(result, "requestSandboxBypassReason", self.request_sandbox_bypass_reason, from_str)
         _put_optional(result, "requestSandboxPermissive", self.request_sandbox_permissive, from_bool)
-        if self.resolved_paths is not None:
-            result["resolvedPaths"] = from_union([from_none, lambda x: from_dict(from_str, x)], self.resolved_paths)
+        _put_optional(result, "resolvedPaths", self.resolved_paths, lambda x: from_dict(from_str, x))
         _put_optional(result, "resolvedWorkingDirectory", self.resolved_working_directory, from_str)
-        if self.sandbox_path_grant is not None:
-            result["sandboxPathGrant"] = from_union([from_none, lambda x: to_class(PermissionSandboxPathGrant, x)], self.sandbox_path_grant)
+        _put_optional(result, "sandboxPathGrant", self.sandbox_path_grant, lambda x: to_class(PermissionSandboxPathGrant, x))
         _put_optional(result, "toolCallId", self.tool_call_id, from_str)
         _put_optional(result, "warning", self.warning, from_str)
         return result
@@ -9114,15 +8929,13 @@ class PermissionRequestWrite:
         result["fileName"] = from_str(self.file_name)
         result["intention"] = from_str(self.intention)
         result["kind"] = self.kind
-        if self.file_edits is not None:
-            result["fileEdits"] = from_union([from_none, lambda x: from_list(lambda x: to_class(PermissionWriteFileEdit, x), x)], self.file_edits)
+        _put_optional(result, "fileEdits", self.file_edits, lambda x: from_list(lambda x: to_class(PermissionWriteFileEdit, x), x))
         _put_optional(result, "managedApprovalRequired", self.managed_approval_required, from_bool)
         _put_optional(result, "newFileContents", self.new_file_contents, from_str)
         _put_optional(result, "requestSandboxBypass", self.request_sandbox_bypass, from_bool)
         _put_optional(result, "requestSandboxBypassReason", self.request_sandbox_bypass_reason, from_str)
         _put_optional(result, "resolvedPath", self.resolved_path, from_str)
-        if self.sandbox_path_grant is not None:
-            result["sandboxPathGrant"] = from_union([from_none, lambda x: to_class(PermissionSandboxPathGrant, x)], self.sandbox_path_grant)
+        _put_optional(result, "sandboxPathGrant", self.sandbox_path_grant, lambda x: to_class(PermissionSandboxPathGrant, x))
         _put_optional(result, "toolCallId", self.tool_call_id, from_str)
         return result
 
@@ -9174,22 +8987,16 @@ class PermissionRequestedData:
         result: dict = {}
         result["permissionRequest"] = self.permission_request.to_dict()
         result["requestId"] = from_str(self.request_id)
-        if self.agent_mode is not None:
-            result["agentMode"] = from_union([from_none, lambda x: to_enum(SessionMode, x)], self.agent_mode)
-        if self.approval_policy is not None:
-            result["approvalPolicy"] = from_union([from_none, lambda x: to_class(PermissionApprovalPolicy, x)], self.approval_policy)
-        if self.assisted_approval_assessment is not None:
-            result["assistedApprovalAssessment"] = from_union([from_none, lambda x: x.to_dict()], self.assisted_approval_assessment)
+        _put_optional(result, "agentMode", self.agent_mode, lambda x: to_enum(SessionMode, x))
+        _put_optional(result, "approvalPolicy", self.approval_policy, lambda x: to_class(PermissionApprovalPolicy, x))
+        _put_optional(result, "assistedApprovalAssessment", self.assisted_approval_assessment, lambda x: x.to_dict())
         _put_optional(result, "commandSummary", self.command_summary, from_str)
-        if self.fusion is not None:
-            result["fusion"] = from_union([from_none, lambda x: to_class(FusionAttribution, x)], self.fusion)
+        _put_optional(result, "fusion", self.fusion, lambda x: to_class(FusionAttribution, x))
         _put_optional(result, "ownerAgentId", self.owner_agent_id, from_str)
         _put_optional(result, "ownerSessionId", self.owner_session_id, from_str)
-        if self.permission_mode is not None:
-            result["permissionMode"] = from_union([from_none, lambda x: to_enum(PermissionMode, x)], self.permission_mode)
+        _put_optional(result, "permissionMode", self.permission_mode, lambda x: to_enum(PermissionMode, x))
         _put_optional(result, "programToolCallId", self.program_tool_call_id, from_str)
-        if self.prompt_request is not None:
-            result["promptRequest"] = from_union([from_none, lambda x: x.to_dict()], self.prompt_request)
+        _put_optional(result, "promptRequest", self.prompt_request, lambda x: x.to_dict())
         _put_optional(result, "recoveryEpisodeId", self.recovery_episode_id, from_str)
         _put_optional(result, "resolvedByHook", self.resolved_by_hook, from_bool)
         if self.risk_assessment is not None:
@@ -9255,10 +9062,8 @@ class PermissionWriteFileEdit:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.after is not None:
-            result["after"] = from_union([from_none, lambda x: to_class(PermissionWriteFileContent, x)], self.after)
-        if self.before is not None:
-            result["before"] = from_union([from_none, lambda x: to_class(PermissionWriteFileContent, x)], self.before)
+        _put_optional(result, "after", self.after, lambda x: to_class(PermissionWriteFileContent, x))
+        _put_optional(result, "before", self.before, lambda x: to_class(PermissionWriteFileContent, x))
         return result
 
 
@@ -9288,8 +9093,7 @@ class PersistedBinaryImage:
         result["mimeType"] = from_str(self.mime_type)
         result["type"] = to_enum(PersistedBinaryImageType, self.type)
         _put_optional(result, "description", self.description, from_str)
-        if self.metadata is not None:
-            result["metadata"] = from_union([from_none, lambda x: from_dict(lambda x: x, x)], self.metadata)
+        _put_optional(result, "metadata", self.metadata, lambda x: from_dict(lambda x: x, x))
         return result
 
 
@@ -9341,8 +9145,7 @@ class PolicyHelperDiagnostic:
         result: dict = {}
         result["code"] = from_str(self.code)
         result["message"] = from_str(self.message)
-        if self.help_link is not None:
-            result["helpLink"] = from_union([from_none, lambda x: to_class(PolicyHelperHelpLink, x)], self.help_link)
+        _put_optional(result, "helpLink", self.help_link, lambda x: to_class(PolicyHelperHelpLink, x))
         _put_optional(result, "remediation", self.remediation, from_str)
         _put_optional(result, "severity", self.severity, from_str)
         return result
@@ -9392,11 +9195,9 @@ class PolicyHelperFailure:
         result["severity"] = from_str(self.severity)
         _put_optional(result, "authority", self.authority, from_str)
         _put_optional(result, "code", self.code, from_str)
-        if self.details is not None:
-            result["details"] = from_union([from_none, lambda x: from_list(lambda x: to_class(PolicyHelperFailureDetail, x), x)], self.details)
+        _put_optional(result, "details", self.details, lambda x: from_list(lambda x: to_class(PolicyHelperFailureDetail, x), x))
         _put_optional(result, "diagnostic", self.diagnostic, from_str)
-        if self.help_link is not None:
-            result["helpLink"] = from_union([from_none, lambda x: to_class(PolicyHelperHelpLink, x)], self.help_link)
+        _put_optional(result, "helpLink", self.help_link, lambda x: to_class(PolicyHelperHelpLink, x))
         _put_optional(result, "remediation", self.remediation, from_str)
         return result
 
@@ -9562,43 +9363,30 @@ class PromptCacheBreakData:
         _put_optional(result, "agentName", self._agent_name, from_str)
         if self._before_request is not None:
             result["beforeRequest"] = self._before_request
-        if self._cache_config_changed_fields is not None:
-            result["cacheConfigChangedFields"] = from_union([from_none, lambda x: from_list(from_str, x)], self._cache_config_changed_fields)
+        _put_optional(result, "cacheConfigChangedFields", self._cache_config_changed_fields, lambda x: from_list(from_str, x))
         _put_optional(result, "excessTokens", self._excess_tokens, to_int)
         _put_optional(result, "modelFrom", self._model_from, from_str)
         _put_optional(result, "modelTo", self._model_to, from_str)
-        if self._rewrite_changed_fields is not None:
-            result["rewriteChangedFields"] = from_union([from_none, lambda x: from_list(from_str, x)], self._rewrite_changed_fields)
+        _put_optional(result, "rewriteChangedFields", self._rewrite_changed_fields, lambda x: from_list(from_str, x))
         _put_optional(result, "rewriteExplainsShortfall", self._rewrite_explains_shortfall, from_bool)
         _put_optional(result, "rewriteIndexExact", self._rewrite_index_exact, from_bool)
         _put_optional(result, "rewriteIndexLowerBound", self._rewrite_index_lower_bound, to_int)
         _put_optional(result, "rewriteIsInsertion", self._rewrite_is_insertion, from_bool)
         _put_optional(result, "rewriteMessageIndex", self._rewrite_message_index, to_int)
-        if self._rewrite_part_kinds is not None:
-            result["rewritePartKinds"] = from_union([from_none, lambda x: from_list(from_str, x)], self._rewrite_part_kinds)
-        if self._rewrite_previous_part_kinds is not None:
-            result["rewritePreviousPartKinds"] = from_union([from_none, lambda x: from_list(from_str, x)], self._rewrite_previous_part_kinds)
+        _put_optional(result, "rewritePartKinds", self._rewrite_part_kinds, lambda x: from_list(from_str, x))
+        _put_optional(result, "rewritePreviousPartKinds", self._rewrite_previous_part_kinds, lambda x: from_list(from_str, x))
         _put_optional(result, "rewriteRole", self._rewrite_role, from_str)
         _put_optional(result, "rewriteShape", self._rewrite_shape, from_str)
-        if self._rewrite_source is not None:
-            result["rewriteSource"] = from_union([from_none, lambda x: from_list(from_str, x)], self._rewrite_source)
+        _put_optional(result, "rewriteSource", self._rewrite_source, lambda x: from_list(from_str, x))
         _put_optional(result, "rewriteTokenOffset", self._rewrite_token_offset, to_int)
-        if self._system_segments_changed is not None:
-            result["systemSegmentsChanged"] = from_union([from_none, lambda x: from_list(from_str, x)], self._system_segments_changed)
-        if self._tools_added is not None:
-            result["toolsAdded"] = from_union([from_none, lambda x: from_list(from_str, x)], self._tools_added)
-        if self._tools_added_raw is not None:
-            result["toolsAddedRaw"] = from_union([from_none, lambda x: from_list(from_str, x)], self._tools_added_raw)
-        if self._tools_redefined is not None:
-            result["toolsRedefined"] = from_union([from_none, lambda x: from_list(from_str, x)], self._tools_redefined)
-        if self._tools_redefined_parts is not None:
-            result["toolsRedefinedParts"] = from_union([from_none, lambda x: from_list(from_str, x)], self._tools_redefined_parts)
-        if self._tools_redefined_raw is not None:
-            result["toolsRedefinedRaw"] = from_union([from_none, lambda x: from_list(from_str, x)], self._tools_redefined_raw)
-        if self._tools_removed is not None:
-            result["toolsRemoved"] = from_union([from_none, lambda x: from_list(from_str, x)], self._tools_removed)
-        if self._tools_removed_raw is not None:
-            result["toolsRemovedRaw"] = from_union([from_none, lambda x: from_list(from_str, x)], self._tools_removed_raw)
+        _put_optional(result, "systemSegmentsChanged", self._system_segments_changed, lambda x: from_list(from_str, x))
+        _put_optional(result, "toolsAdded", self._tools_added, lambda x: from_list(from_str, x))
+        _put_optional(result, "toolsAddedRaw", self._tools_added_raw, lambda x: from_list(from_str, x))
+        _put_optional(result, "toolsRedefined", self._tools_redefined, lambda x: from_list(from_str, x))
+        _put_optional(result, "toolsRedefinedParts", self._tools_redefined_parts, lambda x: from_list(from_str, x))
+        _put_optional(result, "toolsRedefinedRaw", self._tools_redefined_raw, lambda x: from_list(from_str, x))
+        _put_optional(result, "toolsRemoved", self._tools_removed, lambda x: from_list(from_str, x))
+        _put_optional(result, "toolsRemovedRaw", self._tools_removed_raw, lambda x: from_list(from_str, x))
         _put_optional(result, "toolsReordered", self._tools_reordered, from_bool)
         return result
 
@@ -9620,8 +9408,7 @@ class Quota:
     def to_dict(self) -> dict:
         result: dict = {}
         result["meters"] = from_list(lambda x: to_class(QuotaMeter, x), self.meters)
-        if self.details is not None:
-            result["details"] = from_union([from_none, lambda x: to_class(QuotaDetails, x)], self.details)
+        _put_optional(result, "details", self.details, lambda x: to_class(QuotaDetails, x))
         return result
 
 
@@ -9655,16 +9442,12 @@ class QuotaDetails:
         result: dict = {}
         result["provider"] = to_enum(QuotaDetailsProvider, self.provider)
         _put_optional(result, "acquisitionError", self.acquisition_error, from_str)
-        if self.acquisition_status is not None:
-            result["acquisitionStatus"] = from_union([from_none, lambda x: to_enum(M365QuotaAcquisitionStatus, x)], self.acquisition_status)
-        if self.admission is not None:
-            result["admission"] = from_union([from_none, lambda x: to_class(M365QuotaSnapshot, x)], self.admission)
+        _put_optional(result, "acquisitionStatus", self.acquisition_status, lambda x: to_enum(M365QuotaAcquisitionStatus, x))
+        _put_optional(result, "admission", self.admission, lambda x: to_class(M365QuotaSnapshot, x))
         _put_optional(result, "httpStatus", self.http_status, to_int)
         _put_optional(result, "providerId", self.provider_id, from_str)
-        if self.snapshot is not None:
-            result["snapshot"] = from_union([from_none, lambda x: to_class(M365QuotaSnapshot, x)], self.snapshot)
-        if self.snapshots is not None:
-            result["snapshots"] = from_union([from_none, lambda x: from_dict(lambda x: to_class(CopilotQuotaSnapshot, x), x)], self.snapshots)
+        _put_optional(result, "snapshot", self.snapshot, lambda x: to_class(M365QuotaSnapshot, x))
+        _put_optional(result, "snapshots", self.snapshots, lambda x: from_dict(lambda x: to_class(CopilotQuotaSnapshot, x), x))
         return result
 
 
@@ -9877,38 +9660,27 @@ class SandboxDecisionData:
         _put_optional(result, "allowLocalNetwork", self.allow_local_network, from_bool)
         _put_optional(result, "allowOutbound", self.allow_outbound, from_bool)
         _put_optional(result, "allowTempStorage", self.allow_temp_storage, from_bool)
-        if self.attestation is not None:
-            result["attestation"] = from_union([from_none, lambda x: to_enum(SandboxAttestation, x)], self.attestation)
-        if self.backend is not None:
-            result["backend"] = from_union([from_none, lambda x: to_enum(SandboxBackend, x)], self.backend)
+        _put_optional(result, "attestation", self.attestation, lambda x: to_enum(SandboxAttestation, x))
+        _put_optional(result, "backend", self.backend, lambda x: to_enum(SandboxBackend, x))
         _put_optional(result, "command", self.command, from_str)
-        if self.confidence is not None:
-            result["confidence"] = from_union([from_none, lambda x: to_enum(SandboxDenialConfidence, x)], self.confidence)
-        if self.degradation_reason is not None:
-            result["degradationReason"] = from_union([from_none, lambda x: to_enum(SandboxDegradationReason, x)], self.degradation_reason)
-        if self.denial_class is not None:
-            result["denialClass"] = from_union([from_none, lambda x: to_enum(SandboxDenialClass, x)], self.denial_class)
+        _put_optional(result, "confidence", self.confidence, lambda x: to_enum(SandboxDenialConfidence, x))
+        _put_optional(result, "degradationReason", self.degradation_reason, lambda x: to_enum(SandboxDegradationReason, x))
+        _put_optional(result, "denialClass", self.denial_class, lambda x: to_enum(SandboxDenialClass, x))
         _put_optional(result, "deniedPathsCount", self.denied_paths_count, to_int)
         _put_optional(result, "deniedResource", self.denied_resource, from_str)
         _put_optional(result, "durationMs", self.duration_ms, to_float)
-        if self.effective_filesystem_policy is not None:
-            result["effectiveFilesystemPolicy"] = from_union([from_none, lambda x: to_class(SandboxFilesystemPolicyDetails, x)], self.effective_filesystem_policy)
+        _put_optional(result, "effectiveFilesystemPolicy", self.effective_filesystem_policy, lambda x: to_class(SandboxFilesystemPolicyDetails, x))
         _put_optional(result, "ghAuth", self.gh_auth, from_bool)
         _put_optional(result, "gitAuth", self.git_auth, from_bool)
         _put_optional(result, "keychainAccess", self.keychain_access, from_bool)
-        if self.managed_controls is not None:
-            result["managedControls"] = from_union([from_none, lambda x: from_list(lambda x: to_enum(SandboxManagedControl, x), x)], self.managed_controls)
-        if self.permissive_source is not None:
-            result["permissiveSource"] = from_union([from_none, lambda x: to_enum(SandboxPermissiveSource, x)], self.permissive_source)
-        if self.policy_source is not None:
-            result["policySource"] = from_union([from_none, lambda x: to_enum(SandboxPolicySource, x)], self.policy_source)
+        _put_optional(result, "managedControls", self.managed_controls, lambda x: from_list(lambda x: to_enum(SandboxManagedControl, x), x))
+        _put_optional(result, "permissiveSource", self.permissive_source, lambda x: to_enum(SandboxPermissiveSource, x))
+        _put_optional(result, "policySource", self.policy_source, lambda x: to_enum(SandboxPolicySource, x))
         _put_optional(result, "processName", self.process_name, from_str)
-        if self.proxy_mode is not None:
-            result["proxyMode"] = from_union([from_none, lambda x: to_enum(SandboxProxyMode, x)], self.proxy_mode)
+        _put_optional(result, "proxyMode", self.proxy_mode, lambda x: to_enum(SandboxProxyMode, x))
         _put_optional(result, "readonlyPathsCount", self.readonly_paths_count, to_int)
         _put_optional(result, "readwritePathsCount", self.readwrite_paths_count, to_int)
-        if self.source is not None:
-            result["source"] = from_union([from_none, lambda x: to_enum(SandboxBypassSource, x)], self.source)
+        _put_optional(result, "source", self.source, lambda x: to_enum(SandboxBypassSource, x))
         _put_optional(result, "toolCallId", self.tool_call_id, from_str)
         return result
 
@@ -9957,8 +9729,7 @@ class SessionAutoTierSwitchFailedData:
         result: dict = {}
         result["reason"] = to_enum(AutoTierSwitchFailureReason, self.reason)
         result["requestedAutoTier"] = from_union([from_none, lambda x: to_enum(AutoTier, x)], self.requested_auto_tier)
-        if self.effective_auto_tier is not None:
-            result["effectiveAutoTier"] = from_union([from_none, lambda x: to_enum(AutoTier, x)], self.effective_auto_tier)
+        _put_optional(result, "effectiveAutoTier", self.effective_auto_tier, lambda x: to_enum(AutoTier, x))
         return result
 
 
@@ -9982,8 +9753,7 @@ class SessionAutopilotObjectiveChangedData:
         result: dict = {}
         result["operation"] = to_enum(AutopilotObjectiveChangedOperation, self.operation)
         _put_optional(result, "id", self.id, to_int)
-        if self.status is not None:
-            result["status"] = from_union([from_none, lambda x: to_enum(AutopilotObjectiveChangedStatus, x)], self.status)
+        _put_optional(result, "status", self.status, lambda x: to_enum(AutopilotObjectiveChangedStatus, x))
         return result
 
 
@@ -10052,8 +9822,7 @@ class SessionBinaryAssetData:
         result["mimeType"] = from_str(self.mime_type)
         result["type"] = to_enum(BinaryAssetType, self.type)
         _put_optional(result, "description", self.description, from_str)
-        if self.metadata is not None:
-            result["metadata"] = from_union([from_none, lambda x: from_dict(lambda x: x, x)], self.metadata)
+        _put_optional(result, "metadata", self.metadata, lambda x: from_dict(lambda x: x, x))
         return result
 
 
@@ -10159,24 +9928,20 @@ class SessionCompactionCompleteData:
         result: dict = {}
         result["success"] = from_bool(self.success)
         _put_optional(result, "activeWorkflowSummary", self._active_workflow_summary, from_str)
-        if self._attempt_metrics is not None:
-            result["attemptMetrics"] = from_union([from_none, lambda x: to_class(_CompactionCompleteAttemptMetrics, x)], self._attempt_metrics)
+        _put_optional(result, "attemptMetrics", self._attempt_metrics, lambda x: to_class(_CompactionCompleteAttemptMetrics, x))
         _put_optional(result, "behaviorModelId", self.behavior_model_id, from_str)
         _put_optional(result, "checkpointNumber", self.checkpoint_number, to_int)
         _put_optional(result, "checkpointPath", self.checkpoint_path, from_str)
         _put_optional(result, "clientRequestId", self._client_request_id, from_str)
         _put_optional(result, "compactionAttemptId", self.compaction_attempt_id, from_str)
-        if self.compaction_tokens_used is not None:
-            result["compactionTokensUsed"] = from_union([from_none, lambda x: to_class(CompactionCompleteCompactionTokensUsed, x)], self.compaction_tokens_used)
+        _put_optional(result, "compactionTokensUsed", self.compaction_tokens_used, lambda x: to_class(CompactionCompleteCompactionTokensUsed, x))
         _put_optional(result, "conversationTokens", self.conversation_tokens, to_int)
         _put_optional(result, "customInstructions", self.custom_instructions, from_str)
         _put_optional(result, "error", self.error, from_str)
         _put_optional(result, "execution", self._execution, from_str)
-        if self._failure_diagnostics is not None:
-            result["failureDiagnostics"] = from_union([from_none, lambda x: to_class(_CompactionCompleteFailureDiagnostics, x)], self._failure_diagnostics)
+        _put_optional(result, "failureDiagnostics", self._failure_diagnostics, lambda x: to_class(_CompactionCompleteFailureDiagnostics, x))
         _put_optional(result, "failureReason", self.failure_reason, from_str)
-        if self.fusion is not None:
-            result["fusion"] = from_union([from_none, lambda x: to_class(FusionAttribution, x)], self.fusion)
+        _put_optional(result, "fusion", self.fusion, lambda x: to_class(FusionAttribution, x))
         _put_optional(result, "initialModel", self.initial_model, from_str)
         _put_optional(result, "messagesRemoved", self.messages_removed, to_int)
         _put_optional(result, "model", self.model, from_str)
@@ -10188,12 +9953,10 @@ class SessionCompactionCompleteData:
         _put_optional(result, "reasoningEffort", self.reasoning_effort, from_str)
         _put_optional(result, "reasoningPruned", self._reasoning_pruned, from_bool)
         _put_optional(result, "requestId", self.request_id, from_str)
-        if self.responses_reasoning is not None:
-            result["responsesReasoning"] = from_union([from_none, lambda x: to_class(ResponsesReasoning, x)], self.responses_reasoning)
+        _put_optional(result, "responsesReasoning", self.responses_reasoning, lambda x: to_class(ResponsesReasoning, x))
         _put_optional(result, "serviceRequestId", self.service_request_id, from_str)
         _put_optional(result, "statusCode", self.status_code, to_int)
-        if self._summarizer_progress is not None:
-            result["summarizerProgress"] = from_union([from_none, lambda x: to_class(_CompactionCompleteSummarizerProgress, x)], self._summarizer_progress)
+        _put_optional(result, "summarizerProgress", self._summarizer_progress, lambda x: to_class(_CompactionCompleteSummarizerProgress, x))
         _put_optional(result, "summaryContent", self.summary_content, from_str)
         _put_optional(result, "switchTargetModel", self.switch_target_model, from_str)
         _put_optional(result, "systemTokens", self.system_tokens, to_int)
@@ -10202,8 +9965,7 @@ class SessionCompactionCompleteData:
         _put_optional(result, "tokenLimit", self.token_limit, to_int)
         _put_optional(result, "tokensRemoved", self.tokens_removed, to_int)
         _put_optional(result, "toolDefinitionsTokens", self.tool_definitions_tokens, to_int)
-        if self.trigger is not None:
-            result["trigger"] = from_union([from_none, lambda x: to_enum(CompactionTrigger, x)], self.trigger)
+        _put_optional(result, "trigger", self.trigger, lambda x: to_enum(CompactionTrigger, x))
         return result
 
 
@@ -10215,6 +9977,8 @@ class SessionCompactionStartData:
     current_tokens: int | None = None
     # Internal: this field is an internal SDK API and is not part of the public surface.
     _execution: str | None = None
+    # Internal: this field is an internal SDK API and is not part of the public surface.
+    _input_collapsed: bool | None = None
     model: str | None = None
     # Internal: this field is an internal SDK API and is not part of the public surface.
     _rejected_request_tokens: int | None = None
@@ -10237,6 +10001,7 @@ class SessionCompactionStartData:
             conversation_tokens=from_union([from_none, from_int], obj.get("conversationTokens")),
             current_tokens=from_union([from_none, from_int], obj.get("currentTokens")),
             _execution=from_union([from_none, from_str], obj.get("execution")),
+            _input_collapsed=from_union([from_none, from_bool], obj.get("inputCollapsed")),
             model=from_union([from_none, from_str], obj.get("model")),
             _rejected_request_tokens=from_union([from_none, from_int], obj.get("rejectedRequestTokens")),
             _rejection_kind=from_union([from_none, from_str], obj.get("rejectionKind")),
@@ -10255,6 +10020,7 @@ class SessionCompactionStartData:
         _put_optional(result, "conversationTokens", self.conversation_tokens, to_int)
         _put_optional(result, "currentTokens", self.current_tokens, to_int)
         _put_optional(result, "execution", self._execution, from_str)
+        _put_optional(result, "inputCollapsed", self._input_collapsed, from_bool)
         _put_optional(result, "model", self.model, from_str)
         _put_optional(result, "rejectedRequestTokens", self._rejected_request_tokens, to_int)
         _put_optional(result, "rejectionKind", self._rejection_kind, from_str)
@@ -10264,8 +10030,7 @@ class SessionCompactionStartData:
         _put_optional(result, "targetPromptTokenLimit", self.target_prompt_token_limit, to_int)
         _put_optional(result, "tokenLimit", self.token_limit, to_int)
         _put_optional(result, "toolDefinitionsTokens", self.tool_definitions_tokens, to_int)
-        if self.trigger is not None:
-            result["trigger"] = from_union([from_none, lambda x: to_enum(CompactionTrigger, x)], self.trigger)
+        _put_optional(result, "trigger", self.trigger, lambda x: to_enum(CompactionTrigger, x))
         return result
 
 
@@ -10340,8 +10105,7 @@ class SessionContextChangedData:
         _put_optional(result, "branch", self.branch, from_str)
         _put_optional(result, "gitRoot", self.git_root, from_str)
         _put_optional(result, "headCommit", self.head_commit, from_str)
-        if self.host_type is not None:
-            result["hostType"] = from_union([from_none, lambda x: to_enum(WorkingDirectoryContextHostType, x)], self.host_type)
+        _put_optional(result, "hostType", self.host_type, lambda x: to_enum(WorkingDirectoryContextHostType, x))
         _put_optional(result, "pendingGitContext", self.pending_git_context, from_bool)
         _put_optional(result, "repository", self.repository, from_str)
         _put_optional(result, "repositoryHost", self.repository_host, from_str)
@@ -10418,8 +10182,7 @@ class SessionCustomNotificationData:
         result["name"] = from_str(self.name)
         result["payload"] = self.payload
         result["source"] = from_str(self.source)
-        if self.subject is not None:
-            result["subject"] = from_union([from_none, lambda x: from_dict(from_str, x)], self.subject)
+        _put_optional(result, "subject", self.subject, lambda x: from_dict(from_str, x))
         _put_optional(result, "version", self.version, to_int)
         return result
 
@@ -10472,8 +10235,7 @@ class SessionErrorData:
         result: dict = {}
         result["errorType"] = from_str(self.error_type)
         result["message"] = from_str(self.message)
-        if self.dlp_block is not None:
-            result["dlpBlock"] = from_union([from_none, lambda x: to_enum(DlpBlockKind, x)], self.dlp_block)
+        _put_optional(result, "dlpBlock", self.dlp_block, lambda x: to_enum(DlpBlockKind, x))
         _put_optional(result, "eligibleForAutoSwitch", self.eligible_for_auto_switch, from_bool)
         _put_optional(result, "errorCode", self.error_code, from_str)
         _put_optional(result, "originatingMessageId", self.originating_message_id, from_str)
@@ -10481,8 +10243,7 @@ class SessionErrorData:
         _put_optional(result, "providerErrorCode", self.provider_error_code, from_str)
         _put_optional(result, "providerErrorParam", self.provider_error_param, from_str)
         _put_optional(result, "providerErrorType", self.provider_error_type, from_str)
-        if self.remediation is not None:
-            result["remediation"] = from_union([from_none, lambda x: to_enum(RemediationAction, x)], self.remediation)
+        _put_optional(result, "remediation", self.remediation, lambda x: to_enum(RemediationAction, x))
         _put_optional(result, "serviceRequestId", self.service_request_id, from_str)
         _put_optional(result, "stack", self.stack, from_str)
         _put_optional(result, "statusCode", self.status_code, to_int)
@@ -10555,8 +10316,7 @@ class SessionHandoffData:
         _put_optional(result, "context", self.context, from_str)
         _put_optional(result, "host", self.host, from_str)
         _put_optional(result, "remoteSessionId", self.remote_session_id, from_str)
-        if self.repository is not None:
-            result["repository"] = from_union([from_none, lambda x: to_class(HandoffRepository, x)], self.repository)
+        _put_optional(result, "repository", self.repository, lambda x: to_class(HandoffRepository, x))
         _put_optional(result, "summary", self.summary, from_str)
         return result
 
@@ -10578,8 +10338,7 @@ class SessionIdleData:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "aborted", self.aborted, from_bool)
-        if self.mode is not None:
-            result["mode"] = from_union([from_none, lambda x: to_enum(SessionMode, x)], self.mode)
+        _put_optional(result, "mode", self.mode, lambda x: to_enum(SessionMode, x))
         return result
 
 
@@ -10639,22 +10398,17 @@ class SessionIndexedSearchData:
         _put_optional(result, "addedFileCount", self.added_file_count, to_float)
         _put_optional(result, "changedFileCount", self.changed_file_count, to_float)
         _put_optional(result, "deletedFileCount", self.deleted_file_count, to_float)
-        if self.disabled_reason is not None:
-            result["disabledReason"] = from_union([from_none, lambda x: to_enum(IndexedSearchDisabledReason, x)], self.disabled_reason)
+        _put_optional(result, "disabledReason", self.disabled_reason, lambda x: to_enum(IndexedSearchDisabledReason, x))
         _put_optional(result, "eligible", self.eligible, from_bool)
         _put_optional(result, "errorMessage", self.error_message, from_str)
-        if self.error_type is not None:
-            result["errorType"] = from_union([from_none, lambda x: to_enum(IndexedSearchErrorType, x)], self.error_type)
+        _put_optional(result, "errorType", self.error_type, lambda x: to_enum(IndexedSearchErrorType, x))
         _put_optional(result, "exitCode", self.exit_code, to_float)
         _put_optional(result, "fileCount", self.file_count, to_float)
         _put_optional(result, "forcedByEnv", self.forced_by_env, from_bool)
-        if self.outcome is not None:
-            result["outcome"] = from_union([from_none, lambda x: to_enum(IndexedSearchOutcome, x)], self.outcome)
-        if self.phase is not None:
-            result["phase"] = from_union([from_none, lambda x: to_enum(IndexedSearchIncrementalPhase, x)], self.phase)
+        _put_optional(result, "outcome", self.outcome, lambda x: to_enum(IndexedSearchOutcome, x))
+        _put_optional(result, "phase", self.phase, lambda x: to_enum(IndexedSearchIncrementalPhase, x))
         _put_optional(result, "startupDurationMs", self.startup_duration_ms, to_float)
-        if self.state is not None:
-            result["state"] = from_union([from_none, lambda x: to_enum(IndexedSearchState, x)], self.state)
+        _put_optional(result, "state", self.state, lambda x: to_enum(IndexedSearchState, x))
         _put_optional(result, "totalChangeCount", self.total_change_count, to_float)
         _put_optional(result, "totalDurationMs", self.total_duration_ms, to_float)
         _put_optional(result, "updateDurationMs", self.update_duration_ms, to_float)
@@ -10696,10 +10450,8 @@ class SessionInfoData:
         result["message"] = from_str(self.message)
         if self._provider_routing is not None:
             result["providerRouting"] = self._provider_routing
-        if self._reasoning_replay_removals is not None:
-            result["reasoningReplayRemovals"] = from_union([from_none, lambda x: from_list(from_str, x)], self._reasoning_replay_removals)
-        if self._responses_reasoning is not None:
-            result["responsesReasoning"] = from_union([from_none, lambda x: to_class(ResponsesReasoning, x)], self._responses_reasoning)
+        _put_optional(result, "reasoningReplayRemovals", self._reasoning_replay_removals, lambda x: from_list(from_str, x))
+        _put_optional(result, "responsesReasoning", self._responses_reasoning, lambda x: to_class(ResponsesReasoning, x))
         _put_optional(result, "tip", self.tip, from_str)
         _put_optional(result, "url", self.url, from_str)
         return result
@@ -11018,22 +10770,17 @@ class SessionModelChangeData:
     def to_dict(self) -> dict:
         result: dict = {}
         result["newModel"] = from_str(self.new_model)
-        if self.auto_tier is not None:
-            result["autoTier"] = from_union([from_none, lambda x: to_enum(AutoTier, x)], self.auto_tier)
+        _put_optional(result, "autoTier", self.auto_tier, lambda x: to_enum(AutoTier, x))
         _put_optional(result, "autoTierManaged", self.auto_tier_managed, from_bool)
         _put_optional(result, "cause", self.cause, from_str)
-        if self.context_tier is not None:
-            result["contextTier"] = from_union([from_none, lambda x: to_enum(ContextTier, x)], self.context_tier)
+        _put_optional(result, "contextTier", self.context_tier, lambda x: to_enum(ContextTier, x))
         _put_optional(result, "contextTierManaged", self.context_tier_managed, from_bool)
-        if self.previous_auto_tier is not None:
-            result["previousAutoTier"] = from_union([from_none, lambda x: to_enum(AutoTier, x)], self.previous_auto_tier)
+        _put_optional(result, "previousAutoTier", self.previous_auto_tier, lambda x: to_enum(AutoTier, x))
         _put_optional(result, "previousModel", self.previous_model, from_str)
         _put_optional(result, "previousProviderId", self.previous_provider_id, from_str)
         _put_optional(result, "previousReasoningEffort", self.previous_reasoning_effort, from_str)
-        if self.previous_reasoning_summary is not None:
-            result["previousReasoningSummary"] = from_union([from_none, lambda x: to_enum(ReasoningSummary, x)], self.previous_reasoning_summary)
-        if self.previous_verbosity is not None:
-            result["previousVerbosity"] = from_union([from_none, lambda x: to_enum(Verbosity, x)], self.previous_verbosity)
+        _put_optional(result, "previousReasoningSummary", self.previous_reasoning_summary, lambda x: to_enum(ReasoningSummary, x))
+        _put_optional(result, "previousVerbosity", self.previous_verbosity, lambda x: to_enum(Verbosity, x))
         _put_optional(result, "providerId", self.provider_id, from_str)
         if self.provider_routing is not None:
             result["providerRouting"] = self.provider_routing
@@ -11041,14 +10788,10 @@ class SessionModelChangeData:
         _put_optional(result, "reasoningEffortManaged", self.reasoning_effort_managed, from_bool)
         _put_optional(result, "reasoningEffortModel", self.reasoning_effort_model, from_str)
         _put_optional(result, "reasoningInvalidated", self.reasoning_invalidated, from_bool)
-        if self.reasoning_summary is not None:
-            result["reasoningSummary"] = from_union([from_none, lambda x: to_enum(ReasoningSummary, x)], self.reasoning_summary)
-        if self.source is not None:
-            result["source"] = from_union([from_none, lambda x: to_enum(ModelChangeSource, x)], self.source)
-        if self.verbosity is not None:
-            result["verbosity"] = from_union([from_none, lambda x: to_enum(Verbosity, x)], self.verbosity)
-        if self.service_tier is not None:
-            result["serviceTier"] = from_union([from_none, lambda x: to_class(ServiceTierOptions, x)], self.service_tier)
+        _put_optional(result, "reasoningSummary", self.reasoning_summary, lambda x: to_enum(ReasoningSummary, x))
+        _put_optional(result, "source", self.source, lambda x: to_enum(ModelChangeSource, x))
+        _put_optional(result, "verbosity", self.verbosity, lambda x: to_enum(Verbosity, x))
+        _put_optional(result, "serviceTier", self.service_tier, lambda x: to_class(ServiceTierOptions, x))
         return result
 
 
@@ -11111,8 +10854,7 @@ class SessionPermissionRecoveryData:
         result["status"] = to_enum(PermissionRecoveryStatus, self.status)
         _put_optional(result, "ownerAgentId", self.owner_agent_id, from_str)
         _put_optional(result, "ownerSessionId", self.owner_session_id, from_str)
-        if self.run_state is not None:
-            result["runState"] = from_union([from_none, lambda x: to_class(PermissionRecoveryRunState, x)], self.run_state)
+        _put_optional(result, "runState", self.run_state, lambda x: to_class(PermissionRecoveryRunState, x))
         return result
 
 
@@ -11214,13 +10956,10 @@ class SessionResumeData:
         result["eventCount"] = to_int(self.event_count)
         result["resumeTime"] = to_datetime(self.resume_time)
         _put_optional(result, "alreadyInUse", self.already_in_use, from_bool)
-        if self.auto_tier is not None:
-            result["autoTier"] = from_union([from_none, lambda x: to_enum(AutoTier, x)], self.auto_tier)
+        _put_optional(result, "autoTier", self.auto_tier, lambda x: to_enum(AutoTier, x))
         _put_optional(result, "autoTierManaged", self.auto_tier_managed, from_bool)
-        if self.context is not None:
-            result["context"] = from_union([from_none, lambda x: to_class(WorkingDirectoryContext, x)], self.context)
-        if self.context_tier is not None:
-            result["contextTier"] = from_union([from_none, lambda x: to_enum(ContextTier, x)], self.context_tier)
+        _put_optional(result, "context", self.context, lambda x: to_class(WorkingDirectoryContext, x))
+        _put_optional(result, "contextTier", self.context_tier, lambda x: to_enum(ContextTier, x))
         _put_optional(result, "contextTierManaged", self.context_tier_managed, from_bool)
         _put_optional(result, "continuePendingWork", self.continue_pending_work, from_bool)
         _put_optional(result, "eventsFileSizeBytes", self.events_file_size_bytes, to_int)
@@ -11231,19 +10970,15 @@ class SessionResumeData:
         _put_optional(result, "reasoningEffort", self.reasoning_effort, from_str)
         _put_optional(result, "reasoningEffortManaged", self.reasoning_effort_managed, from_bool)
         _put_optional(result, "reasoningEffortModel", self.reasoning_effort_model, from_str)
-        if self.reasoning_summary is not None:
-            result["reasoningSummary"] = from_union([from_none, lambda x: to_enum(ReasoningSummary, x)], self.reasoning_summary)
+        _put_optional(result, "reasoningSummary", self.reasoning_summary, lambda x: to_enum(ReasoningSummary, x))
         _put_optional(result, "remoteSteerable", self.remote_steerable, from_bool)
         _put_optional(result, "responsesReasoningKept", self.responses_reasoning_kept, from_bool)
         _put_optional(result, "responsesReasoningOverridden", self.responses_reasoning_overridden, from_bool)
         _put_optional(result, "selectedModel", self.selected_model, from_str)
-        if self.session_limits is not None:
-            result["sessionLimits"] = from_union([from_none, lambda x: to_class(SessionLimitsConfig, x)], self.session_limits)
+        _put_optional(result, "sessionLimits", self.session_limits, lambda x: to_class(SessionLimitsConfig, x))
         _put_optional(result, "sessionWasActive", self.session_was_active, from_bool)
-        if self.verbosity is not None:
-            result["verbosity"] = from_union([from_none, lambda x: to_enum(Verbosity, x)], self.verbosity)
-        if self.service_tier is not None:
-            result["serviceTier"] = from_union([from_none, lambda x: to_class(ServiceTierOptions, x)], self.service_tier)
+        _put_optional(result, "verbosity", self.verbosity, lambda x: to_enum(Verbosity, x))
+        _put_optional(result, "serviceTier", self.service_tier, lambda x: to_class(ServiceTierOptions, x))
         return result
 
 
@@ -11340,8 +11075,7 @@ class SessionScheduleCreatedData:
         _put_optional(result, "cron", self.cron, from_str)
         _put_optional(result, "displayPrompt", self.display_prompt, from_str)
         _put_optional(result, "intervalMs", self.interval, to_timedelta_int)
-        if self.origin is not None:
-            result["origin"] = from_union([from_none, lambda x: to_enum(ScheduleOrigin, x)], self.origin)
+        _put_optional(result, "origin", self.origin, lambda x: to_enum(ScheduleOrigin, x))
         _put_optional(result, "recurring", self.recurring, from_bool)
         _put_optional(result, "selfPaced", self.self_paced, from_bool)
         _put_optional(result, "tz", self.tz, from_str)
@@ -11449,29 +11183,22 @@ class SessionShutdownData:
         result["sessionStartTime"] = to_int(self.session_start_time)
         result["shutdownType"] = to_enum(ShutdownType, self.shutdown_type)
         result["totalApiDurationMs"] = to_timedelta_int(self.total_api_duration)
-        if self._accounting_snapshot is not None:
-            result["accountingSnapshot"] = from_union([from_none, lambda x: to_class(UsageGetMetricsResult, x)], self._accounting_snapshot)
-        if self._agent_invocation_counts is not None:
-            result["agentInvocationCounts"] = from_union([from_none, lambda x: from_dict(to_int, x)], self._agent_invocation_counts)
-        if self.agent_metrics is not None:
-            result["agentMetrics"] = from_union([from_none, lambda x: from_dict(lambda x: to_class(ShutdownAgentMetric, x), x)], self.agent_metrics)
+        _put_optional(result, "accountingSnapshot", self._accounting_snapshot, lambda x: to_class(UsageGetMetricsResult, x))
+        _put_optional(result, "agentInvocationCounts", self._agent_invocation_counts, lambda x: from_dict(to_int, x))
+        _put_optional(result, "agentMetrics", self.agent_metrics, lambda x: from_dict(lambda x: to_class(ShutdownAgentMetric, x), x))
         _put_optional(result, "conversationTokens", self.conversation_tokens, to_int)
         _put_optional(result, "currentModel", self.current_model, from_str)
         _put_optional(result, "currentTokens", self.current_tokens, to_int)
         _put_optional(result, "errorReason", self.error_reason, from_str)
         _put_optional(result, "eventsFileSizeBytes", self.events_file_size_bytes, to_int)
-        if self.provider_model_metrics is not None:
-            result["providerModelMetrics"] = from_union([from_none, lambda x: from_list(lambda x: to_class(UsageMetricsProviderModelMetric, x), x)], self.provider_model_metrics)
+        _put_optional(result, "providerModelMetrics", self.provider_model_metrics, lambda x: from_list(lambda x: to_class(UsageMetricsProviderModelMetric, x), x))
         _put_optional(result, "systemTokens", self.system_tokens, to_int)
-        if self.token_details is not None:
-            result["tokenDetails"] = from_union([from_none, lambda x: from_dict(lambda x: to_class(ShutdownTokenDetail, x), x)], self.token_details)
+        _put_optional(result, "tokenDetails", self.token_details, lambda x: from_dict(lambda x: to_class(ShutdownTokenDetail, x), x))
         _put_optional(result, "toolDefinitionsTokens", self.tool_definitions_tokens, to_int)
-        if self._tool_usage_request_ids is not None:
-            result["toolUsageRequestIds"] = from_union([from_none, lambda x: from_list(from_str, x)], self._tool_usage_request_ids)
+        _put_optional(result, "toolUsageRequestIds", self._tool_usage_request_ids, lambda x: from_list(from_str, x))
         _put_optional(result, "totalNanoAiu", self.total_nano_aiu, to_float)
         _put_optional(result, "totalPremiumRequests", self._total_premium_requests, to_float)
-        if self.usage_accounting_watermarks is not None:
-            result["usageAccountingWatermarks"] = from_union([from_none, lambda x: from_dict(to_int, x)], self.usage_accounting_watermarks)
+        _put_optional(result, "usageAccountingWatermarks", self.usage_accounting_watermarks, lambda x: from_dict(to_int, x))
         return result
 
 
@@ -11496,12 +11223,9 @@ class SessionSkillsLoadedData:
     def to_dict(self) -> dict:
         result: dict = {}
         result["skills"] = from_list(lambda x: to_class(SkillsLoadedSkill, x), self.skills)
-        if self.errors is not None:
-            result["errors"] = from_union([from_none, lambda x: from_list(from_str, x)], self.errors)
-        if self.warnings is not None:
-            result["warnings"] = from_union([from_none, lambda x: from_list(from_str, x)], self.warnings)
-        if self.truncation is not None:
-            result["truncation"] = from_union([from_none, lambda x: to_class(SkillsTruncation, x)], self.truncation)
+        _put_optional(result, "errors", self.errors, lambda x: from_list(from_str, x))
+        _put_optional(result, "warnings", self.warnings, lambda x: from_list(from_str, x))
+        _put_optional(result, "truncation", self.truncation, lambda x: to_class(SkillsTruncation, x))
         return result
 
 
@@ -11525,8 +11249,7 @@ class SessionSnapshotRewindData:
         result: dict = {}
         result["eventsRemoved"] = to_int(self.events_removed)
         result["upToEventId"] = from_str(self.up_to_event_id)
-        if self.event_ids is not None:
-            result["eventIds"] = from_union([from_none, lambda x: from_list(from_str, x)], self.event_ids)
+        _put_optional(result, "eventIds", self.event_ids, lambda x: from_list(from_str, x))
         return result
 
 
@@ -11599,17 +11322,13 @@ class SessionStartData:
         result["startTime"] = to_datetime(self.start_time)
         result["version"] = to_int(self.version)
         _put_optional(result, "alreadyInUse", self.already_in_use, from_bool)
-        if self.auto_tier is not None:
-            result["autoTier"] = from_union([from_none, lambda x: to_enum(AutoTier, x)], self.auto_tier)
+        _put_optional(result, "autoTier", self.auto_tier, lambda x: to_enum(AutoTier, x))
         _put_optional(result, "autoTierManaged", self.auto_tier_managed, from_bool)
-        if self.context is not None:
-            result["context"] = from_union([from_none, lambda x: to_class(WorkingDirectoryContext, x)], self.context)
-        if self.context_tier is not None:
-            result["contextTier"] = from_union([from_none, lambda x: to_enum(ContextTier, x)], self.context_tier)
+        _put_optional(result, "context", self.context, lambda x: to_class(WorkingDirectoryContext, x))
+        _put_optional(result, "contextTier", self.context_tier, lambda x: to_enum(ContextTier, x))
         _put_optional(result, "contextTierManaged", self.context_tier_managed, from_bool)
         _put_optional(result, "detachedFromSpawningParentSessionId", self.detached_from_spawning_parent_session_id, from_str)
-        if self.github_mcp_tool_config is not None:
-            result["githubMcpToolConfig"] = from_union([from_none, lambda x: to_class(GitHubMcpToolConfig, x)], self.github_mcp_tool_config)
+        _put_optional(result, "githubMcpToolConfig", self.github_mcp_tool_config, lambda x: to_class(GitHubMcpToolConfig, x))
         _put_optional(result, "maxToolTurns", self.max_tool_turns, to_int)
         _put_optional(result, "providerId", self.provider_id, from_str)
         if self.provider_routing is not None:
@@ -11617,16 +11336,12 @@ class SessionStartData:
         _put_optional(result, "reasoningEffort", self.reasoning_effort, from_str)
         _put_optional(result, "reasoningEffortManaged", self.reasoning_effort_managed, from_bool)
         _put_optional(result, "reasoningEffortModel", self.reasoning_effort_model, from_str)
-        if self.reasoning_summary is not None:
-            result["reasoningSummary"] = from_union([from_none, lambda x: to_enum(ReasoningSummary, x)], self.reasoning_summary)
+        _put_optional(result, "reasoningSummary", self.reasoning_summary, lambda x: to_enum(ReasoningSummary, x))
         _put_optional(result, "remoteSteerable", self.remote_steerable, from_bool)
         _put_optional(result, "selectedModel", self.selected_model, from_str)
-        if self.session_limits is not None:
-            result["sessionLimits"] = from_union([from_none, lambda x: to_class(SessionLimitsConfig, x)], self.session_limits)
-        if self.verbosity is not None:
-            result["verbosity"] = from_union([from_none, lambda x: to_enum(Verbosity, x)], self.verbosity)
-        if self.service_tier is not None:
-            result["serviceTier"] = from_union([from_none, lambda x: to_class(ServiceTierOptions, x)], self.service_tier)
+        _put_optional(result, "sessionLimits", self.session_limits, lambda x: to_class(SessionLimitsConfig, x))
+        _put_optional(result, "verbosity", self.verbosity, lambda x: to_enum(Verbosity, x))
+        _put_optional(result, "serviceTier", self.service_tier, lambda x: to_class(ServiceTierOptions, x))
         return result
 
 
@@ -11656,13 +11371,10 @@ class SessionTaskCompleteData:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.blocked_actions is not None:
-            result["blockedActions"] = from_union([from_none, lambda x: from_list(lambda x: to_class(BlockedPermissionAction, x), x)], self.blocked_actions)
-        if self.blocker is not None:
-            result["blocker"] = from_union([from_none, lambda x: to_class(TaskBlocker, x)], self.blocker)
+        _put_optional(result, "blockedActions", self.blocked_actions, lambda x: from_list(lambda x: to_class(BlockedPermissionAction, x), x))
+        _put_optional(result, "blocker", self.blocker, lambda x: to_class(TaskBlocker, x))
         _put_optional(result, "objectiveId", self.objective_id, to_int)
-        if self.outcome is not None:
-            result["outcome"] = from_union([from_none, lambda x: to_enum(TaskCompletionOutcome, x)], self.outcome)
+        _put_optional(result, "outcome", self.outcome, lambda x: to_enum(TaskCompletionOutcome, x))
         _put_optional(result, "reason", self.reason, from_str)
         _put_optional(result, "success", self.success, from_bool)
         _put_optional(result, "summary", self.summary, from_str)
@@ -11792,21 +11504,14 @@ class SessionUsageCheckpointData:
     def to_dict(self) -> dict:
         result: dict = {}
         result["totalNanoAiu"] = to_float(self.total_nano_aiu)
-        if self._accounting_snapshot is not None:
-            result["accountingSnapshot"] = from_union([from_none, lambda x: to_class(UsageGetMetricsResult, x)], self._accounting_snapshot)
-        if self._agent_invocation_counts is not None:
-            result["agentInvocationCounts"] = from_union([from_none, lambda x: from_dict(to_int, x)], self._agent_invocation_counts)
-        if self._model_cache_state is not None:
-            result["modelCacheState"] = from_union([from_none, lambda x: from_list(lambda x: to_class(_UsageCheckpointModelCacheState, x), x)], self._model_cache_state)
-        if self._prompt_cache_break_state is not None:
-            result["promptCacheBreakState"] = from_union([from_none, lambda x: from_list(lambda x: x, x)], self._prompt_cache_break_state)
-        if self.provider_model_metrics is not None:
-            result["providerModelMetrics"] = from_union([from_none, lambda x: from_list(lambda x: to_class(UsageMetricsProviderModelMetric, x), x)], self.provider_model_metrics)
-        if self._tool_usage_request_ids is not None:
-            result["toolUsageRequestIds"] = from_union([from_none, lambda x: from_list(from_str, x)], self._tool_usage_request_ids)
+        _put_optional(result, "accountingSnapshot", self._accounting_snapshot, lambda x: to_class(UsageGetMetricsResult, x))
+        _put_optional(result, "agentInvocationCounts", self._agent_invocation_counts, lambda x: from_dict(to_int, x))
+        _put_optional(result, "modelCacheState", self._model_cache_state, lambda x: from_list(lambda x: to_class(_UsageCheckpointModelCacheState, x), x))
+        _put_optional(result, "promptCacheBreakState", self._prompt_cache_break_state, lambda x: from_list(lambda x: x, x))
+        _put_optional(result, "providerModelMetrics", self.provider_model_metrics, lambda x: from_list(lambda x: to_class(UsageMetricsProviderModelMetric, x), x))
+        _put_optional(result, "toolUsageRequestIds", self._tool_usage_request_ids, lambda x: from_list(from_str, x))
         _put_optional(result, "totalPremiumRequests", self._total_premium_requests, to_float)
-        if self.usage_accounting_watermarks is not None:
-            result["usageAccountingWatermarks"] = from_union([from_none, lambda x: from_dict(to_int, x)], self.usage_accounting_watermarks)
+        _put_optional(result, "usageAccountingWatermarks", self.usage_accounting_watermarks, lambda x: from_dict(to_int, x))
         return result
 
 
@@ -11871,8 +11576,7 @@ class SessionWarningData:
         result["message"] = from_str(self.message)
         result["warningType"] = from_str(self.warning_type)
         _put_optional(result, "originatingMessageId", self.originating_message_id, from_str)
-        if self.remediation is not None:
-            result["remediation"] = from_union([from_none, lambda x: to_enum(RemediationAction, x)], self.remediation)
+        _put_optional(result, "remediation", self.remediation, lambda x: to_enum(RemediationAction, x))
         _put_optional(result, "url", self.url, from_str)
         return result
 
@@ -11978,8 +11682,7 @@ class ShutdownModelMetric:
         result: dict = {}
         result["requests"] = to_class(ShutdownModelMetricRequests, self.requests)
         result["usage"] = to_class(ShutdownModelMetricUsage, self.usage)
-        if self.token_details is not None:
-            result["tokenDetails"] = from_union([from_none, lambda x: from_dict(lambda x: to_class(ShutdownModelMetricTokenDetail, x), x)], self.token_details)
+        _put_optional(result, "tokenDetails", self.token_details, lambda x: from_dict(lambda x: to_class(ShutdownModelMetricTokenDetail, x), x))
         _put_optional(result, "totalNanoAiu", self.total_nano_aiu, to_float)
         return result
 
@@ -12168,8 +11871,7 @@ class SkillInvokedData:
         result["content"] = from_str(self.content)
         result["name"] = from_str(self.name)
         result["path"] = from_str(self.path)
-        if self.allowed_tools is not None:
-            result["allowedTools"] = from_union([from_none, lambda x: from_list(from_str, x)], self.allowed_tools)
+        _put_optional(result, "allowedTools", self.allowed_tools, lambda x: from_list(from_str, x))
         _put_optional(result, "arguments", self.arguments, from_str)
         _put_optional(result, "description", self.description, from_str)
         _put_optional(result, "disableModelInvocation", self.disable_model_invocation, from_bool)
@@ -12182,8 +11884,7 @@ class SkillInvokedData:
         _put_optional(result, "pluginName", self.plugin_name, from_str)
         _put_optional(result, "pluginVersion", self.plugin_version, from_str)
         _put_optional(result, "source", self.source, from_str)
-        if self.trigger is not None:
-            result["trigger"] = from_union([from_none, lambda x: to_enum(SkillInvokedTrigger, x)], self.trigger)
+        _put_optional(result, "trigger", self.trigger, lambda x: to_enum(SkillInvokedTrigger, x))
         return result
 
 
@@ -12235,8 +11936,7 @@ class SkillInvokedRefData:
         result["contentLength"] = to_int(self.content_length)
         result["name"] = from_str(self.name)
         result["path"] = from_str(self.path)
-        if self.allowed_tools is not None:
-            result["allowedTools"] = from_union([from_none, lambda x: from_list(from_str, x)], self.allowed_tools)
+        _put_optional(result, "allowedTools", self.allowed_tools, lambda x: from_list(from_str, x))
         _put_optional(result, "arguments", self.arguments, from_str)
         _put_optional(result, "description", self.description, from_str)
         _put_optional(result, "disableModelInvocation", self.disable_model_invocation, from_bool)
@@ -12249,8 +11949,7 @@ class SkillInvokedRefData:
         _put_optional(result, "pluginName", self.plugin_name, from_str)
         _put_optional(result, "pluginVersion", self.plugin_version, from_str)
         _put_optional(result, "source", self.source, from_str)
-        if self.trigger is not None:
-            result["trigger"] = from_union([from_none, lambda x: to_enum(SkillInvokedTrigger, x)], self.trigger)
+        _put_optional(result, "trigger", self.trigger, lambda x: to_enum(SkillInvokedTrigger, x))
         return result
 
 
@@ -12296,8 +11995,7 @@ class SkillsLoadedSkill:
         _put_optional(result, "argumentHint", self.argument_hint, from_str)
         _put_optional(result, "commandName", self.command_name, from_str)
         _put_optional(result, "declaredName", self.declared_name, from_str)
-        if self.mcp_origin is not None:
-            result["mcpOrigin"] = from_union([from_none, lambda x: to_class(McpSkillOrigin, x)], self.mcp_origin)
+        _put_optional(result, "mcpOrigin", self.mcp_origin, lambda x: to_class(McpSkillOrigin, x))
         _put_optional(result, "path", self.path, from_str)
         _put_optional(result, "truncated", self.truncated, from_bool)
         return result
@@ -12384,8 +12082,7 @@ class SubagentCompletedData:
         _put_optional(result, "interactionId", self.interaction_id, from_str)
         _put_optional(result, "model", self.model, from_str)
         _put_optional(result, "modelOverrideReason", self.model_override_reason, from_str)
-        if self.model_selection_source is not None:
-            result["modelSelectionSource"] = from_union([from_none, lambda x: to_enum(SubagentModelSelectionSource, x)], self.model_selection_source)
+        _put_optional(result, "modelSelectionSource", self.model_selection_source, lambda x: to_enum(SubagentModelSelectionSource, x))
         _put_optional(result, "totalTokens", self.total_tokens, to_int)
         _put_optional(result, "totalToolCalls", self.total_tool_calls, to_int)
         return result
@@ -12487,8 +12184,7 @@ class SubagentFailedData:
         _put_optional(result, "interactionId", self.interaction_id, from_str)
         _put_optional(result, "model", self.model, from_str)
         _put_optional(result, "modelOverrideReason", self.model_override_reason, from_str)
-        if self.model_selection_source is not None:
-            result["modelSelectionSource"] = from_union([from_none, lambda x: to_enum(SubagentModelSelectionSource, x)], self.model_selection_source)
+        _put_optional(result, "modelSelectionSource", self.model_selection_source, lambda x: to_enum(SubagentModelSelectionSource, x))
         _put_optional(result, "totalTokens", self.total_tokens, to_int)
         _put_optional(result, "totalToolCalls", self.total_tool_calls, to_int)
         return result
@@ -12564,12 +12260,10 @@ class SubagentStartedData:
         _put_optional(result, "executionMode", self.execution_mode, from_str)
         _put_optional(result, "interactionId", self.interaction_id, from_str)
         _put_optional(result, "model", self.model, from_str)
-        if self.model_selection_source is not None:
-            result["modelSelectionSource"] = from_union([from_none, lambda x: to_enum(SubagentModelSelectionSource, x)], self.model_selection_source)
+        _put_optional(result, "modelSelectionSource", self.model_selection_source, lambda x: to_enum(SubagentModelSelectionSource, x))
         _put_optional(result, "parentId", self.parent_id, from_str)
         _put_optional(result, "resumable", self.resumable, from_bool)
-        if self.task_model_source is not None:
-            result["taskModelSource"] = from_union([from_none, lambda x: to_enum(SubagentTaskModelSource, x)], self.task_model_source)
+        _put_optional(result, "taskModelSource", self.task_model_source, lambda x: to_enum(SubagentTaskModelSource, x))
         _put_optional(result, "workflowRunId", self.workflow_run_id, from_str)
         return result
 
@@ -12624,11 +12318,9 @@ class SystemMessageData:
         result: dict = {}
         result["content"] = from_str(self.content)
         result["role"] = to_enum(SystemMessageRole, self.role)
-        if self.content_blocks is not None:
-            result["contentBlocks"] = from_union([from_none, lambda x: from_list(lambda x: to_class(SystemMessageContentBlock, x), x)], self.content_blocks)
+        _put_optional(result, "contentBlocks", self.content_blocks, lambda x: from_list(lambda x: to_class(SystemMessageContentBlock, x), x))
         _put_optional(result, "interactionId", self.interaction_id, from_str)
-        if self.metadata is not None:
-            result["metadata"] = from_union([from_none, lambda x: to_class(SystemMessageMetadata, x)], self.metadata)
+        _put_optional(result, "metadata", self.metadata, lambda x: to_class(SystemMessageMetadata, x))
         _put_optional(result, "name", self.name, from_str)
         return result
 
@@ -12650,8 +12342,7 @@ class SystemMessageMetadata:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "promptVersion", self.prompt_version, from_str)
-        if self.variables is not None:
-            result["variables"] = from_union([from_none, lambda x: from_dict(lambda x: x, x)], self.variables)
+        _put_optional(result, "variables", self.variables, lambda x: from_dict(lambda x: x, x))
         return result
 
 
@@ -12743,12 +12434,9 @@ class SystemNotificationData:
         result: dict = {}
         result["content"] = from_str(self.content)
         result["kind"] = self.kind.to_dict()
-        if self.causal_dependencies is not None:
-            result["causalDependencies"] = from_union([from_none, lambda x: from_list(from_str, x)], self.causal_dependencies)
-        if self.responses_reasoning is not None:
-            result["responsesReasoning"] = from_union([from_none, lambda x: to_class(ResponsesReasoning, x)], self.responses_reasoning)
-        if self.responses_text_format is not None:
-            result["responsesTextFormat"] = from_union([from_none, lambda x: to_class(ResponsesTextFormat, x)], self.responses_text_format)
+        _put_optional(result, "causalDependencies", self.causal_dependencies, lambda x: from_list(from_str, x))
+        _put_optional(result, "responsesReasoning", self.responses_reasoning, lambda x: to_class(ResponsesReasoning, x))
+        _put_optional(result, "responsesTextFormat", self.responses_text_format, lambda x: to_class(ResponsesTextFormat, x))
         return result
 
 
@@ -12925,8 +12613,7 @@ class SystemNotificationWorkflowCompleted:
         result["workflowName"] = from_str(self.workflow_name)
         if self.failure is not None:
             result["failure"] = self.failure
-        if self.pause_info is not None:
-            result["pauseInfo"] = from_union([from_none, lambda x: to_class(SystemNotificationWorkflowPauseInfo, x)], self.pause_info)
+        _put_optional(result, "pauseInfo", self.pause_info, lambda x: to_class(SystemNotificationWorkflowPauseInfo, x))
         _put_optional(result, "resultPreview", self.result_preview, from_str)
         _put_optional(result, "retryGuidance", self.retry_guidance, from_str)
         return result
@@ -13050,8 +12737,7 @@ class ToolExecutionCompleteContentResourceLink:
         result["type"] = self.type
         result["uri"] = from_str(self.uri)
         _put_optional(result, "description", self.description, from_str)
-        if self.icons is not None:
-            result["icons"] = from_union([from_none, lambda x: from_list(lambda x: to_class(ToolExecutionCompleteContentResourceLinkIcon, x), x)], self.icons)
+        _put_optional(result, "icons", self.icons, lambda x: from_list(lambda x: to_class(ToolExecutionCompleteContentResourceLinkIcon, x), x))
         _put_optional(result, "mimeType", self.mime_type, from_str)
         _put_optional(result, "size", self.size, to_int)
         _put_optional(result, "title", self.title, from_str)
@@ -13080,10 +12766,8 @@ class ToolExecutionCompleteContentResourceLinkIcon:
         result: dict = {}
         result["src"] = from_str(self.src)
         _put_optional(result, "mimeType", self.mime_type, from_str)
-        if self.sizes is not None:
-            result["sizes"] = from_union([from_none, lambda x: from_list(from_str, x)], self.sizes)
-        if self.theme is not None:
-            result["theme"] = from_union([from_none, lambda x: to_enum(ToolExecutionCompleteContentResourceLinkIconTheme, x)], self.theme)
+        _put_optional(result, "sizes", self.sizes, lambda x: from_list(from_str, x))
+        _put_optional(result, "theme", self.theme, lambda x: to_enum(ToolExecutionCompleteContentResourceLinkIconTheme, x))
         return result
 
 
@@ -13202,34 +12886,24 @@ class ToolExecutionCompleteData:
         result: dict = {}
         result["success"] = from_bool(self.success)
         result["toolCallId"] = from_str(self.tool_call_id)
-        if self.causal_dependencies is not None:
-            result["causalDependencies"] = from_union([from_none, lambda x: from_list(from_str, x)], self.causal_dependencies)
-        if self.error is not None:
-            result["error"] = from_union([from_none, lambda x: to_class(ToolExecutionCompleteError, x)], self.error)
-        if self.file_edits is not None:
-            result["fileEdits"] = from_union([from_none, lambda x: from_list(lambda x: to_class(ToolExecutionCompleteFileEdit, x), x)], self.file_edits)
-        if self.fusion is not None:
-            result["fusion"] = from_union([from_none, lambda x: to_class(FusionAttribution, x)], self.fusion)
+        _put_optional(result, "causalDependencies", self.causal_dependencies, lambda x: from_list(from_str, x))
+        _put_optional(result, "error", self.error, lambda x: to_class(ToolExecutionCompleteError, x))
+        _put_optional(result, "fileEdits", self.file_edits, lambda x: from_list(lambda x: to_class(ToolExecutionCompleteFileEdit, x), x))
+        _put_optional(result, "fusion", self.fusion, lambda x: to_class(FusionAttribution, x))
         _put_optional(result, "interactionId", self.interaction_id, from_str)
         _put_optional(result, "isUserRequested", self.is_user_requested, from_bool)
         if self.mcp_meta is not None:
             result["mcpMeta"] = self.mcp_meta
         _put_optional(result, "model", self.model, from_str)
         _put_optional(result, "programToolCallId", self.program_tool_call_id, from_str)
-        if self.result is not None:
-            result["result"] = from_union([from_none, lambda x: to_class(ToolExecutionCompleteResult, x)], self.result)
+        _put_optional(result, "result", self.result, lambda x: to_class(ToolExecutionCompleteResult, x))
         _put_optional(result, "rte", self.rte, from_bool)
         _put_optional(result, "sandboxed", self.sandboxed, from_bool)
-        if self.sandbox_enforcement is not None:
-            result["sandboxEnforcement"] = from_union([from_none, lambda x: to_class(ToolExecutionCompleteSandboxEnforcement, x)], self.sandbox_enforcement)
-        if self.shell_execution is not None:
-            result["shellExecution"] = from_union([from_none, lambda x: to_class(ToolExecutionCompleteShellExecution, x)], self.shell_execution)
-        if self.tool_description is not None:
-            result["toolDescription"] = from_union([from_none, lambda x: to_class(ToolExecutionCompleteToolDescription, x)], self.tool_description)
-        if self.tool_telemetry is not None:
-            result["toolTelemetry"] = from_union([from_none, lambda x: from_dict(lambda x: x, x)], self.tool_telemetry)
-        if self.tool_usage is not None:
-            result["toolUsage"] = from_union([from_none, lambda x: to_class(ToolExecutionUsage, x)], self.tool_usage)
+        _put_optional(result, "sandboxEnforcement", self.sandbox_enforcement, lambda x: to_class(ToolExecutionCompleteSandboxEnforcement, x))
+        _put_optional(result, "shellExecution", self.shell_execution, lambda x: to_class(ToolExecutionCompleteShellExecution, x))
+        _put_optional(result, "toolDescription", self.tool_description, lambda x: to_class(ToolExecutionCompleteToolDescription, x))
+        _put_optional(result, "toolTelemetry", self.tool_telemetry, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "toolUsage", self.tool_usage, lambda x: to_class(ToolExecutionUsage, x))
         _put_optional(result, "turnId", self.turn_id, from_str)
         return result
 
@@ -13254,8 +12928,7 @@ class ToolExecutionCompleteError:
         result: dict = {}
         result["message"] = from_str(self.message)
         _put_optional(result, "code", self.code, from_str)
-        if self.remediation is not None:
-            result["remediation"] = from_union([from_none, lambda x: to_enum(RemediationAction, x)], self.remediation)
+        _put_optional(result, "remediation", self.remediation, lambda x: to_enum(RemediationAction, x))
         return result
 
 
@@ -13299,25 +12972,18 @@ class ToolExecutionCompleteResult:
     def to_dict(self) -> dict:
         result: dict = {}
         result["content"] = from_str(self.content)
-        if self.binary_results_for_llm is not None:
-            result["binaryResultsForLlm"] = from_union([from_none, lambda x: from_list(lambda x: from_union([lambda x: to_class(PersistedBinaryImage, x), lambda x: to_class(OmittedBinaryResult, x), lambda x: to_class(BinaryAssetReference, x)], x), x)], self.binary_results_for_llm)
-        if self.citable_sources is not None:
-            result["citableSources"] = from_union([from_none, lambda x: from_list(lambda x: to_class(CitableSource, x), x)], self.citable_sources)
-        if self.contents is not None:
-            result["contents"] = from_union([from_none, lambda x: from_list(lambda x: x.to_dict(), x)], self.contents)
+        _put_optional(result, "binaryResultsForLlm", self.binary_results_for_llm, lambda x: from_list(lambda x: from_union([lambda x: to_class(PersistedBinaryImage, x), lambda x: to_class(OmittedBinaryResult, x), lambda x: to_class(BinaryAssetReference, x)], x), x))
+        _put_optional(result, "citableSources", self.citable_sources, lambda x: from_list(lambda x: to_class(CitableSource, x), x))
+        _put_optional(result, "contents", self.contents, lambda x: from_list(lambda x: x.to_dict(), x))
         _put_optional(result, "detailedContent", self.detailed_content, from_str)
         if self.mcp_meta is not None:
             result["mcpMeta"] = self.mcp_meta
-        if self.mcp_result_meta is not None:
-            result["mcpResultMeta"] = from_union([from_none, lambda x: from_dict(lambda x: x, x)], self.mcp_result_meta)
-        if self.sensitivity_label is not None:
-            result["sensitivityLabel"] = from_union([from_none, lambda x: to_class(SensitivityLabel, x)], self.sensitivity_label)
+        _put_optional(result, "mcpResultMeta", self.mcp_result_meta, lambda x: from_dict(lambda x: x, x))
+        _put_optional(result, "sensitivityLabel", self.sensitivity_label, lambda x: to_class(SensitivityLabel, x))
         if self.structured_content is not None:
             result["structuredContent"] = self.structured_content
-        if self.tool_references is not None:
-            result["toolReferences"] = from_union([from_none, lambda x: from_list(from_str, x)], self.tool_references)
-        if self.ui_resource is not None:
-            result["uiResource"] = from_union([from_none, lambda x: to_class(ToolExecutionCompleteUIResource, x)], self.ui_resource)
+        _put_optional(result, "toolReferences", self.tool_references, lambda x: from_list(from_str, x))
+        _put_optional(result, "uiResource", self.ui_resource, lambda x: to_class(ToolExecutionCompleteUIResource, x))
         return result
 
 
@@ -13340,8 +13006,7 @@ class ToolExecutionCompleteToolDescription:
     def to_dict(self) -> dict:
         result: dict = {}
         result["name"] = from_str(self.name)
-        if self._meta is not None:
-            result["_meta"] = from_union([from_none, lambda x: to_class(ToolExecutionCompleteToolDescriptionMeta, x)], self._meta)
+        _put_optional(result, "_meta", self._meta, lambda x: to_class(ToolExecutionCompleteToolDescriptionMeta, x))
         _put_optional(result, "description", self.description, from_str)
         return result
 
@@ -13360,8 +13025,7 @@ class ToolExecutionCompleteToolDescriptionMeta:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.ui is not None:
-            result["ui"] = from_union([from_none, lambda x: to_class(ToolExecutionCompleteToolDescriptionMetaUI, x)], self.ui)
+        _put_optional(result, "ui", self.ui, lambda x: to_class(ToolExecutionCompleteToolDescriptionMetaUI, x))
         return result
 
 
@@ -13382,8 +13046,7 @@ class ToolExecutionCompleteToolDescriptionMetaUI:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "resourceUri", self.resource_uri, from_str)
-        if self.visibility is not None:
-            result["visibility"] = from_union([from_none, lambda x: from_list(lambda x: to_enum(ToolExecutionCompleteToolDescriptionMetaUIVisibility, x), x)], self.visibility)
+        _put_optional(result, "visibility", self.visibility, lambda x: from_list(lambda x: to_enum(ToolExecutionCompleteToolDescriptionMetaUIVisibility, x), x))
         return result
 
 
@@ -13411,8 +13074,7 @@ class ToolExecutionCompleteUIResource:
         result: dict = {}
         result["mimeType"] = from_str(self.mime_type)
         result["uri"] = from_str(self.uri)
-        if self._meta is not None:
-            result["_meta"] = from_union([from_none, lambda x: to_class(ToolExecutionCompleteUIResourceMeta, x)], self._meta)
+        _put_optional(result, "_meta", self._meta, lambda x: to_class(ToolExecutionCompleteUIResourceMeta, x))
         _put_optional(result, "blob", self.blob, from_str)
         _put_optional(result, "text", self.text, from_str)
         return result
@@ -13432,8 +13094,7 @@ class ToolExecutionCompleteUIResourceMeta:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.ui is not None:
-            result["ui"] = from_union([from_none, lambda x: to_class(ToolExecutionCompleteUIResourceMetaUI, x)], self.ui)
+        _put_optional(result, "ui", self.ui, lambda x: to_class(ToolExecutionCompleteUIResourceMetaUI, x))
         return result
 
 
@@ -13457,11 +13118,9 @@ class ToolExecutionCompleteUIResourceMetaUI:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.csp is not None:
-            result["csp"] = from_union([from_none, lambda x: to_class(ToolExecutionCompleteUIResourceMetaUICsp, x)], self.csp)
+        _put_optional(result, "csp", self.csp, lambda x: to_class(ToolExecutionCompleteUIResourceMetaUICsp, x))
         _put_optional(result, "domain", self.domain, from_str)
-        if self.permissions is not None:
-            result["permissions"] = from_union([from_none, lambda x: to_class(ToolExecutionCompleteUIResourceMetaUIPermissions, x)], self.permissions)
+        _put_optional(result, "permissions", self.permissions, lambda x: to_class(ToolExecutionCompleteUIResourceMetaUIPermissions, x))
         _put_optional(result, "prefersBorder", self.prefers_border, from_bool)
         return result
 
@@ -13486,14 +13145,10 @@ class ToolExecutionCompleteUIResourceMetaUICsp:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.base_uri_domains is not None:
-            result["baseUriDomains"] = from_union([from_none, lambda x: from_list(from_str, x)], self.base_uri_domains)
-        if self.connect_domains is not None:
-            result["connectDomains"] = from_union([from_none, lambda x: from_list(from_str, x)], self.connect_domains)
-        if self.frame_domains is not None:
-            result["frameDomains"] = from_union([from_none, lambda x: from_list(from_str, x)], self.frame_domains)
-        if self.resource_domains is not None:
-            result["resourceDomains"] = from_union([from_none, lambda x: from_list(from_str, x)], self.resource_domains)
+        _put_optional(result, "baseUriDomains", self.base_uri_domains, lambda x: from_list(from_str, x))
+        _put_optional(result, "connectDomains", self.connect_domains, lambda x: from_list(from_str, x))
+        _put_optional(result, "frameDomains", self.frame_domains, lambda x: from_list(from_str, x))
+        _put_optional(result, "resourceDomains", self.resource_domains, lambda x: from_list(from_str, x))
         return result
 
 
@@ -13517,14 +13172,10 @@ class ToolExecutionCompleteUIResourceMetaUIPermissions:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.camera is not None:
-            result["camera"] = from_union([from_none, lambda x: to_class(ToolExecutionCompleteUIResourceMetaUIPermissionsCamera, x)], self.camera)
-        if self.clipboard_write is not None:
-            result["clipboardWrite"] = from_union([from_none, lambda x: to_class(ToolExecutionCompleteUIResourceMetaUIPermissionsClipboardWrite, x)], self.clipboard_write)
-        if self.geolocation is not None:
-            result["geolocation"] = from_union([from_none, lambda x: to_class(ToolExecutionCompleteUIResourceMetaUIPermissionsGeolocation, x)], self.geolocation)
-        if self.microphone is not None:
-            result["microphone"] = from_union([from_none, lambda x: to_class(ToolExecutionCompleteUIResourceMetaUIPermissionsMicrophone, x)], self.microphone)
+        _put_optional(result, "camera", self.camera, lambda x: to_class(ToolExecutionCompleteUIResourceMetaUIPermissionsCamera, x))
+        _put_optional(result, "clipboardWrite", self.clipboard_write, lambda x: to_class(ToolExecutionCompleteUIResourceMetaUIPermissionsClipboardWrite, x))
+        _put_optional(result, "geolocation", self.geolocation, lambda x: to_class(ToolExecutionCompleteUIResourceMetaUIPermissionsGeolocation, x))
+        _put_optional(result, "microphone", self.microphone, lambda x: to_class(ToolExecutionCompleteUIResourceMetaUIPermissionsMicrophone, x))
         return result
 
 
@@ -13658,24 +13309,19 @@ class ToolExecutionStartData:
         if self.arguments is not None:
             result["arguments"] = self.arguments
         _put_optional(result, "displayVerbatim", self.display_verbatim, from_bool)
-        if self.fusion is not None:
-            result["fusion"] = from_union([from_none, lambda x: to_class(FusionAttribution, x)], self.fusion)
+        _put_optional(result, "fusion", self.fusion, lambda x: to_class(FusionAttribution, x))
         _put_optional(result, "mcpConfigServerName", self.mcp_config_server_name, from_str)
-        if self.mcp_config_source is not None:
-            result["mcpConfigSource"] = from_union([from_none, lambda x: to_enum(McpServerSource, x)], self.mcp_config_source)
+        _put_optional(result, "mcpConfigSource", self.mcp_config_source, lambda x: to_enum(McpServerSource, x))
         _put_optional(result, "mcpServerDisplayName", self.mcp_server_display_name, from_str)
         _put_optional(result, "mcpServerName", self.mcp_server_name, from_str)
         _put_optional(result, "mcpToolName", self.mcp_tool_name, from_str)
-        if self.mcp_transport is not None:
-            result["mcpTransport"] = from_union([from_none, lambda x: to_enum(McpServerTransport, x)], self.mcp_transport)
+        _put_optional(result, "mcpTransport", self.mcp_transport, lambda x: to_enum(McpServerTransport, x))
         _put_optional(result, "model", self.model, from_str)
         _put_optional(result, "programToolCallId", self.program_tool_call_id, from_str)
         _put_optional(result, "readOnly", self.read_only, from_bool)
         _put_optional(result, "rte", self.rte, from_bool)
-        if self.shell_tool_info is not None:
-            result["shellToolInfo"] = from_union([from_none, lambda x: to_class(ToolExecutionStartShellToolInfo, x)], self.shell_tool_info)
-        if self.tool_description is not None:
-            result["toolDescription"] = from_union([from_none, lambda x: to_class(ToolExecutionStartToolDescription, x)], self.tool_description)
+        _put_optional(result, "shellToolInfo", self.shell_tool_info, lambda x: to_class(ToolExecutionStartShellToolInfo, x))
+        _put_optional(result, "toolDescription", self.tool_description, lambda x: to_class(ToolExecutionStartToolDescription, x))
         _put_optional(result, "toolTitle", self.tool_title, from_str)
         _put_optional(result, "turnId", self.turn_id, from_str)
         return result
@@ -13725,8 +13371,7 @@ class ToolExecutionStartToolDescription:
     def to_dict(self) -> dict:
         result: dict = {}
         result["name"] = from_str(self.name)
-        if self._meta is not None:
-            result["_meta"] = from_union([from_none, lambda x: to_class(ToolExecutionStartToolDescriptionMeta, x)], self._meta)
+        _put_optional(result, "_meta", self._meta, lambda x: to_class(ToolExecutionStartToolDescriptionMeta, x))
         _put_optional(result, "description", self.description, from_str)
         return result
 
@@ -13745,8 +13390,7 @@ class ToolExecutionStartToolDescriptionMeta:
 
     def to_dict(self) -> dict:
         result: dict = {}
-        if self.ui is not None:
-            result["ui"] = from_union([from_none, lambda x: to_class(ToolExecutionStartToolDescriptionMetaUI, x)], self.ui)
+        _put_optional(result, "ui", self.ui, lambda x: to_class(ToolExecutionStartToolDescriptionMetaUI, x))
         return result
 
 
@@ -13767,8 +13411,7 @@ class ToolExecutionStartToolDescriptionMetaUI:
     def to_dict(self) -> dict:
         result: dict = {}
         _put_optional(result, "resourceUri", self.resource_uri, from_str)
-        if self.visibility is not None:
-            result["visibility"] = from_union([from_none, lambda x: from_list(lambda x: to_enum(ToolExecutionStartToolDescriptionMetaUIVisibility, x), x)], self.visibility)
+        _put_optional(result, "visibility", self.visibility, lambda x: from_list(lambda x: to_enum(ToolExecutionStartToolDescriptionMetaUIVisibility, x), x))
         return result
 
 
@@ -13840,10 +13483,8 @@ class ToolShellOutputData:
         result["sequence"] = to_int(self.sequence)
         result["text"] = from_str(self.text)
         result["toolCallId"] = from_str(self.tool_call_id)
-        if self.fusion is not None:
-            result["fusion"] = from_union([from_none, lambda x: to_class(FusionAttribution, x)], self.fusion)
-        if self.stream is not None:
-            result["stream"] = from_union([from_none, lambda x: to_enum(ToolShellOutputStream, x)], self.stream)
+        _put_optional(result, "fusion", self.fusion, lambda x: to_class(FusionAttribution, x))
+        _put_optional(result, "stream", self.stream, lambda x: to_enum(ToolShellOutputStream, x))
         return result
 
 
@@ -13989,15 +13630,11 @@ class UsageGetMetricsResult:
         result["totalApiDurationMs"] = to_timedelta_int(self.total_api_duration)
         result["totalPremiumRequestCost"] = to_float(self.total_premium_request_cost)
         result["totalUserRequests"] = to_int(self.total_user_requests)
-        if self.agent_metrics is not None:
-            result["agentMetrics"] = from_union([from_none, lambda x: from_dict(lambda x: to_class(UsageMetricsAgentMetric, x), x)], self.agent_metrics)
-        if self.ai_credits_status is not None:
-            result["aiCreditsStatus"] = from_union([from_none, lambda x: to_enum(AiCreditsStatus, x)], self.ai_credits_status)
+        _put_optional(result, "agentMetrics", self.agent_metrics, lambda x: from_dict(lambda x: to_class(UsageMetricsAgentMetric, x), x))
+        _put_optional(result, "aiCreditsStatus", self.ai_credits_status, lambda x: to_enum(AiCreditsStatus, x))
         _put_optional(result, "currentModel", self.current_model, from_str)
-        if self.provider_model_metrics is not None:
-            result["providerModelMetrics"] = from_union([from_none, lambda x: from_list(lambda x: to_class(UsageMetricsProviderModelMetric, x), x)], self.provider_model_metrics)
-        if self.token_details is not None:
-            result["tokenDetails"] = from_union([from_none, lambda x: from_dict(lambda x: to_class(UsageMetricsTokenDetail, x), x)], self.token_details)
+        _put_optional(result, "providerModelMetrics", self.provider_model_metrics, lambda x: from_list(lambda x: to_class(UsageMetricsProviderModelMetric, x), x))
+        _put_optional(result, "tokenDetails", self.token_details, lambda x: from_dict(lambda x: to_class(UsageMetricsTokenDetail, x), x))
         _put_optional(result, "totalNanoAiu", self.total_nano_aiu, to_float)
         return result
 
@@ -14088,11 +13725,9 @@ class UsageMetricsModelMetric:
         result: dict = {}
         result["requests"] = to_class(UsageMetricsModelMetricRequests, self.requests)
         result["usage"] = to_class(UsageMetricsModelMetricUsage, self.usage)
-        if self.ai_credits_status is not None:
-            result["aiCreditsStatus"] = from_union([from_none, lambda x: to_enum(AiCreditsStatus, x)], self.ai_credits_status)
+        _put_optional(result, "aiCreditsStatus", self.ai_credits_status, lambda x: to_enum(AiCreditsStatus, x))
         _put_optional(result, "cacheExpiresAt", self.cache_expires_at, to_datetime)
-        if self.token_details is not None:
-            result["tokenDetails"] = from_union([from_none, lambda x: from_dict(lambda x: to_class(UsageMetricsModelMetricTokenDetail, x), x)], self.token_details)
+        _put_optional(result, "tokenDetails", self.token_details, lambda x: from_dict(lambda x: to_class(UsageMetricsModelMetricTokenDetail, x), x))
         _put_optional(result, "totalNanoAiu", self.total_nano_aiu, to_float)
         return result
 
@@ -14230,8 +13865,7 @@ class UserInputCompletedData:
         result["requestId"] = from_str(self.request_id)
         _put_optional(result, "answer", self.answer, from_str)
         _put_optional(result, "wasFreeform", self.was_freeform, from_bool)
-        if self.attachments is not None:
-            result["attachments"] = from_union([from_none, lambda x: from_list(lambda x: to_class(UserInputImageAttachment, x), x)], self.attachments)
+        _put_optional(result, "attachments", self.attachments, lambda x: from_list(lambda x: to_class(UserInputImageAttachment, x), x))
         return result
 
 
@@ -14316,11 +13950,9 @@ class UserInputRequestedData:
         result["question"] = from_str(self.question)
         result["requestId"] = from_str(self.request_id)
         _put_optional(result, "allowFreeform", self.allow_freeform, from_bool)
-        if self.choices is not None:
-            result["choices"] = from_union([from_none, lambda x: from_list(from_str, x)], self.choices)
+        _put_optional(result, "choices", self.choices, lambda x: from_list(from_str, x))
         _put_optional(result, "toolCallId", self.tool_call_id, from_str)
-        if self.image_attachment_constraints is not None:
-            result["imageAttachmentConstraints"] = from_union([from_none, lambda x: to_class(UserInputImageAttachmentConstraints, x)], self.image_attachment_constraints)
+        _put_optional(result, "imageAttachmentConstraints", self.image_attachment_constraints, lambda x: to_class(UserInputImageAttachmentConstraints, x))
         return result
 
 
@@ -14384,33 +14016,23 @@ class UserMessageData:
         result["content"] = from_str(self.content)
         _put_optional(result, "actorLogin", self.actor_login, from_str)
         _put_optional(result, "agentAuthored", self._agent_authored, from_bool)
-        if self.agent_mode is not None:
-            result["agentMode"] = from_union([from_none, lambda x: to_enum(UserMessageAgentMode, x)], self.agent_mode)
-        if self.attachments is not None:
-            result["attachments"] = from_union([from_none, lambda x: from_list(lambda x: x.to_dict(), x)], self.attachments)
-        if self.causal_dependencies is not None:
-            result["causalDependencies"] = from_union([from_none, lambda x: from_list(from_str, x)], self.causal_dependencies)
+        _put_optional(result, "agentMode", self.agent_mode, lambda x: to_enum(UserMessageAgentMode, x))
+        _put_optional(result, "attachments", self.attachments, lambda x: from_list(lambda x: x.to_dict(), x))
+        _put_optional(result, "causalDependencies", self.causal_dependencies, lambda x: from_list(from_str, x))
         _put_optional(result, "clientTurnId", self.client_turn_id, from_str)
-        if self.delivery is not None:
-            result["delivery"] = from_union([from_none, lambda x: to_enum(UserMessageDelivery, x)], self.delivery)
+        _put_optional(result, "delivery", self.delivery, lambda x: to_enum(UserMessageDelivery, x))
         _put_optional(result, "hasSubmittedTask", self.has_submitted_task, from_bool)
-        if self.host_instructions_after is not None:
-            result["hostInstructionsAfter"] = from_union([from_none, lambda x: from_list(lambda x: to_class(HostInstructionData, x), x)], self.host_instructions_after)
-        if self.host_instructions_before is not None:
-            result["hostInstructionsBefore"] = from_union([from_none, lambda x: from_list(lambda x: to_class(HostInstructionData, x), x)], self.host_instructions_before)
+        _put_optional(result, "hostInstructionsAfter", self.host_instructions_after, lambda x: from_list(lambda x: to_class(HostInstructionData, x), x))
+        _put_optional(result, "hostInstructionsBefore", self.host_instructions_before, lambda x: from_list(lambda x: to_class(HostInstructionData, x), x))
         _put_optional(result, "interactionId", self.interaction_id, from_str)
         _put_optional(result, "isAutopilotContinuation", self.is_autopilot_continuation, from_bool)
         _put_optional(result, "messageId", self.message_id, from_str)
-        if self.native_document_path_fallback_paths is not None:
-            result["nativeDocumentPathFallbackPaths"] = from_union([from_none, lambda x: from_list(from_str, x)], self.native_document_path_fallback_paths)
+        _put_optional(result, "nativeDocumentPathFallbackPaths", self.native_document_path_fallback_paths, lambda x: from_list(from_str, x))
         _put_optional(result, "parentAgentTaskId", self.parent_agent_task_id, from_str)
-        if self.responses_reasoning is not None:
-            result["responsesReasoning"] = from_union([from_none, lambda x: to_class(ResponsesReasoning, x)], self.responses_reasoning)
-        if self.responses_text_format is not None:
-            result["responsesTextFormat"] = from_union([from_none, lambda x: to_class(ResponsesTextFormat, x)], self.responses_text_format)
+        _put_optional(result, "responsesReasoning", self.responses_reasoning, lambda x: to_class(ResponsesReasoning, x))
+        _put_optional(result, "responsesTextFormat", self.responses_text_format, lambda x: to_class(ResponsesTextFormat, x))
         _put_optional(result, "source", self.source, from_str)
-        if self.supported_native_document_mime_types is not None:
-            result["supportedNativeDocumentMimeTypes"] = from_union([from_none, lambda x: from_list(from_str, x)], self.supported_native_document_mime_types)
+        _put_optional(result, "supportedNativeDocumentMimeTypes", self.supported_native_document_mime_types, lambda x: from_list(from_str, x))
         _put_optional(result, "transformedContent", self.transformed_content, from_str)
         _put_optional(result, "turnId", self.turn_id, from_str)
         return result
@@ -14669,8 +14291,7 @@ class WorkingDirectoryContext:
         _put_optional(result, "branch", self.branch, from_str)
         _put_optional(result, "gitRoot", self.git_root, from_str)
         _put_optional(result, "headCommit", self.head_commit, from_str)
-        if self.host_type is not None:
-            result["hostType"] = from_union([from_none, lambda x: to_enum(WorkingDirectoryContextHostType, x)], self.host_type)
+        _put_optional(result, "hostType", self.host_type, lambda x: to_enum(WorkingDirectoryContextHostType, x))
         _put_optional(result, "pendingGitContext", self.pending_git_context, from_bool)
         _put_optional(result, "repository", self.repository, from_str)
         _put_optional(result, "repositoryHost", self.repository_host, from_str)

@@ -68,8 +68,7 @@ public record McpInstallationManagementOutcomeOperation(
          * @since 2.0.0
          */
         public McpInstallationManagementOutcomeOperation build() {
-            if (operation == null) throw new IllegalStateException("Missing required property: operation");
-            return new McpInstallationManagementOutcomeOperation(operation, "operation");
+            return new McpInstallationManagementOutcomeOperation(WireJson.required(operation, "operation"), "operation");
         }
     }
 }

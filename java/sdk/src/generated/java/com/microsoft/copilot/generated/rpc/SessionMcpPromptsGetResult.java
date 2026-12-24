@@ -112,8 +112,7 @@ public record SessionMcpPromptsGetResult(
          * @since 2.0.0
          */
         public SessionMcpPromptsGetResult build() {
-            if (messages == null) throw new IllegalStateException("Missing required property: messages");
-            return new SessionMcpPromptsGetResult(description, messages, meta, additionalProperties);
+            return new SessionMcpPromptsGetResult(description, WireJson.required(messages, "messages"), meta, additionalProperties);
         }
     }
 }

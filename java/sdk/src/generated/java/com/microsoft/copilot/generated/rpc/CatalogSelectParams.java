@@ -108,11 +108,8 @@ public record CatalogSelectParams(
          * @since 2.0.0
          */
         public CatalogSelectParams build() {
-            if (contract == null) throw new IllegalStateException("Missing required property: contract");
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (selectionRef == null) throw new IllegalStateException("Missing required property: selectionRef");
-            if (outcome == null) throw new IllegalStateException("Missing required property: outcome");
-            return new CatalogSelectParams(contract, sessionId, selectionRef, outcome);
+            return new CatalogSelectParams(WireJson.required(contract, "contract"), WireJson.required(sessionId, "sessionId"), WireJson.required(selectionRef, "selectionRef"),
+                    WireJson.required(outcome, "outcome"));
         }
     }
 }

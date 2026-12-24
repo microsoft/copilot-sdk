@@ -68,9 +68,8 @@ public final class SessionLimitPredictionResultUnavailable extends SessionLimitP
          * @since 2.0.0
          */
         public SessionLimitPredictionResultUnavailable build() {
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
             SessionLimitPredictionResultUnavailable instance = new SessionLimitPredictionResultUnavailable();
-            instance.setReason(reason);
+            instance.setReason(WireJson.required(reason, "reason"));
             return instance;
         }
     }

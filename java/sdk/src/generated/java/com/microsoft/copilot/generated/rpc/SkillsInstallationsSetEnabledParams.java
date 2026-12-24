@@ -108,11 +108,8 @@ public record SkillsInstallationsSetEnabledParams(
          * @since 2.0.0
          */
         public SkillsInstallationsSetEnabledParams build() {
-            if (contract == null) throw new IllegalStateException("Missing required property: contract");
-            if (installationId == null) throw new IllegalStateException("Missing required property: installationId");
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            if (policySessionId == null) throw new IllegalStateException("Missing required property: policySessionId");
-            return new SkillsInstallationsSetEnabledParams(contract, installationId, enabled, policySessionId);
+            return new SkillsInstallationsSetEnabledParams(WireJson.required(contract, "contract"), WireJson.required(installationId, "installationId"), WireJson.required(enabled, "enabled"),
+                    WireJson.required(policySessionId, "policySessionId"));
         }
     }
 }

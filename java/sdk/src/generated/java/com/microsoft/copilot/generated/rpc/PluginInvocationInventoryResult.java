@@ -86,9 +86,7 @@ record PluginInvocationInventoryResult(
          * @since 2.0.0
          */
         public PluginInvocationInventoryResult build() {
-            if (plugins == null) throw new IllegalStateException("Missing required property: plugins");
-            if (warnings == null) throw new IllegalStateException("Missing required property: warnings");
-            return new PluginInvocationInventoryResult(plugins, warnings);
+            return new PluginInvocationInventoryResult(WireJson.required(plugins, "plugins"), WireJson.required(warnings, "warnings"));
         }
     }
 }

@@ -107,9 +107,7 @@ public final class SessionAutoTierSwitchFailedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionAutoTierSwitchFailedEventData build() {
-                if (!$presence1) throw new IllegalStateException("Missing required property: requestedAutoTier");
-                if (reason == null) throw new IllegalStateException("Missing required property: reason");
-                return new SessionAutoTierSwitchFailedEventData(effectiveAutoTier, requestedAutoTier, reason);
+                return new SessionAutoTierSwitchFailedEventData(effectiveAutoTier, WireJson.required(requestedAutoTier, "requestedAutoTier", $presence1), WireJson.required(reason, "reason"));
             }
         }
     }

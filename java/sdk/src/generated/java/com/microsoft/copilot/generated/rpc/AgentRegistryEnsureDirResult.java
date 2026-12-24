@@ -77,8 +77,7 @@ record AgentRegistryEnsureDirResult(
          * @since 2.0.0
          */
         public AgentRegistryEnsureDirResult build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            return new AgentRegistryEnsureDirResult(path, error);
+            return new AgentRegistryEnsureDirResult(WireJson.required(path, "path"), error);
         }
     }
 }

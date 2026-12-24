@@ -120,8 +120,7 @@ record ProcessLoginPersistence(
          * @since 2.0.0
          */
         public ProcessLoginPersistence build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new ProcessLoginPersistence(status, host, login, accounts, description);
+            return new ProcessLoginPersistence(WireJson.required(status, "status"), host, login, accounts, description);
         }
     }
 }

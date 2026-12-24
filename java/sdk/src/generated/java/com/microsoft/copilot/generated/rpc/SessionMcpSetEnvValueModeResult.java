@@ -66,8 +66,7 @@ public record SessionMcpSetEnvValueModeResult(
          * @since 2.0.0
          */
         public SessionMcpSetEnvValueModeResult build() {
-            if (mode == null) throw new IllegalStateException("Missing required property: mode");
-            return new SessionMcpSetEnvValueModeResult(mode);
+            return new SessionMcpSetEnvValueModeResult(WireJson.required(mode, "mode"));
         }
     }
 }

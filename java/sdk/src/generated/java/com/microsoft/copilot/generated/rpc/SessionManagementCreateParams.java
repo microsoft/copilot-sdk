@@ -235,13 +235,9 @@ record SessionManagementCreateParams(
          * @since 2.0.0
          */
         public SessionManagementCreateParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (parentSessionId == null) throw new IllegalStateException("Missing required property: parentSessionId");
-            if (newSessionId == null) throw new IllegalStateException("Missing required property: newSessionId");
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
-            if (configDir == null) throw new IllegalStateException("Missing required property: configDir");
-            if (permissionMode == null) throw new IllegalStateException("Missing required property: permissionMode");
-            return new SessionManagementCreateParams(sessionId, parentSessionId, newSessionId, cwd, configDir, permissionMode, model, providerId, reasoningEffort, contextTier, allowedModels, name);
+            return new SessionManagementCreateParams(WireJson.required(sessionId, "sessionId"), WireJson.required(parentSessionId, "parentSessionId"), WireJson.required(newSessionId, "newSessionId"),
+                    WireJson.required(cwd, "cwd"), WireJson.required(configDir, "configDir"), WireJson.required(permissionMode, "permissionMode"), model, providerId, reasoningEffort, contextTier,
+                    allowedModels, name);
         }
     }
 }

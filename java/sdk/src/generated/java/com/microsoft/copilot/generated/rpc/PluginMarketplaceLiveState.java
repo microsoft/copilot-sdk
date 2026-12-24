@@ -77,9 +77,7 @@ public record PluginMarketplaceLiveState(
          * @since 2.0.0
          */
         public PluginMarketplaceLiveState build() {
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            if (installedFrom == null) throw new IllegalStateException("Missing required property: installedFrom");
-            return new PluginMarketplaceLiveState(enabled, installedFrom);
+            return new PluginMarketplaceLiveState(WireJson.required(enabled, "enabled"), WireJson.required(installedFrom, "installedFrom"));
         }
     }
 }

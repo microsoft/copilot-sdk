@@ -69,8 +69,7 @@ public record LocalModelsDismissNoticeParams(
          * @since 2.0.0
          */
         public LocalModelsDismissNoticeParams build() {
-            if (modelId == null) throw new IllegalStateException("Missing required property: modelId");
-            return new LocalModelsDismissNoticeParams(modelId);
+            return new LocalModelsDismissNoticeParams(WireJson.required(modelId, "modelId"));
         }
     }
 }

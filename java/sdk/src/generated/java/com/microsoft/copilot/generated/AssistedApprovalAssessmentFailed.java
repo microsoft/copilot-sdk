@@ -95,9 +95,8 @@ public final class AssistedApprovalAssessmentFailed extends AssistedApprovalAsse
          * @since 2.0.0
          */
         public AssistedApprovalAssessmentFailed build() {
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
             AssistedApprovalAssessmentFailed instance = new AssistedApprovalAssessmentFailed();
-            instance.setReason(reason);
+            instance.setReason(WireJson.required(reason, "reason"));
             instance.setMessage(message);
             return instance;
         }

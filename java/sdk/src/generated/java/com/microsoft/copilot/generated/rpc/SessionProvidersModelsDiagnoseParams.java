@@ -99,8 +99,7 @@ public record SessionProvidersModelsDiagnoseParams(
          * @since 2.0.0
          */
         public SessionProvidersModelsDiagnoseParams build() {
-            if (selectionId == null) throw new IllegalStateException("Missing required property: selectionId");
-            return new SessionProvidersModelsDiagnoseParams(sessionId, selectionId, providerId);
+            return new SessionProvidersModelsDiagnoseParams(sessionId, WireJson.required(selectionId, "selectionId"), providerId);
         }
     }
 }

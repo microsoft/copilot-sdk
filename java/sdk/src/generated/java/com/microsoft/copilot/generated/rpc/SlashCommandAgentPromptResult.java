@@ -163,11 +163,9 @@ public final class SlashCommandAgentPromptResult extends SlashCommandInvocationR
          * @since 2.0.0
          */
         public SlashCommandAgentPromptResult build() {
-            if (prompt == null) throw new IllegalStateException("Missing required property: prompt");
-            if (displayPrompt == null) throw new IllegalStateException("Missing required property: displayPrompt");
             SlashCommandAgentPromptResult instance = new SlashCommandAgentPromptResult();
-            instance.setPrompt(prompt);
-            instance.setDisplayPrompt(displayPrompt);
+            instance.setPrompt(WireJson.required(prompt, "prompt"));
+            instance.setDisplayPrompt(WireJson.required(displayPrompt, "displayPrompt"));
             instance.setMode(mode);
             instance.setNotice(notice);
             instance.setRuntimeSettingsChanged(runtimeSettingsChanged);

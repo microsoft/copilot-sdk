@@ -90,8 +90,7 @@ public final class AbortEvent extends SessionEvent {
              * @since 2.0.0
              */
             public AbortEventData build() {
-                if (reason == null) throw new IllegalStateException("Missing required property: reason");
-                return new AbortEventData(reason, originatingMessageId);
+                return new AbortEventData(WireJson.required(reason, "reason"), originatingMessageId);
             }
         }
     }

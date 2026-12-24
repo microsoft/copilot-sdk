@@ -85,9 +85,7 @@ public record HostCallbackCaller(
          * @since 2.0.0
          */
         public HostCallbackCaller build() {
-            if (connectionId == null) throw new IllegalStateException("Missing required property: connectionId");
-            if (isExtension == null) throw new IllegalStateException("Missing required property: isExtension");
-            return new HostCallbackCaller(connectionId, isExtension);
+            return new HostCallbackCaller(WireJson.required(connectionId, "connectionId"), WireJson.required(isExtension, "isExtension"));
         }
     }
 }

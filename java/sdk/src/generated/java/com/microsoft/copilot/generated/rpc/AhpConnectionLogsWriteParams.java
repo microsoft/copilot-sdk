@@ -80,9 +80,7 @@ record AhpConnectionLogsWriteParams(
          * @since 2.0.0
          */
         public AhpConnectionLogsWriteParams build() {
-            if (logId == null) throw new IllegalStateException("Missing required property: logId");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new AhpConnectionLogsWriteParams(logId, message);
+            return new AhpConnectionLogsWriteParams(WireJson.required(logId, "logId"), WireJson.required(message, "message"));
         }
     }
 }

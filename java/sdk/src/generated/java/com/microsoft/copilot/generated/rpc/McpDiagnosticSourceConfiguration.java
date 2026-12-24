@@ -63,8 +63,7 @@ public record McpDiagnosticSourceConfiguration(
          * @since 2.0.0
          */
         public McpDiagnosticSourceConfiguration build() {
-            if (level == null) throw new IllegalStateException("Missing required property: level");
-            return new McpDiagnosticSourceConfiguration(level);
+            return new McpDiagnosticSourceConfiguration(WireJson.required(level, "level"));
         }
     }
 }

@@ -84,8 +84,7 @@ record SessionQueueBeginDeferredIdleDrainParams(
          * @since 2.0.0
          */
         public SessionQueueBeginDeferredIdleDrainParams build() {
-            if (activeBackgroundWork == null) throw new IllegalStateException("Missing required property: activeBackgroundWork");
-            return new SessionQueueBeginDeferredIdleDrainParams(sessionId, activeBackgroundWork);
+            return new SessionQueueBeginDeferredIdleDrainParams(sessionId, WireJson.required(activeBackgroundWork, "activeBackgroundWork"));
         }
     }
 }

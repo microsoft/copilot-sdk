@@ -80,9 +80,7 @@ public record SessionMcpAppsDiagnoseResult(
          * @since 2.0.0
          */
         public SessionMcpAppsDiagnoseResult build() {
-            if (capability == null) throw new IllegalStateException("Missing required property: capability");
-            if (server == null) throw new IllegalStateException("Missing required property: server");
-            return new SessionMcpAppsDiagnoseResult(capability, server);
+            return new SessionMcpAppsDiagnoseResult(WireJson.required(capability, "capability"), WireJson.required(server, "server"));
         }
     }
 }

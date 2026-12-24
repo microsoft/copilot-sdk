@@ -84,8 +84,7 @@ public record SessionMcpSetEnvValueModeParams(
          * @since 2.0.0
          */
         public SessionMcpSetEnvValueModeParams build() {
-            if (mode == null) throw new IllegalStateException("Missing required property: mode");
-            return new SessionMcpSetEnvValueModeParams(sessionId, mode);
+            return new SessionMcpSetEnvValueModeParams(sessionId, WireJson.required(mode, "mode"));
         }
     }
 }

@@ -147,12 +147,8 @@ public record AutoTierDescriptor(
          * @since 2.0.0
          */
         public AutoTierDescriptor build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (displayName == null) throw new IllegalStateException("Missing required property: displayName");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new AutoTierDescriptor(id, displayName, description, type, fusionTier, status, billing);
+            return new AutoTierDescriptor(WireJson.required(id, "id"), WireJson.required(displayName, "displayName"), WireJson.required(description, "description"), WireJson.required(type, "type"),
+                    fusionTier, WireJson.required(status, "status"), billing);
         }
     }
 }

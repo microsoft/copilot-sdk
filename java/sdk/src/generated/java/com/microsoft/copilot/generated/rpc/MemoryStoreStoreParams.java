@@ -129,12 +129,8 @@ record MemoryStoreStoreParams(
          * @since 2.0.0
          */
         public MemoryStoreStoreParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (subject == null) throw new IllegalStateException("Missing required property: subject");
-            if (fact == null) throw new IllegalStateException("Missing required property: fact");
-            if (citations == null) throw new IllegalStateException("Missing required property: citations");
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            return new MemoryStoreStoreParams(sessionId, subject, fact, citations, reason);
+            return new MemoryStoreStoreParams(WireJson.required(sessionId, "sessionId"), WireJson.required(subject, "subject"), WireJson.required(fact, "fact"),
+                    WireJson.required(citations, "citations"), WireJson.required(reason, "reason"));
         }
     }
 }

@@ -70,8 +70,7 @@ record CloudTasksAssembleSessionEventsResult(
          * @since 2.0.0
          */
         public CloudTasksAssembleSessionEventsResult build() {
-            if (eventsJson == null) throw new IllegalStateException("Missing required property: eventsJson");
-            return new CloudTasksAssembleSessionEventsResult(eventsJson);
+            return new CloudTasksAssembleSessionEventsResult(WireJson.required(eventsJson, "eventsJson"));
         }
     }
 }

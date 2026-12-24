@@ -69,8 +69,7 @@ public record SessionPermissionsCheckSamplingApprovalResult(
          * @since 2.0.0
          */
         public SessionPermissionsCheckSamplingApprovalResult build() {
-            if (approved == null) throw new IllegalStateException("Missing required property: approved");
-            return new SessionPermissionsCheckSamplingApprovalResult(approved);
+            return new SessionPermissionsCheckSamplingApprovalResult(WireJson.required(approved, "approved"));
         }
     }
 }

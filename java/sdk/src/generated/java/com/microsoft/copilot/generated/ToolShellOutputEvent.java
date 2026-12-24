@@ -135,10 +135,7 @@ public final class ToolShellOutputEvent extends SessionEvent {
              * @since 2.0.0
              */
             public ToolShellOutputEventData build() {
-                if (toolCallId == null) throw new IllegalStateException("Missing required property: toolCallId");
-                if (text == null) throw new IllegalStateException("Missing required property: text");
-                if (sequence == null) throw new IllegalStateException("Missing required property: sequence");
-                return new ToolShellOutputEventData(toolCallId, stream, text, sequence, fusion);
+                return new ToolShellOutputEventData(WireJson.required(toolCallId, "toolCallId"), stream, WireJson.required(text, "text"), WireJson.required(sequence, "sequence"), fusion);
             }
         }
     }

@@ -17,24 +17,12 @@ use crate::generated::api_types::{CanvasAction, CanvasHostContext};
 use crate::types::SessionId;
 
 /// JSON Schema object used for canvas inputs and canvas-scoped tools.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 pub type CanvasJsonSchema = serde_json::Map<String, Value>;
 
 /// Declarative metadata for a single canvas, sent over the wire on
 /// `session.create` / `session.resume`.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
@@ -77,13 +65,7 @@ impl CanvasDeclaration {
 }
 
 /// Structured error returned from canvas handlers.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct CanvasError {
@@ -120,13 +102,7 @@ impl CanvasError {
 }
 
 /// Result alias for canvas handler methods.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 pub type CanvasResult<T> = Result<T, CanvasError>;
 
 /// Narrow, cloneable live session handle passed to [`CanvasHandler`] callbacks.
@@ -143,13 +119,7 @@ pub type CanvasResult<T> = Result<T, CanvasError>;
 /// full [`Session`](crate::session::Session) API. Rust hosts that need the full
 /// `Session` surface should use the `Session` returned by `create_session` /
 /// `resume_session`.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Clone)]
 pub struct CanvasSession {
     id: SessionId,
@@ -235,13 +205,7 @@ impl CanvasSession {
 /// Provides [`session`](Self::session) as the guaranteed live session handle
 /// during rehydration and live calls, and hoists
 /// [`working_directory`](Self::working_directory) to the top level.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Clone, Debug)]
 pub struct CanvasOpenContext {
     /// Target session identifier.
@@ -263,13 +227,7 @@ pub struct CanvasOpenContext {
 }
 
 /// Context passed to [`CanvasHandler::on_close`].
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Clone, Debug)]
 pub struct CanvasCloseContext {
     /// Target session identifier.
@@ -289,13 +247,7 @@ pub struct CanvasCloseContext {
 }
 
 /// Context passed to [`CanvasHandler::on_action`].
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Clone, Debug)]
 pub struct CanvasActionContext {
     /// Target session identifier.
@@ -319,13 +271,7 @@ pub struct CanvasActionContext {
 }
 
 /// Provider-side canvas lifecycle handler.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 ///
 /// A session installs a single [`CanvasHandler`] (via
 /// [`SessionCanvasOptions::with_handler`](crate::types::SessionCanvasOptions::with_handler)).

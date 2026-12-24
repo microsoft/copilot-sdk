@@ -135,15 +135,11 @@ public final class AccountAuthenticateStepDeviceCode extends AccountAuthenticate
          * @since 2.0.0
          */
         public AccountAuthenticateStepDeviceCode build() {
-            if (userCode == null) throw new IllegalStateException("Missing required property: userCode");
-            if (verificationUri == null) throw new IllegalStateException("Missing required property: verificationUri");
-            if (expiresIn == null) throw new IllegalStateException("Missing required property: expiresIn");
-            if (interval == null) throw new IllegalStateException("Missing required property: interval");
             AccountAuthenticateStepDeviceCode instance = new AccountAuthenticateStepDeviceCode();
-            instance.setUserCode(userCode);
-            instance.setVerificationUri(verificationUri);
-            instance.setExpiresIn(expiresIn);
-            instance.setInterval(interval);
+            instance.setUserCode(WireJson.required(userCode, "userCode"));
+            instance.setVerificationUri(WireJson.required(verificationUri, "verificationUri"));
+            instance.setExpiresIn(WireJson.required(expiresIn, "expiresIn"));
+            instance.setInterval(WireJson.required(interval, "interval"));
             return instance;
         }
     }

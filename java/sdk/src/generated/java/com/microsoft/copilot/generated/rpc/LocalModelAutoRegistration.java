@@ -77,9 +77,7 @@ public record LocalModelAutoRegistration(
          * @since 2.0.0
          */
         public LocalModelAutoRegistration build() {
-            if (capiId == null) throw new IllegalStateException("Missing required property: capiId");
-            if (maxConcurrent == null) throw new IllegalStateException("Missing required property: maxConcurrent");
-            return new LocalModelAutoRegistration(capiId, maxConcurrent);
+            return new LocalModelAutoRegistration(WireJson.required(capiId, "capiId"), WireJson.required(maxConcurrent, "maxConcurrent"));
         }
     }
 }

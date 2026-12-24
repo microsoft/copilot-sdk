@@ -99,8 +99,7 @@ public record SessionMetadataGetWorkingDirectoryContextParams(
          * @since 2.0.0
          */
         public SessionMetadataGetWorkingDirectoryContextParams build() {
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
-            return new SessionMetadataGetWorkingDirectoryContextParams(sessionId, cwd, includeDefaultBranch);
+            return new SessionMetadataGetWorkingDirectoryContextParams(sessionId, WireJson.required(cwd, "cwd"), includeDefaultBranch);
         }
     }
 }

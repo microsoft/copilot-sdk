@@ -104,8 +104,7 @@ public final class SessionModeNoticeDeliveredEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionModeNoticeDeliveredEventData build() {
-                if (mode == null) throw new IllegalStateException("Missing required property: mode");
-                return new SessionModeNoticeDeliveredEventData(mode, content, instructionUpdatePersisted);
+                return new SessionModeNoticeDeliveredEventData(WireJson.required(mode, "mode"), content, instructionUpdatePersisted);
             }
         }
     }

@@ -84,8 +84,7 @@ public record SessionPermissionsCheckSamplingApprovalParams(
          * @since 2.0.0
          */
         public SessionPermissionsCheckSamplingApprovalParams build() {
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-            return new SessionPermissionsCheckSamplingApprovalParams(sessionId, serverName);
+            return new SessionPermissionsCheckSamplingApprovalParams(sessionId, WireJson.required(serverName, "serverName"));
         }
     }
 }

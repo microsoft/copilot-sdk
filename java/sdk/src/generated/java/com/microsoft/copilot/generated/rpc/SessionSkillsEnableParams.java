@@ -84,8 +84,7 @@ public record SessionSkillsEnableParams(
          * @since 2.0.0
          */
         public SessionSkillsEnableParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new SessionSkillsEnableParams(sessionId, name);
+            return new SessionSkillsEnableParams(sessionId, WireJson.required(name, "name"));
         }
     }
 }

@@ -147,11 +147,8 @@ record CloudTasksGetMultiplayerEligibilityParams(
          * @since 2.0.0
          */
         public CloudTasksGetMultiplayerEligibilityParams build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: authInfo");
-            if (integrationId == null) throw new IllegalStateException("Missing required property: integrationId");
-            if (repositoryOwner == null) throw new IllegalStateException("Missing required property: repositoryOwner");
-            if (repositoryName == null) throw new IllegalStateException("Missing required property: repositoryName");
-            return new CloudTasksGetMultiplayerEligibilityParams(authInfo, authContextId, integrationId, baseUrl, repositoryOwner, repositoryName);
+            return new CloudTasksGetMultiplayerEligibilityParams(WireJson.required(authInfo, "authInfo", $presence0), authContextId, WireJson.required(integrationId, "integrationId"), baseUrl,
+                    WireJson.required(repositoryOwner, "repositoryOwner"), WireJson.required(repositoryName, "repositoryName"));
         }
     }
 }

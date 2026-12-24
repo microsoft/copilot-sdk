@@ -77,9 +77,7 @@ public record RemoteControlConfigExistingMcSession(
          * @since 2.0.0
          */
         public RemoteControlConfigExistingMcSession build() {
-            if (mcSessionId == null) throw new IllegalStateException("Missing required property: mcSessionId");
-            if (mcTaskId == null) throw new IllegalStateException("Missing required property: mcTaskId");
-            return new RemoteControlConfigExistingMcSession(mcSessionId, mcTaskId);
+            return new RemoteControlConfigExistingMcSession(WireJson.required(mcSessionId, "mcSessionId"), WireJson.required(mcTaskId, "mcTaskId"));
         }
     }
 }

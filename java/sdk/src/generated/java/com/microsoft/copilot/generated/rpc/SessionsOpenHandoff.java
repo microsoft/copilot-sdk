@@ -163,9 +163,8 @@ public final class SessionsOpenHandoff extends SessionsOpenParams {
          * @since 2.0.0
          */
         public SessionsOpenHandoff build() {
-            if (metadata == null) throw new IllegalStateException("Missing required property: metadata");
             SessionsOpenHandoff instance = new SessionsOpenHandoff();
-            instance.setMetadata(metadata);
+            instance.setMetadata(WireJson.required(metadata, "metadata"));
             instance.setOptions(options);
             instance.setTaskType(taskType);
             instance.setCallbackId(callbackId);

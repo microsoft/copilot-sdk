@@ -80,9 +80,7 @@ public record SessionWorkflowResumeResult(
          * @since 2.0.0
          */
         public SessionWorkflowResumeResult build() {
-            if (workflowName == null) throw new IllegalStateException("Missing required property: workflowName");
-            if (run == null) throw new IllegalStateException("Missing required property: run");
-            return new SessionWorkflowResumeResult(workflowName, run);
+            return new SessionWorkflowResumeResult(WireJson.required(workflowName, "workflowName"), WireJson.required(run, "run"));
         }
     }
 }

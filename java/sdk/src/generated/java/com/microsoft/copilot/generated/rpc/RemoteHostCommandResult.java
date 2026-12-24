@@ -66,8 +66,7 @@ record RemoteHostCommandResult(
          * @since 2.0.0
          */
         public RemoteHostCommandResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: value");
-            return new RemoteHostCommandResult(value);
+            return new RemoteHostCommandResult(WireJson.required(value, "value", $presence0));
         }
     }
 }

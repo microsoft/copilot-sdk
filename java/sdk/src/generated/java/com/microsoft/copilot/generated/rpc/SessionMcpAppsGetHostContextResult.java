@@ -66,8 +66,7 @@ public record SessionMcpAppsGetHostContextResult(
          * @since 2.0.0
          */
         public SessionMcpAppsGetHostContextResult build() {
-            if (context == null) throw new IllegalStateException("Missing required property: context");
-            return new SessionMcpAppsGetHostContextResult(context);
+            return new SessionMcpAppsGetHostContextResult(WireJson.required(context, "context"));
         }
     }
 }

@@ -66,8 +66,7 @@ public record SessionEventLogReleaseInterestResult(
          * @since 2.0.0
          */
         public SessionEventLogReleaseInterestResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new SessionEventLogReleaseInterestResult(success);
+            return new SessionEventLogReleaseInterestResult(WireJson.required(success, "success"));
         }
     }
 }

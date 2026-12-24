@@ -84,8 +84,7 @@ public record SessionPermissionsLocationsResolveParams(
          * @since 2.0.0
          */
         public SessionPermissionsLocationsResolveParams build() {
-            if (workingDirectory == null) throw new IllegalStateException("Missing required property: workingDirectory");
-            return new SessionPermissionsLocationsResolveParams(sessionId, workingDirectory);
+            return new SessionPermissionsLocationsResolveParams(sessionId, WireJson.required(workingDirectory, "workingDirectory"));
         }
     }
 }

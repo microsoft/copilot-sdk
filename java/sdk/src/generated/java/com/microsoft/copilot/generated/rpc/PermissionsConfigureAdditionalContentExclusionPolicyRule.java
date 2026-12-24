@@ -106,9 +106,7 @@ public record PermissionsConfigureAdditionalContentExclusionPolicyRule(
          * @since 2.0.0
          */
         public PermissionsConfigureAdditionalContentExclusionPolicyRule build() {
-            if (paths == null) throw new IllegalStateException("Missing required property: paths");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            return new PermissionsConfigureAdditionalContentExclusionPolicyRule(paths, ifAnyMatch, ifNoneMatch, source);
+            return new PermissionsConfigureAdditionalContentExclusionPolicyRule(WireJson.required(paths, "paths"), ifAnyMatch, ifNoneMatch, WireJson.required(source, "source"));
         }
     }
 }

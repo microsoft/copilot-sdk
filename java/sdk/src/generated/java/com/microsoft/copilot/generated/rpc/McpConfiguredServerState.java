@@ -100,8 +100,7 @@ public record McpConfiguredServerState(
          * @since 2.0.0
          */
         public McpConfiguredServerState build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new McpConfiguredServerState(status, error, toolsLoaded);
+            return new McpConfiguredServerState(WireJson.required(status, "status"), error, toolsLoaded);
         }
     }
 }

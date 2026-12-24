@@ -84,8 +84,7 @@ record CafeMetricsRecordCliReadyParams(
          * @since 2.0.0
          */
         public CafeMetricsRecordCliReadyParams build() {
-            if (launchScenario == null) throw new IllegalStateException("Missing required property: launchScenario");
-            return new CafeMetricsRecordCliReadyParams(durationMs, launchScenario);
+            return new CafeMetricsRecordCliReadyParams(durationMs, WireJson.required(launchScenario, "launchScenario"));
         }
     }
 }

@@ -63,8 +63,7 @@ record FeedbackUploadCancelResult(
          * @since 2.0.0
          */
         public FeedbackUploadCancelResult build() {
-            if (cancelRequested == null) throw new IllegalStateException("Missing required property: cancelRequested");
-            return new FeedbackUploadCancelResult(cancelRequested);
+            return new FeedbackUploadCancelResult(WireJson.required(cancelRequested, "cancelRequested"));
         }
     }
 }

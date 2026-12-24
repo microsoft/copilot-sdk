@@ -91,9 +91,7 @@ public record PluginInstallationMcpServerReview(
          * @since 2.0.0
          */
         public PluginInstallationMcpServerReview build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (transport == null) throw new IllegalStateException("Missing required property: transport");
-            return new PluginInstallationMcpServerReview(name, transport, host);
+            return new PluginInstallationMcpServerReview(WireJson.required(name, "name"), WireJson.required(transport, "transport"), host);
         }
     }
 }

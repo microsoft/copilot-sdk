@@ -68,9 +68,8 @@ final class RemoteHostCommandSetTitle extends RemoteHostCommand {
          * @since 2.0.0
          */
         public RemoteHostCommandSetTitle build() {
-            if (title == null) throw new IllegalStateException("Missing required property: title");
             RemoteHostCommandSetTitle instance = new RemoteHostCommandSetTitle();
-            instance.setTitle(title);
+            instance.setTitle(WireJson.required(title, "title"));
             return instance;
         }
     }

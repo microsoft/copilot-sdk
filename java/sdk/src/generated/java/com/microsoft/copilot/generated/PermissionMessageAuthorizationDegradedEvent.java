@@ -85,8 +85,7 @@ public final class PermissionMessageAuthorizationDegradedEvent extends SessionEv
              * @since 2.0.0
              */
             public PermissionMessageAuthorizationDegradedEventData build() {
-                if (turnIndex == null) throw new IllegalStateException("Missing required property: turnIndex");
-                return new PermissionMessageAuthorizationDegradedEventData(turnIndex);
+                return new PermissionMessageAuthorizationDegradedEventData(WireJson.required(turnIndex, "turnIndex"));
             }
         }
     }

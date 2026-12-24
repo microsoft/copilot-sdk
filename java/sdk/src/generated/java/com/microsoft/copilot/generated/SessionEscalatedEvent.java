@@ -115,9 +115,7 @@ public final class SessionEscalatedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionEscalatedEventData build() {
-                if (fromModel == null) throw new IllegalStateException("Missing required property: fromModel");
-                if (target == null) throw new IllegalStateException("Missing required property: target");
-                return new SessionEscalatedEventData(fromModel, target, hydraScores);
+                return new SessionEscalatedEventData(WireJson.required(fromModel, "fromModel"), WireJson.required(target, "target"), hydraScores);
             }
         }
     }

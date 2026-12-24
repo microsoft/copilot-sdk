@@ -78,9 +78,7 @@ public record CatalogTrustProvenance(
          * @since 2.0.0
          */
         public CatalogTrustProvenance build() {
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (observedAt == null) throw new IllegalStateException("Missing required property: observedAt");
-            return new CatalogTrustProvenance(source, observedAt);
+            return new CatalogTrustProvenance(WireJson.required(source, "source"), WireJson.required(observedAt, "observedAt"));
         }
     }
 }

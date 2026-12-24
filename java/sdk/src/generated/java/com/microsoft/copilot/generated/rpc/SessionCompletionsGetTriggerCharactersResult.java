@@ -67,8 +67,7 @@ public record SessionCompletionsGetTriggerCharactersResult(
          * @since 2.0.0
          */
         public SessionCompletionsGetTriggerCharactersResult build() {
-            if (triggerCharacters == null) throw new IllegalStateException("Missing required property: triggerCharacters");
-            return new SessionCompletionsGetTriggerCharactersResult(triggerCharacters);
+            return new SessionCompletionsGetTriggerCharactersResult(WireJson.required(triggerCharacters, "triggerCharacters"));
         }
     }
 }

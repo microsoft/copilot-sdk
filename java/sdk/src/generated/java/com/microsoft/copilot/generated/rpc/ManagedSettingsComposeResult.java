@@ -130,10 +130,7 @@ public record ManagedSettingsComposeResult(
          * @since 2.0.0
          */
         public ManagedSettingsComposeResult build() {
-            if (resolved == null) throw new IllegalStateException("Missing required property: resolved");
-            if (layers == null) throw new IllegalStateException("Missing required property: layers");
-            if (diagnostics == null) throw new IllegalStateException("Missing required property: diagnostics");
-            return new ManagedSettingsComposeResult(resolved, values, meta, layers, diagnostics);
+            return new ManagedSettingsComposeResult(WireJson.required(resolved, "resolved"), values, meta, WireJson.required(layers, "layers"), WireJson.required(diagnostics, "diagnostics"));
         }
     }
 }

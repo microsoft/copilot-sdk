@@ -125,13 +125,10 @@ public final class GhCliAuthInfo extends AuthInfo {
          * @since 2.0.0
          */
         public GhCliAuthInfo build() {
-            if (host == null) throw new IllegalStateException("Missing required property: host");
-            if (login == null) throw new IllegalStateException("Missing required property: login");
-            if (token == null) throw new IllegalStateException("Missing required property: token");
             GhCliAuthInfo instance = new GhCliAuthInfo();
-            instance.setHost(host);
-            instance.setLogin(login);
-            instance.setToken(token);
+            instance.setHost(WireJson.required(host, "host"));
+            instance.setLogin(WireJson.required(login, "login"));
+            instance.setToken(WireJson.required(token, "token"));
             instance.setCopilotUser(copilotUser);
             return instance;
         }

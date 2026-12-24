@@ -69,8 +69,7 @@ public record SessionDynamicContextGetConfigResult(
          * @since 2.0.0
          */
         public SessionDynamicContextGetConfigResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: config");
-            return new SessionDynamicContextGetConfigResult(config);
+            return new SessionDynamicContextGetConfigResult(WireJson.required(config, "config", $presence0));
         }
     }
 }

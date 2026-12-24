@@ -545,16 +545,15 @@ public final class PromptCacheBreakEvent extends SessionEvent {
              * @since 2.0.0
              */
             public PromptCacheBreakEventData build() {
-                if (primaryReason == null) throw new IllegalStateException("Missing required property: primaryReason");
-                if (contributingReasons == null) throw new IllegalStateException("Missing required property: contributingReasons");
-                if (survivedTokens == null) throw new IllegalStateException("Missing required property: survivedTokens");
-                if (frontierTokens == null) throw new IllegalStateException("Missing required property: frontierTokens");
-                if (shortfallTokens == null) throw new IllegalStateException("Missing required property: shortfallTokens");
-                if (retentionRatio == null) throw new IllegalStateException("Missing required property: retentionRatio");
                 java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
                 if ($presence2 && beforeRequest == null) $explicitNulls.add("beforeRequest");
                 if ($presence3 && afterRequest == null) $explicitNulls.add("afterRequest");
-                return new PromptCacheBreakEventData(primaryReason, contributingReasons, beforeRequest, afterRequest, survivedTokens, frontierTokens, shortfallTokens, retentionRatio, modelFrom, modelTo, toolsAdded, toolsRemoved, toolsRedefined, toolsAddedRaw, toolsRemovedRaw, toolsRedefinedRaw, toolsRedefinedParts, toolsReordered, systemSegmentsChanged, cacheConfigChangedFields, rewriteMessageIndex, rewriteShape, rewriteSource, excessTokens, rewriteIndexLowerBound, rewriteIndexExact, rewriteRole, rewritePartKinds, rewritePreviousPartKinds, rewriteChangedFields, rewriteIsInsertion, rewriteTokenOffset, rewriteExplainsShortfall, agentName, $explicitNulls);
+                return new PromptCacheBreakEventData(WireJson.required(primaryReason, "primaryReason"), WireJson.required(contributingReasons, "contributingReasons"), beforeRequest, afterRequest,
+                        WireJson.required(survivedTokens, "survivedTokens"), WireJson.required(frontierTokens, "frontierTokens"), WireJson.required(shortfallTokens, "shortfallTokens"),
+                        WireJson.required(retentionRatio, "retentionRatio"), modelFrom, modelTo, toolsAdded, toolsRemoved, toolsRedefined, toolsAddedRaw, toolsRemovedRaw, toolsRedefinedRaw,
+                        toolsRedefinedParts, toolsReordered, systemSegmentsChanged, cacheConfigChangedFields, rewriteMessageIndex, rewriteShape, rewriteSource, excessTokens, rewriteIndexLowerBound,
+                        rewriteIndexExact, rewriteRole, rewritePartKinds, rewritePreviousPartKinds, rewriteChangedFields, rewriteIsInsertion, rewriteTokenOffset, rewriteExplainsShortfall, agentName,
+                        $explicitNulls);
             }
         }
 

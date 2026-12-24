@@ -67,8 +67,7 @@ public record SessionsCheckInUseParams(
          * @since 2.0.0
          */
         public SessionsCheckInUseParams build() {
-            if (sessionIds == null) throw new IllegalStateException("Missing required property: sessionIds");
-            return new SessionsCheckInUseParams(sessionIds);
+            return new SessionsCheckInUseParams(WireJson.required(sessionIds, "sessionIds"));
         }
     }
 }

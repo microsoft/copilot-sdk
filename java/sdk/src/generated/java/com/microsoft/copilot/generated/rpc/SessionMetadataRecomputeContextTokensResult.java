@@ -94,10 +94,8 @@ public record SessionMetadataRecomputeContextTokensResult(
          * @since 2.0.0
          */
         public SessionMetadataRecomputeContextTokensResult build() {
-            if (totalTokens == null) throw new IllegalStateException("Missing required property: totalTokens");
-            if (messagesTokenCount == null) throw new IllegalStateException("Missing required property: messagesTokenCount");
-            if (systemTokenCount == null) throw new IllegalStateException("Missing required property: systemTokenCount");
-            return new SessionMetadataRecomputeContextTokensResult(totalTokens, messagesTokenCount, systemTokenCount);
+            return new SessionMetadataRecomputeContextTokensResult(WireJson.required(totalTokens, "totalTokens"), WireJson.required(messagesTokenCount, "messagesTokenCount"),
+                    WireJson.required(systemTokenCount, "systemTokenCount"));
         }
     }
 }

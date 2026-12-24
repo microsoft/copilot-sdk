@@ -286,10 +286,9 @@ public final class SubagentCompletedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SubagentCompletedEventData build() {
-                if (toolCallId == null) throw new IllegalStateException("Missing required property: toolCallId");
-                if (agentName == null) throw new IllegalStateException("Missing required property: agentName");
-                if (agentDisplayName == null) throw new IllegalStateException("Missing required property: agentDisplayName");
-                return new SubagentCompletedEventData(toolCallId, agentName, agentDisplayName, model, firstDispatchedModel, configuredModelPreference, explicitModelOverride, explicitModelMatchesPreference, modelOverrideReason, modelSelectionSource, configuredModelMatchesActual, totalToolCalls, totalTokens, durationMs, cancelled, interactionId);
+                return new SubagentCompletedEventData(WireJson.required(toolCallId, "toolCallId"), WireJson.required(agentName, "agentName"), WireJson.required(agentDisplayName, "agentDisplayName"),
+                        model, firstDispatchedModel, configuredModelPreference, explicitModelOverride, explicitModelMatchesPreference, modelOverrideReason, modelSelectionSource,
+                        configuredModelMatchesActual, totalToolCalls, totalTokens, durationMs, cancelled, interactionId);
             }
         }
     }

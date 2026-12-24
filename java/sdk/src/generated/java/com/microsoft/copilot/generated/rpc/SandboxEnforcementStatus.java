@@ -91,9 +91,7 @@ public record SandboxEnforcementStatus(
          * @since 2.0.0
          */
         public SandboxEnforcementStatus build() {
-            if (required == null) throw new IllegalStateException("Missing required property: required");
-            if (blocked == null) throw new IllegalStateException("Missing required property: blocked");
-            return new SandboxEnforcementStatus(required, blocked, reason);
+            return new SandboxEnforcementStatus(WireJson.required(required, "required"), WireJson.required(blocked, "blocked"), reason);
         }
     }
 }

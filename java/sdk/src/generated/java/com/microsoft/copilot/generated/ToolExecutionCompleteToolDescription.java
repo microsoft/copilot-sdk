@@ -91,8 +91,7 @@ public record ToolExecutionCompleteToolDescription(
          * @since 2.0.0
          */
         public ToolExecutionCompleteToolDescription build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new ToolExecutionCompleteToolDescription(name, description, meta);
+            return new ToolExecutionCompleteToolDescription(WireJson.required(name, "name"), description, meta);
         }
     }
 }

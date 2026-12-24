@@ -69,8 +69,7 @@ public record ContentExclusionValidatePoliciesParams(
          * @since 2.0.0
          */
         public ContentExclusionValidatePoliciesParams build() {
-            if (policiesJson == null) throw new IllegalStateException("Missing required property: policiesJson");
-            return new ContentExclusionValidatePoliciesParams(policiesJson);
+            return new ContentExclusionValidatePoliciesParams(WireJson.required(policiesJson, "policiesJson"));
         }
     }
 }

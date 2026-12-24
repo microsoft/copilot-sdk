@@ -177,9 +177,8 @@ record ModelDefaultResolutionCatalogEntry(
          * @since 2.0.0
          */
         public ModelDefaultResolutionCatalogEntry build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new ModelDefaultResolutionCatalogEntry(id, name, modelProviderId, preview, billing, policy, issues, modelPickerEnabled, customModel);
+            return new ModelDefaultResolutionCatalogEntry(WireJson.required(id, "id"), WireJson.required(name, "name"), modelProviderId, preview, billing, policy, issues, modelPickerEnabled,
+                    customModel);
         }
     }
 }

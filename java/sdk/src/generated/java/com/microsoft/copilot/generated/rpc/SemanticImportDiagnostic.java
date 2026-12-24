@@ -105,10 +105,7 @@ record SemanticImportDiagnostic(
          * @since 2.0.0
          */
         public SemanticImportDiagnostic build() {
-            if (line == null) throw new IllegalStateException("Missing required property: line");
-            if (code == null) throw new IllegalStateException("Missing required property: code");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new SemanticImportDiagnostic(line, code, message, externalId);
+            return new SemanticImportDiagnostic(WireJson.required(line, "line"), WireJson.required(code, "code"), WireJson.required(message, "message"), externalId);
         }
     }
 }

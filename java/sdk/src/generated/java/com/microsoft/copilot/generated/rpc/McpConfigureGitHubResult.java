@@ -63,8 +63,7 @@ record McpConfigureGitHubResult(
          * @since 2.0.0
          */
         public McpConfigureGitHubResult build() {
-            if (changed == null) throw new IllegalStateException("Missing required property: changed");
-            return new McpConfigureGitHubResult(changed);
+            return new McpConfigureGitHubResult(WireJson.required(changed, "changed"));
         }
     }
 }

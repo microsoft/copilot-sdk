@@ -70,8 +70,7 @@ public record AzureMlLicense(
          * @since 2.0.0
          */
         public AzureMlLicense build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new AzureMlLicense(name);
+            return new AzureMlLicense(WireJson.required(name, "name"));
         }
     }
 }

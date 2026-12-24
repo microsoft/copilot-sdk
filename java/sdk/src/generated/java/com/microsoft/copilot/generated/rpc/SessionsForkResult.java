@@ -80,8 +80,7 @@ public record SessionsForkResult(
          * @since 2.0.0
          */
         public SessionsForkResult build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new SessionsForkResult(sessionId, name);
+            return new SessionsForkResult(WireJson.required(sessionId, "sessionId"), name);
         }
     }
 }

@@ -106,13 +106,10 @@ public final class LocalModelDiskRequirementInsufficient extends LocalModelDiskR
          * @since 2.0.0
          */
         public LocalModelDiskRequirementInsufficient build() {
-            if (freeBytes == null) throw new IllegalStateException("Missing required property: freeBytes");
-            if (requiredBytes == null) throw new IllegalStateException("Missing required property: requiredBytes");
-            if (directory == null) throw new IllegalStateException("Missing required property: directory");
             LocalModelDiskRequirementInsufficient instance = new LocalModelDiskRequirementInsufficient();
-            instance.setFreeBytes(freeBytes);
-            instance.setRequiredBytes(requiredBytes);
-            instance.setDirectory(directory);
+            instance.setFreeBytes(WireJson.required(freeBytes, "freeBytes"));
+            instance.setRequiredBytes(WireJson.required(requiredBytes, "requiredBytes"));
+            instance.setDirectory(WireJson.required(directory, "directory"));
             return instance;
         }
     }

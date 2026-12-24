@@ -81,9 +81,7 @@ record McpSourcePrepareGitHubAuthParams(
          * @since 2.0.0
          */
         public McpSourcePrepareGitHubAuthParams build() {
-            if (specifications == null) throw new IllegalStateException("Missing required property: specifications");
-            if (additionalConfigJson == null) throw new IllegalStateException("Missing required property: additionalConfigJson");
-            return new McpSourcePrepareGitHubAuthParams(specifications, additionalConfigJson);
+            return new McpSourcePrepareGitHubAuthParams(WireJson.required(specifications, "specifications"), WireJson.required(additionalConfigJson, "additionalConfigJson"));
         }
     }
 }

@@ -70,8 +70,7 @@ public record CredentialContextErrorData(
          * @since 2.0.0
          */
         public CredentialContextErrorData build() {
-            if (code == null) throw new IllegalStateException("Missing required property: code");
-            return new CredentialContextErrorData(code);
+            return new CredentialContextErrorData(WireJson.required(code, "code"));
         }
     }
 }

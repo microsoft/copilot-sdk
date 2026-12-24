@@ -76,8 +76,7 @@ public final class ExternalToolCompletedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public ExternalToolCompletedEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                return new ExternalToolCompletedEventData(requestId);
+                return new ExternalToolCompletedEventData(WireJson.required(requestId, "requestId"));
             }
         }
     }

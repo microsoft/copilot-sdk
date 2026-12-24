@@ -63,8 +63,7 @@ public record SendResult(
          * @since 2.0.0
          */
         public SendResult build() {
-            if (messageId == null) throw new IllegalStateException("Missing required property: messageId");
-            return new SendResult(messageId);
+            return new SendResult(WireJson.required(messageId, "messageId"));
         }
     }
 }

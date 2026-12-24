@@ -99,9 +99,7 @@ public record SandboxProxyCaTrustCertificateResult(
          * @since 2.0.0
          */
         public SandboxProxyCaTrustCertificateResult build() {
-            if (state == null) throw new IllegalStateException("Missing required property: state");
-            if (canInstall == null) throw new IllegalStateException("Missing required property: canInstall");
-            return new SandboxProxyCaTrustCertificateResult(state, detail, canInstall);
+            return new SandboxProxyCaTrustCertificateResult(WireJson.required(state, "state"), detail, WireJson.required(canInstall, "canInstall"));
         }
     }
 }

@@ -106,11 +106,8 @@ record ProcessLoginPolicyContext(
          * @since 2.0.0
          */
         public ProcessLoginPolicyContext build() {
-            if (environment == null) throw new IllegalStateException("Missing required property: environment");
-            if (platform == null) throw new IllegalStateException("Missing required property: platform");
-            if (homeDirectory == null) throw new IllegalStateException("Missing required property: homeDirectory");
-            if (processVersion == null) throw new IllegalStateException("Missing required property: processVersion");
-            return new ProcessLoginPolicyContext(environment, platform, homeDirectory, processVersion);
+            return new ProcessLoginPolicyContext(WireJson.required(environment, "environment"), WireJson.required(platform, "platform"), WireJson.required(homeDirectory, "homeDirectory"),
+                    WireJson.required(processVersion, "processVersion"));
         }
     }
 }

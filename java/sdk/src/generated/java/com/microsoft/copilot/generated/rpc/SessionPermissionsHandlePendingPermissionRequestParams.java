@@ -114,9 +114,7 @@ public record SessionPermissionsHandlePendingPermissionRequestParams(
          * @since 2.0.0
          */
         public SessionPermissionsHandlePendingPermissionRequestParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (result == null) throw new IllegalStateException("Missing required property: result");
-            return new SessionPermissionsHandlePendingPermissionRequestParams(sessionId, requestId, result, decisionContext);
+            return new SessionPermissionsHandlePendingPermissionRequestParams(sessionId, WireJson.required(requestId, "requestId"), WireJson.required(result, "result"), decisionContext);
         }
     }
 }

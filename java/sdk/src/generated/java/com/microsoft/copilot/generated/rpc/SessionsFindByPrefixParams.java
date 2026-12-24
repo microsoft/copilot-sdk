@@ -80,8 +80,7 @@ public record SessionsFindByPrefixParams(
          * @since 2.0.0
          */
         public SessionsFindByPrefixParams build() {
-            if (prefix == null) throw new IllegalStateException("Missing required property: prefix");
-            return new SessionsFindByPrefixParams(prefix, configDir);
+            return new SessionsFindByPrefixParams(WireJson.required(prefix, "prefix"), configDir);
         }
     }
 }

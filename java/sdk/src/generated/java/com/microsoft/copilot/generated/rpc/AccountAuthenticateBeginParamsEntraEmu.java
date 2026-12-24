@@ -91,9 +91,8 @@ public final class AccountAuthenticateBeginParamsEntraEmu extends AccountAuthent
          * @since 2.0.0
          */
         public AccountAuthenticateBeginParamsEntraEmu build() {
-            if (baseAccountId == null) throw new IllegalStateException("Missing required property: baseAccountId");
             AccountAuthenticateBeginParamsEntraEmu instance = new AccountAuthenticateBeginParamsEntraEmu();
-            instance.setBaseAccountId(baseAccountId);
+            instance.setBaseAccountId(WireJson.required(baseAccountId, "baseAccountId"));
             instance.setInteraction(interaction);
             return instance;
         }

@@ -70,8 +70,7 @@ record AutopilotEvaluateIdleContinuationResult(
          * @since 2.0.0
          */
         public AutopilotEvaluateIdleContinuationResult build() {
-            if (outcome == null) throw new IllegalStateException("Missing required property: outcome");
-            return new AutopilotEvaluateIdleContinuationResult(outcome);
+            return new AutopilotEvaluateIdleContinuationResult(WireJson.required(outcome, "outcome"));
         }
     }
 }

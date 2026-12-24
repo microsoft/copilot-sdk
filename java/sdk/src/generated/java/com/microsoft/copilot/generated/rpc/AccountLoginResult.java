@@ -66,8 +66,7 @@ public record AccountLoginResult(
          * @since 2.0.0
          */
         public AccountLoginResult build() {
-            if (storedInVault == null) throw new IllegalStateException("Missing required property: storedInVault");
-            return new AccountLoginResult(storedInVault);
+            return new AccountLoginResult(WireJson.required(storedInVault, "storedInVault"));
         }
     }
 }

@@ -76,8 +76,7 @@ public final class McpToolsListChangedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public McpToolsListChangedEventData build() {
-                if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-                return new McpToolsListChangedEventData(serverName);
+                return new McpToolsListChangedEventData(WireJson.required(serverName, "serverName"));
             }
         }
     }

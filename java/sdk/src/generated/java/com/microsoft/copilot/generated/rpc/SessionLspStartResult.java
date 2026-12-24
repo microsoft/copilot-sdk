@@ -81,9 +81,7 @@ public record SessionLspStartResult(
          * @since 2.0.0
          */
         public SessionLspStartResult build() {
-            if (servers == null) throw new IllegalStateException("Missing required property: servers");
-            if (errors == null) throw new IllegalStateException("Missing required property: errors");
-            return new SessionLspStartResult(servers, errors);
+            return new SessionLspStartResult(WireJson.required(servers, "servers"), WireJson.required(errors, "errors"));
         }
     }
 }

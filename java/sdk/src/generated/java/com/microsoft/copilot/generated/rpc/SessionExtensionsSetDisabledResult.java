@@ -95,8 +95,7 @@ public record SessionExtensionsSetDisabledResult(
          * @since 2.0.0
          */
         public SessionExtensionsSetDisabledResult build() {
-            if (extensions == null) throw new IllegalStateException("Missing required property: extensions");
-            return new SessionExtensionsSetDisabledResult(extensions, configured, explicitOptOut);
+            return new SessionExtensionsSetDisabledResult(WireJson.required(extensions, "extensions"), configured, explicitOptOut);
         }
     }
 }

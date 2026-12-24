@@ -97,8 +97,7 @@ public record McpDiscoverPluginServersResult(
          * @since 2.0.0
          */
         public McpDiscoverPluginServersResult build() {
-            if (mcpServers == null) throw new IllegalStateException("Missing required property: mcpServers");
-            return new McpDiscoverPluginServersResult(mcpServers, disabledServers, enabledServers);
+            return new McpDiscoverPluginServersResult(WireJson.required(mcpServers, "mcpServers"), disabledServers, enabledServers);
         }
     }
 }

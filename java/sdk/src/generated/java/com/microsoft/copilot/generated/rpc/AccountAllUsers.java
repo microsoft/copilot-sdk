@@ -91,8 +91,7 @@ public record AccountAllUsers(
          * @since 2.0.0
          */
         public AccountAllUsers build() {
-            if (authInfo == null) throw new IllegalStateException("Missing required property: authInfo");
-            return new AccountAllUsers(authInfo, selectionId, token);
+            return new AccountAllUsers(WireJson.required(authInfo, "authInfo"), selectionId, token);
         }
     }
 }

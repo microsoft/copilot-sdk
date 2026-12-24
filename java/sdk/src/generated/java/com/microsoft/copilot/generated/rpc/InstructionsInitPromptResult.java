@@ -63,8 +63,7 @@ record InstructionsInitPromptResult(
          * @since 2.0.0
          */
         public InstructionsInitPromptResult build() {
-            if (prompt == null) throw new IllegalStateException("Missing required property: prompt");
-            return new InstructionsInitPromptResult(prompt);
+            return new InstructionsInitPromptResult(WireJson.required(prompt, "prompt"));
         }
     }
 }

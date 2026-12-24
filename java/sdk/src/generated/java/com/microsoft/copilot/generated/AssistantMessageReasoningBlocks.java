@@ -101,8 +101,7 @@ public record AssistantMessageReasoningBlocks(
          * @since 2.0.0
          */
         public AssistantMessageReasoningBlocks build() {
-            if (provider == null) throw new IllegalStateException("Missing required property: provider");
-            return new AssistantMessageReasoningBlocks(provider, blocks, orderedBlocks);
+            return new AssistantMessageReasoningBlocks(WireJson.required(provider, "provider"), blocks, orderedBlocks);
         }
     }
 }

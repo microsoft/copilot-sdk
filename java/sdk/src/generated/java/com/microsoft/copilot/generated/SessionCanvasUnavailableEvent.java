@@ -114,10 +114,7 @@ public final class SessionCanvasUnavailableEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionCanvasUnavailableEventData build() {
-                if (instanceId == null) throw new IllegalStateException("Missing required property: instanceId");
-                if (extensionId == null) throw new IllegalStateException("Missing required property: extensionId");
-                if (canvasId == null) throw new IllegalStateException("Missing required property: canvasId");
-                return new SessionCanvasUnavailableEventData(instanceId, extensionId, canvasId);
+                return new SessionCanvasUnavailableEventData(WireJson.required(instanceId, "instanceId"), WireJson.required(extensionId, "extensionId"), WireJson.required(canvasId, "canvasId"));
             }
         }
     }

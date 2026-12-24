@@ -122,11 +122,9 @@ public final class HookStartEvent extends SessionEvent {
              * @since 2.0.0
              */
             public HookStartEventData build() {
-                if (hookInvocationId == null) throw new IllegalStateException("Missing required property: hookInvocationId");
-                if (hookType == null) throw new IllegalStateException("Missing required property: hookType");
                 java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
                 if ($presence2 && input == null) $explicitNulls.add("input");
-                return new HookStartEventData(hookInvocationId, hookType, input, parentToolCallId, $explicitNulls);
+                return new HookStartEventData(WireJson.required(hookInvocationId, "hookInvocationId"), WireJson.required(hookType, "hookType"), input, parentToolCallId, $explicitNulls);
             }
         }
 

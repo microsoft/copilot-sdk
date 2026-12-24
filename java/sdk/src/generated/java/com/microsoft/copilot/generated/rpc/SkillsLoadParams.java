@@ -283,8 +283,8 @@ Defaults to false. */
          * @since 2.0.0
          */
         public SkillsLoadParams build() {
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
-            return new SkillsLoadParams(cwd, configDir, homeDirectory, environmentSkillDirectories, builtinDirectory, inputs, additionalPlugins, enabledPlugins, teamDefaultEnabledPlugins, enableConfigDiscovery, enableSkills, ignoredSkillLocations, blockUserAndWorkspaceSkills, useCache, checkSources, checkOnly);
+            return new SkillsLoadParams(WireJson.required(cwd, "cwd"), configDir, homeDirectory, environmentSkillDirectories, builtinDirectory, inputs, additionalPlugins, enabledPlugins,
+                    teamDefaultEnabledPlugins, enableConfigDiscovery, enableSkills, ignoredSkillLocations, blockUserAndWorkspaceSkills, useCache, checkSources, checkOnly);
         }
     }
 }

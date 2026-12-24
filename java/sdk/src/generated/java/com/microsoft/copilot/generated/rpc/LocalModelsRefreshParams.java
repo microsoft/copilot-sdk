@@ -69,8 +69,7 @@ public record LocalModelsRefreshParams(
          * @since 2.0.0
          */
         public LocalModelsRefreshParams build() {
-            if (background == null) throw new IllegalStateException("Missing required property: background");
-            return new LocalModelsRefreshParams(background);
+            return new LocalModelsRefreshParams(WireJson.required(background, "background"));
         }
     }
 }

@@ -66,8 +66,7 @@ record AhpConnectionLogsFlushParams(
          * @since 2.0.0
          */
         public AhpConnectionLogsFlushParams build() {
-            if (logId == null) throw new IllegalStateException("Missing required property: logId");
-            return new AhpConnectionLogsFlushParams(logId);
+            return new AhpConnectionLogsFlushParams(WireJson.required(logId, "logId"));
         }
     }
 }

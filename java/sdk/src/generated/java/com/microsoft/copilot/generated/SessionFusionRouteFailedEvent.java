@@ -189,12 +189,8 @@ public final class SessionFusionRouteFailedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionFusionRouteFailedEventData build() {
-                if (attemptId == null) throw new IllegalStateException("Missing required property: attemptId");
-                if (syntheticModel == null) throw new IllegalStateException("Missing required property: syntheticModel");
-                if (policy == null) throw new IllegalStateException("Missing required property: policy");
-                if (reason == null) throw new IllegalStateException("Missing required property: reason");
-                if (fallbackModel == null) throw new IllegalStateException("Missing required property: fallbackModel");
-                return new SessionFusionRouteFailedEventData(attemptId, fusionId, syntheticModel, policy, reason, errorMessage, fallbackModel, routingLatencyMs);
+                return new SessionFusionRouteFailedEventData(WireJson.required(attemptId, "attemptId"), fusionId, WireJson.required(syntheticModel, "syntheticModel"),
+                        WireJson.required(policy, "policy"), WireJson.required(reason, "reason"), errorMessage, WireJson.required(fallbackModel, "fallbackModel"), routingLatencyMs);
             }
         }
     }

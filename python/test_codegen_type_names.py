@@ -149,6 +149,7 @@ def _isolate_rpc_aggregate_codec(method):
         "ExtensionsSetDisabledRequest",
         "_ModelGetSelectionPolicyRequest",
         "_ModelSelectionSnapshot",
+        "_put_optional",
         "from_none",
         "from_union",
     }
@@ -319,12 +320,26 @@ def test_assisted_approval_assessment_is_a_discriminated_union():
     assert pending.to_dict()["assistedApprovalAssessment"] == assessment.to_dict()
 
 
-def test_account_web_url_result_preserves_wire_key():
-    result = generated_rpc._AccountGetWebURLResult.from_dict(
-        {"url": "https://ghe.example/settings"}
-    )
+async def test_account_web_url_types_stay_private_and_preserve_wire_keys():
+    for name in ("AccountGetWebURLRequest", "AccountGetWebURLResult"):
+        assert not hasattr(generated_rpc, name)
+        for spelling in (name, f"_{name}"):
+            assert spelling not in generated_rpc.__all__
+            assert not hasattr(rpc, spelling)
+
+    client = AsyncMock()
+    client.request.return_value = {"url": "https://ghe.example/settings"}
+    api = generated_rpc._InternalServerAccountApi(client)
+    wire = {"path": "settings", "identity": {"host": "https://ghe.example", "type": "user"}}
+    request = generated_rpc._AccountGetWebURLRequest.from_dict(wire)
+    assert request.path == "settings"
+    assert request.identity == rpc.AuthIdentity("https://ghe.example", rpc.AuthInfoType.USER)
+    result = await api._get_web_url(request)
+    client.request.assert_awaited_once_with("account.getWebUrl", wire)
+    assert isinstance(result, generated_rpc._AccountGetWebURLResult)
     assert result.url == "https://ghe.example/settings"
     assert result.to_dict() == {"url": "https://ghe.example/settings"}
+    assert generated_rpc._AccountGetWebURLRequest("settings").to_dict() == {"path": "settings"}
 
 
 def test_account_deserializes_base_identity_metadata():

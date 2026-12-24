@@ -81,8 +81,7 @@ record SkillsResourcesDiscoverParams(
          * @since 2.0.0
          */
         public SkillsResourcesDiscoverParams build() {
-            if (host == null) throw new IllegalStateException("Missing required property: host");
-            return new SkillsResourcesDiscoverParams(host, pluginDirectories);
+            return new SkillsResourcesDiscoverParams(WireJson.required(host, "host"), pluginDirectories);
         }
     }
 }

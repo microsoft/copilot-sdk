@@ -94,10 +94,7 @@ public record PluginsApplyInstallParams(
          * @since 2.0.0
          */
         public PluginsApplyInstallParams build() {
-            if (contract == null) throw new IllegalStateException("Missing required property: contract");
-            if (planHandle == null) throw new IllegalStateException("Missing required property: planHandle");
-            if (policySessionId == null) throw new IllegalStateException("Missing required property: policySessionId");
-            return new PluginsApplyInstallParams(contract, planHandle, policySessionId);
+            return new PluginsApplyInstallParams(WireJson.required(contract, "contract"), WireJson.required(planHandle, "planHandle"), WireJson.required(policySessionId, "policySessionId"));
         }
     }
 }

@@ -67,8 +67,7 @@ public record SessionPluginsListResult(
          * @since 2.0.0
          */
         public SessionPluginsListResult build() {
-            if (plugins == null) throw new IllegalStateException("Missing required property: plugins");
-            return new SessionPluginsListResult(plugins);
+            return new SessionPluginsListResult(WireJson.required(plugins, "plugins"));
         }
     }
 }

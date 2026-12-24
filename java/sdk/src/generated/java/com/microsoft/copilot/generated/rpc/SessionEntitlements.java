@@ -147,13 +147,9 @@ record SessionEntitlements(
          * @since 2.0.0
          */
         public SessionEntitlements build() {
-            if (isFreeUser == null) throw new IllegalStateException("Missing required property: isFreeUser");
-            if (isTbbUser == null) throw new IllegalStateException("Missing required property: isTbbUser");
-            if (planTier == null) throw new IllegalStateException("Missing required property: planTier");
-            if (canSignupForCopilotFree == null) throw new IllegalStateException("Missing required property: canSignupForCopilotFree");
-            if (dynamicWorkflowsEnabled == null) throw new IllegalStateException("Missing required property: dynamicWorkflowsEnabled");
-            if (dynamicWorkflowsUiVisible == null) throw new IllegalStateException("Missing required property: dynamicWorkflowsUiVisible");
-            return new SessionEntitlements(isFreeUser, isTbbUser, planTier, canSignupForCopilotFree, dynamicWorkflowsEnabled, dynamicWorkflowsUiVisible, upgradeUrl);
+            return new SessionEntitlements(WireJson.required(isFreeUser, "isFreeUser"), WireJson.required(isTbbUser, "isTbbUser"), WireJson.required(planTier, "planTier"),
+                    WireJson.required(canSignupForCopilotFree, "canSignupForCopilotFree"), WireJson.required(dynamicWorkflowsEnabled, "dynamicWorkflowsEnabled"),
+                    WireJson.required(dynamicWorkflowsUiVisible, "dynamicWorkflowsUiVisible"), upgradeUrl);
         }
     }
 }

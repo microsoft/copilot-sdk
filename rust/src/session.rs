@@ -5592,7 +5592,6 @@ async fn handle_request(
     ctx: RequestDispatchContext<'_>,
     mut request: crate::JsonRpcRequest,
 ) {
-    let sid = session_id.clone();
     let client = ctx.client;
     let handlers = ctx.handlers;
     let hooks = ctx.hooks;
@@ -5628,6 +5627,7 @@ async fn handle_request(
         return;
     }
 
+    let sid = session_id.clone();
     if request.method == rpc_methods::SKILLPROVIDER_LIST
         || request.method == rpc_methods::SKILLPROVIDER_READ
     {

@@ -77,9 +77,7 @@ record ModelLoadAuthorizationError(
          * @since 2.0.0
          */
         public ModelLoadAuthorizationError build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new ModelLoadAuthorizationError(kind, message);
+            return new ModelLoadAuthorizationError(WireJson.required(kind, "kind"), WireJson.required(message, "message"));
         }
     }
 }

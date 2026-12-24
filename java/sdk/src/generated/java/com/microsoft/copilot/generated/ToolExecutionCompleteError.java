@@ -91,8 +91,7 @@ public record ToolExecutionCompleteError(
          * @since 2.0.0
          */
         public ToolExecutionCompleteError build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new ToolExecutionCompleteError(message, code, remediation);
+            return new ToolExecutionCompleteError(WireJson.required(message, "message"), code, remediation);
         }
     }
 }

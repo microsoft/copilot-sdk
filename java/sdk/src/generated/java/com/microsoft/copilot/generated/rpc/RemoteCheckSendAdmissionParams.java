@@ -99,10 +99,7 @@ record RemoteCheckSendAdmissionParams(
          * @since 2.0.0
          */
         public RemoteCheckSendAdmissionParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (admissionId == null) throw new IllegalStateException("Missing required property: admissionId");
-            if (phase == null) throw new IllegalStateException("Missing required property: phase");
-            return new RemoteCheckSendAdmissionParams(sessionId, admissionId, phase);
+            return new RemoteCheckSendAdmissionParams(WireJson.required(sessionId, "sessionId"), WireJson.required(admissionId, "admissionId"), WireJson.required(phase, "phase"));
         }
     }
 }

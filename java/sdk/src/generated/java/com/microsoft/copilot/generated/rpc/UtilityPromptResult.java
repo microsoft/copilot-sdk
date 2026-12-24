@@ -100,8 +100,7 @@ record UtilityPromptResult(
          * @since 2.0.0
          */
         public UtilityPromptResult build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            return new UtilityPromptResult(kind, value, message);
+            return new UtilityPromptResult(WireJson.required(kind, "kind"), value, message);
         }
     }
 }

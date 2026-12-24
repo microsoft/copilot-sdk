@@ -85,8 +85,7 @@ public record ProtocolExternalToolNamespace(
          * @since 2.0.0
          */
         public ProtocolExternalToolNamespace build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new ProtocolExternalToolNamespace(name, description);
+            return new ProtocolExternalToolNamespace(WireJson.required(name, "name"), description);
         }
     }
 }

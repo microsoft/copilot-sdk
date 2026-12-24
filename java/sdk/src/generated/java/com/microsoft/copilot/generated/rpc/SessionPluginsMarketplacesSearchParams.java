@@ -103,10 +103,9 @@ public record SessionPluginsMarketplacesSearchParams(
          * @since 2.0.0
          */
         public SessionPluginsMarketplacesSearchParams build() {
-            if (query == null) throw new IllegalStateException("Missing required property: query");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && forceRefresh == null) $explicitNulls.add("forceRefresh");
-            return new SessionPluginsMarketplacesSearchParams(sessionId, query, forceRefresh, $explicitNulls);
+            return new SessionPluginsMarketplacesSearchParams(sessionId, WireJson.required(query, "query"), forceRefresh, $explicitNulls);
         }
     }
 

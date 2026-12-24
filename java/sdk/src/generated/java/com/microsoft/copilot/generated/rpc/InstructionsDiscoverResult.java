@@ -67,8 +67,7 @@ public record InstructionsDiscoverResult(
          * @since 2.0.0
          */
         public InstructionsDiscoverResult build() {
-            if (sources == null) throw new IllegalStateException("Missing required property: sources");
-            return new InstructionsDiscoverResult(sources);
+            return new InstructionsDiscoverResult(WireJson.required(sources, "sources"));
         }
     }
 }

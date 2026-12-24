@@ -84,8 +84,7 @@ public record SessionPermissionsPathsIsPathWithinAllowedDirectoriesParams(
          * @since 2.0.0
          */
         public SessionPermissionsPathsIsPathWithinAllowedDirectoriesParams build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            return new SessionPermissionsPathsIsPathWithinAllowedDirectoriesParams(sessionId, path);
+            return new SessionPermissionsPathsIsPathWithinAllowedDirectoriesParams(sessionId, WireJson.required(path, "path"));
         }
     }
 }

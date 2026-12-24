@@ -80,9 +80,7 @@ public record McpInstallationsRecoverParams(
          * @since 2.0.0
          */
         public McpInstallationsRecoverParams build() {
-            if (contract == null) throw new IllegalStateException("Missing required property: contract");
-            if (policySessionId == null) throw new IllegalStateException("Missing required property: policySessionId");
-            return new McpInstallationsRecoverParams(contract, policySessionId);
+            return new McpInstallationsRecoverParams(WireJson.required(contract, "contract"), WireJson.required(policySessionId, "policySessionId"));
         }
     }
 }

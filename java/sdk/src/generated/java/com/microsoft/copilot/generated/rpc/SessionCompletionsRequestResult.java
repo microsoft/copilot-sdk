@@ -67,8 +67,7 @@ public record SessionCompletionsRequestResult(
          * @since 2.0.0
          */
         public SessionCompletionsRequestResult build() {
-            if (items == null) throw new IllegalStateException("Missing required property: items");
-            return new SessionCompletionsRequestResult(items);
+            return new SessionCompletionsRequestResult(WireJson.required(items, "items"));
         }
     }
 }

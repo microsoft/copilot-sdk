@@ -4887,6 +4887,12 @@ export interface CompactionStartData {
    */
   execution?: string;
   /**
+   * Whether the conversation was sent to the compaction model as a single transcript message, because the provider rejected a request for carrying too many messages. Omitted when the input kept its messages.
+   *
+   * @internal
+   */
+  inputCollapsed?: boolean;
+  /**
    * Model identifier used for compaction, when known
    */
   model?: string;
@@ -4897,7 +4903,7 @@ export interface CompactionStartData {
    */
   rejectedRequestTokens?: number;
   /**
-   * For a context_limit_retry compaction, how the provider rejected the request that forced it: "payload_too_large" (HTTP 413) or "context_window_exceeded" (a context-limit error message). Open set; readers must tolerate other values.
+   * For a context_limit_retry compaction, how the provider rejected the request that forced it: "payload_too_large" (HTTP 413), "context_window_exceeded" (a context-limit error message) or "message_count_exceeded" (too many messages). Open set; readers must tolerate other values.
    *
    * @internal
    */

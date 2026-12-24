@@ -91,10 +91,7 @@ record AhpConnectionStateResult(
          * @since 2.0.0
          */
         public AhpConnectionStateResult build() {
-            if (connectionId == null) throw new IllegalStateException("Missing required property: connectionId");
-            if (stateJson == null) throw new IllegalStateException("Missing required property: stateJson");
-            if (clientId == null) throw new IllegalStateException("Missing required property: clientId");
-            return new AhpConnectionStateResult(connectionId, stateJson, clientId);
+            return new AhpConnectionStateResult(WireJson.required(connectionId, "connectionId"), WireJson.required(stateJson, "stateJson"), WireJson.required(clientId, "clientId"));
         }
     }
 }

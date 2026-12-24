@@ -89,10 +89,9 @@ record CloudTasksSessionLog(
          * @since 2.0.0
          */
         public CloudTasksSessionLog build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && prompt == null) $explicitNulls.add("prompt");
-            return new CloudTasksSessionLog(sessionId, prompt, $explicitNulls);
+            return new CloudTasksSessionLog(WireJson.required(sessionId, "sessionId"), prompt, $explicitNulls);
         }
     }
 

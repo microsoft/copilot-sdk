@@ -106,9 +106,7 @@ public record ProviderSessionToken(
          * @since 2.0.0
          */
         public ProviderSessionToken build() {
-            if (token == null) throw new IllegalStateException("Missing required property: token");
-            if (header == null) throw new IllegalStateException("Missing required property: header");
-            return new ProviderSessionToken(token, header, model, expiresAt);
+            return new ProviderSessionToken(WireJson.required(token, "token"), WireJson.required(header, "header"), model, expiresAt);
         }
     }
 }

@@ -204,17 +204,10 @@ public record McpInstallPlan(
          * @since 2.0.0
          */
         public McpInstallPlan build() {
-            if (planHandle == null) throw new IllegalStateException("Missing required property: planHandle");
-            if (planHandleExpiresAt == null) throw new IllegalStateException("Missing required property: planHandleExpiresAt");
-            if (identity == null) throw new IllegalStateException("Missing required property: identity");
-            if (provenance == null) throw new IllegalStateException("Missing required property: provenance");
-            if (transportChoices == null) throw new IllegalStateException("Missing required property: transportChoices");
-            if (target == null) throw new IllegalStateException("Missing required property: target");
-            if (policy == null) throw new IllegalStateException("Missing required property: policy");
-            if (configurationChanges == null) throw new IllegalStateException("Missing required property: configurationChanges");
-            if (reloadRequired == null) throw new IllegalStateException("Missing required property: reloadRequired");
-            if (requiresInteractiveConfiguration == null) throw new IllegalStateException("Missing required property: requiresInteractiveConfiguration");
-            return new McpInstallPlan(planHandle, planHandleExpiresAt, identity, provenance, transportChoices, recommendedTransportChoiceId, target, policy, configurationChanges, reloadRequired, requiresInteractiveConfiguration);
+            return new McpInstallPlan(WireJson.required(planHandle, "planHandle"), WireJson.required(planHandleExpiresAt, "planHandleExpiresAt"), WireJson.required(identity, "identity"),
+                    WireJson.required(provenance, "provenance"), WireJson.required(transportChoices, "transportChoices"), recommendedTransportChoiceId, WireJson.required(target, "target"),
+                    WireJson.required(policy, "policy"), WireJson.required(configurationChanges, "configurationChanges"), WireJson.required(reloadRequired, "reloadRequired"),
+                    WireJson.required(requiresInteractiveConfiguration, "requiresInteractiveConfiguration"));
         }
     }
 }

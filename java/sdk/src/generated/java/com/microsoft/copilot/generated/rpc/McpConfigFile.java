@@ -91,10 +91,7 @@ record McpConfigFile(
          * @since 2.0.0
          */
         public McpConfigFile build() {
-            if (file == null) throw new IllegalStateException("Missing required property: file");
-            if (mtimeMs == null) throw new IllegalStateException("Missing required property: mtimeMs");
-            if (birthtimeMs == null) throw new IllegalStateException("Missing required property: birthtimeMs");
-            return new McpConfigFile(file, mtimeMs, birthtimeMs);
+            return new McpConfigFile(WireJson.required(file, "file"), WireJson.required(mtimeMs, "mtimeMs"), WireJson.required(birthtimeMs, "birthtimeMs"));
         }
     }
 }

@@ -114,10 +114,7 @@ public record SessionTasksUpdateParams(
          * @since 2.0.0
          */
         public SessionTasksUpdateParams build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (sequence == null) throw new IllegalStateException("Missing required property: sequence");
-            if (update == null) throw new IllegalStateException("Missing required property: update");
-            return new SessionTasksUpdateParams(sessionId, id, sequence, update);
+            return new SessionTasksUpdateParams(sessionId, WireJson.required(id, "id"), WireJson.required(sequence, "sequence"), WireJson.required(update, "update"));
         }
     }
 }

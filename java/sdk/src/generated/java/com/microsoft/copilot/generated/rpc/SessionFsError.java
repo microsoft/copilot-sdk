@@ -91,8 +91,7 @@ public record SessionFsError(
          * @since 2.0.0
          */
         public SessionFsError build() {
-            if (code == null) throw new IllegalStateException("Missing required property: code");
-            return new SessionFsError(code, message, writeChanged);
+            return new SessionFsError(WireJson.required(code, "code"), message, writeChanged);
         }
     }
 }

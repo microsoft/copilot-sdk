@@ -66,8 +66,7 @@ record AhpConnectionLogsCloseParams(
          * @since 2.0.0
          */
         public AhpConnectionLogsCloseParams build() {
-            if (logId == null) throw new IllegalStateException("Missing required property: logId");
-            return new AhpConnectionLogsCloseParams(logId);
+            return new AhpConnectionLogsCloseParams(WireJson.required(logId, "logId"));
         }
     }
 }

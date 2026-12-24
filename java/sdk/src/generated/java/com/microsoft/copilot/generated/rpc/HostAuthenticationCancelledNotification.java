@@ -85,9 +85,7 @@ record HostAuthenticationCancelledNotification(
          * @since 2.0.0
          */
         public HostAuthenticationCancelledNotification build() {
-            if (hostId == null) throw new IllegalStateException("Missing required property: hostId");
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            return new HostAuthenticationCancelledNotification(hostId, requestId);
+            return new HostAuthenticationCancelledNotification(WireJson.required(hostId, "hostId"), WireJson.required(requestId, "requestId"));
         }
     }
 }

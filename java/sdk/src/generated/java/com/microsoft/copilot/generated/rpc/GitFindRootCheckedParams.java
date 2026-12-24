@@ -66,8 +66,7 @@ record GitFindRootCheckedParams(
          * @since 2.0.0
          */
         public GitFindRootCheckedParams build() {
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
-            return new GitFindRootCheckedParams(cwd);
+            return new GitFindRootCheckedParams(WireJson.required(cwd, "cwd"));
         }
     }
 }

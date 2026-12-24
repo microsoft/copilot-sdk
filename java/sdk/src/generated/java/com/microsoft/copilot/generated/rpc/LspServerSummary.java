@@ -190,10 +190,8 @@ public record LspServerSummary(
          * @since 2.0.0
          */
         public LspServerSummary build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (fileExtensions == null) throw new IllegalStateException("Missing required property: fileExtensions");
-            if (disabled == null) throw new IllegalStateException("Missing required property: disabled");
-            return new LspServerSummary(id, fileExtensions, rootUri, requestTimeoutMs, initializationTimeoutMs, spawnTimeoutMs, warmupTimeoutMs, sourcePlugin, disabled, launchDescription);
+            return new LspServerSummary(WireJson.required(id, "id"), WireJson.required(fileExtensions, "fileExtensions"), rootUri, requestTimeoutMs, initializationTimeoutMs, spawnTimeoutMs,
+                    warmupTimeoutMs, sourcePlugin, WireJson.required(disabled, "disabled"), launchDescription);
         }
     }
 }

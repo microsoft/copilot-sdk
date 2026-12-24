@@ -70,8 +70,7 @@ record HostUnregisterSessionRequest(
          * @since 2.0.0
          */
         public HostUnregisterSessionRequest build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new HostUnregisterSessionRequest(sessionId);
+            return new HostUnregisterSessionRequest(WireJson.required(sessionId, "sessionId"));
         }
     }
 }

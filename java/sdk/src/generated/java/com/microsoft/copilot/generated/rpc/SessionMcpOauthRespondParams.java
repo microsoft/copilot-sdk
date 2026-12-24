@@ -84,8 +84,7 @@ public record SessionMcpOauthRespondParams(
          * @since 2.0.0
          */
         public SessionMcpOauthRespondParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            return new SessionMcpOauthRespondParams(sessionId, requestId);
+            return new SessionMcpOauthRespondParams(sessionId, WireJson.required(requestId, "requestId"));
         }
     }
 }

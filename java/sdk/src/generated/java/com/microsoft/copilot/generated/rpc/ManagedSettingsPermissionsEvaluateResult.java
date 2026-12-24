@@ -81,9 +81,7 @@ public record ManagedSettingsPermissionsEvaluateResult(
          * @since 2.0.0
          */
         public ManagedSettingsPermissionsEvaluateResult build() {
-            if (results == null) throw new IllegalStateException("Missing required property: results");
-            if (failClosed == null) throw new IllegalStateException("Missing required property: failClosed");
-            return new ManagedSettingsPermissionsEvaluateResult(results, failClosed);
+            return new ManagedSettingsPermissionsEvaluateResult(WireJson.required(results, "results"), WireJson.required(failClosed, "failClosed"));
         }
     }
 }

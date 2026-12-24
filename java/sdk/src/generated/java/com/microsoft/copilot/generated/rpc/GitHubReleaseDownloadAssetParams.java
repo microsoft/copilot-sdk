@@ -148,11 +148,10 @@ record GitHubReleaseDownloadAssetParams(
          * @since 2.0.0
          */
         public GitHubReleaseDownloadAssetParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (assetUrl == null) throw new IllegalStateException("Missing required property: assetUrl");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && authInfo == null) $explicitNulls.add("authInfo");
-            return new GitHubReleaseDownloadAssetParams(requestId, assetUrl, authInfo, expectedSha256, snapshotRequestId, connectionAccount, $explicitNulls);
+            return new GitHubReleaseDownloadAssetParams(WireJson.required(requestId, "requestId"), WireJson.required(assetUrl, "assetUrl"), authInfo, expectedSha256, snapshotRequestId,
+                    connectionAccount, $explicitNulls);
         }
     }
 

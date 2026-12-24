@@ -133,11 +133,8 @@ public record HostAcpTransportOptions(
          * @since 2.0.0
          */
         public HostAcpTransportOptions build() {
-            if (tempDirectory == null) throw new IllegalStateException("Missing required property: tempDirectory");
-            if (agentVersion == null) throw new IllegalStateException("Missing required property: agentVersion");
-            if (loginCommand == null) throw new IllegalStateException("Missing required property: loginCommand");
-            if (loginArgs == null) throw new IllegalStateException("Missing required property: loginArgs");
-            return new HostAcpTransportOptions(tempDirectory, agentVersion, loginCommand, loginArgs, sessionDefaults);
+            return new HostAcpTransportOptions(WireJson.required(tempDirectory, "tempDirectory"), WireJson.required(agentVersion, "agentVersion"), WireJson.required(loginCommand, "loginCommand"),
+                    WireJson.required(loginArgs, "loginArgs"), sessionDefaults);
         }
     }
 }

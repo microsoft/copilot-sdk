@@ -111,9 +111,7 @@ public record SessionSendMessagesParams(
              * @since 2.0.0
              */
             public SessionSendMessagesParamsResponseFormat build() {
-                if (jsonSchema == null) throw new IllegalStateException("Missing required property: jsonSchema");
-                if (type == null) throw new IllegalStateException("Missing required property: type");
-                return new SessionSendMessagesParamsResponseFormat(jsonSchema, type);
+                return new SessionSendMessagesParamsResponseFormat(WireJson.required(jsonSchema, "jsonSchema"), WireJson.required(type, "type"));
             }
         }
     }
@@ -303,8 +301,8 @@ public record SessionSendMessagesParams(
          * @since 2.0.0
          */
         public SessionSendMessagesParams build() {
-            if (messages == null) throw new IllegalStateException("Missing required property: messages");
-            return new SessionSendMessagesParams(sessionId, maxToolTurns, messages, mode, prepend, agentMode, requestHeaders, responseFormat, traceparent, tracestate, clientTurnId, wait_);
+            return new SessionSendMessagesParams(sessionId, maxToolTurns, WireJson.required(messages, "messages"), mode, prepend, agentMode, requestHeaders, responseFormat, traceparent, tracestate,
+                    clientTurnId, wait_);
         }
     }
 }

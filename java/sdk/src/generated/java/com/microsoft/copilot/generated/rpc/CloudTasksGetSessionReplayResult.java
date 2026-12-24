@@ -100,10 +100,8 @@ record CloudTasksGetSessionReplayResult(
          * @since 2.0.0
          */
         public CloudTasksGetSessionReplayResult build() {
-            if (replayEventsJson == null) throw new IllegalStateException("Missing required property: replayEventsJson");
-            if (observedEventsJson == null) throw new IllegalStateException("Missing required property: observedEventsJson");
-            if (preStart == null) throw new IllegalStateException("Missing required property: preStart");
-            return new CloudTasksGetSessionReplayResult(replayEventsJson, observedEventsJson, preStart);
+            return new CloudTasksGetSessionReplayResult(WireJson.required(replayEventsJson, "replayEventsJson"), WireJson.required(observedEventsJson, "observedEventsJson"),
+                    WireJson.required(preStart, "preStart"));
         }
     }
 }

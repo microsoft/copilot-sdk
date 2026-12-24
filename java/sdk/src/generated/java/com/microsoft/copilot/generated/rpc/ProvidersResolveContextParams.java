@@ -115,8 +115,7 @@ record ProvidersResolveContextParams(
          * @since 2.0.0
          */
         public ProvidersResolveContextParams build() {
-            if (isExplicitSource == null) throw new IllegalStateException("Missing required property: isExplicitSource");
-            return new ProvidersResolveContextParams(path, isExplicitSource, cliModel, environment);
+            return new ProvidersResolveContextParams(path, WireJson.required(isExplicitSource, "isExplicitSource"), cliModel, environment);
         }
     }
 }

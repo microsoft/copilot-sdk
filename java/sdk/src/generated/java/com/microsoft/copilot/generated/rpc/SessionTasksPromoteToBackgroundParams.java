@@ -84,8 +84,7 @@ public record SessionTasksPromoteToBackgroundParams(
          * @since 2.0.0
          */
         public SessionTasksPromoteToBackgroundParams build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            return new SessionTasksPromoteToBackgroundParams(sessionId, id);
+            return new SessionTasksPromoteToBackgroundParams(sessionId, WireJson.required(id, "id"));
         }
     }
 }

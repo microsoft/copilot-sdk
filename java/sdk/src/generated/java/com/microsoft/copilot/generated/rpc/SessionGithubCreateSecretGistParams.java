@@ -115,10 +115,7 @@ record SessionGithubCreateSecretGistParams(
          * @since 2.0.0
          */
         public SessionGithubCreateSecretGistParams build() {
-            if (files == null) throw new IllegalStateException("Missing required property: files");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            if (useCase == null) throw new IllegalStateException("Missing required property: useCase");
-            return new SessionGithubCreateSecretGistParams(sessionId, files, description, useCase);
+            return new SessionGithubCreateSecretGistParams(sessionId, WireJson.required(files, "files"), WireJson.required(description, "description"), WireJson.required(useCase, "useCase"));
         }
     }
 }

@@ -87,9 +87,8 @@ public final class CatalogAgentPluginRepositorySource extends CatalogAgentPlugin
          * @since 2.0.0
          */
         public CatalogAgentPluginRepositorySource build() {
-            if (repository == null) throw new IllegalStateException("Missing required property: repository");
             CatalogAgentPluginRepositorySource instance = new CatalogAgentPluginRepositorySource();
-            instance.setRepository(repository);
+            instance.setRepository(WireJson.required(repository, "repository"));
             instance.setPath(path);
             return instance;
         }

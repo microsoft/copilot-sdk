@@ -264,8 +264,8 @@ public record SessionModeSetParams(
          * @since 2.0.0
          */
         public SessionModeSetParams build() {
-            if (mode == null) throw new IllegalStateException("Missing required property: mode");
-            return new SessionModeSetParams(sessionId, mode, expectedMode, inheritPlanBaseFromSessionId, planModelConfigured, planModel, planModelProviderId, planReasoningEffort, planContextTier, compactionDecision, restorePlanModel, persistPlanSelection, pickerSettingsContext, planExitAction);
+            return new SessionModeSetParams(sessionId, WireJson.required(mode, "mode"), expectedMode, inheritPlanBaseFromSessionId, planModelConfigured, planModel, planModelProviderId,
+                    planReasoningEffort, planContextTier, compactionDecision, restorePlanModel, persistPlanSelection, pickerSettingsContext, planExitAction);
         }
     }
 }

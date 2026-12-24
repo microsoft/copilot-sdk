@@ -66,8 +66,7 @@ record AccountSubscribeCopilotFreeParams(
          * @since 2.0.0
          */
         public AccountSubscribeCopilotFreeParams build() {
-            if (identity == null) throw new IllegalStateException("Missing required property: identity");
-            return new AccountSubscribeCopilotFreeParams(identity);
+            return new AccountSubscribeCopilotFreeParams(WireJson.required(identity, "identity"));
         }
     }
 }

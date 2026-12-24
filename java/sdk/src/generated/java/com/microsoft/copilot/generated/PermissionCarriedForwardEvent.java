@@ -133,11 +133,8 @@ public final class PermissionCarriedForwardEvent extends SessionEvent {
              * @since 2.0.0
              */
             public PermissionCarriedForwardEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                if (toolCallId == null) throw new IllegalStateException("Missing required property: toolCallId");
-                if (recordId == null) throw new IllegalStateException("Missing required property: recordId");
-                if (decisionSource == null) throw new IllegalStateException("Missing required property: decisionSource");
-                return new PermissionCarriedForwardEventData(requestId, toolCallId, recordId, decisionSource);
+                return new PermissionCarriedForwardEventData(WireJson.required(requestId, "requestId"), WireJson.required(toolCallId, "toolCallId"), WireJson.required(recordId, "recordId"),
+                        WireJson.required(decisionSource, "decisionSource"));
             }
         }
     }

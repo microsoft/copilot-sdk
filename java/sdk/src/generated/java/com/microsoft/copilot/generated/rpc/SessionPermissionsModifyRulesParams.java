@@ -130,8 +130,7 @@ public record SessionPermissionsModifyRulesParams(
          * @since 2.0.0
          */
         public SessionPermissionsModifyRulesParams build() {
-            if (scope == null) throw new IllegalStateException("Missing required property: scope");
-            return new SessionPermissionsModifyRulesParams(sessionId, scope, add, remove, removeAll);
+            return new SessionPermissionsModifyRulesParams(sessionId, WireJson.required(scope, "scope"), add, remove, removeAll);
         }
     }
 }

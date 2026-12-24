@@ -119,8 +119,7 @@ public record SessionCompletionItem(
          * @since 2.0.0
          */
         public SessionCompletionItem build() {
-            if (insertText == null) throw new IllegalStateException("Missing required property: insertText");
-            return new SessionCompletionItem(insertText, rangeStart, rangeEnd, label, kind);
+            return new SessionCompletionItem(WireJson.required(insertText, "insertText"), rangeStart, rangeEnd, label, kind);
         }
     }
 }

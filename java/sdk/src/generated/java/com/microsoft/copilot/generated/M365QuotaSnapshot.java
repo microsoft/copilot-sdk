@@ -307,7 +307,8 @@ public record M365QuotaSnapshot(
             if ($presence12 && usageQueriedAt == null) $explicitNulls.add("usageQueriedAt");
             if ($presence13 && usageCycleStart == null) $explicitNulls.add("usageCycleStart");
             if ($presence14 && usageResetOn == null) $explicitNulls.add("usageResetOn");
-            return new M365QuotaSnapshot(source, service, accessState, capacityState, hasQuota, reason, entitledQuantity, availableQuantity, usageState, usageUnit, usageScope, consumedQuantity, usageQueriedAt, usageCycleStart, usageResetOn, $explicitNulls);
+            return new M365QuotaSnapshot(source, service, accessState, capacityState, hasQuota, reason, entitledQuantity, availableQuantity, usageState, usageUnit, usageScope, consumedQuantity,
+                    usageQueriedAt, usageCycleStart, usageResetOn, $explicitNulls);
         }
     }
 

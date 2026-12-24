@@ -68,8 +68,7 @@ public record SkillInstallationManagementOutcomeOperation(
          * @since 2.0.0
          */
         public SkillInstallationManagementOutcomeOperation build() {
-            if (operation == null) throw new IllegalStateException("Missing required property: operation");
-            return new SkillInstallationManagementOutcomeOperation(operation, "operation");
+            return new SkillInstallationManagementOutcomeOperation(WireJson.required(operation, "operation"), "operation");
         }
     }
 }

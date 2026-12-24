@@ -190,8 +190,8 @@ public final class SessionUsageCheckpointEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionUsageCheckpointEventData build() {
-                if (totalNanoAiu == null) throw new IllegalStateException("Missing required property: totalNanoAiu");
-                return new SessionUsageCheckpointEventData(toolUsageRequestIds, agentInvocationCounts, totalNanoAiu, accountingSnapshot, providerModelMetrics, usageAccountingWatermarks, totalPremiumRequests, modelCacheState, promptCacheBreakState);
+                return new SessionUsageCheckpointEventData(toolUsageRequestIds, agentInvocationCounts, WireJson.required(totalNanoAiu, "totalNanoAiu"), accountingSnapshot, providerModelMetrics,
+                        usageAccountingWatermarks, totalPremiumRequests, modelCacheState, promptCacheBreakState);
             }
         }
     }

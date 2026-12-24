@@ -99,10 +99,7 @@ public record AzureMlReleaseFamilyParams(
          * @since 2.0.0
          */
         public AzureMlReleaseFamilyParams build() {
-            if (leaseId == null) throw new IllegalStateException("Missing required property: leaseId");
-            if (registry == null) throw new IllegalStateException("Missing required property: registry");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new AzureMlReleaseFamilyParams(leaseId, registry, name);
+            return new AzureMlReleaseFamilyParams(WireJson.required(leaseId, "leaseId"), WireJson.required(registry, "registry"), WireJson.required(name, "name"));
         }
     }
 }

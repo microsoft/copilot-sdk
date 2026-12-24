@@ -107,13 +107,10 @@ public final class CatalogUnsupportedKindError extends CatalogSearchResult {
          * @since 2.0.0
          */
         public CatalogUnsupportedKindError build() {
-            if (requestedKinds == null) throw new IllegalStateException("Missing required property: requestedKinds");
-            if (supportedKinds == null) throw new IllegalStateException("Missing required property: supportedKinds");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             CatalogUnsupportedKindError instance = new CatalogUnsupportedKindError();
-            instance.setRequestedKinds(requestedKinds);
-            instance.setSupportedKinds(supportedKinds);
-            instance.setMessage(message);
+            instance.setRequestedKinds(WireJson.required(requestedKinds, "requestedKinds"));
+            instance.setSupportedKinds(WireJson.required(supportedKinds, "supportedKinds"));
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

@@ -85,8 +85,7 @@ public record SessionPluginsDisableParams(
          * @since 2.0.0
          */
         public SessionPluginsDisableParams build() {
-            if (names == null) throw new IllegalStateException("Missing required property: names");
-            return new SessionPluginsDisableParams(sessionId, names);
+            return new SessionPluginsDisableParams(sessionId, WireJson.required(names, "names"));
         }
     }
 }

@@ -174,10 +174,8 @@ public final class SessionSensitivityLabelObservationEvent extends SessionEvent 
              * @since 2.0.0
              */
             public SessionSensitivityLabelObservationEventData build() {
-                if (provider == null) throw new IllegalStateException("Missing required property: provider");
-                if (turnId == null) throw new IllegalStateException("Missing required property: turnId");
-                if (outcome == null) throw new IllegalStateException("Missing required property: outcome");
-                return new SessionSensitivityLabelObservationEventData(provider, turnId, interactionId, requestId, outcome, label, failure);
+                return new SessionSensitivityLabelObservationEventData(WireJson.required(provider, "provider"), WireJson.required(turnId, "turnId"), interactionId, requestId,
+                        WireJson.required(outcome, "outcome"), label, failure);
             }
         }
     }

@@ -85,8 +85,7 @@ record CommandsFinalizeInvocationEffectResult(
          * @since 2.0.0
          */
         public CommandsFinalizeInvocationEffectResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new CommandsFinalizeInvocationEffectResult(success, error);
+            return new CommandsFinalizeInvocationEffectResult(WireJson.required(success, "success"), error);
         }
     }
 }

@@ -63,8 +63,7 @@ public record McpServerNeedsAuthInfo(
          * @since 2.0.0
          */
         public McpServerNeedsAuthInfo build() {
-            if (timestamp == null) throw new IllegalStateException("Missing required property: timestamp");
-            return new McpServerNeedsAuthInfo(timestamp);
+            return new McpServerNeedsAuthInfo(WireJson.required(timestamp, "timestamp"));
         }
     }
 }

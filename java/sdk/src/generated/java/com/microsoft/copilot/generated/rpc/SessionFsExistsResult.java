@@ -66,8 +66,7 @@ public record SessionFsExistsResult(
          * @since 2.0.0
          */
         public SessionFsExistsResult build() {
-            if (exists == null) throw new IllegalStateException("Missing required property: exists");
-            return new SessionFsExistsResult(exists);
+            return new SessionFsExistsResult(WireJson.required(exists, "exists"));
         }
     }
 }

@@ -115,10 +115,7 @@ public final class NextActionPredictionChangedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public NextActionPredictionChangedEventData build() {
-                if (epoch == null) throw new IllegalStateException("Missing required property: epoch");
-                if (revision == null) throw new IllegalStateException("Missing required property: revision");
-                if (suggestions == null) throw new IllegalStateException("Missing required property: suggestions");
-                return new NextActionPredictionChangedEventData(epoch, revision, suggestions);
+                return new NextActionPredictionChangedEventData(WireJson.required(epoch, "epoch"), WireJson.required(revision, "revision"), WireJson.required(suggestions, "suggestions"));
             }
         }
     }

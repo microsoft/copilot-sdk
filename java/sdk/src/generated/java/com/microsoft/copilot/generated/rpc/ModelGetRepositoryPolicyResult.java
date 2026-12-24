@@ -85,8 +85,7 @@ record ModelGetRepositoryPolicyResult(
          * @since 2.0.0
          */
         public ModelGetRepositoryPolicyResult build() {
-            if (policy == null) throw new IllegalStateException("Missing required property: policy");
-            return new ModelGetRepositoryPolicyResult(policy, warning);
+            return new ModelGetRepositoryPolicyResult(WireJson.required(policy, "policy"), warning);
         }
     }
 }

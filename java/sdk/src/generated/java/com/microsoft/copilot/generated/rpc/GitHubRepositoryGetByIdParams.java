@@ -102,9 +102,7 @@ record GitHubRepositoryGetByIdParams(
          * @since 2.0.0
          */
         public GitHubRepositoryGetByIdParams build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: authInfo");
-            if (repositoryId == null) throw new IllegalStateException("Missing required property: repositoryId");
-            return new GitHubRepositoryGetByIdParams(authInfo, authContextId, repositoryId);
+            return new GitHubRepositoryGetByIdParams(WireJson.required(authInfo, "authInfo", $presence0), authContextId, WireJson.required(repositoryId, "repositoryId"));
         }
     }
 }

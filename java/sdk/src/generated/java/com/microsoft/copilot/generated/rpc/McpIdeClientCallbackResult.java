@@ -63,8 +63,7 @@ record McpIdeClientCallbackResult(
          * @since 2.0.0
          */
         public McpIdeClientCallbackResult build() {
-            if (resultJson == null) throw new IllegalStateException("Missing required property: resultJson");
-            return new McpIdeClientCallbackResult(resultJson);
+            return new McpIdeClientCallbackResult(WireJson.required(resultJson, "resultJson"));
         }
     }
 }

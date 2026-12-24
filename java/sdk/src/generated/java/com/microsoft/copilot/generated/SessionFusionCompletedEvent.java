@@ -428,24 +428,13 @@ public final class SessionFusionCompletedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionFusionCompletedEventData build() {
-                if (fusionId == null) throw new IllegalStateException("Missing required property: fusionId");
-                if (commitId == null) throw new IllegalStateException("Missing required property: commitId");
-                if (turnId == null) throw new IllegalStateException("Missing required property: turnId");
-                if (syntheticModel == null) throw new IllegalStateException("Missing required property: syntheticModel");
-                if (pattern == null) throw new IllegalStateException("Missing required property: pattern");
-                if (outcome == null) throw new IllegalStateException("Missing required property: outcome");
-                if (!$presence6) throw new IllegalStateException("Missing required property: finalSourcePhaseId");
-                if (!$presence7) throw new IllegalStateException("Missing required property: finalSourceModel");
-                if (followUpModel == null) throw new IllegalStateException("Missing required property: followUpModel");
-                if (!$presence9) throw new IllegalStateException("Missing required property: degradedReason");
-                if (phaseCount == null) throw new IllegalStateException("Missing required property: phaseCount");
-                if (requestCount == null) throw new IllegalStateException("Missing required property: requestCount");
-                if (inputTokens == null) throw new IllegalStateException("Missing required property: inputTokens");
-                if (outputTokens == null) throw new IllegalStateException("Missing required property: outputTokens");
-                if (cachedTokens == null) throw new IllegalStateException("Missing required property: cachedTokens");
-                if (totalNanoAiu == null) throw new IllegalStateException("Missing required property: totalNanoAiu");
-                if (durationMs == null) throw new IllegalStateException("Missing required property: durationMs");
-                return new SessionFusionCompletedEventData(fusionId, commitId, turnId, syntheticModel, pattern, outcome, finalSourcePhaseId, finalSourceModel, followUpModel, degradedReason, phaseCount, requestCount, inputTokens, outputTokens, cachedTokens, cacheWriteTokens, totalNanoAiu, durationMs, awaitingBackgroundWork, reviewSkippedReason, reasoningEffort, failureReason, errorMessage);
+                return new SessionFusionCompletedEventData(WireJson.required(fusionId, "fusionId"), WireJson.required(commitId, "commitId"), WireJson.required(turnId, "turnId"),
+                        WireJson.required(syntheticModel, "syntheticModel"), WireJson.required(pattern, "pattern"), WireJson.required(outcome, "outcome"),
+                        WireJson.required(finalSourcePhaseId, "finalSourcePhaseId", $presence6), WireJson.required(finalSourceModel, "finalSourceModel", $presence7),
+                        WireJson.required(followUpModel, "followUpModel"), WireJson.required(degradedReason, "degradedReason", $presence9), WireJson.required(phaseCount, "phaseCount"),
+                        WireJson.required(requestCount, "requestCount"), WireJson.required(inputTokens, "inputTokens"), WireJson.required(outputTokens, "outputTokens"),
+                        WireJson.required(cachedTokens, "cachedTokens"), cacheWriteTokens, WireJson.required(totalNanoAiu, "totalNanoAiu"), WireJson.required(durationMs, "durationMs"),
+                        awaitingBackgroundWork, reviewSkippedReason, reasoningEffort, failureReason, errorMessage);
             }
         }
     }

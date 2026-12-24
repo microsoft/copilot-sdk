@@ -180,12 +180,8 @@ public record SessionDiagnosticsReadResult(
              * @since 2.0.0
              */
             public SessionDiagnosticsReadResultEntriesItem build() {
-                if (timestamp == null) throw new IllegalStateException("Missing required property: timestamp");
-                if (level == null) throw new IllegalStateException("Missing required property: level");
-                if (message == null) throw new IllegalStateException("Missing required property: message");
-                if (details == null) throw new IllegalStateException("Missing required property: details");
-                if (source == null) throw new IllegalStateException("Missing required property: source");
-                return new SessionDiagnosticsReadResultEntriesItem(timestamp, level, agentId, message, truncated, originalBytes, details, source);
+                return new SessionDiagnosticsReadResultEntriesItem(WireJson.required(timestamp, "timestamp"), WireJson.required(level, "level"), agentId, WireJson.required(message, "message"),
+                        truncated, originalBytes, WireJson.required(details, "details"), WireJson.required(source, "source"));
             }
         }
     }
@@ -277,11 +273,8 @@ public record SessionDiagnosticsReadResult(
          * @since 2.0.0
          */
         public SessionDiagnosticsReadResult build() {
-            if (entries == null) throw new IllegalStateException("Missing required property: entries");
-            if (cursor == null) throw new IllegalStateException("Missing required property: cursor");
-            if (cursorStatus == null) throw new IllegalStateException("Missing required property: cursorStatus");
-            if (hasMore == null) throw new IllegalStateException("Missing required property: hasMore");
-            return new SessionDiagnosticsReadResult(entries, cursor, cursorStatus, droppedCount, hasMore);
+            return new SessionDiagnosticsReadResult(WireJson.required(entries, "entries"), WireJson.required(cursor, "cursor"), WireJson.required(cursorStatus, "cursorStatus"), droppedCount,
+                    WireJson.required(hasMore, "hasMore"));
         }
     }
 }

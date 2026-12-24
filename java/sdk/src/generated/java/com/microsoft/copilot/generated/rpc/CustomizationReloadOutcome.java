@@ -101,11 +101,9 @@ public record CustomizationReloadOutcome(
          * @since 2.0.0
          */
         public CustomizationReloadOutcome build() {
-            if (subsystem == null) throw new IllegalStateException("Missing required property: subsystem");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && detail == null) $explicitNulls.add("detail");
-            return new CustomizationReloadOutcome(subsystem, status, detail, $explicitNulls);
+            return new CustomizationReloadOutcome(WireJson.required(subsystem, "subsystem"), WireJson.required(status, "status"), detail, $explicitNulls);
         }
     }
 

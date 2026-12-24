@@ -85,9 +85,7 @@ public record ConnectorAuthorizationRequirement(
          * @since 2.0.0
          */
         public ConnectorAuthorizationRequirement build() {
-            if (accountId == null) throw new IllegalStateException("Missing required property: accountId");
-            if (scope == null) throw new IllegalStateException("Missing required property: scope");
-            return new ConnectorAuthorizationRequirement(accountId, scope);
+            return new ConnectorAuthorizationRequirement(WireJson.required(accountId, "accountId"), WireJson.required(scope, "scope"));
         }
     }
 }

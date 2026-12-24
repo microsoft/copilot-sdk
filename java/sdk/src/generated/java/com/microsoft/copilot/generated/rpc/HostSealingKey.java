@@ -115,11 +115,7 @@ public record HostSealingKey(
          * @since 2.0.0
          */
         public HostSealingKey build() {
-            if (keyId == null) throw new IllegalStateException("Missing required property: keyId");
-            if (use == null) throw new IllegalStateException("Missing required property: use");
-            if (algorithm == null) throw new IllegalStateException("Missing required property: algorithm");
-            if (publicKey == null) throw new IllegalStateException("Missing required property: publicKey");
-            return new HostSealingKey(keyId, use, algorithm, publicKey);
+            return new HostSealingKey(WireJson.required(keyId, "keyId"), WireJson.required(use, "use"), WireJson.required(algorithm, "algorithm"), WireJson.required(publicKey, "publicKey"));
         }
     }
 }

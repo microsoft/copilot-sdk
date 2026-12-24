@@ -98,10 +98,9 @@ record GlobalStateWriteKeyParams(
          * @since 2.0.0
          */
         public GlobalStateWriteKeyParams build() {
-            if (key == null) throw new IllegalStateException("Missing required property: key");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && value == null) $explicitNulls.add("value");
-            return new GlobalStateWriteKeyParams(configDir, key, value, $explicitNulls);
+            return new GlobalStateWriteKeyParams(configDir, WireJson.required(key, "key"), value, $explicitNulls);
         }
     }
 

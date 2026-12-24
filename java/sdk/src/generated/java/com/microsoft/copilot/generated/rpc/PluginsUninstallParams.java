@@ -84,10 +84,9 @@ public record PluginsUninstallParams(
          * @since 2.0.0
          */
         public PluginsUninstallParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && directSourceId == null) $explicitNulls.add("directSourceId");
-            return new PluginsUninstallParams(name, directSourceId, $explicitNulls);
+            return new PluginsUninstallParams(WireJson.required(name, "name"), directSourceId, $explicitNulls);
         }
     }
 

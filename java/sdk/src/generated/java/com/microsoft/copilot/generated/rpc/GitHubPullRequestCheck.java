@@ -77,9 +77,7 @@ record GitHubPullRequestCheck(
          * @since 2.0.0
          */
         public GitHubPullRequestCheck build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new GitHubPullRequestCheck(name, status);
+            return new GitHubPullRequestCheck(WireJson.required(name, "name"), WireJson.required(status, "status"));
         }
     }
 }

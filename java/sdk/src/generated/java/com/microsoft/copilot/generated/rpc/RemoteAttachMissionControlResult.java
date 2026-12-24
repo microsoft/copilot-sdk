@@ -70,8 +70,7 @@ record RemoteAttachMissionControlResult(
          * @since 2.0.0
          */
         public RemoteAttachMissionControlResult build() {
-            if (started == null) throw new IllegalStateException("Missing required property: started");
-            return new RemoteAttachMissionControlResult(started);
+            return new RemoteAttachMissionControlResult(WireJson.required(started, "started"));
         }
     }
 }

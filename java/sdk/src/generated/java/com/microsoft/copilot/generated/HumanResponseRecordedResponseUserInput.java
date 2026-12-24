@@ -164,15 +164,12 @@ public final class HumanResponseRecordedResponseUserInput extends HumanResponseR
          * @since 2.0.0
          */
         public HumanResponseRecordedResponseUserInput build() {
-            if (question == null) throw new IllegalStateException("Missing required property: question");
-            if (answer == null) throw new IllegalStateException("Missing required property: answer");
-            if (wasFreeform == null) throw new IllegalStateException("Missing required property: wasFreeform");
             HumanResponseRecordedResponseUserInput instance = new HumanResponseRecordedResponseUserInput();
-            instance.setQuestion(question);
+            instance.setQuestion(WireJson.required(question, "question"));
             instance.setChoices(choices);
             instance.setAllowFreeform(allowFreeform);
-            instance.setAnswer(answer);
-            instance.setWasFreeform(wasFreeform);
+            instance.setAnswer(WireJson.required(answer, "answer"));
+            instance.setWasFreeform(WireJson.required(wasFreeform, "wasFreeform"));
             instance.setDismissed(dismissed);
             return instance;
         }

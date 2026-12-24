@@ -107,9 +107,7 @@ public final class AssistantReasoningDeltaEvent extends SessionEvent {
              * @since 2.0.0
              */
             public AssistantReasoningDeltaEventData build() {
-                if (reasoningId == null) throw new IllegalStateException("Missing required property: reasoningId");
-                if (deltaContent == null) throw new IllegalStateException("Missing required property: deltaContent");
-                return new AssistantReasoningDeltaEventData(reasoningId, deltaContent, fusion);
+                return new AssistantReasoningDeltaEventData(WireJson.required(reasoningId, "reasoningId"), WireJson.required(deltaContent, "deltaContent"), fusion);
             }
         }
     }

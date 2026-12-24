@@ -114,11 +114,8 @@ record CafeMetricsRecordResumeResultParams(
          * @since 2.0.0
          */
         public CafeMetricsRecordResumeResultParams build() {
-            if (stage == null) throw new IllegalStateException("Missing required property: stage");
-            if (outcome == null) throw new IllegalStateException("Missing required property: outcome");
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            if (recovered == null) throw new IllegalStateException("Missing required property: recovered");
-            return new CafeMetricsRecordResumeResultParams(stage, outcome, reason, recovered);
+            return new CafeMetricsRecordResumeResultParams(WireJson.required(stage, "stage"), WireJson.required(outcome, "outcome"), WireJson.required(reason, "reason"),
+                    WireJson.required(recovered, "recovered"));
         }
     }
 }

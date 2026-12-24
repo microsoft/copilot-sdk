@@ -163,12 +163,8 @@ record McpGithubResolveForInvocationParams(
          * @since 2.0.0
          */
         public McpGithubResolveForInvocationParams build() {
-            if (workingDirectory == null) throw new IllegalStateException("Missing required property: workingDirectory");
-            if (!$presence1) throw new IllegalStateException("Missing required property: userSettings");
-            if (disabledServers == null) throw new IllegalStateException("Missing required property: disabledServers");
-            if (integrationId == null) throw new IllegalStateException("Missing required property: integrationId");
-            if (audience == null) throw new IllegalStateException("Missing required property: audience");
-            return new McpGithubResolveForInvocationParams(workingDirectory, userSettings, flags, toolFilters, disabledServers, integrationId, audience);
+            return new McpGithubResolveForInvocationParams(WireJson.required(workingDirectory, "workingDirectory"), WireJson.required(userSettings, "userSettings", $presence1), flags, toolFilters,
+                    WireJson.required(disabledServers, "disabledServers"), WireJson.required(integrationId, "integrationId"), WireJson.required(audience, "audience"));
         }
     }
 }

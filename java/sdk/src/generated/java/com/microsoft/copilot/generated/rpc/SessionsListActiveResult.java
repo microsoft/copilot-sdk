@@ -78,8 +78,7 @@ record SessionsListActiveResult(
          * @since 2.0.0
          */
         public SessionsListActiveResult build() {
-            if (sessionIds == null) throw new IllegalStateException("Missing required property: sessionIds");
-            return new SessionsListActiveResult(sessionIds, activity);
+            return new SessionsListActiveResult(WireJson.required(sessionIds, "sessionIds"), activity);
         }
     }
 }

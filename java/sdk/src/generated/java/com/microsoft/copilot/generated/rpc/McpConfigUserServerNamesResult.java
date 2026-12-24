@@ -71,8 +71,7 @@ record McpConfigUserServerNamesResult(
          * @since 2.0.0
          */
         public McpConfigUserServerNamesResult build() {
-            if (names == null) throw new IllegalStateException("Missing required property: names");
-            return new McpConfigUserServerNamesResult(names);
+            return new McpConfigUserServerNamesResult(WireJson.required(names, "names"));
         }
     }
 }

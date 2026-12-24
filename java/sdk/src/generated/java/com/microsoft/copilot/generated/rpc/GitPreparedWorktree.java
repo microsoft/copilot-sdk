@@ -91,10 +91,7 @@ record GitPreparedWorktree(
          * @since 2.0.0
          */
         public GitPreparedWorktree build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (branch == null) throw new IllegalStateException("Missing required property: branch");
-            if (reused == null) throw new IllegalStateException("Missing required property: reused");
-            return new GitPreparedWorktree(path, branch, reused);
+            return new GitPreparedWorktree(WireJson.required(path, "path"), WireJson.required(branch, "branch"), WireJson.required(reused, "reused"));
         }
     }
 }

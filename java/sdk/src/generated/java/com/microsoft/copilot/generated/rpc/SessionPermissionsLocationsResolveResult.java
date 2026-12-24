@@ -80,9 +80,7 @@ public record SessionPermissionsLocationsResolveResult(
          * @since 2.0.0
          */
         public SessionPermissionsLocationsResolveResult build() {
-            if (locationKey == null) throw new IllegalStateException("Missing required property: locationKey");
-            if (locationType == null) throw new IllegalStateException("Missing required property: locationType");
-            return new SessionPermissionsLocationsResolveResult(locationKey, locationType);
+            return new SessionPermissionsLocationsResolveResult(WireJson.required(locationKey, "locationKey"), WireJson.required(locationType, "locationType"));
         }
     }
 }

@@ -99,9 +99,7 @@ public record SessionToolsReportProgressParams(
          * @since 2.0.0
          */
         public SessionToolsReportProgressParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new SessionToolsReportProgressParams(sessionId, requestId, message);
+            return new SessionToolsReportProgressParams(sessionId, WireJson.required(requestId, "requestId"), WireJson.required(message, "message"));
         }
     }
 }

@@ -108,9 +108,7 @@ public record McpPlanInstallParams(
          * @since 2.0.0
          */
         public McpPlanInstallParams build() {
-            if (contract == null) throw new IllegalStateException("Missing required property: contract");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            return new McpPlanInstallParams(contract, source, scope, policySessionId);
+            return new McpPlanInstallParams(WireJson.required(contract, "contract"), WireJson.required(source, "source"), scope, policySessionId);
         }
     }
 }

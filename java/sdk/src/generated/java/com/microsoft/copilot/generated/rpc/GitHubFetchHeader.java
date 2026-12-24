@@ -85,9 +85,7 @@ record GitHubFetchHeader(
          * @since 2.0.0
          */
         public GitHubFetchHeader build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (value == null) throw new IllegalStateException("Missing required property: value");
-            return new GitHubFetchHeader(name, value);
+            return new GitHubFetchHeader(WireJson.required(name, "name"), WireJson.required(value, "value"));
         }
     }
 }

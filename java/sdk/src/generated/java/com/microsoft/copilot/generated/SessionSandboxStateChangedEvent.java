@@ -180,14 +180,9 @@ public final class SessionSandboxStateChangedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionSandboxStateChangedEventData build() {
-                if (incarnation == null) throw new IllegalStateException("Missing required property: incarnation");
-                if (revision == null) throw new IllegalStateException("Missing required property: revision");
-                if (!$presence3) throw new IllegalStateException("Missing required property: config");
-                if (configSource == null) throw new IllegalStateException("Missing required property: configSource");
-                if (disabledForSession == null) throw new IllegalStateException("Missing required property: disabledForSession");
-                if (autoApproveBypass == null) throw new IllegalStateException("Missing required property: autoApproveBypass");
-                if (!$presence7) throw new IllegalStateException("Missing required property: sessionOverride");
-                return new SessionSandboxStateChangedEventData(incarnation, revision, choiceRevision, config, configSource, disabledForSession, autoApproveBypass, sessionOverride);
+                return new SessionSandboxStateChangedEventData(WireJson.required(incarnation, "incarnation"), WireJson.required(revision, "revision"), choiceRevision,
+                        WireJson.required(config, "config", $presence3), WireJson.required(configSource, "configSource"), WireJson.required(disabledForSession, "disabledForSession"),
+                        WireJson.required(autoApproveBypass, "autoApproveBypass"), WireJson.required(sessionOverride, "sessionOverride", $presence7));
             }
         }
     }

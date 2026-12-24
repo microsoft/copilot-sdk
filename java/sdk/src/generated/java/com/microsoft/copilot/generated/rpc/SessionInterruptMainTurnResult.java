@@ -66,8 +66,7 @@ public record SessionInterruptMainTurnResult(
          * @since 2.0.0
          */
         public SessionInterruptMainTurnResult build() {
-            if (interrupted == null) throw new IllegalStateException("Missing required property: interrupted");
-            return new SessionInterruptMainTurnResult(interrupted);
+            return new SessionInterruptMainTurnResult(WireJson.required(interrupted, "interrupted"));
         }
     }
 }

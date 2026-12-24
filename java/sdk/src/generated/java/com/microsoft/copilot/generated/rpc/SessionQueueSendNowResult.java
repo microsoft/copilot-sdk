@@ -66,8 +66,7 @@ public record SessionQueueSendNowResult(
          * @since 2.0.0
          */
         public SessionQueueSendNowResult build() {
-            if (steered == null) throw new IllegalStateException("Missing required property: steered");
-            return new SessionQueueSendNowResult(steered);
+            return new SessionQueueSendNowResult(WireJson.required(steered, "steered"));
         }
     }
 }

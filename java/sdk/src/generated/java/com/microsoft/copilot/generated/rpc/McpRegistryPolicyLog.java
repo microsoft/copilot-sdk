@@ -85,9 +85,7 @@ record McpRegistryPolicyLog(
          * @since 2.0.0
          */
         public McpRegistryPolicyLog build() {
-            if (level == null) throw new IllegalStateException("Missing required property: level");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new McpRegistryPolicyLog(level, message);
+            return new McpRegistryPolicyLog(WireJson.required(level, "level"), WireJson.required(message, "message"));
         }
     }
 }

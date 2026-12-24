@@ -84,8 +84,7 @@ public record SessionConnectorsListParams(
          * @since 2.0.0
          */
         public SessionConnectorsListParams build() {
-            if (accountId == null) throw new IllegalStateException("Missing required property: accountId");
-            return new SessionConnectorsListParams(sessionId, accountId);
+            return new SessionConnectorsListParams(sessionId, WireJson.required(accountId, "accountId"));
         }
     }
 }

@@ -300,9 +300,8 @@ public final class SessionErrorEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionErrorEventData build() {
-                if (errorType == null) throw new IllegalStateException("Missing required property: errorType");
-                if (message == null) throw new IllegalStateException("Missing required property: message");
-                return new SessionErrorEventData(originatingMessageId, errorType, errorCode, providerErrorCode, providerErrorType, providerErrorParam, eligibleForAutoSwitch, message, remediation, stack, statusCode, providerCallId, serviceRequestId, url, turnId, dlpBlock, retryAfterSeconds);
+                return new SessionErrorEventData(originatingMessageId, WireJson.required(errorType, "errorType"), errorCode, providerErrorCode, providerErrorType, providerErrorParam,
+                        eligibleForAutoSwitch, WireJson.required(message, "message"), remediation, stack, statusCode, providerCallId, serviceRequestId, url, turnId, dlpBlock, retryAfterSeconds);
             }
         }
     }

@@ -147,9 +147,7 @@ public final class SystemMessageEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SystemMessageEventData build() {
-                if (content == null) throw new IllegalStateException("Missing required property: content");
-                if (role == null) throw new IllegalStateException("Missing required property: role");
-                return new SystemMessageEventData(content, contentBlocks, interactionId, role, name, metadata);
+                return new SystemMessageEventData(WireJson.required(content, "content"), contentBlocks, interactionId, WireJson.required(role, "role"), name, metadata);
             }
         }
     }

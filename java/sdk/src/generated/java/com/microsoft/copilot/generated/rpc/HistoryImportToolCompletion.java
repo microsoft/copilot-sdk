@@ -119,9 +119,7 @@ public record HistoryImportToolCompletion(
          * @since 2.0.0
          */
         public HistoryImportToolCompletion build() {
-            if (toolCallId == null) throw new IllegalStateException("Missing required property: toolCallId");
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new HistoryImportToolCompletion(toolCallId, success, turnId, result, error);
+            return new HistoryImportToolCompletion(WireJson.required(toolCallId, "toolCallId"), WireJson.required(success, "success"), turnId, result, error);
         }
     }
 }

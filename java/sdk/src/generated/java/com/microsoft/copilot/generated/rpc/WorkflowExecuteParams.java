@@ -132,12 +132,8 @@ public record WorkflowExecuteParams(
          * @since 2.0.0
          */
         public WorkflowExecuteParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (runId == null) throw new IllegalStateException("Missing required property: runId");
-            if (executionToken == null) throw new IllegalStateException("Missing required property: executionToken");
-            if (!$presence4) throw new IllegalStateException("Missing required property: args");
-            return new WorkflowExecuteParams(sessionId, name, runId, executionToken, args);
+            return new WorkflowExecuteParams(WireJson.required(sessionId, "sessionId"), WireJson.required(name, "name"), WireJson.required(runId, "runId"),
+                    WireJson.required(executionToken, "executionToken"), WireJson.required(args, "args", $presence4));
         }
     }
 }

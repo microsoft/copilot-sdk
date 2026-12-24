@@ -72,9 +72,8 @@ final class GitHubFetchResultFailed extends GitHubFetchResult {
          * @since 2.0.0
          */
         public GitHubFetchResultFailed build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             GitHubFetchResultFailed instance = new GitHubFetchResultFailed();
-            instance.setMessage(message);
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

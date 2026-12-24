@@ -75,9 +75,8 @@ final class AuthLoginStepOpenUrl extends AuthLoginStep {
          * @since 2.0.0
          */
         public AuthLoginStepOpenUrl build() {
-            if (url == null) throw new IllegalStateException("Missing required property: url");
             AuthLoginStepOpenUrl instance = new AuthLoginStepOpenUrl();
-            instance.setUrl(url);
+            instance.setUrl(WireJson.required(url, "url"));
             return instance;
         }
     }

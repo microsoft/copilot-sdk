@@ -118,12 +118,10 @@ public record TeamPluginMarketplace(
              * @since 2.0.0
              */
             public TeamPluginMarketplaceSource build() {
-                if (source == null) throw new IllegalStateException("Missing required property: source");
-                if (repo == null) throw new IllegalStateException("Missing required property: repo");
                 java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
                 if ($presence2 && ref == null) $explicitNulls.add("ref");
                 if ($presence3 && path == null) $explicitNulls.add("path");
-                return new TeamPluginMarketplaceSource(source, repo, ref, path, $explicitNulls);
+                return new TeamPluginMarketplaceSource(WireJson.required(source, "source"), WireJson.required(repo, "repo"), ref, path, $explicitNulls);
             }
         }
 
@@ -186,8 +184,7 @@ public record TeamPluginMarketplace(
          * @since 2.0.0
          */
         public TeamPluginMarketplace build() {
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            return new TeamPluginMarketplace(source);
+            return new TeamPluginMarketplace(WireJson.required(source, "source"));
         }
     }
 }

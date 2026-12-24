@@ -148,13 +148,10 @@ public record AzureMlRegistrationParams(
          * @since 2.0.0
          */
         public AzureMlRegistrationParams build() {
-            if (registry == null) throw new IllegalStateException("Missing required property: registry");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (leaseId == null) throw new IllegalStateException("Missing required property: leaseId");
-            if (operation == null) throw new IllegalStateException("Missing required property: operation");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence5 && before == null) $explicitNulls.add("before");
-            return new AzureMlRegistrationParams(registry, name, leaseId, operation, entries, before, $explicitNulls);
+            return new AzureMlRegistrationParams(WireJson.required(registry, "registry"), WireJson.required(name, "name"), WireJson.required(leaseId, "leaseId"),
+                    WireJson.required(operation, "operation"), entries, before, $explicitNulls);
         }
     }
 

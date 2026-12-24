@@ -252,11 +252,10 @@ authentication takes precedence. */
          * @since 2.0.0
          */
         public NamedProviderConfig build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (baseUrl == null) throw new IllegalStateException("Missing required property: baseUrl");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence5 && localModel == null) $explicitNulls.add("localModel");
-            return new NamedProviderConfig(name, type, wireApi, transport, baseUrl, localModel, apiKey, apiKeyCommand, bearerToken, azure, headers, modelProvider, hasBearerTokenProvider, allowRequestRewrites, $explicitNulls);
+            return new NamedProviderConfig(WireJson.required(name, "name"), type, wireApi, transport, WireJson.required(baseUrl, "baseUrl"), localModel, apiKey, apiKeyCommand, bearerToken, azure,
+                    headers, modelProvider, hasBearerTokenProvider, allowRequestRewrites, $explicitNulls);
         }
     }
 

@@ -106,9 +106,8 @@ public final class LocalModelStatusDownloading extends LocalModelStatus {
          * @since 2.0.0
          */
         public LocalModelStatusDownloading build() {
-            if (receivedBytes == null) throw new IllegalStateException("Missing required property: receivedBytes");
             LocalModelStatusDownloading instance = new LocalModelStatusDownloading();
-            instance.setReceivedBytes(receivedBytes);
+            instance.setReceivedBytes(WireJson.required(receivedBytes, "receivedBytes"));
             instance.setTotalBytes(totalBytes);
             instance.setStage(stage);
             return instance;

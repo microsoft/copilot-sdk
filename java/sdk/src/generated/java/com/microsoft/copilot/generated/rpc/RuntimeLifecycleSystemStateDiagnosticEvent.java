@@ -77,11 +77,9 @@ final class RuntimeLifecycleSystemStateDiagnosticEvent extends LifecycleDiagnost
          * @since 2.0.0
          */
         public RuntimeLifecycleSystemStateDiagnosticEvent build() {
-            if (timestamp == null) throw new IllegalStateException("Missing required property: timestamp");
-            if (data == null) throw new IllegalStateException("Missing required property: data");
             RuntimeLifecycleSystemStateDiagnosticEvent instance = new RuntimeLifecycleSystemStateDiagnosticEvent();
-            instance.setTimestamp(timestamp);
-            instance.setData(data);
+            instance.setTimestamp(WireJson.required(timestamp, "timestamp"));
+            instance.setData(WireJson.required(data, "data"));
             return instance;
         }
     }

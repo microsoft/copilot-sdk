@@ -133,13 +133,10 @@ record RepoSettingsEditParams(
          * @since 2.0.0
          */
         public RepoSettingsEditParams build() {
-            if (repoRoot == null) throw new IllegalStateException("Missing required property: repoRoot");
-            if (scope == null) throw new IllegalStateException("Missing required property: scope");
-            if (key == null) throw new IllegalStateException("Missing required property: key");
-            if (operation == null) throw new IllegalStateException("Missing required property: operation");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence4 && value == null) $explicitNulls.add("value");
-            return new RepoSettingsEditParams(repoRoot, scope, key, operation, value, $explicitNulls);
+            return new RepoSettingsEditParams(WireJson.required(repoRoot, "repoRoot"), WireJson.required(scope, "scope"), WireJson.required(key, "key"), WireJson.required(operation, "operation"),
+                    value, $explicitNulls);
         }
     }
 

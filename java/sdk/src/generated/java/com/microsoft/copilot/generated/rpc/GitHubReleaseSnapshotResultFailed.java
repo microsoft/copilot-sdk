@@ -115,13 +115,10 @@ final class GitHubReleaseSnapshotResultFailed extends GitHubReleaseSnapshotResul
          * @since 2.0.0
          */
         public GitHubReleaseSnapshotResultFailed build() {
-            if (updateChannel == null) throw new IllegalStateException("Missing required property: updateChannel");
-            if (lookupDurationMs == null) throw new IllegalStateException("Missing required property: lookupDurationMs");
-            if (error == null) throw new IllegalStateException("Missing required property: error");
             GitHubReleaseSnapshotResultFailed instance = new GitHubReleaseSnapshotResultFailed();
-            instance.setUpdateChannel(updateChannel);
-            instance.setLookupDurationMs(lookupDurationMs);
-            instance.setError(error);
+            instance.setUpdateChannel(WireJson.required(updateChannel, "updateChannel"));
+            instance.setLookupDurationMs(WireJson.required(lookupDurationMs, "lookupDurationMs"));
+            instance.setError(WireJson.required(error, "error"));
             return instance;
         }
     }

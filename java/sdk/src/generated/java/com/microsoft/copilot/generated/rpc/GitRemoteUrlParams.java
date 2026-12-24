@@ -84,10 +84,9 @@ record GitRemoteUrlParams(
          * @since 2.0.0
          */
         public GitRemoteUrlParams build() {
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && remote == null) $explicitNulls.add("remote");
-            return new GitRemoteUrlParams(cwd, remote, $explicitNulls);
+            return new GitRemoteUrlParams(WireJson.required(cwd, "cwd"), remote, $explicitNulls);
         }
     }
 

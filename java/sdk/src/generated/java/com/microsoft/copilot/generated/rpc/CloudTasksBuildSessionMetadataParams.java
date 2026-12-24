@@ -102,8 +102,7 @@ record CloudTasksBuildSessionMetadataParams(
          * @since 2.0.0
          */
         public CloudTasksBuildSessionMetadataParams build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: task");
-            return new CloudTasksBuildSessionMetadataParams(task, owner, repository);
+            return new CloudTasksBuildSessionMetadataParams(WireJson.required(task, "task", $presence0), owner, repository);
         }
     }
 }

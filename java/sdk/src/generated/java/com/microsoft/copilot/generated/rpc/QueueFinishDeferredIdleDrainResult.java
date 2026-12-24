@@ -85,9 +85,7 @@ record QueueFinishDeferredIdleDrainResult(
          * @since 2.0.0
          */
         public QueueFinishDeferredIdleDrainResult build() {
-            if (action == null) throw new IllegalStateException("Missing required property: action");
-            if (aborted == null) throw new IllegalStateException("Missing required property: aborted");
-            return new QueueFinishDeferredIdleDrainResult(action, aborted);
+            return new QueueFinishDeferredIdleDrainResult(WireJson.required(action, "action"), WireJson.required(aborted, "aborted"));
         }
     }
 }

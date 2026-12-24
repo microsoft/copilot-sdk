@@ -446,18 +446,11 @@ public record TaskAnalyticsTrajectoryClassification(
          * @since 2.0.0
          */
         public TaskAnalyticsTrajectoryClassification build() {
-            if (classifier == null) throw new IllegalStateException("Missing required property: classifier");
-            if (classifierVersion == null) throw new IllegalStateException("Missing required property: classifierVersion");
-            if (scope == null) throw new IllegalStateException("Missing required property: scope");
-            if (unitId == null) throw new IllegalStateException("Missing required property: unitId");
-            if (ordinal == null) throw new IllegalStateException("Missing required property: ordinal");
-            if (closeReason == null) throw new IllegalStateException("Missing required property: closeReason");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (labels == null) throw new IllegalStateException("Missing required property: labels");
-            if (metrics == null) throw new IllegalStateException("Missing required property: metrics");
-            if (textTruncated == null) throw new IllegalStateException("Missing required property: textTruncated");
-            if (unresolvedBoundaries == null) throw new IllegalStateException("Missing required property: unresolvedBoundaries");
-            return new TaskAnalyticsTrajectoryClassification(classifier, classifierVersion, taxonomyVersion, scope, unitId, ordinal, anchorEventId, closeReason, status, labels, metrics, textTruncated, unresolvedBoundaries, firstMemberOrdinal, lastMemberOrdinal, model, interactionId, modelSelectionReason, reasoningEffort, inputTokens, outputTokens, cachedInputTokens, errorKind, httpStatus, retryable, retryAfterSeconds);
+            return new TaskAnalyticsTrajectoryClassification(WireJson.required(classifier, "classifier"), WireJson.required(classifierVersion, "classifierVersion"), taxonomyVersion,
+                    WireJson.required(scope, "scope"), WireJson.required(unitId, "unitId"), WireJson.required(ordinal, "ordinal"), anchorEventId, WireJson.required(closeReason, "closeReason"),
+                    WireJson.required(status, "status"), WireJson.required(labels, "labels"), WireJson.required(metrics, "metrics"), WireJson.required(textTruncated, "textTruncated"),
+                    WireJson.required(unresolvedBoundaries, "unresolvedBoundaries"), firstMemberOrdinal, lastMemberOrdinal, model, interactionId, modelSelectionReason, reasoningEffort, inputTokens,
+                    outputTokens, cachedInputTokens, errorKind, httpStatus, retryable, retryAfterSeconds);
         }
     }
 }

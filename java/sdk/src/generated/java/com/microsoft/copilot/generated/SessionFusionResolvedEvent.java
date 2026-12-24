@@ -517,17 +517,11 @@ public final class SessionFusionResolvedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionFusionResolvedEventData build() {
-                if (fusionId == null) throw new IllegalStateException("Missing required property: fusionId");
-                if (turnId == null) throw new IllegalStateException("Missing required property: turnId");
-                if (contractVersion == null) throw new IllegalStateException("Missing required property: contractVersion");
-                if (syntheticModel == null) throw new IllegalStateException("Missing required property: syntheticModel");
-                if (policy == null) throw new IllegalStateException("Missing required property: policy");
-                if (pattern == null) throw new IllegalStateException("Missing required property: pattern");
-                if (primaryModel == null) throw new IllegalStateException("Missing required property: primaryModel");
-                if (!$presence19) throw new IllegalStateException("Missing required property: secondaryModel");
-                if (fallbackModel == null) throw new IllegalStateException("Missing required property: fallbackModel");
-                if (followUpModel == null) throw new IllegalStateException("Missing required property: followUpModel");
-                return new SessionFusionResolvedEventData(fusionId, turnId, contractVersion, syntheticModel, policy, routeSource, planVersion, policyVersion, modelUniverseVersion, ruleId, selectedRuleId, ruleIndex, ruleName, scores, pattern, hint, phasePlan, primaryModel, primaryReasoningEffort, secondaryModel, judgeModel, repairModel, critics, fallbackModel, followUpModel, followUp, routingLatencyMs, escalation, routerArm);
+                return new SessionFusionResolvedEventData(WireJson.required(fusionId, "fusionId"), WireJson.required(turnId, "turnId"), WireJson.required(contractVersion, "contractVersion"),
+                        WireJson.required(syntheticModel, "syntheticModel"), WireJson.required(policy, "policy"), routeSource, planVersion, policyVersion, modelUniverseVersion, ruleId,
+                        selectedRuleId, ruleIndex, ruleName, scores, WireJson.required(pattern, "pattern"), hint, phasePlan, WireJson.required(primaryModel, "primaryModel"), primaryReasoningEffort,
+                        WireJson.required(secondaryModel, "secondaryModel", $presence19), judgeModel, repairModel, critics, WireJson.required(fallbackModel, "fallbackModel"),
+                        WireJson.required(followUpModel, "followUpModel"), followUp, routingLatencyMs, escalation, routerArm);
             }
         }
     }

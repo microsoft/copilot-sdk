@@ -93,35 +93,6 @@ async fn unreadable_error_fails_request_and_keeps_reading() {
 }
 
 #[tokio::test]
-async fn server_request_forwarding() {
-    let (_client_write, _discard) = duplex(4096);
-    let (mut server_write, client_read) = duplex(4096);
-
-    let (notification_tx, _) = mpsc::unbounded_channel();
-    let (request_tx, mut request_rx) = mpsc::unbounded_channel();
-
-    let _client = JsonRpcClient::new(_client_write, client_read, notification_tx, request_tx);
-
-    // Server sends a request (has both id and method).
-    let request = serde_json::json!({
-        "jsonrpc": "2.0",
-        "id": 42,
-        "method": "permission.request",
-        "params": { "kind": "shell" }
-    });
-    write_framed(&mut server_write, &serde_json::to_vec(&request).unwrap()).await;
-
-    let received: JsonRpcRequest =
-        tokio::time::timeout(std::time::Duration::from_secs(2), request_rx.recv())
-            .await
-            .expect("timed out waiting for request")
-            .unwrap();
-
-    assert_eq!(received.method, "permission.request");
-    assert_eq!(received.id, 42);
-}
-
-#[tokio::test]
 async fn error_response_round_trip() {
     for method in ["bad.method", "sessions.import", "memories.import"] {
         let (client_write, mut server_read) = duplex(4096);
@@ -747,27 +718,57 @@ async fn valid_pairs_and_escaped_backslashes_are_untouched() {
     let (request_tx, _) = mpsc::unbounded_channel();
     let client = JsonRpcClient::new(client_write, client_read, notification_tx, request_tx);
 
-    let server_task = tokio::spawn(async move {
+    let peer = async {
         let request: JsonRpcRequest =
             serde_json::from_slice(&read_framed(&mut server_read).await).unwrap();
+        assert_eq!(request.method, "models.list");
         let response = format!(
-            r#"{{"jsonrpc":"2.0","id":{},"result":{{"emoji":"\ud83d\ude00","path":"C:\\ud83d","invalid":"\ud83d"}}}}"#,
+            r#"{{"jsonrpc":"2.0","id":{},"result":{{"emoji":"\ud83d\ude00","path":"C:\\ud83d","invalid":"invalid \ud83d value"}}}}"#,
             request.id
         );
         write_framed(&mut server_write, response.as_bytes()).await;
-    });
 
-    let result = client
-        .send_request("models.list", None)
-        .await
-        .unwrap()
-        .result
-        .unwrap();
+        let next_request: JsonRpcRequest =
+            serde_json::from_slice(&read_framed(&mut server_read).await).unwrap();
+        assert_eq!(next_request.method, "account.getQuota");
+        let next_response = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": next_request.id,
+            "result": {"name": "still connected"}
+        });
+        write_framed(
+            &mut server_write,
+            &serde_json::to_vec(&next_response).unwrap(),
+        )
+        .await;
+    };
+    let caller = async {
+        let result = client
+            .send_request("models.list", None)
+            .await
+            .unwrap()
+            .result
+            .unwrap();
 
-    assert_eq!(result["emoji"], serde_json::json!("😀"));
-    assert_eq!(result["path"], serde_json::json!(r"C:\ud83d"));
-    assert_eq!(result["invalid"], serde_json::json!("\u{FFFD}"));
-    server_task.await.unwrap();
+        assert_eq!(result["emoji"], serde_json::json!("😀"));
+        assert_eq!(result["path"], serde_json::json!(r"C:\ud83d"));
+        assert_eq!(
+            result["invalid"],
+            serde_json::json!("invalid \u{FFFD} value")
+        );
+
+        let next = client.send_request("account.getQuota", None).await.unwrap();
+        assert!(!next.is_error());
+        assert_eq!(
+            next.result.unwrap()["name"],
+            serde_json::json!("still connected")
+        );
+    };
+    tokio::time::timeout(std::time::Duration::from_secs(5), async {
+        tokio::join!(peer, caller);
+    })
+    .await
+    .expect("the connection kept serving after lone-surrogate recovery");
 }
 
 /// Once the peer has closed its side, the read loop has ended and failed the

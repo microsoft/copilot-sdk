@@ -66,8 +66,7 @@ record AccountWebReauthorizeBeginParams(
          * @since 2.0.0
          */
         public AccountWebReauthorizeBeginParams build() {
-            if (selectionId == null) throw new IllegalStateException("Missing required property: selectionId");
-            return new AccountWebReauthorizeBeginParams(selectionId);
+            return new AccountWebReauthorizeBeginParams(WireJson.required(selectionId, "selectionId"));
         }
     }
 }

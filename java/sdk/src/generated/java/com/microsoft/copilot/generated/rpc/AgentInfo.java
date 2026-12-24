@@ -307,11 +307,8 @@ public record AgentInfo(
          * @since 2.0.0
          */
         public AgentInfo build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (displayName == null) throw new IllegalStateException("Missing required property: displayName");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            return new AgentInfo(pluginId, name, displayName, description, path, id, source, userInvocable, disableModelInvocation, tools, model, models, modelPolicy, reasoningEffort, mcpServers, skills, prompt, hooks);
+            return new AgentInfo(pluginId, WireJson.required(name, "name"), WireJson.required(displayName, "displayName"), WireJson.required(description, "description"), path,
+                    WireJson.required(id, "id"), source, userInvocable, disableModelInvocation, tools, model, models, modelPolicy, reasoningEffort, mcpServers, skills, prompt, hooks);
         }
     }
 }

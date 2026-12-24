@@ -87,11 +87,9 @@ public final class CatalogPolicyRejectedError extends CatalogSearchResult {
          * @since 2.0.0
          */
         public CatalogPolicyRejectedError build() {
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             CatalogPolicyRejectedError instance = new CatalogPolicyRejectedError();
-            instance.setSource(source);
-            instance.setMessage(message);
+            instance.setSource(WireJson.required(source, "source"));
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

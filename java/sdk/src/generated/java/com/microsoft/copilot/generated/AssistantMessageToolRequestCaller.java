@@ -77,9 +77,7 @@ public record AssistantMessageToolRequestCaller(
          * @since 2.0.0
          */
         public AssistantMessageToolRequestCaller build() {
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            if (callerId == null) throw new IllegalStateException("Missing required property: callerId");
-            return new AssistantMessageToolRequestCaller(type, callerId);
+            return new AssistantMessageToolRequestCaller(WireJson.required(type, "type"), WireJson.required(callerId, "callerId"));
         }
     }
 }

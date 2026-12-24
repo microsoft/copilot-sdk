@@ -66,8 +66,7 @@ public record SessionMetadataSetWorkingDirectoryResult(
          * @since 2.0.0
          */
         public SessionMetadataSetWorkingDirectoryResult build() {
-            if (workingDirectory == null) throw new IllegalStateException("Missing required property: workingDirectory");
-            return new SessionMetadataSetWorkingDirectoryResult(workingDirectory);
+            return new SessionMetadataSetWorkingDirectoryResult(WireJson.required(workingDirectory, "workingDirectory"));
         }
     }
 }

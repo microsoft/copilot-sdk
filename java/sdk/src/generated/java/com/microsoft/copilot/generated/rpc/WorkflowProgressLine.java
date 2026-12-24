@@ -148,13 +148,8 @@ public record WorkflowProgressLine(
          * @since 2.0.0
          */
         public WorkflowProgressLine build() {
-            if (seq == null) throw new IllegalStateException("Missing required property: seq");
-            if (attempt == null) throw new IllegalStateException("Missing required property: attempt");
-            if (!$presence2) throw new IllegalStateException("Missing required property: phaseId");
-            if (recordedAt == null) throw new IllegalStateException("Missing required property: recordedAt");
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (text == null) throw new IllegalStateException("Missing required property: text");
-            return new WorkflowProgressLine(seq, attempt, phaseId, recordedAt, kind, text);
+            return new WorkflowProgressLine(WireJson.required(seq, "seq"), WireJson.required(attempt, "attempt"), WireJson.required(phaseId, "phaseId", $presence2),
+                    WireJson.required(recordedAt, "recordedAt"), WireJson.required(kind, "kind"), WireJson.required(text, "text"));
         }
     }
 }

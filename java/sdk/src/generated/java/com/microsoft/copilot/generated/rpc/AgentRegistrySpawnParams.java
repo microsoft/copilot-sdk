@@ -136,8 +136,7 @@ public record AgentRegistrySpawnParams(
          * @since 2.0.0
          */
         public AgentRegistrySpawnParams build() {
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
-            return new AgentRegistrySpawnParams(cwd, agentName, model, name, permissionMode, initialPrompt);
+            return new AgentRegistrySpawnParams(WireJson.required(cwd, "cwd"), agentName, model, name, permissionMode, initialPrompt);
         }
     }
 }

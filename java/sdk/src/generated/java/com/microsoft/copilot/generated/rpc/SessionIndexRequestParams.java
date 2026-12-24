@@ -84,8 +84,7 @@ public record SessionIndexRequestParams(
          * @since 2.0.0
          */
         public SessionIndexRequestParams build() {
-            if (index == null) throw new IllegalStateException("Missing required property: index");
-            return new SessionIndexRequestParams(sessionId, index);
+            return new SessionIndexRequestParams(sessionId, WireJson.required(index, "index"));
         }
     }
 }

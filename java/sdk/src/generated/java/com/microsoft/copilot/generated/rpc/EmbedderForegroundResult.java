@@ -89,10 +89,9 @@ record EmbedderForegroundResult(
          * @since 2.0.0
          */
         public EmbedderForegroundResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && error == null) $explicitNulls.add("error");
-            return new EmbedderForegroundResult(success, error, $explicitNulls);
+            return new EmbedderForegroundResult(WireJson.required(success, "success"), error, $explicitNulls);
         }
     }
 

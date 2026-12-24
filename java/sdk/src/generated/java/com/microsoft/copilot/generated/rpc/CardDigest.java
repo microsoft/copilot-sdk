@@ -77,9 +77,7 @@ public record CardDigest(
          * @since 2.0.0
          */
         public CardDigest build() {
-            if (algorithm == null) throw new IllegalStateException("Missing required property: algorithm");
-            if (value == null) throw new IllegalStateException("Missing required property: value");
-            return new CardDigest(algorithm, value);
+            return new CardDigest(WireJson.required(algorithm, "algorithm"), WireJson.required(value, "value"));
         }
     }
 }

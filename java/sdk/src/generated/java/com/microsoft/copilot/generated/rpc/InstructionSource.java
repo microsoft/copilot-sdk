@@ -204,13 +204,8 @@ public record InstructionSource(
          * @since 2.0.0
          */
         public InstructionSource build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (label == null) throw new IllegalStateException("Missing required property: label");
-            if (sourcePath == null) throw new IllegalStateException("Missing required property: sourcePath");
-            if (content == null) throw new IllegalStateException("Missing required property: content");
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            if (location == null) throw new IllegalStateException("Missing required property: location");
-            return new InstructionSource(pluginId, id, label, sourcePath, content, type, location, applyTo, description, defaultDisabled, projectPath);
+            return new InstructionSource(pluginId, WireJson.required(id, "id"), WireJson.required(label, "label"), WireJson.required(sourcePath, "sourcePath"), WireJson.required(content, "content"),
+                    WireJson.required(type, "type"), WireJson.required(location, "location"), applyTo, description, defaultDisabled, projectPath);
         }
     }
 }

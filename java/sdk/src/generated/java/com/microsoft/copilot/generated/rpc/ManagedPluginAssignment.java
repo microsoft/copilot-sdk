@@ -77,8 +77,7 @@ public record ManagedPluginAssignment(
          * @since 2.0.0
          */
         public ManagedPluginAssignment build() {
-            if (state == null) throw new IllegalStateException("Missing required property: state");
-            return new ManagedPluginAssignment(state, reason);
+            return new ManagedPluginAssignment(WireJson.required(state, "state"), reason);
         }
     }
 }

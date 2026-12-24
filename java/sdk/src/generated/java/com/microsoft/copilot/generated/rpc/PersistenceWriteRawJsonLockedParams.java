@@ -98,11 +98,9 @@ record PersistenceWriteRawJsonLockedParams(
          * @since 2.0.0
          */
         public PersistenceWriteRawJsonLockedParams build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (dataJson == null) throw new IllegalStateException("Missing required property: dataJson");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && fileHeader == null) $explicitNulls.add("fileHeader");
-            return new PersistenceWriteRawJsonLockedParams(path, dataJson, fileHeader, $explicitNulls);
+            return new PersistenceWriteRawJsonLockedParams(WireJson.required(path, "path"), WireJson.required(dataJson, "dataJson"), fileHeader, $explicitNulls);
         }
     }
 

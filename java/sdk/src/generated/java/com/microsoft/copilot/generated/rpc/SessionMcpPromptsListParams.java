@@ -99,8 +99,7 @@ public record SessionMcpPromptsListParams(
          * @since 2.0.0
          */
         public SessionMcpPromptsListParams build() {
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-            return new SessionMcpPromptsListParams(sessionId, serverName, cursor);
+            return new SessionMcpPromptsListParams(sessionId, WireJson.required(serverName, "serverName"), cursor);
         }
     }
 }

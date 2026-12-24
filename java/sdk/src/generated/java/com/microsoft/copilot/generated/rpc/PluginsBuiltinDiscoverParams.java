@@ -66,8 +66,7 @@ record PluginsBuiltinDiscoverParams(
          * @since 2.0.0
          */
         public PluginsBuiltinDiscoverParams build() {
-            if (baseDirectory == null) throw new IllegalStateException("Missing required property: baseDirectory");
-            return new PluginsBuiltinDiscoverParams(baseDirectory);
+            return new PluginsBuiltinDiscoverParams(WireJson.required(baseDirectory, "baseDirectory"));
         }
     }
 }

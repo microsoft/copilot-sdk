@@ -119,8 +119,7 @@ public record ImageToolModelPricing(
          * @since 2.0.0
          */
         public ImageToolModelPricing build() {
-            if (batchSize == null) throw new IllegalStateException("Missing required property: batchSize");
-            return new ImageToolModelPricing(batchSize, textInputPrice, textOutputPrice, imageInputPrice, imageOutputPrice);
+            return new ImageToolModelPricing(WireJson.required(batchSize, "batchSize"), textInputPrice, textOutputPrice, imageInputPrice, imageOutputPrice);
         }
     }
 }

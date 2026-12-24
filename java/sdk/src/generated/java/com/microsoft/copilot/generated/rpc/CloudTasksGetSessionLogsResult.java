@@ -191,9 +191,8 @@ record CloudTasksGetSessionLogsResult(
          * @since 2.0.0
          */
         public CloudTasksGetSessionLogsResult build() {
-            if (resolved == null) throw new IllegalStateException("Missing required property: resolved");
-            if (ok == null) throw new IllegalStateException("Missing required property: ok");
-            return new CloudTasksGetSessionLogsResult(resolved, ok, logsJson, debugMessages, errorString, statusCode, errorMessage, errorKind, errorPayloadJson);
+            return new CloudTasksGetSessionLogsResult(WireJson.required(resolved, "resolved"), WireJson.required(ok, "ok"), logsJson, debugMessages, errorString, statusCode, errorMessage, errorKind,
+                    errorPayloadJson);
         }
     }
 }

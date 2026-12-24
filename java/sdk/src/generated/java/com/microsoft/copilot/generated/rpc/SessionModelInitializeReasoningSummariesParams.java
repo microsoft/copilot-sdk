@@ -99,8 +99,7 @@ record SessionModelInitializeReasoningSummariesParams(
          * @since 2.0.0
          */
         public SessionModelInitializeReasoningSummariesParams build() {
-            if (settingsContext == null) throw new IllegalStateException("Missing required property: settingsContext");
-            return new SessionModelInitializeReasoningSummariesParams(sessionId, persistedShowReasoning, settingsContext);
+            return new SessionModelInitializeReasoningSummariesParams(sessionId, persistedShowReasoning, WireJson.required(settingsContext, "settingsContext"));
         }
     }
 }

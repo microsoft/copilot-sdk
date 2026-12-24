@@ -115,11 +115,7 @@ record AuthLoginAccount(
          * @since 2.0.0
          */
         public AuthLoginAccount build() {
-            if (accountId == null) throw new IllegalStateException("Missing required property: accountId");
-            if (host == null) throw new IllegalStateException("Missing required property: host");
-            if (login == null) throw new IllegalStateException("Missing required property: login");
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            return new AuthLoginAccount(accountId, host, login, kind);
+            return new AuthLoginAccount(WireJson.required(accountId, "accountId"), WireJson.required(host, "host"), WireJson.required(login, "login"), WireJson.required(kind, "kind"));
         }
     }
 }

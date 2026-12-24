@@ -500,14 +500,14 @@ alias(
 )
 
 alias(
-    name = "uuid-1.29.3",
-    actual = "@sdk_vendor__uuid-1.29.3//:uuid",
+    name = "uuid-1.30.0",
+    actual = "@sdk_vendor__uuid-1.30.0//:uuid",
     tags = ["manual"],
 )
 
 alias(
     name = "uuid",
-    actual = "@sdk_vendor__uuid-1.29.3//:uuid",
+    actual = "@sdk_vendor__uuid-1.30.0//:uuid",
     tags = ["manual"],
 )
 
@@ -524,13 +524,13 @@ alias(
 )
 
 alias(
-    name = "zip-9.10.0",
-    actual = "@sdk_vendor__zip-9.10.0//:zip",
+    name = "zip-9.10.1",
+    actual = "@sdk_vendor__zip-9.10.1//:zip",
     tags = ["manual"],
 )
 
 alias(
     name = "zip",
-    actual = "@sdk_vendor__zip-9.10.0//:zip",
+    actual = "@sdk_vendor__zip-9.10.1//:zip",
     tags = ["manual"],
 )

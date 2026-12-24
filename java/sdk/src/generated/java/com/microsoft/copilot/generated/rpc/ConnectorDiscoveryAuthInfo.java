@@ -100,10 +100,7 @@ public record ConnectorDiscoveryAuthInfo(
          * @since 2.0.0
          */
         public ConnectorDiscoveryAuthInfo build() {
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            if (host == null) throw new IllegalStateException("Missing required property: host");
-            if (login == null) throw new IllegalStateException("Missing required property: login");
-            return new ConnectorDiscoveryAuthInfo(type, host, login);
+            return new ConnectorDiscoveryAuthInfo(WireJson.required(type, "type"), WireJson.required(host, "host"), WireJson.required(login, "login"));
         }
     }
 }

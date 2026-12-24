@@ -84,8 +84,7 @@ public record SessionManagementMessageResult(
          * @since 2.0.0
          */
         public SessionManagementMessageResult build() {
-            if (accepted == null) throw new IllegalStateException("Missing required property: accepted");
-            return new SessionManagementMessageResult(accepted, targetSessionName);
+            return new SessionManagementMessageResult(WireJson.required(accepted, "accepted"), targetSessionName);
         }
     }
 }

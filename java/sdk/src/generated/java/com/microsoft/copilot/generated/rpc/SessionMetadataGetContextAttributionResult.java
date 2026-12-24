@@ -187,14 +187,9 @@ public record SessionMetadataGetContextAttributionResult(
                  * @since 2.0.0
                  */
                 public SessionMetadataGetContextAttributionResultContextAttributionCategories build() {
-                    if (systemPrompt == null) throw new IllegalStateException("Missing required property: systemPrompt");
-                    if (customInstructions == null) throw new IllegalStateException("Missing required property: customInstructions");
-                    if (systemTools == null) throw new IllegalStateException("Missing required property: systemTools");
-                    if (mcpTools == null) throw new IllegalStateException("Missing required property: mcpTools");
-                    if (messages == null) throw new IllegalStateException("Missing required property: messages");
-                    if (freeSpace == null) throw new IllegalStateException("Missing required property: freeSpace");
-                    if (buffer == null) throw new IllegalStateException("Missing required property: buffer");
-                    return new SessionMetadataGetContextAttributionResultContextAttributionCategories(systemPrompt, customInstructions, systemTools, mcpTools, messages, freeSpace, buffer);
+                    return new SessionMetadataGetContextAttributionResultContextAttributionCategories(WireJson.required(systemPrompt, "systemPrompt"),
+                            WireJson.required(customInstructions, "customInstructions"), WireJson.required(systemTools, "systemTools"), WireJson.required(mcpTools, "mcpTools"),
+                            WireJson.required(messages, "messages"), WireJson.required(freeSpace, "freeSpace"), WireJson.required(buffer, "buffer"));
                 }
             }
         }
@@ -315,11 +310,8 @@ public record SessionMetadataGetContextAttributionResult(
                  * @since 2.0.0
                  */
                 public SessionMetadataGetContextAttributionResultContextAttributionEntriesItem build() {
-                    if (kind == null) throw new IllegalStateException("Missing required property: kind");
-                    if (id == null) throw new IllegalStateException("Missing required property: id");
-                    if (label == null) throw new IllegalStateException("Missing required property: label");
-                    if (tokens == null) throw new IllegalStateException("Missing required property: tokens");
-                    return new SessionMetadataGetContextAttributionResultContextAttributionEntriesItem(kind, id, label, tokens, parentId, attributes);
+                    return new SessionMetadataGetContextAttributionResultContextAttributionEntriesItem(WireJson.required(kind, "kind"), WireJson.required(id, "id"), WireJson.required(label, "label"),
+                            WireJson.required(tokens, "tokens"), parentId, attributes);
                 }
             }
         }
@@ -371,8 +363,7 @@ public record SessionMetadataGetContextAttributionResult(
                  * @since 2.0.0
                  */
                 public SessionMetadataGetContextAttributionResultContextAttributionCompactions build() {
-                    if (count == null) throw new IllegalStateException("Missing required property: count");
-                    return new SessionMetadataGetContextAttributionResultContextAttributionCompactions(count);
+                    return new SessionMetadataGetContextAttributionResultContextAttributionCompactions(WireJson.required(count, "count"));
                 }
             }
         }
@@ -524,17 +515,10 @@ public record SessionMetadataGetContextAttributionResult(
              * @since 2.0.0
              */
             public SessionMetadataGetContextAttributionResultContextAttribution build() {
-                if (totalTokens == null) throw new IllegalStateException("Missing required property: totalTokens");
-                if (modelId == null) throw new IllegalStateException("Missing required property: modelId");
-                if (modelSource == null) throw new IllegalStateException("Missing required property: modelSource");
-                if (promptTokenLimit == null) throw new IllegalStateException("Missing required property: promptTokenLimit");
-                if (limit == null) throw new IllegalStateException("Missing required property: limit");
-                if (bufferTokens == null) throw new IllegalStateException("Missing required property: bufferTokens");
-                if (compactionThreshold == null) throw new IllegalStateException("Missing required property: compactionThreshold");
-                if (categories == null) throw new IllegalStateException("Missing required property: categories");
-                if (entries == null) throw new IllegalStateException("Missing required property: entries");
-                if (compactions == null) throw new IllegalStateException("Missing required property: compactions");
-                return new SessionMetadataGetContextAttributionResultContextAttribution(totalTokens, modelId, modelSource, promptTokenLimit, limit, bufferTokens, compactionThreshold, categories, entries, compactions);
+                return new SessionMetadataGetContextAttributionResultContextAttribution(WireJson.required(totalTokens, "totalTokens"), WireJson.required(modelId, "modelId"),
+                        WireJson.required(modelSource, "modelSource"), WireJson.required(promptTokenLimit, "promptTokenLimit"), WireJson.required(limit, "limit"),
+                        WireJson.required(bufferTokens, "bufferTokens"), WireJson.required(compactionThreshold, "compactionThreshold"), WireJson.required(categories, "categories"),
+                        WireJson.required(entries, "entries"), WireJson.required(compactions, "compactions"));
             }
         }
     }
@@ -580,8 +564,7 @@ public record SessionMetadataGetContextAttributionResult(
          * @since 2.0.0
          */
         public SessionMetadataGetContextAttributionResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: contextAttribution");
-            return new SessionMetadataGetContextAttributionResult(contextAttribution);
+            return new SessionMetadataGetContextAttributionResult(WireJson.required(contextAttribution, "contextAttribution", $presence0));
         }
     }
 }

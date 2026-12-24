@@ -75,9 +75,8 @@ public final class AssistedApprovalAssessmentExcluded extends AssistedApprovalAs
          * @since 2.0.0
          */
         public AssistedApprovalAssessmentExcluded build() {
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
             AssistedApprovalAssessmentExcluded instance = new AssistedApprovalAssessmentExcluded();
-            instance.setReason(reason);
+            instance.setReason(WireJson.required(reason, "reason"));
             return instance;
         }
     }

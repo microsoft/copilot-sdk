@@ -106,11 +106,8 @@ public record UsageMetricsCodeChanges(
          * @since 2.0.0
          */
         public UsageMetricsCodeChanges build() {
-            if (linesAdded == null) throw new IllegalStateException("Missing required property: linesAdded");
-            if (linesRemoved == null) throw new IllegalStateException("Missing required property: linesRemoved");
-            if (filesModifiedCount == null) throw new IllegalStateException("Missing required property: filesModifiedCount");
-            if (filesModified == null) throw new IllegalStateException("Missing required property: filesModified");
-            return new UsageMetricsCodeChanges(linesAdded, linesRemoved, filesModifiedCount, filesModified);
+            return new UsageMetricsCodeChanges(WireJson.required(linesAdded, "linesAdded"), WireJson.required(linesRemoved, "linesRemoved"),
+                    WireJson.required(filesModifiedCount, "filesModifiedCount"), WireJson.required(filesModified, "filesModified"));
         }
     }
 }

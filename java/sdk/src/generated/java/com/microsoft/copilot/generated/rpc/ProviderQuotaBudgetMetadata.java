@@ -203,14 +203,9 @@ record ProviderQuotaBudgetMetadata(
          * @since 2.0.0
          */
         public ProviderQuotaBudgetMetadata build() {
-            if (unlimited == null) throw new IllegalStateException("Missing required property: unlimited");
-            if (entitlement == null) throw new IllegalStateException("Missing required property: entitlement");
-            if (consumed == null) throw new IllegalStateException("Missing required property: consumed");
-            if (remainingPercentage == null) throw new IllegalStateException("Missing required property: remainingPercentage");
-            if (usageAllowedWhenExhausted == null) throw new IllegalStateException("Missing required property: usageAllowedWhenExhausted");
-            if (overage == null) throw new IllegalStateException("Missing required property: overage");
-            if (overageAllowedWhenExhausted == null) throw new IllegalStateException("Missing required property: overageAllowedWhenExhausted");
-            return new ProviderQuotaBudgetMetadata(unlimited, entitlement, consumed, remainingPercentage, usageAllowedWhenExhausted, overage, overageAllowedWhenExhausted, resetAtEpochMs, resetEstimated, tokenBasedBilling, overageLimit);
+            return new ProviderQuotaBudgetMetadata(WireJson.required(unlimited, "unlimited"), WireJson.required(entitlement, "entitlement"), WireJson.required(consumed, "consumed"),
+                    WireJson.required(remainingPercentage, "remainingPercentage"), WireJson.required(usageAllowedWhenExhausted, "usageAllowedWhenExhausted"), WireJson.required(overage, "overage"),
+                    WireJson.required(overageAllowedWhenExhausted, "overageAllowedWhenExhausted"), resetAtEpochMs, resetEstimated, tokenBasedBilling, overageLimit);
         }
     }
 }

@@ -115,10 +115,7 @@ public record RepositoryTarget(
          * @since 2.0.0
          */
         public RepositoryTarget build() {
-            if (provider == null) throw new IllegalStateException("Missing required property: provider");
-            if (host == null) throw new IllegalStateException("Missing required property: host");
-            if (fullName == null) throw new IllegalStateException("Missing required property: fullName");
-            return new RepositoryTarget(provider, host, fullName, url);
+            return new RepositoryTarget(WireJson.required(provider, "provider"), WireJson.required(host, "host"), WireJson.required(fullName, "fullName"), url);
         }
     }
 }

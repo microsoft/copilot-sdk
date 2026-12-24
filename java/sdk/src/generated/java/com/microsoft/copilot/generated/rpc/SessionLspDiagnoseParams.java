@@ -84,8 +84,7 @@ public record SessionLspDiagnoseParams(
          * @since 2.0.0
          */
         public SessionLspDiagnoseParams build() {
-            if (serverId == null) throw new IllegalStateException("Missing required property: serverId");
-            return new SessionLspDiagnoseParams(sessionId, serverId);
+            return new SessionLspDiagnoseParams(sessionId, WireJson.required(serverId, "serverId"));
         }
     }
 }

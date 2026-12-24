@@ -100,9 +100,7 @@ record RuntimeHostExpAudience(
          * @since 2.0.0
          */
         public RuntimeHostExpAudience build() {
-            if (isExperimental == null) throw new IllegalStateException("Missing required property: isExperimental");
-            if (streamerMode == null) throw new IllegalStateException("Missing required property: streamerMode");
-            return new RuntimeHostExpAudience(isExperimental, streamerMode, firstLaunchAtMillis);
+            return new RuntimeHostExpAudience(WireJson.required(isExperimental, "isExperimental"), WireJson.required(streamerMode, "streamerMode"), firstLaunchAtMillis);
         }
     }
 }

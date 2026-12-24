@@ -66,8 +66,7 @@ public record SessionsSetRemoteControlSteeringResult(
          * @since 2.0.0
          */
         public SessionsSetRemoteControlSteeringResult build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new SessionsSetRemoteControlSteeringResult(status);
+            return new SessionsSetRemoteControlSteeringResult(WireJson.required(status, "status"));
         }
     }
 }

@@ -80,9 +80,7 @@ public record SkillsConfigSetSkillDisabledParams(
          * @since 2.0.0
          */
         public SkillsConfigSetSkillDisabledParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (disabled == null) throw new IllegalStateException("Missing required property: disabled");
-            return new SkillsConfigSetSkillDisabledParams(name, disabled);
+            return new SkillsConfigSetSkillDisabledParams(WireJson.required(name, "name"), WireJson.required(disabled, "disabled"));
         }
     }
 }

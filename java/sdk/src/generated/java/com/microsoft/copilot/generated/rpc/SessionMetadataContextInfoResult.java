@@ -229,17 +229,10 @@ public record SessionMetadataContextInfoResult(
              * @since 2.0.0
              */
             public SessionMetadataContextInfoResultContextInfo build() {
-                if (modelName == null) throw new IllegalStateException("Missing required property: modelName");
-                if (systemTokens == null) throw new IllegalStateException("Missing required property: systemTokens");
-                if (conversationTokens == null) throw new IllegalStateException("Missing required property: conversationTokens");
-                if (toolDefinitionsTokens == null) throw new IllegalStateException("Missing required property: toolDefinitionsTokens");
-                if (mcpToolsTokens == null) throw new IllegalStateException("Missing required property: mcpToolsTokens");
-                if (totalTokens == null) throw new IllegalStateException("Missing required property: totalTokens");
-                if (promptTokenLimit == null) throw new IllegalStateException("Missing required property: promptTokenLimit");
-                if (compactionThreshold == null) throw new IllegalStateException("Missing required property: compactionThreshold");
-                if (limit == null) throw new IllegalStateException("Missing required property: limit");
-                if (bufferTokens == null) throw new IllegalStateException("Missing required property: bufferTokens");
-                return new SessionMetadataContextInfoResultContextInfo(modelName, provider, displayModelName, systemTokens, conversationTokens, toolDefinitionsTokens, mcpToolsTokens, totalTokens, promptTokenLimit, compactionThreshold, limit, bufferTokens);
+                return new SessionMetadataContextInfoResultContextInfo(WireJson.required(modelName, "modelName"), provider, displayModelName, WireJson.required(systemTokens, "systemTokens"),
+                        WireJson.required(conversationTokens, "conversationTokens"), WireJson.required(toolDefinitionsTokens, "toolDefinitionsTokens"),
+                        WireJson.required(mcpToolsTokens, "mcpToolsTokens"), WireJson.required(totalTokens, "totalTokens"), WireJson.required(promptTokenLimit, "promptTokenLimit"),
+                        WireJson.required(compactionThreshold, "compactionThreshold"), WireJson.required(limit, "limit"), WireJson.required(bufferTokens, "bufferTokens"));
             }
         }
     }
@@ -285,8 +278,7 @@ public record SessionMetadataContextInfoResult(
          * @since 2.0.0
          */
         public SessionMetadataContextInfoResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: contextInfo");
-            return new SessionMetadataContextInfoResult(contextInfo);
+            return new SessionMetadataContextInfoResult(WireJson.required(contextInfo, "contextInfo", $presence0));
         }
     }
 }

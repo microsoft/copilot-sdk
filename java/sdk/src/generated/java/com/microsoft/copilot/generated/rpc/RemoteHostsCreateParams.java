@@ -114,12 +114,10 @@ record RemoteHostsCreateParams(
          * @since 2.0.0
          */
         public RemoteHostsCreateParams build() {
-            if (hostId == null) throw new IllegalStateException("Missing required property: hostId");
-            if (transport == null) throw new IllegalStateException("Missing required property: transport");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && clientId == null) $explicitNulls.add("clientId");
             if ($presence3 && diagnosticLogId == null) $explicitNulls.add("diagnosticLogId");
-            return new RemoteHostsCreateParams(hostId, transport, clientId, diagnosticLogId, $explicitNulls);
+            return new RemoteHostsCreateParams(WireJson.required(hostId, "hostId"), WireJson.required(transport, "transport"), clientId, diagnosticLogId, $explicitNulls);
         }
     }
 

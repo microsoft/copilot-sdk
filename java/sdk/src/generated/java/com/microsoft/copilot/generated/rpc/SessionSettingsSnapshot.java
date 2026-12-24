@@ -203,12 +203,8 @@ record SessionSettingsSnapshot(
          * @since 2.0.0
          */
         public SessionSettingsSnapshot build() {
-            if (repo == null) throw new IllegalStateException("Missing required property: repo");
-            if (model == null) throw new IllegalStateException("Missing required property: model");
-            if (validation == null) throw new IllegalStateException("Missing required property: validation");
-            if (job == null) throw new IllegalStateException("Missing required property: job");
-            if (onlineEvaluation == null) throw new IllegalStateException("Missing required property: onlineEvaluation");
-            return new SessionSettingsSnapshot(version, clientName, timeoutMs, startTimeMs, repo, model, validation, job, onlineEvaluation, copilotUrl, eventsLogIncludesSubagents);
+            return new SessionSettingsSnapshot(version, clientName, timeoutMs, startTimeMs, WireJson.required(repo, "repo"), WireJson.required(model, "model"),
+                    WireJson.required(validation, "validation"), WireJson.required(job, "job"), WireJson.required(onlineEvaluation, "onlineEvaluation"), copilotUrl, eventsLogIncludesSubagents);
         }
     }
 }

@@ -105,10 +105,7 @@ public final class SessionCustomAgentsUpdatedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionCustomAgentsUpdatedEventData build() {
-                if (agents == null) throw new IllegalStateException("Missing required property: agents");
-                if (warnings == null) throw new IllegalStateException("Missing required property: warnings");
-                if (errors == null) throw new IllegalStateException("Missing required property: errors");
-                return new SessionCustomAgentsUpdatedEventData(agents, warnings, errors);
+                return new SessionCustomAgentsUpdatedEventData(WireJson.required(agents, "agents"), WireJson.required(warnings, "warnings"), WireJson.required(errors, "errors"));
             }
         }
     }

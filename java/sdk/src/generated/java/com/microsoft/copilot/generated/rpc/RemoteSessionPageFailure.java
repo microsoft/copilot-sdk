@@ -123,11 +123,9 @@ record RemoteSessionPageFailure(
          * @since 2.0.0
          */
         public RemoteSessionPageFailure build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            if (timedOut == null) throw new IllegalStateException("Missing required property: timedOut");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && errorPayload == null) $explicitNulls.add("errorPayload");
-            return new RemoteSessionPageFailure(message, statusCode, errorKind, errorPayload, timedOut, $explicitNulls);
+            return new RemoteSessionPageFailure(WireJson.required(message, "message"), statusCode, errorKind, errorPayload, WireJson.required(timedOut, "timedOut"), $explicitNulls);
         }
     }
 

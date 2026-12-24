@@ -66,8 +66,7 @@ public record SessionNameSetAutoResult(
          * @since 2.0.0
          */
         public SessionNameSetAutoResult build() {
-            if (applied == null) throw new IllegalStateException("Missing required property: applied");
-            return new SessionNameSetAutoResult(applied);
+            return new SessionNameSetAutoResult(WireJson.required(applied, "applied"));
         }
     }
 }

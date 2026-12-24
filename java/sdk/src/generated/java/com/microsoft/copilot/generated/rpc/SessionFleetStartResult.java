@@ -66,8 +66,7 @@ public record SessionFleetStartResult(
          * @since 2.0.0
          */
         public SessionFleetStartResult build() {
-            if (started == null) throw new IllegalStateException("Missing required property: started");
-            return new SessionFleetStartResult(started);
+            return new SessionFleetStartResult(WireJson.required(started, "started"));
         }
     }
 }

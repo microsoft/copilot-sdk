@@ -77,9 +77,7 @@ public record SandboxSessionChoice(
          * @since 2.0.0
          */
         public SandboxSessionChoice build() {
-            if (incarnation == null) throw new IllegalStateException("Missing required property: incarnation");
-            if (revision == null) throw new IllegalStateException("Missing required property: revision");
-            return new SandboxSessionChoice(incarnation, revision);
+            return new SandboxSessionChoice(WireJson.required(incarnation, "incarnation"), WireJson.required(revision, "revision"));
         }
     }
 }

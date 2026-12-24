@@ -95,11 +95,9 @@ public final class EntraTokenAcquireResultToken extends EntraTokenAcquireResult 
          * @since 2.0.0
          */
         public EntraTokenAcquireResultToken build() {
-            if (accountId == null) throw new IllegalStateException("Missing required property: accountId");
-            if (accessToken == null) throw new IllegalStateException("Missing required property: accessToken");
             EntraTokenAcquireResultToken instance = new EntraTokenAcquireResultToken();
-            instance.setAccountId(accountId);
-            instance.setAccessToken(accessToken);
+            instance.setAccountId(WireJson.required(accountId, "accountId"));
+            instance.setAccessToken(WireJson.required(accessToken, "accessToken"));
             return instance;
         }
     }

@@ -84,8 +84,7 @@ record SessionConnectorsReconcileForStartupParams(
          * @since 2.0.0
          */
         public SessionConnectorsReconcileForStartupParams build() {
-            if (accountId == null) throw new IllegalStateException("Missing required property: accountId");
-            return new SessionConnectorsReconcileForStartupParams(sessionId, accountId);
+            return new SessionConnectorsReconcileForStartupParams(sessionId, WireJson.required(accountId, "accountId"));
         }
     }
 }

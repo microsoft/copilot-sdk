@@ -103,10 +103,9 @@ record SessionCanvasSourceCloseParams(
          * @since 2.0.0
          */
         public SessionCanvasSourceCloseParams build() {
-            if (instanceId == null) throw new IllegalStateException("Missing required property: instanceId");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && attachId == null) $explicitNulls.add("attachId");
-            return new SessionCanvasSourceCloseParams(sessionId, instanceId, attachId, $explicitNulls);
+            return new SessionCanvasSourceCloseParams(sessionId, WireJson.required(instanceId, "instanceId"), attachId, $explicitNulls);
         }
     }
 

@@ -119,12 +119,10 @@ record ExtensionsHostReconciliation(
          * @since 2.0.0
          */
         public ExtensionsHostReconciliation build() {
-            if (mode == null) throw new IllegalStateException("Missing required property: mode");
-            if (configurationRevision == null) throw new IllegalStateException("Missing required property: configurationRevision");
-            if (pending == null) throw new IllegalStateException("Missing required property: pending");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && runningCount == null) $explicitNulls.add("runningCount");
-            return new ExtensionsHostReconciliation(mode, configurationRevision, pending, runningCount, $explicitNulls);
+            return new ExtensionsHostReconciliation(WireJson.required(mode, "mode"), WireJson.required(configurationRevision, "configurationRevision"), WireJson.required(pending, "pending"),
+                    runningCount, $explicitNulls);
         }
     }
 

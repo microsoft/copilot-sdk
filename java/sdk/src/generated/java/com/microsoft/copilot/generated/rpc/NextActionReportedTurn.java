@@ -100,9 +100,7 @@ public record NextActionReportedTurn(
          * @since 2.0.0
          */
         public NextActionReportedTurn build() {
-            if (at == null) throw new IllegalStateException("Missing required property: at");
-            if (userMessage == null) throw new IllegalStateException("Missing required property: userMessage");
-            return new NextActionReportedTurn(at, userMessage, assistantResponse);
+            return new NextActionReportedTurn(WireJson.required(at, "at"), WireJson.required(userMessage, "userMessage"), assistantResponse);
         }
     }
 }

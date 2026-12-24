@@ -106,8 +106,7 @@ public record McpToolIcon(
          * @since 2.0.0
          */
         public McpToolIcon build() {
-            if (src == null) throw new IllegalStateException("Missing required property: src");
-            return new McpToolIcon(src, mimeType, sizes, theme);
+            return new McpToolIcon(WireJson.required(src, "src"), mimeType, sizes, theme);
         }
     }
 }

@@ -81,8 +81,7 @@ public record McpDiscoverResult(
          * @since 2.0.0
          */
         public McpDiscoverResult build() {
-            if (servers == null) throw new IllegalStateException("Missing required property: servers");
-            return new McpDiscoverResult(servers, diagnostics);
+            return new McpDiscoverResult(WireJson.required(servers, "servers"), diagnostics);
         }
     }
 }

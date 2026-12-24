@@ -71,8 +71,7 @@ record SessionSkillsLoadedSnapshotResult(
          * @since 2.0.0
          */
         public SessionSkillsLoadedSnapshotResult build() {
-            if (skills == null) throw new IllegalStateException("Missing required property: skills");
-            return new SessionSkillsLoadedSnapshotResult(skills);
+            return new SessionSkillsLoadedSnapshotResult(WireJson.required(skills, "skills"));
         }
     }
 }

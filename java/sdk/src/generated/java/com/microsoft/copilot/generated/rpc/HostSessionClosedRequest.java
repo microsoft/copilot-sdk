@@ -70,8 +70,7 @@ record HostSessionClosedRequest(
          * @since 2.0.0
          */
         public HostSessionClosedRequest build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new HostSessionClosedRequest(sessionId);
+            return new HostSessionClosedRequest(WireJson.required(sessionId, "sessionId"));
         }
     }
 }

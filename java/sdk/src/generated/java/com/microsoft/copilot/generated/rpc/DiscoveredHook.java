@@ -189,11 +189,8 @@ public record DiscoveredHook(
          * @since 2.0.0
          */
         public DiscoveredHook build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (hookType == null) throw new IllegalStateException("Missing required property: hookType");
-            if (origin == null) throw new IllegalStateException("Missing required property: origin");
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            return new DiscoveredHook(id, hookType, origin, source, projectPath, enabled, disableKey, definitionFileUri, pluginId, managedDesiredEnabled);
+            return new DiscoveredHook(WireJson.required(id, "id"), WireJson.required(hookType, "hookType"), WireJson.required(origin, "origin"), source, projectPath,
+                    WireJson.required(enabled, "enabled"), disableKey, definitionFileUri, pluginId, managedDesiredEnabled);
         }
     }
 }

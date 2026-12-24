@@ -122,8 +122,7 @@ record SessionMcpOauthHasValidTokensParams(
          * @since 2.0.0
          */
         public SessionMcpOauthHasValidTokensParams build() {
-            if (storeKey == null) throw new IllegalStateException("Missing required property: storeKey");
-            return new SessionMcpOauthHasValidTokensParams(sessionId, storeKey, sessionless, store, staticClientConfig);
+            return new SessionMcpOauthHasValidTokensParams(sessionId, WireJson.required(storeKey, "storeKey"), sessionless, store, staticClientConfig);
         }
     }
 }

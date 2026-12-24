@@ -80,9 +80,7 @@ public record SkillsInstallationsRecoverParams(
          * @since 2.0.0
          */
         public SkillsInstallationsRecoverParams build() {
-            if (contract == null) throw new IllegalStateException("Missing required property: contract");
-            if (policySessionId == null) throw new IllegalStateException("Missing required property: policySessionId");
-            return new SkillsInstallationsRecoverParams(contract, policySessionId);
+            return new SkillsInstallationsRecoverParams(WireJson.required(contract, "contract"), WireJson.required(policySessionId, "policySessionId"));
         }
     }
 }

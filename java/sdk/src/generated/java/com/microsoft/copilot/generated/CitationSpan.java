@@ -101,10 +101,7 @@ public record CitationSpan(
          * @since 2.0.0
          */
         public CitationSpan build() {
-            if (startIndex == null) throw new IllegalStateException("Missing required property: startIndex");
-            if (endIndex == null) throw new IllegalStateException("Missing required property: endIndex");
-            if (references == null) throw new IllegalStateException("Missing required property: references");
-            return new CitationSpan(startIndex, endIndex, references);
+            return new CitationSpan(WireJson.required(startIndex, "startIndex"), WireJson.required(endIndex, "endIndex"), WireJson.required(references, "references"));
         }
     }
 }

@@ -132,10 +132,7 @@ record McpRegistrySearchParams(
          * @since 2.0.0
          */
         public McpRegistrySearchParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (!$presence1) throw new IllegalStateException("Missing required property: authInfo");
-            if (limit == null) throw new IllegalStateException("Missing required property: limit");
-            return new McpRegistrySearchParams(requestId, authInfo, query, repository, limit);
+            return new McpRegistrySearchParams(WireJson.required(requestId, "requestId"), WireJson.required(authInfo, "authInfo", $presence1), query, repository, WireJson.required(limit, "limit"));
         }
     }
 }

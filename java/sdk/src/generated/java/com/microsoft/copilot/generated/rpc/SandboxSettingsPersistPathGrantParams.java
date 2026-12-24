@@ -84,9 +84,7 @@ record SandboxSettingsPersistPathGrantParams(
          * @since 2.0.0
          */
         public SandboxSettingsPersistPathGrantParams build() {
-            if (context == null) throw new IllegalStateException("Missing required property: context");
-            if (grant == null) throw new IllegalStateException("Missing required property: grant");
-            return new SandboxSettingsPersistPathGrantParams(context, grant);
+            return new SandboxSettingsPersistPathGrantParams(WireJson.required(context, "context"), WireJson.required(grant, "grant"));
         }
     }
 }

@@ -121,8 +121,7 @@ public record McpResourceIcon(
          * @since 2.0.0
          */
         public McpResourceIcon build() {
-            if (src == null) throw new IllegalStateException("Missing required property: src");
-            return new McpResourceIcon(src, mimeType, sizes, theme, additionalProperties);
+            return new McpResourceIcon(WireJson.required(src, "src"), mimeType, sizes, theme, additionalProperties);
         }
     }
 }

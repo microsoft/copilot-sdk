@@ -84,8 +84,7 @@ public record SessionCanvasCloseParams(
          * @since 2.0.0
          */
         public SessionCanvasCloseParams build() {
-            if (instanceId == null) throw new IllegalStateException("Missing required property: instanceId");
-            return new SessionCanvasCloseParams(sessionId, instanceId);
+            return new SessionCanvasCloseParams(sessionId, WireJson.required(instanceId, "instanceId"));
         }
     }
 }

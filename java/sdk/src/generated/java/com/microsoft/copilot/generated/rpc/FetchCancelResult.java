@@ -66,8 +66,7 @@ public record FetchCancelResult(
          * @since 2.0.0
          */
         public FetchCancelResult build() {
-            if (canceled == null) throw new IllegalStateException("Missing required property: canceled");
-            return new FetchCancelResult(canceled);
+            return new FetchCancelResult(WireJson.required(canceled, "canceled"));
         }
     }
 }

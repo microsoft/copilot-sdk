@@ -63,8 +63,7 @@ public record UIElicitationResult(
          * @since 2.0.0
          */
         public UIElicitationResult build() {
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new UIElicitationResult(success);
+            return new UIElicitationResult(WireJson.required(success, "success"));
         }
     }
 }

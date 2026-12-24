@@ -67,8 +67,7 @@ public record PluginsUpdateAllResult(
          * @since 2.0.0
          */
         public PluginsUpdateAllResult build() {
-            if (results == null) throw new IllegalStateException("Missing required property: results");
-            return new PluginsUpdateAllResult(results);
+            return new PluginsUpdateAllResult(WireJson.required(results, "results"));
         }
     }
 }

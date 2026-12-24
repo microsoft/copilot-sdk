@@ -115,11 +115,7 @@ public record McpToolTokenCount(
          * @since 2.0.0
          */
         public McpToolTokenCount build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (mcpToolName == null) throw new IllegalStateException("Missing required property: mcpToolName");
-            if (tokens == null) throw new IllegalStateException("Missing required property: tokens");
-            if (deferred == null) throw new IllegalStateException("Missing required property: deferred");
-            return new McpToolTokenCount(name, mcpToolName, tokens, deferred);
+            return new McpToolTokenCount(WireJson.required(name, "name"), WireJson.required(mcpToolName, "mcpToolName"), WireJson.required(tokens, "tokens"), WireJson.required(deferred, "deferred"));
         }
     }
 }

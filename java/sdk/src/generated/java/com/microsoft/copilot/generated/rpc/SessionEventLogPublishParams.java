@@ -148,13 +148,10 @@ record SessionEventLogPublishParams(
          * @since 2.0.0
          */
         public SessionEventLogPublishParams build() {
-            if (eventId == null) throw new IllegalStateException("Missing required property: eventId");
-            if (eventType == null) throw new IllegalStateException("Missing required property: eventType");
-            if (dataJson == null) throw new IllegalStateException("Missing required property: dataJson");
-            if (ephemeral == null) throw new IllegalStateException("Missing required property: ephemeral");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence5 && agentId == null) $explicitNulls.add("agentId");
-            return new SessionEventLogPublishParams(sessionId, eventId, eventType, dataJson, ephemeral, agentId, $explicitNulls);
+            return new SessionEventLogPublishParams(sessionId, WireJson.required(eventId, "eventId"), WireJson.required(eventType, "eventType"), WireJson.required(dataJson, "dataJson"),
+                    WireJson.required(ephemeral, "ephemeral"), agentId, $explicitNulls);
         }
     }
 

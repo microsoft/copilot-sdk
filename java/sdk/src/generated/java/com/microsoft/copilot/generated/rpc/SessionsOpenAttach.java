@@ -68,9 +68,8 @@ public final class SessionsOpenAttach extends SessionsOpenParams {
          * @since 2.0.0
          */
         public SessionsOpenAttach build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
             SessionsOpenAttach instance = new SessionsOpenAttach();
-            instance.setSessionId(sessionId);
+            instance.setSessionId(WireJson.required(sessionId, "sessionId"));
             return instance;
         }
     }

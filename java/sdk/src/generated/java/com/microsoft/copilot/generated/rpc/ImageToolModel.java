@@ -134,12 +134,8 @@ public record ImageToolModel(
          * @since 2.0.0
          */
         public ImageToolModel build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (supportedOperations == null) throw new IllegalStateException("Missing required property: supportedOperations");
-            if (isDefault == null) throw new IllegalStateException("Missing required property: isDefault");
-            if (availability == null) throw new IllegalStateException("Missing required property: availability");
-            return new ImageToolModel(id, name, supportedOperations, isDefault, availability, pricing);
+            return new ImageToolModel(WireJson.required(id, "id"), WireJson.required(name, "name"), WireJson.required(supportedOperations, "supportedOperations"),
+                    WireJson.required(isDefault, "isDefault"), WireJson.required(availability, "availability"), pricing);
         }
     }
 }

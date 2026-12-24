@@ -111,9 +111,7 @@ public record McpPromptMessage(
          * @since 2.0.0
          */
         public McpPromptMessage build() {
-            if (role == null) throw new IllegalStateException("Missing required property: role");
-            if (!$presence1) throw new IllegalStateException("Missing required property: content");
-            return new McpPromptMessage(role, content, meta, additionalProperties);
+            return new McpPromptMessage(WireJson.required(role, "role"), WireJson.required(content, "content", $presence1), meta, additionalProperties);
         }
     }
 }

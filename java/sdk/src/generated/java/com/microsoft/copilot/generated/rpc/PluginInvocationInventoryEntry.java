@@ -77,9 +77,7 @@ record PluginInvocationInventoryEntry(
          * @since 2.0.0
          */
         public PluginInvocationInventoryEntry build() {
-            if (plugin == null) throw new IllegalStateException("Missing required property: plugin");
-            if (external == null) throw new IllegalStateException("Missing required property: external");
-            return new PluginInvocationInventoryEntry(plugin, external);
+            return new PluginInvocationInventoryEntry(WireJson.required(plugin, "plugin"), WireJson.required(external, "external"));
         }
     }
 }

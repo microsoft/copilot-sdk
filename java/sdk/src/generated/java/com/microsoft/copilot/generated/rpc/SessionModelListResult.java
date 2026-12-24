@@ -125,8 +125,7 @@ public record SessionModelListResult(
          * @since 2.0.0
          */
         public SessionModelListResult build() {
-            if (list == null) throw new IllegalStateException("Missing required property: list");
-            return new SessionModelListResult(list, providers, modelPriceCategories, quotaSnapshots, auto);
+            return new SessionModelListResult(WireJson.required(list, "list"), providers, modelPriceCategories, quotaSnapshots, auto);
         }
     }
 }

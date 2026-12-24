@@ -136,10 +136,8 @@ public record QuotaMeter(
          * @since 2.0.0
          */
         public QuotaMeter build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (!$presence3) throw new IllegalStateException("Missing required property: percentRemaining");
-            if (unlimited == null) throw new IllegalStateException("Missing required property: unlimited");
-            return new QuotaMeter(id, windowDuration, windowDisplayName, percentRemaining, unlimited, resetsAt);
+            return new QuotaMeter(WireJson.required(id, "id"), windowDuration, windowDisplayName, WireJson.required(percentRemaining, "percentRemaining", $presence3),
+                    WireJson.required(unlimited, "unlimited"), resetsAt);
         }
     }
 }

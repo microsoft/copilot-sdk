@@ -191,7 +191,8 @@ explicit null clears it. Does not select an initial model. */
         public SessionOpenInferenceOptions build() {
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence3 && defaultProvider == null) $explicitNulls.add("defaultProvider");
-            return new SessionOpenInferenceOptions(reasoningEffort, reasoningSummary, verbosity, defaultProvider, providers, models, enableCitations, allowMultipleToolCalls, capabilities, $explicitNulls);
+            return new SessionOpenInferenceOptions(reasoningEffort, reasoningSummary, verbosity, defaultProvider, providers, models, enableCitations, allowMultipleToolCalls, capabilities,
+                    $explicitNulls);
         }
     }
 

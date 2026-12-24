@@ -81,8 +81,7 @@ public record SessionFsReaddirWithTypesResult(
          * @since 2.0.0
          */
         public SessionFsReaddirWithTypesResult build() {
-            if (entries == null) throw new IllegalStateException("Missing required property: entries");
-            return new SessionFsReaddirWithTypesResult(entries, error);
+            return new SessionFsReaddirWithTypesResult(WireJson.required(entries, "entries"), error);
         }
     }
 }

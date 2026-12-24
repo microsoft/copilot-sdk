@@ -69,8 +69,7 @@ public record AzureMlStatusParams(
          * @since 2.0.0
          */
         public AzureMlStatusParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            return new AzureMlStatusParams(requestId);
+            return new AzureMlStatusParams(WireJson.required(requestId, "requestId"));
         }
     }
 }

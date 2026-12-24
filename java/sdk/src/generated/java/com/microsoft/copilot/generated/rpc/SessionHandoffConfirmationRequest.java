@@ -91,10 +91,7 @@ public record SessionHandoffConfirmationRequest(
          * @since 2.0.0
          */
         public SessionHandoffConfirmationRequest build() {
-            if (callbackId == null) throw new IllegalStateException("Missing required property: callbackId");
-            if (localRepo == null) throw new IllegalStateException("Missing required property: localRepo");
-            if (remoteRepo == null) throw new IllegalStateException("Missing required property: remoteRepo");
-            return new SessionHandoffConfirmationRequest(callbackId, localRepo, remoteRepo);
+            return new SessionHandoffConfirmationRequest(WireJson.required(callbackId, "callbackId"), WireJson.required(localRepo, "localRepo"), WireJson.required(remoteRepo, "remoteRepo"));
         }
     }
 }

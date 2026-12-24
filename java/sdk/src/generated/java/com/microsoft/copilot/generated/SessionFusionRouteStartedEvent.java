@@ -129,9 +129,7 @@ public final class SessionFusionRouteStartedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionFusionRouteStartedEventData build() {
-                if (attemptId == null) throw new IllegalStateException("Missing required property: attemptId");
-                if (turnKind == null) throw new IllegalStateException("Missing required property: turnKind");
-                return new SessionFusionRouteStartedEventData(attemptId, turnKind, syntheticModel, policy);
+                return new SessionFusionRouteStartedEventData(WireJson.required(attemptId, "attemptId"), WireJson.required(turnKind, "turnKind"), syntheticModel, policy);
             }
         }
     }

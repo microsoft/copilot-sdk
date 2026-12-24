@@ -86,8 +86,7 @@ ignored a catalog for another account. */
          * @since 2.0.0
          */
         public ModelListWatchRefreshResult build() {
-            if (generation == null) throw new IllegalStateException("Missing required property: generation");
-            return new ModelListWatchRefreshResult(generation, outcome);
+            return new ModelListWatchRefreshResult(WireJson.required(generation, "generation"), outcome);
         }
     }
 }

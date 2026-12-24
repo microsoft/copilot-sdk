@@ -132,11 +132,8 @@ record SessionCommandsReportQueuedCommandWaitParams(
          * @since 2.0.0
          */
         public SessionCommandsReportQueuedCommandWaitParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (!$presence2) throw new IllegalStateException("Missing required property: accountIdentity");
-            if (requirement == null) throw new IllegalStateException("Missing required property: requirement");
-            if (waiting == null) throw new IllegalStateException("Missing required property: waiting");
-            return new SessionCommandsReportQueuedCommandWaitParams(sessionId, requestId, accountIdentity, requirement, waiting);
+            return new SessionCommandsReportQueuedCommandWaitParams(sessionId, WireJson.required(requestId, "requestId"), WireJson.required(accountIdentity, "accountIdentity", $presence2),
+                    WireJson.required(requirement, "requirement"), WireJson.required(waiting, "waiting"));
         }
     }
 }

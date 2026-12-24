@@ -245,10 +245,8 @@ public final class AgentInterruptedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public AgentInterruptedEventData build() {
-                if (activity == null) throw new IllegalStateException("Missing required property: activity");
-                if (elapsedMs == null) throw new IllegalStateException("Missing required property: elapsedMs");
-                if (turn == null) throw new IllegalStateException("Missing required property: turn");
-                return new AgentInterruptedEventData(activity, elapsedMs, turn, model, apiEndpoint, transport, reasoningEffort, cancelPhase, outputTtftMs, toolNames, toolCallIds, safeToolNames, interruptedAgentCount);
+                return new AgentInterruptedEventData(WireJson.required(activity, "activity"), WireJson.required(elapsedMs, "elapsedMs"), WireJson.required(turn, "turn"), model, apiEndpoint,
+                        transport, reasoningEffort, cancelPhase, outputTtftMs, toolNames, toolCallIds, safeToolNames, interruptedAgentCount);
             }
         }
     }

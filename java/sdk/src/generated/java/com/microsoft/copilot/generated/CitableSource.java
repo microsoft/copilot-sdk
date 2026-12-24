@@ -130,9 +130,7 @@ public record CitableSource(
          * @since 2.0.0
          */
         public CitableSource build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (content == null) throw new IllegalStateException("Missing required property: content");
-            return new CitableSource(id, title, content, url, path);
+            return new CitableSource(WireJson.required(id, "id"), title, WireJson.required(content, "content"), url, path);
         }
     }
 }

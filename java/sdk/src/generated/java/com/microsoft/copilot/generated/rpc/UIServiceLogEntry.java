@@ -77,9 +77,7 @@ public record UIServiceLogEntry(
          * @since 2.0.0
          */
         public UIServiceLogEntry build() {
-            if (timestamp == null) throw new IllegalStateException("Missing required property: timestamp");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new UIServiceLogEntry(timestamp, message);
+            return new UIServiceLogEntry(WireJson.required(timestamp, "timestamp"), WireJson.required(message, "message"));
         }
     }
 }

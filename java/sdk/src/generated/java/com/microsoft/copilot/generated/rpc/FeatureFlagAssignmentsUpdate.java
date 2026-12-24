@@ -73,8 +73,7 @@ public record FeatureFlagAssignmentsUpdate(
          * @since 2.0.0
          */
         public FeatureFlagAssignmentsUpdate build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: response");
-            return new FeatureFlagAssignmentsUpdate(response);
+            return new FeatureFlagAssignmentsUpdate(WireJson.required(response, "response", $presence0));
         }
     }
 }

@@ -120,12 +120,10 @@ public record MemoriesImportParams(
          * @since 2.0.0
          */
         public MemoriesImportParams build() {
-            if (jsonl == null) throw new IllegalStateException("Missing required property: jsonl");
-            if (workingDirectory == null) throw new IllegalStateException("Missing required property: workingDirectory");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && dryRun == null) $explicitNulls.add("dryRun");
             if ($presence3 && onConflict == null) $explicitNulls.add("onConflict");
-            return new MemoriesImportParams(jsonl, workingDirectory, dryRun, onConflict, $explicitNulls);
+            return new MemoriesImportParams(WireJson.required(jsonl, "jsonl"), WireJson.required(workingDirectory, "workingDirectory"), dryRun, onConflict, $explicitNulls);
         }
     }
 

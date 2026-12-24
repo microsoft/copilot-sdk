@@ -99,10 +99,7 @@ record UserSettingsSetHookDisabledParams(
          * @since 2.0.0
          */
         public UserSettingsSetHookDisabledParams build() {
-            if (settingsPath == null) throw new IllegalStateException("Missing required property: settingsPath");
-            if (disableKey == null) throw new IllegalStateException("Missing required property: disableKey");
-            if (disabled == null) throw new IllegalStateException("Missing required property: disabled");
-            return new UserSettingsSetHookDisabledParams(settingsPath, disableKey, disabled);
+            return new UserSettingsSetHookDisabledParams(WireJson.required(settingsPath, "settingsPath"), WireJson.required(disableKey, "disableKey"), WireJson.required(disabled, "disabled"));
         }
     }
 }

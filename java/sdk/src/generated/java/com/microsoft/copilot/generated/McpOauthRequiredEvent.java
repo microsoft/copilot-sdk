@@ -202,11 +202,8 @@ public final class McpOauthRequiredEvent extends SessionEvent {
              * @since 2.0.0
              */
             public McpOauthRequiredEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-                if (serverUrl == null) throw new IllegalStateException("Missing required property: serverUrl");
-                if (reason == null) throw new IllegalStateException("Missing required property: reason");
-                return new McpOauthRequiredEventData(requestId, serverName, serverUrl, staticClientConfig, configuredScope, wwwAuthenticateParams, httpResponse, resourceMetadata, reason, runtimeRefreshSupported);
+                return new McpOauthRequiredEventData(WireJson.required(requestId, "requestId"), WireJson.required(serverName, "serverName"), WireJson.required(serverUrl, "serverUrl"),
+                        staticClientConfig, configuredScope, wwwAuthenticateParams, httpResponse, resourceMetadata, WireJson.required(reason, "reason"), runtimeRefreshSupported);
             }
         }
     }

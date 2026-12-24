@@ -91,9 +91,7 @@ public record RemoteSessionRepository(
          * @since 2.0.0
          */
         public RemoteSessionRepository build() {
-            if (owner == null) throw new IllegalStateException("Missing required property: owner");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new RemoteSessionRepository(owner, name, branch);
+            return new RemoteSessionRepository(WireJson.required(owner, "owner"), WireJson.required(name, "name"), branch);
         }
     }
 }

@@ -137,8 +137,7 @@ record InstructionsDiscoverRepoSourcesParams(
          * @since 2.0.0
          */
         public InstructionsDiscoverRepoSourcesParams build() {
-            if (location == null) throw new IllegalStateException("Missing required property: location");
-            return new InstructionsDiscoverRepoSourcesParams(location, isCli, cwdPath, configDir, additionalDirs, enableChildInstructions);
+            return new InstructionsDiscoverRepoSourcesParams(WireJson.required(location, "location"), isCli, cwdPath, configDir, additionalDirs, enableChildInstructions);
         }
     }
 }

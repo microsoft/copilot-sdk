@@ -114,11 +114,9 @@ public record LocalModelTimelineMessage(
          * @since 2.0.0
          */
         public LocalModelTimelineMessage build() {
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            if (text == null) throw new IllegalStateException("Missing required property: text");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && markdown == null) $explicitNulls.add("markdown");
-            return new LocalModelTimelineMessage(type, text, markdown, $explicitNulls);
+            return new LocalModelTimelineMessage(WireJson.required(type, "type"), WireJson.required(text, "text"), markdown, $explicitNulls);
         }
     }
 

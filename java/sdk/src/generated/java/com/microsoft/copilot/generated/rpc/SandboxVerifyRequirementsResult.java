@@ -100,10 +100,7 @@ public record SandboxVerifyRequirementsResult(
          * @since 2.0.0
          */
         public SandboxVerifyRequirementsResult build() {
-            if (passed == null) throw new IllegalStateException("Missing required property: passed");
-            if (restartRequired == null) throw new IllegalStateException("Missing required property: restartRequired");
-            if (checks == null) throw new IllegalStateException("Missing required property: checks");
-            return new SandboxVerifyRequirementsResult(passed, restartRequired, checks);
+            return new SandboxVerifyRequirementsResult(WireJson.required(passed, "passed"), WireJson.required(restartRequired, "restartRequired"), WireJson.required(checks, "checks"));
         }
     }
 }

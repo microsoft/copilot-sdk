@@ -68,9 +68,8 @@ final class AccountLoginProcessParamsOpenBrowser extends AccountLoginProcessPara
          * @since 2.0.0
          */
         public AccountLoginProcessParamsOpenBrowser build() {
-            if (ownerId == null) throw new IllegalStateException("Missing required property: ownerId");
             AccountLoginProcessParamsOpenBrowser instance = new AccountLoginProcessParamsOpenBrowser();
-            instance.setOwnerId(ownerId);
+            instance.setOwnerId(WireJson.required(ownerId, "ownerId"));
             return instance;
         }
     }

@@ -102,9 +102,7 @@ public record SessionFsSqliteTransactionStatement(
          * @since 2.0.0
          */
         public SessionFsSqliteTransactionStatement build() {
-            if (query == null) throw new IllegalStateException("Missing required property: query");
-            if (queryType == null) throw new IllegalStateException("Missing required property: queryType");
-            return new SessionFsSqliteTransactionStatement(query, queryType, params);
+            return new SessionFsSqliteTransactionStatement(WireJson.required(query, "query"), WireJson.required(queryType, "queryType"), params);
         }
     }
 }

@@ -274,23 +274,10 @@ record GitHubBranchPullRequest(
          * @since 2.0.0
          */
         public GitHubBranchPullRequest build() {
-            if (owner == null) throw new IllegalStateException("Missing required property: owner");
-            if (repo == null) throw new IllegalStateException("Missing required property: repo");
-            if (title == null) throw new IllegalStateException("Missing required property: title");
-            if (state == null) throw new IllegalStateException("Missing required property: state");
-            if (url == null) throw new IllegalStateException("Missing required property: url");
-            if (number == null) throw new IllegalStateException("Missing required property: number");
-            if (body == null) throw new IllegalStateException("Missing required property: body");
-            if (labels == null) throw new IllegalStateException("Missing required property: labels");
-            if (comments == null) throw new IllegalStateException("Missing required property: comments");
-            if (reviewers == null) throw new IllegalStateException("Missing required property: reviewers");
-            if (isDraft == null) throw new IllegalStateException("Missing required property: isDraft");
-            if (headRefName == null) throw new IllegalStateException("Missing required property: headRefName");
-            if (additions == null) throw new IllegalStateException("Missing required property: additions");
-            if (deletions == null) throw new IllegalStateException("Missing required property: deletions");
-            if (changedFiles == null) throw new IllegalStateException("Missing required property: changedFiles");
-            if (checks == null) throw new IllegalStateException("Missing required property: checks");
-            return new GitHubBranchPullRequest(owner, repo, title, state, url, number, body, labels, comments, reviewers, isDraft, headRefName, additions, deletions, changedFiles, checks);
+            return new GitHubBranchPullRequest(WireJson.required(owner, "owner"), WireJson.required(repo, "repo"), WireJson.required(title, "title"), WireJson.required(state, "state"),
+                    WireJson.required(url, "url"), WireJson.required(number, "number"), WireJson.required(body, "body"), WireJson.required(labels, "labels"), WireJson.required(comments, "comments"),
+                    WireJson.required(reviewers, "reviewers"), WireJson.required(isDraft, "isDraft"), WireJson.required(headRefName, "headRefName"), WireJson.required(additions, "additions"),
+                    WireJson.required(deletions, "deletions"), WireJson.required(changedFiles, "changedFiles"), WireJson.required(checks, "checks"));
         }
     }
 }

@@ -100,9 +100,7 @@ public record ConnectorSsoOwner(
          * @since 2.0.0
          */
         public ConnectorSsoOwner build() {
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            return new ConnectorSsoOwner(type, id, login);
+            return new ConnectorSsoOwner(WireJson.required(type, "type"), WireJson.required(id, "id"), login);
         }
     }
 }

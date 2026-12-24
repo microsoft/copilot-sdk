@@ -99,9 +99,7 @@ public record SessionConnectorsReconnectParams(
          * @since 2.0.0
          */
         public SessionConnectorsReconnectParams build() {
-            if (accountId == null) throw new IllegalStateException("Missing required property: accountId");
-            if (connectorName == null) throw new IllegalStateException("Missing required property: connectorName");
-            return new SessionConnectorsReconnectParams(sessionId, accountId, connectorName);
+            return new SessionConnectorsReconnectParams(sessionId, WireJson.required(accountId, "accountId"), WireJson.required(connectorName, "connectorName"));
         }
     }
 }

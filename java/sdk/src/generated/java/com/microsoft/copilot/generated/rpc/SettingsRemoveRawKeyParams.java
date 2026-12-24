@@ -80,9 +80,7 @@ record SettingsRemoveRawKeyParams(
          * @since 2.0.0
          */
         public SettingsRemoveRawKeyParams build() {
-            if (filePath == null) throw new IllegalStateException("Missing required property: filePath");
-            if (rawKey == null) throw new IllegalStateException("Missing required property: rawKey");
-            return new SettingsRemoveRawKeyParams(filePath, rawKey);
+            return new SettingsRemoveRawKeyParams(WireJson.required(filePath, "filePath"), WireJson.required(rawKey, "rawKey"));
         }
     }
 }

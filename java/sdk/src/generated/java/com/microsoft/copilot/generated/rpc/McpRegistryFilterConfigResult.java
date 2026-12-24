@@ -119,11 +119,8 @@ record McpRegistryFilterConfigResult(
          * @since 2.0.0
          */
         public McpRegistryFilterConfigResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: config");
-            if (filteredServers == null) throw new IllegalStateException("Missing required property: filteredServers");
-            if (allowedServers == null) throw new IllegalStateException("Missing required property: allowedServers");
-            if (logs == null) throw new IllegalStateException("Missing required property: logs");
-            return new McpRegistryFilterConfigResult(config, filteredServers, allowedServers, logs);
+            return new McpRegistryFilterConfigResult(WireJson.required(config, "config", $presence0), WireJson.required(filteredServers, "filteredServers"),
+                    WireJson.required(allowedServers, "allowedServers"), WireJson.required(logs, "logs"));
         }
     }
 }

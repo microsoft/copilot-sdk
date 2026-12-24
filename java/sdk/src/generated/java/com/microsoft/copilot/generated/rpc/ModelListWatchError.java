@@ -85,8 +85,7 @@ record ModelListWatchError(
          * @since 2.0.0
          */
         public ModelListWatchError build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new ModelListWatchError(message, wireErrorJson);
+            return new ModelListWatchError(WireJson.required(message, "message"), wireErrorJson);
         }
     }
 }

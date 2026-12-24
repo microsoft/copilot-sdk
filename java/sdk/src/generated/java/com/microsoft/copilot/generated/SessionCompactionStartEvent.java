@@ -57,7 +57,7 @@ public final class SessionCompactionStartEvent extends SessionEvent {
         @JsonProperty("execution") String execution,
         /** Number of trailing conversation messages (the turn's not-yet-answered input) kept verbatim after the summary instead of being compacted. Omitted when every message at compaction start is summarized. */
         @JsonProperty("retainedInputMessages") Long retainedInputMessages,
-        /** For a context_limit_retry compaction, how the provider rejected the request that forced it: "payload_too_large" (HTTP 413) or "context_window_exceeded" (a context-limit error message). Open set; readers must tolerate other values. */
+        /** For a context_limit_retry compaction, how the provider rejected the request that forced it: "payload_too_large" (HTTP 413), "context_window_exceeded" (a context-limit error message) or "message_count_exceeded" (too many messages). Open set; readers must tolerate other values. */
         @JsonProperty("rejectionKind") String rejectionKind,
         /** For a context_limit_retry compaction, the client's estimate of the prompt tokens in the rejected request that forced it, when known */
         @JsonProperty("rejectedRequestTokens") Long rejectedRequestTokens
@@ -258,7 +258,8 @@ public final class SessionCompactionStartEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionCompactionStartEventData build() {
-                return new SessionCompactionStartEventData(compactionAttemptId, model, systemTokens, conversationTokens, toolDefinitionsTokens, currentTokens, tokenLimit, targetPromptTokenLimit, switchTargetModel, trigger, execution, retainedInputMessages, rejectionKind, rejectedRequestTokens);
+                return new SessionCompactionStartEventData(compactionAttemptId, model, systemTokens, conversationTokens, toolDefinitionsTokens, currentTokens, tokenLimit, targetPromptTokenLimit,
+                        switchTargetModel, trigger, execution, retainedInputMessages, rejectionKind, rejectedRequestTokens);
             }
         }
     }

@@ -84,8 +84,7 @@ public record AccountAuthenticateAdvanceParams(
          * @since 2.0.0
          */
         public AccountAuthenticateAdvanceParams build() {
-            if (flowId == null) throw new IllegalStateException("Missing required property: flowId");
-            return new AccountAuthenticateAdvanceParams(flowId, allowPlaintext);
+            return new AccountAuthenticateAdvanceParams(WireJson.required(flowId, "flowId"), allowPlaintext);
         }
     }
 }

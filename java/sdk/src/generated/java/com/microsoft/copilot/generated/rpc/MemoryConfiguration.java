@@ -80,8 +80,7 @@ public record MemoryConfiguration(
          * @since 2.0.0
          */
         public MemoryConfiguration build() {
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            return new MemoryConfiguration(enabled, mode);
+            return new MemoryConfiguration(WireJson.required(enabled, "enabled"), mode);
         }
     }
 }

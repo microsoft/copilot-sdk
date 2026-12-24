@@ -76,8 +76,7 @@ public final class SessionMcpServerNeedsReconnectEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionMcpServerNeedsReconnectEventData build() {
-                if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-                return new SessionMcpServerNeedsReconnectEventData(serverName);
+                return new SessionMcpServerNeedsReconnectEventData(WireJson.required(serverName, "serverName"));
             }
         }
     }

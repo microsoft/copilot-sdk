@@ -94,10 +94,7 @@ public record SessionTasksUpdateResult(
          * @since 2.0.0
          */
         public SessionTasksUpdateResult build() {
-            if (task == null) throw new IllegalStateException("Missing required property: task");
-            if (applied == null) throw new IllegalStateException("Missing required property: applied");
-            if (duplicate == null) throw new IllegalStateException("Missing required property: duplicate");
-            return new SessionTasksUpdateResult(task, applied, duplicate);
+            return new SessionTasksUpdateResult(WireJson.required(task, "task"), WireJson.required(applied, "applied"), WireJson.required(duplicate, "duplicate"));
         }
     }
 }

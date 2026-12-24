@@ -361,12 +361,10 @@ public final class SessionShutdownEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionShutdownEventData build() {
-                if (shutdownType == null) throw new IllegalStateException("Missing required property: shutdownType");
-                if (totalApiDurationMs == null) throw new IllegalStateException("Missing required property: totalApiDurationMs");
-                if (sessionStartTime == null) throw new IllegalStateException("Missing required property: sessionStartTime");
-                if (codeChanges == null) throw new IllegalStateException("Missing required property: codeChanges");
-                if (modelMetrics == null) throw new IllegalStateException("Missing required property: modelMetrics");
-                return new SessionShutdownEventData(toolUsageRequestIds, agentInvocationCounts, accountingSnapshot, providerModelMetrics, usageAccountingWatermarks, shutdownType, errorReason, totalPremiumRequests, totalNanoAiu, tokenDetails, totalApiDurationMs, sessionStartTime, eventsFileSizeBytes, codeChanges, modelMetrics, agentMetrics, currentModel, currentTokens, systemTokens, conversationTokens, toolDefinitionsTokens);
+                return new SessionShutdownEventData(toolUsageRequestIds, agentInvocationCounts, accountingSnapshot, providerModelMetrics, usageAccountingWatermarks,
+                        WireJson.required(shutdownType, "shutdownType"), errorReason, totalPremiumRequests, totalNanoAiu, tokenDetails, WireJson.required(totalApiDurationMs, "totalApiDurationMs"),
+                        WireJson.required(sessionStartTime, "sessionStartTime"), eventsFileSizeBytes, WireJson.required(codeChanges, "codeChanges"), WireJson.required(modelMetrics, "modelMetrics"),
+                        agentMetrics, currentModel, currentTokens, systemTokens, conversationTokens, toolDefinitionsTokens);
             }
         }
     }

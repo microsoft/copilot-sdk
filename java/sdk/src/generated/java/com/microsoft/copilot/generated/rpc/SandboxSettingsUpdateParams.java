@@ -112,9 +112,7 @@ record SandboxSettingsUpdateParams(
          * @since 2.0.0
          */
         public SandboxSettingsUpdateParams build() {
-            if (context == null) throw new IllegalStateException("Missing required property: context");
-            if (!$presence1) throw new IllegalStateException("Missing required property: patch");
-            return new SandboxSettingsUpdateParams(context, patch, filesystemEdits, validationSessionId);
+            return new SandboxSettingsUpdateParams(WireJson.required(context, "context"), WireJson.required(patch, "patch", $presence1), filesystemEdits, validationSessionId);
         }
     }
 }

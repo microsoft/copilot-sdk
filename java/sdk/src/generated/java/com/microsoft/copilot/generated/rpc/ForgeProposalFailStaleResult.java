@@ -63,8 +63,7 @@ record ForgeProposalFailStaleResult(
          * @since 2.0.0
          */
         public ForgeProposalFailStaleResult build() {
-            if (count == null) throw new IllegalStateException("Missing required property: count");
-            return new ForgeProposalFailStaleResult(count);
+            return new ForgeProposalFailStaleResult(WireJson.required(count, "count"));
         }
     }
 }

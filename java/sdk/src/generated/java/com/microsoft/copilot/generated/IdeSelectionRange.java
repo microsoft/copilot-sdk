@@ -91,10 +91,7 @@ public record IdeSelectionRange(
          * @since 2.0.0
          */
         public IdeSelectionRange build() {
-            if (start == null) throw new IllegalStateException("Missing required property: start");
-            if (end == null) throw new IllegalStateException("Missing required property: end");
-            if (isEmpty == null) throw new IllegalStateException("Missing required property: isEmpty");
-            return new IdeSelectionRange(start, end, isEmpty);
+            return new IdeSelectionRange(WireJson.required(start, "start"), WireJson.required(end, "end"), WireJson.required(isEmpty, "isEmpty"));
         }
     }
 }

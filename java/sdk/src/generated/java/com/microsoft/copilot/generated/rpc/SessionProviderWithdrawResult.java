@@ -100,9 +100,7 @@ public record SessionProviderWithdrawResult(
          * @since 2.0.0
          */
         public SessionProviderWithdrawResult build() {
-            if (withdrawn == null) throw new IllegalStateException("Missing required property: withdrawn");
-            if (providersRemoved == null) throw new IllegalStateException("Missing required property: providersRemoved");
-            return new SessionProviderWithdrawResult(withdrawn, providersRemoved, modelDeselected);
+            return new SessionProviderWithdrawResult(WireJson.required(withdrawn, "withdrawn"), WireJson.required(providersRemoved, "providersRemoved"), modelDeselected);
         }
     }
 }

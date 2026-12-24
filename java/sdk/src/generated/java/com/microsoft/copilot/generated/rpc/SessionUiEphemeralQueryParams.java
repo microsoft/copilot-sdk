@@ -114,8 +114,7 @@ public record SessionUiEphemeralQueryParams(
          * @since 2.0.0
          */
         public SessionUiEphemeralQueryParams build() {
-            if (question == null) throw new IllegalStateException("Missing required property: question");
-            return new SessionUiEphemeralQueryParams(sessionId, question, onChunk, abortSignal);
+            return new SessionUiEphemeralQueryParams(sessionId, WireJson.required(question, "question"), onChunk, abortSignal);
         }
     }
 }

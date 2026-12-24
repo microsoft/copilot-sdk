@@ -424,13 +424,14 @@ public final class SessionResumeEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionResumeEventData build() {
-                if (resumeTime == null) throw new IllegalStateException("Missing required property: resumeTime");
-                if (eventCount == null) throw new IllegalStateException("Missing required property: eventCount");
                 java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
                 if ($presence1 && providerRouting == null) $explicitNulls.add("providerRouting");
                 if ($presence13 && contextTier == null) $explicitNulls.add("contextTier");
                 if ($presence17 && sessionLimits == null) $explicitNulls.add("sessionLimits");
-                return new SessionResumeEventData(maxToolTurns, providerRouting, resumeTime, eventCount, eventsFileSizeBytes, selectedModel, providerId, reasoningEffort, reasoningEffortModel, reasoningEffortManaged, reasoningSummary, verbosity, serviceTier, contextTier, contextTierManaged, autoTier, autoTierManaged, sessionLimits, context, alreadyInUse, sessionWasActive, remoteSteerable, continuePendingWork, responsesReasoningKept, responsesReasoningOverridden, $explicitNulls);
+                return new SessionResumeEventData(maxToolTurns, providerRouting, WireJson.required(resumeTime, "resumeTime"), WireJson.required(eventCount, "eventCount"), eventsFileSizeBytes,
+                        selectedModel, providerId, reasoningEffort, reasoningEffortModel, reasoningEffortManaged, reasoningSummary, verbosity, serviceTier, contextTier, contextTierManaged, autoTier,
+                        autoTierManaged, sessionLimits, context, alreadyInUse, sessionWasActive, remoteSteerable, continuePendingWork, responsesReasoningKept, responsesReasoningOverridden,
+                        $explicitNulls);
             }
         }
 

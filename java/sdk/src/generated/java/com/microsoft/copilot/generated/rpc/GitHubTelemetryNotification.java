@@ -100,9 +100,7 @@ public record GitHubTelemetryNotification(
          * @since 2.0.0
          */
         public GitHubTelemetryNotification build() {
-            if (restricted == null) throw new IllegalStateException("Missing required property: restricted");
-            if (event == null) throw new IllegalStateException("Missing required property: event");
-            return new GitHubTelemetryNotification(sessionId, restricted, event);
+            return new GitHubTelemetryNotification(sessionId, WireJson.required(restricted, "restricted"), WireJson.required(event, "event"));
         }
     }
 }

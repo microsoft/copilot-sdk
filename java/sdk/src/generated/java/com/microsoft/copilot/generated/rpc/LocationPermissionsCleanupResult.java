@@ -64,8 +64,7 @@ record LocationPermissionsCleanupResult(
          * @since 2.0.0
          */
         public LocationPermissionsCleanupResult build() {
-            if (removedLocationKeys == null) throw new IllegalStateException("Missing required property: removedLocationKeys");
-            return new LocationPermissionsCleanupResult(removedLocationKeys);
+            return new LocationPermissionsCleanupResult(WireJson.required(removedLocationKeys, "removedLocationKeys"));
         }
     }
 }

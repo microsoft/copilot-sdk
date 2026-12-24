@@ -175,9 +175,8 @@ record ModelsResolveStartupConfigurationResult(
          * @since 2.0.0
          */
         public ModelsResolveStartupConfigurationResult build() {
-            if (usesProviderDefinedReasoningEffort == null) throw new IllegalStateException("Missing required property: usesProviderDefinedReasoningEffort");
-            if (initialAutoTierIsExplicit == null) throw new IllegalStateException("Missing required property: initialAutoTierIsExplicit");
-            return new ModelsResolveStartupConfigurationResult(usesProviderDefinedReasoningEffort, initialModel, initialProviderId, initialAutoTier, initialAutoTierIsExplicit, autoTierFallbackNotice, initialReasoningEffort, initialContextTier);
+            return new ModelsResolveStartupConfigurationResult(WireJson.required(usesProviderDefinedReasoningEffort, "usesProviderDefinedReasoningEffort"), initialModel, initialProviderId,
+                    initialAutoTier, WireJson.required(initialAutoTierIsExplicit, "initialAutoTierIsExplicit"), autoTierFallbackNotice, initialReasoningEffort, initialContextTier);
         }
     }
 }

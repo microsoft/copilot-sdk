@@ -85,9 +85,7 @@ public record ModelProviderSaveConfigurationRequest(
          * @since 2.0.0
          */
         public ModelProviderSaveConfigurationRequest build() {
-            if (provider == null) throw new IllegalStateException("Missing required property: provider");
-            if (model == null) throw new IllegalStateException("Missing required property: model");
-            return new ModelProviderSaveConfigurationRequest(provider, model);
+            return new ModelProviderSaveConfigurationRequest(WireJson.required(provider, "provider"), WireJson.required(model, "model"));
         }
     }
 }

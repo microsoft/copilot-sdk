@@ -77,9 +77,7 @@ public record ToolExecutionUsageTokenDetails(
          * @since 2.0.0
          */
         public ToolExecutionUsageTokenDetails build() {
-            if (imageTokens == null) throw new IllegalStateException("Missing required property: imageTokens");
-            if (textTokens == null) throw new IllegalStateException("Missing required property: textTokens");
-            return new ToolExecutionUsageTokenDetails(imageTokens, textTokens);
+            return new ToolExecutionUsageTokenDetails(WireJson.required(imageTokens, "imageTokens"), WireJson.required(textTokens, "textTokens"));
         }
     }
 }

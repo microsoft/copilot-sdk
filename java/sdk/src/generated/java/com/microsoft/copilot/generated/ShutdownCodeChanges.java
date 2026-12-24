@@ -92,10 +92,7 @@ public record ShutdownCodeChanges(
          * @since 2.0.0
          */
         public ShutdownCodeChanges build() {
-            if (linesAdded == null) throw new IllegalStateException("Missing required property: linesAdded");
-            if (linesRemoved == null) throw new IllegalStateException("Missing required property: linesRemoved");
-            if (filesModified == null) throw new IllegalStateException("Missing required property: filesModified");
-            return new ShutdownCodeChanges(linesAdded, linesRemoved, filesModified);
+            return new ShutdownCodeChanges(WireJson.required(linesAdded, "linesAdded"), WireJson.required(linesRemoved, "linesRemoved"), WireJson.required(filesModified, "filesModified"));
         }
     }
 }

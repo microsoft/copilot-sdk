@@ -99,9 +99,7 @@ public record SandboxProxyCaRemoveForConfigDirResult(
          * @since 2.0.0
          */
         public SandboxProxyCaRemoveForConfigDirResult build() {
-            if (state == null) throw new IllegalStateException("Missing required property: state");
-            if (canInstall == null) throw new IllegalStateException("Missing required property: canInstall");
-            return new SandboxProxyCaRemoveForConfigDirResult(state, detail, canInstall);
+            return new SandboxProxyCaRemoveForConfigDirResult(WireJson.required(state, "state"), detail, WireJson.required(canInstall, "canInstall"));
         }
     }
 }

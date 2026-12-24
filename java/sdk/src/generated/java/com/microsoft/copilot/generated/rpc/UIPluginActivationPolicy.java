@@ -135,10 +135,8 @@ public record UIPluginActivationPolicy(
          * @since 2.0.0
          */
         public UIPluginActivationPolicy build() {
-            if (includeAmbient == null) throw new IllegalStateException("Missing required property: includeAmbient");
-            if (explicitPlugins == null) throw new IllegalStateException("Missing required property: explicitPlugins");
-            if (trust == null) throw new IllegalStateException("Missing required property: trust");
-            return new UIPluginActivationPolicy(includeAmbient, explicitPlugins, trust, ambientPlugins, baseEnabledPlugins, defaultEnabledPlugins);
+            return new UIPluginActivationPolicy(WireJson.required(includeAmbient, "includeAmbient"), WireJson.required(explicitPlugins, "explicitPlugins"), WireJson.required(trust, "trust"),
+                    ambientPlugins, baseEnabledPlugins, defaultEnabledPlugins);
         }
     }
 }

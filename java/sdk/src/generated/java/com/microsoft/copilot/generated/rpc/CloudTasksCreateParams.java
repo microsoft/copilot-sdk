@@ -177,9 +177,8 @@ record CloudTasksCreateParams(
          * @since 2.0.0
          */
         public CloudTasksCreateParams build() {
-            if (!$presence1) throw new IllegalStateException("Missing required property: authInfo");
-            if (integrationId == null) throw new IllegalStateException("Missing required property: integrationId");
-            return new CloudTasksCreateParams(baseUrl, authInfo, authContextId, integrationId, repositoryOwner, repositoryName, multiplayer, owner);
+            return new CloudTasksCreateParams(baseUrl, WireJson.required(authInfo, "authInfo", $presence1), authContextId, WireJson.required(integrationId, "integrationId"), repositoryOwner,
+                    repositoryName, multiplayer, owner);
         }
     }
 }

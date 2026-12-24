@@ -69,8 +69,7 @@ record GitHubOwnersCancelParams(
          * @since 2.0.0
          */
         public GitHubOwnersCancelParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            return new GitHubOwnersCancelParams(requestId);
+            return new GitHubOwnersCancelParams(WireJson.required(requestId, "requestId"));
         }
     }
 }

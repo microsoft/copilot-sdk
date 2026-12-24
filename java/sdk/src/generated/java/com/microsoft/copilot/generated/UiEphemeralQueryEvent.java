@@ -144,9 +144,7 @@ public final class UiEphemeralQueryEvent extends SessionEvent {
              * @since 2.0.0
              */
             public UiEphemeralQueryEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                if (phase == null) throw new IllegalStateException("Missing required property: phase");
-                return new UiEphemeralQueryEventData(requestId, phase, chunk, answer, error);
+                return new UiEphemeralQueryEventData(WireJson.required(requestId, "requestId"), WireJson.required(phase, "phase"), chunk, answer, error);
             }
         }
     }

@@ -144,12 +144,8 @@ public record SessionMemoryImportRecordParams(
          * @since 2.0.0
          */
         public SessionMemoryImportRecordParams build() {
-            if (scope == null) throw new IllegalStateException("Missing required property: scope");
-            if (subject == null) throw new IllegalStateException("Missing required property: subject");
-            if (fact == null) throw new IllegalStateException("Missing required property: fact");
-            if (reason == null) throw new IllegalStateException("Missing required property: reason");
-            if (citations == null) throw new IllegalStateException("Missing required property: citations");
-            return new SessionMemoryImportRecordParams(sessionId, scope, subject, fact, reason, citations);
+            return new SessionMemoryImportRecordParams(sessionId, WireJson.required(scope, "scope"), WireJson.required(subject, "subject"), WireJson.required(fact, "fact"),
+                    WireJson.required(reason, "reason"), WireJson.required(citations, "citations"));
         }
     }
 }

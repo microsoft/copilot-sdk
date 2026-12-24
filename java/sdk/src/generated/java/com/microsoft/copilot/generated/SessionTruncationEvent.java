@@ -188,15 +188,10 @@ public final class SessionTruncationEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionTruncationEventData build() {
-                if (tokenLimit == null) throw new IllegalStateException("Missing required property: tokenLimit");
-                if (preTruncationTokensInMessages == null) throw new IllegalStateException("Missing required property: preTruncationTokensInMessages");
-                if (preTruncationMessagesLength == null) throw new IllegalStateException("Missing required property: preTruncationMessagesLength");
-                if (postTruncationTokensInMessages == null) throw new IllegalStateException("Missing required property: postTruncationTokensInMessages");
-                if (postTruncationMessagesLength == null) throw new IllegalStateException("Missing required property: postTruncationMessagesLength");
-                if (tokensRemovedDuringTruncation == null) throw new IllegalStateException("Missing required property: tokensRemovedDuringTruncation");
-                if (messagesRemovedDuringTruncation == null) throw new IllegalStateException("Missing required property: messagesRemovedDuringTruncation");
-                if (performedBy == null) throw new IllegalStateException("Missing required property: performedBy");
-                return new SessionTruncationEventData(tokenLimit, preTruncationTokensInMessages, preTruncationMessagesLength, postTruncationTokensInMessages, postTruncationMessagesLength, tokensRemovedDuringTruncation, messagesRemovedDuringTruncation, performedBy, compactionAttemptId);
+                return new SessionTruncationEventData(WireJson.required(tokenLimit, "tokenLimit"), WireJson.required(preTruncationTokensInMessages, "preTruncationTokensInMessages"),
+                        WireJson.required(preTruncationMessagesLength, "preTruncationMessagesLength"), WireJson.required(postTruncationTokensInMessages, "postTruncationTokensInMessages"),
+                        WireJson.required(postTruncationMessagesLength, "postTruncationMessagesLength"), WireJson.required(tokensRemovedDuringTruncation, "tokensRemovedDuringTruncation"),
+                        WireJson.required(messagesRemovedDuringTruncation, "messagesRemovedDuringTruncation"), WireJson.required(performedBy, "performedBy"), compactionAttemptId);
             }
         }
     }

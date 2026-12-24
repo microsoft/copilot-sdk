@@ -132,11 +132,8 @@ public record SessionMcpExecuteSamplingParams(
          * @since 2.0.0
          */
         public SessionMcpExecuteSamplingParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-            if (!$presence3) throw new IllegalStateException("Missing required property: mcpRequestId");
-            if (request == null) throw new IllegalStateException("Missing required property: request");
-            return new SessionMcpExecuteSamplingParams(sessionId, requestId, serverName, mcpRequestId, request);
+            return new SessionMcpExecuteSamplingParams(sessionId, WireJson.required(requestId, "requestId"), WireJson.required(serverName, "serverName"),
+                    WireJson.required(mcpRequestId, "mcpRequestId", $presence3), WireJson.required(request, "request"));
         }
     }
 }

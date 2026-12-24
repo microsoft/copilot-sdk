@@ -120,9 +120,7 @@ record SessionsListRemotePageResult(
          * @since 2.0.0
          */
         public SessionsListRemotePageResult build() {
-            if (sessions == null) throw new IllegalStateException("Missing required property: sessions");
-            if (recordCount == null) throw new IllegalStateException("Missing required property: recordCount");
-            return new SessionsListRemotePageResult(sessions, continuation, recordCount, retryAfterMs, failure);
+            return new SessionsListRemotePageResult(WireJson.required(sessions, "sessions"), continuation, WireJson.required(recordCount, "recordCount"), retryAfterMs, failure);
         }
     }
 }

@@ -115,9 +115,7 @@ public record DecisionViolation(
          * @since 2.0.0
          */
         public DecisionViolation build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (rule == null) throw new IllegalStateException("Missing required property: rule");
-            return new DecisionViolation(path, rule, actual, limit);
+            return new DecisionViolation(WireJson.required(path, "path"), WireJson.required(rule, "rule"), actual, limit);
         }
     }
 }

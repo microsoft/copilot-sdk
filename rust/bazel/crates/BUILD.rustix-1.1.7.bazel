@@ -6,26 +6,18 @@
 #     bazel run @@//src/sdk/rust/bazel:vendor
 ###############################################################################
 
+load("@copilot_agent_runtime//bazel/3rdparty:crate_inputs.bzl", "crate_inputs", "crate_tags", "vendored_crate")
 load(
     "@rules_rust//cargo:defs.bzl",
     "cargo_build_script",
-    "cargo_toml_env_vars",
 )
-load("@rules_rust//rust:defs.bzl", "rust_library")
 
 package(default_visibility = ["//visibility:public"])
 
-cargo_toml_env_vars(
-    name = "cargo_toml_env_vars",
-    src = "Cargo.toml",
-)
+INPUTS = crate_inputs(build_script = True)
 
-rust_library(
+vendored_crate(
     name = "rustix",
-    srcs = glob(
-        include = ["**/*.rs"],
-        allow_empty = True,
-    ),
     aliases = select({
         "@rules_rust//rust/platform:aarch64-apple-darwin": {
             "@sdk_vendor__errno-0.3.15//:errno": "libc_errno",  # aarch64-apple-darwin, cfg(all(not(windows), any(rustix_use_libc, miri, not(all(target_os = "linux", any(target_endian = "little", any(target_arch = "s390x", target_arch = "powerpc")), any(target_arch = "arm", all(target_arch = "aarch64", target_pointer_width = "64"), target_arch = "riscv64", all(rustix_use_experimental_asm, target_arch = "powerpc"), all(rustix_use_experimental_asm, target_arch = "powerpc64"), all(rustix_use_experimental_asm, target_arch = "s390x"), all(rustix_use_experimental_asm, target_arch = "mips"), all(rustix_use_experimental_asm, target_arch = "mips32r6"), all(rustix_use_experimental_asm, target_arch = "mips64"), all(rustix_use_experimental_asm, target_arch = "mips64r6"), target_arch = "x86", all(target_arch = "x86_64", target_pointer_width = "64")))))))
@@ -41,49 +33,16 @@ rust_library(
         },
         "//conditions:default": {},
     }),
-    compile_data = glob(
-        include = ["**"],
-        allow_empty = True,
-        exclude = [
-            "**/* *",
-            ".tmp_git_root/**/*",
-            "BUILD",
-            "BUILD.bazel",
-            "WORKSPACE",
-            "WORKSPACE.bazel",
-        ],
-    ),
+    cargo_name = "rustix",
     crate_features = [
         "alloc",
         "default",
         "fs",
         "std",
     ],
-    crate_root = "src/lib.rs",
     edition = "2021",
-    rustc_env_files = [
-        ":cargo_toml_env_vars",
-    ],
-    rustc_flags = [
-        "--cap-lints=allow",
-    ],
-    tags = [
-        "cargo-bazel",
-        "crate-name=rustix",
-        "manual",
-        "noclippy",
-        "norustfmt",
-    ],
-    target_compatible_with = select({
-        "@rules_rust//rust/platform:aarch64-apple-darwin": [],
-        "@rules_rust//rust/platform:aarch64-pc-windows-msvc": [],
-        "@rules_rust//rust/platform:aarch64-unknown-linux-gnu": [],
-        "@rules_rust//rust/platform:x86_64-apple-darwin": [],
-        "@rules_rust//rust/platform:x86_64-pc-windows-msvc": [],
-        "@rules_rust//rust/platform:x86_64-unknown-linux-gnu": [],
-        "//conditions:default": ["@platforms//:incompatible"],
-    }),
-    version = "1.1.6",
+    inputs = INPUTS,
+    version = "1.1.7",
     deps = [
         ":build_script_build",
         "@sdk_vendor__bitflags-2.13.2//:bitflags",
@@ -116,26 +75,9 @@ rust_library(
 
 cargo_build_script(
     name = "_bs",
-    srcs = glob(
-        include = ["**/*.rs"],
-        allow_empty = True,
-    ),
-    build_script_env_files = [
-        ":cargo_toml_env_vars",
-    ],
-    compile_data = glob(
-        include = ["**"],
-        allow_empty = True,
-        exclude = [
-            "**/* *",
-            "**/*.rs",
-            ".tmp_git_root/**/*",
-            "BUILD",
-            "BUILD.bazel",
-            "WORKSPACE",
-            "WORKSPACE.bazel",
-        ],
-    ),
+    srcs = INPUTS.srcs,
+    build_script_env_files = INPUTS.env_files,
+    compile_data = INPUTS.build_script_compile_data,
     crate_features = [
         "alloc",
         "default",
@@ -144,35 +86,14 @@ cargo_build_script(
     ],
     crate_name = "build_script_build",
     crate_root = "build.rs",
-    data = glob(
-        include = ["**"],
-        allow_empty = True,
-        exclude = [
-            "**/* *",
-            ".tmp_git_root/**/*",
-            "BUILD",
-            "BUILD.bazel",
-            "WORKSPACE",
-            "WORKSPACE.bazel",
-        ],
-    ),
+    data = INPUTS.data,
     edition = "2021",
     emit_warnings = False,
     pkg_name = "rustix",
-    rustc_env_files = [
-        ":cargo_toml_env_vars",
-    ],
-    rustc_flags = [
-        "--cap-lints=allow",
-    ],
-    tags = [
-        "cargo-bazel",
-        "crate-name=rustix",
-        "manual",
-        "noclippy",
-        "norustfmt",
-    ],
-    version = "1.1.6",
+    rustc_env_files = INPUTS.env_files,
+    rustc_flags = INPUTS.rustc_flags,
+    tags = crate_tags("rustix"),
+    version = "1.1.7",
     visibility = ["//visibility:private"],
 )
 

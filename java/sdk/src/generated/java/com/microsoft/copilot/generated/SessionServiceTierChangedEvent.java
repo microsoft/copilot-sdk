@@ -84,8 +84,7 @@ public final class SessionServiceTierChangedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionServiceTierChangedEventData build() {
-                if (serviceTier == null) throw new IllegalStateException("Missing required property: serviceTier");
-                return new SessionServiceTierChangedEventData(serviceTier);
+                return new SessionServiceTierChangedEventData(WireJson.required(serviceTier, "serviceTier"));
             }
         }
     }

@@ -190,8 +190,7 @@ public record MetadataGetWorkingDirectoryContextResult(
          * @since 2.0.0
          */
         public MetadataGetWorkingDirectoryContextResult build() {
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
-            return new MetadataGetWorkingDirectoryContextResult(cwd, gitRoot, repository, hostType, repositoryHost, branch, defaultBranch, headCommit, baseCommit);
+            return new MetadataGetWorkingDirectoryContextResult(WireJson.required(cwd, "cwd"), gitRoot, repository, hostType, repositoryHost, branch, defaultBranch, headCommit, baseCommit);
         }
     }
 }

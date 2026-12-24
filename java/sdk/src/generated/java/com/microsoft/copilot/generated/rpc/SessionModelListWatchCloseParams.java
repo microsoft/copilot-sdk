@@ -84,8 +84,7 @@ record SessionModelListWatchCloseParams(
          * @since 2.0.0
          */
         public SessionModelListWatchCloseParams build() {
-            if (watchId == null) throw new IllegalStateException("Missing required property: watchId");
-            return new SessionModelListWatchCloseParams(sessionId, watchId);
+            return new SessionModelListWatchCloseParams(sessionId, WireJson.required(watchId, "watchId"));
         }
     }
 }

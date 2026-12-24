@@ -84,8 +84,7 @@ public record SessionMcpAppsDiagnoseParams(
          * @since 2.0.0
          */
         public SessionMcpAppsDiagnoseParams build() {
-            if (serverName == null) throw new IllegalStateException("Missing required property: serverName");
-            return new SessionMcpAppsDiagnoseParams(sessionId, serverName);
+            return new SessionMcpAppsDiagnoseParams(sessionId, WireJson.required(serverName, "serverName"));
         }
     }
 }

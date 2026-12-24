@@ -64,8 +64,7 @@ record SessionsListNonEmptySessionIdsResult(
          * @since 2.0.0
          */
         public SessionsListNonEmptySessionIdsResult build() {
-            if (sessionIds == null) throw new IllegalStateException("Missing required property: sessionIds");
-            return new SessionsListNonEmptySessionIdsResult(sessionIds);
+            return new SessionsListNonEmptySessionIdsResult(WireJson.required(sessionIds, "sessionIds"));
         }
     }
 }

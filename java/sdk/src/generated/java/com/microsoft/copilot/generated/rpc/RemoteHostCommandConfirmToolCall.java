@@ -182,13 +182,10 @@ final class RemoteHostCommandConfirmToolCall extends RemoteHostCommand {
          * @since 2.0.0
          */
         public RemoteHostCommandConfirmToolCall build() {
-            if (turnId == null) throw new IllegalStateException("Missing required property: turnId");
-            if (toolCallId == null) throw new IllegalStateException("Missing required property: toolCallId");
-            if (approved == null) throw new IllegalStateException("Missing required property: approved");
             RemoteHostCommandConfirmToolCall instance = new RemoteHostCommandConfirmToolCall();
-            instance.setTurnId(turnId);
-            instance.setToolCallId(toolCallId);
-            instance.setApproved(approved);
+            instance.setTurnId(WireJson.required(turnId, "turnId"));
+            instance.setToolCallId(WireJson.required(toolCallId, "toolCallId"));
+            instance.setApproved(WireJson.required(approved, "approved"));
             instance.setDecisionContext(decisionContext);
             instance.setSelectedOptionId(selectedOptionId);
             instance.setReasonMessage(reasonMessage);

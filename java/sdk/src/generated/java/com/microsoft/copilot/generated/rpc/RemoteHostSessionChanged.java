@@ -94,10 +94,7 @@ record RemoteHostSessionChanged(
          * @since 2.0.0
          */
         public RemoteHostSessionChanged build() {
-            if (hostId == null) throw new IllegalStateException("Missing required property: hostId");
-            if (sessionUri == null) throw new IllegalStateException("Missing required property: sessionUri");
-            if (!$presence2) throw new IllegalStateException("Missing required property: dispatch");
-            return new RemoteHostSessionChanged(hostId, sessionUri, dispatch);
+            return new RemoteHostSessionChanged(WireJson.required(hostId, "hostId"), WireJson.required(sessionUri, "sessionUri"), WireJson.required(dispatch, "dispatch", $presence2));
         }
     }
 }

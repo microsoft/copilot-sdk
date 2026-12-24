@@ -66,8 +66,7 @@ record UserSettingsNormalizeResult(
          * @since 2.0.0
          */
         public UserSettingsNormalizeResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: settings");
-            return new UserSettingsNormalizeResult(settings);
+            return new UserSettingsNormalizeResult(WireJson.required(settings, "settings", $presence0));
         }
     }
 }

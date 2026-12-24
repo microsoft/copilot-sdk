@@ -99,9 +99,7 @@ public record SessionEscalateResult(
          * @since 2.0.0
          */
         public SessionEscalateResult build() {
-            if (fromModel == null) throw new IllegalStateException("Missing required property: fromModel");
-            if (target == null) throw new IllegalStateException("Missing required property: target");
-            return new SessionEscalateResult(fromModel, target, messageId);
+            return new SessionEscalateResult(WireJson.required(fromModel, "fromModel"), WireJson.required(target, "target"), messageId);
         }
     }
 }

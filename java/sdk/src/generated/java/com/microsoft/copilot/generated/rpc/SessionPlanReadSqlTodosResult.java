@@ -67,8 +67,7 @@ public record SessionPlanReadSqlTodosResult(
          * @since 2.0.0
          */
         public SessionPlanReadSqlTodosResult build() {
-            if (rows == null) throw new IllegalStateException("Missing required property: rows");
-            return new SessionPlanReadSqlTodosResult(rows);
+            return new SessionPlanReadSqlTodosResult(WireJson.required(rows, "rows"));
         }
     }
 }

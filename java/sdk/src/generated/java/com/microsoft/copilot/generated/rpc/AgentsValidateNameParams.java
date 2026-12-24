@@ -66,8 +66,7 @@ public record AgentsValidateNameParams(
          * @since 2.0.0
          */
         public AgentsValidateNameParams build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new AgentsValidateNameParams(name);
+            return new AgentsValidateNameParams(WireJson.required(name, "name"));
         }
     }
 }

@@ -66,8 +66,7 @@ record SessionsGetPersistedRemoteSteerableParams(
          * @since 2.0.0
          */
         public SessionsGetPersistedRemoteSteerableParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new SessionsGetPersistedRemoteSteerableParams(sessionId);
+            return new SessionsGetPersistedRemoteSteerableParams(WireJson.required(sessionId, "sessionId"));
         }
     }
 }

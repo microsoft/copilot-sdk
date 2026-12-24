@@ -69,8 +69,7 @@ public record LocalModelsPrepareParams(
          * @since 2.0.0
          */
         public LocalModelsPrepareParams build() {
-            if (model == null) throw new IllegalStateException("Missing required property: model");
-            return new LocalModelsPrepareParams(model);
+            return new LocalModelsPrepareParams(WireJson.required(model, "model"));
         }
     }
 }

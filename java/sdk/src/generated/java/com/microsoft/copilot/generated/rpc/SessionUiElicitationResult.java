@@ -96,8 +96,7 @@ public record SessionUiElicitationResult(
          * @since 2.0.0
          */
         public SessionUiElicitationResult build() {
-            if (action == null) throw new IllegalStateException("Missing required property: action");
-            return new SessionUiElicitationResult(action, content, meta);
+            return new SessionUiElicitationResult(WireJson.required(action, "action"), content, meta);
         }
     }
 }

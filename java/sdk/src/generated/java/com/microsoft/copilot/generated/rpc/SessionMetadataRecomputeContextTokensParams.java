@@ -84,8 +84,7 @@ public record SessionMetadataRecomputeContextTokensParams(
          * @since 2.0.0
          */
         public SessionMetadataRecomputeContextTokensParams build() {
-            if (modelId == null) throw new IllegalStateException("Missing required property: modelId");
-            return new SessionMetadataRecomputeContextTokensParams(sessionId, modelId);
+            return new SessionMetadataRecomputeContextTokensParams(sessionId, WireJson.required(modelId, "modelId"));
         }
     }
 }

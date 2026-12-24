@@ -105,11 +105,8 @@ record GitChangeCountsResult(
          * @since 2.0.0
          */
         public GitChangeCountsResult build() {
-            if (staged == null) throw new IllegalStateException("Missing required property: staged");
-            if (unstaged == null) throw new IllegalStateException("Missing required property: unstaged");
-            if (untracked == null) throw new IllegalStateException("Missing required property: untracked");
-            if (hasChanges == null) throw new IllegalStateException("Missing required property: hasChanges");
-            return new GitChangeCountsResult(staged, unstaged, untracked, hasChanges);
+            return new GitChangeCountsResult(WireJson.required(staged, "staged"), WireJson.required(unstaged, "unstaged"), WireJson.required(untracked, "untracked"),
+                    WireJson.required(hasChanges, "hasChanges"));
         }
     }
 }

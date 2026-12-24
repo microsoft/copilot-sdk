@@ -189,14 +189,9 @@ public final class SessionCompletionReceiptEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionCompletionReceiptEventData build() {
-                if (schemaVersion == null) throw new IllegalStateException("Missing required property: schemaVersion");
-                if (attempt == null) throw new IllegalStateException("Missing required property: attempt");
-                if (sourceEventId == null) throw new IllegalStateException("Missing required property: sourceEventId");
-                if (eventRange == null) throw new IllegalStateException("Missing required property: eventRange");
-                if (stopReason == null) throw new IllegalStateException("Missing required property: stopReason");
-                if (successfulToolCount == null) throw new IllegalStateException("Missing required property: successfulToolCount");
-                if (failedToolCount == null) throw new IllegalStateException("Missing required property: failedToolCount");
-                return new SessionCompletionReceiptEventData(schemaVersion, attempt, sourceEventId, eventRange, stopReason, finalTool, successfulToolCount, failedToolCount);
+                return new SessionCompletionReceiptEventData(WireJson.required(schemaVersion, "schemaVersion"), WireJson.required(attempt, "attempt"),
+                        WireJson.required(sourceEventId, "sourceEventId"), WireJson.required(eventRange, "eventRange"), WireJson.required(stopReason, "stopReason"), finalTool,
+                        WireJson.required(successfulToolCount, "successfulToolCount"), WireJson.required(failedToolCount, "failedToolCount"));
             }
         }
     }

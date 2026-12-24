@@ -70,8 +70,7 @@ record CommandsReportQueuedCommandWaitResult(
          * @since 2.0.0
          */
         public CommandsReportQueuedCommandWaitResult build() {
-            if (recorded == null) throw new IllegalStateException("Missing required property: recorded");
-            return new CommandsReportQueuedCommandWaitResult(recorded);
+            return new CommandsReportQueuedCommandWaitResult(WireJson.required(recorded, "recorded"));
         }
     }
 }

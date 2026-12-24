@@ -88,11 +88,9 @@ final class AgentsParseMarkdownResultError extends AgentsParseMarkdownResult {
          * @since 2.0.0
          */
         public AgentsParseMarkdownResultError build() {
-            if (warnings == null) throw new IllegalStateException("Missing required property: warnings");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
             AgentsParseMarkdownResultError instance = new AgentsParseMarkdownResultError();
-            instance.setWarnings(warnings);
-            instance.setMessage(message);
+            instance.setWarnings(WireJson.required(warnings, "warnings"));
+            instance.setMessage(WireJson.required(message, "message"));
             return instance;
         }
     }

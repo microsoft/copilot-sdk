@@ -362,21 +362,13 @@ public record TaskClientInfo(
          * @since 2.0.0
          */
         public TaskClientInfo build() {
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (clientTaskId == null) throw new IllegalStateException("Missing required property: clientTaskId");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (owner == null) throw new IllegalStateException("Missing required property: owner");
-            if (startedAt == null) throw new IllegalStateException("Missing required property: startedAt");
-            if (updatedAt == null) throw new IllegalStateException("Missing required property: updatedAt");
-            if (activeTimeMs == null) throw new IllegalStateException("Missing required property: activeTimeMs");
-            if (executionMode == null) throw new IllegalStateException("Missing required property: executionMode");
-            if (canCancel == null) throw new IllegalStateException("Missing required property: canCancel");
-            if (sequence == null) throw new IllegalStateException("Missing required property: sequence");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence18 && result == null) $explicitNulls.add("result");
-            return new TaskClientInfo(type, id, clientTaskId, displayName, description, status, owner, startedAt, updatedAt, completedAt, activeTimeMs, activeStartedAt, idleSince, orphanedAt, reclaimedAt, executionMode, canCancel, sequence, result, error, errorCode, cancellationReason, $explicitNulls);
+            return new TaskClientInfo(WireJson.required(type, "type"), WireJson.required(id, "id"), WireJson.required(clientTaskId, "clientTaskId"), displayName,
+                    WireJson.required(description, "description"), WireJson.required(status, "status"), WireJson.required(owner, "owner"), WireJson.required(startedAt, "startedAt"),
+                    WireJson.required(updatedAt, "updatedAt"), completedAt, WireJson.required(activeTimeMs, "activeTimeMs"), activeStartedAt, idleSince, orphanedAt, reclaimedAt,
+                    WireJson.required(executionMode, "executionMode"), WireJson.required(canCancel, "canCancel"), WireJson.required(sequence, "sequence"), result, error, errorCode,
+                    cancellationReason, $explicitNulls);
         }
     }
 

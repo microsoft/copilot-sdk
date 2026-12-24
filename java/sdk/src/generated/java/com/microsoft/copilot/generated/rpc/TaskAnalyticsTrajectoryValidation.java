@@ -101,10 +101,7 @@ public record TaskAnalyticsTrajectoryValidation(
          * @since 2.0.0
          */
         public TaskAnalyticsTrajectoryValidation build() {
-            if (valid == null) throw new IllegalStateException("Missing required property: valid");
-            if (inputBytes == null) throw new IllegalStateException("Missing required property: inputBytes");
-            if (errors == null) throw new IllegalStateException("Missing required property: errors");
-            return new TaskAnalyticsTrajectoryValidation(valid, inputBytes, errors);
+            return new TaskAnalyticsTrajectoryValidation(WireJson.required(valid, "valid"), WireJson.required(inputBytes, "inputBytes"), WireJson.required(errors, "errors"));
         }
     }
 }

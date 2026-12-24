@@ -109,10 +109,7 @@ public record SessionHistoryPreviewRewindResult(
          * @since 2.0.0
          */
         public SessionHistoryPreviewRewindResult build() {
-            if (available == null) throw new IllegalStateException("Missing required property: available");
-            if (fileCount == null) throw new IllegalStateException("Missing required property: fileCount");
-            if (files == null) throw new IllegalStateException("Missing required property: files");
-            return new SessionHistoryPreviewRewindResult(available, reason, fileCount, files);
+            return new SessionHistoryPreviewRewindResult(WireJson.required(available, "available"), reason, WireJson.required(fileCount, "fileCount"), WireJson.required(files, "files"));
         }
     }
 }

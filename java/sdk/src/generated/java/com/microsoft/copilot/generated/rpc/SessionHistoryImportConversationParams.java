@@ -85,8 +85,7 @@ public record SessionHistoryImportConversationParams(
          * @since 2.0.0
          */
         public SessionHistoryImportConversationParams build() {
-            if (events == null) throw new IllegalStateException("Missing required property: events");
-            return new SessionHistoryImportConversationParams(sessionId, events);
+            return new SessionHistoryImportConversationParams(sessionId, WireJson.required(events, "events"));
         }
     }
 }

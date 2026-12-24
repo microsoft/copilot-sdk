@@ -91,9 +91,7 @@ public record MarketplaceRefreshEntry(
          * @since 2.0.0
          */
         public MarketplaceRefreshEntry build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (success == null) throw new IllegalStateException("Missing required property: success");
-            return new MarketplaceRefreshEntry(name, success, error);
+            return new MarketplaceRefreshEntry(WireJson.required(name, "name"), WireJson.required(success, "success"), error);
         }
     }
 }

@@ -119,10 +119,7 @@ public record UserInputImageAttachment(
          * @since 2.0.0
          */
         public UserInputImageAttachment build() {
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            if (data == null) throw new IllegalStateException("Missing required property: data");
-            if (mimeType == null) throw new IllegalStateException("Missing required property: mimeType");
-            return new UserInputImageAttachment(type, data, mimeType, displayName, description);
+            return new UserInputImageAttachment(WireJson.required(type, "type"), WireJson.required(data, "data"), WireJson.required(mimeType, "mimeType"), displayName, description);
         }
     }
 }

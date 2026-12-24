@@ -66,8 +66,7 @@ public record SessionsLoadDeferredRepoHooksParams(
          * @since 2.0.0
          */
         public SessionsLoadDeferredRepoHooksParams build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            return new SessionsLoadDeferredRepoHooksParams(sessionId);
+            return new SessionsLoadDeferredRepoHooksParams(WireJson.required(sessionId, "sessionId"));
         }
     }
 }

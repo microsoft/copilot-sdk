@@ -343,15 +343,10 @@ public record UIBackgroundAgentTask(
          * @since 2.0.0
          */
         public UIBackgroundAgentTask build() {
-            if (type == null) throw new IllegalStateException("Missing required property: type");
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (toolCallId == null) throw new IllegalStateException("Missing required property: toolCallId");
-            if (description == null) throw new IllegalStateException("Missing required property: description");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (startedAt == null) throw new IllegalStateException("Missing required property: startedAt");
-            if (agentType == null) throw new IllegalStateException("Missing required property: agentType");
-            if (prompt == null) throw new IllegalStateException("Missing required property: prompt");
-            return new UIBackgroundAgentTask(type, id, toolCallId, displayName, description, status, startedAt, completedAt, activeTimeMs, activeStartedAt, error, agentType, prompt, result, modelOverride, resolvedModel, executionMode, canPromoteToBackground, latestResponse, idleSince, source);
+            return new UIBackgroundAgentTask(WireJson.required(type, "type"), WireJson.required(id, "id"), WireJson.required(toolCallId, "toolCallId"), displayName,
+                    WireJson.required(description, "description"), WireJson.required(status, "status"), WireJson.required(startedAt, "startedAt"), completedAt, activeTimeMs, activeStartedAt, error,
+                    WireJson.required(agentType, "agentType"), WireJson.required(prompt, "prompt"), result, modelOverride, resolvedModel, executionMode, canPromoteToBackground, latestResponse,
+                    idleSince, source);
         }
     }
 }

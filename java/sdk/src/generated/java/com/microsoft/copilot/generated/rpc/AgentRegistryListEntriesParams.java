@@ -136,8 +136,7 @@ record AgentRegistryListEntriesParams(
          * @since 2.0.0
          */
         public AgentRegistryListEntriesParams build() {
-            if (homeDir == null) throw new IllegalStateException("Missing required property: homeDir");
-            return new AgentRegistryListEntriesParams(copilotHome, homeDir, excludePid, staleMs, nowMs, pidAliveOverride);
+            return new AgentRegistryListEntriesParams(copilotHome, WireJson.required(homeDir, "homeDir"), excludePid, staleMs, nowMs, pidAliveOverride);
         }
     }
 }

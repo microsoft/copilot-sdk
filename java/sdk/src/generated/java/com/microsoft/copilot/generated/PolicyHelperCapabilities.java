@@ -91,9 +91,7 @@ public record PolicyHelperCapabilities(
          * @since 2.0.0
          */
         public PolicyHelperCapabilities build() {
-            if (structuredFailure == null) throw new IllegalStateException("Missing required property: structuredFailure");
-            if (recheck == null) throw new IllegalStateException("Missing required property: recheck");
-            return new PolicyHelperCapabilities(structuredFailure, recheck, diagnostics);
+            return new PolicyHelperCapabilities(WireJson.required(structuredFailure, "structuredFailure"), WireJson.required(recheck, "recheck"), diagnostics);
         }
     }
 }

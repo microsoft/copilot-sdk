@@ -164,8 +164,7 @@ record HostCredentialsParams(
          * @since 2.0.0
          */
         public HostCredentialsParams build() {
-            if (action == null) throw new IllegalStateException("Missing required property: action");
-            return new HostCredentialsParams(action, transactionId, connectionId, registrationId, sessionId, previousRegistrationId, resume, callback);
+            return new HostCredentialsParams(WireJson.required(action, "action"), transactionId, connectionId, registrationId, sessionId, previousRegistrationId, resume, callback);
         }
     }
 }

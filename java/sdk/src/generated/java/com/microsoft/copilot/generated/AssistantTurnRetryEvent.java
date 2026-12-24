@@ -104,8 +104,7 @@ public final class AssistantTurnRetryEvent extends SessionEvent {
              * @since 2.0.0
              */
             public AssistantTurnRetryEventData build() {
-                if (turnId == null) throw new IllegalStateException("Missing required property: turnId");
-                return new AssistantTurnRetryEventData(turnId, model, reason);
+                return new AssistantTurnRetryEventData(WireJson.required(turnId, "turnId"), model, reason);
             }
         }
     }

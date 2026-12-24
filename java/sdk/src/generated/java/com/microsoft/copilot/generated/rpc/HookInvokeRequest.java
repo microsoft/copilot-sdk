@@ -91,10 +91,7 @@ record HookInvokeRequest(
          * @since 2.0.0
          */
         public HookInvokeRequest build() {
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (hookType == null) throw new IllegalStateException("Missing required property: hookType");
-            if (!$presence2) throw new IllegalStateException("Missing required property: input");
-            return new HookInvokeRequest(sessionId, hookType, input);
+            return new HookInvokeRequest(WireJson.required(sessionId, "sessionId"), WireJson.required(hookType, "hookType"), WireJson.required(input, "input", $presence2));
         }
     }
 }

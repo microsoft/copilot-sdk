@@ -115,11 +115,8 @@ public record SessionPluginsGetDefaultsResult(
          * @since 2.0.0
          */
         public SessionPluginsGetDefaultsResult build() {
-            if (generation == null) throw new IllegalStateException("Missing required property: generation");
-            if (defaultEnabledPlugins == null) throw new IllegalStateException("Missing required property: defaultEnabledPlugins");
-            if (teamDefaultEnabledPlugins == null) throw new IllegalStateException("Missing required property: teamDefaultEnabledPlugins");
-            if (extraKnownMarketplaces == null) throw new IllegalStateException("Missing required property: extraKnownMarketplaces");
-            return new SessionPluginsGetDefaultsResult(generation, defaultEnabledPlugins, teamDefaultEnabledPlugins, extraKnownMarketplaces);
+            return new SessionPluginsGetDefaultsResult(WireJson.required(generation, "generation"), WireJson.required(defaultEnabledPlugins, "defaultEnabledPlugins"),
+                    WireJson.required(teamDefaultEnabledPlugins, "teamDefaultEnabledPlugins"), WireJson.required(extraKnownMarketplaces, "extraKnownMarketplaces"));
         }
     }
 }

@@ -84,8 +84,7 @@ public record SessionMcpCancelSamplingExecutionParams(
          * @since 2.0.0
          */
         public SessionMcpCancelSamplingExecutionParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            return new SessionMcpCancelSamplingExecutionParams(sessionId, requestId);
+            return new SessionMcpCancelSamplingExecutionParams(sessionId, WireJson.required(requestId, "requestId"));
         }
     }
 }

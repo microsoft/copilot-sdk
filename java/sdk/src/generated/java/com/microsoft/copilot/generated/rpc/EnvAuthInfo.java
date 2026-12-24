@@ -144,14 +144,11 @@ public final class EnvAuthInfo extends AuthInfo {
          * @since 2.0.0
          */
         public EnvAuthInfo build() {
-            if (host == null) throw new IllegalStateException("Missing required property: host");
-            if (token == null) throw new IllegalStateException("Missing required property: token");
-            if (envVar == null) throw new IllegalStateException("Missing required property: envVar");
             EnvAuthInfo instance = new EnvAuthInfo();
-            instance.setHost(host);
+            instance.setHost(WireJson.required(host, "host"));
             instance.setLogin(login);
-            instance.setToken(token);
-            instance.setEnvVar(envVar);
+            instance.setToken(WireJson.required(token, "token"));
+            instance.setEnvVar(WireJson.required(envVar, "envVar"));
             instance.setCopilotUser(copilotUser);
             return instance;
         }

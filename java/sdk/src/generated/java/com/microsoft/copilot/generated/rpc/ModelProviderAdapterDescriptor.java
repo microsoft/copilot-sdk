@@ -146,13 +146,8 @@ public record ModelProviderAdapterDescriptor(
          * @since 2.0.0
          */
         public ModelProviderAdapterDescriptor build() {
-            if (adapterId == null) throw new IllegalStateException("Missing required property: adapterId");
-            if (providerKind == null) throw new IllegalStateException("Missing required property: providerKind");
-            if (displayName == null) throw new IllegalStateException("Missing required property: displayName");
-            if (provenance == null) throw new IllegalStateException("Missing required property: provenance");
-            if (automaticDiscovery == null) throw new IllegalStateException("Missing required property: automaticDiscovery");
-            if (operations == null) throw new IllegalStateException("Missing required property: operations");
-            return new ModelProviderAdapterDescriptor(adapterId, providerKind, displayName, provenance, automaticDiscovery, operations);
+            return new ModelProviderAdapterDescriptor(WireJson.required(adapterId, "adapterId"), WireJson.required(providerKind, "providerKind"), WireJson.required(displayName, "displayName"),
+                    WireJson.required(provenance, "provenance"), WireJson.required(automaticDiscovery, "automaticDiscovery"), WireJson.required(operations, "operations"));
         }
     }
 }

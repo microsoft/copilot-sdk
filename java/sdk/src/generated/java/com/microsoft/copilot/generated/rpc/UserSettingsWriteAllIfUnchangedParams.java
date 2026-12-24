@@ -97,9 +97,7 @@ record UserSettingsWriteAllIfUnchangedParams(
          * @since 2.0.0
          */
         public UserSettingsWriteAllIfUnchangedParams build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: settings");
-            if (expectedFileText == null) throw new IllegalStateException("Missing required property: expectedFileText");
-            return new UserSettingsWriteAllIfUnchangedParams(settings, expectedFileText, context);
+            return new UserSettingsWriteAllIfUnchangedParams(WireJson.required(settings, "settings", $presence0), WireJson.required(expectedFileText, "expectedFileText"), context);
         }
     }
 }

@@ -197,15 +197,10 @@ record AcpServeParams(
          * @since 2.0.0
          */
         public AcpServeParams build() {
-            if (serverId == null) throw new IllegalStateException("Missing required property: serverId");
-            if (stdio == null) throw new IllegalStateException("Missing required property: stdio");
-            if (agentVersion == null) throw new IllegalStateException("Missing required property: agentVersion");
-            if (loginCommand == null) throw new IllegalStateException("Missing required property: loginCommand");
-            if (loginArgs == null) throw new IllegalStateException("Missing required property: loginArgs");
-            if (telemetry == null) throw new IllegalStateException("Missing required property: telemetry");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence4 && bootOptions == null) $explicitNulls.add("bootOptions");
-            return new AcpServeParams(serverId, stdio, port, host, bootOptions, agentVersion, loginCommand, loginArgs, tempDir, telemetry, $explicitNulls);
+            return new AcpServeParams(WireJson.required(serverId, "serverId"), WireJson.required(stdio, "stdio"), port, host, bootOptions, WireJson.required(agentVersion, "agentVersion"),
+                    WireJson.required(loginCommand, "loginCommand"), WireJson.required(loginArgs, "loginArgs"), tempDir, WireJson.required(telemetry, "telemetry"), $explicitNulls);
         }
     }
 

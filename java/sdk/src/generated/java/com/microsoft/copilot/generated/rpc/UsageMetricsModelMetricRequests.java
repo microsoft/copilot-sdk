@@ -77,9 +77,7 @@ public record UsageMetricsModelMetricRequests(
          * @since 2.0.0
          */
         public UsageMetricsModelMetricRequests build() {
-            if (count == null) throw new IllegalStateException("Missing required property: count");
-            if (cost == null) throw new IllegalStateException("Missing required property: cost");
-            return new UsageMetricsModelMetricRequests(count, cost);
+            return new UsageMetricsModelMetricRequests(WireJson.required(count, "count"), WireJson.required(cost, "cost"));
         }
     }
 }

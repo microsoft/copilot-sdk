@@ -114,8 +114,7 @@ record SessionModelListWatchUpdateContextParams(
          * @since 2.0.0
          */
         public SessionModelListWatchUpdateContextParams build() {
-            if (watchId == null) throw new IllegalStateException("Missing required property: watchId");
-            return new SessionModelListWatchUpdateContextParams(sessionId, watchId, providerContextId, cliModel);
+            return new SessionModelListWatchUpdateContextParams(sessionId, WireJson.required(watchId, "watchId"), providerContextId, cliModel);
         }
     }
 }

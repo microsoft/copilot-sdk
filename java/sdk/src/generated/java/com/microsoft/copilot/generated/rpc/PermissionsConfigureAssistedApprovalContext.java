@@ -80,9 +80,7 @@ public record PermissionsConfigureAssistedApprovalContext(
          * @since 2.0.0
          */
         public PermissionsConfigureAssistedApprovalContext build() {
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (!$presence1) throw new IllegalStateException("Missing required property: value");
-            return new PermissionsConfigureAssistedApprovalContext(source, value);
+            return new PermissionsConfigureAssistedApprovalContext(WireJson.required(source, "source"), WireJson.required(value, "value", $presence1));
         }
     }
 }

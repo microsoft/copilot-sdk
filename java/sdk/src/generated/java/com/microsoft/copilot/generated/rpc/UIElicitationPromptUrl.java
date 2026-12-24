@@ -159,13 +159,10 @@ public final class UIElicitationPromptUrl extends UIElicitationPrompt {
          * @since 2.0.0
          */
         public UIElicitationPromptUrl build() {
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            if (url == null) throw new IllegalStateException("Missing required property: url");
-            if (elicitationId == null) throw new IllegalStateException("Missing required property: elicitationId");
             UIElicitationPromptUrl instance = new UIElicitationPromptUrl();
-            instance.setMessage(message);
-            instance.setUrl(url);
-            instance.setElicitationId(elicitationId);
+            instance.setMessage(WireJson.required(message, "message"));
+            instance.setUrl(WireJson.required(url, "url"));
+            instance.setElicitationId(WireJson.required(elicitationId, "elicitationId"));
             instance.setMeta(meta);
             instance.setTask(task);
             return instance;

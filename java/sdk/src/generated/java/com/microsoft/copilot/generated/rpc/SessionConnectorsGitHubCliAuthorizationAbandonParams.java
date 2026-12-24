@@ -84,8 +84,7 @@ record SessionConnectorsGitHubCliAuthorizationAbandonParams(
          * @since 2.0.0
          */
         public SessionConnectorsGitHubCliAuthorizationAbandonParams build() {
-            if (flowId == null) throw new IllegalStateException("Missing required property: flowId");
-            return new SessionConnectorsGitHubCliAuthorizationAbandonParams(sessionId, flowId);
+            return new SessionConnectorsGitHubCliAuthorizationAbandonParams(sessionId, WireJson.required(flowId, "flowId"));
         }
     }
 }

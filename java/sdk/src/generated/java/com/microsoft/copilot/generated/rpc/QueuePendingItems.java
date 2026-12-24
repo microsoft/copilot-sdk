@@ -133,11 +133,8 @@ public record QueuePendingItems(
          * @since 2.0.0
          */
         public QueuePendingItems build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (displayText == null) throw new IllegalStateException("Missing required property: displayText");
-            if (agentMode == null) throw new IllegalStateException("Missing required property: agentMode");
-            return new QueuePendingItems(id, messageId, kind, displayText, agentMode, source);
+            return new QueuePendingItems(WireJson.required(id, "id"), messageId, WireJson.required(kind, "kind"), WireJson.required(displayText, "displayText"),
+                    WireJson.required(agentMode, "agentMode"), source);
         }
     }
 }

@@ -90,9 +90,7 @@ public final class McpHeadersRefreshCompletedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public McpHeadersRefreshCompletedEventData build() {
-                if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-                if (outcome == null) throw new IllegalStateException("Missing required property: outcome");
-                return new McpHeadersRefreshCompletedEventData(requestId, outcome);
+                return new McpHeadersRefreshCompletedEventData(WireJson.required(requestId, "requestId"), WireJson.required(outcome, "outcome"));
             }
         }
     }

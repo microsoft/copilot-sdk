@@ -73,8 +73,7 @@ record HostMemorySnapshotResult(
          * @since 2.0.0
          */
         public HostMemorySnapshotResult build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: snapshot");
-            return new HostMemorySnapshotResult(snapshot);
+            return new HostMemorySnapshotResult(WireJson.required(snapshot, "snapshot", $presence0));
         }
     }
 }

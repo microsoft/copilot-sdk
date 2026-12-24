@@ -86,9 +86,7 @@ public record AuthorityGrantsUpdate(
          * @since 2.0.0
          */
         public AuthorityGrantsUpdate build() {
-            if (revision == null) throw new IllegalStateException("Missing required property: revision");
-            if (grants == null) throw new IllegalStateException("Missing required property: grants");
-            return new AuthorityGrantsUpdate(revision, grants);
+            return new AuthorityGrantsUpdate(WireJson.required(revision, "revision"), WireJson.required(grants, "grants"));
         }
     }
 }

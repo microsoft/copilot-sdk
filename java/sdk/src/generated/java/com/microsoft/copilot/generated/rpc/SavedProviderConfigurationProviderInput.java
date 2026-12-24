@@ -165,11 +165,10 @@ public record SavedProviderConfigurationProviderInput(
          * @since 2.0.0
          */
         public SavedProviderConfigurationProviderInput build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (baseUrl == null) throw new IllegalStateException("Missing required property: baseUrl");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence5 && localModel == null) $explicitNulls.add("localModel");
-            return new SavedProviderConfigurationProviderInput(name, type, wireApi, transport, baseUrl, localModel, azure, modelProvider, $explicitNulls);
+            return new SavedProviderConfigurationProviderInput(WireJson.required(name, "name"), type, wireApi, transport, WireJson.required(baseUrl, "baseUrl"), localModel, azure, modelProvider,
+                    $explicitNulls);
         }
     }
 

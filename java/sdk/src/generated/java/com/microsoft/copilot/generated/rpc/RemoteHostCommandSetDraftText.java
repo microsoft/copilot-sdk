@@ -68,9 +68,8 @@ final class RemoteHostCommandSetDraftText extends RemoteHostCommand {
          * @since 2.0.0
          */
         public RemoteHostCommandSetDraftText build() {
-            if (text == null) throw new IllegalStateException("Missing required property: text");
             RemoteHostCommandSetDraftText instance = new RemoteHostCommandSetDraftText();
-            instance.setText(text);
+            instance.setText(WireJson.required(text, "text"));
             return instance;
         }
     }

@@ -125,11 +125,9 @@ public final class TokenAuthInfo extends AuthInfo {
          * @since 2.0.0
          */
         public TokenAuthInfo build() {
-            if (host == null) throw new IllegalStateException("Missing required property: host");
-            if (token == null) throw new IllegalStateException("Missing required property: token");
             TokenAuthInfo instance = new TokenAuthInfo();
-            instance.setHost(host);
-            instance.setToken(token);
+            instance.setHost(WireJson.required(host, "host"));
+            instance.setToken(WireJson.required(token, "token"));
             instance.setRegistrationId(registrationId);
             instance.setCopilotUser(copilotUser);
             return instance;

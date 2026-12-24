@@ -105,11 +105,8 @@ public record HistoryRewindFilePreview(
          * @since 2.0.0
          */
         public HistoryRewindFilePreview build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (changeType == null) throw new IllegalStateException("Missing required property: changeType");
-            if (linesAdded == null) throw new IllegalStateException("Missing required property: linesAdded");
-            if (linesRemoved == null) throw new IllegalStateException("Missing required property: linesRemoved");
-            return new HistoryRewindFilePreview(path, changeType, linesAdded, linesRemoved);
+            return new HistoryRewindFilePreview(WireJson.required(path, "path"), WireJson.required(changeType, "changeType"), WireJson.required(linesAdded, "linesAdded"),
+                    WireJson.required(linesRemoved, "linesRemoved"));
         }
     }
 }

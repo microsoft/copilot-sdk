@@ -81,10 +81,9 @@ record AhpConnectionProjectOptions(
          * @since 2.0.0
          */
         public AhpConnectionProjectOptions build() {
-            if (cloneUrl == null) throw new IllegalStateException("Missing required property: cloneUrl");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && baseBranch == null) $explicitNulls.add("baseBranch");
-            return new AhpConnectionProjectOptions(cloneUrl, baseBranch, $explicitNulls);
+            return new AhpConnectionProjectOptions(WireJson.required(cloneUrl, "cloneUrl"), baseBranch, $explicitNulls);
         }
     }
 

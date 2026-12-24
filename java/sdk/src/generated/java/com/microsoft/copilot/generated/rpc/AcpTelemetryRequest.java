@@ -91,8 +91,7 @@ record AcpTelemetryRequest(
          * @since 2.0.0
          */
         public AcpTelemetryRequest build() {
-            if (action == null) throw new IllegalStateException("Missing required property: action");
-            return new AcpTelemetryRequest(action, preparationId, sessionId);
+            return new AcpTelemetryRequest(WireJson.required(action, "action"), preparationId, sessionId);
         }
     }
 }

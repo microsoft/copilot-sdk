@@ -81,9 +81,7 @@ public record PluginsScanDirectoriesParams(
          * @since 2.0.0
          */
         public PluginsScanDirectoriesParams build() {
-            if (paths == null) throw new IllegalStateException("Missing required property: paths");
-            if (workingDirectory == null) throw new IllegalStateException("Missing required property: workingDirectory");
-            return new PluginsScanDirectoriesParams(paths, workingDirectory);
+            return new PluginsScanDirectoriesParams(WireJson.required(paths, "paths"), WireJson.required(workingDirectory, "workingDirectory"));
         }
     }
 }

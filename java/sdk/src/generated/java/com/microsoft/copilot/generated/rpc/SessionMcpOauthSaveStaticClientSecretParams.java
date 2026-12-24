@@ -122,9 +122,7 @@ record SessionMcpOauthSaveStaticClientSecretParams(
          * @since 2.0.0
          */
         public SessionMcpOauthSaveStaticClientSecretParams build() {
-            if (storeKey == null) throw new IllegalStateException("Missing required property: storeKey");
-            if (secret == null) throw new IllegalStateException("Missing required property: secret");
-            return new SessionMcpOauthSaveStaticClientSecretParams(sessionId, storeKey, sessionless, secret, store);
+            return new SessionMcpOauthSaveStaticClientSecretParams(sessionId, WireJson.required(storeKey, "storeKey"), sessionless, WireJson.required(secret, "secret"), store);
         }
     }
 }

@@ -84,8 +84,7 @@ public record SessionProviderUpdateProviderParams(
          * @since 2.0.0
          */
         public SessionProviderUpdateProviderParams build() {
-            if (provider == null) throw new IllegalStateException("Missing required property: provider");
-            return new SessionProviderUpdateProviderParams(sessionId, provider);
+            return new SessionProviderUpdateProviderParams(sessionId, WireJson.required(provider, "provider"));
         }
     }
 }

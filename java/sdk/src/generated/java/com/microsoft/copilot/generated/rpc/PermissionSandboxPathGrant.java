@@ -146,9 +146,7 @@ record PermissionSandboxPathGrant(
          * @since 2.0.0
          */
         public PermissionSandboxPathGrant build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (access == null) throw new IllegalStateException("Missing required property: access");
-            return new PermissionSandboxPathGrant(path, deniedPath, access, removedReadonlyPaths, persistedPath, rerunMayRepeatSideEffects);
+            return new PermissionSandboxPathGrant(WireJson.required(path, "path"), deniedPath, WireJson.required(access, "access"), removedReadonlyPaths, persistedPath, rerunMayRepeatSideEffects);
         }
     }
 }

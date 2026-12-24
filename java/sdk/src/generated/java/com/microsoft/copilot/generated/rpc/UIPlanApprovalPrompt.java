@@ -134,12 +134,8 @@ public record UIPlanApprovalPrompt(
          * @since 2.0.0
          */
         public UIPlanApprovalPrompt build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            if (summary == null) throw new IllegalStateException("Missing required property: summary");
-            if (planContent == null) throw new IllegalStateException("Missing required property: planContent");
-            if (actions == null) throw new IllegalStateException("Missing required property: actions");
-            if (recommendedAction == null) throw new IllegalStateException("Missing required property: recommendedAction");
-            return new UIPlanApprovalPrompt(requestId, summary, planContent, actions, recommendedAction, model);
+            return new UIPlanApprovalPrompt(WireJson.required(requestId, "requestId"), WireJson.required(summary, "summary"), WireJson.required(planContent, "planContent"),
+                    WireJson.required(actions, "actions"), WireJson.required(recommendedAction, "recommendedAction"), model);
         }
     }
 }

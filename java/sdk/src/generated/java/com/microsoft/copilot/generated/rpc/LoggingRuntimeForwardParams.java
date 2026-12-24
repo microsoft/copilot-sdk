@@ -66,8 +66,7 @@ record LoggingRuntimeForwardParams(
          * @since 2.0.0
          */
         public LoggingRuntimeForwardParams build() {
-            if (maxLevel == null) throw new IllegalStateException("Missing required property: maxLevel");
-            return new LoggingRuntimeForwardParams(maxLevel);
+            return new LoggingRuntimeForwardParams(WireJson.required(maxLevel, "maxLevel"));
         }
     }
 }

@@ -84,8 +84,7 @@ public final class SessionAutoTierRecommendationEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionAutoTierRecommendationEventData build() {
-                if (recommendedAutoTier == null) throw new IllegalStateException("Missing required property: recommendedAutoTier");
-                return new SessionAutoTierRecommendationEventData(recommendedAutoTier);
+                return new SessionAutoTierRecommendationEventData(WireJson.required(recommendedAutoTier, "recommendedAutoTier"));
             }
         }
     }

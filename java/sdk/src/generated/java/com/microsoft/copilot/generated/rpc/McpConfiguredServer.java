@@ -160,10 +160,8 @@ public record McpConfiguredServer(
          * @since 2.0.0
          */
         public McpConfiguredServer build() {
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            if (enabled == null) throw new IllegalStateException("Missing required property: enabled");
-            if (live == null) throw new IllegalStateException("Missing required property: live");
-            return new McpConfiguredServer(name, enabled, source, sourcePlugin, sourcePluginVersion, displayName, live);
+            return new McpConfiguredServer(WireJson.required(name, "name"), WireJson.required(enabled, "enabled"), source, sourcePlugin, sourcePluginVersion, displayName,
+                    WireJson.required(live, "live"));
         }
     }
 }

@@ -375,10 +375,11 @@ public final class UserMessageEvent extends SessionEvent {
              * @since 2.0.0
              */
             public UserMessageEventData build() {
-                if (content == null) throw new IllegalStateException("Missing required property: content");
                 java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
                 if ($presence21 && actorLogin == null) $explicitNulls.add("actorLogin");
-                return new UserMessageEventData(hostInstructionsBefore, hostInstructionsAfter, causalDependencies, content, responsesReasoning, responsesTextFormat, messageId, clientTurnId, transformedContent, hasSubmittedTask, attachments, supportedNativeDocumentMimeTypes, nativeDocumentPathFallbackPaths, source, agentAuthored, delivery, agentMode, isAutopilotContinuation, interactionId, turnId, parentAgentTaskId, actorLogin, $explicitNulls);
+                return new UserMessageEventData(hostInstructionsBefore, hostInstructionsAfter, causalDependencies, WireJson.required(content, "content"), responsesReasoning, responsesTextFormat,
+                        messageId, clientTurnId, transformedContent, hasSubmittedTask, attachments, supportedNativeDocumentMimeTypes, nativeDocumentPathFallbackPaths, source, agentAuthored, delivery,
+                        agentMode, isAutopilotContinuation, interactionId, turnId, parentAgentTaskId, actorLogin, $explicitNulls);
             }
         }
 

@@ -85,8 +85,7 @@ public record SessionIndexRequestResult(
          * @since 2.0.0
          */
         public SessionIndexRequestResult build() {
-            if (outcome == null) throw new IllegalStateException("Missing required property: outcome");
-            return new SessionIndexRequestResult(outcome, repository);
+            return new SessionIndexRequestResult(WireJson.required(outcome, "outcome"), repository);
         }
     }
 }

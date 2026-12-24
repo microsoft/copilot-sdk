@@ -119,10 +119,7 @@ public record McpSourceRef(
          * @since 2.0.0
          */
         public McpSourceRef build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (editability == null) throw new IllegalStateException("Missing required property: editability");
-            return new McpSourceRef(kind, id, editability, file, plugin);
+            return new McpSourceRef(WireJson.required(kind, "kind"), WireJson.required(id, "id"), WireJson.required(editability, "editability"), file, plugin);
         }
     }
 }

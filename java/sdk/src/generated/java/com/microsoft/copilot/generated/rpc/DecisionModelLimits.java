@@ -175,14 +175,9 @@ public record DecisionModelLimits(
          * @since 2.0.0
          */
         public DecisionModelLimits build() {
-            if (maxQuestions == null) throw new IllegalStateException("Missing required property: maxQuestions");
-            if (minOptions == null) throw new IllegalStateException("Missing required property: minOptions");
-            if (maxOptions == null) throw new IllegalStateException("Missing required property: maxOptions");
-            if (minLevels == null) throw new IllegalStateException("Missing required property: minLevels");
-            if (maxLevels == null) throw new IllegalStateException("Missing required property: maxLevels");
-            if (maxRequestBytes == null) throw new IllegalStateException("Missing required property: maxRequestBytes");
-            if (maxJsonDepth == null) throw new IllegalStateException("Missing required property: maxJsonDepth");
-            return new DecisionModelLimits(maxQuestions, minOptions, maxOptions, minLevels, maxLevels, maxRequestBytes, maxJsonDepth, contextPlusQuestionTokens);
+            return new DecisionModelLimits(WireJson.required(maxQuestions, "maxQuestions"), WireJson.required(minOptions, "minOptions"), WireJson.required(maxOptions, "maxOptions"),
+                    WireJson.required(minLevels, "minLevels"), WireJson.required(maxLevels, "maxLevels"), WireJson.required(maxRequestBytes, "maxRequestBytes"),
+                    WireJson.required(maxJsonDepth, "maxJsonDepth"), contextPlusQuestionTokens);
         }
     }
 }

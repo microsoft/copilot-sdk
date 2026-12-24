@@ -103,9 +103,7 @@ public record LocalModelsSetupParams(
          * @since 2.0.0
          */
         public LocalModelsSetupParams build() {
-            if (model == null) throw new IllegalStateException("Missing required property: model");
-            if (intent == null) throw new IllegalStateException("Missing required property: intent");
-            return new LocalModelsSetupParams(model, intent);
+            return new LocalModelsSetupParams(WireJson.required(model, "model"), WireJson.required(intent, "intent"));
         }
     }
 }

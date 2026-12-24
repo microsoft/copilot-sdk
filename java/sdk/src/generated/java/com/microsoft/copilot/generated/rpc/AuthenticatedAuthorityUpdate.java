@@ -94,10 +94,7 @@ public record AuthenticatedAuthorityUpdate(
          * @since 2.0.0
          */
         public AuthenticatedAuthorityUpdate build() {
-            if (revision == null) throw new IllegalStateException("Missing required property: revision");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (!$presence2) throw new IllegalStateException("Missing required property: grant");
-            return new AuthenticatedAuthorityUpdate(revision, source, grant);
+            return new AuthenticatedAuthorityUpdate(WireJson.required(revision, "revision"), WireJson.required(source, "source"), WireJson.required(grant, "grant", $presence2));
         }
     }
 }

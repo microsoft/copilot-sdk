@@ -246,15 +246,9 @@ record ForgeProposalRecord(
          * @since 2.0.0
          */
         public ForgeProposalRecord build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (gitRootPath == null) throw new IllegalStateException("Missing required property: git_root_path");
-            if (branchName == null) throw new IllegalStateException("Missing required property: branch_name");
-            if (triggerMode == null) throw new IllegalStateException("Missing required property: trigger_mode");
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            if (manifest == null) throw new IllegalStateException("Missing required property: manifest");
-            if (createdAt == null) throw new IllegalStateException("Missing required property: created_at");
-            if (updatedAt == null) throw new IllegalStateException("Missing required property: updated_at");
-            return new ForgeProposalRecord(id, repoOwner, repoName, gitRootPath, branchName, triggerMode, status, fingerprint, manifest, summary, supersededBy, failureReason, createdAt, updatedAt);
+            return new ForgeProposalRecord(WireJson.required(id, "id"), repoOwner, repoName, WireJson.required(gitRootPath, "git_root_path"), WireJson.required(branchName, "branch_name"),
+                    WireJson.required(triggerMode, "trigger_mode"), WireJson.required(status, "status"), fingerprint, WireJson.required(manifest, "manifest"), summary, supersededBy, failureReason,
+                    WireJson.required(createdAt, "created_at"), WireJson.required(updatedAt, "updated_at"));
         }
     }
 }

@@ -100,10 +100,8 @@ record EmbedderForegroundRequest(
          * @since 2.0.0
          */
         public EmbedderForegroundRequest build() {
-            if (connectionId == null) throw new IllegalStateException("Missing required property: connectionId");
-            if (sessionId == null) throw new IllegalStateException("Missing required property: sessionId");
-            if (nativeSessionActive == null) throw new IllegalStateException("Missing required property: nativeSessionActive");
-            return new EmbedderForegroundRequest(connectionId, sessionId, nativeSessionActive);
+            return new EmbedderForegroundRequest(WireJson.required(connectionId, "connectionId"), WireJson.required(sessionId, "sessionId"),
+                    WireJson.required(nativeSessionActive, "nativeSessionActive"));
         }
     }
 }

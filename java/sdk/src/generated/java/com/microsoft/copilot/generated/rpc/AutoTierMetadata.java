@@ -92,9 +92,7 @@ public record AutoTierMetadata(
          * @since 2.0.0
          */
         public AutoTierMetadata build() {
-            if (defaultTier == null) throw new IllegalStateException("Missing required property: defaultTier");
-            if (tiers == null) throw new IllegalStateException("Missing required property: tiers");
-            return new AutoTierMetadata(defaultTier, tiers, providerId);
+            return new AutoTierMetadata(WireJson.required(defaultTier, "defaultTier"), WireJson.required(tiers, "tiers"), providerId);
         }
     }
 }

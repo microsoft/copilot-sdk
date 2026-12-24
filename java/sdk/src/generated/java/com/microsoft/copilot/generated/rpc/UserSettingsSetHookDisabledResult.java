@@ -85,8 +85,7 @@ record UserSettingsSetHookDisabledResult(
          * @since 2.0.0
          */
         public UserSettingsSetHookDisabledResult build() {
-            if (status == null) throw new IllegalStateException("Missing required property: status");
-            return new UserSettingsSetHookDisabledResult(status, errorMessage);
+            return new UserSettingsSetHookDisabledResult(WireJson.required(status, "status"), errorMessage);
         }
     }
 }

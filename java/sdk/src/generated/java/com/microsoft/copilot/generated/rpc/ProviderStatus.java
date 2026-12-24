@@ -70,8 +70,7 @@ public record ProviderStatus(
          * @since 2.0.0
          */
         public ProviderStatus build() {
-            if (hasCustomProvider == null) throw new IllegalStateException("Missing required property: hasCustomProvider");
-            return new ProviderStatus(hasCustomProvider);
+            return new ProviderStatus(WireJson.required(hasCustomProvider, "hasCustomProvider"));
         }
     }
 }

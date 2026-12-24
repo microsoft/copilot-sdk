@@ -114,8 +114,7 @@ record SessionWorkflowResumeFromToolParams(
          * @since 2.0.0
          */
         public SessionWorkflowResumeFromToolParams build() {
-            if (runId == null) throw new IllegalStateException("Missing required property: runId");
-            return new SessionWorkflowResumeFromToolParams(sessionId, runId, limits, toolCallId);
+            return new SessionWorkflowResumeFromToolParams(sessionId, WireJson.required(runId, "runId"), limits, toolCallId);
         }
     }
 }

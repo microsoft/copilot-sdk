@@ -62,8 +62,6 @@ pub mod rpc_methods {
     pub const MODELS_HOSTAUTOAVAILABILITY: &str = "models.hostAutoAvailability";
     /// `remote.getRegisteredFrontendUrl`
     pub const REMOTE_GETREGISTEREDFRONTENDURL: &str = "remote.getRegisteredFrontendUrl";
-    /// `providersSource.addModel`
-    pub const PROVIDERSSOURCE_ADDMODEL: &str = "providersSource.addModel";
     /// `catalog.releaseHandles`
     pub const CATALOG_RELEASEHANDLES: &str = "catalog.releaseHandles";
     /// `agents.getBuiltins`
@@ -118,9 +116,6 @@ pub mod rpc_methods {
     pub const SESSION_MCP_OAUTH_STOREKEY: &str = "session.mcp.oauth.storeKey";
     /// `session.eventLog.publish`
     pub const SESSION_EVENTLOG_PUBLISH: &str = "session.eventLog.publish";
-    /// `session.eventLog.resolveBinaryReferences`
-    pub const SESSION_EVENTLOG_RESOLVEBINARYREFERENCES: &str =
-        "session.eventLog.resolveBinaryReferences";
     /// `session.remote.reattach`
     pub const SESSION_REMOTE_REATTACH: &str = "session.remote.reattach";
     /// `session.remote.readProjection`
@@ -133,17 +128,8 @@ pub mod rpc_methods {
     pub const SESSION_SANDBOX_INVOKEOWNED: &str = "session.sandbox.invokeOwned";
     /// `session.canvasSource.close`
     pub const SESSION_CANVASSOURCE_CLOSE: &str = "session.canvasSource.close";
-    /// `session.skillsSource.getDiagnostics`
-    pub const SESSION_SKILLSSOURCE_GETDIAGNOSTICS: &str = "session.skillsSource.getDiagnostics";
     /// `session.taskAnalytics.flushBeforeExit`
     pub const SESSION_TASKANALYTICS_FLUSHBEFOREEXIT: &str = "session.taskAnalytics.flushBeforeExit";
-    /// `session.memoryPressure.respond`
-    pub const SESSION_MEMORYPRESSURE_RESPOND: &str = "session.memoryPressure.respond";
-    /// `session.memoryPressure.finishCompaction`
-    pub const SESSION_MEMORYPRESSURE_FINISHCOMPACTION: &str =
-        "session.memoryPressure.finishCompaction";
-    /// `session.memoryPressure.reportRelief`
-    pub const SESSION_MEMORYPRESSURE_REPORTRELIEF: &str = "session.memoryPressure.reportRelief";
     /// `session.cafeMetrics.attach`
     pub const SESSION_CAFEMETRICS_ATTACH: &str = "session.cafeMetrics.attach";
     /// `session.cafeMetrics.detach`
@@ -154,13 +140,7 @@ pub mod rpc_methods {
 
 wire_struct! {
     /// ACP transport configuration for an existing in-process SDK engine.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AcpServeRequest {
         /// The host application version.
         "agentVersion" => pub agent_version: String,
@@ -187,13 +167,7 @@ wire_struct! {
 
 wire_struct! {
     /// The models a custom agent asks for, and the models actually available.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AgentsCustomAgentInitialModelDecisionParams {
         /// The agent's declared `model:` entry, serialized. A single name or an ordered list of acceptable names.
         "agentModelsJson" => pub agent_models_json: String,
@@ -204,13 +178,7 @@ wire_struct! {
 
 wire_struct! {
     /// The model to switch to, and the warning to show when the agent's preference could not be met.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AgentsCustomAgentInitialModelDecisionResult {
         /// The reasoning effort attached to the selected model preference. Absent when that preference does not specify an effort.
         "reasoningEffort" if is_none => pub reasoning_effort: Option<String>,
@@ -223,13 +191,7 @@ wire_struct! {
 
 wire_struct! {
     /// The feature flags to evaluate shipped agents against.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AgentsGetAvailableBuiltinsRequest {
         /// The surface asking, which gates agents that only apply to one client. Omit or pass null to apply no client filter.
         "context" if is_none => pub context: Option<String>,
@@ -242,13 +204,7 @@ wire_struct! {
 
 wire_struct! {
     /// A shipped agent, named and described.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct BuiltinAgentSummary {
         /// One-line description of what the agent does.
         "description" => pub description: String,
@@ -259,13 +215,7 @@ wire_struct! {
 
 wire_struct! {
     /// The shipped agents available under the requested flags.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AgentsGetAvailableBuiltinsResult {
         /// Available shipped agents, in the runtime's own order.
         "agents" => pub agents: Vec<BuiltinAgentSummary>,
@@ -274,13 +224,7 @@ wire_struct! {
 
 wire_struct! {
     /// The shipped agent whose definition to load.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AgentsGetBuiltinDefinitionRequest {
         /// The agent name, which must be one of `getBuiltins`'s `yamlBasedNames`. A name outside that list is special-cased in code and has no definition, and is reported as an error rather than as an empty definition.
         "name" => pub name: String,
@@ -289,13 +233,7 @@ wire_struct! {
 
 wire_struct! {
     /// One shipped agent's definition.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AgentsGetBuiltinDefinitionResult {
         /// The agent's definition, serialized as JSON. It carries the authored keys plus the runtime's projected `__nativeCustomAgent` view of the same agent. It is a string rather than an object because the runtime parses it with the agent schema's tolerant shape, which accepts keys this contract does not name.
         "definitionJson" => pub definition_json: String,
@@ -304,13 +242,7 @@ wire_struct! {
 
 wire_struct! {
     /// The agents this runtime ships, named so a consumer can tell them apart from authored ones.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AgentsGetBuiltinsResult {
         /// The subset of `names` a user is allowed to turn off. A shipped agent outside this list is always active and a client should not offer a toggle for it.
         "disableableNames" => pub disableable_names: Vec<String>,
@@ -323,13 +255,7 @@ wire_struct! {
 
 wire_struct! {
     /// Authenticates pending protected resources with the connection's renewable credential source.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionAuthenticateRequest {
         /// Opaque connection identifier.
         "connectionId" => pub connection_id: String,
@@ -369,13 +295,7 @@ wire_struct! {
 }
 
 /// Creates an inert outgoing connection under the named owned session's account, else the caller's original auth owner or server auth context.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AhpConnectionCreateRequest {
@@ -392,13 +312,7 @@ pub struct AhpConnectionCreateRequest {
 /// Extensible [`AhpConnectionCreateRequest`], including inputs added after it was published.
 ///
 /// Required inputs are [`AhpConnectionCreateOptions::new`] arguments; optional inputs have fluent setters.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AhpConnectionCreateOptions {
@@ -442,13 +356,7 @@ impl AhpConnectionCreateOptions {
 
 wire_struct! {
     /// Seeds a model selection on a newly created AHP session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionModelSelection {
         /// Provider-defined model configuration.
         "config" if is_none => pub config: Option<HashMap<String, serde_json::Value>>,
@@ -459,13 +367,7 @@ wire_struct! {
 
 wire_struct! {
     /// Seeds project provisioning on a newly created AHP session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionProjectOptions {
         /// Optional branch for the session worktree.
         "baseBranch" if is_none => pub base_branch: Option<String>,
@@ -476,13 +378,7 @@ wire_struct! {
 
 wire_struct! {
     /// Options understood by the remote AHP session source.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionSessionOptions {
         /// Agent-specific initial configuration.
         "config" if is_none => pub config: Option<HashMap<String, serde_json::Value>>,
@@ -502,13 +398,7 @@ wire_struct! {
 
 wire_struct! {
     /// Creates a session at the remote source, not a local SDK attachment.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionCreateSessionRequest {
         /// Owned outgoing connection identifier.
         "connectionId" => pub connection_id: String,
@@ -521,13 +411,7 @@ wire_struct! {
 
 wire_struct! {
     /// A session created at the remote source and its refreshed connection snapshot.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionCreateSessionResult {
         /// Connection state after the source refreshed its catalog.
         "stateJson" => pub state_json: String,
@@ -538,13 +422,7 @@ wire_struct! {
 
 wire_struct! {
     /// Disposes a remote source session for every attached client.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionDisposeSessionRequest {
         /// Owned outgoing connection identifier.
         "connectionId" => pub connection_id: String,
@@ -577,13 +455,7 @@ wire_struct! {
 
 wire_struct! {
     /// Opens a diagnostic log before outgoing authentication starts.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionLogOpenRequest {
         /// Serialized environment metadata for the log header.
         "environmentJson" => pub environment_json: String,
@@ -596,13 +468,7 @@ wire_struct! {
 
 wire_struct! {
     /// Identifies a diagnostic log owned by the originating SDK connection.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionLogRequest {
         /// Opaque identifier returned by ahp.connectionLogs.open.
         "logId" => pub log_id: String,
@@ -611,13 +477,7 @@ wire_struct! {
 
 wire_struct! {
     /// Appends a redacted diagnostic message to a connection log.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionLogWriteRequest {
         /// Opaque connection-owned log identifier.
         "logId" => pub log_id: String,
@@ -628,13 +488,7 @@ wire_struct! {
 
 wire_struct! {
     /// Events admitted for this connection, in protocol order.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionReadEventsResult {
         /// The next queued events. Empty only after disposal.
         "events" => pub events: Vec<AhpConnectionEvent>,
@@ -643,13 +497,7 @@ wire_struct! {
 
 wire_struct! {
     /// Selects an outgoing connection owned by this SDK connection.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionRequest {
         /// Opaque identifier returned by ahp.connections.create.
         "connectionId" => pub connection_id: String,
@@ -658,13 +506,7 @@ wire_struct! {
 
 wire_struct! {
     /// The outcome for one protected resource.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionResourceAuthResult {
         /// Failure detail when the host rejected the credential.
         "error" if is_none => pub error: Option<String>,
@@ -677,13 +519,7 @@ wire_struct! {
 
 wire_struct! {
     /// Selects a remote source session without opening a session subscription.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionSelectSessionRequest {
         /// Owned outgoing connection identifier.
         "connectionId" => pub connection_id: String,
@@ -694,13 +530,7 @@ wire_struct! {
 
 wire_struct! {
     /// The selected source catalog row.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionSelectSessionResult {
         /// Serialized AHP session summary, or null when no row matches.
         "summaryJson" => pub summary_json: Option<String>,
@@ -709,13 +539,7 @@ wire_struct! {
 
 wire_struct! {
     /// The connection's current protocol snapshot and negotiated client identity.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionStateResult {
         /// Effective client identity, including any Mission Control assignment.
         "clientId" => pub client_id: String,
@@ -728,13 +552,7 @@ wire_struct! {
 
 wire_struct! {
     /// Attaches a runtime session facade to an existing AHP session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpSessionAttachRequest {
         /// Connection returned by ahp.connections.create, owned by this caller.
         "connectionId" => pub connection_id: String,
@@ -751,13 +569,7 @@ wire_struct! {
 
 wire_struct! {
     /// Host timestamps and title for the attached session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpSessionMetadata {
         /// Host modification time in ISO 8601 format.
         "modifiedTime" => pub modified_time: String,
@@ -775,13 +587,7 @@ wire_struct! {
     /// Read session.remote.readProjection before using host state.
     /// The first read waits for subscription readiness and reports initialization errors.
     /// Release the lease if initialization fails.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpSessionAttachResult {
         /// Lease for independent facade teardown on this SDK connection.
         "attachmentId" => pub attachment_id: String,
@@ -794,13 +600,7 @@ wire_struct! {
 
 wire_struct! {
     /// Releases this caller's runtime facade without disposing the host's session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpSessionDetachRequest {
         /// Lease returned to this facade by attachSession.
         "attachmentId" => pub attachment_id: String,
@@ -811,13 +611,7 @@ wire_struct! {
 
 wire_struct! {
     /// Runtime generation that fences the two subscription replacement phases.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpSessionLeaseResult {
         /// Generation released or restored by this operation.
         "generation" => pub generation: i64,
@@ -826,13 +620,7 @@ wire_struct! {
 
 wire_struct! {
     /// A read-only host projection for clients with synchronous render paths.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpSessionProjectionResult {
         /// Whether this attachment has closed.
         "closed" => pub closed: bool,
@@ -844,257 +632,8 @@ wire_struct! {
 }
 
 wire_struct! {
-    /// Vision-specific limits
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct ModelCapabilitiesOverrideLimitsVision {
-        /// Maximum image size in bytes
-        "max_prompt_image_size" if is_none => pub max_prompt_image_size: Option<i64>,
-        /// Maximum number of images per prompt
-        "max_prompt_images" if is_none => pub max_prompt_images: Option<i64>,
-        /// MIME types the model accepts
-        "supported_media_types" if is_none => pub supported_media_types: Option<Vec<String>>,
-    }
-}
-
-wire_struct! {
-    /// Token limits for prompts, outputs, and context window
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct ModelCapabilitiesOverrideLimits {
-        /// Maximum total context window size in tokens
-        "max_context_window_tokens" if is_none => pub max_context_window_tokens: Option<i64>,
-        /// Maximum number of output/completion tokens
-        "max_output_tokens" if is_none => pub max_output_tokens: Option<i64>,
-        /// Maximum number of prompt/input tokens
-        "max_prompt_tokens" if is_none => pub max_prompt_tokens: Option<i64>,
-        /// Vision-specific limits
-        "vision" if is_none => pub vision: Option<ModelCapabilitiesOverrideLimitsVision>,
-    }
-}
-
-wire_struct! {
-    /// Feature flags indicating what the model supports
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct ModelCapabilitiesOverrideSupports {
-        /// Resolved Anthropic adaptive-thinking capability — unsupported / optional / required / adaptive_only. 'required' models reject thinking.type='enabled' with HTTP 400 but still accept 'disabled' (e.g. opus-4.7/4.8/5, sonnet-5); 'adaptive_only' models accept nothing but 'adaptive' (e.g. fable, mythos).
-        "adaptive_thinking" if is_none => pub adaptive_thinking: Option<AdaptiveThinkingSupport>,
-        /// Whether this model supports reasoning effort configuration
-        "reasoningEffort" if is_none => pub reasoning_effort: Option<bool>,
-        /// Whether this model supports canonical tool calling
-        "toolCalls" if is_none => pub tool_calls: Option<bool>,
-        /// Whether this model supports vision/image input
-        "vision" if is_none => pub vision: Option<bool>,
-    }
-}
-
-wire_struct! {
-    /// Optional capability overrides (vision, tool_calls, reasoning, etc.).
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct ModelCapabilitiesOverride {
-        /// Token limits for prompts, outputs, and context window
-        "limits" if is_none => pub limits: Option<ModelCapabilitiesOverrideLimits>,
-        /// Feature flags indicating what the model supports
-        "supports" if is_none => pub supports: Option<ModelCapabilitiesOverrideSupports>,
-    }
-}
-
-/// A BYOK model definition referencing a named provider.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ProviderModelConfig {
-    /// Forward-compatible persisted on-device Auto annotation. The live counterpart is metadata.autoLocal.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub auto_local: Option<serde_json::Value>,
-    /// Optional capability overrides (vision, tool_calls, reasoning, etc.).
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub capabilities: Option<ModelCapabilitiesOverride>,
-    /// Provider-local model id, unique within its provider. The session-wide selection id (shown in the model list and passed to switchTo) is the provider-qualified `provider/id`.
-    pub id: String,
-    /// Maximum context window tokens for the model.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[serde(
-        default,
-        deserialize_with = "ProviderModelConfig::deserialize_token_limit"
-    )]
-    pub max_context_window_tokens: Option<i64>,
-    /// Maximum output tokens for the model.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[serde(
-        default,
-        deserialize_with = "ProviderModelConfig::deserialize_token_limit"
-    )]
-    pub max_output_tokens: Option<i64>,
-    /// Maximum prompt/input tokens for the model.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[serde(
-        default,
-        deserialize_with = "ProviderModelConfig::deserialize_token_limit"
-    )]
-    pub max_prompt_tokens: Option<i64>,
-    /// Provider-published model metadata, preserved verbatim as the public Model.metadata object.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub metadata: Option<HashMap<String, serde_json::Value>>,
-    /// Well-known base model id used for behavior/capability/config lookup. Defaults to `id`.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub model_id: Option<String>,
-    /// Display name for model pickers. Defaults to the provider-qualified selection id (`provider/id`).
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    /// Name of the configured provider that serves this model.
-    pub provider: String,
-    /// System-message configuration used when the runtime builds the standard prompt for this provider-qualified model, including general-purpose subagents. It uses the same object hierarchy as session-level systemMessage configuration, except transform actions are rejected because the current callback protocol is not model-scoped. When present, it overrides the session-wide configuration on those prompt paths. Selected custom-agent and specialized-subagent prompts remain authoritative.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub system_message: Option<serde_json::Value>,
-    /// The model name sent to the provider API for inference. Defaults to `id`.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub wire_model: Option<String>,
-}
-
-impl ProviderModelConfig {
-    fn deserialize_token_limit<'de, D>(deserializer: D) -> Result<Option<i64>, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        let Some(number) = Option::<serde_json::Number>::deserialize(deserializer)? else {
-            return Ok(None);
-        };
-        if let Some(value) = number.as_i64() {
-            return Ok(Some(value));
-        }
-        if let Some(value) = number.as_f64()
-            && value.fract() == 0.0
-            // i64::MAX rounds up to 2^63 as f64, so the upper bound is exclusive.
-            && ((i64::MIN as f64)..-(i64::MIN as f64)).contains(&value)
-        {
-            return Ok(Some(value as i64));
-        }
-        Err(serde::de::Error::custom(
-            "expected an integer token limit in the i64 range",
-        ))
-    }
-}
-
-wire_struct! {
-    /// Azure-specific provider options.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct ProviderConfigAzure {
-        /// API version. When set, uses the versioned deployment route. When omitted, uses the GA versionless v1 route.
-        "apiVersion" if is_none => pub api_version: Option<String>,
-    }
-}
-
-wire_struct! {
-    /// Editable provider settings, without credential values or custom headers.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct SavedProviderConfigurationProviderInput {
-        /// Safe Azure connection settings, including API version.
-        "azure" if is_none => pub azure: Option<ProviderConfigAzure>,
-        /// Provider endpoint.
-        "baseUrl" => pub base_url: String,
-        /// Non-secret local model runtime options, such as the WinML device.
-        "localModel" if is_none => pub local_model: Option<serde_json::Value>,
-        /// Serving product used for attribution.
-        "modelProvider" if is_none => pub model_provider: Option<ProviderConfigModelProvider>,
-        /// Provider name used to qualify model selection ids.
-        "name" => pub name: String,
-        /// HTTP or WebSocket transport.
-        "transport" if is_none => pub transport: Option<ProviderConfigTransport>,
-        /// Provider protocol family.
-        "type" if is_none => pub r#type: Option<SavedProviderConfigurationType>,
-        /// OpenAI-compatible wire API.
-        "wireApi" if is_none => pub wire_api: Option<ProviderConfigWireApi>,
-    }
-}
-
-wire_struct! {
-    /// Request to add a model to the server-owned saved provider configuration.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct SavedProviderConfigurationAddModelRequest {
-        /// Optional replacement API key. Stored in the OS keychain and never returned.
-        "credential" if is_none => pub credential: Option<String>,
-        /// Model to add to the provider.
-        "model" => pub model: ProviderModelConfig,
-        /// Provider settings to create when this provider is not already saved.
-        "provider" => pub provider: SavedProviderConfigurationProviderInput,
-    }
-}
-
-wire_struct! {
-    /// Saves through the exact authenticated local attachment that discovered a model.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct AttachedProviderConfigurationAddModelRequest {
-        /// Original authenticated local attachment, not a replacement with the same session id.
-        "attachId" => pub attach_id: i64,
-        /// The ordinary server-owned save request, without a caller-selected destination.
-        "configuration" => pub configuration: SavedProviderConfigurationAddModelRequest,
-        /// Session whose owning server receives the save.
-        "sessionId" => pub session_id: SessionId,
-    }
-}
-
-wire_struct! {
     /// Existing initial interactive CLI readiness observation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CafeMetricsRecordCliReadyRequest {
         /// Existing startup_duration_ms, without rounding or a new clock. Absent when unavailable.
         "durationMs" if is_none => pub duration_ms: Option<f64>,
@@ -1105,13 +644,7 @@ wire_struct! {
 
 wire_struct! {
     /// Terminal result of one resume attempt.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CafeMetricsRecordResumeResultRequest {
         /// Terminal outcome.
         "outcome" => pub outcome: CafeMetricsResumeOutcome,
@@ -1126,13 +659,7 @@ wire_struct! {
 
 wire_struct! {
     /// Release metadata without credentials or links.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CafeMetricsRelease {
         /// Whether this is a draft.
         "draft" if is_none => pub draft: Option<bool>,
@@ -1187,13 +714,7 @@ wire_struct! {
 
 wire_struct! {
     /// Versions and provider configuration for CAFE.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CafeMetricsStartRequest {
         /// Effective comparison version and appVersion tag.
         "appVersion" => pub app_version: String,
@@ -1208,13 +729,7 @@ wire_struct! {
 
 wire_struct! {
     /// CAFE startup result.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CafeMetricsStartResult {
         /// Refusal reason, absent on success.
         "reason" if is_none => pub reason: Option<CafeMetricsStartRefusal>,
@@ -1224,13 +739,7 @@ wire_struct! {
 }
 
 /// One unconsumed search candidate or installation plan to discard.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CatalogReleasableHandle {
@@ -1251,13 +760,7 @@ impl std::fmt::Debug for CatalogReleasableHandle {
 
 wire_struct! {
     /// Discards unconsumed catalog handles in one collection without installing anything.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CatalogReleaseHandlesRequest {
         /// Handles to discard. Results retain this order, including repeated handles.
         "handles" => pub handles: Vec<CatalogReleasableHandle>,
@@ -1265,29 +768,8 @@ wire_struct! {
 }
 
 wire_struct! {
-    /// Event payload with its binary-asset references resolved to inline data.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct EventLogResolveBinaryReferencesResult {
-        /// Resolved event `data` payload. Omitted when the event carries no binary-asset reference, so the original payload is already external.
-        "data" if is_none => pub data: Option<serde_json::Value>,
-    }
-}
-
-wire_struct! {
     /// Result of configuring GitHub MCP.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpConfigureGitHubResult {
         /// Whether GitHub MCP configuration changed.
         "changed" => pub changed: bool,
@@ -1296,13 +778,7 @@ wire_struct! {
 
 wire_struct! {
     /// Operation-specific reply or a complete live-client callback frame.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpExternalClientResult {
         /// Operation-specific reply or callback frame. A null next value closes the channel.
         /// Memory opens return bridgeId, completion returns registered, and next returns
@@ -1313,13 +789,7 @@ wire_struct! {
 
 wire_struct! {
     /// A caller-owned client's serializable MCP advertisement.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpExternalClientSnapshot {
         /// Original server configuration for policy and tool selection.
         "config" if is_none => pub config: Option<serde_json::Value>,
@@ -1338,13 +808,7 @@ wire_struct! {
 
 wire_struct! {
     /// Result of an original-host IDE operation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpIdeClientResult {
         /// Whether this operation changed or addressed the current registration.
         "applied" => pub applied: bool,
@@ -1355,13 +819,7 @@ wire_struct! {
 
 wire_struct! {
     /// Serializable snapshot of a host-owned IDE client.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpIdeClientSnapshot {
         /// Actual backing-server capabilities as JSON.
         "capabilitiesJson" => pub capabilities_json: String,
@@ -1378,13 +836,7 @@ wire_struct! {
 
 wire_struct! {
     /// Token projection for the existing host-delegated provider.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpOauthAuthenticateResult {
         /// Access token from the runtime-owned store.
         "accessToken" => pub access_token: String,
@@ -1397,13 +849,7 @@ wire_struct! {
 
 wire_struct! {
     /// A pre-registered OAuth client for this attempt.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpOauthFlowStaticClientConfig {
         /// Pre-registered client identifier.
         "clientId" => pub client_id: String,
@@ -1488,44 +934,8 @@ wire_struct! {
 }
 
 wire_struct! {
-    /// Result of finishing an emergency compaction attempt.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct MemoryPressureFinishCompactionResult {
-        /// Outcome the session's governor recorded.
-        "recordedOutcome" => pub recorded_outcome: MemoryPressureRecordedOutcome,
-    }
-}
-
-wire_struct! {
-    /// The runtime's decision for a memory-pressure response.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct MemoryPressureRespondResult {
-        /// Emergency compaction attempt the host must run and then finish with `memoryPressure.finishCompaction`. Absent when the runtime started no compaction.
-        "attempt" if is_none => pub attempt: Option<i64>,
-    }
-}
-
-wire_struct! {
     /// Default resolution only needs the catalog billing multiplier.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ModelDefaultResolutionBilling {
         /// Cost multiplier used by the default ordering.
         "multiplier" if is_none => pub multiplier: Option<f64>,
@@ -1533,26 +943,14 @@ wire_struct! {
 }
 
 /// A custom-model presence marker; descriptor values do not affect resolution.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ModelDefaultResolutionCustomModel {}
 
 wire_struct! {
     /// A captured catalog advisory. Unknown fields do not affect model resolution.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ModelDefaultResolutionIssue {
         /// Advisory code. Missing or non-string input reads as an empty string.
         "code" if is_none => pub code: Option<String>,
@@ -1563,13 +961,7 @@ wire_struct! {
 
 wire_struct! {
     /// Policy state from the caller's catalog.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ModelDefaultResolutionPolicy {
         /// Model policy state, when supplied.
         "state" if is_none => pub state: Option<String>,
@@ -1578,13 +970,7 @@ wire_struct! {
 
 /// Catalog facts used by default resolution, with the original catalog field names.
 /// Other catalog fields do not affect resolution and are ignored on input.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ModelDefaultResolutionCatalogEntry {
@@ -1620,13 +1006,7 @@ pub struct ModelDefaultResolutionCatalogEntry {
 
 wire_struct! {
     /// Selects the controller's local session projection for an Auto picker read.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ModelHostAutoAvailabilityRequest {
         /// Session identifier in the controller's runtime.
         "sessionId" => pub session_id: SessionId,
@@ -1635,13 +1015,7 @@ wire_struct! {
 
 wire_struct! {
     /// Filesystem and environment context used to resolve model-picker settings.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ModelPickerSettingsContext {
         /// Optional Copilot configuration directory containing persisted settings.
         "configDir" if is_none => pub config_dir: Option<String>,
@@ -1654,13 +1028,7 @@ wire_struct! {
 
 wire_struct! {
     /// Host inputs for resolving the default model without retaining an agent's selection.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ModelResolveDefaultRequest {
         /// Original local attachment, supplied only by the trusted CLI bridge.
         "attachId" if is_none => pub attach_id: Option<i64>,
@@ -1682,13 +1050,7 @@ wire_struct! {
 
 wire_struct! {
     /// Default selection facts. Resolution does not change the session or persisted settings.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ModelResolveDefaultResult {
         /// Resolved model, omitted when no supported default exists.
         "modelId" if is_none => pub model_id: Option<String>,
@@ -1704,13 +1066,7 @@ wire_struct! {
 }
 
 /// Catalog facts used to resolve the selected model.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ModelResolveSelectionCatalogEntry {
@@ -1750,13 +1106,7 @@ pub struct ModelResolveSelectionCatalogEntry {
 
 wire_struct! {
     /// Selected model facts captured before resolution.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ModelResolveSelectionCurrent {
         /// Selected model ID.
         "modelId" if is_none => pub model_id: Option<String>,
@@ -1769,13 +1119,7 @@ wire_struct! {
 
 wire_struct! {
     /// Host environment fields that affect model selection.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ModelResolveSelectionEnvironment {
         /// Agent model from the environment.
         "agentModel" if is_none => pub agent_model: Option<String>,
@@ -1788,13 +1132,7 @@ wire_struct! {
 
 wire_struct! {
     /// User settings that affect model selection.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ModelResolveSelectionSettings {
         /// Saved reasoning effort.
         "effortLevel" if is_none => pub effort_level: Option<String>,
@@ -1807,13 +1145,7 @@ wire_struct! {
 
 wire_struct! {
     /// Captured host inputs for resolving a session's selected model.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ModelResolveSelectionRequest {
         /// Whether Auto is available.
         "autoAvailable" => pub auto_available: bool,
@@ -1844,13 +1176,7 @@ wire_struct! {
 
 wire_struct! {
     /// Selection facts without mutating the session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ModelResolveSelectionResult {
         /// Resolved model ID, if available.
         "modelId" if is_none => pub model_id: Option<String>,
@@ -1863,13 +1189,7 @@ wire_struct! {
 
 wire_struct! {
     /// A message the host shows before its first turn.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ModelsHeadlessConfigurationMessage {
         /// Message level: `info` or `warning`.
         "level" => pub level: String,
@@ -1880,13 +1200,7 @@ wire_struct! {
 
 wire_struct! {
     /// The model selection a non-interactive host validates before its first turn.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ModelsResolveHeadlessConfigurationRequest {
         /// Model the host pins for its agent, which owns reasoning-effort semantics when set.
         "agentModel" if is_none => pub agent_model: Option<String>,
@@ -1927,13 +1241,7 @@ wire_struct! {
 
 wire_struct! {
     /// The validated model, reasoning effort, and plan-mode selection for a non-interactive first turn.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ModelsResolveHeadlessConfigurationResult {
         /// Model the turn runs on.
         "effectiveModel" => pub effective_model: String,
@@ -1956,13 +1264,7 @@ wire_struct! {
 
 wire_struct! {
     /// Who answered a prompt and how. A label saying a person answered (`source` `human_response`) gives the answer human authority for Assisted Permissions: for permission prompts it becomes `permission.completed.decisionSource`, and with `responseCapability` `interactive` it also covers `ask_user`, user-input and plan-review answers. The runtime accepts that claim only from the session's authenticated owning, non-extension connection, the in-process host, or a Mission Control answer the session owner wrote; any other answer settles without it. Other fields attribute the decision in telemetry.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionContext {
         /// Disposition of the permission request as observed by the responding client.
         "outcome" => pub outcome: PermissionDecisionOutcome,
@@ -1978,100 +1280,8 @@ wire_struct! {
 }
 
 wire_struct! {
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct ProtocolStaticSectionOverride {
-        /// Declarative operation applied to the section.
-        "action" => pub action: ProtocolStaticSectionAction,
-        /// Optional content used by replace, append, and prepend operations.
-        "content" if is_none => pub content: Option<String>,
-    }
-}
-
-wire_struct! {
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct ProtocolSystemMessageAppendConfig {
-        /// Text appended to the standard system prompt.
-        "content" if is_none => pub content: Option<String>,
-        /// Append-mode discriminator. Omission also selects append mode.
-        "mode" if is_none => pub mode: Option<ProtocolAppendMode>,
-    }
-}
-
-wire_struct! {
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct ProtocolSystemMessageCustomizeConfig {
-        /// Text appended after the customized sections.
-        "content" if is_none => pub content: Option<String>,
-        /// Customize-mode discriminator.
-        "mode" => pub mode: ProtocolCustomizeMode,
-        /// Named standard-prompt section overrides.
-        "sections" if is_none => pub sections: Option<HashMap<String, serde_json::Value>>,
-    }
-}
-
-wire_struct! {
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct SystemMessageBlock {
-        /// Whether providers with explicit prompt caching should place a cache breakpoint after this block.
-        "cacheBreakpoint" if is_none => pub cache_breakpoint: Option<bool>,
-        /// Text content for this system-message block.
-        "content" => pub content: String,
-        /// Whether the block is static and may be cached independently of dynamic prompt content.
-        "isStatic" if is_none => pub is_static: Option<bool>,
-    }
-}
-
-wire_struct! {
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct ProtocolSystemMessageReplaceConfig {
-        /// Complete replacement system-message text.
-        "content" => pub content: String,
-        /// Optional structured blocks corresponding to the replacement content.
-        "contentBlocks" if is_none => pub content_blocks: Option<Vec<SystemMessageBlock>>,
-        /// Replace-mode discriminator.
-        "mode" => pub mode: ProtocolReplaceMode,
-    }
-}
-
-wire_struct! {
     /// Inputs for resolving a host provider context.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ProviderContextResolveRequest {
         /// Model selected by the host, when present.
         "cliModel" if is_none => pub cli_model: Option<String>,
@@ -2084,13 +1294,7 @@ wire_struct! {
 
 wire_struct! {
     /// Provider context and diagnostics for the host.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ProviderContextResolveResult {
         /// Whether a provider context was configured.
         "configured" => pub configured: bool,
@@ -2111,13 +1315,7 @@ wire_struct! {
 
 wire_struct! {
     /// The runtime-registered task link for this session. The URL is null when no Mission Control attachment exists.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct RemoteGetFrontendUrlResult {
         /// Registered task URL, including its configured frontend origin, or null without an attachment.
         "frontendUrl" => pub frontend_url: Option<String>,
@@ -2126,13 +1324,7 @@ wire_struct! {
 
 wire_struct! {
     /// Reads the task link this host registered for a session it does not own.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct RemoteGetRegisteredFrontendUrlRequest {
         /// Public identity of the session that the task link was registered for.
         "publicSessionId" => pub public_session_id: String,
@@ -2141,13 +1333,7 @@ wire_struct! {
 
 wire_struct! {
     /// Forwards the runtime's own `tracing` records to the calling host.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct RuntimeLogForwardRequest {
         /// The most verbose record level to forward when forwarding starts.
         "maxLevel" => pub max_level: FileLogLevel,
@@ -2156,13 +1342,7 @@ wire_struct! {
 
 wire_struct! {
     /// Existing result of the sandbox operation on its original transport owner.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SandboxInvokeOwnedResult {
         /// Operation-specific result, including null for operations without a value.
         "value" => pub value: serde_json::Value,
@@ -2171,13 +1351,7 @@ wire_struct! {
 
 wire_struct! {
     /// One local RPC attachment, not the current route for a session ID.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SandboxTransportOwnerLocalRpc {
         /// Identity of the original authenticated attachment.
         "attachId" => pub attach_id: i64,
@@ -2188,13 +1362,7 @@ wire_struct! {
 
 wire_struct! {
     /// One AHP connection and its runtime-bound session channel.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SandboxTransportOwnerAhp {
         /// Original sandbox transport owner discriminator.
         "kind" => pub kind: SandboxTransportOwnerAhpKind,
@@ -2206,29 +1374,8 @@ wire_struct! {
 }
 
 wire_struct! {
-    /// Result of adding a model to the saved provider configuration.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct SavedProviderConfigurationAddModelResult {
-        /// True when this operation created the provider row.
-        "providerAdded" => pub provider_added: bool,
-    }
-}
-
-wire_struct! {
     /// Result of sending a user message
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SendResult {
         /// Unique identifier assigned to the message
         "messageId" => pub message_id: String,
@@ -2237,13 +1384,7 @@ wire_struct! {
 
 wire_struct! {
     /// Runtime acceptance of a controller event.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionEventPublishResult {
         /// The accepted event's identity.
         "eventId" => pub event_id: String,
@@ -2251,31 +1392,8 @@ wire_struct! {
 }
 
 wire_struct! {
-    /// Diagnostics from reloading skill definitions, with warnings and errors as separate lists.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct SkillsLoadDiagnostics {
-        /// Errors emitted while loading skills (e.g. skills that failed to load entirely)
-        "errors" => pub errors: Vec<String>,
-        /// Warnings emitted while loading skills (e.g. skills that loaded but had issues)
-        "warnings" => pub warnings: Vec<String>,
-    }
-}
-
-wire_struct! {
     /// Explicit host approval for account-authenticated MCP endpoints.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpGitHubAuthPrepareRequest {
         /// Additional MCP configuration before approved servers leave ordinary configuration.
         "additionalConfigJson" => pub additional_config_json: String,
@@ -2286,13 +1404,7 @@ wire_struct! {
 
 wire_struct! {
     /// Configuration after the original engine retains approved account-authenticated servers.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpGitHubAuthPrepareResult {
         /// Remaining ordinary MCP configuration. Approval grants never leave the engine.
         "additionalConfigJson" => pub additional_config_json: String,
@@ -2301,13 +1413,7 @@ wire_struct! {
 
 wire_struct! {
     /// Provider context and diagnostics for the host.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ProvidersResolveContextResult {
         /// Whether a provider context was configured.
         "configured" => pub configured: bool,
@@ -2328,13 +1434,7 @@ wire_struct! {
 
 wire_struct! {
     /// A session created at the remote source and its refreshed connection snapshot.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionsCreateSessionResult {
         /// Connection state after the source refreshed its catalog.
         "stateJson" => pub state_json: String,
@@ -2345,13 +1445,7 @@ wire_struct! {
 
 wire_struct! {
     /// The selected source catalog row.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionsSelectSessionResult {
         /// Serialized AHP session summary, or null when no row matches.
         "summaryJson" => pub summary_json: Option<String>,
@@ -2360,13 +1454,7 @@ wire_struct! {
 
 wire_struct! {
     /// The connection's current protocol snapshot and negotiated client identity.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionsCreateResult {
         /// Effective client identity, including any Mission Control assignment.
         "clientId" => pub client_id: String,
@@ -2382,13 +1470,7 @@ wire_struct! {
     /// Read session.remote.readProjection before using host state.
     /// The first read waits for subscription readiness and reports initialization errors.
     /// Release the lease if initialization fails.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionsAttachSessionResult {
         /// Lease for independent facade teardown on this SDK connection.
         "attachmentId" => pub attachment_id: String,
@@ -2401,13 +1483,7 @@ wire_struct! {
 
 wire_struct! {
     /// The connection's current protocol snapshot and negotiated client identity.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionsConnectResult {
         /// Effective client identity, including any Mission Control assignment.
         "clientId" => pub client_id: String,
@@ -2420,13 +1496,7 @@ wire_struct! {
 
 wire_struct! {
     /// The connection's current protocol snapshot and negotiated client identity.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionsReconnectResult {
         /// Effective client identity, including any Mission Control assignment.
         "clientId" => pub client_id: String,
@@ -2439,13 +1509,7 @@ wire_struct! {
 
 wire_struct! {
     /// The connection's current protocol snapshot and negotiated client identity.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionsRefreshResult {
         /// Effective client identity, including any Mission Control assignment.
         "clientId" => pub client_id: String,
@@ -2458,13 +1522,7 @@ wire_struct! {
 
 wire_struct! {
     /// Events admitted for this connection, in protocol order.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionsReadEventsResult {
         /// The next queued events. Empty only after disposal.
         "events" => pub events: Vec<AhpConnectionEvent>,
@@ -2473,13 +1531,7 @@ wire_struct! {
 
 wire_struct! {
     /// Identifies a diagnostic log owned by the originating SDK connection.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionLogsOpenResult {
         /// Opaque identifier returned by ahp.connectionLogs.open.
         "logId" => pub log_id: String,
@@ -2488,13 +1540,7 @@ wire_struct! {
 
 wire_struct! {
     /// Selection facts without mutating the session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ModelsResolveSelectionResult {
         /// Resolved model ID, if available.
         "modelId" if is_none => pub model_id: Option<String>,
@@ -2507,13 +1553,7 @@ wire_struct! {
 
 wire_struct! {
     /// Default selection facts. Resolution does not change the session or persisted settings.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct ModelsResolveDefaultResult {
         /// Resolved model, omitted when no supported default exists.
         "modelId" if is_none => pub model_id: Option<String>,
@@ -2530,13 +1570,7 @@ wire_struct! {
 
 wire_struct! {
     /// The runtime-registered task link for this session. The URL is null when no Mission Control attachment exists.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct RemoteGetRegisteredFrontendUrlResult {
         /// Registered task URL, including its configured frontend origin, or null without an attachment.
         "frontendUrl" => pub frontend_url: Option<String>,
@@ -2544,29 +1578,8 @@ wire_struct! {
 }
 
 wire_struct! {
-    /// Result of adding a model to the saved provider configuration.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct ProvidersSourceAddModelResult {
-        /// True when this operation created the provider row.
-        "providerAdded" => pub provider_added: bool,
-    }
-}
-
-wire_struct! {
     /// Preliminary flush or final disposal.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CafeMetricsShutdownRequest {
         /// Send at most one batch without stopping recording. Omission means disposal.
         "flushOnly" if is_none => pub flush_only: Option<bool>,
@@ -2575,13 +1588,7 @@ wire_struct! {
 
 wire_struct! {
     /// Configuration after the original engine retains approved account-authenticated servers.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpSourcePrepareGitHubAuthResult {
         /// Remaining ordinary MCP configuration. Approval grants never leave the engine.
         "additionalConfigJson" => pub additional_config_json: String,
@@ -2590,13 +1597,7 @@ wire_struct! {
 
 wire_struct! {
     /// Object envelope for one trusted live-client transport operation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionMcpExternalClientExchangeParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -2607,13 +1608,7 @@ wire_struct! {
 
 wire_struct! {
     /// Operation-specific reply or a complete live-client callback frame.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionMcpExternalClientExchangeResult {
         /// Operation-specific reply or callback frame. A null next value closes the channel.
         /// Memory opens return bridgeId, completion returns registered, and next returns
@@ -2624,13 +1619,7 @@ wire_struct! {
 
 wire_struct! {
     /// Credential-free authentication identity used to configure GitHub MCP.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct McpConfigureGitHubRequest {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -2641,13 +1630,7 @@ wire_struct! {
 
 wire_struct! {
     /// Result of configuring GitHub MCP.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionMcpConfigureGitHubResult {
         /// Whether GitHub MCP configuration changed.
         "changed" => pub changed: bool,
@@ -2656,13 +1639,7 @@ wire_struct! {
 
 wire_struct! {
     /// Correlation identity reserved before an effectful authentication request.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthPrepareFlowParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -2673,13 +1650,7 @@ wire_struct! {
 
 wire_struct! {
     /// Correlation identity reserved before an effectful authentication request.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthCancelFlowParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -2689,13 +1660,7 @@ wire_struct! {
 }
 
 /// Full host-driven authentication for an arbitrary, possibly unsaved, MCP URL.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionMcpOauthAuthenticateParams {
@@ -2778,13 +1743,7 @@ pub struct SessionMcpOauthAuthenticateParams {
 
 wire_struct! {
     /// Token projection for the existing host-delegated provider.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthAuthenticateResult {
         /// Access token from the runtime-owned store.
         "accessToken" => pub access_token: String,
@@ -2797,13 +1756,7 @@ wire_struct! {
 
 wire_struct! {
     /// A narrow token-validity query against the chosen credential owner.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthHasValidTokensParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -2820,13 +1773,7 @@ wire_struct! {
 
 wire_struct! {
     /// A narrow token-validity query against the chosen credential owner.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthTryRefreshTokensParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -2843,13 +1790,7 @@ wire_struct! {
 
 wire_struct! {
     /// Persist a confidential client's static secret without exposing token-store CRUD.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthSaveStaticClientSecretParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -2866,13 +1807,7 @@ wire_struct! {
 
 wire_struct! {
     /// Dispose an explicit host store without altering the session authorizer's owner.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthDisposeStoreParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -2883,13 +1818,7 @@ wire_struct! {
 
 wire_struct! {
     /// Tokenless initialize handshake for a possibly unsaved remote MCP server.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthTestConnectionParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -2906,13 +1835,7 @@ wire_struct! {
 
 wire_struct! {
     /// Derive a credential key through the selected account and store owner.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthStoreKeyParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -2931,13 +1854,7 @@ wire_struct! {
 
 wire_struct! {
     /// Publishes a controller event through the runtime-owned session log.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionEventLogPublishParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -2956,13 +1873,7 @@ wire_struct! {
 
 wire_struct! {
     /// Runtime acceptance of a controller event.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionEventLogPublishResult {
         /// The accepted event's identity.
         "eventId" => pub event_id: String,
@@ -2970,48 +1881,8 @@ wire_struct! {
 }
 
 wire_struct! {
-    /// Type and payload of a session event whose binary-asset references to resolve.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct EventLogResolveBinaryReferencesRequest {
-        /// Target session identifier
-        "sessionId" => pub session_id: SessionId,
-        /// Session event type, for example `tool.execution_complete`.
-        "eventType" => pub event_type: String,
-        /// Session event `data` payload, as the session recorded it.
-        "data" => pub data: serde_json::Value,
-    }
-}
-
-wire_struct! {
-    /// Event payload with its binary-asset references resolved to inline data.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct SessionEventLogResolveBinaryReferencesResult {
-        /// Resolved event `data` payload. Omitted when the event carries no binary-asset reference, so the original payload is already external.
-        "data" if is_none => pub data: Option<serde_json::Value>,
-    }
-}
-
-wire_struct! {
     /// Request for one phase of replacing an attached session's transport subscription.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionRemoteReattachParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -3022,13 +1893,7 @@ wire_struct! {
 
 wire_struct! {
     /// Runtime generation that fences the two subscription replacement phases.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionRemoteReattachResult {
         /// Generation released or restored by this operation.
         "generation" => pub generation: i64,
@@ -3037,13 +1902,7 @@ wire_struct! {
 
 wire_struct! {
     /// Reads the host-owned collaboration and pending-request projection.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionRemoteReadProjectionParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -3054,13 +1913,7 @@ wire_struct! {
 
 wire_struct! {
     /// A read-only host projection for clients with synchronous render paths.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionRemoteReadProjectionResult {
         /// Whether this attachment has closed.
         "closed" => pub closed: bool,
@@ -3073,13 +1926,7 @@ wire_struct! {
 
 wire_struct! {
     /// One trusted CLI host's message and its invocation-local admission identity.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionRemoteSendWithAdmissionParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -3093,13 +1940,7 @@ wire_struct! {
 
 wire_struct! {
     /// Result of sending a user message
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionRemoteSendWithAdmissionResult {
         /// Unique identifier assigned to the message
         "messageId" => pub message_id: String,
@@ -3108,13 +1949,7 @@ wire_struct! {
 
 wire_struct! {
     /// Publishes this client's collaboration state through the AHP host.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionRemotePublishStateParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -3126,13 +1961,7 @@ wire_struct! {
 }
 
 /// Request for an admitted host to use its original remote sandbox owner.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionSandboxInvokeOwnedParams {
@@ -3146,13 +1975,7 @@ pub struct SessionSandboxInvokeOwnedParams {
 
 wire_struct! {
     /// Existing result of the sandbox operation on its original transport owner.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionSandboxInvokeOwnedResult {
         /// Operation-specific result, including null for operations without a value.
         "value" => pub value: serde_json::Value,
@@ -3161,13 +1984,7 @@ wire_struct! {
 
 wire_struct! {
     /// Closes a canvas through its original owned or attached session namespace.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct CanvasSourceCloseRequest {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -3179,48 +1996,8 @@ wire_struct! {
 }
 
 wire_struct! {
-    /// Reads skill diagnostics through the original authenticated local attachment.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct SessionSkillsSourceGetDiagnosticsParams {
-        /// Target session identifier
-        "sessionId" => pub session_id: SessionId,
-        /// Identity of the active local attachment to the owning session.
-        "attachId" => pub attach_id: i64,
-    }
-}
-
-wire_struct! {
-    /// Diagnostics from reloading skill definitions, with warnings and errors as separate lists.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct SessionSkillsSourceGetDiagnosticsResult {
-        /// Errors emitted while loading skills (e.g. skills that failed to load entirely)
-        "errors" => pub errors: Vec<String>,
-        /// Warnings emitted while loading skills (e.g. skills that loaded but had issues)
-        "warnings" => pub warnings: Vec<String>,
-    }
-}
-
-wire_struct! {
     /// Identifies the target session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionTaskAnalyticsFlushBeforeExitParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -3228,101 +2005,8 @@ wire_struct! {
 }
 
 wire_struct! {
-    /// Host heap reading for a memory-pressure response that host relief did not clear.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct SessionMemoryPressureRespondParams {
-        /// Target session identifier
-        "sessionId" => pub session_id: SessionId,
-        /// Whether the host heap is at or above its critical threshold. Critical pressure skips the wait for retired agents to finish tearing down and the session's compaction cooldown.
-        "criticalPressure" => pub critical_pressure: bool,
-    }
-}
-
-wire_struct! {
-    /// The runtime's decision for a memory-pressure response.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct SessionMemoryPressureRespondResult {
-        /// Emergency compaction attempt the host must run and then finish with `memoryPressure.finishCompaction`. Absent when the runtime started no compaction.
-        "attempt" if is_none => pub attempt: Option<i64>,
-    }
-}
-
-wire_struct! {
-    /// Outcome of an emergency compaction attempt that `memoryPressure.respond` started.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct SessionMemoryPressureFinishCompactionParams {
-        /// Target session identifier
-        "sessionId" => pub session_id: SessionId,
-        /// Attempt that `memoryPressure.respond` returned.
-        "attempt" => pub attempt: i64,
-        /// How the attempt ended.
-        "outcome" => pub outcome: MemoryPressureCompactionOutcome,
-        /// Why the attempt failed. Allowed only with a `failure` outcome.
-        "failureKind" if is_none => pub failure_kind: Option<MemoryPressureFailureKind>,
-    }
-}
-
-wire_struct! {
-    /// Result of finishing an emergency compaction attempt.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct SessionMemoryPressureFinishCompactionResult {
-        /// Outcome the session's governor recorded.
-        "recordedOutcome" => pub recorded_outcome: MemoryPressureRecordedOutcome,
-    }
-}
-
-wire_struct! {
-    /// A memory-pressure response that the host ended before it asked for a runtime decision.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub struct SessionMemoryPressureReportReliefParams {
-        /// Target session identifier
-        "sessionId" => pub session_id: SessionId,
-        /// How the host ended the response.
-        "outcome" => pub outcome: MemoryPressureReliefOutcome,
-        /// Number of host cache items released, for a `relieved_by_host` outcome.
-        "releasedCount" if is_none => pub released_count: Option<i64>,
-    }
-}
-
-wire_struct! {
     /// Identifies the target session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionCafeMetricsAttachParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -3331,13 +2015,7 @@ wire_struct! {
 
 wire_struct! {
     /// Identifies the target session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionCafeMetricsDetachParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -3427,13 +2105,7 @@ wire_struct! {
 }
 
 /// Original-host request for a session-owned IDE bridge.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionMcpSourceIdeClientParams {
@@ -3445,13 +2117,7 @@ pub struct SessionMcpSourceIdeClientParams {
 
 wire_struct! {
     /// Result of an original-host IDE operation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub struct SessionMcpSourceIdeClientResult {
         /// Whether this operation changed or addressed the current registration.
         "applied" => pub applied: bool,
@@ -3461,85 +2127,28 @@ wire_struct! {
 }
 
 /// Authentication outcome for each protected resource.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 pub type AhpConnectionsAuthenticateResult = Vec<AhpConnectionResourceAuthResult>;
 
 /// Whether Auto is available in the controller's model picker.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 pub type ModelsHostAutoAvailabilityResult = bool;
 
 /// Whether each matching unconsumed handle was removed, in request order.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 pub type CatalogReleaseHandlesResult = Vec<bool>;
 
 /// Whether the credential operation succeeded.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 pub type SessionMcpOauthHasValidTokensResult = bool;
 
 /// Whether the credential operation succeeded.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 pub type SessionMcpOauthTryRefreshTokensResult = bool;
 
 /// The selected owner's OAuth credential key.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 pub type SessionMcpOauthStoreKeyResult = String;
-
-closed_enum! {
-    /// Resolved Anthropic adaptive-thinking capability for a model.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub enum AdaptiveThinkingSupport {
-        /// The model does not accept thinking.type='adaptive'
-        Unsupported => "unsupported",
-        /// The model accepts adaptive thinking but also accepts thinking.type='enabled'
-        Optional => "optional",
-        /// The model defaults to adaptive thinking and rejects thinking.type='enabled' with HTTP 400, but still accepts thinking.type='disabled' (e.g. opus-4.7/4.8/5, sonnet-5)
-        Required => "required",
-        /// The model accepts only thinking.type='adaptive'; 'enabled', 'disabled', and an omitted thinking block all fail with HTTP 400 (e.g. fable, mythos)
-        AdaptiveOnly => "adaptive_only",
-    }
-}
 
 constant_enum! {
     /// Outgoing AHP transport discriminator.
@@ -3552,13 +2161,7 @@ constant_enum! {
 }
 
 /// Transport selected for an outgoing connection.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum AhpConnectionTransport {
@@ -3577,13 +2180,7 @@ constant_enum! {
 }
 
 /// An event from the runtime-owned protocol engine.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum AhpConnectionEvent {
@@ -3592,100 +2189,8 @@ pub enum AhpConnectionEvent {
 }
 
 closed_enum! {
-    /// The product serving the model, reported in telemetry as `model_provider`.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub enum ProviderConfigModelProvider {
-        /// OpenAI API.
-        Openai => "openai",
-        /// Anthropic API.
-        Anthropic => "anthropic",
-        /// Azure OpenAI Service.
-        AzureOpenai => "azure_openai",
-        /// Ollama.
-        Ollama => "ollama",
-        /// LM Studio.
-        LmStudio => "lm_studio",
-        /// Foundry Local.
-        FoundryLocal => "foundry_local",
-        /// llama.cpp server.
-        LlamaCpp => "llama_cpp",
-    }
-}
-
-closed_enum! {
-    /// Provider transport. Defaults to "http".
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub enum ProviderConfigTransport {
-        /// HTTP request/streaming transport.
-        Http => "http",
-        /// WebSocket transport.
-        Websockets => "websockets",
-    }
-}
-
-closed_enum! {
-    /// Provider families supported by saved configuration, including managed local models.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub enum SavedProviderConfigurationType {
-        /// Generic OpenAI-compatible API.
-        Openai => "openai",
-        /// Azure OpenAI Service endpoint.
-        Azure => "azure",
-        /// Anthropic API endpoint.
-        Anthropic => "anthropic",
-        /// Experimental: Google Gemini API endpoint, served over the native Gemini Interactions API.
-        Google => "google",
-        /// Runtime-managed local model server.
-        LocalModel => "local_model",
-        /// Windows ML local model provider.
-        Winml => "winml",
-    }
-}
-
-closed_enum! {
-    /// Wire API format (openai/azure only). Defaults to "completions".
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub enum ProviderConfigWireApi {
-        /// OpenAI Chat Completions wire format.
-        Completions => "completions",
-        /// OpenAI Responses API wire format.
-        Responses => "responses",
-    }
-}
-
-closed_enum! {
     /// Embedded package identity.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum CafeMetricsEmbeddedPackageIdentity {
         /// Development package.
         Dev => "dev",
@@ -3696,13 +2201,7 @@ closed_enum! {
 
 closed_enum! {
     /// Initial requested CLI launch intent, not the eventual selection.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum CafeMetricsLaunchScenario {
         /// Intentional new session.
         Fresh => "fresh",
@@ -3721,13 +2220,7 @@ closed_enum! {
 
 closed_enum! {
     /// Terminal resume outcome.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum CafeMetricsResumeOutcome {
         /// Resumed.
         Success => "success",
@@ -3742,13 +2235,7 @@ closed_enum! {
 
 closed_enum! {
     /// Bounded resume reason, without error text.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum CafeMetricsResumeReason {
         /// No detail.
         None => "none",
@@ -3773,13 +2260,7 @@ closed_enum! {
 
 closed_enum! {
     /// Last resume phase.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum CafeMetricsResumeStage {
         /// Read the event log.
         EventLog => "event_log",
@@ -3801,13 +2282,7 @@ constant_enum! {
 }
 
 /// Immutable release lookup result.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum CafeMetricsResolveAdmissionRequest {
@@ -3832,13 +2307,7 @@ constant_enum! {
 }
 
 /// Admission result.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum CafeMetricsResolveAdmissionResult {
@@ -3850,13 +2319,7 @@ pub enum CafeMetricsResolveAdmissionResult {
 
 closed_enum! {
     /// Reason startup was refused.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum CafeMetricsStartRefusal {
         /// The process is offline.
         Offline => "offline",
@@ -3869,13 +2332,7 @@ closed_enum! {
 
 closed_enum! {
     /// Kind of unconsumed catalog handle to discard.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum CatalogReleasableHandleKind {
         /// A search candidate handle.
         Candidate => "candidate",
@@ -3886,13 +2343,7 @@ closed_enum! {
 
 closed_enum! {
     /// Verbosity for a runtime-owned file logger.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum FileLogLevel {
         /// Disables level-filtered records. Unconditional log operations still write.
         None => "none",
@@ -3909,13 +2360,7 @@ closed_enum! {
 
 closed_enum! {
     /// OAuth grant type override for this login.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum McpOauthLoginGrantType {
         /// Interactive browser-based OAuth flow using an authorization code, typically with PKCE.
         AuthorizationCode => "authorization_code",
@@ -3941,13 +2386,7 @@ constant_enum! {
 }
 
 /// Credential owner for a host-driven OAuth flow.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum McpOauthFlowStore {
@@ -3970,13 +2409,7 @@ constant_enum! {
 }
 
 /// Outcome of the tokenless handshake, with the original challenge when available.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum McpOauthTestConnectionResult {
@@ -3987,13 +2420,7 @@ pub enum McpOauthTestConnectionResult {
 
 closed_enum! {
     /// Remote protocol selected for the tokenless handshake.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum McpOauthTestConnectionTransport {
         /// Streamable HTTP.
         Http => "http",
@@ -4003,90 +2430,8 @@ closed_enum! {
 }
 
 closed_enum! {
-    /// How the host's emergency compaction attempt ended.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub enum MemoryPressureCompactionOutcome {
-        /// The compaction completed and relieved the heap.
-        Success => "success",
-        /// The compaction was cancelled.
-        Cancelled => "cancelled",
-        /// The compaction failed or left the heap under pressure.
-        Failure => "failure",
-    }
-}
-
-closed_enum! {
-    /// Why the host reports an emergency compaction attempt as failed.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub enum MemoryPressureFailureKind {
-        /// The compaction completed but the heap stayed under pressure.
-        HeapStillUnderPressure => "heap_still_under_pressure",
-        /// The compaction threw an error.
-        CompactionError => "compaction_error",
-    }
-}
-
-closed_enum! {
-    /// Outcome the session's memory-pressure governor recorded for an attempt.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub enum MemoryPressureRecordedOutcome {
-        /// The governor recorded a success.
-        Success => "success",
-        /// The governor recorded a cancellation.
-        Cancelled => "cancelled",
-        /// The governor recorded a failure and applied its backoff.
-        Failure => "failure",
-        /// A newer attempt replaced this one, so the governor ignored the report.
-        Superseded => "superseded",
-    }
-}
-
-closed_enum! {
-    /// How the host ended a memory-pressure response before it asked for a runtime decision.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub enum MemoryPressureReliefOutcome {
-        /// A recent forced garbage collection throttled this response.
-        GcThrottled => "gc_throttled",
-        /// A forced garbage collection cleared the pressure.
-        RelievedByGc => "relieved_by_gc",
-        /// Releasing host caches cleared the pressure.
-        RelievedByHost => "relieved_by_host",
-    }
-}
-
-closed_enum! {
     /// Disposition of a permission request as observed by the responding client.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum PermissionDecisionOutcome {
         /// The request was approved automatically without a new human decision.
         AutoApproved => "auto_approved",
@@ -4099,13 +2444,7 @@ closed_enum! {
 
 closed_enum! {
     /// Response capability available to the client when it settled a permission request.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum PermissionResponseCapability {
         /// The client could ask a user for this decision.
         Interactive => "interactive",
@@ -4118,13 +2457,7 @@ closed_enum! {
 
 closed_enum! {
     /// Client surface that submitted a permission response.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_type_docs!()]
     pub enum PermissionDecisionSurface {
         /// The interactive Copilot CLI terminal UI.
         Tui => "tui",
@@ -4139,65 +2472,6 @@ closed_enum! {
     }
 }
 
-closed_enum! {
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub enum ProtocolAppendMode {
-        Append => "append",
-    }
-}
-
-closed_enum! {
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub enum ProtocolCustomizeMode {
-        Customize => "customize",
-    }
-}
-
-closed_enum! {
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub enum ProtocolReplaceMode {
-        Replace => "replace",
-    }
-}
-
-closed_enum! {
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This type is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
-    pub enum ProtocolStaticSectionAction {
-        /// Replace the section content.
-        Replace => "replace",
-        /// Remove the section content.
-        Remove => "remove",
-        /// Append content to the section.
-        Append => "append",
-        /// Prepend content to the section.
-        Prepend => "prepend",
-    }
-}
-
 constant_enum! {
     /// Original sandbox transport owner discriminator.
     pub enum SandboxTransportOwnerLocalRpcKind { LocalRpc => "localRpc" }
@@ -4209,13 +2483,7 @@ constant_enum! {
 }
 
 /// Original authenticated transport for an owner-side sandbox operation.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum SandboxTransportOwner {
@@ -4254,13 +2522,7 @@ constant_enum! {
 }
 
 /// Original-host operations for a session-owned IDE bridge.
-///
-/// <div class="warning">
-///
-/// **Experimental.** This type is part of an experimental wire-protocol surface
-/// and may change or be removed in future SDK or CLI releases.
-///
-/// </div>
+#[doc = experimental_type_docs!()]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum McpIdeClientOperation {

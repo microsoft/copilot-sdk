@@ -68,9 +68,8 @@ public final class CatalogSelectionTimedOut extends CatalogSelectionResult {
          * @since 2.0.0
          */
         public CatalogSelectionTimedOut build() {
-            if (searchId == null) throw new IllegalStateException("Missing required property: searchId");
             CatalogSelectionTimedOut instance = new CatalogSelectionTimedOut();
-            instance.setSearchId(searchId);
+            instance.setSearchId(WireJson.required(searchId, "searchId"));
             return instance;
         }
     }

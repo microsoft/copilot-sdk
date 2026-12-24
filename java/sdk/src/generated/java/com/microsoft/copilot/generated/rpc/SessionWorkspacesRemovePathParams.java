@@ -114,8 +114,7 @@ public record SessionWorkspacesRemovePathParams(
          * @since 2.0.0
          */
         public SessionWorkspacesRemovePathParams build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            return new SessionWorkspacesRemovePathParams(sessionId, path, recursive, force);
+            return new SessionWorkspacesRemovePathParams(sessionId, WireJson.required(path, "path"), recursive, force);
         }
     }
 }

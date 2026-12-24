@@ -84,9 +84,7 @@ public record AzureMlLatestParams(
          * @since 2.0.0
          */
         public AzureMlLatestParams build() {
-            if (registry == null) throw new IllegalStateException("Missing required property: registry");
-            if (name == null) throw new IllegalStateException("Missing required property: name");
-            return new AzureMlLatestParams(registry, name);
+            return new AzureMlLatestParams(WireJson.required(registry, "registry"), WireJson.required(name, "name"));
         }
     }
 }

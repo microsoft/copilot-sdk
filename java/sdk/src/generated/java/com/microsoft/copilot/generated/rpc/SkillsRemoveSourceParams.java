@@ -109,10 +109,7 @@ public record SkillsRemoveSourceParams(
          * @since 2.0.0
          */
         public SkillsRemoveSourceParams build() {
-            if (target == null) throw new IllegalStateException("Missing required property: target");
-            if (cwd == null) throw new IllegalStateException("Missing required property: cwd");
-            if (skillDirectories == null) throw new IllegalStateException("Missing required property: skillDirectories");
-            return new SkillsRemoveSourceParams(target, cwd, skillDirectories, inventory);
+            return new SkillsRemoveSourceParams(WireJson.required(target, "target"), WireJson.required(cwd, "cwd"), WireJson.required(skillDirectories, "skillDirectories"), inventory);
         }
     }
 }

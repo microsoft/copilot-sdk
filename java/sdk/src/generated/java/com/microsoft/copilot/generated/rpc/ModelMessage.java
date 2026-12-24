@@ -77,9 +77,7 @@ public record ModelMessage(
          * @since 2.0.0
          */
         public ModelMessage build() {
-            if (code == null) throw new IllegalStateException("Missing required property: code");
-            if (message == null) throw new IllegalStateException("Missing required property: message");
-            return new ModelMessage(code, message);
+            return new ModelMessage(WireJson.required(code, "code"), WireJson.required(message, "message"));
         }
     }
 }

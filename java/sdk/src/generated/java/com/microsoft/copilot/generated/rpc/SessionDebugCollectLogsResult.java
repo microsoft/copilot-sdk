@@ -109,10 +109,7 @@ public record SessionDebugCollectLogsResult(
          * @since 2.0.0
          */
         public SessionDebugCollectLogsResult build() {
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (entries == null) throw new IllegalStateException("Missing required property: entries");
-            return new SessionDebugCollectLogsResult(kind, path, entries, skippedEntries);
+            return new SessionDebugCollectLogsResult(WireJson.required(kind, "kind"), WireJson.required(path, "path"), WireJson.required(entries, "entries"), skippedEntries);
         }
     }
 }

@@ -66,8 +66,7 @@ record UserSettingsGetOrCreateAhpEnvironmentComputeIdParams(
          * @since 2.0.0
          */
         public UserSettingsGetOrCreateAhpEnvironmentComputeIdParams build() {
-            if (context == null) throw new IllegalStateException("Missing required property: context");
-            return new UserSettingsGetOrCreateAhpEnvironmentComputeIdParams(context);
+            return new UserSettingsGetOrCreateAhpEnvironmentComputeIdParams(WireJson.required(context, "context"));
         }
     }
 }

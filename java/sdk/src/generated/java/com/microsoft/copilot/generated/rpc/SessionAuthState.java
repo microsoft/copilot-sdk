@@ -77,9 +77,7 @@ record SessionAuthState(
          * @since 2.0.0
          */
         public SessionAuthState build() {
-            if (selectionId == null) throw new IllegalStateException("Missing required property: selectionId");
-            if (authInfo == null) throw new IllegalStateException("Missing required property: authInfo");
-            return new SessionAuthState(selectionId, authInfo);
+            return new SessionAuthState(WireJson.required(selectionId, "selectionId"), WireJson.required(authInfo, "authInfo"));
         }
     }
 }

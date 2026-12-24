@@ -114,10 +114,8 @@ public record ModelSwitchConfirmation(
          * @since 2.0.0
          */
         public ModelSwitchConfirmation build() {
-            if (targetModelDisplayName == null) throw new IllegalStateException("Missing required property: targetModelDisplayName");
-            if (currentTokens == null) throw new IllegalStateException("Missing required property: currentTokens");
-            if (targetLimit == null) throw new IllegalStateException("Missing required property: targetLimit");
-            return new ModelSwitchConfirmation(targetModelDisplayName, currentTokens, targetLimit, longContextLimit, historyConversionModelDisplayName);
+            return new ModelSwitchConfirmation(WireJson.required(targetModelDisplayName, "targetModelDisplayName"), WireJson.required(currentTokens, "currentTokens"),
+                    WireJson.required(targetLimit, "targetLimit"), longContextLimit, historyConversionModelDisplayName);
         }
     }
 }

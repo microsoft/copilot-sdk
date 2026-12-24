@@ -84,8 +84,7 @@ record SessionMcpStopPluginServersParams(
          * @since 2.0.0
          */
         public SessionMcpStopPluginServersParams build() {
-            if (pluginName == null) throw new IllegalStateException("Missing required property: pluginName");
-            return new SessionMcpStopPluginServersParams(sessionId, pluginName);
+            return new SessionMcpStopPluginServersParams(sessionId, WireJson.required(pluginName, "pluginName"));
         }
     }
 }

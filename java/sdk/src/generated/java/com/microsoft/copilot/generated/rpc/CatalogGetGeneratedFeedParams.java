@@ -124,10 +124,7 @@ The runtime never creates, resumes or reconfigures a session to honour this sele
          * @since 2.0.0
          */
         public CatalogGetGeneratedFeedParams build() {
-            if (contract == null) throw new IllegalStateException("Missing required property: contract");
-            if (strategy == null) throw new IllegalStateException("Missing required property: strategy");
-            if (key == null) throw new IllegalStateException("Missing required property: key");
-            return new CatalogGetGeneratedFeedParams(contract, policySessionId, strategy, key, trustTiers);
+            return new CatalogGetGeneratedFeedParams(WireJson.required(contract, "contract"), policySessionId, WireJson.required(strategy, "strategy"), WireJson.required(key, "key"), trustTiers);
         }
     }
 }

@@ -335,11 +335,11 @@ public final class ToolExecutionStartEvent extends SessionEvent {
              * @since 2.0.0
              */
             public ToolExecutionStartEventData build() {
-                if (toolCallId == null) throw new IllegalStateException("Missing required property: toolCallId");
-                if (toolName == null) throw new IllegalStateException("Missing required property: toolName");
                 java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
                 if ($presence5 && arguments == null) $explicitNulls.add("arguments");
-                return new ToolExecutionStartEventData(programToolCallId, toolCallId, toolName, toolTitle, readOnly, arguments, shellToolInfo, model, rte, mcpServerName, mcpConfigServerName, mcpToolName, mcpTransport, mcpConfigSource, turnId, displayVerbatim, toolDescription, fusion, mcpServerDisplayName, $explicitNulls);
+                return new ToolExecutionStartEventData(programToolCallId, WireJson.required(toolCallId, "toolCallId"), WireJson.required(toolName, "toolName"), toolTitle, readOnly, arguments,
+                        shellToolInfo, model, rte, mcpServerName, mcpConfigServerName, mcpToolName, mcpTransport, mcpConfigSource, turnId, displayVerbatim, toolDescription, fusion,
+                        mcpServerDisplayName, $explicitNulls);
             }
         }
 

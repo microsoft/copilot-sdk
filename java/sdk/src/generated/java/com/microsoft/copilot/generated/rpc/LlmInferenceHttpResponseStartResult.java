@@ -66,8 +66,7 @@ public record LlmInferenceHttpResponseStartResult(
          * @since 2.0.0
          */
         public LlmInferenceHttpResponseStartResult build() {
-            if (accepted == null) throw new IllegalStateException("Missing required property: accepted");
-            return new LlmInferenceHttpResponseStartResult(accepted);
+            return new LlmInferenceHttpResponseStartResult(WireJson.required(accepted, "accepted"));
         }
     }
 }

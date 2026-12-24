@@ -100,11 +100,10 @@ public record ShellBuildInteractiveEnvironmentParams(
          * @since 2.0.0
          */
         public ShellBuildInteractiveEnvironmentParams build() {
-            if (hostEnvironment == null) throw new IllegalStateException("Missing required property: hostEnvironment");
-            if (additionalBlockedNames == null) throw new IllegalStateException("Missing required property: additionalBlockedNames");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && caseInsensitive == null) $explicitNulls.add("caseInsensitive");
-            return new ShellBuildInteractiveEnvironmentParams(hostEnvironment, additionalBlockedNames, caseInsensitive, $explicitNulls);
+            return new ShellBuildInteractiveEnvironmentParams(WireJson.required(hostEnvironment, "hostEnvironment"), WireJson.required(additionalBlockedNames, "additionalBlockedNames"),
+                    caseInsensitive, $explicitNulls);
         }
     }
 

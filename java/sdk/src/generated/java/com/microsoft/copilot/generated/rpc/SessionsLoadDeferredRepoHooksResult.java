@@ -95,9 +95,7 @@ public record SessionsLoadDeferredRepoHooksResult(
          * @since 2.0.0
          */
         public SessionsLoadDeferredRepoHooksResult build() {
-            if (startupPrompts == null) throw new IllegalStateException("Missing required property: startupPrompts");
-            if (hookCount == null) throw new IllegalStateException("Missing required property: hookCount");
-            return new SessionsLoadDeferredRepoHooksResult(startupPrompts, hookCount, sourceWorkspace);
+            return new SessionsLoadDeferredRepoHooksResult(WireJson.required(startupPrompts, "startupPrompts"), WireJson.required(hookCount, "hookCount"), sourceWorkspace);
         }
     }
 }

@@ -137,13 +137,8 @@ public record SessionPermissionsLocationsApplyResult(
          * @since 2.0.0
          */
         public SessionPermissionsLocationsApplyResult build() {
-            if (locationKey == null) throw new IllegalStateException("Missing required property: locationKey");
-            if (locationType == null) throw new IllegalStateException("Missing required property: locationType");
-            if (changed == null) throw new IllegalStateException("Missing required property: changed");
-            if (appliedRuleCount == null) throw new IllegalStateException("Missing required property: appliedRuleCount");
-            if (appliedDirectoryCount == null) throw new IllegalStateException("Missing required property: appliedDirectoryCount");
-            if (appliedRules == null) throw new IllegalStateException("Missing required property: appliedRules");
-            return new SessionPermissionsLocationsApplyResult(locationKey, locationType, changed, appliedRuleCount, appliedDirectoryCount, appliedRules);
+            return new SessionPermissionsLocationsApplyResult(WireJson.required(locationKey, "locationKey"), WireJson.required(locationType, "locationType"), WireJson.required(changed, "changed"),
+                    WireJson.required(appliedRuleCount, "appliedRuleCount"), WireJson.required(appliedDirectoryCount, "appliedDirectoryCount"), WireJson.required(appliedRules, "appliedRules"));
         }
     }
 }

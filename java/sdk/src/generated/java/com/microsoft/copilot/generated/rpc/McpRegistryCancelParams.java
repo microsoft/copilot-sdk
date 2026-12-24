@@ -69,8 +69,7 @@ record McpRegistryCancelParams(
          * @since 2.0.0
          */
         public McpRegistryCancelParams build() {
-            if (requestId == null) throw new IllegalStateException("Missing required property: requestId");
-            return new McpRegistryCancelParams(requestId);
+            return new McpRegistryCancelParams(WireJson.required(requestId, "requestId"));
         }
     }
 }

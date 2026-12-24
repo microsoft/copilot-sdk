@@ -80,8 +80,7 @@ record SessionMcpConfigureGitHubParams(
          * @since 2.0.0
          */
         public SessionMcpConfigureGitHubParams build() {
-            if (authInfo == null) throw new IllegalStateException("Missing required property: authInfo");
-            return new SessionMcpConfigureGitHubParams(sessionId, authInfo);
+            return new SessionMcpConfigureGitHubParams(sessionId, WireJson.required(authInfo, "authInfo"));
         }
     }
 }

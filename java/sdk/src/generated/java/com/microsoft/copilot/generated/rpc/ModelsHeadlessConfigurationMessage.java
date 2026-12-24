@@ -85,9 +85,7 @@ record ModelsHeadlessConfigurationMessage(
          * @since 2.0.0
          */
         public ModelsHeadlessConfigurationMessage build() {
-            if (level == null) throw new IllegalStateException("Missing required property: level");
-            if (text == null) throw new IllegalStateException("Missing required property: text");
-            return new ModelsHeadlessConfigurationMessage(level, text);
+            return new ModelsHeadlessConfigurationMessage(WireJson.required(level, "level"), WireJson.required(text, "text"));
         }
     }
 }

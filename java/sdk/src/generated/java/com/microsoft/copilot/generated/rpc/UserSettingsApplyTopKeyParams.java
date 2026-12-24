@@ -127,11 +127,10 @@ record UserSettingsApplyTopKeyParams(
          * @since 2.0.0
          */
         public UserSettingsApplyTopKeyParams build() {
-            if (canonicalPath == null) throw new IllegalStateException("Missing required property: canonicalPath");
-            if (topKey == null) throw new IllegalStateException("Missing required property: topKey");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence2 && value == null) $explicitNulls.add("value");
-            return new UserSettingsApplyTopKeyParams(canonicalPath, topKey, value, delete, completeStaffUpdateChannelMigration, $explicitNulls);
+            return new UserSettingsApplyTopKeyParams(WireJson.required(canonicalPath, "canonicalPath"), WireJson.required(topKey, "topKey"), value, delete, completeStaffUpdateChannelMigration,
+                    $explicitNulls);
         }
     }
 

@@ -97,11 +97,10 @@ public record LocalModelDownloadProgress(
          * @since 2.0.0
          */
         public LocalModelDownloadProgress build() {
-            if (receivedBytes == null) throw new IllegalStateException("Missing required property: receivedBytes");
             java.util.Set<String> $explicitNulls = new java.util.LinkedHashSet<>();
             if ($presence1 && totalBytes == null) $explicitNulls.add("totalBytes");
             if ($presence2 && stage == null) $explicitNulls.add("stage");
-            return new LocalModelDownloadProgress(receivedBytes, totalBytes, stage, $explicitNulls);
+            return new LocalModelDownloadProgress(WireJson.required(receivedBytes, "receivedBytes"), totalBytes, stage, $explicitNulls);
         }
     }
 

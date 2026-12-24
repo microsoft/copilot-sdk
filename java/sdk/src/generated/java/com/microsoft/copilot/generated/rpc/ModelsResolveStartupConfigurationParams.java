@@ -309,9 +309,9 @@ record ModelsResolveStartupConfigurationParams(
          * @since 2.0.0
          */
         public ModelsResolveStartupConfigurationParams build() {
-            if (providerConfigured == null) throw new IllegalStateException("Missing required property: providerConfigured");
-            if (altProvidersEnabled == null) throw new IllegalStateException("Missing required property: altProvidersEnabled");
-            return new ModelsResolveStartupConfigurationParams(providerConfigured, altProvidersEnabled, agentModel, cliModel, configModel, environmentModel, configProviderId, cliAutoTier, configAutoTier, configFusionTier, environmentAutoTier, cliReasoningEffort, configReasoningEffort, cliContextTier, configContextTier, modelFamily, dynamicAutoTiersEnabled);
+            return new ModelsResolveStartupConfigurationParams(WireJson.required(providerConfigured, "providerConfigured"), WireJson.required(altProvidersEnabled, "altProvidersEnabled"), agentModel,
+                    cliModel, configModel, environmentModel, configProviderId, cliAutoTier, configAutoTier, configFusionTier, environmentAutoTier, cliReasoningEffort, configReasoningEffort,
+                    cliContextTier, configContextTier, modelFamily, dynamicAutoTiersEnabled);
         }
     }
 }

@@ -144,8 +144,7 @@ record McpOauthFetchProtectedResourceMetadataParams(
          * @since 2.0.0
          */
         public McpOauthFetchProtectedResourceMetadataParams build() {
-            if (requestUrl == null) throw new IllegalStateException("Missing required property: requestUrl");
-            return new McpOauthFetchProtectedResourceMetadataParams(requestUrl, headersJson, resourceMetadataUrl, userAgent, sandboxProxy, sessionId);
+            return new McpOauthFetchProtectedResourceMetadataParams(WireJson.required(requestUrl, "requestUrl"), headersJson, resourceMetadataUrl, userAgent, sandboxProxy, sessionId);
         }
     }
 }

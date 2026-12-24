@@ -66,8 +66,7 @@ public record SessionUiUnregisterDirectAutoModeSwitchHandlerResult(
          * @since 2.0.0
          */
         public SessionUiUnregisterDirectAutoModeSwitchHandlerResult build() {
-            if (unregistered == null) throw new IllegalStateException("Missing required property: unregistered");
-            return new SessionUiUnregisterDirectAutoModeSwitchHandlerResult(unregistered);
+            return new SessionUiUnregisterDirectAutoModeSwitchHandlerResult(WireJson.required(unregistered, "unregistered"));
         }
     }
 }

@@ -153,8 +153,8 @@ record SandboxGetPolicyPresentationParams(
          * @since 2.0.0
          */
         public SandboxGetPolicyPresentationParams build() {
-            if (!$presence0) throw new IllegalStateException("Missing required property: config");
-            return new SandboxGetPolicyPresentationParams(config, sandboxFlag, userSandboxEnabled, managedRequiresSandbox, enabledByUndeterminedPolicy, policyUndetermined, allowBypass);
+            return new SandboxGetPolicyPresentationParams(WireJson.required(config, "config", $presence0), sandboxFlag, userSandboxEnabled, managedRequiresSandbox, enabledByUndeterminedPolicy,
+                    policyUndetermined, allowBypass);
         }
     }
 }

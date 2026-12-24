@@ -85,8 +85,7 @@ public record SessionToolsSetParams(
          * @since 2.0.0
          */
         public SessionToolsSetParams build() {
-            if (tools == null) throw new IllegalStateException("Missing required property: tools");
-            return new SessionToolsSetParams(sessionId, tools);
+            return new SessionToolsSetParams(sessionId, WireJson.required(tools, "tools"));
         }
     }
 }

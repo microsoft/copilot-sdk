@@ -133,12 +133,8 @@ record UserSettingsProblem(
          * @since 2.0.0
          */
         public UserSettingsProblem build() {
-            if (id == null) throw new IllegalStateException("Missing required property: id");
-            if (kind == null) throw new IllegalStateException("Missing required property: kind");
-            if (category == null) throw new IllegalStateException("Missing required property: category");
-            if (source == null) throw new IllegalStateException("Missing required property: source");
-            if (explanation == null) throw new IllegalStateException("Missing required property: explanation");
-            return new UserSettingsProblem(id, kind, category, source, rawKey, explanation);
+            return new UserSettingsProblem(WireJson.required(id, "id"), WireJson.required(kind, "kind"), WireJson.required(category, "category"), WireJson.required(source, "source"), rawKey,
+                    WireJson.required(explanation, "explanation"));
         }
     }
 }

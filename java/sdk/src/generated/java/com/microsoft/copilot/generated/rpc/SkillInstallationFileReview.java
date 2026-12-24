@@ -119,12 +119,8 @@ public record SkillInstallationFileReview(
          * @since 2.0.0
          */
         public SkillInstallationFileReview build() {
-            if (path == null) throw new IllegalStateException("Missing required property: path");
-            if (sizeBytes == null) throw new IllegalStateException("Missing required property: sizeBytes");
-            if (mediaType == null) throw new IllegalStateException("Missing required property: mediaType");
-            if (executable == null) throw new IllegalStateException("Missing required property: executable");
-            if (digest == null) throw new IllegalStateException("Missing required property: digest");
-            return new SkillInstallationFileReview(path, sizeBytes, mediaType, executable, digest);
+            return new SkillInstallationFileReview(WireJson.required(path, "path"), WireJson.required(sizeBytes, "sizeBytes"), WireJson.required(mediaType, "mediaType"),
+                    WireJson.required(executable, "executable"), WireJson.required(digest, "digest"));
         }
     }
 }
