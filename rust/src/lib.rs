@@ -17,6 +17,28 @@ and may change or be removed in future SDK or CLI releases.
     };
 }
 
+macro_rules! experimental_api_docs {
+    () => {
+        r#"
+<div class="warning">
+
+**Experimental.** This API is part of an experimental wire-protocol surface
+and may change or be removed in future SDK or CLI releases.
+
+</div>"#
+    };
+    (rpc) => {
+        r#"
+<div class="warning">
+
+**Experimental.** This API is part of an experimental wire-protocol surface
+and may change or be removed in future SDK or CLI releases. Pin both the
+SDK and CLI versions if your code depends on it.
+
+</div>"#
+    };
+}
+
 #[cfg(feature = "in-process")]
 #[doc(hidden)]
 pub use ffi::{InProcessPermissionUpdate, InProcessSessionHost};
@@ -4644,26 +4666,14 @@ impl Client {
     /// is set; that handler remains the only source of [`Self::list_models`]
     /// and may call this method. Without a handler, one `models.list` request
     /// fills both lists. Results are cached until the client stops.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!()]
     pub async fn list_decision_models(&self) -> Result<Vec<rpc::DecisionModelInfo>> {
         self.read_runtime_model_catalog(|catalog| &catalog.decision_models)
             .await
     }
 
     /// Ask decision models questions about shared context.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!()]
     pub fn decisions(&self) -> decisions::ClientDecisions<'_> {
         decisions::ClientDecisions { client: self }
     }

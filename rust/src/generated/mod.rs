@@ -16,23 +16,23 @@
 
 // Use the declaration order for both the struct and its positional codec.
 macro_rules! wire_struct {
-    (
+    ($(
         $(#[$attr:meta])*
         $vis:vis struct $name:ident {
             $($(#[$field_attr:meta])* $key:literal $(if $when:ident)? => $field_vis:vis $field:ident: $ty:ty,)+
         }
-    ) => {
+    )+) => {$(
         $(#[$attr])*
         #[derive(Debug, Clone, Default)]
         $vis struct $name {
             $($(#[$field_attr])* $field_vis $field: $ty,)+
         }
         $crate::record_serde::wire_record!($name { $($field: $key $(if $when)?,)+ });
-    };
+    )+};
 }
 
 macro_rules! constant_enum {
-    ($(#[$attr:meta])* $vis:vis enum $name:ident { $variant:ident => $wire:literal }) => {
+    ($($(#[$attr:meta])* $vis:vis enum $name:ident { $variant:ident => $wire:literal })+) => {$(
         $(#[$attr])*
         #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
         $vis enum $name {
@@ -41,17 +41,17 @@ macro_rules! constant_enum {
             $variant,
         }
         $crate::enum_serde::wire_tag!($name, $wire);
-    };
+    )+};
 }
 
 // Keep serialization and the decoder's numeric indices in the same wire order.
 macro_rules! closed_enum {
-    (
+    ($(
         $(#[$attr:meta])*
         $vis:vis enum $name:ident {
             $($(#[$doc:meta])* $variant:ident => $wire:literal,)*
         }
-    ) => {
+    )+) => {$(
         $(#[$attr])*
         #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
         $vis enum $name {
@@ -66,7 +66,7 @@ macro_rules! closed_enum {
             Unknown,
         }
         $crate::enum_serde::wire_enum! { $name, $($wire => $variant,)* }
-    };
+    )+};
 }
 
 pub mod api_types;

@@ -8,26 +8,9 @@
 
 use std::collections::HashMap;
 
-pub(crate) use crate::session_events::{CopilotQuotaSnapshot, M365QuotaAcquisitionStatus};
-pub(crate) use lifecycle_diagnostics::LifecycleDiagnosticEvent;
-use serde::{Deserialize, Serialize};
-pub use session_events::{
-    AbortReason, AgentModelPolicy, AssistedApprovalAssessment, AutoTier, BlockedPermissionAction,
-    ContextTier, EscalationTarget, FusionFeedbackResponse, IdeConnectedInfo, IdeSelection,
-    IndexedSearchState, ManagedPermissionsContext, ManagedSettingsResolvedSource,
-    McpOauthHttpResponse, McpOauthWWWAuthenticateParams, McpServerMetadata, McpServerSource,
-    McpServerStatus, McpSkillOrigin, ModelChangeSource, ModelProviderKind, ModelProviderRef,
-    OmittedBinaryOmittedReason, PermissionApprovalPolicy, PermissionDecisionSource, PermissionMode,
-    PermissionPromptRequest, PermissionRule, PermissionSandboxPathGrant, PolicyHelperCapabilities,
-    PolicyHelperDiagnostic, PolicyHelperFailure, Quota, QuotaDetails, QuotaMeter, ReasoningSummary,
-    RemediationAction, SensitivityLabel, ServiceTierOptions, SessionLimitsConfig, SessionMode,
-    ShutdownType, SkillSource, TaskBlocker, TaskCompletionOutcome, UsageGetMetricsResult,
-    UserInputImageAttachment, UserToolSessionApproval, Verbosity,
-};
-
 use super::api_domain_shared::*;
-use crate::generated::{lifecycle_diagnostics, session_events};
 use crate::types::{RequestId, SessionEvent, SessionId};
+use serde::{Deserialize, Serialize};
 
 wire_struct! {
     /// Runtime-owned extension discovery and launch controls for a local host.
@@ -49,9 +32,7 @@ wire_struct! {
         /// Session to attach the extension controller delegate to.
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// The declared shape of one feature flag, independent of any caller population.
     #[doc = experimental_type_docs!()]
     pub(crate) struct FeatureFlagMetadata {
@@ -69,9 +50,7 @@ wire_struct! {
         /// The flag's name, matching the key it is listed under.
         "name" => pub name: String,
     }
-}
 
-wire_struct! {
     /// Evaluation inputs for the bound session's feature service, not authentication claims.
     #[doc = experimental_type_docs!()]
     pub struct FeatureFlagServiceConfigureParams {
@@ -104,9 +83,7 @@ wire_struct! {
         /// Whether online segmentation withholds audience populations.
         "streamerMode" => pub streamer_mode: bool,
     }
-}
 
-wire_struct! {
     /// Optional evaluations and readiness barriers for one feature snapshot.
     #[doc = experimental_type_docs!()]
     pub struct FeatureFlagServiceReadParams {
@@ -123,9 +100,7 @@ wire_struct! {
         /// Wait for the current assignment. Omission does not wait.
         "waitForExpResponse" if is_none => pub wait_for_exp_response: Option<bool>,
     }
-}
 
-wire_struct! {
     /// One authoritative snapshot and the requested evaluations.
     #[doc = experimental_type_docs!()]
     pub struct FeatureFlagServiceReadResult {
@@ -138,9 +113,7 @@ wire_struct! {
         /// The state used by these evaluations.
         "snapshot" => pub snapshot: FeatureFlagServiceSnapshot,
     }
-}
 
-wire_struct! {
     /// Changes apply in field order: config, preference, assignments, secondary context.
     #[doc = experimental_type_docs!()]
     pub struct FeatureFlagServiceUpdateParams {
@@ -153,9 +126,7 @@ wire_struct! {
         /// Retain a nonempty secondary context using the original whitespace rules.
         "secondaryAssignmentContext" if is_none => pub secondary_assignment_context: Option<String>,
     }
-}
 
-wire_struct! {
     /// Every feature flag this runtime declares, with the shape each one was declared with.
     #[doc = experimental_type_docs!()]
     pub(crate) struct FeatureFlagsMetadataResult {
@@ -163,9 +134,7 @@ wire_struct! {
         #[doc(hidden)]
         "flags" => pub(crate) flags: HashMap<String, FeatureFlagMetadata>,
     }
-}
 
-wire_struct! {
     /// Caller population and overrides for static feature-flag resolution, independent of experiment assignments and active runtime state.
     #[doc = experimental_type_docs!()]
     pub(crate) struct FeatureFlagsResolveRequest {
@@ -190,9 +159,7 @@ wire_struct! {
         /// Resolve repository team membership in the runtime instead of accepting a host classification.
         "workingDirectory" if is_none => pub working_directory: Option<String>,
     }
-}
 
-wire_struct! {
     /// Caller population and startup inputs to resolve named online-experiment gates for. Carries no account: the runtime resolves the assignment for the authentication it already holds.
     #[doc = experimental_type_docs!()]
     pub(crate) struct FeatureFlagsResolveStartupGatesRequest {
@@ -227,27 +194,21 @@ wire_struct! {
         /// Repository directory whose team membership the runtime resolves.
         "workingDirectory" if is_none => pub working_directory: Option<String>,
     }
-}
 
-wire_struct! {
     /// Organization support information for end users.
     #[doc = experimental_type_docs!()]
     pub struct ManagedCommunicationSupport {
         /// Absolute http or https URL of an organization-maintained help page, for example one that names who administers Copilot. Clients may link to it wherever they would otherwise tell users to contact their administrator. Open it only in an external browser.
         "url" if is_none => pub url: Option<String>,
     }
-}
 
-wire_struct! {
     /// Organization-specific information that clients surface to end users. Informational only; the runtime does not enforce it.
     #[doc = experimental_type_docs!()]
     pub struct ManagedCommunicationSettings {
         /// Where end users find help for this organization's Copilot deployment.
         "support" if is_none => pub support: Option<ManagedCommunicationSupport>,
     }
-}
 
-wire_struct! {
     #[doc = experimental_type_docs!()]
     pub struct ManagedPermissionOperation {
         /// Operation to evaluate. Currently only url is supported.
@@ -255,9 +216,7 @@ wire_struct! {
         /// Absolute HTTP(S) URL with a host. Invalid URLs reject the entire evaluation batch.
         "url" => pub url: String,
     }
-}
 
-wire_struct! {
     #[doc = experimental_type_docs!()]
     pub struct ManagedPermissionEvaluation {
         /// Original input operation associated with this verdict.
@@ -265,9 +224,7 @@ wire_struct! {
         /// Managed-policy decision only; never bypasses user permissions or other security controls.
         "verdict" => pub verdict: ManagedPermissionVerdict,
     }
-}
 
-wire_struct! {
     /// Managed policy context and ordered operations for pure, sessionless evaluation.
     #[doc = experimental_type_docs!()]
     pub struct ManagedPermissionsEvaluateRequest {
@@ -276,9 +233,7 @@ wire_struct! {
         /// Operations to evaluate, preserving input order and duplicates. An empty batch is valid.
         "operations" => pub operations: Vec<ManagedPermissionOperation>,
     }
-}
 
-wire_struct! {
     /// Ordered managed permission verdicts and the supplied policy's fail-closed posture.
     #[doc = experimental_type_docs!()]
     pub struct ManagedPermissionsEvaluateResult {
@@ -287,9 +242,7 @@ wire_struct! {
         /// One verdict per input operation, in the same order, including duplicates.
         "results" => pub results: Vec<ManagedPermissionEvaluation>,
     }
-}
 
-wire_struct! {
     /// Lock state and provenance of one managed setting.
     #[doc = experimental_type_docs!()]
     pub struct ManagedSettingMeta {
@@ -300,9 +253,7 @@ wire_struct! {
         /// Channel that supplied this scalar value, matching a `layers[].source`: `device`, `server`, or `policyHelper`. These scalar defaults select one winning channel, not a mixed source. Treat unknown values as additional channels; more may be added.
         "source" => pub source: String,
     }
-}
 
-wire_struct! {
     /// A user settings document and the effective managed policy whose controlled entries should be stamped onto it.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsApplyControlsParams {
@@ -311,18 +262,14 @@ wire_struct! {
         /// The user settings document to stamp. Entries the managed layer does not name are returned exactly as supplied.
         "settings" => pub settings: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// The user settings with the managed layer's controlled entries stamped on.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsApplyControlsResult {
         /// The resulting settings document.
         "settingsJson" => pub settings_json: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// One candidate channel; absent settings represents a channel that delivered no document.
     #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsComposeLayer {
@@ -331,18 +278,14 @@ wire_struct! {
         /// The channel whose candidate document is being supplied.
         "source" => pub source: ManagedSettingsChannel,
     }
-}
 
-wire_struct! {
     /// Candidate managed-settings documents to merge without applying them.
     #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsComposeRequest {
         /// One entry per channel. `source` must be `device`, `server`, or `policyHelper`, each at most once (checked at runtime); order does not matter, because channel precedence is fixed. To preview documents from resolve output, map recognized source strings to ManagedSettingsChannel and copy their settings; generated resolve and compose layer types are distinct. Omitted settings means this channel delivered no document. Supplied documents must be valid within the preview limits; warnings are returned in diagnostics. Compose does not reproduce source-failure state or retained enforcement floors from resolve.
         "layers" => pub layers: Vec<ManagedSettingsComposeLayer>,
     }
-}
 
-wire_struct! {
     /// One validation finding for a managed-settings document.
     #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsDiagnostic {
@@ -353,9 +296,7 @@ wire_struct! {
         /// Whether the finding rejects the document.
         "severity" => pub severity: ManagedSettingsDiagnosticSeverity,
     }
-}
 
-wire_struct! {
     /// One managed-settings channel and the document it delivered.
     #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsLayer {
@@ -364,9 +305,7 @@ wire_struct! {
         /// Channel identifier: `device` (MDM, plist, registry, or managed file), `server` (account or organization policy), or `policyHelper` (session-local helper output, supported by compose). Treat unknown output values as additional channels; more may be added.
         "source" => pub source: String,
     }
-}
 
-wire_struct! {
     /// Per-key lock state and provenance for `ManagedSettingsValues`, with the same field names. Producers emit each typed key in values and meta together; both outer objects are omitted when no typed key is set.
     #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsMeta {
@@ -385,9 +324,7 @@ wire_struct! {
         /// Lock state and provenance of `values.modelDefaultMode`, not of the session model.
         "modelDefaultMode" if is_none => pub model_default_mode: Option<ManagedSettingMeta>,
     }
-}
 
-wire_struct! {
     /// Typed effective values of managed settings. Each field mirrors the managed-settings schema key of the same name; more keys are added as they are typed.
     #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsValues {
@@ -406,9 +343,7 @@ wire_struct! {
         /// Precedence of the managed startup model. Absent when policy does not set a mode.
         "modelDefaultMode" if is_none => pub model_default_mode: Option<ManagedModelDefaultMode>,
     }
-}
 
-wire_struct! {
     /// The effective managed settings the runtime would enforce for the given documents, in the same shape `managedSettings.resolve` returns.
     #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsComposeResult {
@@ -423,9 +358,7 @@ wire_struct! {
         /// Typed effective values, as in `managedSettings.resolve`.
         "values" if is_none => pub values: Option<ManagedSettingsValues>,
     }
-}
 
-wire_struct! {
     /// One diagnostic emitted while ingesting managed settings. Returned rather than logged by the runtime so the host decides where ingestion diagnostics go, which matters because an ingestion runs before a session exists to carry a log sink.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsLogMessage {
@@ -435,9 +368,7 @@ wire_struct! {
         /// Human-readable diagnostic text.
         "message" => pub message: String,
     }
-}
 
-wire_struct! {
     /// The managed policy layers an ingestion resolved, together with the per-layer outcome flags a host needs to decide how much to trust the result. The flags are reported rather than folded into the settings because a host must be able to distinguish an unmanaged device from a managed device whose policy could not be confirmed, and apply its fail-closed gates in the second case.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsIngestResult {
@@ -503,9 +434,7 @@ wire_struct! {
         /// The effective managed settings composed from every resolved layer. Omitted when no layer set anything, so an unmanaged host locks nothing.
         "settings" if is_none => pub settings: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// The resolved host policy and the separate outcome of retaining it. A read-only host may display the ingestion after a retention failure; mutation hosts must stop.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsIngestAndRetainResult {
@@ -515,9 +444,7 @@ wire_struct! {
         /// Why the runtime could not retain the policy. Omitted after successful retention. A host must not perform mutations when this field is present.
         "retentionError" if is_none => pub retention_error: Option<String>,
     }
-}
 
-wire_struct! {
     /// Inputs describing the host and account an ingestion should resolve managed policy for.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsIngestParams {
@@ -558,9 +485,7 @@ wire_struct! {
         /// User agent to send with the policy fetch.
         "userAgent" => pub user_agent: String,
     }
-}
 
-wire_struct! {
     /// Inputs describing the host and account whose managed remote-control policy should be resolved. Mirrors `managedSettings.ingest`, and deliberately carries no retention decision: reading this gate never becomes this runtime process's startup policy.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsLoadRemoteControlParams {
@@ -592,36 +517,28 @@ wire_struct! {
         /// User agent to send with the policy fetch.
         "userAgent" => pub user_agent: String,
     }
-}
 
-wire_struct! {
     /// The managed remote-control policy in force for an account, if any. An absent policy means the account is unmanaged for this capability, which a host reads as allowed — so absence here is a positive statement that no policy applies, never a stand-in for a resolution that failed. A resolution that cannot be completed is rejected instead.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsLoadRemoteControlResult {
         /// The account's `remoteControl` policy document. Absent when no managed policy governs remote control for this account. Reported as an explicit disabled policy, rather than as absence, when the service refused to deliver a policy this client is too old to enforce.
         "remoteControl" if is_none => pub remote_control: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// The client-supplied managed settings to validate and normalize. Omitting them is valid and yields no policy.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsParseClientValueParams {
         /// The managed settings a client is supplying for a session it is about to open. Omit them when the client is imposing no policy of its own.
         "settings" if is_none => pub settings: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// The accepted managed settings, reduced to the keys a client is allowed to set.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsParseClientValueResult {
         /// The normalized settings. Omitted when the client supplied none. An accepted document that sets nothing comes back as an empty object, which is distinct from omission.
         "settingsJson" if is_none => pub settings_json: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// The device-managed settings layer, with the sandbox floor and the load outcome a host needs to compose it into an effective policy.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsReadDeviceResult {
@@ -632,9 +549,7 @@ wire_struct! {
         /// Validated, canonical device-managed settings. Omitted when no device policy was discovered, when the discovered document failed validation, or when it validated to an empty object — an empty document carries no policy, and reporting it as present would outrank layers that do.
         "settings" if is_none => pub settings: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Validated device-managed settings discovered before a session exists.
     #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsReadResult {
@@ -643,9 +558,7 @@ wire_struct! {
         /// Validated, canonical managed-settings JSON. Omitted when no managed settings were discovered or when discovered settings failed validation.
         "settingsJson" if is_none => pub settings_json: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// The bypass-permissions state a host holds today, the account now signed in, and what the managed-policy resolution said.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsResolveBypassDisableTransitionParams {
@@ -660,9 +573,7 @@ wire_struct! {
         #[doc(hidden)]
         "policy" => pub(crate) policy: ManagedSettingsBypassPolicyResolution,
     }
-}
 
-wire_struct! {
     /// The bypass-permissions state a host should hold after the resolution, and what it must do to get there.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsResolveBypassDisableTransitionResult {
@@ -676,9 +587,7 @@ wire_struct! {
         /// Whether a bypass-permissions session already running must be turned off. True only when this resolution newly disables bypass mode, so a host that is already compliant is not interrupted.
         "suppressRuntimeAllowAll" => pub suppress_runtime_allow_all: bool,
     }
-}
 
-wire_struct! {
     /// The credential and environment to evaluate the device-channel sign-in pin against.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsResolveDeviceForceLoginOrgsGateParams {
@@ -689,9 +598,7 @@ wire_struct! {
         /// Resolve the current credential from this connection's original auth owner only when device policy enforces a pin. Refreshes membership and preserves credential-resolution diagnostics. Defaults to false, which evaluates authInfo as supplied. Cannot be combined with authInfo; requires an original auth-owner binding.
         "resolveCurrentAuth" if is_none => pub resolve_current_auth: Option<bool>,
     }
-}
 
-wire_struct! {
     /// The managed-settings layers to compose into an effective policy. Every layer is optional; omitting all of them yields no effective policy.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsResolveEffectiveValueParams {
@@ -704,18 +611,14 @@ wire_struct! {
         /// The account's server-delivered org policy, as returned by a managed-settings fetch. Omitted before sign-in or when the fetch has not landed.
         "server" if is_none => pub server: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// The effective managed policy composed from the supplied layers.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsResolveEffectiveValueResult {
         /// The composed effective managed settings. Omitted when no layer sets anything, so an unmanaged host locks nothing. Carries `sandboxAdvisoryFloorDeclined: true` when an advisory server force-on was dropped because this host cannot run the sandbox.
         "settingsJson" if is_none => pub settings_json: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Optional opaque account selection or GitHub token whose managed settings are resolved.
     #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsResolveRequest {
@@ -728,9 +631,7 @@ wire_struct! {
         /// Working directory used to run an organization policy helper. When omitted, sessionless resolution does not run the helper.
         "workingDirectory" if is_none => pub working_directory: Option<String>,
     }
-}
 
-wire_struct! {
     /// Effective enterprise managed settings for an account, resolved without a session.
     #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsResolveResult {
@@ -749,9 +650,7 @@ wire_struct! {
         /// Typed effective values of managed settings, keyed like the managed-settings schema and already resolved across channels, with the `{ "overridable": ... }` wrapper removed. Present when policy sets at least one typed key. Keys not typed here are available in `resolved.settings`.
         "values" if is_none => pub values: Option<ManagedSettingsValues>,
     }
-}
 
-wire_struct! {
     /// Inputs describing the host and account a startup policy resolution should run for. Mirrors `managedSettings.ingest`, and adds the decision of whether the resolved policy is retained for this runtime process.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsResolveStartupPolicyParams {
@@ -794,9 +693,7 @@ wire_struct! {
         /// User agent to send with the policy fetch.
         "userAgent" => pub user_agent: String,
     }
-}
 
-wire_struct! {
     /// The startup policy a resolution composed, the per-layer outcome flags a host needs to decide how much to trust it, and the enterprise sign-in verdict for the credential it ran against. The flags are reported rather than folded into the settings because a host must distinguish an unmanaged device from a managed device whose policy could not be confirmed, and apply its fail-closed gates in the second case.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsResolveStartupPolicyResult {
@@ -847,9 +744,7 @@ wire_struct! {
         /// Warnings raised while resolving, in the order they occurred.
         "warnings" => pub warnings: Vec<String>,
     }
-}
 
-wire_struct! {
     /// The managed layers to retain as this process's startup policy, with the outcome of fetching each one.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsRetainPolicyParams {
@@ -886,9 +781,7 @@ wire_struct! {
         /// Shared server/device sandbox floor, excluding session-local helper policy.
         "sharedSandboxFloor" if is_none => pub shared_sandbox_floor: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// The authoring JSON schema for managed settings recognized by this runtime.
     #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsSchemaResult {
@@ -897,9 +790,7 @@ wire_struct! {
         /// JSON schema (draft 2020-12) with descriptive shared `x-composition` annotations, not a complete runtime composition contract. Model, effortLevel, and contextTier remain coupled; use `managedSettings.compose` for the runtime's effective result.
         "schema" => pub schema: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// A candidate managed-settings document to validate without applying it.
     #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsValidateRequest {
@@ -908,9 +799,7 @@ wire_struct! {
         /// Channel the document is meant for (`device`, `server`, or `policyHelper`). Some keys are only honored in some channels; for example, a `policyHelper` registration is ignored in policy-helper output. When omitted, no channel-specific checks run.
         "layer" if is_none => pub layer: Option<String>,
     }
-}
 
-wire_struct! {
     /// Result of validating a managed-settings document.
     #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsValidateResult {
@@ -921,9 +810,7 @@ wire_struct! {
         /// Whether the runtime would accept the document within the preview resource limits. Always equals whether `settings` is present. An invalid document is rejected as a whole.
         "valid" => pub valid: bool,
     }
-}
 
-wire_struct! {
     /// Result of a user-requested shell command.
     #[doc = experimental_type_docs!()]
     pub struct UserRequestedShellCommandResult {
@@ -938,9 +825,7 @@ wire_struct! {
         /// Tool call id emitted for the shell execution
         "toolCallId" => pub tool_call_id: String,
     }
-}
 
-wire_struct! {
     /// A single user setting's effective value alongside its default, so consumers can render settings left at their default.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingMetadata {
@@ -951,9 +836,7 @@ wire_struct! {
         /// The effective value: the user's value if set, otherwise the default.
         "value" => pub value: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// A single top-level setting subtree to validate and write.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsApplyTopKeyRequest {
@@ -968,9 +851,7 @@ wire_struct! {
         /// Value to write for the whole top-level key. Omitted when `delete` is true. Explicit null is preserved and validated as null.
         "value" if is_none => pub value: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// One problem found while validating a setting value.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsValidationIssue {
@@ -979,9 +860,7 @@ wire_struct! {
         /// Where in the settings tree the problem sits, as object keys and array indices. The first element is the top-level key; a whole-value problem is reported as that single key.
         "path" => pub path: Vec<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Outcome of validating and writing one top-level setting subtree.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsApplyTopKeyResult {
@@ -992,9 +871,7 @@ wire_struct! {
         /// `ok` when the value was written, `validation-error` when it was rejected before any write, `write-error` when validation passed but the write failed.
         "status" => pub status: String,
     }
-}
 
-wire_struct! {
     /// The overrides and host context to resolve effective runtime settings from.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsBuildRuntimeRequest {
@@ -1007,18 +884,14 @@ wire_struct! {
         /// The directory the settings are being resolved for. This selects the repository-scoped document, so a host resolving settings for a directory other than its own process working directory must pass that directory here.
         "workingDirectory" => pub working_directory: String,
     }
-}
 
-wire_struct! {
     /// Select the canonical settings document without normalizing its contents.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsDocumentRequest {
         /// Explicit Copilot configuration directory; omission uses the SDK server's configured home.
         "configDir" if is_none => pub config_dir: Option<String>,
     }
-}
 
-wire_struct! {
     /// One atomic edit of a canonical setting in settings.json.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsEditRequest {
@@ -1087,9 +960,7 @@ wire_struct! {
         /// Host paths and environment used instead of the server process defaults.
         "context" => pub context: UserSettingsHostContext,
     }
-}
 
-wire_struct! {
     /// Reads a contextual user document with trusted repository settings for one working directory.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsForWorkingDirectoryRequest {
@@ -1098,18 +969,14 @@ wire_struct! {
         /// Directory whose repository and persisted trust determine the overlay.
         "workingDirectory" => pub working_directory: String,
     }
-}
 
-wire_struct! {
     /// Selects which settings file paths to resolve.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsGetPathsRequest {
         /// Absolute path of a repository root. Supply it to also resolve that repository's two settings file paths; omit it to resolve only the user path.
         "repoRoot" if is_none => pub repo_root: Option<String>,
     }
-}
 
-wire_struct! {
     /// On-disk locations of the settings files this runtime reads. A path is reported whether or not the file exists.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsGetPathsResult {
@@ -1120,18 +987,14 @@ wire_struct! {
         /// The user settings file: `settings.json` under the resolved Copilot home. This is the file `user.settings.get`, `user.settings.loadWithWarning`, and `user.settings.set` read and write.
         "userSettings" => pub user_settings: String,
     }
-}
 
-wire_struct! {
     /// Per-key metadata for every known user setting in settings.json, including settings left at their default. Excludes repository- and enterprise-managed overrides.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsGetResult {
         /// Every known user setting keyed by setting name, each with its effective value, default, and whether it is at the default.
         "settings" => pub settings: HashMap<String, UserSettingMetadata>,
     }
-}
 
-wire_struct! {
     /// Top-level user-setting keys grouped by who may govern them.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsGovernanceKeysResult {
@@ -1142,9 +1005,7 @@ wire_struct! {
         /// Top-level keys a repository may override through `.github/copilot/settings.json` or `.github/copilot/settings.local.json`.
         "repo" => pub repo: Vec<String>,
     }
-}
 
-wire_struct! {
     /// A repository to read settings from, and the user layer they are merged over.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsLoadAndMergeRepoRequest {
@@ -1153,9 +1014,7 @@ wire_struct! {
         /// The user's own settings, keyed by setting name. The repository layer is merged over this; a repository may only add to the collection settings it is allowed to influence, so a user setting it does not name survives unchanged.
         "userSettings" => pub user_settings: HashMap<String, serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// The settings a consumer should act on inside a repository, together with any diagnostic raised while reading the repository layer.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsLoadAndMergeRepoResult {
@@ -1164,18 +1023,14 @@ wire_struct! {
         /// Why part of the repository document was ignored, as a single human-readable string joining every diagnostic with `; `. Null when it loaded cleanly. The settings that did load are still merged, so a consumer should surface this and continue rather than treat it as a failure.
         "warning" if is_none => pub warning: Option<String>,
     }
-}
 
-wire_struct! {
     /// Selects the configuration directory whose user settings to read.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsLoadForConfigDirRequest {
         /// Copilot configuration directory to read the settings document from, taking precedence over the server's own `COPILOT_HOME` and default home. Omit it, or pass an empty string, to read the directory the server resolved for itself.
         "configDir" if is_none => pub config_dir: Option<String>,
     }
-}
 
-wire_struct! {
     /// Contents of settings.json as stored, for a caller about to rewrite it.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsLoadForEditResult {
@@ -1184,9 +1039,7 @@ wire_struct! {
         /// `ok` when the file parsed, `missing` when there is no file yet, `invalid` when the file exists but will not parse.
         "status" => pub status: String,
     }
-}
 
-wire_struct! {
     /// Selects the repository whose checked-in settings to read.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsLoadRepoRequest {
@@ -1244,9 +1097,7 @@ wire_struct! {
         /// Why part of the document was ignored, as a single human-readable string joining every diagnostic with `; `. Null when the document loaded cleanly. The settings that did load are still reported, so a consumer should surface this and continue rather than treat it as a failure.
         "warning" if is_none => pub warning: Option<String>,
     }
-}
 
-wire_struct! {
     /// Where a repository's hooks would load from once the folder is trusted.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsRepoHookSources {
@@ -1255,9 +1106,7 @@ wire_struct! {
         /// Whether the repository settings declare hooks inline, in a non-empty `hooks` object. False when the repository settings set `disableAllHooks`.
         "hasInlineHooks" => pub has_inline_hooks: bool,
     }
-}
 
-wire_struct! {
     /// A repository's settings as stored, together with any diagnostic raised while reading them.
     ///
     /// Expanded projection for the existing `Client::call` API. It includes fields added after `UserSettingsLoadRepoResult` was published.
@@ -1271,18 +1120,14 @@ wire_struct! {
         /// Why part of the document was ignored, as a single human-readable string joining every diagnostic with `; `. Null when the document loaded cleanly. The settings that did load are still reported, so a consumer should surface this and continue rather than treat it as a failure.
         "warning" if is_none => pub warning: Option<String>,
     }
-}
 
-wire_struct! {
     /// Selects an optional trusted-host context for settings and parser diagnostics.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsLoadWithWarningRequest {
         /// Optional host paths and hook environment. Omit to keep the server defaults.
         "context" if is_none => pub context: Option<UserSettingsHostContext>,
     }
-}
 
-wire_struct! {
     /// The user's stored settings, together with any diagnostic raised while reading them.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsLoadWithWarningResult {
@@ -1291,9 +1136,7 @@ wire_struct! {
         /// Why part of the document was ignored, phrased for display to the user. Null when the document loaded cleanly. The settings that did load are still reported, so a consumer may surface this and continue rather than treat it as a failure.
         "warning" if is_none => pub warning: Option<String>,
     }
-}
 
-wire_struct! {
     /// The managed (enterprise policy) layer and the user layer to fold together. The field names carry the layer identity: nothing about a settings object identifies which layer produced it, so a generic base/override pair would let a caller transpose them and silently resolve the governance keys in the user's favour.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsMergeManagedAndUserParams {
@@ -1302,18 +1145,14 @@ wire_struct! {
         /// The user's own settings layer. Wins on every key the managed layer does not govern. Omitted when the user has no settings yet.
         "user" if is_none => pub user: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// The user layer folded over the managed layer.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsMergeManagedAndUserResult {
         /// The merged settings. An empty object when neither layer was supplied, so an unmanaged host with no user settings governs nothing.
         "settingsJson" => pub settings_json: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// The user layer and the repository layer to fold together.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsMergeRepoValueParams {
@@ -1324,27 +1163,21 @@ wire_struct! {
         /// The user's settings, already resolved against any managed layer.
         "userSettings" => pub user_settings: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// The repository layer folded into the user layer.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsMergeRepoValueResult {
         /// The merged settings, with the per-entry managed control maps re-stamped from the runtime's ambient managed policy.
         "settingsJson" => pub settings_json: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Selects the configuration directory whose settings document to clean.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsMigrateObsoleteOnDiskRequest {
         /// The configuration directory holding the settings document to clean. A host that scopes a session to its own Copilot home passes that directory here; omit it to clean the document under the home the server resolved for itself. The home directory and environment are deliberately not caller-supplied: they decide only the settings path root and the two hook-parsing flags, and those describe the process doing the reading rather than the caller.
         "configDir" if is_none => pub config_dir: Option<String>,
     }
-}
 
-wire_struct! {
     /// The outcome of the one-time obsolete-settings cleanup.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsMigrateObsoleteOnDiskResult {
@@ -1352,9 +1185,7 @@ wire_struct! {
         #[doc(hidden)]
         "status" => pub(crate) status: UserSettingsMigrateObsoleteOnDiskStatus,
     }
-}
 
-wire_struct! {
     /// Selects the configuration directory to run the one-time staff log-level migration against, and supplies the caller's record of whether it has already run.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsMigrateStaffLogLevelOnceRequest {
@@ -1363,9 +1194,7 @@ wire_struct! {
         /// The configuration directory, home directory and environment to resolve the settings and global-state documents from. A host that scopes a session to its own Copilot home must pass that directory here, or the migration is evaluated against the server's own home instead.
         "context" => pub context: UserSettingsHostContext,
     }
-}
 
-wire_struct! {
     /// The outcome of the one-time staff log-level migration.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsMigrateStaffLogLevelOnceResult {
@@ -1376,9 +1205,7 @@ wire_struct! {
         /// What the migration did. Only `refreshed` can have changed the persisted settings.
         "status" => pub status: StaffLogLevelMigrationStatus,
     }
-}
 
-wire_struct! {
     /// The outcome of the one-time staff update-channel migration.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsMigrateStaffUpdateChannelOnceResult {
@@ -1387,36 +1214,28 @@ wire_struct! {
         /// What the migration did. Only `migrated` means the persisted settings changed.
         "status" => pub status: StaffUpdateChannelMigrationStatus,
     }
-}
 
-wire_struct! {
     /// Settings object whose key names should be canonicalized.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsNormalizeRequest {
         /// Free-form settings object, possibly using legacy or snake_case key names.
         "settings" => pub settings: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Settings object with canonical key names.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsNormalizeResult {
         /// The same settings with every legacy or snake_case key renamed to its canonical spelling.
         "settings" => pub settings: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// The on-disk location of the user's settings document.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsPathResult {
         /// Absolute path to the settings file this runtime reads and writes. Normally `settings.json` under the Copilot configuration directory; an extensionless legacy `settings` file is reported instead when it exists and `settings.json` does not.
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// The settings layer a problem was found in.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsProblemLocation {
@@ -1427,9 +1246,7 @@ wire_struct! {
         /// The caller-supplied display label for the layer.
         "label" => pub label: String,
     }
-}
 
-wire_struct! {
     /// One setting that will not take effect, and why.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsProblem {
@@ -1446,9 +1263,7 @@ wire_struct! {
         /// The settings layer the problem was found in.
         "source" => pub source: UserSettingsProblemLocation,
     }
-}
 
-wire_struct! {
     /// One already-loaded settings layer to diagnose.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsProblemSource {
@@ -1463,9 +1278,7 @@ wire_struct! {
         /// Caller-chosen display label for the layer, echoed back on each problem so a caller can group by layer without re-deriving its own naming.
         "label" => pub label: String,
     }
-}
 
-wire_struct! {
     /// The settings layers to diagnose.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsProblemsRequest {
@@ -1531,9 +1344,7 @@ wire_struct! {
         /// Each setting that will not take effect, and why. Empty when every layer is healthy.
         "problems" if is_none => pub problems: Option<Vec<UserSettingsProblem>>,
     }
-}
 
-wire_struct! {
     /// Selects the configuration directory to run the one-time staff model-selection reset against, and supplies the caller's record of whether it has already run.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsResetStaffModelSelectionOnceRequest {
@@ -1544,9 +1355,7 @@ wire_struct! {
         /// When the caller last recorded this reset, as an ISO-8601 timestamp. A timestamp at or after the cutoff means the reset already ran and is returned unchanged.
         "staffModelResetAt" if is_none => pub staff_model_reset_at: Option<String>,
     }
-}
 
-wire_struct! {
     /// The outcome of the one-time staff model-selection reset.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsResetStaffModelSelectionOnceResult {
@@ -1559,9 +1368,7 @@ wire_struct! {
         /// The settings document as it stands after the reset, keyed by setting name. Present only when `didReset` is true.
         "settings" if is_none => pub settings: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// One hook to disable or re-enable.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsSetHookDisabledRequest {
@@ -1572,9 +1379,7 @@ wire_struct! {
         /// Path of the settings.json to rewrite.
         "settingsPath" => pub settings_path: String,
     }
-}
 
-wire_struct! {
     /// Outcome of rewriting the `disabledHooks` setting.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsSetHookDisabledResult {
@@ -1583,36 +1388,28 @@ wire_struct! {
         /// `ok` when the setting was written, `invalid` when settings.json could not be parsed and was left alone, `error` when the write itself failed.
         "status" => pub status: String,
     }
-}
 
-wire_struct! {
     /// Partial user settings to write to settings.json. Each top-level key is written individually, replacing the existing value; a key whose value is null is removed.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsSetRequest {
         /// Partial user settings to write, as a free-form object keyed by setting name
         "settings" => pub settings: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Selects the configuration directory whose user settings document should be inspected for unrecognized top-level keys.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsUnknownKeysWarningRequest {
         /// The configuration directory, home directory and environment to resolve the settings document from. A host that scopes a session to its own Copilot home must pass that directory here, or the server's own home is inspected instead.
         "context" => pub context: UserSettingsHostContext,
     }
-}
 
-wire_struct! {
     /// The unrecognized top-level keys found in the user settings document, already phrased for display.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsUnknownKeysWarningResult {
         /// The warning to show the user, naming the unrecognized keys and the file they were found in. Absent when every top-level key is recognized, and also when the document is missing or could not be read, because an unknown-key list taken from a document the runtime could not load would name keys that may not be there.
         "warning" if is_none => pub warning: Option<String>,
     }
-}
 
-wire_struct! {
     /// Names the user setting to merge into, and the partial object to merge.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsUpdateRequest {
@@ -1627,9 +1424,7 @@ wire_struct! {
         /// Value to store for `key`. When both the stored value and this value are objects, their fields are shallow-merged and fields this object does not name are preserved. Otherwise this value replaces the stored value.
         "value" => pub value: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// The stored value of the user setting after the merge.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsUpdateResult {
@@ -1638,9 +1433,7 @@ wire_struct! {
         /// The key's stored value after the write: the merged object when both the stored value and the supplied value are objects, otherwise the supplied value.
         "value" => pub value: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// A single top-level setting subtree to validate.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsValidateRequest {
@@ -1707,9 +1500,7 @@ wire_struct! {
         /// True when the subtree is valid.
         "ok" => pub ok: bool,
     }
-}
 
-wire_struct! {
     /// A whole-file settings replacement guarded by the exact original file text.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsWriteAllIfUnchangedRequest {
@@ -1720,18 +1511,14 @@ wire_struct! {
         /// Settings object that replaces the entire file when the precondition matches.
         "settings" => pub settings: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// The whole content to store in the user settings file.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsWriteAllRequest {
         /// The settings object to store. It replaces the file's entire content, so a key absent here is removed.
         "settings" => pub settings: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// A raw top-level setting edit with explicit read-failure behavior.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsWriteKeyRequest {
@@ -1749,9 +1536,7 @@ wire_struct! {
         /// The value to store. Explicit null is retained. Pass null when deleting.
         "value" => pub value: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// An atomic set of top-level settings updates that preserves unrelated stored values.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsWriteKeysRequest {
@@ -1762,18 +1547,14 @@ wire_struct! {
         /// Top-level values to write. Stored null remains a value, not deletion.
         "settings" => pub settings: HashMap<String, serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Reports whether the atomic update succeeded or the existing document was invalid.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsWriteKeysResult {
         /// Either ok, or invalid when no safe document could be read and nothing changed.
         "status" => pub status: String,
     }
-}
 
-wire_struct! {
     /// Legacy durable extension approval.
     pub(crate) struct UserToolSessionApprovalExtensionPermissionAccess {
         /// Extension name
@@ -1781,27 +1562,21 @@ wire_struct! {
         /// Extension permission access approval kind
         "kind" => pub kind: UserToolSessionApprovalExtensionPermissionAccessKind,
     }
-}
 
-wire_struct! {
     /// The on-disk location of the user's settings document.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsGetPathResult {
         /// Absolute path to the settings file this runtime reads and writes. Normally `settings.json` under the Copilot configuration directory; an extensionless legacy `settings` file is reported instead when it exists and `settings.json` does not.
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// The unrecognized top-level keys found in the user settings document, already phrased for display.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsGetUnknownKeysWarningResult {
         /// The warning to show the user, naming the unrecognized keys and the file they were found in. Absent when every top-level key is recognized, and also when the document is missing or could not be read, because an unknown-key list taken from a document the runtime could not load would name keys that may not be there.
         "warning" if is_none => pub warning: Option<String>,
     }
-}
 
-wire_struct! {
     /// Top-level user-setting keys grouped by who may govern them.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsListGovernanceKeysResult {
@@ -1812,9 +1587,7 @@ wire_struct! {
         /// Top-level keys a repository may override through `.github/copilot/settings.json` or `.github/copilot/settings.local.json`.
         "repo" => pub repo: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Outcome of an atomic user or repository settings edit.
     #[doc = experimental_type_docs!()]
     pub(crate) struct UserSettingsEditResult {
@@ -1822,18 +1595,14 @@ wire_struct! {
         #[doc(hidden)]
         "status" => pub(crate) status: SettingsEditStatus,
     }
-}
 
-wire_struct! {
     /// The settings that will not take effect across the given layers.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsDiagnoseProblemsResult {
         /// Each setting that will not take effect, and why. Empty when every layer is healthy.
         "problems" if is_none => pub problems: Option<Vec<UserSettingsProblem>>,
     }
-}
 
-wire_struct! {
     /// The advisory repository disable list. A read failure returns no names and a diagnostic, rather than blocking a listing or mutation.
     #[doc = experimental_type_docs!()]
     pub struct UserSettingsRepositoryDisabledNamesResult {
@@ -1842,9 +1611,7 @@ wire_struct! {
         /// Debug diagnostic for a repository that could not be inspected.
         "warning" if is_none => pub warning: Option<String>,
     }
-}
 
-wire_struct! {
     /// Every feature flag this runtime declares, with the shape each one was declared with.
     #[doc = experimental_type_docs!()]
     pub(crate) struct FeatureFlagsListMetadataResult {
@@ -1852,9 +1619,7 @@ wire_struct! {
         #[doc(hidden)]
         "flags" => pub(crate) flags: HashMap<String, FeatureFlagMetadata>,
     }
-}
 
-wire_struct! {
     /// The verdict of the `forceLoginOrgs` enterprise sign-in pin for one credential. A managed device may pin Copilot to an approved set of GitHub organizations so a developer cannot sign in with a personal — or another enterprise's — account and escape every control that keys off the signed-in identity. A host must refuse to proceed when `allowed` is false; the remaining fields explain the refusal rather than qualifying it.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ManagedSettingsResolveDeviceForceLoginOrgsGateResult {
@@ -1873,9 +1638,7 @@ wire_struct! {
         /// The approved organization logins, as configured. Enterprise configuration rather than user data, so it is safe to name in a message or a log line.
         "requiredOrgs" => pub required_orgs: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Ordered managed permission verdicts and the supplied policy's fail-closed posture.
     #[doc = experimental_type_docs!()]
     pub struct ManagedSettingsPermissionsEvaluateResult {
@@ -1945,9 +1708,7 @@ closed_enum! {
         /// Disabled for everyone, before any override.
         Off => "off",
     }
-}
 
-closed_enum! {
     /// Administrator-configured Fusion preference, independent of execution support.
     #[doc = experimental_type_docs!()]
     pub enum ManagedFusionTier {
@@ -1960,9 +1721,7 @@ closed_enum! {
         /// Leave tier selection unmanaged without falling back to legacy Auto policy.
         Unmanaged => "unmanaged",
     }
-}
 
-closed_enum! {
     /// How the managed model is prioritized when choosing a new session's model.
     #[doc = experimental_type_docs!()]
     pub enum ManagedModelDefaultMode {
@@ -1993,9 +1752,7 @@ closed_enum! {
         /// Managed policy does not decide the operation; use the consumer's normal permission flow.
         Unmanaged => "unmanaged",
     }
-}
 
-closed_enum! {
     /// Which layer disabled bypass-permissions mode. The layer matters because only a server-delivered disable is pinned to an account and can later be lifted by signing in elsewhere.
     #[doc = experimental_type_docs!()]
     pub(crate) enum ManagedSettingsBypassDisableSource {
@@ -2006,9 +1763,7 @@ closed_enum! {
         /// The device/MDM layer disabled it. Outranks the account, so no server answer lifts it.
         Mdm => "mdm",
     }
-}
 
-closed_enum! {
     /// What the managed-policy resolution said about bypass-permissions mode. `unknown` is a third answer rather than a missing one, and the caller must send it explicitly when it has no verdict.
     #[doc = experimental_type_docs!()]
     pub(crate) enum ManagedSettingsBypassPolicyResolution {
@@ -2019,9 +1774,7 @@ closed_enum! {
         /// No verdict: the fetch failed, or the service declared a policy this build may not enforce. Whatever is in force is preserved, because reverting to permissive on an unreadable policy would widen access.
         UnknownValue => "unknown",
     }
-}
 
-closed_enum! {
     /// A channel accepted by managedSettings.compose.
     #[doc = experimental_type_docs!()]
     pub enum ManagedSettingsChannel {
@@ -2032,9 +1785,7 @@ closed_enum! {
         /// Session-local helper output, the weakest channel.
         PolicyHelper => "policyHelper",
     }
-}
 
-closed_enum! {
     /// Severity of a managed-settings validation finding.
     #[doc = experimental_type_docs!()]
     pub enum ManagedSettingsDiagnosticSeverity {
@@ -2043,9 +1794,7 @@ closed_enum! {
         /// The runtime accepts the document but ignores the flagged content.
         Warning => "warning",
     }
-}
 
-closed_enum! {
     /// Severity of a diagnostic emitted while ingesting managed settings.
     #[doc = experimental_type_docs!()]
     pub(crate) enum ManagedSettingsLogLevel {
@@ -2058,9 +1807,7 @@ closed_enum! {
         /// A failure that changed the outcome of the ingestion.
         Error => "error",
     }
-}
 
-closed_enum! {
     /// Which channel registered the policy helper that produced a helper layer.
     #[doc = experimental_type_docs!()]
     pub(crate) enum ManagedSettingsPolicyHelperAuthority {
@@ -2071,9 +1818,7 @@ closed_enum! {
         /// The helper was registered by the process-local environment fallback.
         Environment => "environment",
     }
-}
 
-closed_enum! {
     /// How the server layer of an ingestion was resolved.
     #[doc = experimental_type_docs!()]
     pub(crate) enum ManagedSettingsServerPolicyResolution {
@@ -2092,9 +1837,7 @@ closed_enum! {
         /// No fetch was attempted because no usable token was available.
         SkippedNoToken => "skippedNoToken",
     }
-}
 
-closed_enum! {
     /// The operation that requires a policy-helper response.
     #[doc = experimental_type_docs!()]
     pub(crate) enum ManagedSettingsPolicyHelperReason {
@@ -2103,9 +1846,7 @@ closed_enum! {
         /// Resolve policy before plugin activation.
         PluginActivation => "pluginActivation",
     }
-}
 
-closed_enum! {
     /// How an ingestion may use the on-disk server-policy cache.
     #[doc = experimental_type_docs!()]
     pub(crate) enum ManagedSettingsServerPolicyCacheMode {
@@ -2118,9 +1859,7 @@ closed_enum! {
         /// Ignore the cache entirely and rely on the live fetch alone.
         Disabled => "disabled",
     }
-}
 
-closed_enum! {
     /// What the one-time staff log-level migration did.
     #[doc = experimental_type_docs!()]
     pub enum StaffLogLevelMigrationStatus {
@@ -2131,9 +1870,7 @@ closed_enum! {
         /// The migration ran now. The persisted settings may have changed, so the host should adopt the returned settings when they are present.
         Refreshed => "refreshed",
     }
-}
 
-closed_enum! {
     /// What the one-time staff update-channel migration did.
     #[doc = experimental_type_docs!()]
     pub enum StaffUpdateChannelMigrationStatus {
@@ -2148,9 +1885,7 @@ closed_enum! {
         /// The account is on the experimental channel, which the migration deliberately leaves alone, and the migration is recorded as done.
         ExcludedExperimental => "excluded-experimental",
     }
-}
 
-closed_enum! {
     /// What the one-time obsolete-settings cleanup did to the document.
     #[doc = experimental_type_docs!()]
     pub(crate) enum UserSettingsMigrateObsoleteOnDiskStatus {

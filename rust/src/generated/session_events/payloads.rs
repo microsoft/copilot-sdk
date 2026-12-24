@@ -859,9 +859,7 @@ wire_struct! {
         /// Explicit session enable choice, when one exists.
         "sessionOverride" => pub session_override: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Read-only sandbox state after a live session policy transition.
     ///
     /// Expanded projection for the existing `Client::call` API. It includes fields added after `SessionSandboxStateChangedData` was published.
@@ -884,9 +882,7 @@ wire_struct! {
         /// Explicit session enable choice, when one exists.
         "sessionOverride" => pub session_override: Option<bool>,
     }
-}
 
-wire_struct! {
     /// An IDE connection on the runtime host.
     pub struct IdeConnectedInfo {
         /// IDE display name.
@@ -900,9 +896,7 @@ wire_struct! {
         /// Absolute workspace path on the runtime host.
         "workspaceFolder" => pub workspace_folder: String,
     }
-}
 
-wire_struct! {
     /// A zero-based location in an IDE document.
     pub struct IdePosition {
         /// Zero-based character offset.
@@ -910,9 +904,7 @@ wire_struct! {
         /// Zero-based line number.
         "line" => pub line: f64,
     }
-}
 
-wire_struct! {
     /// The active selection range in an IDE document.
     pub struct IdeSelectionRange {
         /// End position.
@@ -922,9 +914,7 @@ wire_struct! {
         /// Start position.
         "start" => pub start: IdePosition,
     }
-}
 
-wire_struct! {
     /// A validated live IDE selection.
     pub struct IdeSelection {
         /// Whether the selection is current.
@@ -938,9 +928,7 @@ wire_struct! {
         /// Selected document text.
         "text" => pub text: String,
     }
-}
 
-wire_struct! {
     /// Session event "ide.connection_changed". Live IDE state. This state never restores a connection from session history.
     pub struct IdeConnectionChangedData {
         /// Currently available IDE, absent during an outage.
@@ -950,17 +938,13 @@ wire_struct! {
         /// Latest observed selection, absent after disconnect.
         "selection" if is_none => pub selection: Option<IdeSelection>,
     }
-}
 
-wire_struct! {
     /// Session event "ide.selection_changed". A validated selection from the live IDE, or an explicit clear.
     pub struct IdeSelectionChangedData {
         /// Selection path, text, and source range, or null when the selection is cleared.
         "selection" => pub selection: Option<IdeSelection>,
     }
-}
 
-wire_struct! {
     /// The endpoints of an IDE file reference.
     pub struct IdeRange {
         /// End position.
@@ -968,9 +952,7 @@ wire_struct! {
         /// Start position.
         "start" => pub start: IdePosition,
     }
-}
 
-wire_struct! {
     /// A validated IDE request to attach a file or selected text.
     pub struct IdeFileReference {
         /// Document path on the runtime host.
@@ -982,25 +964,19 @@ wire_struct! {
         /// Selected range, or null for a whole file.
         "selection" => pub selection: Option<IdeRange>,
     }
-}
 
-wire_struct! {
     /// Session event "ide.add_file_reference". An IDE request to attach a file or selection to the composer.
     pub struct IdeAddFileReferenceData {
         /// Validated file reference or selected range.
         "reference" => pub reference: IdeFileReference,
     }
-}
 
-wire_struct! {
     /// Session event "ide.elicitation_complete". An IDE elicitation completion notification.
     pub struct IdeElicitationCompleteData {
         /// Elicitation identifier returned by the IDE.
         "elicitationId" => pub elicitation_id: String,
     }
-}
 
-wire_struct! {
     /// Session event "session.journal_link". Links a standalone replay head to its complete preceding numbered journal archive.
     pub struct SessionJournalLinkData {
         /// Numbered predecessor filename in the same session directory.
@@ -1010,9 +986,7 @@ wire_struct! {
         /// Journal checkpoint format version.
         "version" => pub version: i64,
     }
-}
 
-wire_struct! {
     /// Working directory and git context at session start
     pub struct WorkingDirectoryContext {
         /// Base commit of current git branch at session start time
@@ -1034,9 +1008,7 @@ wire_struct! {
         /// Raw host string from the git remote URL (e.g. "github.com", "mycompany.ghe.com", "dev.azure.com")
         "repositoryHost" if is_none => pub repository_host: Option<String>,
     }
-}
 
-wire_struct! {
     /// Per-session configuration for the built-in GitHub MCP server
     pub struct GitHubMcpToolConfig {
         /// Additional GitHub MCP tools requested by the session
@@ -1048,9 +1020,7 @@ wire_struct! {
         /// Whether to request the GitHub MCP insiders build
         "enableInsidersMode" if is_none => pub enable_insiders_mode: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Service tier preference for the session's model requests. The preference persists across model switches and resume. `flex` applies only to requests whose resolved model advertises it in `supportedServiceTiers`; other requests use the standard tier and the session emits a `service_tier_unsupported` warning when the effective tier changes. Auxiliary requests such as compaction and title generation always use the standard tier.
     #[doc = experimental_type_docs!()]
     pub struct ServiceTierOptions {
@@ -1061,17 +1031,13 @@ wire_struct! {
         /// Maximum time, in seconds, a request may keep retrying while flex capacity is unavailable, measured from the first refusal and including the refused requests as well as the waits between them; it restarts after any other outcome. Defaults to 300 when omitted. Ignored for the standard tier. A flex turn can run far longer than the 60-second default `sendAndWait` timeout; that timeout only stops waiting and does not abort the turn, so pass a longer timeout or listen for `session.idle`.
         "timeoutSeconds" if is_none => pub timeout_seconds: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Optional session limits.
     pub struct SessionLimitsConfig {
         /// Maximum AI Credits allowed across the session's current accounting window. When setting a limit, the value must be at least 30 and greater than the AI Credits the session has already used.
         "maxAiCredits" if is_none => pub max_ai_credits: Option<f64>,
     }
-}
 
-wire_struct! {
     /// Session event "session.start". Session initialization metadata including context and configuration
     pub struct SessionStartData {
         /// Whether the session was already in use by another client at start time
@@ -1126,9 +1092,7 @@ wire_struct! {
         /// Schema version number for the session event format
         "version" => pub version: i64,
     }
-}
 
-wire_struct! {
     /// Session event "session.resume". Session resume metadata including current context and event count
     pub struct SessionResumeData {
         /// Whether the session was already in use by another client at resume time
@@ -1183,17 +1147,13 @@ wire_struct! {
         /// Output verbosity level used for model calls, if applicable (e.g. "low", "medium", "high")
         "verbosity" if is_none => pub verbosity: Option<Verbosity>,
     }
-}
 
-wire_struct! {
     /// Session event "session.remote_steerable_changed". Notifies that the session's remote steering capability has changed
     pub struct SessionRemoteSteerableChangedData {
         /// Whether this session now supports remote steering via GitHub
         "remoteSteerable" => pub remote_steerable: bool,
     }
-}
 
-wire_struct! {
     /// Session event "session.error". Session error details for timeline display. Request-correlated completion RPC failures carry the terminal error's same fields in their error data, with stack and completionEventId. errorCode is an optional runtime or Copilot API classification, not a closed enum; clients must tolerate unknown values. CAPI HTTP 429 normalizes missing or unknown codes to rate_limited, while HTTP 402 forwards upstream codes or omits an absent code. Direct BYOK provider codes use the separate providerErrorCode field. A code alone does not define remediation or retry policy.
     pub struct SessionErrorData {
         /// Typed DLP block, set only when providerErrorCode is a known DLP code. Classified from the exact code, never from the message or HTTP status. Other provider codes remain in providerErrorCode.
@@ -1231,9 +1191,7 @@ wire_struct! {
         /// Optional URL associated with this error that the user can open in a browser
         "url" if is_none => pub url: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session event "session.idle". Payload indicating the session is idle with no background agents or attached shell commands in flight
     pub struct SessionIdleData {
         /// True when the preceding agentic loop was cancelled via abort signal
@@ -1241,9 +1199,7 @@ wire_struct! {
         /// The session mode the agent was operating in when it went idle, when the mode is known. Lets turn-scoped consumers distinguish an autopilot continuation boundary (where the agent keeps working after this idle) from a genuine turn completion.
         "mode" if is_none => pub mode: Option<SessionMode>,
     }
-}
 
-wire_struct! {
     /// Session event "session.autopilot_stopped". The runtime has stopped continuing one Autopilot request. Attached background work may remain active; this is not session-wide idle.
     pub struct SessionAutopilotStoppedData {
         /// The terminal policy reason, such as task_complete, aborted, error, or background_timeout.
@@ -1251,17 +1207,13 @@ wire_struct! {
         /// Original root user message ID for this request, absent when no root request is available.
         "requestId" if is_none => pub request_id: Option<RequestId>,
     }
-}
 
-wire_struct! {
     /// Session event "session.title_changed". Session title change payload containing the new display title
     pub struct SessionTitleChangedData {
         /// The new display title for the session
         "title" => pub title: String,
     }
-}
 
-wire_struct! {
     /// Session event "session.schedule_created". Scheduled prompt registered via /every or /after
     pub struct SessionScheduleCreatedData {
         /// Absolute fire time (epoch milliseconds) for a one-shot calendar schedule
@@ -1285,17 +1237,13 @@ wire_struct! {
         /// IANA timezone the `cron` expression is evaluated in
         "tz" if is_none => pub tz: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session event "session.schedule_cancelled". Scheduled prompt cancelled from the schedule manager dialog
     pub struct SessionScheduleCancelledData {
         /// Id of the scheduled prompt that was cancelled
         "id" => pub id: i64,
     }
-}
 
-wire_struct! {
     /// Session event "session.schedule_rearmed". Self-paced schedule re-armed for its next run
     pub struct SessionScheduleRearmedData {
         /// Id of the self-paced schedule that was re-armed
@@ -1303,9 +1251,7 @@ wire_struct! {
         /// Absolute time (epoch milliseconds) the model armed the next run to fire
         "nextRunAt" => pub next_run_at: i64,
     }
-}
 
-wire_struct! {
     /// Session event "session.autopilot_objective_changed". Autopilot objective state file operation details indicating what changed
     pub struct SessionAutopilotObjectiveChangedData {
         /// Current autopilot objective id, if one exists
@@ -1315,9 +1261,7 @@ wire_struct! {
         /// Current autopilot objective status, if one exists
         "status" if is_none => pub status: Option<AutopilotObjectiveChangedStatus>,
     }
-}
 
-wire_struct! {
     /// Original request-level and effective conversation reasoning effort for a provider history boundary; the historical type name is retained for compatibility
     pub struct ResponsesReasoning {
         /// Effective effort selected before this message, independent of the response-level reasoning field
@@ -1327,9 +1271,7 @@ wire_struct! {
         /// Provider model whose reasoning settings this boundary records
         "model" => pub model: String,
     }
-}
 
-wire_struct! {
     /// Session event "session.info". Informational message for timeline display with categorization
     pub struct SessionInfoData {
         /// Category of informational message (e.g., "notification", "timing", "context_window", "mcp", "snapshot", "configuration", "authentication", "model")
@@ -1350,18 +1292,14 @@ wire_struct! {
         /// Optional URL associated with this message that the user can open in a browser
         "url" if is_none => pub url: Option<String>,
     }
-}
 
-wire_struct! {
     pub struct IndexedSearchDataStatus {
         /// Indexed-search event variant discriminator.
         "kind" => pub kind: IndexedSearchDataStatusKind,
         /// Current indexed-search state for this session activation.
         "state" => pub state: IndexedSearchState,
     }
-}
 
-wire_struct! {
     pub struct IndexedSearchDataStartup {
         /// Why indexed search was disabled, when applicable.
         "disabledReason" if is_none => pub disabled_reason: Option<IndexedSearchDisabledReason>,
@@ -1382,9 +1320,7 @@ wire_struct! {
         /// Whether waiting for index readiness was requested, including skipped attempts.
         "warmStart" => pub warm_start: bool,
     }
-}
 
-wire_struct! {
     pub struct IndexedSearchDataServerError {
         /// Server failure details. May contain sensitive user data; restricted telemetry only.
         "errorMessage" if is_none => pub error_message: Option<String>,
@@ -1395,9 +1331,7 @@ wire_struct! {
         /// Indexed-search event variant discriminator.
         "kind" => pub kind: IndexedSearchDataServerErrorKind,
     }
-}
 
-wire_struct! {
     pub struct IndexedSearchDataIncremental {
         /// Number of added files.
         "addedFileCount" if is_none => pub added_file_count: Option<f64>,
@@ -1418,9 +1352,7 @@ wire_struct! {
         /// Workspace scan duration in milliseconds.
         "walkDurationMs" if is_none => pub walk_duration_ms: Option<f64>,
     }
-}
 
-wire_struct! {
     /// Session event "session.warning". Warning message for timeline display with categorization
     pub struct SessionWarningData {
         /// Human-readable warning message for display in the timeline
@@ -1434,9 +1366,7 @@ wire_struct! {
         /// Category of warning (e.g., "subscription", "policy", "mcp")
         "warningType" => pub warning_type: String,
     }
-}
 
-wire_struct! {
     /// Session event "session.model_change". Model change details including previous and new model identifiers
     pub struct SessionModelChangeData {
         /// Committed Auto preference after the model configuration change, when applicable.
@@ -1485,18 +1415,14 @@ wire_struct! {
         /// Output verbosity level after the model change, if applicable
         "verbosity" if is_none => pub verbosity: Option<Verbosity>,
     }
-}
 
-wire_struct! {
     /// Session event "session.service_tier_changed". The session service-tier preference changed. This durable event restores the preference on resume.
     #[doc = experimental_type_docs!()]
     pub struct SessionServiceTierChangedData {
         /// The new service-tier preference.
         "serviceTier" => pub service_tier: ServiceTierOptions,
     }
-}
 
-wire_struct! {
     /// Session event "session.model_deselected". The model the user had explicitly selected is no longer available, because the host that published it withdrew it, so the session no longer has an explicit selection. The next turn resolves a default as though the user had never chosen a model. Clients should stop presenting the previous model as selected. This event is durable because resume rebuilds the selected model from the event log; without it a resumed session would restore a model its provider no longer serves. Reasoning effort, verbosity, and other session-level preferences are deliberately unchanged, because they belong to the session rather than to the model.
     pub struct SessionModelDeselectedData {
         /// Model that was selected before the host withdrew it.
@@ -1504,18 +1430,14 @@ wire_struct! {
         /// Low-cardinality reason the selection was cleared.
         "reason" => pub reason: ModelDeselectedReason,
     }
-}
 
-wire_struct! {
     /// Session event "session.auto_tier_recommendation". Live-only Auto preference recommendation from Copilot API after a successful Auto model call.
     #[doc = experimental_type_docs!()]
     pub struct SessionAutoTierRecommendationData {
         /// Recommended Auto preference.
         "recommendedAutoTier" => pub recommended_auto_tier: RecommendedAutoTier,
     }
-}
 
-wire_struct! {
     /// Session event "session.feedback_nudge". Live-only suggestion that the host invite the user to share the session as feedback, emitted at most once per session when online-eval signals show the user is clearly frustrated. The runtime also caps it per user across sessions and hosts (once every 30 days, 7 for staff), so hosts can show it as received.
     #[doc = experimental_type_docs!()]
     pub struct SessionFeedbackNudgeData {
@@ -1528,9 +1450,7 @@ wire_struct! {
         /// User-initiated model switches after the first frustrated message.
         "modelSwitchCount" => pub model_switch_count: i64,
     }
-}
 
-wire_struct! {
     /// Session event "session.fusion_feedback_requested". Live-only invitation to rate Fusion, not evidence that a client displayed it.
     #[doc = experimental_type_docs!()]
     pub struct SessionFusionFeedbackRequestedData {
@@ -1550,9 +1470,7 @@ wire_struct! {
         /// Concrete model resolved for the change, when known.
         "resolvedModel" if is_none => pub resolved_model: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session event "session.fusion_feedback_completed". Live-only accepted rating with the original request's authoritative context.
     #[doc = experimental_type_docs!()]
     pub struct SessionFusionFeedbackCompletedData {
@@ -1574,9 +1492,7 @@ wire_struct! {
         /// Rating accepted exactly once for this request; written detail is a separate event.
         "response" => pub response: FusionFeedbackResponse,
     }
-}
 
-wire_struct! {
     /// Session event "session.fusion_feedback_detail_submitted". Live-only written detail for an accepted negative rating; never persisted or replayed.
     #[doc = experimental_type_docs!()]
     pub struct SessionFusionFeedbackDetailSubmittedData {
@@ -1598,9 +1514,7 @@ wire_struct! {
         /// Concrete model resolved for the change, when known.
         "resolvedModel" if is_none => pub resolved_model: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session event "session.auto_tier_switch_failed". A transient Auto preference failure emitted when the runtime cannot mint or accept a usable model and token pair. The previously effective preference remains active, so SDK clients can surface a non-blocking failure without changing their committed-tier state. This event is ephemeral and is not persisted or replayed on resume.
     pub struct SessionAutoTierSwitchFailedData {
         /// Auto preference that remains effective after the failed request.
@@ -1610,9 +1524,7 @@ wire_struct! {
         /// Auto preference that failed to activate, or null when returning to provider-default routing failed.
         "requestedAutoTier" => pub requested_auto_tier: Option<AutoTier>,
     }
-}
 
-wire_struct! {
     /// Session event "session.mode_changed". Agent mode change details including previous and new modes
     pub struct SessionModeChangedData {
         /// The session mode the agent is operating in
@@ -1620,9 +1532,7 @@ wire_struct! {
         /// The session mode the agent is operating in
         "previousMode" => pub previous_mode: SessionMode,
     }
-}
 
-wire_struct! {
     /// Session event "session.mode_notice_delivered". Records that a mode transition notice reached the model so cache-stable mode tools can remain offered across resume.
     pub struct SessionModeNoticeDeliveredData {
         /// Model-visible transition notice persisted for a mid-turn delivery
@@ -1632,17 +1542,13 @@ wire_struct! {
         /// Mode established by the delivered transition notice
         "mode" => pub mode: SessionMode,
     }
-}
 
-wire_struct! {
     /// Session event "session.session_limits_changed". Session limits update details. Null clears the limits.
     pub struct SessionSessionLimitsChangedData {
         /// Current session limits, or null when no limits are active
         "sessionLimits" => pub session_limits: Option<SessionLimitsConfig>,
     }
-}
 
-wire_struct! {
     /// Session event "session.permissions_changed". Permission-mode transition details.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsChangedData {
@@ -1656,9 +1562,7 @@ wire_struct! {
         #[doc = experimental_type_docs!()]
         "previousMode" if is_none => pub previous_mode: Option<PermissionMode>,
     }
-}
 
-wire_struct! {
     /// Session event "session.plan_changed". Plan file operation details indicating what changed
     pub struct SessionPlanChangedData {
         /// The type of operation performed on the plan file
@@ -1679,9 +1583,7 @@ wire_struct! {
         /// Relative path within the session workspace files directory
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// Repository context for the handed-off session
     pub struct HandoffRepository {
         /// Git branch name, if applicable
@@ -1691,9 +1593,7 @@ wire_struct! {
         /// Repository owner (user or organization)
         "owner" => pub owner: String,
     }
-}
 
-wire_struct! {
     /// Session event "session.handoff". Session handoff metadata including source, context, and repository information
     pub struct SessionHandoffData {
         /// Additional context information for the handoff
@@ -1711,9 +1611,7 @@ wire_struct! {
         /// Summary of the work done in the source session
         "summary" if is_none => pub summary: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session event "session.truncation". Conversation truncation statistics including token counts and removed content metrics
     pub struct SessionTruncationData {
         /// Identifier of the automatic compaction applied just before this truncation, when one was
@@ -1735,9 +1633,7 @@ wire_struct! {
         /// Number of tokens removed by truncation
         "tokensRemovedDuringTruncation" => pub tokens_removed_during_truncation: i64,
     }
-}
 
-wire_struct! {
     /// Session event "session.snapshot_rewind". Session rewind details including target event and count of removed events
     pub struct SessionSnapshotRewindData {
         /// The removed events, starting with `upToEventId`. Later events not listed were kept, such as a background agent's events that interleaved with a withdrawn turn
@@ -1747,9 +1643,7 @@ wire_struct! {
         /// First removed event. Without `eventIds`, it and every event after it were removed
         "upToEventId" => pub up_to_event_id: String,
     }
-}
 
-wire_struct! {
     /// Request count and cost metrics for this model
     pub struct UsageMetricsModelMetricRequests {
         /// User-initiated premium request cost (with multiplier applied)
@@ -1757,17 +1651,13 @@ wire_struct! {
         /// Number of API requests made with this model
         "count" => pub count: i64,
     }
-}
 
-wire_struct! {
     /// Per-model token-detail entry containing the accumulated token count for one token type.
     pub struct UsageMetricsModelMetricTokenDetail {
         /// Accumulated token count for this token type
         "tokenCount" => pub token_count: i64,
     }
-}
 
-wire_struct! {
     /// Token usage metrics for this model
     pub struct UsageMetricsModelMetricUsage {
         /// Total input tokens read from prompt cache; included in inputTokens
@@ -1781,9 +1671,7 @@ wire_struct! {
         /// Total output tokens used for reasoning
         "reasoningTokens" if is_none => pub reasoning_tokens: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Per-model usage metrics, including request counts/costs, token usage, nano-AI units, and per-token-type details.
     pub struct UsageMetricsModelMetric {
         /// Completeness of this model's reported AI-credit subtotal. Explicitly reported zero is complete, not unavailable.
@@ -1799,9 +1687,7 @@ wire_struct! {
         /// Token usage metrics for this model
         "usage" => pub usage: UsageMetricsModelMetricUsage,
     }
-}
 
-wire_struct! {
     /// Usage summed across invocations of one configured agent.
     pub struct UsageMetricsAgentMetric {
         /// Legacy invocation label. Omitted from name-aggregated metrics because task descriptions differ between invocations.
@@ -1817,9 +1703,7 @@ wire_struct! {
         /// Accumulated nano-AI units cost for this agent
         "totalNanoAiu" => pub total_nano_aiu: f64,
     }
-}
 
-wire_struct! {
     /// Aggregated code change metrics
     pub struct UsageMetricsCodeChanges {
         /// Distinct file paths modified during the session
@@ -1831,9 +1715,7 @@ wire_struct! {
         /// Total lines of code removed
         "linesRemoved" => pub lines_removed: i64,
     }
-}
 
-wire_struct! {
     /// A neutral reference to the model provider that produced a model: an opaque id, a human-readable label, and the provider kind. Carried on each enumerated Model so consumers can group by provider without reaching into a provider-shaped internal type.
     #[doc = experimental_type_docs!()]
     pub struct ModelProviderRef {
@@ -1844,9 +1726,7 @@ wire_struct! {
         /// Human-readable provider label, owned by the runtime so every consumer renders identical text.
         "label" => pub label: String,
     }
-}
 
-wire_struct! {
     /// Usage for one recorded provider and model, without merging identical model IDs across providers.
     pub struct UsageMetricsProviderModelMetric {
         /// Request, token, and cost totals for this provider/model.
@@ -1858,17 +1738,13 @@ wire_struct! {
         /// Provider identity and product label captured when the call was dispatched; null when unknown.
         "provider" => pub provider: Option<ModelProviderRef>,
     }
-}
 
-wire_struct! {
     /// Session-wide token-detail entry containing the accumulated token count for one token type.
     pub struct UsageMetricsTokenDetail {
         /// Accumulated token count for this token type
         "tokenCount" => pub token_count: i64,
     }
-}
 
-wire_struct! {
     /// Accumulated session usage metrics, including premium request cost, token counts, model breakdown, and code-change totals.
     pub struct UsageGetMetricsResult {
         /// Usage summed by configured agent name, not invocation ID. Plugin namespace separators `/` normalize to `:` before key escaping; `plugin/helper` uses `plugin:helper`. Reserved keys are `main` for the main conversation and `unknown` for unnamed subagents. After normalization, names equal to either reserved key or beginning with `agent:` are prefixed with `agent:`.
@@ -1901,9 +1777,7 @@ wire_struct! {
         /// Raw count of user-initiated API requests
         "totalUserRequests" => pub total_user_requests: i64,
     }
-}
 
-wire_struct! {
     /// Request count and cost metrics
     pub struct ShutdownModelMetricRequests {
         /// Cumulative cost multiplier for requests to this model
@@ -1913,17 +1787,13 @@ wire_struct! {
         #[doc = experimental_type_docs!()]
         "count" if is_none => pub count: Option<i64>,
     }
-}
 
-wire_struct! {
     /// A token-type entry in a shutdown model metric, storing the accumulated token count.
     pub struct ShutdownModelMetricTokenDetail {
         /// Accumulated token count for this token type
         "tokenCount" => pub token_count: i64,
     }
-}
 
-wire_struct! {
     /// Token usage breakdown
     pub struct ShutdownModelMetricUsage {
         /// Total tokens read from prompt cache across all requests
@@ -1937,9 +1807,7 @@ wire_struct! {
         /// Total reasoning tokens produced across all requests to this model
         "reasoningTokens" if is_none => pub reasoning_tokens: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Per-model shutdown metrics with request counts, token usage, nano-AI units, and token details.
     pub struct ShutdownModelMetric {
         /// Request count and cost metrics
@@ -1952,9 +1820,7 @@ wire_struct! {
         /// Token usage breakdown
         "usage" => pub usage: ShutdownModelMetricUsage,
     }
-}
 
-wire_struct! {
     /// Usage summed across invocations of one configured agent at session shutdown.
     pub struct ShutdownAgentMetric {
         /// Legacy invocation label. Omitted from name-aggregated metrics because task descriptions differ between invocations.
@@ -1970,9 +1836,7 @@ wire_struct! {
         /// Accumulated nano-AI units cost for this agent
         "totalNanoAiu" => pub total_nano_aiu: f64,
     }
-}
 
-wire_struct! {
     /// Aggregate code change metrics for the session
     pub struct ShutdownCodeChanges {
         /// List of file paths that were modified during the session
@@ -1982,17 +1846,13 @@ wire_struct! {
         /// Total number of lines removed during the session
         "linesRemoved" => pub lines_removed: i64,
     }
-}
 
-wire_struct! {
     /// A session-wide shutdown token-type entry storing the accumulated token count.
     pub struct ShutdownTokenDetail {
         /// Accumulated token count for this token type
         "tokenCount" => pub token_count: i64,
     }
-}
 
-wire_struct! {
     /// Session event "session.shutdown". Session termination metrics including usage statistics, code changes, and shutdown reason
     pub struct SessionShutdownData {
         /// Complete accounting state captured atomically with receipt watermarks.
@@ -2043,9 +1903,7 @@ wire_struct! {
         /// Per-source accounting sequence watermarks subsuming preceding usage receipts.
         "usageAccountingWatermarks" if is_none => pub usage_accounting_watermarks: Option<HashMap<String, i64>>,
     }
-}
 
-wire_struct! {
     /// Internal prompt-cache expiration state for one model
     pub(crate) struct UsageCheckpointModelCacheState {
         /// Latest known prompt-cache expiration
@@ -2056,9 +1914,7 @@ wire_struct! {
         /// Model identifier associated with this cache state
         "modelId" => pub model_id: String,
     }
-}
 
-wire_struct! {
     /// Session event "session.usage_checkpoint". Durable session usage checkpoint for reconstructing aggregate accounting on resume
     pub struct SessionUsageCheckpointData {
         /// Complete accounting state captured atomically with the receipt watermarks.
@@ -2086,9 +1942,7 @@ wire_struct! {
         /// Highest accounted sequence per source session; no per-call deduplication history is retained.
         "usageAccountingWatermarks" if is_none => pub usage_accounting_watermarks: Option<HashMap<String, i64>>,
     }
-}
 
-wire_struct! {
     /// Why the provider could not determine a sensitivity label.
     #[doc = experimental_type_docs!()]
     pub struct SensitivityLabelFailure {
@@ -2099,9 +1953,7 @@ wire_struct! {
         /// Status code the provider reported for the failure, when present.
         "status" if is_none => pub status: Option<i32>,
     }
-}
 
-wire_struct! {
     /// A Microsoft Purview sensitivity label, as applied to a model request or reported by a tool result or extension attachment.
     #[doc = experimental_type_docs!()]
     pub struct SensitivityLabel {
@@ -2116,9 +1968,7 @@ wire_struct! {
         /// Tooltip text describing the label, when the provider supplied one.
         "tooltip" if is_none => pub tooltip: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session event "session.sensitivity_label_observation". A provider-reported sensitivity label observation for one model request. Each observation describes only its own request; it neither sets nor clears a session-level label.
     #[doc = experimental_type_docs!()]
     pub struct SessionSensitivityLabelObservationData {
@@ -2137,9 +1987,7 @@ wire_struct! {
         /// Agent-loop iteration within the interaction that issued the model request.
         "turnId" => pub turn_id: String,
     }
-}
 
-wire_struct! {
     /// Session event "session.context_changed". Updated working directory and git context after the change
     pub struct SessionContextChangedData {
         /// Base commit of current git branch at session start time
@@ -2161,9 +2009,7 @@ wire_struct! {
         /// Raw host string from the git remote URL (e.g. "github.com", "mycompany.ghe.com", "dev.azure.com")
         "repositoryHost" if is_none => pub repository_host: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session event "session.usage_info". Current context window usage statistics including token and message counts
     pub struct SessionUsageInfoData {
         /// Token count from non-system messages (user, assistant, tool)
@@ -2181,9 +2027,7 @@ wire_struct! {
         /// Token count from tool definitions
         "toolDefinitionsTokens" if is_none => pub tool_definitions_tokens: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Session event "session.context_cleared". Context-cleared details emitted when the conversation is cleared (the session.history.clearContext RPC, or the runtime starting a fresh context window)
     pub struct SessionContextClearedData {
         /// Optional initial message set after clearing
@@ -2191,9 +2035,7 @@ wire_struct! {
         /// Number of conversation messages that were cleared
         "messagesCleared" => pub messages_cleared: i64,
     }
-}
 
-wire_struct! {
     /// Session event "session.compaction_start". Context window breakdown at the start of LLM-powered conversation compaction
     pub struct SessionCompactionStartData {
         /// Identifier shared with the matching compaction completion event
@@ -2232,9 +2074,7 @@ wire_struct! {
         /// What initiated this compaction, when known
         "trigger" if is_none => pub trigger: Option<CompactionTrigger>,
     }
-}
 
-wire_struct! {
     /// Session event "session.compaction_summarized". A background compaction's summarizer settled; its summary is not applied to the conversation yet. The matching session.compaction_complete follows once it is applied (or discarded) and remains authoritative.
     pub struct SessionCompactionSummarizedData {
         /// Always true: the settled outcome still awaits being applied, which session.compaction_complete reports
@@ -2252,9 +2092,7 @@ wire_struct! {
         /// Whether the summarizer produced a summary that can be applied
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// End-to-end timing of a compaction attempt and the configuration it ran under, measured from the start of the compaction to its terminal event.
     pub(crate) struct CompactionCompleteAttemptMetrics {
         /// Estimated input tokens evaluated by the final summarizer pre-dispatch admission check. Absent when no admission check ran.
@@ -2345,9 +2183,7 @@ wire_struct! {
         #[doc(hidden)]
         "triggerThreshold" if is_none => pub(crate) trigger_threshold: Option<f64>,
     }
-}
 
-wire_struct! {
     /// Token usage detail for a single billing category
     pub struct CompactionCompleteCompactionTokensUsedCopilotUsageTokenDetail {
         /// Number of tokens in this billing batch
@@ -2361,9 +2197,7 @@ wire_struct! {
         /// Token category (e.g., "input", "output")
         "tokenType" => pub token_type: String,
     }
-}
 
-wire_struct! {
     /// Per-request cost and usage data from the CAPI copilot_usage response field
     pub(crate) struct CompactionCompleteCompactionTokensUsedCopilotUsage {
         /// Default billing model for token details that do not identify their own model
@@ -2375,9 +2209,7 @@ wire_struct! {
         /// Total cost in nano-AI units for this request
         "totalNanoAiu" => pub total_nano_aiu: f64,
     }
-}
 
-wire_struct! {
     /// Token usage breakdown for the compaction LLM call (aligned with assistant.usage format)
     pub struct CompactionCompleteCompactionTokensUsed {
         /// Whether the compaction's credit amount was reported for all, some, or none of its calls.
@@ -2404,9 +2236,7 @@ wire_struct! {
         /// Number of model requests represented by this aggregated compaction usage
         "requestCount" if is_none => pub request_count: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Evidence about the summarizer's latest model call when a compaction failed. Every value is a string so that new values stay readable by older runtimes.
     pub(crate) struct CompactionCompleteFailureDiagnostics {
         /// Finish reason of the summarizer's latest successful response, such as stop, length, or content_filter
@@ -2422,9 +2252,7 @@ wire_struct! {
         #[doc(hidden)]
         "transportErrorKind" if is_none => pub(crate) transport_error_kind: Option<String>,
     }
-}
 
-wire_struct! {
     /// Experimental attribution linking an ordinary event to the HydraFusion turn, phase, and concrete source that produced it.
     #[doc = experimental_type_docs!()]
     pub struct FusionAttribution {
@@ -2457,9 +2285,7 @@ wire_struct! {
         /// Agent loop turn within the phase that produced a provisional streamed event (`assistant.message_start`, `assistant.message_delta`, `assistant.reasoning_delta`, `assistant.tool_call_delta`), matching the `turnId` of its completed `assistant.message` or `assistant.reasoning`. Each phase runs its own loop, so turn IDs repeat across phases: scope it by `fusionId` and `phaseId`. Absent on other events, which carry their own `turnId`.
         "turnId" if is_none => pub turn_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// How far the compaction's summarizer model calls had progressed when the compaction's outcome was decided. Stream statistics describe the latest model request; durationMs and attemptCount cover every request.
     pub(crate) struct CompactionCompleteSummarizerProgress {
         /// Characters of reply text the latest request streamed, counted as received, so it measures output even when the request was cut off before reporting usage. Tool-call arguments and reasoning are not counted. Absent when no request was dispatched.
@@ -2665,9 +2491,7 @@ wire_struct! {
         /// Tool call that produced the final blocked permission request. Consumers can join this identifier to labeled permission and tool events for user-facing details.
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     pub struct PermissionRecoveryAttempt {
         /// Unique identifier for this attempt record
         "attemptId" => pub attempt_id: String,
@@ -2688,9 +2512,7 @@ wire_struct! {
         /// Tool-call identifier associated with this attempt, when available
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Replay-safe epoch counters for Autopilot Assisted Permissions recovery
     #[doc = experimental_type_docs!()]
     pub struct PermissionRecoveryRunState {
@@ -2705,9 +2527,7 @@ wire_struct! {
         /// Total deferred, denied, or blocked attempt transitions in the current genuine-user-message epoch
         "totalDenialDispositions" => pub total_denial_dispositions: i64,
     }
-}
 
-wire_struct! {
     /// Authoritative snapshot of an Autopilot permission-recovery episode
     pub struct PermissionRecoveryData {
         /// Ordered privacy-safe record of permission attempts and the successful alternative, when any
@@ -2729,9 +2549,7 @@ wire_struct! {
         /// Current lifecycle state of the recovery episode
         "status" => pub status: PermissionRecoveryStatus,
     }
-}
 
-wire_struct! {
     /// Structured reason that the task cannot continue without intervention
     #[doc = experimental_type_docs!()]
     pub struct TaskBlocker {
@@ -2744,9 +2562,7 @@ wire_struct! {
         /// Whether a later user response or steering message can resume the task
         "resumable" => pub resumable: bool,
     }
-}
 
-wire_struct! {
     /// Session event "session.task_complete". Task completion notification with summary from the agent
     pub struct SessionTaskCompleteData {
         /// Permission-protected actions that remained blocked for this genuine-user-message epoch. Present on successful completion when the objective was completed without them and on blocked completion when one or more were required.
@@ -2764,9 +2580,7 @@ wire_struct! {
         /// Summary of the completed task, provided by the agent
         "summary" if is_none => pub summary: Option<String>,
     }
-}
 
-wire_struct! {
     /// Inclusive durable event range summarized by a completion receipt.
     pub struct CompletionReceiptEventRange {
         /// Identifier of the assistant turn-end event that ends the covered exchange. Always equals the receipt's sourceEventId, so either field is a valid join key.
@@ -2774,9 +2588,7 @@ wire_struct! {
         /// Identifier of the user message that starts the covered exchange.
         "startEventId" => pub start_event_id: String,
     }
-}
 
-wire_struct! {
     /// Final structured tool completion in the covered event range.
     pub struct CompletionReceiptFinalTool {
         /// Process exit code from a structured shell result, when available.
@@ -2788,9 +2600,7 @@ wire_struct! {
         /// Tool name from the matching tool execution start event, when available.
         "toolName" if is_none => pub tool_name: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session event "session.completion_receipt". Behavior-neutral record of structured runtime facts present when an agent completion decision is accepted.
     #[doc = experimental_type_docs!()]
     pub struct SessionCompletionReceiptData {
@@ -2811,9 +2621,7 @@ wire_struct! {
         /// Number of successful structured tool completions in the covered range.
         "successfulToolCount" => pub successful_tool_count: i64,
     }
-}
 
-wire_struct! {
     /// Session event "session.fusion_route_started". Experimental transient signal that HydraFusion routing has started for an eligible turn.
     #[doc = experimental_type_docs!()]
     pub struct SessionFusionRouteStartedData {
@@ -2826,9 +2634,7 @@ wire_struct! {
         /// Kind of turn being routed.
         "turnKind" => pub turn_kind: FusionTurnKind,
     }
-}
 
-wire_struct! {
     /// Session event "session.fusion_route_failed". Experimental durable HydraFusion routing failure and the deterministic concrete fallback selected for the turn.
     #[doc = experimental_type_docs!()]
     pub struct SessionFusionRouteFailedData {
@@ -2849,9 +2655,7 @@ wire_struct! {
         /// Synthetic HydraFusion model selected for the session.
         "syntheticModel" => pub synthetic_model: String,
     }
-}
 
-wire_struct! {
     #[doc = experimental_type_docs!()]
     pub struct FusionCritic {
         /// Concrete model selected for this critic.
@@ -2864,9 +2668,7 @@ wire_struct! {
         #[doc = experimental_type_docs!()]
         "reasoningEffort" if is_none => pub reasoning_effort: Option<String>,
     }
-}
 
-wire_struct! {
     /// A planned step in a multi-model Fusion escalation target.
     #[doc = experimental_type_docs!()]
     pub struct EscalationTargetStep {
@@ -2877,9 +2679,7 @@ wire_struct! {
         /// Role of this step within the Fusion escalation plan (e.g. `generation`, `judge`, `repair`, `critic`).
         "role" => pub role: String,
     }
-}
 
-wire_struct! {
     /// Validated model or Fusion workflow plan that escalation targets.
     #[doc = experimental_type_docs!()]
     pub struct EscalationTarget {
@@ -2892,9 +2692,7 @@ wire_struct! {
         /// Ordered list of planned steps for a Fusion escalation target (describing planned roles, models, and efforts, not a guarantee every step ran), omitted for single-model Auto escalation.
         "steps" if is_none => pub steps: Option<Vec<EscalationTargetStep>>,
     }
-}
 
-wire_struct! {
     /// Whether the user can escalate the current Auto or Fusion turn to a stronger pre-minted model or plan.
     #[doc = experimental_type_docs!()]
     pub struct EscalationAvailability {
@@ -2905,9 +2703,7 @@ wire_struct! {
         /// Machine-readable reason why escalation is unavailable (e.g. `already_at_ceiling`, `non_solo_pattern`, `uncarded_model`, `no_eligible_target`).
         "unavailableReason" if is_none => pub unavailable_reason: Option<String>,
     }
-}
 
-wire_struct! {
     /// Durable server recommendation for subsequent HydraFusion turns.
     #[doc = experimental_type_docs!()]
     pub struct FusionFollowUpRecommendation {
@@ -2916,9 +2712,7 @@ wire_struct! {
         /// Recommended routing action for the next user-message turn.
         "userTurn" => pub user_turn: FusionFollowUpAction,
     }
-}
 
-wire_struct! {
     /// Presentation-neutral phase planned for a HydraFusion turn.
     #[doc = experimental_type_docs!()]
     pub struct FusionPhasePlanStep {
@@ -2931,9 +2725,7 @@ wire_struct! {
         /// Conversation scope in which the phase executes.
         "scope" => pub scope: FusionConversationScope,
     }
-}
 
-wire_struct! {
     /// Validated HydraFusion routing capability scores.
     #[doc = experimental_type_docs!()]
     pub struct FusionScores {
@@ -3127,9 +2919,7 @@ wire_struct! {
         /// Current lifecycle state of the recovery episode
         "status" => pub status: PermissionRecoveryStatus,
     }
-}
 
-wire_struct! {
     /// A stored instruction supplied by the owning host. It is not a user message or fixed session policy.
     pub struct HostInstructionData {
         /// Instruction text, as supplied by the host.
@@ -3139,9 +2929,7 @@ wire_struct! {
         /// Model-facing role of the instruction.
         "role" => pub role: HostInstructionRole,
     }
-}
 
-wire_struct! {
     /// Original request-level and effective output format for a provider history boundary, in the session.send responseFormat shape; an absent format is plain text
     pub struct ResponsesTextFormat {
         /// Effective output format selected before this message, independent of the request-level format
@@ -3149,9 +2937,7 @@ wire_struct! {
         /// Original request-level output format, retained while replaying this conversation prefix
         "initialFormat" if is_none => pub initial_format: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Session event "user.message". Payload of `user.message` with displayed and model-transformed content, attachments, source/delivery metadata, actor attribution, mode, and telemetry IDs.
     pub struct UserMessageData {
         /// GitHub login attributed by the host to the multiplayer participant who sent this message. Absent when the host did not provide participant attribution.
@@ -3214,9 +3000,7 @@ wire_struct! {
         /// Logical model turns already admitted for this request.
         "used" => pub used: i64,
     }
-}
 
-wire_struct! {
     /// Session event "assistant.turn_start". Turn initialization metadata including identifier and interaction tracking
     pub struct AssistantTurnStartData {
         /// Agent mode whose tools this turn's run was offered. Absent on historical events and sub-agent turns.
@@ -3233,9 +3017,7 @@ wire_struct! {
         /// Identifier for this turn within the agentic loop, typically a stringified turn number
         "turnId" => pub turn_id: String,
     }
-}
 
-wire_struct! {
     /// Session event "assistant.turn_retry". Metadata for an additional model inference attempt within an existing assistant turn
     pub struct AssistantTurnRetryData {
         /// Model identifier used for this retry, when known
@@ -3245,9 +3027,7 @@ wire_struct! {
         /// Identifier of the turn whose model inference is being retried
         "turnId" => pub turn_id: String,
     }
-}
 
-wire_struct! {
     /// Session event "assistant.service_tier_wait". An ephemeral wait before retrying a model request after a service-tier capacity refusal. This event is experimental and is not persisted.
     pub struct AssistantServiceTierWaitData {
         /// One-based number of this capacity wait within the model request
@@ -3267,9 +3047,7 @@ wire_struct! {
         /// Identifier of the turn whose model request is waiting
         "turnId" => pub turn_id: String,
     }
-}
 
-wire_struct! {
     /// Session event "agent.interrupted". Metadata for work the user interrupted while the agent was running
     pub struct AgentInterruptedData {
         /// What the agent was doing when the user interrupted it
@@ -3299,17 +3077,13 @@ wire_struct! {
         /// Zero-based agentic-loop iteration the interrupt landed in
         "turn" => pub turn: i64,
     }
-}
 
-wire_struct! {
     /// Session event "assistant.intent". Agent intent description for current activity or plan
     pub struct AssistantIntentData {
         /// Short description of what the agent is currently doing or planning to do
         "intent" => pub intent: String,
     }
-}
 
-wire_struct! {
     /// Session event "assistant.fusion_phase_started". Experimental transient HydraFusion phase/model/role signal.
     #[doc = experimental_type_docs!()]
     pub struct AssistantFusionPhaseStartedData {
@@ -3331,9 +3105,7 @@ wire_struct! {
         /// Semantic role assigned to the phase.
         "role" => pub role: String,
     }
-}
 
-wire_struct! {
     /// Session event "assistant.fusion_phase_activity". Experimental content-safe activity signal for a running HydraFusion phase.
     #[doc = experimental_type_docs!()]
     pub struct AssistantFusionPhaseActivityData {
@@ -3356,9 +3128,7 @@ wire_struct! {
         /// Cumulative private response bytes observed for this model call. The event never includes response text.
         "totalResponseSizeBytes" if is_none => pub total_response_size_bytes: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Internal durable terminal request staged by a HydraFusion phase until an idempotent final commit selects it.
     #[doc = experimental_type_docs!()]
     pub(crate) struct FusionStagedTerminal {
@@ -3368,9 +3138,7 @@ wire_struct! {
         "toolCallId" => pub tool_call_id: String,
         "toolName" => pub tool_name: String,
     }
-}
 
-wire_struct! {
     /// Aggregate concrete-model usage for one HydraFusion phase.
     #[doc = experimental_type_docs!()]
     pub struct FusionPhaseUsage {
@@ -3387,9 +3155,7 @@ wire_struct! {
         /// Total normalized AI-unit cost reported for the phase, in nano-AIU.
         "totalNanoAiu" => pub total_nano_aiu: f64,
     }
-}
 
-wire_struct! {
     /// Session event "assistant.fusion_phase_completed". Experimental durable HydraFusion phase output and lossless replay checkpoint.
     #[doc = experimental_type_docs!()]
     pub struct AssistantFusionPhaseCompletedData {
@@ -3434,9 +3200,7 @@ wire_struct! {
         /// Structured judge or critic verdict, when the phase produces one.
         "verdict" => pub verdict: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session event "assistant.fusion_phase_failed". Experimental durable typed HydraFusion phase failure and degradation transition.
     #[doc = experimental_type_docs!()]
     pub struct AssistantFusionPhaseFailedData {
@@ -3468,9 +3232,7 @@ wire_struct! {
         /// Aggregate concrete-model usage consumed before the failure.
         "usage" => pub usage: FusionPhaseUsage,
     }
-}
 
-wire_struct! {
     /// Session event "assistant.server_tool_progress". Live progress signal for a provider-hosted server tool (e.g. hosted web search) while it runs, before the finalized serverTools envelope lands on the terminal assistant.message
     pub struct AssistantServerToolProgressData {
         /// Kind of hosted server tool that is running. Only `web_search` is emitted today.
@@ -3480,9 +3242,7 @@ wire_struct! {
         /// Lifecycle status of the hosted call: `in_progress`, `searching`, or `completed`.
         "status" => pub status: String,
     }
-}
 
-wire_struct! {
     /// Session event "assistant.reasoning". Assistant reasoning content for timeline display with complete thinking text
     pub struct AssistantReasoningData {
         /// Provider's completion / response identifier of the model call that produced this reasoning, matching the apiCallId of that call's assistant.message
@@ -3503,9 +3263,7 @@ wire_struct! {
         /// Identifier for the agent loop turn that produced this reasoning, matching the corresponding assistant.turn_start event
         "turnId" if is_none => pub turn_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session event "assistant.reasoning_delta". Streaming reasoning delta for incremental extended thinking updates
     pub struct AssistantReasoningDeltaData {
         /// Incremental text chunk to append to the reasoning content
@@ -3516,9 +3274,7 @@ wire_struct! {
         /// Reasoning block ID this delta belongs to, matching the corresponding assistant.reasoning event
         "reasoningId" => pub reasoning_id: String,
     }
-}
 
-wire_struct! {
     /// Session event "assistant.tool_call_delta". Streaming tool-call input delta for incremental tool-call updates
     pub struct AssistantToolCallDeltaData {
         /// Experimental HydraFusion phase attribution. Present without a `commitId` while a staged root phase streams provisional output that the orchestrator may still discard.
@@ -3533,17 +3289,13 @@ wire_struct! {
         /// Tool call type, when known from the stream
         "toolType" if is_none => pub tool_type: Option<AssistantMessageToolRequestType>,
     }
-}
 
-wire_struct! {
     /// Session event "assistant.streaming_delta". Streaming response progress with cumulative byte count
     pub struct AssistantStreamingDeltaData {
         /// Cumulative total bytes received from the streaming response so far
         "totalResponseSizeBytes" => pub total_response_size_bytes: i64,
     }
-}
 
-wire_struct! {
     /// A source that backs one or more cited spans in the assistant's response.
     #[doc = experimental_type_docs!()]
     pub struct CitationSource {
@@ -3558,9 +3310,7 @@ wire_struct! {
         /// URL of the source, when it is a web resource.
         "url" if is_none => pub url: Option<String>,
     }
-}
 
-wire_struct! {
     /// A single citation occurrence linking a span of generated text to a supporting source.
     #[doc = experimental_type_docs!()]
     pub struct CitationReference {
@@ -3573,9 +3323,7 @@ wire_struct! {
         /// Identifier of the CitationSource this reference points to (CitationSource.id).
         "sourceId" => pub source_id: String,
     }
-}
 
-wire_struct! {
     /// A contiguous span of generated assistant text and the source references that support it.
     #[doc = experimental_type_docs!()]
     pub struct CitationSpan {
@@ -3586,9 +3334,7 @@ wire_struct! {
         /// Start offset of the cited span within the final assistant message content (UTF-16 code units, zero-based, inclusive).
         "startIndex" => pub start_index: i64,
     }
-}
 
-wire_struct! {
     /// Provider-agnostic citations linking spans of the assistant's response to their supporting sources.
     #[doc = experimental_type_docs!()]
     pub struct Citations {
@@ -3597,9 +3343,7 @@ wire_struct! {
         /// Spans of generated text annotated with the sources that support them.
         "spans" => pub spans: Vec<CitationSpan>,
     }
-}
 
-wire_struct! {
     /// Neutral provider-tagged reasoning content blocks preserved verbatim for round-tripping
     #[doc = experimental_type_docs!()]
     pub struct AssistantMessageReasoningBlocks {
@@ -3610,9 +3354,7 @@ wire_struct! {
         /// Model provider that produced these reasoning blocks.
         "provider" => pub provider: String,
     }
-}
 
-wire_struct! {
     /// Neutral provider-tagged server-side tool-use payload (tool search, advisor) for verbatim round-tripping
     #[doc = experimental_type_docs!()]
     pub struct AssistantMessageServerTools {
@@ -3627,9 +3369,7 @@ wire_struct! {
         /// Raw provider content blocks retained for verbatim round-tripping.
         "rawContentBlocks" if is_none => pub raw_content_blocks: Option<Vec<serde_json::Value>>,
     }
-}
 
-wire_struct! {
     /// Hosted program that requested this client tool call
     pub struct AssistantMessageToolRequestCaller {
         /// Provider-assigned identifier for the hosted caller.
@@ -3637,9 +3377,7 @@ wire_struct! {
         /// Kind of hosted caller that requested the client tool call.
         "type" => pub r#type: AssistantMessageToolRequestCallerType,
     }
-}
 
-wire_struct! {
     /// A tool invocation request from the assistant
     pub struct AssistantMessageToolRequest {
         /// Arguments to pass to the tool, format depends on the tool
@@ -3663,9 +3401,7 @@ wire_struct! {
         /// Tool call type: "function" for standard tool calls, "custom" for grammar-based tool calls. Defaults to "function" when absent.
         "type" if is_none => pub r#type: Option<AssistantMessageToolRequestType>,
     }
-}
 
-wire_struct! {
     /// Session event "assistant.message". Assistant response containing text content, optional tool requests, and interaction metadata
     pub struct AssistantMessageData {
         /// Provider's completion / response identifier; shared across all chunks of a single API call. Used to group multi-chunk assistant utterances.
@@ -3723,9 +3459,7 @@ wire_struct! {
         /// Identifier for the agent loop turn that produced this message, matching the corresponding assistant.turn_start event
         "turnId" if is_none => pub turn_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session event "assistant.message_start". Streaming assistant message start metadata
     pub struct AssistantMessageStartData {
         /// Experimental HydraFusion phase attribution. Present without a `commitId` while a staged root phase streams provisional output that the orchestrator may still discard.
@@ -3736,9 +3470,7 @@ wire_struct! {
         /// Generation phase this message belongs to for phased-output models
         "phase" if is_none => pub phase: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session event "assistant.message_delta". Streaming assistant message delta for incremental response updates
     pub struct AssistantMessageDeltaData {
         /// Incremental text chunk to append to the message content
@@ -3749,9 +3481,7 @@ wire_struct! {
         /// Message ID this delta belongs to, matching the corresponding assistant.message event
         "messageId" => pub message_id: String,
     }
-}
 
-wire_struct! {
     /// Session event "assistant.turn_end". Turn completion metadata including the turn identifier
     pub struct AssistantTurnEndData {
         /// Model identifier used for this turn, when known
@@ -3761,17 +3491,13 @@ wire_struct! {
         /// Identifier of the turn that has ended, matching the corresponding assistant.turn_start event
         "turnId" => pub turn_id: String,
     }
-}
 
-wire_struct! {
     /// Session event "assistant.idle". Payload emitted whenever the main agent's processing loop goes idle, including while related background work (running agents or in-flight attached shell commands) is still pending and the session-level idle event is therefore deferred
     pub struct AssistantIdleData {
         /// True when the preceding agentic loop was cancelled via abort signal
         "aborted" if is_none => pub aborted: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Ordered accounting identity assigned under the source session's emission lock.
     pub struct UsageAccountingIdentity {
         /// Monotonically increasing sequence within the source session.
@@ -3781,9 +3507,7 @@ wire_struct! {
         /// Existing API call identifier, or a runtime-generated identity when none was supplied.
         "usageId" => pub usage_id: String,
     }
-}
 
-wire_struct! {
     /// Token usage detail for a single billing category
     pub struct AssistantUsageCopilotUsageTokenDetail {
         /// Number of tokens in this billing batch
@@ -3797,9 +3521,7 @@ wire_struct! {
         /// Token category (e.g., "input", "output")
         "tokenType" => pub token_type: String,
     }
-}
 
-wire_struct! {
     /// Per-request cost and usage data from the CAPI copilot_usage response field
     pub struct AssistantUsageCopilotUsage {
         /// Default billing model for token details that do not identify their own model
@@ -3810,9 +3532,7 @@ wire_struct! {
         /// Total cost in nano-AI units for this request
         "totalNanoAiu" => pub total_nano_aiu: f64,
     }
-}
 
-wire_struct! {
     /// GitHub Copilot budget, usage, and reset information for one quota.
     pub struct CopilotQuotaSnapshot {
         /// Entitled quantity in this quota's units.
@@ -3840,9 +3560,7 @@ wire_struct! {
         /// Consumed quantity in this quota's units.
         "usedRequests" => pub used_requests: f64,
     }
-}
 
-wire_struct! {
     /// GitHub Copilot budgets and usage limits.
     pub struct QuotaDetailsCopilot {
         /// Provider reporting the account quota.
@@ -3957,9 +3675,7 @@ wire_struct! {
         /// Enterprise snapshot from the quota endpoint, when available.
         "snapshot" if is_none => pub snapshot: Option<M365QuotaSnapshot>,
     }
-}
 
-wire_struct! {
     /// One provider-reported allowance, independent of whether the service permits access.
     pub struct QuotaMeter {
         /// Provider quota identifier, for example premium_interactions.
@@ -3975,9 +3691,7 @@ wire_struct! {
         /// Length of the quota window as an ISO 8601 duration, such as P1W or P1M. Does not imply a reset time.
         "windowDuration" if is_none => pub window_duration: Option<String>,
     }
-}
 
-wire_struct! {
     /// Current account quota, including the latest available readings from the provider.
     pub struct Quota {
         /// Provider-specific information, omitted when no readings are available.
@@ -3985,9 +3699,7 @@ wire_struct! {
         /// Known allowances. An empty list does not imply exhaustion.
         "meters" => pub meters: Vec<QuotaMeter>,
     }
-}
 
-wire_struct! {
     /// Internal per-quota snapshot for assistant usage, including entitlement, consumed requests, overage, reset date, and remaining quota.
     pub(crate) struct AssistantUsageQuotaSnapshot {
         /// Total requests allowed by the entitlement
@@ -4658,9 +4370,7 @@ wire_struct! {
         /// Bounded result of the final attempt
         "result" => pub result: ModelCallFinalResult,
     }
-}
 
-wire_struct! {
     /// Session event "model.call_finished". Final lifecycle outcome for one logical model dispatch. A logical dispatch may include internal reconnect or fallback work, so event count is not provider HTTP-request count.
     pub struct ModelCallFinishedData {
         /// Whether an accepted successful response requested the exact name and command semantics of a built-in file edit tool, including an external tool explicitly replacing that built-in name. Absent when the logical dispatch did not produce an accepted response.
@@ -4676,9 +4386,7 @@ wire_struct! {
         /// Agent-loop iteration within the interaction that initiated the model dispatch
         "turnId" => pub turn_id: String,
     }
-}
 
-wire_struct! {
     /// Session event "model.call_start". Model API dispatch metadata for internal telemetry
     pub struct ModelCallStartData {
         /// Experimental HydraFusion attribution for this concrete model call.
@@ -4694,9 +4402,7 @@ wire_struct! {
         /// Identifier of the assistant turn that initiated the model call
         "turnId" => pub turn_id: String,
     }
-}
 
-wire_struct! {
     /// Session event "abort". Turn abort information including the reason for termination
     pub struct AbortData {
         /// The originating message ID when the runtime can identify the submission being cancelled. Session-wide aborts and older runtimes may omit it.
@@ -4704,9 +4410,7 @@ wire_struct! {
         /// Finite reason code describing why the current turn was aborted
         "reason" => pub reason: AbortReason,
     }
-}
 
-wire_struct! {
     /// Session event "tool.user_requested". User-initiated tool invocation request with tool name and arguments
     pub struct ToolUserRequestedData {
         /// Arguments for the tool invocation
@@ -4716,9 +4420,7 @@ wire_struct! {
         /// Name of the tool the user wants to invoke
         "toolName" => pub tool_name: String,
     }
-}
 
-wire_struct! {
     /// Shell-aware path hints for a shell tool's command, captured at start time so consumers can snapshot a file's pre-image before the tool runs.
     pub struct ToolExecutionStartShellToolInfo {
         /// The command with a redundant leading `cd` into the working directory removed, present only when there was one to remove. Computed with the same routine the shell driver applies before spawning, so a surface that renders this shows the text that actually runs. Consumers that display it should keep the original tool arguments available on demand.
@@ -4729,9 +4431,7 @@ wire_struct! {
         /// File paths the command may read or write, derived from the command at start time. Produced by the same shell-aware extractor as PermissionRequestShell.possiblePaths, so it is present even when the command is auto-approved and no permission request fires.
         "possiblePaths" => pub possible_paths: Vec<String>,
     }
-}
 
-wire_struct! {
     /// MCP Apps tool `_meta.ui` resource URI and visibility captured on `tool.execution_start`.
     pub struct ToolExecutionStartToolDescriptionMetaUI {
         /// URI of the UI resource
@@ -4739,17 +4439,13 @@ wire_struct! {
         /// Who can access this tool
         "visibility" if is_none => pub visibility: Option<Vec<ToolExecutionStartToolDescriptionMetaUIVisibility>>,
     }
-}
 
-wire_struct! {
     /// MCP Apps metadata for UI resource association
     pub struct ToolExecutionStartToolDescriptionMeta {
         /// MCP Apps tool `_meta.ui` resource URI and visibility captured on `tool.execution_start`.
         "ui" if is_none => pub ui: Option<ToolExecutionStartToolDescriptionMetaUI>,
     }
-}
 
-wire_struct! {
     /// Tool definition metadata, present for MCP tools with MCP Apps support
     pub struct ToolExecutionStartToolDescription {
         /// MCP Apps metadata for UI resource association
@@ -4759,9 +4455,7 @@ wire_struct! {
         /// Tool name
         "name" => pub name: String,
     }
-}
 
-wire_struct! {
     /// Session event "tool.execution_start". Tool execution startup details including MCP server information when applicable
     pub struct ToolExecutionStartData {
         /// Arguments passed to the tool
@@ -4802,9 +4496,7 @@ wire_struct! {
         /// Identifier for the agent loop turn this tool was invoked in, matching the corresponding assistant.turn_start event
         "turnId" if is_none => pub turn_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session event "tool.shell_output". Live, append-only shell output. Not persisted or replayed to late subscribers. Text is decoded and redacted per chunk; chunks need not contain complete lines.
     pub struct ToolShellOutputData {
         /// Experimental HydraFusion attribution of the staged phase whose tool call produced this output. Absent outside a staged phase.
@@ -4819,9 +4511,7 @@ wire_struct! {
         /// Tool call ID that owns this shell output
         "toolCallId" => pub tool_call_id: String,
     }
-}
 
-wire_struct! {
     /// Session event "tool.execution_progress". Tool execution progress notification with status message
     pub struct ToolExecutionProgressData {
         /// Human-readable progress status message (e.g., from an MCP server)
@@ -4832,9 +4522,7 @@ wire_struct! {
         /// Tool call ID this progress notification belongs to
         "toolCallId" => pub tool_call_id: String,
     }
-}
 
-wire_struct! {
     /// Error details when the tool execution failed
     pub struct ToolExecutionCompleteError {
         /// Machine-readable error code
@@ -4844,9 +4532,7 @@ wire_struct! {
         /// What the user must do to recover, when the runtime knows of an action. Set on sandbox policy denials, where `message` names the rule that blocked the call but never the client affordance that relaxes it.
         "remediation" if is_none => pub remediation: Option<RemediationAction>,
     }
-}
 
-wire_struct! {
     /// A file mutation that was actually committed by a built-in file editing tool.
     #[doc = experimental_type_docs!()]
     pub struct ToolExecutionCompleteFileEdit {
@@ -4855,9 +4541,7 @@ wire_struct! {
         /// Absolute path in the session filesystem namespace.
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// Binary result returned by a tool for the model
     pub struct PersistedBinaryImage {
         /// Base64-encoded binary data
@@ -4871,9 +4555,7 @@ wire_struct! {
         /// Binary result type discriminator. Use "image" for images and "resource" for other binary data.
         "type" => pub r#type: PersistedBinaryImageType,
     }
-}
 
-wire_struct! {
     /// A binary result whose data was omitted from persistence due to the inline size limit
     #[doc = experimental_type_docs!()]
     pub struct OmittedBinaryResult {
@@ -4890,9 +4572,7 @@ wire_struct! {
         /// Binary result type discriminator. Use "image" for images and "resource" for other binary data.
         "type" => pub r#type: OmittedBinaryType,
     }
-}
 
-wire_struct! {
     /// A reference to binary data persisted once on a session.binary_asset event and shared by id
     #[doc = experimental_type_docs!()]
     pub struct BinaryAssetReference {
@@ -4909,9 +4589,7 @@ wire_struct! {
         /// Binary result type discriminator. Use "image" for images and "resource" for other binary data.
         "type" => pub r#type: BinaryAssetReferenceType,
     }
-}
 
-wire_struct! {
     /// A source supplied by a tool that should be made available to the model as citable content.
     #[doc = experimental_type_docs!()]
     pub struct CitableSource {
@@ -4926,9 +4604,7 @@ wire_struct! {
         /// URL of the source, when it is a web resource.
         "url" if is_none => pub url: Option<String>,
     }
-}
 
-wire_struct! {
     /// Plain text content block
     pub struct ToolExecutionCompleteContentText {
         /// The text content
@@ -4936,9 +4612,7 @@ wire_struct! {
         /// Content block type discriminator
         "type" => pub r#type: ToolExecutionCompleteContentTextType,
     }
-}
 
-wire_struct! {
     /// Shell command exit metadata with optional output preview
     pub struct ToolExecutionCompleteContentShellExit {
         /// Working directory where the shell command was executed
@@ -4956,9 +4630,7 @@ wire_struct! {
         /// Content block type discriminator
         "type" => pub r#type: ToolExecutionCompleteContentShellExitType,
     }
-}
 
-wire_struct! {
     /// Image content block with base64-encoded data
     pub struct ToolExecutionCompleteContentImage {
         /// Base64-encoded image data
@@ -4968,9 +4640,7 @@ wire_struct! {
         /// Content block type discriminator
         "type" => pub r#type: ToolExecutionCompleteContentImageType,
     }
-}
 
-wire_struct! {
     /// Audio content block with base64-encoded data
     pub struct ToolExecutionCompleteContentAudio {
         /// Base64-encoded audio data
@@ -4980,9 +4650,7 @@ wire_struct! {
         /// Content block type discriminator
         "type" => pub r#type: ToolExecutionCompleteContentAudioType,
     }
-}
 
-wire_struct! {
     /// Icon image for a resource
     pub struct ToolExecutionCompleteContentResourceLinkIcon {
         /// MIME type of the icon image
@@ -4994,9 +4662,7 @@ wire_struct! {
         /// Theme variant this icon is intended for
         "theme" if is_none => pub theme: Option<ToolExecutionCompleteContentResourceLinkIconTheme>,
     }
-}
 
-wire_struct! {
     /// Resource link content block referencing an external resource
     pub struct ToolExecutionCompleteContentResourceLink {
         /// Human-readable description of the resource
@@ -5016,9 +4682,7 @@ wire_struct! {
         /// URI identifying the resource
         "uri" => pub uri: String,
     }
-}
 
-wire_struct! {
     /// Embedded text resource contents identified by a URI, with an optional MIME type and a text payload.
     pub struct EmbeddedTextResourceContents {
         /// MIME type of the text content
@@ -5028,9 +4692,7 @@ wire_struct! {
         /// URI identifying the resource
         "uri" => pub uri: String,
     }
-}
 
-wire_struct! {
     /// Embedded binary resource contents identified by a URI, with an optional MIME type and a base64-encoded blob.
     pub struct EmbeddedBlobResourceContents {
         /// Base64-encoded binary content of the resource
@@ -5098,9 +4760,7 @@ wire_struct! {
         /// Marker object for microphone permission on an MCP Apps UI resource.
         "microphone" if is_none => pub microphone: Option<ToolExecutionCompleteUIResourceMetaUIPermissionsMicrophone>,
     }
-}
 
-wire_struct! {
     /// MCP Apps UI resource metadata for a completed tool result, including CSP, permissions, domain, and border preference.
     pub struct ToolExecutionCompleteUIResourceMetaUI {
         /// CSP domain allowlists for an MCP Apps UI resource, including connect, resource, frame, and base URI domains.
@@ -5112,17 +4772,13 @@ wire_struct! {
         /// Whether the host should render a border around the MCP Apps UI resource.
         "prefersBorder" if is_none => pub prefers_border: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Resource-level UI metadata (CSP, permissions, visual preferences)
     pub struct ToolExecutionCompleteUIResourceMeta {
         /// MCP Apps UI resource metadata for a completed tool result, including CSP, permissions, domain, and border preference.
         "ui" if is_none => pub ui: Option<ToolExecutionCompleteUIResourceMetaUI>,
     }
-}
 
-wire_struct! {
     /// MCP Apps UI resource content for rendering in a sandboxed iframe
     pub struct ToolExecutionCompleteUIResource {
         /// Resource-level UI metadata (CSP, permissions, visual preferences)
@@ -5201,18 +4857,14 @@ wire_struct! {
         /// Sandboxed processes started in record-and-allow mode, which keeps the network policy but does not enforce the filesystem policy.
         "permissiveCount" if is_none => pub permissive_count: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Experimental shell completion facts retained independently of the full tool result.
     #[doc = experimental_type_docs!()]
     pub struct ToolExecutionCompleteShellExecution {
         /// Process exit code reported by the shell driver.
         "exitCode" => pub exit_code: i64,
     }
-}
 
-wire_struct! {
     /// MCP Apps tool `_meta.ui` resource URI and visibility captured on `tool.execution_complete`.
     pub struct ToolExecutionCompleteToolDescriptionMetaUI {
         /// URI of the UI resource
@@ -5220,17 +4872,13 @@ wire_struct! {
         /// Who can access this tool
         "visibility" if is_none => pub visibility: Option<Vec<ToolExecutionCompleteToolDescriptionMetaUIVisibility>>,
     }
-}
 
-wire_struct! {
     /// MCP Apps metadata for UI resource association
     pub struct ToolExecutionCompleteToolDescriptionMeta {
         /// MCP Apps tool `_meta.ui` resource URI and visibility captured on `tool.execution_complete`.
         "ui" if is_none => pub ui: Option<ToolExecutionCompleteToolDescriptionMetaUI>,
     }
-}
 
-wire_struct! {
     /// Tool definition metadata, present for MCP tools with MCP Apps support
     pub struct ToolExecutionCompleteToolDescription {
         /// MCP Apps metadata for UI resource association
@@ -5240,9 +4888,7 @@ wire_struct! {
         /// Tool name
         "name" => pub name: String,
     }
-}
 
-wire_struct! {
     /// Provider-reported image and text token counts, which are subsets of the corresponding total rather than additional tokens.
     pub struct ToolExecutionUsageTokenDetails {
         /// Image tokens included in the corresponding input or output total.
@@ -5250,9 +4896,7 @@ wire_struct! {
         /// Text tokens included in the corresponding input or output total.
         "textTokens" => pub text_tokens: i64,
     }
-}
 
-wire_struct! {
     /// Authoritative usage reported by a separately metered runtime-owned tool operation. May be present on a failed tool when the service reported usage before local result processing failed. Missing token counts or billing mean unavailable, not zero.
     #[doc = experimental_type_docs!()]
     pub struct ToolExecutionUsage {
@@ -5357,9 +5001,7 @@ wire_struct! {
         /// Names of tool definitions activated by this search invocation.
         "toolNames" => pub tool_names: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Session event "skill.invoked". Skill invocation details including content, allowed tools, and plugin metadata
     pub struct SkillInvokedData {
         /// Tool names that should be auto-approved when this skill is active
@@ -5393,9 +5035,7 @@ wire_struct! {
         /// What triggered the skill invocation: `user-invoked` (explicit user action, such as via a slash command or UI affordance), `agent-invoked` (agent requested the skill), or `context-load` (loaded as part of another context, such as preloading skills configured on a custom agent or subagent)
         "trigger" if is_none => pub trigger: Option<SkillInvokedTrigger>,
     }
-}
 
-wire_struct! {
     /// Session event "skill.invoked_ref". Internal durable skill invocation receipt whose content resolves from an earlier inline skill event in the same session.
     pub struct SkillInvokedRefData {
         /// Tool names that should be auto-approved when this skill is active
@@ -5431,9 +5071,7 @@ wire_struct! {
         /// What triggered the skill invocation
         "trigger" if is_none => pub trigger: Option<SkillInvokedTrigger>,
     }
-}
 
-wire_struct! {
     /// Session event "skill.context_delivered". Exact skill context delivered to the model during a tool phase. This is not a user submission or another skill invocation.
     pub struct SkillContextDeliveredData {
         /// Exact model-facing skill wrapper, including its invocation-time file context
@@ -5443,9 +5081,7 @@ wire_struct! {
         /// Unmodified injection provenance, in the form skill-`<invocation-name>`
         "source" => pub source: String,
     }
-}
 
-wire_struct! {
     /// Session event "skill.context_delivered_ref". Internal durable receipt that reconstructs exact model-visible skill context from earlier session content.
     pub struct SkillContextDeliveredRefData {
         /// Content identifier of an earlier inline skill event in this session, in the prefixed form `sha256:<lowercase hex digest>` over the UTF-8 bytes of that event's `content`
@@ -5459,9 +5095,7 @@ wire_struct! {
         /// Exact text following the referenced content in the delivered wrapper
         "suffix" if is_none => pub suffix: Option<String>,
     }
-}
 
-wire_struct! {
     /// Effective sandbox filesystem rules, in policy order. Only populated when content capture is enabled, since these are real host paths.
     pub struct SandboxFilesystemPolicyDetails {
         /// Paths the sandboxed process may not access at all
@@ -5471,9 +5105,7 @@ wire_struct! {
         /// Paths the sandboxed process may read and write
         "readwritePaths" => pub readwrite_paths: Vec<String>,
     }
-}
 
-wire_struct! {
     pub struct SandboxDecisionDataPolicyResolved {
         /// Whether the current working directory was granted automatically
         "addCurrentWorkingDirectory" => pub add_current_working_directory: bool,
@@ -5522,9 +5154,7 @@ wire_struct! {
         /// Internal tool-call ID, used only to correlate the decision with its owning span. Omitted when the decision is not attributable to a tool call.
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     pub struct SandboxDecisionDataSpawnCompleted {
         /// Process-containment implementation backing the sandbox
         "backend" => pub backend: SandboxBackend,
@@ -5545,9 +5175,7 @@ wire_struct! {
         /// Internal tool-call ID, used only to correlate the decision with its owning span. Omitted when the decision is not attributable to a tool call.
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     pub struct SandboxDecisionDataEnforcementState {
         /// Runtime observation backing the state. Omitted for `inactive`, which has nothing to attest.
         "attestation" if is_none => pub attestation: Option<SandboxAttestation>,
@@ -5568,9 +5196,7 @@ wire_struct! {
         /// Internal tool-call ID, used only to correlate the decision with its owning span. Omitted when the decision is not attributable to a tool call.
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// An enforcement check refused a specific access. Emitted per refusal with no deduplication, including when policy permits the caller to bypass the denial. Carries no backend: the built-in checks that produce this run in-process against the effective policy.
     pub struct SandboxDecisionDataAccessDenied {
         /// Runtime observation backing the denial.
@@ -5598,9 +5224,7 @@ wire_struct! {
         /// Tool call the denial belongs to, for span correlation only. Never exported as a telemetry attribute or metric dimension.
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Permissive learning mode (record and allow) recorded an access that the enforced policy would have refused, and allowed it. Emitted once per distinct recorded access of a record-and-allow run, bounded per command. The only per-access record of such a run: nothing was refused, so no `access_denied` is raised for it.
     pub struct SandboxDecisionDataAccessRecorded {
         /// Command that made the access. Populated only when content capture is enabled.
@@ -5624,9 +5248,7 @@ wire_struct! {
         /// Tool call the access belongs to, for span correlation only. Never exported as a telemetry attribute or metric dimension.
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// A request to run outside the process sandbox was resolved. This is what makes an `inactive` `enforcement_state` readable: without it, a command that ran unsandboxed because a person approved a bypass looks identical to one that ran unsandboxed because the session never had a sandbox. Reported only when a sandbox was in force, since bypassing a disabled sandbox bypasses nothing. Carries neither backend nor attestation: the verdict comes from the runtime's own permission flow or the local escalation prompt, not from a containment backend and not from the built-in policy check, so `source` is what records where it came from.
     pub struct SandboxDecisionDataBypassDecided {
         /// Command the verdict governs. Populated only when content capture is enabled.
@@ -5654,9 +5276,7 @@ wire_struct! {
         /// Tool call the decision belongs to, for span correlation only. Never exported as a telemetry attribute or metric dimension.
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// A permissive retry was resolved. Distinct from `bypass_decided` because this rung never requests a run outside the process sandbox: it relaxes the process container for one run while the sandbox, and with it the network policy, stays attached. Reported for both outcomes, so an escalation the user declined still leaves evidence that the runtime asked and that the sandboxed denial stood.
     pub struct SandboxDecisionDataPermissiveRetryDecided {
         /// Command the verdict governs. Populated only when content capture is enabled.
@@ -5684,9 +5304,7 @@ wire_struct! {
         /// Tool call the decision belongs to, for span correlation only. Never exported as a telemetry attribute or metric dimension.
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// An approved permissive retry finished. `succeeded` means the retry exited successfully without another correlated sandbox denial; `failed` means it failed or remained blocked and may therefore be followed by a full bypass.
     pub struct SandboxDecisionDataPermissiveRetryCompleted {
         /// Command the retry executed. Populated only when content capture is enabled.
@@ -5712,9 +5330,7 @@ wire_struct! {
         /// Tool call the completion belongs to, for span correlation only. Never exported as a telemetry attribute or metric dimension.
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session event "subagent.started". Sub-agent startup details including parent tool call and agent information
     pub struct SubagentStartedData {
         /// Description of what the sub-agent does
@@ -5744,9 +5360,7 @@ wire_struct! {
         /// Root id of the workflow run that spawned this sub-agent, when it was spawned by one.
         "workflowRunId" if is_none => pub workflow_run_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session event "subagent.configured". Resolved runtime configuration for a configured sub-agent
     pub struct SubagentConfiguredData {
         /// Resolved context tier, when configured for the model
@@ -5758,9 +5372,7 @@ wire_struct! {
         /// Resolved reasoning effort, when configured for the model
         "reasoningEffort" if is_none => pub reasoning_effort: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session event "subagent.completed". Sub-agent completion details for successful execution
     pub struct SubagentCompletedData {
         /// Human-readable display name of the sub-agent
@@ -5796,9 +5408,7 @@ wire_struct! {
         /// Total number of tool calls made by the sub-agent
         "totalToolCalls" if is_none => pub total_tool_calls: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Session event "subagent.failed". Sub-agent failure details including error message and agent information
     pub struct SubagentFailedData {
         /// Human-readable display name of the sub-agent
@@ -5834,9 +5444,7 @@ wire_struct! {
         /// Total number of tool calls made before the sub-agent failed
         "totalToolCalls" if is_none => pub total_tool_calls: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Session event "subagent.selected". Custom agent selection details including name and available tools
     pub struct SubagentSelectedData {
         /// Human-readable display name of the selected custom agent
@@ -5865,9 +5473,7 @@ wire_struct! {
         /// Tool call ID of the parent tool invocation when this event originates from a sub-agent
         "parentToolCallId" if is_none => pub parent_tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Error details when the hook failed
     pub struct HookEndError {
         /// Human-readable error message
@@ -5877,9 +5483,7 @@ wire_struct! {
         /// Error stack trace, when available
         "stack" if is_none => pub stack: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session event "hook.end". Hook invocation completion details including output, success status, and error information
     pub struct HookEndData {
         /// Error details when the hook failed
@@ -5895,9 +5499,7 @@ wire_struct! {
         /// Whether the hook completed successfully
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Session event "hook.progress". Ephemeral progress update from a running hook process
     pub struct HookProgressData {
         /// Human-readable progress message from the hook process
@@ -5905,9 +5507,7 @@ wire_struct! {
         /// When true, this status message replaces the previous temporary one instead of accumulating
         "temporary" if is_none => pub temporary: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Session event "session.binary_asset". Canonical bytes for a content-addressed binary asset shared by reference across events
     pub struct SessionBinaryAssetData {
         /// Content-addressed id for this binary asset (e.g. "sha256:...").
@@ -5925,9 +5525,7 @@ wire_struct! {
         /// Binary asset type discriminator. Use "image" for images and "resource" otherwise.
         "type" => pub r#type: BinaryAssetType,
     }
-}
 
-wire_struct! {
     /// One persisted structured system-message block and its cache intent
     pub struct SystemMessageContentBlock {
         /// Explicit prompt-cache intent. True places a breakpoint after this block, false suppresses one, and absence preserves the provider's legacy default.
@@ -5937,9 +5535,7 @@ wire_struct! {
         /// Diagnostic classification indicating whether the block is stable across equivalent sessions.
         "isStatic" if is_none => pub is_static: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Metadata about the prompt template and its construction
     pub struct SystemMessageMetadata {
         /// Version identifier of the prompt template or structured prompt layout used
@@ -5947,9 +5543,7 @@ wire_struct! {
         /// Template variables used when constructing the prompt
         "variables" if is_none => pub variables: Option<HashMap<String, serde_json::Value>>,
     }
-}
 
-wire_struct! {
     /// Session event "system.message". System/developer instruction content with role and optional template metadata
     pub struct SystemMessageData {
         /// The system or developer prompt text sent as model input
@@ -5965,9 +5559,7 @@ wire_struct! {
         /// Message role: "system" for system prompts, "developer" for developer-injected instructions
         "role" => pub role: SystemMessageRole,
     }
-}
 
-wire_struct! {
     /// Session event "instruction.update". An authoritative developer-instruction update. Event order defines instruction order. Persistent updates are durable and restore across replay, resume, rewind, fork, and compaction; turn-scoped updates must be emitted with ephemeral=true and are never restored.
     pub struct InstructionUpdateData {
         /// Authority responsible for the update.
@@ -5986,9 +5578,7 @@ wire_struct! {
         #[doc(hidden)]
         "postInitial" if is_none => pub(crate) post_initial: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Session event "system.notification". System-generated notification for runtime events like background task completion
     pub struct SystemNotificationData {
         /// IDs of accepted assistant messages whose output this notification consumed, referring to assistant.message.data.messageId across the agent tree. Captured from the delivered snapshot, not the sender's later state. An empty list means no model-produced dependency; absence means provenance is unavailable.
@@ -6002,9 +5592,7 @@ wire_struct! {
         /// Provider output format anchored before this model-facing message for cache-stable replay
         "responsesTextFormat" if is_none => pub responses_text_format: Option<ResponsesTextFormat>,
     }
-}
 
-wire_struct! {
     /// Runtime-computed approval policy for a permission request, stating which non-human approval paths policy permits. When both fields are false, a human decision is required.
     pub struct PermissionApprovalPolicy {
         /// Whether the host may approve this request by accepting the Assisted Permissions recommendation (one-shot, attributed to `assisted_approval`) without asking a human. True only when Assisted Permissions recommended `approve` and policy permits Assisted settlement.
@@ -6012,18 +5600,14 @@ wire_struct! {
         /// Whether the host may approve this request using its own non-human host policy without asking a human. False when enterprise managed policy or sandbox-bypass escalation forbids host auto-approval.
         "hostAutoApprovalAllowed" => pub host_auto_approval_allowed: bool,
     }
-}
 
-wire_struct! {
     /// No trusted Assisted Permissions assessment is available, including for historical events.
     #[doc = experimental_type_docs!()]
     pub struct AssistedApprovalAssessmentUnavailable {
         /// Assisted Permissions assessment outcome discriminator.
         "status" => pub status: AssistedApprovalAssessmentUnavailableStatus,
     }
-}
 
-wire_struct! {
     /// The request did not reach the Assisted Permissions judge.
     #[doc = experimental_type_docs!()]
     pub struct AssistedApprovalAssessmentNotRun {
@@ -6032,9 +5616,7 @@ wire_struct! {
         /// Assisted Permissions assessment outcome discriminator.
         "status" => pub status: AssistedApprovalAssessmentNotRunStatus,
     }
-}
 
-wire_struct! {
     /// A deterministic runtime or policy gate prevented automatic approval without consulting the judge.
     #[doc = experimental_type_docs!()]
     pub struct AssistedApprovalAssessmentExcluded {
@@ -6043,9 +5625,7 @@ wire_struct! {
         /// Assisted Permissions assessment outcome discriminator.
         "status" => pub status: AssistedApprovalAssessmentExcludedStatus,
     }
-}
 
-wire_struct! {
     /// The Assisted Permissions judge returned a usable verdict.
     #[doc = experimental_type_docs!()]
     pub struct AssistedApprovalAssessmentCompleted {
@@ -6056,9 +5636,7 @@ wire_struct! {
         /// Assisted Permissions assessment outcome discriminator.
         "status" => pub status: AssistedApprovalAssessmentCompletedStatus,
     }
-}
 
-wire_struct! {
     /// The judge path produced no usable verdict.
     #[doc = experimental_type_docs!()]
     pub struct AssistedApprovalAssessmentFailed {
@@ -6069,9 +5647,7 @@ wire_struct! {
         /// Assisted Permissions assessment outcome discriminator.
         "status" => pub status: AssistedApprovalAssessmentFailedStatus,
     }
-}
 
-wire_struct! {
     /// A parsed command identifier in a shell permission request, including whether it is read-only.
     pub struct PermissionRequestShellCommand {
         /// Command identifier (e.g., executable name)
@@ -6079,9 +5655,7 @@ wire_struct! {
         /// Whether this command is read-only (no side effects)
         "readOnly" => pub read_only: bool,
     }
-}
 
-wire_struct! {
     /// A parsed shell command segment used for argument-aware managed policy matching.
     pub struct PermissionRequestShellCommandSegment {
         /// Full text of this command segment, including arguments
@@ -6089,17 +5663,13 @@ wire_struct! {
         /// Command identifier (e.g., executable name)
         "identifier" => pub identifier: String,
     }
-}
 
-wire_struct! {
     /// A URL that may be accessed by a command in a shell permission request.
     pub struct PermissionRequestShellPossibleUrl {
         /// URL that may be accessed by the command
         "url" => pub url: String,
     }
-}
 
-wire_struct! {
     /// A sandbox filesystem policy edit that would let a blocked operation run inside the sandbox instead of outside it. Offered only on a sandbox escalation request whose denial adding this path lifts, and only when managed policy permits the grant. A host accepts it with session.sandbox.grantPathForRequest, which adds the path to the session's sandbox policy and re-runs the operation sandboxed. A host that persists sandbox settings must save the optional policy spelling when present; otherwise it must escape every literal `$` in the concrete path as `$$` before saving that path.
     #[doc = experimental_type_docs!()]
     pub struct PermissionSandboxPathGrant {
@@ -6184,9 +5754,7 @@ wire_struct! {
         /// Absolute path in the session filesystem namespace.
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// Complete text snapshots for one proposed file change. At least one side is present. Different before and after paths describe a move.
     pub struct PermissionWriteFileEdit {
         /// Complete file content the operation plans to write. Absent only when the file is being deleted.
@@ -6194,9 +5762,7 @@ wire_struct! {
         /// File content read while planning the operation. Absent only when the file is being created.
         "before" if is_none => pub before: Option<PermissionWriteFileContent>,
     }
-}
 
-wire_struct! {
     /// File write permission request
     pub struct PermissionRequestWrite {
         /// Whether the UI can offer session-wide approval for file write operations
@@ -6228,9 +5794,7 @@ wire_struct! {
         /// Tool call ID that triggered this permission request
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// File or directory read permission request
     pub struct PermissionRequestRead {
         /// Human-readable description of why the file is being read
@@ -6254,9 +5818,7 @@ wire_struct! {
         /// Tool call ID that triggered this permission request
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// MCP tool invocation permission request
     pub struct PermissionRequestMcp {
         /// Arguments to pass to the MCP tool
@@ -6281,9 +5843,7 @@ wire_struct! {
         /// Human-readable title of the MCP tool
         "toolTitle" => pub tool_title: String,
     }
-}
 
-wire_struct! {
     /// URL access permission request
     pub struct PermissionRequestUrl {
         /// Human-readable description of why the URL is being accessed
@@ -6303,9 +5863,7 @@ wire_struct! {
         /// URL to be fetched
         "url" => pub url: String,
     }
-}
 
-wire_struct! {
     /// Bounded runtime attribution, independent of free-text rationale. Telemetry revalidates this vocabulary before standard collection.
     pub struct PermissionApprovalEvaluation {
         /// Stage that produced this attribution.
@@ -6317,9 +5875,7 @@ wire_struct! {
         /// Machine-readable runtime gate reason, never a command, path or human rationale.
         "reasonCode" => pub reason_code: PermissionApprovalEvaluationReasonCode,
     }
-}
 
-wire_struct! {
     /// Assisted-approval judge information attached to a permission request. Present only in assisted mode; its absence means the judge did not evaluate the request. The `recommendation` conveys the judge's disposition for this request.
     #[doc = experimental_type_docs!()]
     pub struct PermissionAssistedApproval {
@@ -6342,9 +5898,7 @@ wire_struct! {
         #[doc = experimental_type_docs!()]
         "userFeedbackUpload" if is_none => pub user_feedback_upload: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Memory operation permission request
     pub struct PermissionRequestMemory {
         /// Whether this is a store or vote memory operation
@@ -6373,9 +5927,7 @@ wire_struct! {
         /// Tool call ID that triggered this permission request
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Custom tool invocation permission request
     pub struct PermissionRequestCustomTool {
         /// Arguments to pass to the custom tool
@@ -6393,9 +5945,7 @@ wire_struct! {
         /// Name of the custom tool
         "toolName" => pub tool_name: String,
     }
-}
 
-wire_struct! {
     /// Hook confirmation permission request
     pub struct PermissionRequestHook {
         /// Optional message from the hook explaining why confirmation is needed
@@ -6411,9 +5961,7 @@ wire_struct! {
         /// Name of the tool the hook is gating
         "toolName" => pub tool_name: String,
     }
-}
 
-wire_struct! {
     /// Extension management permission request
     pub struct PermissionRequestExtensionManagement {
         /// Name of the extension being managed
@@ -6427,9 +5975,7 @@ wire_struct! {
         /// Tool call ID that triggered this permission request
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// A declared phase shown in a workflow permission prompt.
     pub struct WorkflowPermissionPhase {
         /// Optional phase detail
@@ -6437,9 +5983,7 @@ wire_struct! {
         /// Phase title
         "title" => pub title: String,
     }
-}
 
-wire_struct! {
     /// Workflow run or authoring permission request
     pub struct PermissionRequestWorkflow {
         /// Canonical key used for scoped workflow approvals
@@ -6479,9 +6023,7 @@ wire_struct! {
         /// Tool call ID that triggered this permission request
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Request approval before starting an extension process.
     pub struct PermissionRequestExtensionLaunch {
         /// Contribution descriptions retained from historical capability-consent records, or permission-control capabilities ("handle permission requests", "observe permission requests") requiring fresh one-time confirmation during session join. Hosts should not offer persistent approval for permission-control prompts; the runtime treats session, location, or permanent approvals of them as approve-once.
@@ -6495,9 +6037,7 @@ wire_struct! {
         /// Tool call that initiated the launch, when applicable.
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Extension sensitive environment variable access request
     pub struct PermissionRequestExtensionEnvAccess {
         /// Names of the sensitive environment variables the extension is requesting. Values never appear here.
@@ -6511,9 +6051,7 @@ wire_struct! {
         /// Tool call ID that triggered this permission request
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Shell command permission prompt
     pub struct PermissionPromptRequestCommands {
         /// Assisted-approval judge information for this request; present only in assisted mode.
@@ -6547,9 +6085,7 @@ wire_struct! {
         /// Optional warning message about risks of running this command
         "warning" if is_none => pub warning: Option<String>,
     }
-}
 
-wire_struct! {
     /// File write permission prompt
     pub struct PermissionPromptRequestWrite {
         /// Assisted-approval judge information for this request; present only in assisted mode.
@@ -6577,9 +6113,7 @@ wire_struct! {
         /// Tool call ID that triggered this permission request
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// File read permission prompt
     pub struct PermissionPromptRequestRead {
         /// Assisted-approval judge information for this request; present only in assisted mode.
@@ -6599,9 +6133,7 @@ wire_struct! {
         /// Tool call ID that triggered this permission request
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// MCP tool invocation permission prompt
     pub struct PermissionPromptRequestMcp {
         /// Arguments to pass to the MCP tool
@@ -6627,9 +6159,7 @@ wire_struct! {
         /// Human-readable title of the MCP tool
         "toolTitle" => pub tool_title: String,
     }
-}
 
-wire_struct! {
     /// URL access permission prompt
     pub struct PermissionPromptRequestUrl {
         /// Assisted-approval judge information for this request; present only in assisted mode.
@@ -6654,9 +6184,7 @@ wire_struct! {
         /// URL to be fetched
         "url" => pub url: String,
     }
-}
 
-wire_struct! {
     /// Memory operation permission prompt
     pub struct PermissionPromptRequestMemory {
         /// Whether this is a store or vote memory operation
@@ -6679,9 +6207,7 @@ wire_struct! {
         /// Tool call ID that triggered this permission request
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Custom tool invocation permission prompt
     pub struct PermissionPromptRequestCustomTool {
         /// Arguments to pass to the custom tool
@@ -6698,9 +6224,7 @@ wire_struct! {
         /// Name of the custom tool
         "toolName" => pub tool_name: String,
     }
-}
 
-wire_struct! {
     /// Path access permission prompt
     pub struct PermissionPromptRequestPath {
         /// Underlying permission kind that needs path approval
@@ -6722,9 +6246,7 @@ wire_struct! {
         /// Tool call ID that triggered this permission request
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Hook confirmation permission prompt
     pub struct PermissionPromptRequestHook {
         /// Assisted-approval judge information for this request; present only in assisted mode.
@@ -6741,9 +6263,7 @@ wire_struct! {
         /// Name of the tool the hook is gating
         "toolName" => pub tool_name: String,
     }
-}
 
-wire_struct! {
     /// Extension management permission prompt
     pub struct PermissionPromptRequestExtensionManagement {
         /// Assisted-approval judge information for this request; present only in assisted mode.
@@ -6758,9 +6278,7 @@ wire_struct! {
         /// Tool call ID that triggered this permission request
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Workflow run or authoring permission prompt
     pub struct PermissionPromptRequestWorkflow {
         /// Canonical key used for scoped workflow approvals
@@ -6803,9 +6321,7 @@ wire_struct! {
         /// Tool call ID that triggered this permission request
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Approval to run extension code and access the session before its process starts.
     pub struct PermissionPromptRequestExtensionLaunch {
         /// Assisted-approval information retained for this request, when present.
@@ -6823,9 +6339,7 @@ wire_struct! {
         /// Tool call that initiated the launch, when applicable.
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Extension sensitive environment variable access prompt
     pub struct PermissionPromptRequestExtensionEnvAccess {
         /// Assisted-approval judge information for this request; present only in assisted mode.
@@ -6899,9 +6413,7 @@ wire_struct! {
         /// Whether a managed approval policy already handled this request
         "managedApprovalHandled" if is_none => pub managed_approval_handled: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Permission response variant that approves a request and records file-tool read authority for specific directories in this logical session.
     pub struct PermissionApprovedReadOnlyForSession {
         /// Canonical directories covered by the session read-only grant
@@ -6909,9 +6421,7 @@ wire_struct! {
         /// Approved with read-only directory authority for this session
         "kind" => pub kind: PermissionApprovedReadOnlyForSessionKind,
     }
-}
 
-wire_struct! {
     /// Session-scoped tool-approval rule for specific shell command identifiers.
     pub struct UserToolSessionApprovalCommands {
         /// Command identifiers approved by the user
@@ -6919,25 +6429,19 @@ wire_struct! {
         /// Command approval kind
         "kind" => pub kind: UserToolSessionApprovalCommandsKind,
     }
-}
 
-wire_struct! {
     /// Session-scoped tool-approval rule for read-only filesystem operations.
     pub struct UserToolSessionApprovalRead {
         /// Read approval kind
         "kind" => pub kind: UserToolSessionApprovalReadKind,
     }
-}
 
-wire_struct! {
     /// Session-scoped tool-approval rule for filesystem write operations.
     pub struct UserToolSessionApprovalWrite {
         /// Write approval kind
         "kind" => pub kind: UserToolSessionApprovalWriteKind,
     }
-}
 
-wire_struct! {
     /// Session-scoped tool-approval rule for an MCP server tool, or all tools on the server when `toolName` is null.
     pub struct UserToolSessionApprovalMcp {
         /// MCP tool approval kind
@@ -6947,17 +6451,13 @@ wire_struct! {
         /// Optional MCP tool name, or null for all tools on the server
         "toolName" => pub tool_name: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session-scoped tool-approval rule for writes to long-term memory.
     pub struct UserToolSessionApprovalMemory {
         /// Memory approval kind
         "kind" => pub kind: UserToolSessionApprovalMemoryKind,
     }
-}
 
-wire_struct! {
     /// Session-scoped tool-approval rule for a custom tool, keyed by tool name.
     pub struct UserToolSessionApprovalCustomTool {
         /// Custom tool approval kind
@@ -6965,9 +6465,7 @@ wire_struct! {
         /// Custom tool name
         "toolName" => pub tool_name: String,
     }
-}
 
-wire_struct! {
     /// Session-scoped tool-approval rule for extension-management operations, optionally narrowed by operation.
     pub struct UserToolSessionApprovalExtensionManagement {
         /// Extension management approval kind
@@ -6975,9 +6473,7 @@ wire_struct! {
         /// Optional operation identifier
         "operation" if is_none => pub operation: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session-scoped workflow approval, optionally narrowed by approval key.
     pub struct UserToolSessionApprovalWorkflow {
         /// Optional workflow operation name or canonical approval key
@@ -6985,9 +6481,7 @@ wire_struct! {
         /// Workflow approval kind
         "kind" => pub kind: UserToolSessionApprovalWorkflowKind,
     }
-}
 
-wire_struct! {
     /// Reusable launch approval for one source-qualified extension identity.
     pub struct UserToolSessionApprovalExtensionLaunch {
         /// Source-qualified identity of the approved extension.
@@ -6995,9 +6489,7 @@ wire_struct! {
         /// Extension launch approval kind
         "kind" => pub kind: UserToolSessionApprovalExtensionLaunchKind,
     }
-}
 
-wire_struct! {
     /// Session-scoped tool-approval rule for an extension's access to sensitive environment variables, keyed by extension name and the exact set of variable names.
     pub struct UserToolSessionApprovalExtensionEnvAccess {
         /// Names of the sensitive environment variables this approval covers. Values are never persisted.
@@ -7045,9 +6537,7 @@ wire_struct! {
         /// Optional explanation of why the request was cancelled
         "reason" if is_none => pub reason: Option<String>,
     }
-}
 
-wire_struct! {
     /// A permission approval or denial rule matched against a tool request, identified by a rule kind with an optional argument value.
     pub struct PermissionRule {
         /// Argument value matched against the request, or null when the rule kind has no argument (e.g. 'read', 'write', 'memory').
@@ -7055,9 +6545,7 @@ wire_struct! {
         /// The rule kind, such as Shell or GitHubMCP
         "kind" => pub kind: String,
     }
-}
 
-wire_struct! {
     /// Permission response variant denied because matching approval rules explicitly blocked the request.
     pub struct PermissionDeniedByRules {
         /// Denied because approval rules explicitly blocked it
@@ -7065,17 +6553,13 @@ wire_struct! {
         /// Rules that denied the request
         "rules" => pub rules: Vec<PermissionRule>,
     }
-}
 
-wire_struct! {
     /// Permission response variant denied because no approval rule matched and user confirmation was unavailable.
     pub struct PermissionDeniedNoApprovalRuleAndCouldNotRequestFromUser {
         /// Denied because no approval rule matched and user confirmation was unavailable
         "kind" => pub kind: PermissionDeniedNoApprovalRuleAndCouldNotRequestFromUserKind,
     }
-}
 
-wire_struct! {
     /// Permission response variant for a rejection given in answer to a permission prompt, with optional feedback and force-reject flag. A person or an automated responder, such as the Assisted Permissions judge or a host policy, may have given it; the completion's `decisionSource` says which.
     pub struct PermissionDeniedInteractivelyByUser {
         /// Optional feedback explaining the denial, from whoever gave it
@@ -7085,9 +6569,7 @@ wire_struct! {
         /// Rejected in answer to a permission prompt. Despite the name, this does not mean a person decided; read the completion's `decisionSource`
         "kind" => pub kind: PermissionDeniedInteractivelyByUserKind,
     }
-}
 
-wire_struct! {
     /// Permission response variant denying a path under content exclusion policy, with the path and message.
     pub struct PermissionDeniedByContentExclusionPolicy {
         /// Denied by the organization's content exclusion policy
@@ -7097,9 +6579,7 @@ wire_struct! {
         /// File path that triggered the exclusion
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// Permission response variant denied by a permission-request hook, with optional message and interrupt flag.
     pub struct PermissionDeniedByPermissionRequestHook {
         /// Whether to interrupt the current agent turn
@@ -7151,9 +6631,7 @@ wire_struct! {
         #[doc = experimental_type_docs!()]
         "toolCallId" => pub tool_call_id: String,
     }
-}
 
-wire_struct! {
     /// Session event "permission.messageAuthorization". Historical decode-only claim from the retired Assisted Permissions authorization extractor. Current runtimes preserve the payload but do not establish authority from it.
     #[doc = experimental_type_docs!()]
     pub struct PermissionMessageAuthorizationData {
@@ -7185,9 +6663,7 @@ wire_struct! {
         #[doc = experimental_type_docs!()]
         "world" if is_none => pub world: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Session event "permission.messageAuthorizationRead". Historical decode-only extractor progress marker. Current runtimes do not run or resume extraction from it.
     #[doc = experimental_type_docs!()]
     pub struct PermissionMessageAuthorizationReadData {
@@ -7198,9 +6674,7 @@ wire_struct! {
         #[doc = experimental_type_docs!()]
         "turnIndex" => pub turn_index: i64,
     }
-}
 
-wire_struct! {
     /// Session event "permission.messageAuthorizationDegraded". Historical decode-only degradation marker from the retired extractor. Current runtimes ignore it for permission decisions.
     #[doc = experimental_type_docs!()]
     pub struct PermissionMessageAuthorizationDegradedData {
@@ -7208,9 +6682,7 @@ wire_struct! {
         #[doc = experimental_type_docs!()]
         "turnIndex" => pub turn_index: i64,
     }
-}
 
-wire_struct! {
     /// Session event "permission.assentDetected". Historical decode-only contextual-assent marker. Current runtimes do not project it into the conversation or permission flow.
     #[doc = experimental_type_docs!()]
     pub struct PermissionAssentDetectedData {
@@ -7221,9 +6693,7 @@ wire_struct! {
         #[doc = experimental_type_docs!()]
         "turnIndex" => pub turn_index: i64,
     }
-}
 
-wire_struct! {
     /// Session event "permission.contextualAuthorization". Historical decode-only contextual authorization claim. Current runtimes preserve the payload but do not establish authority from it.
     #[doc = experimental_type_docs!()]
     pub struct PermissionContextualAuthorizationData {
@@ -7246,9 +6716,7 @@ wire_struct! {
         #[doc = experimental_type_docs!()]
         "turnIndex" => pub turn_index: i64,
     }
-}
 
-wire_struct! {
     /// Runtime-advertised image support for a legacy ask_user request. Absent when the request cannot accept images.
     pub struct UserInputImageAttachmentConstraints {
         /// MIME types accepted by this request. Images must have readable nonzero
@@ -7259,9 +6727,7 @@ wire_struct! {
         /// Maximum number of images accepted in one answer.
         "maxCount" => pub max_count: i64,
     }
-}
 
-wire_struct! {
     /// Session event "user_input.requested". User input request notification with question and optional predefined choices
     pub struct UserInputRequestedData {
         /// Whether the user can provide a free-form text response in addition to predefined choices
@@ -7277,9 +6743,7 @@ wire_struct! {
         /// The LLM-assigned tool call ID that triggered this request; used by remote UIs to correlate responses
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// An inline image supplied in an answer to a legacy ask_user request that advertises image support.
     pub struct UserInputImageAttachment {
         /// Nonempty image bytes encoded as strict padded standard base64, without a data URL prefix or whitespace.
@@ -7293,9 +6757,7 @@ wire_struct! {
         /// Attachment type. Always image.
         "type" => pub r#type: UserInputImageAttachmentType,
     }
-}
 
-wire_struct! {
     /// Session event "user_input.completed". User input request completion with the user's response
     pub struct UserInputCompletedData {
         /// The user's answer to the input request
@@ -7309,9 +6771,7 @@ wire_struct! {
         /// Whether the answer was typed as free-form text rather than selected from choices
         "wasFreeform" if is_none => pub was_freeform: Option<bool>,
     }
-}
 
-wire_struct! {
     /// JSON Schema describing the form fields to present to the user (form mode only)
     pub struct ElicitationRequestedSchema {
         /// Form field definitions, keyed by field name
@@ -7366,9 +6826,7 @@ wire_struct! {
         /// Request ID of the resolved elicitation request; clients should dismiss any UI for this request
         "requestId" => pub request_id: RequestId,
     }
-}
 
-wire_struct! {
     /// Session event "sampling.requested". Sampling request from an MCP server; contains the server name and a requestId for correlation
     pub struct SamplingRequestedData {
         /// The JSON-RPC request ID from the MCP protocol
@@ -7380,17 +6838,13 @@ wire_struct! {
         /// Name of the MCP server that initiated the sampling request
         "serverName" => pub server_name: String,
     }
-}
 
-wire_struct! {
     /// Session event "sampling.completed". Sampling request completion notification signaling UI dismissal
     pub struct SamplingCompletedData {
         /// Request ID of the resolved sampling request; clients should dismiss any UI for this request
         "requestId" => pub request_id: RequestId,
     }
-}
 
-wire_struct! {
     /// Single HTTP header entry as a name/value pair.
     pub struct HeaderEntry {
         /// HTTP response header name as observed by the runtime.
@@ -7398,9 +6852,7 @@ wire_struct! {
         /// HTTP response header value as observed by the runtime.
         "value" => pub value: String,
     }
-}
 
-wire_struct! {
     /// Raw HTTP response details from the OAuth auth challenge, as observed by the runtime.
     pub struct McpOauthHttpResponse {
         /// Complete UTF-8 response body for host-specific challenge handling, including an empty string for an empty body. Omitted when the complete body is not valid UTF-8; body read failures fail the HTTP operation rather than exposing a partial response.
@@ -7410,9 +6862,7 @@ wire_struct! {
         /// HTTP status code returned with the auth challenge.
         "statusCode" => pub status_code: i32,
     }
-}
 
-wire_struct! {
     /// Static OAuth client configuration, if the server specifies one
     pub struct McpOauthRequiredStaticClientConfig {
         /// OAuth client ID for the server
@@ -7426,9 +6876,7 @@ wire_struct! {
         /// Configured OAuth scope string used when the server challenge omits scope or provides an empty scope
         "scope" if is_none => pub scope: Option<String>,
     }
-}
 
-wire_struct! {
     /// OAuth WWW-Authenticate parameters parsed from an MCP auth challenge
     pub struct McpOauthWWWAuthenticateParams {
         /// OAuth error from the WWW-Authenticate error parameter, if present
@@ -7438,9 +6886,7 @@ wire_struct! {
         /// Requested OAuth scopes from the WWW-Authenticate scope parameter, if present
         "scope" if is_none => pub scope: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session event "mcp.oauth_required". OAuth authentication request for an MCP server
     pub struct McpOauthRequiredData {
         /// Space-delimited OAuth scopes configured for the server, used when the server challenge omits scope
@@ -7464,9 +6910,7 @@ wire_struct! {
         /// OAuth WWW-Authenticate parameters parsed from the auth challenge, if available
         "wwwAuthenticateParams" if is_none => pub www_authenticate_params: Option<McpOauthWWWAuthenticateParams>,
     }
-}
 
-wire_struct! {
     /// Session event "mcp.oauth_completed". MCP OAuth request completion notification
     pub struct McpOauthCompletedData {
         /// How the pending OAuth request was completed. An accepted runtimeRefresh handoff completes once at its authorization terminal: token when recovery succeeded, cancelled when it was cancelled or failed; see mcp.oauth_recovery_completed for the exact outcome.
@@ -7474,9 +6918,7 @@ wire_struct! {
         /// Request ID of the resolved OAuth request
         "requestId" => pub request_id: RequestId,
     }
-}
 
-wire_struct! {
     /// Session event "mcp.oauth_recovery_completed". Terminal outcome of a runtime-owned MCP OAuth recovery accepted through a runtimeRefresh handoff
     pub struct McpOauthRecoveryCompletedData {
         /// Terminal outcome of the original authorization reservation, including reconnect
@@ -7486,9 +6928,7 @@ wire_struct! {
         /// Name of the MCP server whose authorization recovery completed
         "serverName" => pub server_name: String,
     }
-}
 
-wire_struct! {
     /// Session event "mcp.headers_refresh_required". Dynamic headers refresh request for a remote MCP server
     pub struct McpHeadersRefreshRequiredData {
         /// Why dynamic headers are being requested.
@@ -7500,9 +6940,7 @@ wire_struct! {
         /// URL of the remote MCP server requesting headers
         "serverUrl" => pub server_url: String,
     }
-}
 
-wire_struct! {
     /// Session event "mcp.headers_refresh_completed". MCP headers refresh request completion notification
     pub struct McpHeadersRefreshCompletedData {
         /// How the pending MCP headers refresh request resolved.
@@ -7510,9 +6948,7 @@ wire_struct! {
         /// Request ID of the resolved headers refresh request
         "requestId" => pub request_id: RequestId,
     }
-}
 
-wire_struct! {
     /// Session event "session.custom_notification". Opaque custom notification data. Consumers may branch on source and name, but payload semantics are source-defined.
     pub struct SessionCustomNotificationData {
         /// Source-defined custom notification name
@@ -7526,9 +6962,7 @@ wire_struct! {
         /// Optional source-defined payload schema version
         "version" if is_none => pub version: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Session event "ui.ephemeral_query". Ordered output and terminal state for a transient query that does not modify conversation history.
     #[doc = experimental_type_docs!()]
     pub struct UiEphemeralQueryData {
@@ -7543,9 +6977,7 @@ wire_struct! {
         /// Runtime-minted query identifier.
         "requestId" => pub request_id: RequestId,
     }
-}
 
-wire_struct! {
     /// Session event "external_tool.requested". External tool invocation request for client-side tool execution
     pub struct ExternalToolRequestedData {
         /// Arguments to pass to the external tool
@@ -7567,17 +6999,13 @@ wire_struct! {
         /// Active session working directory, when known.
         "workingDirectory" if is_none => pub working_directory: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session event "external_tool.completed". External tool completion notification signaling UI dismissal
     pub struct ExternalToolCompletedData {
         /// Request ID of the resolved external tool request; clients should dismiss any UI for this request
         "requestId" => pub request_id: RequestId,
     }
-}
 
-wire_struct! {
     /// Session event "command.queued". Queued slash command dispatch request for client execution
     pub struct CommandQueuedData {
         /// The slash command text to be executed (e.g., /help, /clear)
@@ -7587,9 +7015,7 @@ wire_struct! {
         /// Whether a schedule dispatched this command. Consumers must reject commands marked as not schedulable before executing a scheduled request. Absent for ordinary queued commands.
         "scheduled" if is_none => pub scheduled: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Session event "command.execute". Registered command dispatch request routed to the owning client
     pub struct CommandExecuteData {
         /// Raw argument string after the command name
@@ -7601,17 +7027,13 @@ wire_struct! {
         /// Unique identifier; used to respond via session.commands.handlePendingCommand()
         "requestId" => pub request_id: RequestId,
     }
-}
 
-wire_struct! {
     /// Session event "command.completed". Queued command completion notification signaling UI dismissal
     pub struct CommandCompletedData {
         /// Request ID of the resolved command request; clients should dismiss any UI for this request
         "requestId" => pub request_id: RequestId,
     }
-}
 
-wire_struct! {
     /// Session event "auto_mode_switch.requested". Auto mode switch request notification requiring user approval
     pub struct AutoModeSwitchRequestedData {
         /// The rate limit error code that triggered this request
@@ -7621,9 +7043,7 @@ wire_struct! {
         /// Seconds until the rate limit resets, when known. Lets clients render a humanized reset time alongside the prompt.
         "retryAfterSeconds" if is_none => pub retry_after_seconds: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Session event "auto_mode_switch.completed". Auto mode switch completion notification
     pub struct AutoModeSwitchCompletedData {
         /// Request ID of the resolved request; clients should dismiss any UI for this request
@@ -7631,9 +7051,7 @@ wire_struct! {
         /// The user's auto-mode-switch choice
         "response" => pub response: AutoModeSwitchResponse,
     }
-}
 
-wire_struct! {
     /// Session event "auto_mode_recovery_consent.requested". Recovery consent for a still-active request. Respond using session.ui.handlePendingAutoModeSwitch. The offer has no timer. Entering Autopilot before recovery admission withdraws it. Dismiss it on auto_mode_recovery_consent.completed or on session resume, rebuild, or disconnect; resume can invalidate it without a completed event.
     pub struct AutoModeRecoveryConsentRequestedData {
         /// Whether this offer permits remembering consent with yes_always. Currently true only for per-model rate limits.
@@ -7651,9 +7069,7 @@ wire_struct! {
         /// Rate-limit reset information when supplied by the provider. This is not a consent deadline.
         "retryAfterSeconds" if is_none => pub retry_after_seconds: Option<f64>,
     }
-}
 
-wire_struct! {
     /// Session event "auto_mode_recovery_consent.completed". Recovery consent offer closed; clients must dismiss its UI. Completion does not imply consent or recovery success. Events belong to the originating live session; resume can invalidate an offer without this event.
     pub struct AutoModeRecoveryConsentCompletedData {
         /// Settlement reason, distinguishing user acceptance/decline and saved-preference acceptance from cancellation, handler loss, supersession, and emergency disablement. mode_changed withdraws an unanswered offer when the session enters Autopilot before recovery admission.
@@ -7663,9 +7079,7 @@ wire_struct! {
         /// User response when one was supplied. Absent when the runtime settled the offer without a user answer.
         "response" if is_none => pub response: Option<AutoModeSwitchResponse>,
     }
-}
 
-wire_struct! {
     /// Session event "auto_mode_recovery.outcome". Authoritative final outcome of an active-request Auto recovery episode, not a retry-start notification or manual response regeneration. Normal response/error and session completion signals still settle the logical request.
     pub struct AutoModeRecoveryOutcomeData {
         /// Whether a recovered Auto inference was allowed to proceed, reported on the final outcome rather than as a live start notification. True does not imply success. False when consent or preparation ended without a retry.
@@ -7679,9 +7093,7 @@ wire_struct! {
         /// Final recovery disposition, such as succeeded, failed, declined, cancelled, superseded, or unavailable. mode_changed means entering Autopilot stopped recovery before admission, including after consent was accepted.
         "status" => pub status: String,
     }
-}
 
-wire_struct! {
     /// Session event "session_limits_exhausted.requested". Session limit exhaustion notification requiring user action.
     pub struct SessionLimitsExhaustedRequestedData {
         /// Configured max AI Credits for the current accounting window.
@@ -7691,9 +7103,7 @@ wire_struct! {
         /// AI Credits already consumed in the current accounting window.
         "usedAiCredits" => pub used_ai_credits: f64,
     }
-}
 
-wire_struct! {
     /// The user's selected action for an exhausted session limit.
     pub struct SessionLimitsExhaustedResponse {
         /// Action selected by the user.
@@ -7703,9 +7113,7 @@ wire_struct! {
         /// New absolute max AI Credits when action is 'set'.
         "maxAiCredits" if is_none => pub max_ai_credits: Option<f64>,
     }
-}
 
-wire_struct! {
     /// Session event "session_limits_exhausted.completed". Session limit exhaustion prompt completion notification.
     pub struct SessionLimitsExhaustedCompletedData {
         /// Request ID of the resolved request; clients should dismiss any UI for this request.
@@ -7713,9 +7121,7 @@ wire_struct! {
         /// The user's selected session-limit action.
         "response" => pub response: SessionLimitsExhaustedResponse,
     }
-}
 
-wire_struct! {
     /// Session event "session.auto_mode_resolved". Auto or Fusion Single resolution: the concrete model the session settled on, with an optional explanation. Published when routing selects a model that differs from the one last published in the current selection, or when a degraded Fusion fallback occurs (even if chosenModel matches the previously published model); selecting a model, switching Auto tiers, or returning to Auto starts a new selection. Does not change the user's selected model or tier. Lets SDK clients render the chosen model and its selection notice. The core selection fields (chosenModel/reasoningBucket/categoryScores) are stable; the routing-analytics fields (predictedLabel/confidence/candidateModels) mirror the upstream intent service and may evolve, hence the event's experimental stability.
     #[doc = experimental_type_docs!()]
     pub struct SessionAutoModeResolvedData {
@@ -7757,9 +7163,7 @@ wire_struct! {
         /// Whether a sticky model choice overrode the router result
         "stickyOverride" if is_none => pub sticky_override: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Session event "session.escalated". Durable record emitted when the user escalates a turn to a stronger model or Fusion plan (Escalate & Fix). Replayed on resume to preserve multi-turn stickiness until `session.escalation_reset` or a model switch.
     #[doc = experimental_type_docs!()]
     pub struct SessionEscalatedData {
@@ -7770,18 +7174,14 @@ wire_struct! {
         /// Validated model or Fusion workflow plan that escalation switched to.
         "target" => pub target: EscalationTarget,
     }
-}
 
-wire_struct! {
     /// Session event "session.escalation_reset". Durable record emitted when sticky user-triggered model escalation is cleared (for example by an explicit reset or a manual model/tier switch).
     #[doc = experimental_type_docs!()]
     pub struct SessionEscalationResetData {
         /// Reason why sticky escalation was cleared (e.g. `model_switch`, `tier_switch`, `user_reset`).
         "reason" if is_none => pub reason: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session event "session.managed_plugin_progress". Experimental transient presentation-neutral progress for organization-required plugin preparation. Clients should localize the phase copy and display plugin specs without translating them.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagedPluginProgressData {
@@ -7790,9 +7190,7 @@ wire_struct! {
         /// Ordered plugin install specs affected by this phase. Empty while managed settings initialize and when preparation completes.
         "pluginSpecs" => pub plugin_specs: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Reusable managed permission evaluation context. Treat permissions as runtime-owned policy data and retain it verbatim; it includes source-aware composition metadata. This is a snapshot, not a capability or approval token; only use contexts obtained from trusted policy sources.
     pub struct ManagedPermissionsContext {
         /// Policy could not be determined; evaluation must deny every operation.
@@ -7800,9 +7198,7 @@ wire_struct! {
         /// Runtime-owned composed permissions object. Absent when no permission policy is configured.
         "permissions" if is_none => pub permissions: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Policy Helper failure and recovery features implemented by this runtime. Capability presence, not absence of an optional failure, determines whether a client may rely on these contracts.
     pub struct PolicyHelperCapabilities {
         /// The runtime reports policyHelperDiagnostics on managed-settings events and snapshots. When true, a missing list means the helper reported no diagnostics.
@@ -7812,9 +7208,7 @@ wire_struct! {
         /// The runtime emits PolicyHelperFailure on shared managed-settings snapshots and applicable structured operation errors.
         "structuredFailure" => pub structured_failure: bool,
     }
-}
 
-wire_struct! {
     /// An explicit bounded absolute HTTP(S) destination supplied by a Policy Helper. The runtime validates but never fetches, previews, resolves redirects for, or opens it; clients must sanitize it again before navigation.
     pub struct PolicyHelperHelpLink {
         /// Optional bounded helper-authored plain-text label. Clients may use localized fallback text when absent.
@@ -7822,9 +7216,7 @@ wire_struct! {
         /// Validated absolute HTTP(S) URL.
         "url" => pub url: String,
     }
-}
 
-wire_struct! {
     /// One user-facing notice a Policy Helper reported with a successful result. Diagnostics never change which managed settings apply. Helper-authored text and links are bounded but untrusted; render text as plain text and keep it and links out of host logs, mirrors, and telemetry. Never execute it or add it to model context.
     pub struct PolicyHelperDiagnostic {
         /// Stable bounded helper-defined identifier. Not globally unique.
@@ -7838,9 +7230,7 @@ wire_struct! {
         /// Helper-requested presentation severity. Known values are warning and info; treat an absent or unknown value as warning.
         "severity" if is_none => pub severity: Option<String>,
     }
-}
 
-wire_struct! {
     /// One bounded field-specific finding reported by a Policy Helper. The path is a helper-defined logical configuration path, not necessarily a filesystem path.
     pub struct PolicyHelperFailureDetail {
         /// Bounded helper-authored plain-text explanation for this finding.
@@ -7848,9 +7238,7 @@ wire_struct! {
         /// Optional helper-defined logical configuration path.
         "path" if is_none => pub path: Option<String>,
     }
-}
 
-wire_struct! {
     /// The latest unresolved Policy Helper failure for this policy context. Helper-authored text is bounded display-intended content but remains untrusted; render it as plain text, keep diagnostics secondary, and do not automatically log, persist, export, execute, or inject it into model context.
     pub struct PolicyHelperFailure {
         /// Managed authority that registered the helper, when known. Known values are device and server; clients must tolerate future values.
@@ -7878,9 +7266,7 @@ wire_struct! {
         /// Runtime-calculated presentation severity: warning for ignore and error for failClosed. Error severity does not imply that session creation failed.
         "severity" => pub severity: String,
     }
-}
 
-wire_struct! {
     /// Session event "session.managed_settings_resolved". Effective enterprise managed settings applied to the session and their contributing channels. Emitted whenever managed policy is applied or reapplied, including session start, resume, and account switch. This ephemeral live snapshot is delivered to subscribers but not persisted to the session event log; initial resolution occurs before session.start.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagedSettingsResolvedData {
@@ -7915,9 +7301,7 @@ wire_struct! {
         /// Channel summary: `server`, `device`, `client`, or `policyHelper` when exactly one channel contributed; `mixed` when multiple channels contributed; otherwise `none`. Consult the per-channel booleans for exact provenance.
         "source" => pub source: ManagedSettingsResolvedSource,
     }
-}
 
-wire_struct! {
     /// Session event "session.managed_settings_enforced". Runtime enforcement of enterprise managed settings: fires when the session blocks or caps a runtime action because enterprise policy governs it, so SDK clients can explain *why* an action was governed. Unlike `session.managed_settings_resolved` (which reports *what* is managed), this reports a concrete governed action — e.g. a user or host tried to turn on bypass permissions or Assisted Permissions while the corresponding policy disables it. Emitted live (not persisted to the session event log) on user/host-initiated attempts only, never for silent policy application. Marked experimental while the managed-settings surface stabilizes.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagedSettingsEnforcedData {
@@ -7932,9 +7316,7 @@ wire_struct! {
         /// The managed setting key responsible for the enforcement (for example `permissions.disableBypassPermissionsMode` or `permissions.disableAssistedPermissionsMode`).
         "setting" => pub setting: String,
     }
-}
 
-wire_struct! {
     /// A single slash command available in the session, as listed by the `commands.changed` event.
     pub struct CommandsChangedCommand {
         /// Optional human-readable command description.
@@ -7942,17 +7324,13 @@ wire_struct! {
         /// Slash command name without the leading slash.
         "name" => pub name: String,
     }
-}
 
-wire_struct! {
     /// Session event "commands.changed". Session command list change notification, for SDK command registration or built-in command availability; `session.commands.list` returns the full list
     pub struct CommandsChangedData {
         /// Current list of registered SDK commands
         "commands" => pub commands: Vec<CommandsChangedCommand>,
     }
-}
 
-wire_struct! {
     /// UI capability changes
     pub struct CapabilitiesChangedUI {
         /// Whether a recovery-aware Auto-switch responder is registered. This does not imply current eligibility or override model policy.
@@ -7964,17 +7342,13 @@ wire_struct! {
         /// Whether MCP Apps (SEP-1865) UI passthrough is now supported
         "mcpApps" if is_none => pub mcp_apps: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Session event "capabilities.changed". Session capability change notification
     pub struct CapabilitiesChangedData {
         /// UI capability changes
         "ui" if is_none => pub ui: Option<CapabilitiesChangedUI>,
     }
-}
 
-wire_struct! {
     /// Session event "exit_plan_mode.requested". Plan approval request with plan content and available user actions
     pub struct ExitPlanModeRequestedData {
         /// Available actions the user can take
@@ -7990,9 +7364,7 @@ wire_struct! {
         /// Summary of the plan that was created
         "summary" => pub summary: String,
     }
-}
 
-wire_struct! {
     /// Session event "exit_plan_mode.completed". Plan mode exit completion with the user's approval decision and optional feedback
     pub struct ExitPlanModeCompletedData {
         /// Whether the plan was approved by the user
@@ -8006,9 +7378,7 @@ wire_struct! {
         /// Action selected by the user
         "selectedAction" if is_none => pub selected_action: Option<ExitPlanModeAction>,
     }
-}
 
-wire_struct! {
     pub struct HumanResponseRecordedResponseAskUser {
         /// How the person refused the question; absent for an accepted answer.
         "action" if is_none => pub action: Option<HumanResponseAskUserAction>,
@@ -8021,9 +7391,7 @@ wire_struct! {
         /// Runtime-owned response kind discriminator.
         "responseKind" => pub response_kind: HumanResponseRecordedResponseAskUserResponseKind,
     }
-}
 
-wire_struct! {
     pub struct HumanResponseRecordedResponseUserInput {
         /// Whether the displayed request allowed a free-form answer.
         "allowFreeform" if is_none => pub allow_freeform: Option<bool>,
@@ -8040,9 +7408,7 @@ wire_struct! {
         /// Whether the answer was typed as free-form text rather than selected from the displayed choices.
         "wasFreeform" => pub was_freeform: bool,
     }
-}
 
-wire_struct! {
     pub struct HumanResponseRecordedResponseExitPlanMode {
         /// Actions offered by the plan review UI.
         "actions" => pub actions: Vec<ExitPlanModeAction>,
@@ -8106,9 +7472,7 @@ wire_struct! {
         /// Workflow run identifier.
         "runId" => pub run_id: String,
     }
-}
 
-wire_struct! {
     /// Session event "workflow.run_started". Ephemeral signal that a workflow run attempt began executing.
     #[doc = experimental_type_docs!()]
     pub struct WorkflowRunStartedData {
@@ -8119,9 +7483,7 @@ wire_struct! {
         /// Name of the workflow this run executes. Low cardinality by construction.
         "workflowName" => pub workflow_name: String,
     }
-}
 
-wire_struct! {
     /// Session event "workflow.run_settled". Ephemeral signal that a workflow run reached a terminal status.
     #[doc = experimental_type_docs!()]
     pub struct WorkflowRunSettledData {
@@ -8138,9 +7500,7 @@ wire_struct! {
         /// Terminal status the run committed.
         "status" => pub status: WorkflowRunSettledStatus,
     }
-}
 
-wire_struct! {
     /// Public MCP skill provenance. The server name and resource URI address session.mcp.resources.read without invoking the skill; they do not grant permission or identify a durable server registration.
     pub struct McpSkillOrigin {
         /// Name of the MCP server hosting the skill, matching serverName in session.mcp.resources.read.
@@ -8148,9 +7508,7 @@ wire_struct! {
         /// Exact URI of the skill's SKILL.md resource, matching uri in session.mcp.resources.read.
         "uri" => pub uri: String,
     }
-}
 
-wire_struct! {
     /// A single resolved skill in `session.skills_loaded`, including source, invocability, enabled state, path, and argument hint.
     pub struct SkillsLoadedSkill {
         /// Optional freeform hint describing the skill's expected arguments, from the `argument-hint` frontmatter field
@@ -8176,9 +7534,7 @@ wire_struct! {
         /// Whether the skill can be invoked by the user as a slash command
         "userInvocable" => pub user_invocable: bool,
     }
-}
 
-wire_struct! {
     /// Prompt-budget truncation summary when active model-invocable skills exceed `SKILL_CHAR_BUDGET`.
     pub struct SkillsTruncation {
         /// Active skill prompt character budget (`SKILL_CHAR_BUDGET`, default 15,000)
@@ -8188,9 +7544,7 @@ wire_struct! {
         /// Number of active model-invocable skills whose descriptions or entries were redacted to fit the budget
         "truncatedCount" => pub truncated_count: i64,
     }
-}
 
-wire_struct! {
     /// Session event "session.skills_loaded". Payload of `session.skills_loaded` listing resolved skill metadata.
     pub struct SessionSkillsLoadedData {
         /// Errors from the published skill catalog. Older hosts can omit this snapshot.
@@ -8202,9 +7556,7 @@ wire_struct! {
         /// Warnings from the published skill catalog. Older hosts can omit this snapshot.
         "warnings" if is_none => pub warnings: Option<Vec<String>>,
     }
-}
 
-wire_struct! {
     /// A single loaded custom agent in `session.custom_agents_updated`, with identity, source, tools, invocability, and authored model configuration.
     pub struct CustomAgentsUpdatedAgent {
         /// Description of what the agent does
@@ -8230,9 +7582,7 @@ wire_struct! {
         /// Whether the agent can be selected by the user
         "userInvocable" => pub user_invocable: bool,
     }
-}
 
-wire_struct! {
     /// Session event "session.custom_agents_updated". Payload of `session.custom_agents_updated` with loaded custom agents plus non-fatal warnings and fatal errors.
     pub struct SessionCustomAgentsUpdatedData {
         /// Array of loaded custom agent metadata
@@ -8242,17 +7592,13 @@ wire_struct! {
         /// Non-fatal warnings from agent loading
         "warnings" => pub warnings: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Server-advertised metadata learned through modern discovery or legacy initialization.
     pub struct McpServerMetadata {
         /// Non-empty natural-language guidance for using the server, or null when the server omitted instructions or advertised an empty string.
         "instructions" => pub instructions: Option<String>,
     }
-}
 
-wire_struct! {
     /// A single MCP server status summary in `session.mcp_servers_loaded`, including name, status, source, transport, and plugin metadata.
     pub struct McpServersLoadedServer {
         /// Human-readable display name supplied by a managed server catalog.
@@ -8274,17 +7620,13 @@ wire_struct! {
         /// Transport mechanism: stdio, http, sse (deprecated), or memory (in-process MCP server)
         "transport" if is_none => pub transport: Option<McpServerTransport>,
     }
-}
 
-wire_struct! {
     /// Session event "session.mcp_servers_loaded". Payload of `session.mcp_servers_loaded` listing MCP server status summaries.
     pub struct SessionMcpServersLoadedData {
         /// Array of MCP server status summaries
         "servers" => pub servers: Vec<McpServersLoadedServer>,
     }
-}
 
-wire_struct! {
     /// Session event "session.mcp_server_status_changed". Payload of `session.mcp_server_status_changed` for one MCP server's status and optional failure error.
     pub struct SessionMcpServerStatusChangedData {
         /// Runtime configuration provenance for a connected or failed server, or unknown when unavailable. Additional string values may be introduced.
@@ -8298,9 +7640,7 @@ wire_struct! {
         /// Connection status: connected, failed, needs-auth, pending, disabled, stopped, or not_configured
         "status" => pub status: McpServerStatus,
     }
-}
 
-wire_struct! {
     /// Session event "session.mcp_server_tools_loaded". Payload of `session.mcp_server_tools_loaded`, emitted once per connection when an MCP server's tools first become available from tools/list or a cached snapshot. A connected server is still loading tools if this event has not fired since the server last left connected; it can precede connected when the tools come from a cached snapshot.
     pub struct SessionMcpServerToolsLoadedData {
         /// Name of the MCP server whose tools loaded
@@ -8308,49 +7648,37 @@ wire_struct! {
         /// Number of tools the server listed
         "toolCount" => pub tool_count: i64,
     }
-}
 
-wire_struct! {
     /// Session event "session.mcp_server_removed". Payload of `session.mcp_server_removed` identifying an MCP server the graph no longer runs.
     pub struct SessionMcpServerRemovedData {
         /// Name of the MCP server that was removed from the graph
         "serverName" => pub server_name: String,
     }
-}
 
-wire_struct! {
     /// Session event "session.mcp_server_needs_reconnect". Payload of `session.mcp_server_needs_reconnect` identifying an MCP server whose connection must be re-established.
     pub struct SessionMcpServerNeedsReconnectData {
         /// Name of the MCP server that needs to reconnect
         "serverName" => pub server_name: String,
     }
-}
 
-wire_struct! {
     /// Session event "mcp.tools.list_changed". Payload identifying the MCP server associated with a list change.
     pub struct McpToolsListChangedData {
         /// Name of the MCP server whose list changed
         "serverName" => pub server_name: String,
     }
-}
 
-wire_struct! {
     /// Session event "mcp.resources.list_changed". Payload identifying the MCP server associated with a list change.
     pub struct McpResourcesListChangedData {
         /// Name of the MCP server whose list changed
         "serverName" => pub server_name: String,
     }
-}
 
-wire_struct! {
     /// Session event "mcp.prompts.list_changed". Payload identifying the MCP server associated with a list change.
     pub struct McpPromptsListChangedData {
         /// Name of the MCP server whose list changed
         "serverName" => pub server_name: String,
     }
-}
 
-wire_struct! {
     /// A single extension discovered by `session.extensions_loaded`, including qualified ID, source, and current status.
     pub struct ExtensionsLoadedExtension {
         /// Source-qualified extension ID (e.g., 'project:my-ext', 'user:auth-helper', 'plugin:my-plugin:my-ext')
@@ -8362,17 +7690,13 @@ wire_struct! {
         /// Current status: running, dormant, disabled, failed, or starting
         "status" => pub status: ExtensionsLoadedExtensionStatus,
     }
-}
 
-wire_struct! {
     /// Session event "session.extensions_loaded". Payload of `session.extensions_loaded` listing discovered extensions and their statuses.
     pub struct SessionExtensionsLoadedData {
         /// Array of discovered extensions and their status
         "extensions" => pub extensions: Vec<ExtensionsLoadedExtension>,
     }
-}
 
-wire_struct! {
     /// Session event "session.canvas.opened". Payload of `session.canvas.opened` with canvas instance and provider IDs plus optional icon, title, status, URL, and input.
     #[doc = experimental_type_docs!()]
     pub struct SessionCanvasOpenedData {
@@ -8395,9 +7719,7 @@ wire_struct! {
         /// URL for web-rendered canvases
         "url" if is_none => pub url: Option<String>,
     }
-}
 
-wire_struct! {
     /// A single action within a canvas declaration, with its name, optional description, and optional input schema.
     #[doc = experimental_type_docs!()]
     pub struct CanvasRegistryChangedCanvasAction {
@@ -8408,9 +7730,7 @@ wire_struct! {
         /// Action name
         "name" => pub name: String,
     }
-}
 
-wire_struct! {
     /// A single canvas declaration in `session.canvas.registry_changed`, including provider IDs, display metadata, input schema, and actions.
     #[doc = experimental_type_docs!()]
     pub struct CanvasRegistryChangedCanvas {
@@ -8431,18 +7751,14 @@ wire_struct! {
         /// JSON Schema for canvas open input
         "inputSchema" if is_none => pub input_schema: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Session event "session.canvas.registry_changed". Payload of `session.canvas.registry_changed` listing the canvas declarations currently available.
     #[doc = experimental_type_docs!()]
     pub struct SessionCanvasRegistryChangedData {
         /// Canvas declarations currently available
         "canvases" => pub canvases: Vec<CanvasRegistryChangedCanvas>,
     }
-}
 
-wire_struct! {
     /// Session event "session.canvas.closed". Payload of `session.canvas.closed` with the closed canvas instance ID, provider ID, and canvas ID.
     #[doc = experimental_type_docs!()]
     pub struct SessionCanvasClosedData {
@@ -8453,9 +7769,7 @@ wire_struct! {
         /// Stable caller-supplied identifier of the canvas instance that was closed
         "instanceId" => pub instance_id: String,
     }
-}
 
-wire_struct! {
     /// Session event "session.canvas.unavailable". Transient signal that an open canvas instance's provider has dropped (for example the extension is reloading mid-session). The host should keep the panel mounted and surface a reconnecting affordance rather than tearing it down; a subsequent `session.canvas.opened` for the same instanceId clears the affordance once the provider reconnects with a fresh url. Ephemeral and never persisted, so it is never replayed on cold resume.
     #[doc = experimental_type_docs!()]
     pub struct SessionCanvasUnavailableData {
@@ -8466,9 +7780,7 @@ wire_struct! {
         /// Stable caller-supplied identifier of the canvas instance whose provider became unavailable
         "instanceId" => pub instance_id: String,
     }
-}
 
-wire_struct! {
     /// Session event "session.canvas.recorded". Durable record that a canvas instance is open, used to restore open canvases on cold session resume. Intentionally omits the transient url and availability.
     #[doc = experimental_type_docs!()]
     pub struct SessionCanvasRecordedData {
@@ -8483,9 +7795,7 @@ wire_struct! {
         /// Rendered title
         "title" if is_none => pub title: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session event "session.canvas.removed". Durable record that a canvas instance was closed, superseding a prior instance_recorded during resume replay.
     #[doc = experimental_type_docs!()]
     pub struct SessionCanvasRemovedData {
@@ -8496,25 +7806,19 @@ wire_struct! {
         /// Stable caller-supplied identifier of the canvas instance that was closed
         "instanceId" => pub instance_id: String,
     }
-}
 
-wire_struct! {
     /// Session event "session.extensions.attachments_pushed". Payload of `session.extensions.attachments_pushed` with extension-contributed attachments for the next send.
     pub struct SessionExtensionsAttachmentsPushedData {
         /// Attachments contributed by an extension; the host should surface these as composer pills and forward them via the next session.send call.
         "attachments" => pub attachments: Vec<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Set when the underlying tools/call threw an error before returning a CallToolResult
     pub struct McpAppToolCallCompleteError {
         /// Human-readable error message
         "message" => pub message: String,
     }
-}
 
-wire_struct! {
     /// MCP App tool `_meta.ui` resource URI and SEP-1865 visibility captured with an `mcp_app.tool_call_complete` result.
     pub struct McpAppToolCallCompleteToolMetaUI {
         /// `ui://` URI declared by the tool's `_meta.ui.resourceUri`
@@ -8522,17 +7826,13 @@ wire_struct! {
         /// Tool visibility per SEP-1865 (typically a subset of `["model","app"]`)
         "visibility" if is_none => pub visibility: Option<Vec<String>>,
     }
-}
 
-wire_struct! {
     /// The tool's `_meta.ui` block at the time of the call, so consumers can decide whether to forward the result to the model without re-listing tools.
     pub struct McpAppToolCallCompleteToolMeta {
         /// MCP App tool `_meta.ui` resource URI and SEP-1865 visibility captured with an `mcp_app.tool_call_complete` result.
         "ui" if is_none => pub ui: Option<McpAppToolCallCompleteToolMetaUI>,
     }
-}
 
-wire_struct! {
     /// Session event "mcp_app.tool_call_complete". MCP App view called a tool on a connected MCP server (SEP-1865)
     pub struct McpAppToolCallCompleteData {
         /// Arguments passed to the tool by the app view, if any
@@ -8552,9 +7852,7 @@ wire_struct! {
         /// MCP tool name that was invoked
         "toolName" => pub tool_name: String,
     }
-}
 
-wire_struct! {
     /// A suggested answer to one question (one page) of a pending request.
     #[doc = experimental_type_docs!()]
     pub struct NextActionSuggestionAnswerField {
@@ -8565,9 +7863,7 @@ wire_struct! {
         /// Ghost text for the question's free-response box.
         "text" if is_none => pub text: Option<String>,
     }
-}
 
-wire_struct! {
     /// Suggested answers for a pending question, one per page of the request.
     #[doc = experimental_type_docs!()]
     pub struct NextActionSuggestionAnswers {
@@ -8576,9 +7872,7 @@ wire_struct! {
         /// As on the request's `.requested` event.
         "requestId" => pub request_id: RequestId,
     }
-}
 
-wire_struct! {
     /// The unsent input text a suggestion continues.
     #[doc = experimental_type_docs!()]
     pub struct NextActionSuggestionContinues {
@@ -8587,9 +7881,7 @@ wire_struct! {
         /// The input's `updateInput` version it was made for.
         "version" => pub version: i64,
     }
-}
 
-wire_struct! {
     /// One open Next Action Prediction suggestion: the user's next message (`reply`) or a correction for the running agent (`steer`).
     #[doc = experimental_type_docs!()]
     pub struct NextActionSuggestion {
@@ -8608,9 +7900,7 @@ wire_struct! {
         /// The message exactly as it would be sent.
         "text" => pub text: String,
     }
-}
 
-wire_struct! {
     /// Session event "next_action_prediction.changed". Current memory-only suggestions; keep the snapshot with the highest (epoch, revision).
     #[doc = experimental_type_docs!()]
     pub struct NextActionPredictionChangedData {
@@ -8682,9 +7972,7 @@ closed_enum! {
         /// Repository is hosted on Azure DevOps.
         Ado => "ado",
     }
-}
 
-closed_enum! {
     /// Allowed values for the `ContextTier` enumeration.
     pub enum ContextTier {
         /// Default context tier with standard context window size.
@@ -8692,9 +7980,7 @@ closed_enum! {
         /// Extended context tier with a larger context window.
         LongContext => "long_context",
     }
-}
 
-closed_enum! {
     /// Reasoning summary mode used for model calls, if applicable (e.g. "none", "concise", "detailed")
     pub enum ReasoningSummary {
         /// Do not request reasoning summaries from the model.
@@ -8756,9 +8042,7 @@ closed_enum! {
         /// A more detailed response was requested.
         High => "high",
     }
-}
 
-closed_enum! {
     /// Data loss prevention (DLP) block reported by the model provider's exact error code. Resending the same conversation is blocked again; rewind to the user.message whose messageId equals the error's originatingMessageId.
     pub enum DlpBlockKind {
         /// The provider's DLP policy blocked the prompt (provider code `prompt_dlp_blocked`).
@@ -8766,9 +8050,7 @@ closed_enum! {
         /// The provider blocked restricted content included inline in the request (provider code `inline_restricted`).
         InlineRestricted => "inline_restricted",
     }
-}
 
-closed_enum! {
     /// What the user must do to recover from a failure, named as an action rather than as one client's affordance. The runtime cannot know which affordance a client offers — a slash command, a settings pane, a link — so the accompanying message stays host-agnostic and each client renders its own copy from this value. Absent when the runtime knows of no action the user can take.
     pub enum RemediationAction {
         /// Authenticate again with the Copilot backend. The current credential is absent, expired, or rejected.
@@ -8784,9 +8066,7 @@ closed_enum! {
         /// Discard conversation history back through the blocked request before continuing.
         RewindConversation => "rewind_conversation",
     }
-}
 
-closed_enum! {
     /// The session mode the agent is operating in
     pub enum SessionMode {
         /// The agent is responding interactively to the user.
@@ -8796,9 +8076,7 @@ closed_enum! {
         /// The agent is working autonomously toward task completion.
         Autopilot => "autopilot",
     }
-}
 
-closed_enum! {
     /// Who created the schedule: `user` (an explicit user action such as `/every` or `/after`) or `model` (the agent via the `manage_schedule` tool). Gates whether a scheduled skill that opted out of model invocation may fire: only user-created schedules may.
     pub enum ScheduleOrigin {
         /// The schedule was created by an explicit user action, such as `/every` or `/after`.
@@ -8806,9 +8084,7 @@ closed_enum! {
         /// The schedule was created by the agent via the `manage_schedule` tool.
         Model => "model",
     }
-}
 
-closed_enum! {
     /// The type of operation performed on the autopilot objective state file
     pub enum AutopilotObjectiveChangedOperation {
         /// Autopilot objective state file was created for a new objective.
@@ -8818,9 +8094,7 @@ closed_enum! {
         /// Autopilot objective state file was deleted or cleared.
         Delete => "delete",
     }
-}
 
-closed_enum! {
     /// Current autopilot objective status, if one exists
     pub enum AutopilotObjectiveChangedStatus {
         /// Objective is active and can drive autopilot continuations.
@@ -8853,9 +8127,7 @@ closed_enum! {
         /// Indexed-search startup or the active server failed.
         Failed => "failed",
     }
-}
 
-closed_enum! {
     /// Configuration, policy, or workspace condition that disabled indexed search.
     pub enum IndexedSearchDisabledReason {
         /// Indexed search was explicitly disabled by the environment.
@@ -8908,9 +8180,7 @@ closed_enum! {
         /// The startup attempt failed.
         Failed => "failed",
     }
-}
 
-closed_enum! {
     /// Category of an indexed-search server failure.
     pub enum IndexedSearchErrorType {
         /// The indexed-search server could not be spawned.
@@ -8925,9 +8195,7 @@ closed_enum! {
 constant_enum! {
     /// Indexed-search event variant discriminator.
     pub enum IndexedSearchDataServerErrorKind { ServerError => "server_error" }
-}
 
-constant_enum! {
     /// Indexed-search event variant discriminator.
     pub enum IndexedSearchDataIncrementalKind { Incremental => "incremental" }
 }
@@ -8982,9 +8250,7 @@ closed_enum! {
         /// The user accepted a CAPI-issued Auto tier recommendation.
         AutoTierRecommendation => "auto_tier_recommendation",
     }
-}
 
-closed_enum! {
     /// Why the session no longer has an explicitly selected model.
     pub enum ModelDeselectedReason {
         /// A host-managed provider snapshot no longer publishes the selected model.
@@ -9044,9 +8310,7 @@ closed_enum! {
         /// The user changed Fusion tiers.
         SwitchedTier => "switched_tier",
     }
-}
 
-closed_enum! {
     /// User's rating of the Fusion experience.
     pub enum FusionFeedbackResponse {
         /// The experience was good.
@@ -9054,9 +8318,7 @@ closed_enum! {
         /// The experience was bad.
         Negative => "negative",
     }
-}
 
-closed_enum! {
     /// Terminal reason an Auto preference activation failed.
     pub enum AutoTierSwitchFailureReason {
         /// The candidate model was rejected by model policy.
@@ -9068,9 +8330,7 @@ closed_enum! {
         /// The provider does not support Auto routing.
         Unsupported => "unsupported",
     }
-}
 
-closed_enum! {
     /// Permission mode for the session.
     #[doc = experimental_type_docs!()]
     pub enum PermissionMode {
@@ -9081,9 +8341,7 @@ closed_enum! {
         /// Tool, path, and URL permission requests are automatically approved.
         AllowAll => "allow-all",
     }
-}
 
-closed_enum! {
     /// The type of operation performed on the plan file
     pub enum PlanChangedOperation {
         /// The plan file was created.
@@ -9093,9 +8351,7 @@ closed_enum! {
         /// The plan file was deleted.
         Delete => "delete",
     }
-}
 
-closed_enum! {
     /// Whether the file was newly created or updated
     pub enum WorkspaceFileChangedOperation {
         /// The workspace file was created.
@@ -9103,9 +8359,7 @@ closed_enum! {
         /// The workspace file was updated.
         Update => "update",
     }
-}
 
-closed_enum! {
     /// Origin type of the session being handed off
     pub enum HandoffSourceType {
         /// The handoff originated from a remote session.
@@ -9113,9 +8367,7 @@ closed_enum! {
         /// The handoff originated from a local session.
         Local => "local",
     }
-}
 
-closed_enum! {
     /// Whether the accumulated numeric AI-credit subtotal covers the observed calls.
     pub enum AiCreditsStatus {
         /// Every observed call supplied an AI-credit amount, including an explicit zero.
@@ -9125,9 +8377,7 @@ closed_enum! {
         /// No AI-credit amount was reported for the observed calls. Numeric zero is not a zero-cost claim.
         Unavailable => "unavailable",
     }
-}
 
-closed_enum! {
     /// The neutral kind of a model provider — the model analog of `AccountKind`. A model provider is the live, entitled source a model came from; central code never branches on this beyond a single dispatch.
     #[doc = experimental_type_docs!()]
     pub enum ModelProviderKind {
@@ -9136,9 +8386,7 @@ closed_enum! {
         /// Microsoft 365 Copilot (Loki) inference models, spawned by a resolvable Entra-derived Loki account.
         Loki => "loki",
     }
-}
 
-closed_enum! {
     /// Whether the session ended normally ("routine") or due to a crash/fatal error ("error")
     pub enum ShutdownType {
         /// The session ended normally.
@@ -9146,9 +8394,7 @@ closed_enum! {
         /// The session ended because of a crash or fatal error.
         Error => "error",
     }
-}
 
-closed_enum! {
     /// How the provider resolved the sensitivity label for one model request
     #[doc = experimental_type_docs!()]
     pub enum SensitivityLabelOutcome {
@@ -9161,9 +8407,7 @@ closed_enum! {
         /// The provider could not determine the label; `failure` may describe why.
         Indeterminate => "indeterminate",
     }
-}
 
-closed_enum! {
     /// What initiated a conversation compaction
     pub enum CompactionTrigger {
         /// Background compaction started automatically because context utilization crossed the background threshold.
@@ -9177,9 +8421,7 @@ closed_enum! {
         /// Compaction requested while switching to a model with a smaller context window, including a HydraFusion turn's routed root model.
         ModelSwitch => "model_switch",
     }
-}
 
-closed_enum! {
     /// Controlled reason for a permission-recovery episode transition
     pub enum PermissionRecoveryReason {
         /// An action required permission that Assisted Permissions could not grant.
@@ -9197,17 +8439,13 @@ closed_enum! {
         /// A later tool call succeeded without requiring the blocked permission.
         EquivalentAlternativeSucceeded => "equivalent_alternative_succeeded",
     }
-}
 
-closed_enum! {
     /// Category of structured task blocker
     pub enum TaskBlockerKind {
         /// Autopilot permission recovery requires intervention or has no safe autonomous path.
         PermissionRecovery => "permission_recovery",
     }
-}
 
-closed_enum! {
     /// Runtime handling applied to a recovery attempt
     pub enum PermissionRecoveryAttemptDisposition {
         /// The request was denied without prompting so the agent could try an alternative.
@@ -9223,9 +8461,7 @@ closed_enum! {
         /// A tool call succeeded as an equivalent alternative.
         Succeeded => "succeeded",
     }
-}
 
-closed_enum! {
     /// Controlled reason for an individual attempt disposition
     pub enum PermissionRecoveryAttemptReason {
         /// The attempt required permission that Assisted Permissions could not grant.
@@ -9243,9 +8479,7 @@ closed_enum! {
         /// The tool call succeeded without the blocked permission.
         EquivalentAlternativeSucceeded => "equivalent_alternative_succeeded",
     }
-}
 
-closed_enum! {
     /// Relationship of an attempt to earlier permission requests
     pub enum PermissionRecoveryAttemptRelation {
         /// The first denied permission request in the episode.
@@ -9255,9 +8489,7 @@ closed_enum! {
         /// A distinct request or a successful alternative tool call.
         Alternative => "alternative",
     }
-}
 
-closed_enum! {
     /// Action selected when autonomous recovery cannot continue
     pub enum PermissionRecoveryOnBlocked {
         /// Surface the existing permission prompt to a response-capable client.
@@ -9265,9 +8497,7 @@ closed_enum! {
         /// Return a structured unsuccessful blocked outcome because no responder is available.
         Fail => "fail",
     }
-}
 
-closed_enum! {
     /// Lifecycle state of a permission-recovery episode
     pub enum PermissionRecoveryStatus {
         /// Autopilot may try a bounded equivalent alternative.
@@ -9279,9 +8509,7 @@ closed_enum! {
         /// No autonomous path remains and the task requires intervention.
         Blocked => "blocked",
     }
-}
 
-closed_enum! {
     /// Controlled reason that a task is blocked by permission recovery
     pub enum TaskBlockerReason {
         /// A required action is waiting on or could not obtain permission.
@@ -9301,9 +8529,7 @@ closed_enum! {
         /// The epoch-wide consecutive-block or rolling denial-rate limit was reached.
         PermissionRecoveryRunLimit => "permission_recovery_run_limit",
     }
-}
 
-closed_enum! {
     /// Semantic result of evaluating a task completion request
     pub enum TaskCompletionOutcome {
         /// The completion request was accepted and the objective is complete.
@@ -9313,9 +8539,7 @@ closed_enum! {
         /// Completion cannot proceed without intervention; the active objective is paused when one is identified.
         Blocked => "blocked",
     }
-}
 
-closed_enum! {
     /// Structured terminal status from a tool completion event.
     pub enum CompletionReceiptToolStatus {
         /// The tool completed successfully.
@@ -9329,9 +8553,7 @@ closed_enum! {
         /// The permissions service denied the tool call.
         Denied => "denied",
     }
-}
 
-closed_enum! {
     /// Runtime reason the completion decision was accepted.
     pub enum CompletionReceiptStopReason {
         /// The model reached a natural terminal response.
@@ -9341,9 +8563,7 @@ closed_enum! {
         /// The configured agentStop continuation limit was reached.
         AgentStopBlockLimit => "agent_stop_block_limit",
     }
-}
 
-closed_enum! {
     /// Kind of turn for which HydraFusion routing is running.
     #[doc = experimental_type_docs!()]
     pub enum FusionTurnKind {
@@ -9352,9 +8572,7 @@ closed_enum! {
         /// A conversation-compaction turn.
         Compaction => "compaction",
     }
-}
 
-closed_enum! {
     /// Server-recommended routing behavior for a later HydraFusion turn.
     #[doc = experimental_type_docs!()]
     pub enum FusionFollowUpAction {
@@ -9363,9 +8581,7 @@ closed_enum! {
         /// Request a new routing decision.
         Reroute => "reroute",
     }
-}
 
-closed_enum! {
     /// Validated HydraFusion execution pattern.
     #[doc = experimental_type_docs!()]
     pub enum FusionPattern {
@@ -9376,9 +8592,7 @@ closed_enum! {
         /// Run a primary draft, a read-only critique, and a revision.
         Critique => "critique",
     }
-}
 
-closed_enum! {
     /// HydraFusion phase kind.
     #[doc = experimental_type_docs!()]
     pub enum FusionPhaseKind {
@@ -9397,9 +8611,7 @@ closed_enum! {
         /// Follow-up phase continuing from the resolved model.
         FollowUp => "follow_up",
     }
-}
 
-closed_enum! {
     /// Conversation scope in which a HydraFusion phase executes.
     #[doc = experimental_type_docs!()]
     pub enum FusionConversationScope {
@@ -9408,9 +8620,7 @@ closed_enum! {
         /// Isolated read-only review history that does not enter the root conversation.
         Review => "review",
     }
-}
 
-closed_enum! {
     /// The agent mode that was active when this message was sent
     pub enum UserMessageAgentMode {
         /// The agent is responding interactively to the user.
@@ -9422,9 +8632,7 @@ closed_enum! {
         /// The agent is in shell-focused UI mode.
         Shell => "shell",
     }
-}
 
-closed_enum! {
     /// How this user message was delivered to the agentic loop, relative to whether the loop was already running. This is the timing axis only; the message's origin (human vs. system/command/schedule/skill/etc.) is carried separately by `source`. A system-injected message has a delivery too — e.g. a background-task notification waking an idle agent is `idle`, the same mechanism as a human starting a fresh turn.
     pub enum UserMessageDelivery {
         /// Delivered while the loop was idle; starts its own run immediately (a human's fresh turn, or a system notification waking an idle agent).
@@ -9434,9 +8642,7 @@ closed_enum! {
         /// Enqueued while the agent was busy; processed as its own run afterward.
         Queued => "queued",
     }
-}
 
-closed_enum! {
     /// Model-facing role of an instruction supplied by the owning host.
     pub enum HostInstructionRole {
         /// System instruction supplied by the owning host.
@@ -9444,9 +8650,7 @@ closed_enum! {
         /// Developer instruction supplied by the owning host.
         Developer => "developer",
     }
-}
 
-closed_enum! {
     /// What the agent was doing when the user interrupted it.
     pub enum AgentInterruptedActivity {
         /// A request to the model was open.
@@ -9458,9 +8662,7 @@ closed_enum! {
         /// Background sub-agents were running while the main loop was idle.
         BackgroundAgent => "background_agent",
     }
-}
 
-closed_enum! {
     /// Where the interruption landed relative to the first streamed token.
     pub enum AgentInterruptedCancelPhase {
         /// No output had been produced when the request was cancelled.
@@ -9468,9 +8670,7 @@ closed_enum! {
         /// The response was already streaming when the request was cancelled.
         MidStream => "mid_stream",
     }
-}
 
-closed_enum! {
     /// Transport used for a failed model call
     pub enum ModelCallFailureTransport {
         /// HTTP transport, including SSE streams.
@@ -9478,9 +8678,7 @@ closed_enum! {
         /// WebSocket transport.
         Websocket => "websocket",
     }
-}
 
-closed_enum! {
     /// Content-safe activity observed while a HydraFusion phase is running.
     #[doc = experimental_type_docs!()]
     pub enum FusionPhaseActivityKind {
@@ -9491,9 +8689,7 @@ closed_enum! {
         /// A tool finished executing inside the phase.
         ToolCompleted => "tool_completed",
     }
-}
 
-closed_enum! {
     /// How a durable phase checkpoint contributes its exact message to canonical root history.
     #[doc = experimental_type_docs!()]
     pub(crate) enum FusionProjectionMode {
@@ -9504,9 +8700,7 @@ closed_enum! {
         /// Do not project the checkpoint into root history.
         None => "none",
     }
-}
 
-closed_enum! {
     /// Durable outcome status of a HydraFusion phase.
     #[doc = experimental_type_docs!()]
     pub enum FusionPhaseStatus {
@@ -9517,9 +8711,7 @@ closed_enum! {
         /// The phase was cancelled.
         Cancelled => "cancelled",
     }
-}
 
-closed_enum! {
     /// Tool call type: "function" for standard tool calls, "custom" for grammar-based tool calls. Defaults to "function" when absent.
     pub enum AssistantMessageToolRequestType {
         /// Standard function-style tool call.
@@ -9527,9 +8719,7 @@ closed_enum! {
         /// Custom grammar-based tool call.
         Custom => "custom",
     }
-}
 
-closed_enum! {
     /// The system that produced a citation.
     #[doc = experimental_type_docs!()]
     pub enum CitationProvider {
@@ -9540,16 +8730,12 @@ closed_enum! {
         /// Citation synthesized client-side by the runtime from tool output.
         Client => "client",
     }
-}
 
-closed_enum! {
     /// Hosted program caller type
     pub enum AssistantMessageToolRequestCallerType {
         Program => "program",
     }
-}
 
-closed_enum! {
     /// API endpoint used for this model call, matching CAPI supported_endpoints vocabulary
     pub enum AssistantUsageApiEndpoint {
         /// Chat Completions API endpoint.
@@ -9603,9 +8789,7 @@ closed_enum! {
         /// Request body compression was already turned off for the session by an earlier rejection, so the body was sent uncompressed.
         Disabled => "disabled",
     }
-}
 
-closed_enum! {
     /// Content-Encoding applied to the request body sent on the wire
     pub enum ModelCallRequestBodyEncoding {
         /// The request body was sent uncompressed (including every WebSocket request).
@@ -9615,9 +8799,7 @@ closed_enum! {
         /// The request body was sent zstd-compressed.
         Zstd => "zstd",
     }
-}
 
-closed_enum! {
     /// Transport used for a successful model call
     pub enum AssistantUsageTransport {
         /// HTTP transport, including SSE streams.
@@ -9625,9 +8807,7 @@ closed_enum! {
         /// WebSocket transport.
         Websocket => "websocket",
     }
-}
 
-closed_enum! {
     /// Normalized cause of the WebSocket failure that triggered the HTTP fallback
     pub enum ModelCallWebSocketFallbackErrorKind {
         /// DNS resolution of the WebSocket host failed.
@@ -9655,9 +8835,7 @@ closed_enum! {
         /// A failure that maps onto none of the other kinds.
         Other => "other",
     }
-}
 
-closed_enum! {
     /// Why a WebSocket-capable model call was carried by the HTTP fallback
     pub enum ModelCallWebSocketFallbackReason {
         /// The WebSocket connection could not be established.
@@ -9671,9 +8849,7 @@ closed_enum! {
         /// The WebSocket transport failed before any output reached the consumer.
         TransportFailed => "transport_failed",
     }
-}
 
-closed_enum! {
     /// For HTTP 400 failures only: whether the response carried a structured CAPI error envelope (structured_error, a deterministic validation failure) or no error body (bodyless, the transient gateway/proxy signature). Absent for non-400 failures.
     pub enum ModelCallFailureBadRequestKind {
         /// The 400 response carried no error body (transient gateway/proxy signature).
@@ -9681,9 +8857,7 @@ closed_enum! {
         /// The 400 response carried a structured CAPI error envelope (deterministic validation failure).
         StructuredError => "structured_error",
     }
-}
 
-closed_enum! {
     /// Boundary that produced a model call failure
     pub enum ModelCallFailureKind {
         /// The provider returned an API error response.
@@ -9691,17 +8865,13 @@ closed_enum! {
         /// The request transport failed before a usable API response completed.
         Transport => "transport",
     }
-}
 
-closed_enum! {
     /// Bounded product-state failure classified before telemetry projection.
     pub(crate) enum ModelCallProductStateError {
         /// A Responses input item belongs to a different transport connection.
         InputItemConnectionMismatch => "input_item_connection_mismatch",
     }
-}
 
-closed_enum! {
     /// Where the failed model call originated
     pub enum ModelCallFailureSource {
         /// Model call from the top-level agent.
@@ -9711,9 +8881,7 @@ closed_enum! {
         /// Model call from MCP sampling.
         McpSampling => "mcp_sampling",
     }
-}
 
-closed_enum! {
     /// Final bounded result of one logical model operation after its internal retry loop settles
     pub enum ModelCallFinalResult {
         /// The final attempt succeeded.
@@ -9733,9 +8901,7 @@ closed_enum! {
         /// The final attempt failed without another bounded classification.
         OtherError => "other_error",
     }
-}
 
-closed_enum! {
     /// Final outcome of one logical model dispatch after response acceptance processing
     pub enum ModelCallFinishedOutcome {
         /// The provider response was accepted for continued agent processing.
@@ -9747,9 +8913,7 @@ closed_enum! {
         /// The provider response was rejected during post-response acceptance processing.
         Rejected => "rejected",
     }
-}
 
-closed_enum! {
     /// Finite reason code describing why the current turn was aborted
     pub enum AbortReason {
         /// The local user requested the abort, for example by pressing Ctrl+C in the CLI.
@@ -9761,9 +8925,7 @@ closed_enum! {
         /// Autopilot stopped the run because the active objective reached its user-set --max-ai-credits limit.
         AutopilotCreditLimit => "autopilot_credit_limit",
     }
-}
 
-closed_enum! {
     /// Configuration source: user, workspace, plugin, builtin, managed, or account
     pub enum McpServerSource {
         /// Server configured in the user's global MCP configuration.
@@ -9779,9 +8941,7 @@ closed_enum! {
         /// Server contributed by a signed-in account; enablement and organization policy still apply.
         Account => "account",
     }
-}
 
-closed_enum! {
     /// Transport mechanism: stdio, http, sse (deprecated), or memory (in-process MCP server)
     pub enum McpServerTransport {
         /// Server communicates over stdio with a local child process.
@@ -9793,9 +8953,7 @@ closed_enum! {
         /// Server is backed by an in-memory runtime implementation.
         Memory => "memory",
     }
-}
 
-closed_enum! {
     /// Allowed values for the `ToolExecutionStartToolDescriptionMetaUIVisibility` enumeration.
     pub enum ToolExecutionStartToolDescriptionMetaUIVisibility {
         /// Tool is callable by the model (LLM tool surface)
@@ -9803,9 +8961,7 @@ closed_enum! {
         /// Tool is callable by the MCP App view (iframe) via session.mcp.apps.callTool
         App => "app",
     }
-}
 
-closed_enum! {
     /// Shell output source. Terminal output has no separate stdout/stderr attribution.
     pub enum ToolShellOutputStream {
         /// Output from the shell command's standard output stream. This is the default when stream is omitted.
@@ -9865,9 +9021,7 @@ closed_enum! {
         /// Other binary resource data.
         Resource => "resource",
     }
-}
 
-closed_enum! {
     /// Why the binary data is absent: it exceeded the inline size limit, its asset was unavailable, or its image format was unsupported
     pub enum OmittedBinaryOmittedReason {
         /// Bytes exceeded the session's inline size limit.
@@ -9877,9 +9031,7 @@ closed_enum! {
         /// The image format or MIME label is not accepted by the model.
         UnsupportedFormat => "unsupported_format",
     }
-}
 
-closed_enum! {
     /// Binary result type discriminator. Use "image" for images and "resource" for other binary data.
     pub enum OmittedBinaryType {
         /// Binary image data.
@@ -9887,9 +9039,7 @@ closed_enum! {
         /// Other binary resource data.
         Resource => "resource",
     }
-}
 
-closed_enum! {
     /// Binary result type discriminator. Use "image" for images and "resource" for other binary data.
     pub enum BinaryAssetReferenceType {
         /// Binary image data.
@@ -9912,19 +9062,13 @@ pub enum PersistedBinaryResult {
 constant_enum! {
     /// Content block type discriminator
     pub enum ToolExecutionCompleteContentTextType { Text => "text" }
-}
 
-constant_enum! {
     /// Content block type discriminator
     pub enum ToolExecutionCompleteContentShellExitType { ShellExit => "shell_exit" }
-}
 
-constant_enum! {
     /// Content block type discriminator
     pub enum ToolExecutionCompleteContentImageType { Image => "image" }
-}
 
-constant_enum! {
     /// Content block type discriminator
     pub enum ToolExecutionCompleteContentAudioType { Audio => "audio" }
 }
@@ -9977,9 +9121,7 @@ closed_enum! {
         /// Tool is callable by the MCP App view (iframe) via session.mcp.apps.callTool
         App => "app",
     }
-}
 
-closed_enum! {
     /// What triggered the skill invocation: `user-invoked` (explicit user action, such as via a slash command or UI affordance), `agent-invoked` (agent requested the skill), or `context-load` (loaded as part of another context, such as preloading skills configured on a custom agent or subagent)
     pub enum SkillInvokedTrigger {
         /// Skill invocation requested explicitly by the user, such as via a slash command or UI affordance.
@@ -9989,9 +9131,7 @@ closed_enum! {
         /// Skill content loaded as part of another context, such as a configured custom agent or subagent.
         ContextLoad => "context-load",
     }
-}
 
-closed_enum! {
     /// Process-containment backend selected for the host platform
     pub enum SandboxBackend {
         /// Apple Seatbelt process sandbox.
@@ -10003,9 +9143,7 @@ closed_enum! {
         /// No supported process-containment backend is available.
         Unsupported => "unsupported",
     }
-}
 
-closed_enum! {
     /// Customer-controllable sandbox governance area
     pub enum SandboxControl {
         /// Process containment and sandbox spawn behavior.
@@ -10023,9 +9161,7 @@ closed_enum! {
         /// Host-platform and backend support behavior.
         Platform => "platform",
     }
-}
 
-closed_enum! {
     /// Finite reason why sandbox enforcement is weaker than configured
     pub enum SandboxDegradationReason {
         /// The selected backend cannot enforce per-path deny rules.
@@ -10033,9 +9169,7 @@ closed_enum! {
         /// The host platform has no supported process-containment backend.
         UnsupportedPlatform => "unsupported_platform",
     }
-}
 
-closed_enum! {
     /// Runtime boundary that enforced or routed a sandbox decision
     pub enum SandboxEnforcementPoint {
         /// Shell command process containment.
@@ -10066,9 +9200,7 @@ closed_enum! {
         /// The managed policy forbade per-command sandbox bypass.
         AllowBypass => "allow_bypass",
     }
-}
 
-closed_enum! {
     /// Finite result of a sandbox decision. Each `SandboxDecisionData` variant uses a disjoint subset: `policy_resolved` is `resolved | degraded`, `spawn_completed` and `permissive_retry_completed` are `succeeded | failed`, `enforcement_state` is `engaged | inactive | failed`, `access_denied` is `denied`, `access_recorded` is `allowed`, and escalation decisions are `approved | declined`.
     pub enum SandboxOutcome {
         /// The sandbox policy resolved successfully. Describes configuration only and makes no claim that a backend engaged.
@@ -10092,9 +9224,7 @@ closed_enum! {
         /// Permissive learning mode recorded an access the enforced policy would have refused, and allowed it.
         Allowed => "allowed",
     }
-}
 
-closed_enum! {
     /// Host operating-system family used for sandbox enforcement
     pub enum SandboxPlatform {
         /// Apple macOS host.
@@ -10106,9 +9236,7 @@ closed_enum! {
         /// Host platform outside the explicitly supported families.
         Other => "other",
     }
-}
 
-closed_enum! {
     /// Origin of the effective sandbox policy
     pub enum SandboxPolicySource {
         /// Runtime default sandbox policy.
@@ -10116,9 +9244,7 @@ closed_enum! {
         /// User-configured sandbox policy merged with runtime-required grants.
         UserPolicy => "user_policy",
     }
-}
 
-closed_enum! {
     /// Bounded classification of effective sandbox proxy routing
     pub enum SandboxProxyMode {
         /// No sandbox proxy is configured.
@@ -10164,9 +9290,7 @@ closed_enum! {
         /// Classified from the command's own output text alone. The weakest evidence: a command that merely prints sandbox-like wording reaches this level.
         OutputClassified => "output_classified",
     }
-}
 
-closed_enum! {
     /// Bounded class of access an enforcement check refused. Raw resources, commands, and process names accompany it only when content capture is enabled; diagnostic text and matched rules are never exported.
     pub enum SandboxDenialClass {
         /// A read was refused because the effective policy does not grant it.
@@ -10201,9 +9325,7 @@ closed_enum! {
 constant_enum! {
     /// Sandbox decision variant discriminator.
     pub enum SandboxDecisionDataAccessDeniedKind { AccessDenied => "access_denied" }
-}
 
-constant_enum! {
     /// Sandbox decision variant discriminator.
     pub enum SandboxDecisionDataAccessRecordedKind { AccessRecorded => "access_recorded" }
 }
@@ -10238,9 +9360,7 @@ closed_enum! {
 constant_enum! {
     /// Sandbox decision variant discriminator.
     pub enum SandboxDecisionDataPermissiveRetryDecidedKind { PermissiveRetryDecided => "permissive_retry_decided" }
-}
 
-constant_enum! {
     /// Sandbox decision variant discriminator.
     pub enum SandboxDecisionDataPermissiveRetryCompletedKind { PermissiveRetryCompleted => "permissive_retry_completed" }
 }
@@ -10277,9 +9397,7 @@ closed_enum! {
         /// Runtime policy, Auto mode, or an experiment selected the model.
         RuntimePolicy => "runtime_policy",
     }
-}
 
-closed_enum! {
     /// Where the model input for a task-tool sub-agent came from.
     pub enum SubagentTaskModelSource {
         /// The spawning agent supplied the task tool's model argument.
@@ -10291,9 +9409,7 @@ closed_enum! {
         /// Neither the task call, the per-sub-agent settings entry, nor a custom agent definition supplied a model.
         Unset => "unset",
     }
-}
 
-closed_enum! {
     /// Binary asset type discriminator. Use "image" for images and "resource" otherwise.
     pub enum BinaryAssetType {
         /// Binary image data.
@@ -10301,9 +9417,7 @@ closed_enum! {
         /// Other binary resource data.
         Resource => "resource",
     }
-}
 
-closed_enum! {
     /// Message role: "system" for system prompts, "developer" for developer-injected instructions
     pub enum SystemMessageRole {
         /// System prompt message.
@@ -10311,9 +9425,7 @@ closed_enum! {
         /// Developer instruction message.
         Developer => "developer",
     }
-}
 
-closed_enum! {
     /// Authority responsible for an instruction update
     pub enum InstructionUpdateAuthority {
         /// The runtime generated the instruction.
@@ -10323,9 +9435,7 @@ closed_enum! {
         /// Managed policy supplied the instruction.
         ManagedPolicy => "managedPolicy",
     }
-}
 
-closed_enum! {
     /// Earliest legal insertion boundary for an instruction update
     pub enum InstructionUpdateBoundary {
         /// Insert after the current tool-result run and before the next model request.
@@ -10333,9 +9443,7 @@ closed_enum! {
         /// Insert immediately before the next model request at a provider-legal boundary.
         NextModelRequest => "nextModelRequest",
     }
-}
 
-closed_enum! {
     /// Deterministic behavior when the active provider cannot represent the requested update
     pub enum InstructionUpdateFallback {
         /// Rebuild the leading system prompt rather than silently dropping the update.
@@ -10343,9 +9451,7 @@ closed_enum! {
         /// Reject the update without changing authoritative instructions.
         Reject => "reject",
     }
-}
 
-closed_enum! {
     /// How long an instruction update remains authoritative
     pub enum InstructionUpdateLifetime {
         /// Persists in event order across replay, resume, rewind, fork, and compaction.
@@ -10358,14 +9464,10 @@ closed_enum! {
 constant_enum! {
     /// Assisted Permissions assessment outcome discriminator.
     pub enum AssistedApprovalAssessmentUnavailableStatus { Unavailable => "unavailable" }
-}
 
-constant_enum! {
     /// Assisted Permissions assessment outcome discriminator.
     pub enum AssistedApprovalAssessmentNotRunStatus { NotRun => "not-run" }
-}
 
-constant_enum! {
     /// Assisted Permissions assessment outcome discriminator.
     pub enum AssistedApprovalAssessmentExcludedStatus { Excluded => "excluded" }
 }
@@ -10384,9 +9486,7 @@ closed_enum! {
 constant_enum! {
     /// Assisted Permissions assessment outcome discriminator.
     pub enum AssistedApprovalAssessmentCompletedStatus { Completed => "completed" }
-}
 
-constant_enum! {
     /// Assisted Permissions assessment outcome discriminator.
     pub enum AssistedApprovalAssessmentFailedStatus { Failed => "failed" }
 }
@@ -10421,14 +9521,10 @@ closed_enum! {
 constant_enum! {
     /// Permission kind discriminator
     pub enum PermissionRequestWriteKind { Write => "write" }
-}
 
-constant_enum! {
     /// Permission kind discriminator
     pub enum PermissionRequestReadKind { Read => "read" }
-}
 
-constant_enum! {
     /// Permission kind discriminator
     pub enum PermissionRequestMcpKind { Mcp => "mcp" }
 }
@@ -10455,9 +9551,7 @@ closed_enum! {
         /// Vote on an existing memory.
         Vote => "vote",
     }
-}
 
-closed_enum! {
     /// Stage that produced this attribution.
     pub enum PermissionApprovalEvaluationEvaluationStage {
         /// The attribution stage is unknown.
@@ -10471,9 +9565,7 @@ closed_enum! {
         /// A cached recommendation or another request's outcome was reused.
         Reuse => "reuse",
     }
-}
 
-closed_enum! {
     /// Status of the local judge interface, not proof of a model network call.
     pub enum PermissionApprovalEvaluationJudgeStatus {
         /// No authoritative attribution is available.
@@ -10489,9 +9581,7 @@ closed_enum! {
         /// This request inherited another decision without local judge attribution.
         Inherited => "inherited",
     }
-}
 
-closed_enum! {
     /// Machine-readable runtime gate reason, never a command, path or human rationale.
     pub enum PermissionApprovalEvaluationReasonCode {
         /// Attribution is missing or outside the supported vocabulary.
@@ -10569,9 +9659,7 @@ closed_enum! {
         /// The request inherited an outcome from another decision.
         Inherited => "inherited",
     }
-}
 
-closed_enum! {
     /// Why the assisted-approval judge produced no usable recommendation. Present only alongside an `error` recommendation, where the human-readable reason is a fixed string and therefore cannot distinguish these cases. Intended to make a judge failure reportable by a consumer that has no access to the host's logs.
     #[doc = experimental_type_docs!()]
     pub enum AssistedApprovalJudgeFailureReason {
@@ -10586,9 +9674,7 @@ closed_enum! {
         /// The judge model replied, but the reply carried no ALLOW/DENY verdict.
         ParseError => "parse_error",
     }
-}
 
-closed_enum! {
     /// Outcome of the assisted-approval safety judge for a permission request. Present only in assisted mode; its absence means the judge did not evaluate the request.
     #[doc = experimental_type_docs!()]
     pub enum AssistedApprovalRecommendation {
@@ -10601,9 +9687,7 @@ closed_enum! {
         /// The judge was consulted but did not return a usable recommendation, so the request requires explicit approval.
         Error => "error",
     }
-}
 
-closed_enum! {
     /// Vote direction (vote only)
     pub enum PermissionRequestMemoryDirection {
         /// Vote that the memory is useful or accurate.
@@ -10631,19 +9715,13 @@ closed_enum! {
 constant_enum! {
     /// Permission kind discriminator
     pub enum PermissionRequestCustomToolKind { CustomTool => "custom-tool" }
-}
 
-constant_enum! {
     /// Permission kind discriminator
     pub enum PermissionRequestHookKind { Hook => "hook" }
-}
 
-constant_enum! {
     /// Permission kind discriminator
     pub enum PermissionRequestExtensionManagementKind { ExtensionManagement => "extension-management" }
-}
 
-constant_enum! {
     /// Permission kind discriminator
     pub enum PermissionRequestWorkflowKind { Workflow => "workflow" }
 }
@@ -10661,9 +9739,7 @@ closed_enum! {
 constant_enum! {
     /// Permission kind discriminator
     pub enum PermissionRequestExtensionLaunchKind { ExtensionLaunch => "extension-launch" }
-}
 
-constant_enum! {
     /// Permission kind discriminator
     pub enum PermissionRequestExtensionEnvAccessKind { ExtensionEnvAccess => "extension-env-access" }
 }
@@ -10689,34 +9765,22 @@ pub enum PermissionRequest {
 constant_enum! {
     /// Prompt kind discriminator
     pub enum PermissionPromptRequestCommandsKind { Commands => "commands" }
-}
 
-constant_enum! {
     /// Prompt kind discriminator
     pub enum PermissionPromptRequestWriteKind { Write => "write" }
-}
 
-constant_enum! {
     /// Prompt kind discriminator
     pub enum PermissionPromptRequestReadKind { Read => "read" }
-}
 
-constant_enum! {
     /// Prompt kind discriminator
     pub enum PermissionPromptRequestMcpKind { Mcp => "mcp" }
-}
 
-constant_enum! {
     /// Prompt kind discriminator
     pub enum PermissionPromptRequestUrlKind { Url => "url" }
-}
 
-constant_enum! {
     /// Prompt kind discriminator
     pub enum PermissionPromptRequestMemoryKind { Memory => "memory" }
-}
 
-constant_enum! {
     /// Prompt kind discriminator
     pub enum PermissionPromptRequestCustomToolKind { CustomTool => "custom-tool" }
 }
@@ -10736,29 +9800,19 @@ closed_enum! {
 constant_enum! {
     /// Prompt kind discriminator
     pub enum PermissionPromptRequestPathKind { Path => "path" }
-}
 
-constant_enum! {
     /// Prompt kind discriminator
     pub enum PermissionPromptRequestHookKind { Hook => "hook" }
-}
 
-constant_enum! {
     /// Prompt kind discriminator
     pub enum PermissionPromptRequestExtensionManagementKind { ExtensionManagement => "extension-management" }
-}
 
-constant_enum! {
     /// Prompt kind discriminator
     pub enum PermissionPromptRequestWorkflowKind { Workflow => "workflow" }
-}
 
-constant_enum! {
     /// Prompt kind discriminator
     pub enum PermissionPromptRequestExtensionLaunchKind { ExtensionLaunch => "extension-launch" }
-}
 
-constant_enum! {
     /// Prompt kind discriminator
     pub enum PermissionPromptRequestExtensionEnvAccessKind { ExtensionEnvAccess => "extension-env-access" }
 }
@@ -10801,59 +9855,37 @@ closed_enum! {
 constant_enum! {
     /// The permission request was approved
     pub enum PermissionApprovedKind { Approved => "approved" }
-}
 
-constant_enum! {
     /// Approved with read-only directory authority for this session
     pub enum PermissionApprovedReadOnlyForSessionKind { ApprovedReadOnlyForSession => "approved-read-only-for-session" }
-}
 
-constant_enum! {
     /// Command approval kind
     pub enum UserToolSessionApprovalCommandsKind { Commands => "commands" }
-}
 
-constant_enum! {
     /// Read approval kind
     pub enum UserToolSessionApprovalReadKind { Read => "read" }
-}
 
-constant_enum! {
     /// Write approval kind
     pub enum UserToolSessionApprovalWriteKind { Write => "write" }
-}
 
-constant_enum! {
     /// MCP tool approval kind
     pub enum UserToolSessionApprovalMcpKind { Mcp => "mcp" }
-}
 
-constant_enum! {
     /// Memory approval kind
     pub enum UserToolSessionApprovalMemoryKind { Memory => "memory" }
-}
 
-constant_enum! {
     /// Custom tool approval kind
     pub enum UserToolSessionApprovalCustomToolKind { CustomTool => "custom-tool" }
-}
 
-constant_enum! {
     /// Extension management approval kind
     pub enum UserToolSessionApprovalExtensionManagementKind { ExtensionManagement => "extension-management" }
-}
 
-constant_enum! {
     /// Workflow approval kind
     pub enum UserToolSessionApprovalWorkflowKind { Workflow => "workflow" }
-}
 
-constant_enum! {
     /// Extension launch approval kind
     pub enum UserToolSessionApprovalExtensionLaunchKind { ExtensionLaunch => "extension-launch" }
-}
 
-constant_enum! {
     /// Extension environment access approval kind
     pub enum UserToolSessionApprovalExtensionEnvAccessKind { ExtensionEnvAccess => "extension-env-access" }
 }
@@ -10877,39 +9909,25 @@ pub enum UserToolSessionApproval {
 constant_enum! {
     /// Approved and remembered for the rest of the session
     pub enum PermissionApprovedForSessionKind { ApprovedForSession => "approved-for-session" }
-}
 
-constant_enum! {
     /// Approved and persisted for this project location
     pub enum PermissionApprovedForLocationKind { ApprovedForLocation => "approved-for-location" }
-}
 
-constant_enum! {
     /// The permission request was cancelled before a response was used
     pub enum PermissionCancelledKind { Cancelled => "cancelled" }
-}
 
-constant_enum! {
     /// Denied because approval rules explicitly blocked it
     pub enum PermissionDeniedByRulesKind { DeniedByRules => "denied-by-rules" }
-}
 
-constant_enum! {
     /// Denied because no approval rule matched and user confirmation was unavailable
     pub enum PermissionDeniedNoApprovalRuleAndCouldNotRequestFromUserKind { DeniedNoApprovalRuleAndCouldNotRequestFromUser => "denied-no-approval-rule-and-could-not-request-from-user" }
-}
 
-constant_enum! {
     /// Rejected in answer to a permission prompt. Despite the name, this does not mean a person decided; read the completion's `decisionSource`
     pub enum PermissionDeniedInteractivelyByUserKind { DeniedInteractivelyByUser => "denied-interactively-by-user" }
-}
 
-constant_enum! {
     /// Denied by the organization's content exclusion policy
     pub enum PermissionDeniedByContentExclusionPolicyKind { DeniedByContentExclusionPolicy => "denied-by-content-exclusion-policy" }
-}
 
-constant_enum! {
     /// Denied by a permission request hook registered by an extension or plugin
     pub enum PermissionDeniedByPermissionRequestHookKind { DeniedByPermissionRequestHook => "denied-by-permission-request-hook" }
 }
@@ -10973,9 +9991,7 @@ closed_enum! {
         /// The user dismissed the request.
         Cancel => "cancel",
     }
-}
 
-closed_enum! {
     /// Reason the runtime is requesting host-provided MCP OAuth credentials
     pub enum McpOauthRequestReason {
         /// Initial credentials are required before connecting to the MCP server.
@@ -11002,9 +10018,7 @@ closed_enum! {
         /// The request completed without an OAuth provider.
         Cancelled => "cancelled",
     }
-}
 
-closed_enum! {
     /// Terminal outcome of the original authorization reservation, including reconnect
     pub enum McpOauthRecoveryCompletedOutcome {
         /// Credentials were renewed and the server reconnected.
@@ -11014,9 +10028,7 @@ closed_enum! {
         /// Credential renewal or reconnect failed, or the server was dropped.
         Failed => "failed",
     }
-}
 
-closed_enum! {
     /// Why dynamic headers are being requested.
     pub enum McpHeadersRefreshRequiredReason {
         /// The transport is making its first dynamic header request for this server.
@@ -11026,9 +10038,7 @@ closed_enum! {
         /// The server returned 401 and stale dynamic headers were invalidated.
         AuthFailed => "auth-failed",
     }
-}
 
-closed_enum! {
     /// How the pending MCP headers refresh request resolved.
     pub enum McpHeadersRefreshCompletedOutcome {
         /// The host supplied dynamic headers.
@@ -11040,9 +10050,7 @@ closed_enum! {
         /// No response arrived within the bounded window.
         Timeout => "timeout",
     }
-}
 
-closed_enum! {
     /// Lifecycle phase for a Rust-owned ephemeral query stream.
     #[doc = experimental_type_docs!()]
     pub enum UIEphemeralQueryPhase {
@@ -11057,9 +10065,7 @@ closed_enum! {
         /// The ephemeral query stream was cancelled before completing.
         Aborted => "aborted",
     }
-}
 
-closed_enum! {
     /// The user's auto-mode-switch choice
     pub enum AutoModeSwitchResponse {
         /// Switch models for this request.
@@ -11069,9 +10075,7 @@ closed_enum! {
         /// Do not switch models.
         No => "no",
     }
-}
 
-closed_enum! {
     /// User action selected for an exhausted session limit.
     pub enum SessionLimitsExhaustedResponseAction {
         /// Increase the current max by an exact AI Credits amount.
@@ -11083,9 +10087,7 @@ closed_enum! {
         /// Leave the limit unchanged and cancel the blocked model request.
         Cancel => "cancel",
     }
-}
 
-closed_enum! {
     /// Coarse request-difficulty bucket for UX explainability
     pub enum AutoModeResolvedReasoningBucket {
         /// The request looks low-reasoning; a lighter model is appropriate.
@@ -11095,9 +10097,7 @@ closed_enum! {
         /// The request looks high-reasoning; a stronger model is appropriate.
         High => "high",
     }
-}
 
-closed_enum! {
     /// Current phase of organization-required plugin preparation.
     #[doc = experimental_type_docs!()]
     pub enum ManagedPluginProgressPhase {
@@ -11110,9 +10110,7 @@ closed_enum! {
         /// Managed plugin preparation has completed.
         Complete => "complete",
     }
-}
 
-closed_enum! {
     /// Summary of which managed-settings channels contributed to the effective session policy. Use the per-channel booleans for exact provenance.
     pub enum ManagedSettingsResolvedSource {
         /// Only the server/account channel contributed.
@@ -11128,17 +10126,13 @@ closed_enum! {
         /// No managed policy is in force (no channel contributed).
         None => "none",
     }
-}
 
-closed_enum! {
     /// The category of runtime action that enterprise managed settings governed (blocked or capped)
     pub enum ManagedSettingsEnforcedAction {
         /// An attempt to enter a permission mode governed by managed policy was refused or capped. The `setting` and `escalation` fields identify whether this was bypass permissions or Assisted Permissions.
         BypassPermissionsBlocked => "bypass_permissions_blocked",
     }
-}
 
-closed_enum! {
     /// For a `bypass_permissions_blocked` action, which permission-mode or escalation primitive was refused
     pub enum ManagedSettingsEnforcedEscalation {
         /// Full allow-all permissions — automatically approving tools, paths, and URLs.
@@ -11154,9 +10148,7 @@ closed_enum! {
         /// A server-wide MCP "Always Allow" (or `--allow-tool <server>`) blanket that would auto-approve every tool from an MCP server. Capped to per-tool approval; each tool still prompts.
         ServerWideMcpApproval => "server_wide_mcp_approval",
     }
-}
 
-closed_enum! {
     /// Exit plan mode action
     pub enum ExitPlanModeAction {
         /// Exit plan mode without starting implementation.
@@ -11168,9 +10160,7 @@ closed_enum! {
         /// Exit plan mode and continue with parallel autonomous workers.
         AutopilotFleet => "autopilot_fleet",
     }
-}
 
-closed_enum! {
     /// Controlled provenance for a typed runtime response. Only `human_response`, minted by a trusted direct-interaction ingress, is human authorization evidence.
     pub enum HumanResponseActor {
         /// A built-in trusted client submitted the response after direct human interaction.
@@ -11180,9 +10170,7 @@ closed_enum! {
         /// The response came through a legacy or otherwise unattributed ingress.
         UnknownValue => "unknown",
     }
-}
 
-closed_enum! {
     /// How the person refused a built-in `ask_user` question instead of answering it.
     pub enum HumanResponseAskUserAction {
         /// The person explicitly declined the question.
@@ -11195,14 +10183,10 @@ closed_enum! {
 constant_enum! {
     /// Runtime-owned response kind discriminator.
     pub enum HumanResponseRecordedResponseAskUserResponseKind { AskUser => "ask_user" }
-}
 
-constant_enum! {
     /// Runtime-owned response kind discriminator.
     pub enum HumanResponseRecordedResponseUserInputResponseKind { UserInput => "user_input" }
-}
 
-constant_enum! {
     /// Runtime-owned response kind discriminator.
     pub enum HumanResponseRecordedResponseExitPlanModeResponseKind { ExitPlanMode => "exit_plan_mode" }
 }
@@ -11230,9 +10214,7 @@ closed_enum! {
         /// The run failed, with `failureType` carrying the class when it has one.
         Error => "error",
     }
-}
 
-closed_enum! {
     /// Source location type (e.g., project, personal-copilot, plugin, builtin, sdk, mcp)
     pub enum SkillSource {
         /// Skill defined in the current project's skill directories.
@@ -11254,9 +10236,7 @@ closed_enum! {
         /// Pathless skill discovered from an MCP server through the skills extension.
         Mcp => "mcp",
     }
-}
 
-closed_enum! {
     /// Whether configured models are advisory preferences or required constraints
     pub enum AgentModelPolicy {
         /// Treat the authored models as advisory preferences that callers may override.
@@ -11264,9 +10244,7 @@ closed_enum! {
         /// Require subagent execution to use one of the authored models.
         Required => "required",
     }
-}
 
-closed_enum! {
     /// Connection status: connected, failed, needs-auth, pending, disabled, stopped, or not_configured
     pub enum McpServerStatus {
         /// The server is connected and available.
@@ -11284,9 +10262,7 @@ closed_enum! {
         /// The server is not configured for this session.
         NotConfigured => "not_configured",
     }
-}
 
-closed_enum! {
     /// Extension provenance
     pub enum ExtensionsLoadedExtensionSource {
         /// Extension discovered from the current project.
@@ -11300,9 +10276,7 @@ closed_enum! {
         /// Standalone extension supplied by the SDK host through extensionPaths.
         Explicit => "explicit",
     }
-}
 
-closed_enum! {
     /// Current status: running, dormant, disabled, failed, or starting
     pub enum ExtensionsLoadedExtensionStatus {
         /// The extension process is running.
@@ -11316,9 +10290,7 @@ closed_enum! {
         /// The extension process is starting.
         Starting => "starting",
     }
-}
 
-closed_enum! {
     /// What a Next Action Prediction suggestion is for.
     #[doc = experimental_type_docs!()]
     pub enum NextActionSuggestionKind {

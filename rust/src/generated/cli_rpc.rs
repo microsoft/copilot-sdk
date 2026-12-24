@@ -118,14 +118,7 @@ impl<'a> ClientRpcAcp<'a> {
     /// # Parameters
     ///
     /// * `params` - ACP transport configuration for an existing in-process SDK engine.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn serve(&self, params: AcpServeRequest) -> Result<(), Error> {
         call_client(self.client, ACP_SERVE, params)
             .await
@@ -135,14 +128,7 @@ impl<'a> ClientRpcAcp<'a> {
     /// Stops the original trusted SDK host's ACP transport and waits for its sessions to close.
     ///
     /// Wire method: `acp.shutdown`.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn shutdown(&self) -> Result<(), Error> {
         call_client(self.client, ACP_SHUTDOWN, EmptyParams {})
             .await
@@ -152,14 +138,7 @@ impl<'a> ClientRpcAcp<'a> {
     /// Stops the original trusted SDK host's ACP listener and sessions without waiting for its telemetry callbacks. Allows a telemetry callback to request shutdown without waiting for itself. The acp.serve request still drains all callbacks.
     ///
     /// Wire method: `acp.requestShutdown`.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn request_shutdown(&self) -> Result<(), Error> {
         call_client(self.client, ACP_REQUESTSHUTDOWN, EmptyParams {})
             .await
@@ -181,14 +160,7 @@ impl<'a> ClientRpcAgents<'a> {
     /// # Returns
     ///
     /// The agents this runtime ships, named so a consumer can tell them apart from authored ones.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn get_builtins(&self) -> Result<AgentsGetBuiltinsResult, Error> {
         call_client(self.client, AGENTS_GETBUILTINS, EmptyParams {}).await
     }
@@ -204,14 +176,7 @@ impl<'a> ClientRpcAgents<'a> {
     /// # Returns
     ///
     /// The shipped agents available under the requested flags.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn get_available_builtins(
         &self,
         params: AgentsGetAvailableBuiltinsRequest,
@@ -230,14 +195,7 @@ impl<'a> ClientRpcAgents<'a> {
     /// # Returns
     ///
     /// One shipped agent's definition.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn get_builtin_definition(
         &self,
         params: AgentsGetBuiltinDefinitionRequest,
@@ -256,14 +214,7 @@ impl<'a> ClientRpcAgents<'a> {
     /// # Returns
     ///
     /// The model to switch to, and the warning to show when the agent's preference could not be met.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn custom_agent_initial_model_decision(
         &self,
         params: AgentsCustomAgentInitialModelDecisionParams,
@@ -312,14 +263,7 @@ impl<'a> ClientRpcAhpConnectionLogs<'a> {
     /// # Returns
     ///
     /// Identifies a diagnostic log owned by the originating SDK connection.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn open(
         &self,
         params: AhpConnectionLogOpenRequest,
@@ -334,14 +278,7 @@ impl<'a> ClientRpcAhpConnectionLogs<'a> {
     /// # Parameters
     ///
     /// * `params` - Appends a redacted diagnostic message to a connection log.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn write(&self, params: AhpConnectionLogWriteRequest) -> Result<(), Error> {
         call_client(self.client, AHP_CONNECTIONLOGS_WRITE, params)
             .await
@@ -355,14 +292,7 @@ impl<'a> ClientRpcAhpConnectionLogs<'a> {
     /// # Parameters
     ///
     /// * `params` - Identifies a diagnostic log owned by the originating SDK connection.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn flush(&self, params: AhpConnectionLogRequest) -> Result<(), Error> {
         call_client(self.client, AHP_CONNECTIONLOGS_FLUSH, params)
             .await
@@ -376,14 +306,7 @@ impl<'a> ClientRpcAhpConnectionLogs<'a> {
     /// # Parameters
     ///
     /// * `params` - Identifies a diagnostic log owned by the originating SDK connection.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn close(&self, params: AhpConnectionLogRequest) -> Result<(), Error> {
         call_client(self.client, AHP_CONNECTIONLOGS_CLOSE, params)
             .await
@@ -409,14 +332,7 @@ impl<'a> ClientRpcAhpConnections<'a> {
     /// # Returns
     ///
     /// A session created at the remote source and its refreshed connection snapshot.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn create_session(
         &self,
         params: AhpConnectionCreateSessionRequest,
@@ -435,14 +351,7 @@ impl<'a> ClientRpcAhpConnections<'a> {
     /// # Returns
     ///
     /// The selected source catalog row.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn select_session(
         &self,
         params: AhpConnectionSelectSessionRequest,
@@ -457,14 +366,7 @@ impl<'a> ClientRpcAhpConnections<'a> {
     /// # Parameters
     ///
     /// * `params` - Disposes a remote source session for every attached client.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn dispose_session(
         &self,
         params: AhpConnectionDisposeSessionRequest,
@@ -485,14 +387,7 @@ impl<'a> ClientRpcAhpConnections<'a> {
     /// # Returns
     ///
     /// The connection's current protocol snapshot and negotiated client identity.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn create(
         &self,
         params: AhpConnectionCreateRequest,
@@ -511,14 +406,7 @@ impl<'a> ClientRpcAhpConnections<'a> {
     /// # Returns
     ///
     /// The connection's current protocol snapshot and negotiated client identity.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     ///
     /// Accepts [`AhpConnectionCreateOptions`], including inputs added after [`AhpConnectionCreateRequest`].
     pub async fn create_with_options(
@@ -542,14 +430,7 @@ impl<'a> ClientRpcAhpConnections<'a> {
     /// Read session.remote.readProjection before using host state.
     /// The first read waits for subscription readiness and reports initialization errors.
     /// Release the lease if initialization fails.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn attach_session(
         &self,
         params: AhpSessionAttachRequest,
@@ -564,14 +445,7 @@ impl<'a> ClientRpcAhpConnections<'a> {
     /// # Parameters
     ///
     /// * `params` - Releases this caller's runtime facade without disposing the host's session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn detach_session(&self, params: AhpSessionDetachRequest) -> Result<(), Error> {
         call_client(self.client, AHP_CONNECTIONS_DETACHSESSION, params)
             .await
@@ -589,14 +463,7 @@ impl<'a> ClientRpcAhpConnections<'a> {
     /// # Returns
     ///
     /// The connection's current protocol snapshot and negotiated client identity.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn connect(
         &self,
         params: AhpConnectionRequest,
@@ -615,14 +482,7 @@ impl<'a> ClientRpcAhpConnections<'a> {
     /// # Returns
     ///
     /// The connection's current protocol snapshot and negotiated client identity.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn reconnect(
         &self,
         params: AhpConnectionRequest,
@@ -641,14 +501,7 @@ impl<'a> ClientRpcAhpConnections<'a> {
     /// # Returns
     ///
     /// The connection's current protocol snapshot and negotiated client identity.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn refresh(
         &self,
         params: AhpConnectionRequest,
@@ -667,14 +520,7 @@ impl<'a> ClientRpcAhpConnections<'a> {
     /// # Returns
     ///
     /// Authentication outcome for each protected resource.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn authenticate(
         &self,
         params: AhpConnectionAuthenticateRequest,
@@ -693,14 +539,7 @@ impl<'a> ClientRpcAhpConnections<'a> {
     /// # Returns
     ///
     /// Events admitted for this connection, in protocol order.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn read_events(
         &self,
         params: AhpConnectionRequest,
@@ -715,14 +554,7 @@ impl<'a> ClientRpcAhpConnections<'a> {
     /// # Parameters
     ///
     /// * `params` - Selects an outgoing connection owned by this SDK connection.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn dispose(&self, params: AhpConnectionRequest) -> Result<(), Error> {
         call_client(self.client, AHP_CONNECTIONS_DISPOSE, params)
             .await
@@ -748,14 +580,7 @@ impl<'a> ClientRpcCafeMetrics<'a> {
     /// # Returns
     ///
     /// CAFE startup result.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn start(
         &self,
         params: CafeMetricsStartRequest,
@@ -774,14 +599,7 @@ impl<'a> ClientRpcCafeMetrics<'a> {
     /// # Returns
     ///
     /// Admission result.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn resolve_admission(
         &self,
         params: CafeMetricsResolveAdmissionRequest,
@@ -796,14 +614,7 @@ impl<'a> ClientRpcCafeMetrics<'a> {
     /// # Parameters
     ///
     /// * `params` - Existing initial interactive CLI readiness observation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn record_cli_ready(
         &self,
         params: CafeMetricsRecordCliReadyRequest,
@@ -820,14 +631,7 @@ impl<'a> ClientRpcCafeMetrics<'a> {
     /// # Parameters
     ///
     /// * `params` - Terminal result of one resume attempt.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn record_resume_result(
         &self,
         params: CafeMetricsRecordResumeResultRequest,
@@ -840,14 +644,7 @@ impl<'a> ClientRpcCafeMetrics<'a> {
     /// Stops recording and drains within one 1.5-second deadline. flushOnly sends at most one batch without stopping recording. Requires the private trusted CLI host capability.
     ///
     /// Wire method: `cafeMetrics.shutdown`.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn shutdown(&self) -> Result<(), Error> {
         call_client(self.client, CAFEMETRICS_SHUTDOWN, EmptyParams {})
             .await
@@ -861,14 +658,7 @@ impl<'a> ClientRpcCafeMetrics<'a> {
     /// # Parameters
     ///
     /// * `params` - Preliminary flush or final disposal.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn shutdown_with_params(
         &self,
         params: CafeMetricsShutdownRequest,
@@ -897,14 +687,7 @@ impl<'a> ClientRpcCatalog<'a> {
     /// # Returns
     ///
     /// Whether each matching unconsumed handle was removed, in request order.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn release_handles(
         &self,
         params: CatalogReleaseHandlesRequest,
@@ -942,14 +725,7 @@ impl<'a> ClientRpcLoggingRuntime<'a> {
     /// # Parameters
     ///
     /// * `params` - Forwards the runtime's own `tracing` records to the calling host.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn forward(&self, params: RuntimeLogForwardRequest) -> Result<(), Error> {
         call_client(self.client, LOGGING_RUNTIME_FORWARD, params)
             .await
@@ -975,14 +751,7 @@ impl<'a> ClientRpcMcpSource<'a> {
     /// # Returns
     ///
     /// Configuration after the original engine retains approved account-authenticated servers.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn prepare_git_hub_auth(
         &self,
         params: McpGitHubAuthPrepareRequest,
@@ -1009,14 +778,7 @@ impl<'a> ClientRpcModels<'a> {
     /// # Returns
     ///
     /// Selection facts without mutating the session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn resolve_selection(
         &self,
         params: ModelResolveSelectionRequest,
@@ -1035,14 +797,7 @@ impl<'a> ClientRpcModels<'a> {
     /// # Returns
     ///
     /// The validated model, reasoning effort, and plan-mode selection for a non-interactive first turn.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn resolve_headless_configuration(
         &self,
         params: ModelsResolveHeadlessConfigurationRequest,
@@ -1061,14 +816,7 @@ impl<'a> ClientRpcModels<'a> {
     /// # Returns
     ///
     /// Default selection facts. Resolution does not change the session or persisted settings.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn resolve_default(
         &self,
         params: ModelResolveDefaultRequest,
@@ -1087,14 +835,7 @@ impl<'a> ClientRpcModels<'a> {
     /// # Returns
     ///
     /// Whether Auto is available in the controller's model picker.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn host_auto_availability(
         &self,
         params: ModelHostAutoAvailabilityRequest,
@@ -1121,14 +862,7 @@ impl<'a> ClientRpcProviders<'a> {
     /// # Returns
     ///
     /// Provider context and diagnostics for the host.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn resolve_context(
         &self,
         params: ProviderContextResolveRequest,
@@ -1155,14 +889,7 @@ impl<'a> ClientRpcRemote<'a> {
     /// # Returns
     ///
     /// The runtime-registered task link for this session. The URL is null when no Mission Control attachment exists.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn get_registered_frontend_url(
         &self,
         params: RemoteGetRegisteredFrontendUrlRequest,
@@ -1249,14 +976,7 @@ impl<'a> ClientRpcSessionCafeMetrics<'a> {
     /// # Parameters
     ///
     /// * `params` - Identifies the target session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn attach(&self, params: SessionCafeMetricsAttachParams) -> Result<(), Error> {
         call_client(self.client, SESSION_CAFEMETRICS_ATTACH, params)
             .await
@@ -1270,14 +990,7 @@ impl<'a> ClientRpcSessionCafeMetrics<'a> {
     /// # Parameters
     ///
     /// * `params` - Identifies the target session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn detach(&self, params: SessionCafeMetricsDetachParams) -> Result<(), Error> {
         call_client(self.client, SESSION_CAFEMETRICS_DETACH, params)
             .await
@@ -1299,14 +1012,7 @@ impl<'a> ClientRpcSessionCanvasSource<'a> {
     /// # Parameters
     ///
     /// * `params` - Closes a canvas through its original owned or attached session namespace.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn close(&self, params: CanvasSourceCloseRequest) -> Result<(), Error> {
         call_client(self.client, SESSION_CANVASSOURCE_CLOSE, params)
             .await
@@ -1332,14 +1038,7 @@ impl<'a> ClientRpcSessionEventLog<'a> {
     /// # Returns
     ///
     /// Runtime acceptance of a controller event.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn publish(
         &self,
         params: SessionEventLogPublishParams,
@@ -1380,14 +1079,7 @@ impl<'a> ClientRpcSessionMcp<'a> {
     /// # Returns
     ///
     /// Result of configuring GitHub MCP.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn configure_git_hub(
         &self,
         params: McpConfigureGitHubRequest,
@@ -1414,14 +1106,7 @@ impl<'a> ClientRpcSessionMcpExternalClient<'a> {
     /// # Returns
     ///
     /// Operation-specific reply or a complete live-client callback frame.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn exchange(
         &self,
         params: SessionMcpExternalClientExchangeParams,
@@ -1444,14 +1129,7 @@ impl<'a> ClientRpcSessionMcpOauth<'a> {
     /// # Parameters
     ///
     /// * `params` - Correlation identity reserved before an effectful authentication request.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn prepare_flow(
         &self,
         params: SessionMcpOauthPrepareFlowParams,
@@ -1468,14 +1146,7 @@ impl<'a> ClientRpcSessionMcpOauth<'a> {
     /// # Parameters
     ///
     /// * `params` - Correlation identity reserved before an effectful authentication request.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn cancel_flow(&self, params: SessionMcpOauthCancelFlowParams) -> Result<(), Error> {
         call_client(self.client, SESSION_MCP_OAUTH_CANCELFLOW, params)
             .await
@@ -1493,14 +1164,7 @@ impl<'a> ClientRpcSessionMcpOauth<'a> {
     /// # Returns
     ///
     /// Token projection for the existing host-delegated provider.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn authenticate(
         &self,
         params: SessionMcpOauthAuthenticateParams,
@@ -1519,14 +1183,7 @@ impl<'a> ClientRpcSessionMcpOauth<'a> {
     /// # Returns
     ///
     /// Whether the credential operation succeeded.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn has_valid_tokens(
         &self,
         params: SessionMcpOauthHasValidTokensParams,
@@ -1545,14 +1202,7 @@ impl<'a> ClientRpcSessionMcpOauth<'a> {
     /// # Returns
     ///
     /// Whether the credential operation succeeded.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn try_refresh_tokens(
         &self,
         params: SessionMcpOauthTryRefreshTokensParams,
@@ -1567,14 +1217,7 @@ impl<'a> ClientRpcSessionMcpOauth<'a> {
     /// # Parameters
     ///
     /// * `params` - Persist a confidential client's static secret without exposing token-store CRUD.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn save_static_client_secret(
         &self,
         params: SessionMcpOauthSaveStaticClientSecretParams,
@@ -1595,14 +1238,7 @@ impl<'a> ClientRpcSessionMcpOauth<'a> {
     /// # Parameters
     ///
     /// * `params` - Dispose an explicit host store without altering the session authorizer's owner.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn dispose_store(
         &self,
         params: SessionMcpOauthDisposeStoreParams,
@@ -1623,14 +1259,7 @@ impl<'a> ClientRpcSessionMcpOauth<'a> {
     /// # Returns
     ///
     /// Outcome of the tokenless handshake, with the original challenge when available.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn test_connection(
         &self,
         params: SessionMcpOauthTestConnectionParams,
@@ -1649,14 +1278,7 @@ impl<'a> ClientRpcSessionMcpOauth<'a> {
     /// # Returns
     ///
     /// The selected owner's OAuth credential key.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn store_key(
         &self,
         params: SessionMcpOauthStoreKeyParams,
@@ -1683,14 +1305,7 @@ impl<'a> ClientRpcSessionMcpSource<'a> {
     /// # Returns
     ///
     /// Result of an original-host IDE operation.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn ide_client(
         &self,
         params: SessionMcpSourceIdeClientParams,
@@ -1717,14 +1332,7 @@ impl<'a> ClientRpcSessionRemote<'a> {
     /// # Returns
     ///
     /// Runtime generation that fences the two subscription replacement phases.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn reattach(
         &self,
         params: SessionRemoteReattachParams,
@@ -1743,14 +1351,7 @@ impl<'a> ClientRpcSessionRemote<'a> {
     /// # Returns
     ///
     /// A read-only host projection for clients with synchronous render paths.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn read_projection(
         &self,
         params: SessionRemoteReadProjectionParams,
@@ -1769,14 +1370,7 @@ impl<'a> ClientRpcSessionRemote<'a> {
     /// # Returns
     ///
     /// Result of sending a user message
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn send_with_admission(
         &self,
         params: SessionRemoteSendWithAdmissionParams,
@@ -1791,14 +1385,7 @@ impl<'a> ClientRpcSessionRemote<'a> {
     /// # Parameters
     ///
     /// * `params` - Publishes this client's collaboration state through the AHP host.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn publish_state(
         &self,
         params: SessionRemotePublishStateParams,
@@ -1827,14 +1414,7 @@ impl<'a> ClientRpcSessionSandbox<'a> {
     /// # Returns
     ///
     /// Existing result of the sandbox operation on its original transport owner.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn invoke_owned(
         &self,
         params: SessionSandboxInvokeOwnedParams,
@@ -1857,14 +1437,7 @@ impl<'a> ClientRpcSessionTaskAnalytics<'a> {
     /// # Parameters
     ///
     /// * `params` - Identifies the target session.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases. Pin both the
-    /// SDK and CLI versions if your code depends on it.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!(rpc)]
     pub async fn flush_before_exit(
         &self,
         params: SessionTaskAnalyticsFlushBeforeExitParams,

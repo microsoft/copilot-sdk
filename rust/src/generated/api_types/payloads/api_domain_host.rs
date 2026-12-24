@@ -8,26 +8,9 @@
 
 use std::collections::HashMap;
 
-pub(crate) use crate::session_events::{CopilotQuotaSnapshot, M365QuotaAcquisitionStatus};
-pub(crate) use lifecycle_diagnostics::LifecycleDiagnosticEvent;
-use serde::{Deserialize, Serialize};
-pub use session_events::{
-    AbortReason, AgentModelPolicy, AssistedApprovalAssessment, AutoTier, BlockedPermissionAction,
-    ContextTier, EscalationTarget, FusionFeedbackResponse, IdeConnectedInfo, IdeSelection,
-    IndexedSearchState, ManagedPermissionsContext, ManagedSettingsResolvedSource,
-    McpOauthHttpResponse, McpOauthWWWAuthenticateParams, McpServerMetadata, McpServerSource,
-    McpServerStatus, McpSkillOrigin, ModelChangeSource, ModelProviderKind, ModelProviderRef,
-    OmittedBinaryOmittedReason, PermissionApprovalPolicy, PermissionDecisionSource, PermissionMode,
-    PermissionPromptRequest, PermissionRule, PermissionSandboxPathGrant, PolicyHelperCapabilities,
-    PolicyHelperDiagnostic, PolicyHelperFailure, Quota, QuotaDetails, QuotaMeter, ReasoningSummary,
-    RemediationAction, SensitivityLabel, ServiceTierOptions, SessionLimitsConfig, SessionMode,
-    ShutdownType, SkillSource, TaskBlocker, TaskCompletionOutcome, UsageGetMetricsResult,
-    UserInputImageAttachment, UserToolSessionApproval, Verbosity,
-};
-
 use super::api_domain_shared::*;
-use crate::generated::{lifecycle_diagnostics, session_events};
 use crate::types::{RequestId, SessionEvent, SessionId};
+use serde::{Deserialize, Serialize};
 
 wire_struct! {
     /// Authenticated account entry returned by `account.getAllUsers`.
@@ -40,9 +23,7 @@ wire_struct! {
         /// Associated token, if available
         "token" if is_none => pub token: Option<String>,
     }
-}
 
-wire_struct! {
     /// The runtime's new credential-free authentication state after its signed-in account changed.
     #[doc = experimental_type_docs!()]
     pub(crate) struct AccountAuthChangedNotification {
@@ -51,9 +32,7 @@ wire_struct! {
         /// Opaque credential selector for the signed-in account, as returned by `account.getAllUsers`. Absent when no account is signed in.
         "selectionId" if is_none => pub selection_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Advance a flow, with a plaintext decision only when requested.
     #[doc = experimental_type_docs!()]
     pub struct AccountAuthenticateAdvanceRequest {
@@ -62,9 +41,7 @@ wire_struct! {
         /// Identifier returned by account.authenticate.begin.
         "flowId" => pub flow_id: String,
     }
-}
 
-wire_struct! {
     /// Authenticate to github.com.
     pub struct AccountAuthenticateBeginRequestGitHub {
         /// Account provider to authenticate.
@@ -72,9 +49,7 @@ wire_struct! {
         /// Authorization method; omitted means web.
         "method" if is_none => pub method: Option<AuthenticateMethod>,
     }
-}
 
-wire_struct! {
     /// Authenticate to a GitHub Enterprise Cloud host.
     pub struct AccountAuthenticateBeginRequestGitHubEnterpriseCloud {
         /// GitHub Enterprise Cloud hostname or URL.
@@ -84,9 +59,7 @@ wire_struct! {
         /// Authorization method; omitted means web.
         "method" if is_none => pub method: Option<AuthenticateMethod>,
     }
-}
 
-wire_struct! {
     /// Establish a Microsoft Entra base identity.
     pub struct AccountAuthenticateBeginRequestEntra {
         /// Existing Entra account to authenticate, if one was selected.
@@ -96,9 +69,7 @@ wire_struct! {
         /// Account provider to authenticate.
         "kind" => pub kind: AccountAuthenticateBeginRequestEntraKind,
     }
-}
 
-wire_struct! {
     /// Authenticate a GitHub Enterprise Managed User linked to an Entra identity.
     pub struct AccountAuthenticateBeginRequestEntraEmu {
         /// The saved Entra base account to use.
@@ -108,9 +79,7 @@ wire_struct! {
         /// Account provider to authenticate.
         "kind" => pub kind: AccountAuthenticateBeginRequestEntraEmuKind,
     }
-}
 
-wire_struct! {
     /// Silently authenticate Microsoft 365 Copilot with a saved Entra identity.
     pub struct AccountAuthenticateBeginRequestMicrosoft365Copilot {
         /// The saved Entra base account to use.
@@ -118,18 +87,14 @@ wire_struct! {
         /// Account provider to authenticate.
         "kind" => pub kind: AccountAuthenticateBeginRequestMicrosoft365CopilotKind,
     }
-}
 
-wire_struct! {
     /// An opaque authentication identifier owned by the SDK connection.
     #[doc = experimental_type_docs!()]
     pub struct AccountAuthenticateFlow {
         /// Identifier returned by account.authenticate.begin.
         "flowId" => pub flow_id: String,
     }
-}
 
-wire_struct! {
     /// Open the GitHub authorization URL.
     #[doc = experimental_type_docs!()]
     pub struct AccountAuthenticateStepOpenUrl {
@@ -138,9 +103,7 @@ wire_struct! {
         /// URL to open in a browser.
         "url" => pub url: String,
     }
-}
 
-wire_struct! {
     /// Show the authorization code and verification URL.
     #[doc = experimental_type_docs!()]
     pub struct AccountAuthenticateStepDeviceCode {
@@ -155,18 +118,14 @@ wire_struct! {
         /// Verification URL for the code.
         "verificationUri" => pub verification_uri: String,
     }
-}
 
-wire_struct! {
     /// Secure storage is unavailable; ask before saving plaintext.
     #[doc = experimental_type_docs!()]
     pub struct AccountAuthenticateStepPlaintextConsentRequired {
         /// Authentication step variant discriminator.
         "kind" => pub kind: AccountAuthenticateStepPlaintextConsentRequiredKind,
     }
-}
 
-wire_struct! {
     /// The account was saved but was not activated.
     #[doc = experimental_type_docs!()]
     pub struct AccountAuthenticateStepCompleted {
@@ -175,9 +134,7 @@ wire_struct! {
         /// Authentication step variant discriminator.
         "kind" => pub kind: AccountAuthenticateStepCompletedKind,
     }
-}
 
-wire_struct! {
     /// Authentication ended without completing.
     #[doc = experimental_type_docs!()]
     pub struct AccountAuthenticateStepFailed {
@@ -188,9 +145,7 @@ wire_struct! {
         /// Machine-readable failure reason.
         "reason" => pub reason: AccountAuthenticateFailure,
     }
-}
 
-wire_struct! {
     /// Selects the credential an account read uses.
     #[doc = experimental_type_docs!()]
     pub(crate) struct AccountCredentialSessionRequest {
@@ -198,18 +153,14 @@ wire_struct! {
         #[doc(hidden)]
         "sessionId" if is_none => pub(crate) session_id: Option<SessionId>,
     }
-}
 
-wire_struct! {
     /// The authentication identity whose shared wording should be rendered.
     #[doc = experimental_type_docs!()]
     pub(crate) struct AccountDescribeAuthInfoRequest {
         /// Identity to describe.
         "identity" => pub identity: AuthIdentity,
     }
-}
 
-wire_struct! {
     /// The wording the runtime uses for an authentication identity.
     #[doc = experimental_type_docs!()]
     pub(crate) struct AccountDescribeAuthInfoResult {
@@ -218,9 +169,7 @@ wire_struct! {
         /// Sign-in banner announcing the authenticated user.
         "message" => pub message: String,
     }
-}
 
-wire_struct! {
     /// Current authentication state
     #[doc = experimental_type_docs!()]
     pub struct AccountGetCurrentAuthResult {
@@ -229,18 +178,14 @@ wire_struct! {
         /// Current authentication information, if authenticated
         "authInfo" if is_none => pub auth_info: Option<AuthIdentity>,
     }
-}
 
-wire_struct! {
     /// The authentication identity whose gist support should be reported.
     #[doc = experimental_type_docs!()]
     pub(crate) struct AccountGetGistSupportRequest {
         /// Identity to evaluate.
         "identity" => pub identity: AuthIdentity,
     }
-}
 
-wire_struct! {
     /// Whether the identity can create gists, and why not when it cannot.
     #[doc = experimental_type_docs!()]
     pub(crate) struct AccountGetGistSupportResult {
@@ -251,9 +196,7 @@ wire_struct! {
         /// True when the identity can create gists.
         "supported" => pub supported: bool,
     }
-}
 
-wire_struct! {
     /// Configured names of the GitHub host to resolve.
     #[doc = experimental_type_docs!()]
     pub(crate) struct AccountGetHostUrlRequest {
@@ -262,18 +205,14 @@ wire_struct! {
         /// Host from the general GitHub CLI setting, used when the Copilot-specific one is absent.
         "ghHost" if is_none => pub gh_host: Option<String>,
     }
-}
 
-wire_struct! {
     /// Absolute base URL of the GitHub host.
     #[doc = experimental_type_docs!()]
     pub(crate) struct AccountGetHostUrlResult {
         /// Absolute base URL, for example `https://github.com`.
         "url" => pub url: String,
     }
-}
 
-wire_struct! {
     /// Select a saved account or supply a GitHub token. Omit both for the connection's default account.
     #[doc = experimental_type_docs!()]
     pub struct AccountGetQuotaRequest {
@@ -355,9 +294,7 @@ wire_struct! {
         /// Number of requests used so far this period
         "usedRequests" => pub used_requests: i64,
     }
-}
 
-wire_struct! {
     /// Quota for the current or selected account.
     #[doc = experimental_type_docs!()]
     pub struct AccountGetQuotaResult {
@@ -370,18 +307,14 @@ wire_struct! {
         #[deprecated(note = "use meters for allowances or details.snapshots for GitHub Copilot budgets. This map contains only monthly Copilot snapshots.")]
         "quotaSnapshots" => pub quota_snapshots: HashMap<String, AccountQuotaSnapshot>,
     }
-}
 
-wire_struct! {
     /// The environment variable supplying a classic personal access token, when one is set.
     #[doc = experimental_type_docs!()]
     pub(crate) struct AccountGetTokenEnvVarResult {
         /// Variable name, for example `GH_TOKEN`. Absent when no classic token is present in the environment.
         "name" if is_none => pub name: Option<String>,
     }
-}
 
-wire_struct! {
     /// A path to resolve against the selected GitHub host.
     #[doc = experimental_type_docs!()]
     pub(crate) struct AccountGetWebUrlRequest {
@@ -390,18 +323,14 @@ wire_struct! {
         /// Host-relative path, without a leading slash, for example `settings/copilot/features`.
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// An absolute URL on the selected GitHub host.
     #[doc = experimental_type_docs!()]
     pub(crate) struct AccountGetWebUrlResult {
         /// Absolute URL for the requested path.
         "url" => pub url: String,
     }
-}
 
-wire_struct! {
     /// The immutable configuration for one pre-session authentication owner.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ProcessLoginContext {
@@ -410,9 +339,7 @@ wire_struct! {
         /// The host environment snapshot used throughout credential resolution.
         "environment" => pub environment: HashMap<String, String>,
     }
-}
 
-wire_struct! {
     /// Creates a connection-owned authentication handle without starting a login flow.
     pub(crate) struct AccountLoginProcessRequestOpen {
         /// The original immutable authentication configuration.
@@ -420,9 +347,7 @@ wire_struct! {
         "context" => pub(crate) context: ProcessLoginContext,
         "operation" => pub operation: AccountLoginProcessRequestOpenOperation,
     }
-}
 
-wire_struct! {
     /// Validates and persists a token through the original authentication handle.
     pub(crate) struct AccountLoginProcessRequestToken {
         /// The normalized GitHub host.
@@ -433,9 +358,7 @@ wire_struct! {
         /// The user-supplied token. It is never returned.
         "token" => pub token: String,
     }
-}
 
-wire_struct! {
     /// Starts the original device-code flow.
     pub(crate) struct AccountLoginProcessRequestStartDevice {
         /// The normalized GitHub host.
@@ -444,9 +367,7 @@ wire_struct! {
         /// The opaque handle returned by open.
         "ownerId" => pub owner_id: String,
     }
-}
 
-wire_struct! {
     /// Starts the original loopback browser flow with its existing deadline and PKCE behavior.
     pub(crate) struct AccountLoginProcessRequestStartWeb {
         /// The normalized GitHub host.
@@ -455,36 +376,28 @@ wire_struct! {
         /// The opaque handle returned by open.
         "ownerId" => pub owner_id: String,
     }
-}
 
-wire_struct! {
     /// Completes the owner's current authorization flow.
     pub(crate) struct AccountLoginProcessRequestComplete {
         "operation" => pub operation: AccountLoginProcessRequestCompleteOperation,
         /// The opaque handle returned by open.
         "ownerId" => pub owner_id: String,
     }
-}
 
-wire_struct! {
     /// Opens the authorization page for the owner's current flow.
     pub(crate) struct AccountLoginProcessRequestOpenBrowser {
         "operation" => pub operation: AccountLoginProcessRequestOpenBrowserOperation,
         /// The opaque handle returned by open.
         "ownerId" => pub owner_id: String,
     }
-}
 
-wire_struct! {
     /// Cancels the owner's active login operation or authorization flow without closing its credential owner.
     pub(crate) struct AccountLoginProcessRequestCancelFlow {
         "operation" => pub operation: AccountLoginProcessRequestCancelFlowOperation,
         /// The opaque handle returned by open.
         "ownerId" => pub owner_id: String,
     }
-}
 
-wire_struct! {
     /// Continues the same pending persistence operation after plaintext consent.
     pub(crate) struct AccountLoginProcessRequestContinue {
         /// Whether the user consented to plaintext credential storage.
@@ -493,9 +406,7 @@ wire_struct! {
         /// The opaque handle returned by open.
         "ownerId" => pub owner_id: String,
     }
-}
 
-wire_struct! {
     /// The host facts used for the post-login organization policy evaluation.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ProcessLoginPolicyContext {
@@ -508,9 +419,7 @@ wire_struct! {
         /// The original host's Node.js version for the existing policy user agent.
         "processVersion" => pub process_version: String,
     }
-}
 
-wire_struct! {
     /// Evaluates both organization policy channels against the owner's current credential.
     pub(crate) struct AccountLoginProcessRequestPolicy {
         /// The original host's current policy inputs.
@@ -520,36 +429,28 @@ wire_struct! {
         /// The opaque handle returned by open.
         "ownerId" => pub owner_id: String,
     }
-}
 
-wire_struct! {
     /// Removes only the credential that this owner currently resolves.
     pub(crate) struct AccountLoginProcessRequestDiscard {
         "operation" => pub operation: AccountLoginProcessRequestDiscardOperation,
         /// The opaque handle returned by open.
         "ownerId" => pub owner_id: String,
     }
-}
 
-wire_struct! {
     /// Cancels pending authorization and releases this owner.
     pub(crate) struct AccountLoginProcessRequestClose {
         "operation" => pub operation: AccountLoginProcessRequestCloseOperation,
         /// The opaque handle returned by open.
         "ownerId" => pub owner_id: String,
     }
-}
 
-wire_struct! {
     /// The original authentication owner is ready.
     pub(crate) struct AccountLoginProcessResultOpened {
         "kind" => pub kind: AccountLoginProcessResultOpenedKind,
         /// The opaque owner identifier, usable only by this connection.
         "ownerId" => pub owner_id: String,
     }
-}
 
-wire_struct! {
     /// The device-code instructions to present to the user.
     pub(crate) struct AccountLoginProcessResultDeviceCode {
         "kind" => pub kind: AccountLoginProcessResultDeviceCodeKind,
@@ -558,18 +459,14 @@ wire_struct! {
         /// The authorization page.
         "verificationUri" => pub verification_uri: String,
     }
-}
 
-wire_struct! {
     /// The authorization page for the original loopback flow.
     pub(crate) struct AccountLoginProcessResultWeb {
         "kind" => pub kind: AccountLoginProcessResultWebKind,
         /// The authorization URL.
         "url" => pub url: String,
     }
-}
 
-wire_struct! {
     /// An account offered by the original login persistence operation.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ProcessLoginAccount {
@@ -582,9 +479,7 @@ wire_struct! {
         /// The opaque account selector.
         "selectionId" => pub selection_id: String,
     }
-}
 
-wire_struct! {
     /// The original login persistence result, without credentials.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ProcessLoginPersistence {
@@ -600,9 +495,7 @@ wire_struct! {
         /// The original completed, needs-plaintext-consent, needs-account-selection, or declined status.
         "status" => pub status: String,
     }
-}
 
-wire_struct! {
     /// A persistence operation completed or requires user input.
     pub(crate) struct AccountLoginProcessResultPersistence {
         "kind" => pub kind: AccountLoginProcessResultPersistenceKind,
@@ -610,9 +503,7 @@ wire_struct! {
         #[doc(hidden)]
         "result" => pub(crate) result: ProcessLoginPersistence,
     }
-}
 
-wire_struct! {
     /// The organization policy verdict.
     pub(crate) struct AccountLoginProcessResultPolicy {
         /// The verdict from both original policy channels.
@@ -622,25 +513,19 @@ wire_struct! {
         /// Original policy warnings for the host's configured logger.
         "warnings" => pub warnings: Vec<String>,
     }
-}
 
-wire_struct! {
     /// The current credential removal result.
     pub(crate) struct AccountLoginProcessResultDiscarded {
         "kind" => pub kind: AccountLoginProcessResultDiscardedKind,
         /// Whether a credential was removed.
         "removed" => pub removed: bool,
     }
-}
 
-wire_struct! {
     /// The requested browser or cleanup action completed.
     pub(crate) struct AccountLoginProcessResultDone {
         "kind" => pub kind: AccountLoginProcessResultDoneKind,
     }
-}
 
-wire_struct! {
     /// Credentials to validate and store. Omit login to resolve the authenticated user from the token.
     #[doc = experimental_type_docs!()]
     pub struct AccountLoginRequest {
@@ -651,18 +536,14 @@ wire_struct! {
         /// GitHub authentication token
         "token" => pub token: String,
     }
-}
 
-wire_struct! {
     /// Result of a successful login; throws on failure
     #[doc = experimental_type_docs!()]
     pub struct AccountLoginResult {
         /// Whether the credential was persisted to a secure store (system keychain, or the config file when plaintext storage is enabled). False when no secure store was available and the token was not saved, so the consumer can decide how to proceed.
         "storedInVault" => pub stored_in_vault: bool,
     }
-}
 
-wire_struct! {
     /// User to log out. Do not combine accountId with selectionId or authInfo. When both legacy fields are present, selectionId takes precedence.
     #[doc = experimental_type_docs!()]
     pub struct AccountLogoutRequest {
@@ -734,27 +615,21 @@ wire_struct! {
         /// Whether an interactive flow can upgrade the active credential.
         "tokenUpgradeable" => pub token_upgradeable: bool,
     }
-}
 
-wire_struct! {
     /// Select a signed-in account for this session.
     #[doc = experimental_type_docs!()]
     pub struct AccountSetActiveRequest {
         /// Opaque account identifier from account.list. The runtime resolves the credential and checks its eligibility for this session.
         "accountId" => pub account_id: String,
     }
-}
 
-wire_struct! {
     /// The authentication identity to enroll in Copilot Free.
     #[doc = experimental_type_docs!()]
     pub(crate) struct AccountSubscribeCopilotFreeRequest {
         /// Identity to enroll, in the shape `session.gitHubAuth.getCurrentAuthInfo` returns. The runtime resolves the credential for it, so no credential is sent.
         "identity" => pub identity: AuthIdentity,
     }
-}
 
-wire_struct! {
     /// What came of a Copilot Free enrollment attempt.
     #[doc = experimental_type_docs!()]
     pub(crate) struct AccountSubscribeCopilotFreeResult {
@@ -765,9 +640,7 @@ wire_struct! {
         /// GitHub's enrollment status when `kind` is `subscribed`, for example `subscribed` or `already_subscribed`. Absent otherwise.
         "status" if is_none => pub status: Option<String>,
     }
-}
 
-wire_struct! {
     /// Advances a browser reauthorization flow. A plaintext decision is accepted only after the runtime requests consent.
     #[doc = experimental_type_docs!()]
     pub(crate) struct AccountWebReauthorizeAdvanceRequest {
@@ -776,27 +649,21 @@ wire_struct! {
         /// Identifier returned by webReauthorize.begin.
         "flowId" => pub flow_id: String,
     }
-}
 
-wire_struct! {
     /// The saved GitHub.com OAuth account to reauthorize through this connection's original account owner.
     #[doc = experimental_type_docs!()]
     pub(crate) struct AccountWebReauthorizeBeginRequest {
         /// Opaque credential selector returned by account.getAllUsers.
         "selectionId" => pub selection_id: String,
     }
-}
 
-wire_struct! {
     /// An opaque browser reauthorization identifier owned by this connection.
     #[doc = experimental_type_docs!()]
     pub(crate) struct AccountWebReauthorizeRequest {
         /// Identifier returned by webReauthorize.begin.
         "flowId" => pub flow_id: String,
     }
-}
 
-wire_struct! {
     /// A credential-free account choice after sign-in.
     #[doc = experimental_type_docs!()]
     pub struct AuthLoginAccount {
@@ -809,9 +676,7 @@ wire_struct! {
         /// Human-readable login for the account choice.
         "login" => pub login: String,
     }
-}
 
-wire_struct! {
     #[doc = experimental_type_docs!()]
     pub struct AuthLoginStepOpenUrl {
         /// Login flow step variant discriminator.
@@ -819,9 +684,7 @@ wire_struct! {
         /// Authorize URL the consumer should open in a browser (consumer-driven browser-open).
         "url" => pub url: String,
     }
-}
 
-wire_struct! {
     #[doc = experimental_type_docs!()]
     pub struct AuthLoginStepInputRequired {
         /// Login flow step variant discriminator.
@@ -829,25 +692,19 @@ wire_struct! {
         /// Prompt for the value the provider needs; the consumer supplies it as advance input (e.g. a GitHub Enterprise Cloud host, *.ghe.com).
         "prompt" => pub prompt: String,
     }
-}
 
-wire_struct! {
     #[doc = experimental_type_docs!()]
     pub struct AuthLoginStepAwaiting {
         /// Login flow step variant discriminator.
         "kind" => pub kind: AuthLoginStepAwaitingKind,
     }
-}
 
-wire_struct! {
     #[doc = experimental_type_docs!()]
     pub struct AuthLoginStepNeedsInteraction {
         /// Login flow step variant discriminator.
         "kind" => pub kind: AuthLoginStepNeedsInteractionKind,
     }
-}
 
-wire_struct! {
     /// Result of an interactive login flow. Pending consent or account selection is not terminal.
     #[doc = experimental_type_docs!()]
     pub struct AuthLoginResultDto {
@@ -860,9 +717,7 @@ wire_struct! {
         /// Current disposition of the login, including pending user decisions.
         "status" => pub status: AuthLoginResultStatus,
     }
-}
 
-wire_struct! {
     #[doc = experimental_type_docs!()]
     pub struct AuthLoginStepCompleted {
         /// Login flow step variant discriminator.
@@ -870,9 +725,7 @@ wire_struct! {
         /// Login result. When status is needs-plaintext-consent or needs-account-selection, advance with the user's decision to continue.
         "result" => pub result: AuthLoginResultDto,
     }
-}
 
-wire_struct! {
     #[doc = experimental_type_docs!()]
     pub struct AuthLoginStepError {
         /// Login flow step variant discriminator.
@@ -880,9 +733,7 @@ wire_struct! {
         /// Human-readable failure message.
         "message" => pub message: String,
     }
-}
 
-wire_struct! {
     #[doc = experimental_type_docs!()]
     pub struct AuthLoginStepDeviceCode {
         /// Seconds until the one-time code expires, measured from when this step was produced. Consumers can show a countdown or pick their own timeout instead of blocking until the provider rejects the code.
@@ -920,9 +771,7 @@ wire_struct! {
         /// Human-readable menu label, owned by the runtime so every consumer renders identical text.
         "label" => pub label: String,
     }
-}
 
-wire_struct! {
     /// Runtime-to-owner cancellation request for a client-owned task.
     #[doc = experimental_type_docs!()]
     pub struct ClientTaskCancelRequest {
@@ -937,18 +786,14 @@ wire_struct! {
         /// Session that owns the client task
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Whether the client authoritatively confirmed its external work stopped.
     #[doc = experimental_type_docs!()]
     pub struct ClientTaskCancelResult {
         /// True only when the owner confirms that external work stopped before responding
         "cancelled" => pub cancelled: bool,
     }
-}
 
-wire_struct! {
     /// One retained session-scoped diagnostic record. Potentially content-bearing diagnostic data is opt-in and must not be exported automatically as telemetry.
     #[doc = experimental_type_docs!()]
     pub struct DiagnosticEntry {
@@ -969,27 +814,21 @@ wire_struct! {
         /// Whether message or data was truncated to the record-size bound.
         "truncated" if is_none => pub truncated: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Per-source session diagnostics configuration.
     #[doc = experimental_type_docs!()]
     pub struct DiagnosticsConfiguration {
         /// Diagnostic thresholds keyed by supported source.
         "sources" => pub sources: DiagnosticSourcesConfiguration,
     }
-}
 
-wire_struct! {
     /// Patch session diagnostic thresholds for explicitly supplied sources.
     #[doc = experimental_type_docs!()]
     pub struct DiagnosticsConfigureRequest {
         /// Sources to configure. At least one supported source must be supplied.
         "sources" => pub sources: DiagnosticSourcesConfiguration,
     }
-}
 
-wire_struct! {
     /// Cursor-based request for session diagnostics. The default limit is 100 (maximum 500); the default waitMs is zero (maximum 30000).
     #[doc = experimental_type_docs!()]
     pub struct DiagnosticsReadRequest {
@@ -1002,9 +841,7 @@ wire_struct! {
         /// Maximum time in milliseconds to wait for a new record, from 0 through 30000.
         "waitMs" if is_none => pub wait_ms: Option<i32>,
     }
-}
 
-wire_struct! {
     pub struct DiagnosticsReadResultEntriesItem {
         /// Agent identifier for a subagent host. Omitted for the root agent.
         "agentId" if is_none => pub agent_id: Option<String>,
@@ -1023,9 +860,7 @@ wire_struct! {
         /// Whether message or data was truncated to the record-size bound.
         "truncated" if is_none => pub truncated: Option<bool>,
     }
-}
 
-wire_struct! {
     /// One cursor-addressed page of retained session diagnostics.
     #[doc = experimental_type_docs!()]
     pub struct DiagnosticsReadResult {
@@ -1040,18 +875,14 @@ wire_struct! {
         /// Whether additional retained records follow this page.
         "hasMore" => pub has_more: bool,
     }
-}
 
-wire_struct! {
     /// The AHP companion log of an owned process log.
     #[doc = experimental_type_docs!()]
     pub(crate) struct FileLogAhpPathResult {
         /// The companion file, once its writer has created it. Absent before then and after close.
         "path" if is_none => pub path: Option<String>,
     }
-}
 
-wire_struct! {
     /// Opens the exact output target granted by the native host, never a request-selected path.
     #[doc = experimental_type_docs!()]
     pub struct FileLogOpenRequest {
@@ -1062,18 +893,14 @@ wire_struct! {
         /// Additional secrets registered with the shared process filter before any log write.
         "secretValues" if is_none => pub secret_values: Option<Vec<String>>,
     }
-}
 
-wire_struct! {
     /// Identifies a file logger owned by the originating SDK connection generation.
     #[doc = experimental_type_docs!()]
     pub struct FileLogResource {
         /// Opaque identifier returned by logging.file.open.
         "logId" => pub log_id: String,
     }
-}
 
-wire_struct! {
     /// Appends a redacted record to an owned file logger.
     #[doc = experimental_type_docs!()]
     pub struct FileLogWriteRequest {
@@ -1086,18 +913,14 @@ wire_struct! {
         /// Operation whose level and category the runtime applies.
         "operation" => pub operation: FileLogOperation,
     }
-}
 
-wire_struct! {
     /// The answer to a repository predicate.
     #[doc = experimental_type_docs!()]
     pub struct GitBooleanResult {
         /// Whether the predicate holds.
         "value" => pub value: bool,
     }
-}
 
-wire_struct! {
     /// A branch in a local repository.
     #[doc = experimental_type_docs!()]
     pub struct GitBranchRequest {
@@ -1106,9 +929,7 @@ wire_struct! {
         /// Absolute repository root.
         "gitRoot" => pub git_root: String,
     }
-}
 
-wire_struct! {
     /// Counts of index, checkout, and untracked changes.
     #[doc = experimental_type_docs!()]
     pub struct GitChangeCountsResult {
@@ -1121,9 +942,7 @@ wire_struct! {
         /// Number of untracked entries.
         "untracked" => pub untracked: i64,
     }
-}
 
-wire_struct! {
     /// Stage and commit all changes in a checkout.
     #[doc = experimental_type_docs!()]
     pub struct GitCommitAllRequest {
@@ -1132,9 +951,7 @@ wire_struct! {
         /// Commit message, passed as one Git argument.
         "message" => pub message: String,
     }
-}
 
-wire_struct! {
     /// The created commit.
     #[doc = experimental_type_docs!()]
     pub struct GitCommitAllResult {
@@ -1143,9 +960,7 @@ wire_struct! {
         /// Commit message.
         "commitMessage" => pub commit_message: String,
     }
-}
 
-wire_struct! {
     /// Directory context with optional expensive branch and base probes.
     #[doc = experimental_type_docs!()]
     pub struct GitContextRequest {
@@ -1156,9 +971,7 @@ wire_struct! {
         /// Include the default branch. Defaults to false.
         "includeDefaultBranch" if is_none => pub include_default_branch: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Create a branch at HEAD and push it with upstream tracking.
     #[doc = experimental_type_docs!()]
     pub struct GitCreateAndPushBranchRequest {
@@ -1169,9 +982,7 @@ wire_struct! {
         /// Remote name. Omission selects origin.
         "remote" if is_none => pub remote: Option<String>,
     }
-}
 
-wire_struct! {
     /// A new worktree and the base ref actually used.
     #[doc = experimental_type_docs!()]
     pub struct GitCreatedWorktree {
@@ -1182,27 +993,21 @@ wire_struct! {
         /// Worktree directory.
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// The remote the checked-out branch tracks.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitCurrentBranchRemoteResult {
         /// Name of the tracked remote. Reports `origin` whenever the working tree has no tracking configuration to read, including on a detached HEAD, so this is never null and never empty.
         "remote" => pub remote: String,
     }
-}
 
-wire_struct! {
     /// Working-tree path a git query applies to.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitCwdRequest {
         /// Absolute path to a directory inside the git working tree to query.
         "cwd" => pub cwd: String,
     }
-}
 
-wire_struct! {
     /// Repository and optional remote whose default branch to resolve.
     #[doc = experimental_type_docs!()]
     pub struct GitDefaultBranchRequest {
@@ -1211,9 +1016,7 @@ wire_struct! {
         /// Remote name. Omission selects the helper's normal remote.
         "remote" if is_none => pub remote: Option<String>,
     }
-}
 
-wire_struct! {
     /// Directory or already-discovered root whose remotes to classify.
     #[doc = experimental_type_docs!()]
     pub struct GitDetectRemoteHostsRequest {
@@ -1224,9 +1027,7 @@ wire_struct! {
         /// Skip root discovery. Defaults to false.
         "fromRoot" if is_none => pub from_root: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Working-tree changes to collect.
     #[doc = experimental_type_docs!()]
     pub struct GitDiffChangesRequest {
@@ -1235,9 +1036,7 @@ wire_struct! {
         /// Omit whitespace-only changes. Defaults to false.
         "ignoreWhitespace" if is_none => pub ignore_whitespace: Option<bool>,
     }
-}
 
-wire_struct! {
     /// One changed file and its bounded diff.
     #[doc = experimental_type_docs!()]
     pub struct GitDiffFileChange {
@@ -1252,18 +1051,14 @@ wire_struct! {
         /// Repository-relative file path.
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// Changed files in a checkout.
     #[doc = experimental_type_docs!()]
     pub struct GitDiffChangesResult {
         /// Changes in repository order.
         "changes" => pub changes: Vec<GitDiffFileChange>,
     }
-}
 
-wire_struct! {
     /// Parameters for an unstaged repository diff without a live model session.
     #[doc = experimental_type_docs!()]
     pub struct GitDiffRequest {
@@ -1272,9 +1067,7 @@ wire_struct! {
         /// Ignore whitespace-only changes. Defaults to false.
         "ignoreWhitespace" if is_none => pub ignore_whitespace: Option<bool>,
     }
-}
 
-wire_struct! {
     /// The directory and root-resolution policy for repository discovery.
     #[doc = experimental_type_docs!()]
     pub struct GitFindRootRequest {
@@ -1283,9 +1076,7 @@ wire_struct! {
         /// Resolve a linked worktree to its main repository. Defaults to false.
         "resolveWorktrees" if is_none => pub resolve_worktrees: Option<bool>,
     }
-}
 
-wire_struct! {
     /// One check reported against a pull request's head commit.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubPullRequestCheck {
@@ -1295,9 +1086,7 @@ wire_struct! {
         #[doc(hidden)]
         "status" => pub(crate) status: GitHubPullRequestCheckStatus,
     }
-}
 
-wire_struct! {
     /// The pull request a branch is open against, with the review state a caller needs to summarize it without a second request.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubBranchPullRequest {
@@ -1335,9 +1124,7 @@ wire_struct! {
         /// Web URL of the pull request.
         "url" => pub url: String,
     }
-}
 
-wire_struct! {
     /// Owner and name of a GitHub repository. Deliberately distinct from `GitHubRepositoryIdentity`, which also carries a host: a by-id lookup takes the host as an input and the API's answer reports none, so there is no host here to report faithfully.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubRepositoryOwnerName {
@@ -1346,9 +1133,7 @@ wire_struct! {
         /// Repository owner login (user or organization).
         "owner" => pub owner: String,
     }
-}
 
-wire_struct! {
     /// Selects the pull request a branch is open against, and the credential to look it up under. The branch is searched across every repository in `baseRepositories`, which lets a fork's branch find the pull request it opened against upstream.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubBranchPullRequestLookupRequest {
@@ -1364,9 +1149,7 @@ wire_struct! {
         /// Whether a closed or merged pull request counts as a match. False considers only open ones, so a caller acting on the branch's current pull request does not resurface a merged one.
         "includeClosed" => pub include_closed: bool,
     }
-}
 
-wire_struct! {
     /// Outcome of a branch pull-request lookup. `status` carries why, because 'not authenticated', 'no pull request' and 'the search failed' are three different answers and only the first two are conclusive.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubBranchPullRequestLookupResult {
@@ -1376,18 +1159,14 @@ wire_struct! {
         #[doc(hidden)]
         "status" => pub(crate) status: GitHubBranchPullRequestLookupStatus,
     }
-}
 
-wire_struct! {
     /// The text content of one secret gist file.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubSecretGistFile {
         /// The complete text content of the file.
         "content" => pub content: String,
     }
-}
 
-wire_struct! {
     /// Creates a secret gist through the bound session's original credential owner.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubCreateSecretGistRequest {
@@ -1400,27 +1179,21 @@ wire_struct! {
         #[doc(hidden)]
         "useCase" => pub(crate) use_case: GitHubSecretGistUseCase,
     }
-}
 
-wire_struct! {
     /// The URL returned by GitHub after it creates the secret gist.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubCreateSecretGistResult {
         /// The URL of the new secret gist.
         "url" => pub url: String,
     }
-}
 
-wire_struct! {
     /// Whether cancellation reached a registered GitHub request.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubFetchCancelResult {
         /// True when cancellation reached a registered request.
         "canceled" => pub canceled: bool,
     }
-}
 
-wire_struct! {
     /// One HTTP header in an ordered list.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubFetchHeader {
@@ -1429,9 +1202,7 @@ wire_struct! {
         /// HTTP header value.
         "value" => pub value: String,
     }
-}
 
-wire_struct! {
     /// A user-facing HTTP failure formatted in the runtime.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubFetchHttpError {
@@ -1440,9 +1211,7 @@ wire_struct! {
         /// Parsed response body serialized as JSON, when available.
         "responseBodyJson" if is_none => pub response_body_json: Option<String>,
     }
-}
 
-wire_struct! {
     /// Arguments for a named authenticated operation.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubFetchOperationRequest {
@@ -1458,18 +1227,14 @@ wire_struct! {
         /// Session whose auth manager to use. Omission selects the process manager.
         "sessionId" if is_none => pub session_id: Option<SessionId>,
     }
-}
 
-wire_struct! {
     /// A pre-resolved address for a GitHub request.
     #[doc = experimental_type_docs!()]
     pub struct GitHubFetchPinnedAddress {
         /// Address the network transport must use.
         "address" => pub address: String,
     }
-}
 
-wire_struct! {
     /// Proxy environment for one authenticated GitHub request.
     #[doc = experimental_type_docs!()]
     pub struct GitHubFetchProxyEnvironment {
@@ -1480,9 +1245,7 @@ wire_struct! {
         /// Hosts that bypass the proxy.
         "noProxy" if is_none => pub no_proxy: Option<String>,
     }
-}
 
-wire_struct! {
     /// Optional overrides for the runtime retry policy.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubFetchRetryConfig {
@@ -1495,9 +1258,7 @@ wire_struct! {
         /// Maximum retries; the runtime default is five.
         "maxRetries" if is_none => pub max_retries: Option<i64>,
     }
-}
 
-wire_struct! {
     /// A GitHub API request without caller-supplied auth identity or credential fields.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubFetchRequest {
@@ -1540,18 +1301,14 @@ wire_struct! {
         /// Absolute URL on the resolved GitHub API origin.
         "url" => pub url: String,
     }
-}
 
-wire_struct! {
     /// One registered GitHub request, shared by execution and cancellation.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubFetchRequestId {
         /// One fresh id from `gitHubFetch.allocateRequestId`.
         "requestId" => pub request_id: i64,
     }
-}
 
-wire_struct! {
     pub struct GitHubFetchResultResponse {
         /// Complete response bytes encoded as base64.
         "bodyBase64" => pub body_base64: String,
@@ -1569,9 +1326,7 @@ wire_struct! {
         /// Final response URL.
         "url" => pub url: String,
     }
-}
 
-wire_struct! {
     pub struct GitHubFetchResultCircuitBreaker {
         /// Host whose breaker is open.
         "host" => pub host: String,
@@ -1581,9 +1336,7 @@ wire_struct! {
         /// Remaining backoff in milliseconds.
         "timeUntilRetryMs" => pub time_until_retry_ms: i64,
     }
-}
 
-wire_struct! {
     pub struct GitHubFetchResultProxyResponse {
         "kind" => pub kind: GitHubFetchResultProxyResponseKind,
         /// Complete proxy failure message.
@@ -1591,17 +1344,13 @@ wire_struct! {
         /// HTTP proxy status.
         "status" => pub status: i32,
     }
-}
 
-wire_struct! {
     pub struct GitHubFetchResultFailed {
         "kind" => pub kind: GitHubFetchResultFailedKind,
         /// Authentication, transport, or cancellation error.
         "message" => pub message: String,
     }
-}
 
-wire_struct! {
     /// A GitHub login the authenticated user may act as: their own account, or an organization they belong to.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubOwnerOption {
@@ -1610,27 +1359,21 @@ wire_struct! {
         /// Which kind of owner this is. The authenticated user's own account is always reported as `user`.
         "type" => pub r#type: String,
     }
-}
 
-wire_struct! {
     /// The owner listing to abandon.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubOwnersCancelRequest {
         /// Request id the listing was started with.
         "requestId" => pub request_id: i64,
     }
-}
 
-wire_struct! {
     /// Whether the id named a running owner listing.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubOwnersCancelResult {
         /// True when a listing with the id was running and the cancel stopped it. False when the id was never registered, was registered but unused, was released after being abandoned, or its listing had ended. An unused id is released and cannot start a later listing.
         "canceled" => pub canceled: bool,
     }
-}
 
-wire_struct! {
     /// Credential to list owners under, and the request id that makes the listing cancellable.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubOwnersListRequest {
@@ -1639,9 +1382,7 @@ wire_struct! {
         /// Request id from `gitHubOwners.nextRequestId`. An id that was never registered, canceled before use, released after being abandoned, or already used is refused rather than silently running uncancellable.
         "requestId" => pub request_id: i64,
     }
-}
 
-wire_struct! {
     /// Outcome of an owner listing. Exactly one of `owners` and `message` is present, except that `throwError` reports a failure the caller is expected to raise rather than render.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubOwnersListResult {
@@ -1655,54 +1396,42 @@ wire_struct! {
         /// A line the caller should log. Present only alongside `message`, and only for failures worth recording.
         "warning" if is_none => pub warning: Option<String>,
     }
-}
 
-wire_struct! {
     /// A freshly registered request id. Registering it before the listing starts is what lets a cancel that races the request still find the owner listing slot. The id serves one listing only. Long-abandoned unused ids can be released by later allocations.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubOwnersRequestIdResult {
         /// Request id to pass to `gitHubOwners.list` and, to abandon it, `gitHubOwners.cancel`.
         "requestId" => pub request_id: i64,
     }
-}
 
-wire_struct! {
     /// An unused release allocation that this caller will never dispatch. This is separate from cancellation before a request arrives.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubReleaseAbandonRequestParams {
         /// The unused request id owned by this connection.
         "requestId" => pub request_id: i64,
     }
-}
 
-wire_struct! {
     /// Whether the runtime retired an unused allocation without affecting active work.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubReleaseAbandonRequestResult {
         /// True only when this connection owned an unclaimed allocation with no active guard. False for active, foreign, unknown or previously retired ids. A successful abandonment prevents any later use of that id.
         "abandoned" => pub abandoned: bool,
     }
-}
 
-wire_struct! {
     /// The release lookup or asset download to abandon.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubReleaseCancelRequest {
         /// Request id the lookup or download was started with.
         "requestId" => pub request_id: i64,
     }
-}
 
-wire_struct! {
     /// Whether the cancel reached live work.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubReleaseCancelResult {
         /// True when the cancel reached a registered lookup or download; that call's own result still says how it ended. False when the id names none, which is the normal answer for work that already finished.
         "canceled" => pub canceled: bool,
     }
-}
 
-wire_struct! {
     /// Which release asset to download, the credential to download it under, and the request id that makes the download cancellable.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubReleaseDownloadAssetRequest {
@@ -1719,9 +1448,7 @@ wire_struct! {
         /// Snapshot request id from this connection. The download retains that snapshot's original credential source instead of authInfo. Missing, foreign, canceled, or revoked references fail without fallback. Omission preserves ordinary downloads. The download still uses its own requestId for progress and cancellation.
         "snapshotRequestId" if is_none => pub snapshot_request_id: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Outcome of an asset download. Each field is present only for the kinds its description names.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubReleaseDownloadAssetResult {
@@ -1741,18 +1468,14 @@ wire_struct! {
         /// HTTP status text of the final response, for `http-error`.
         "statusText" if is_none => pub status_text: Option<String>,
     }
-}
 
-wire_struct! {
     /// The download whose progress to report.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubReleaseDownloadProgressRequest {
         /// Request id the download was started with.
         "requestId" => pub request_id: i64,
     }
-}
 
-wire_struct! {
     /// Byte progress of a running download.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubReleaseDownloadProgressResult {
@@ -1761,9 +1484,7 @@ wire_struct! {
         /// Size the server announced for the body. Omitted when it announced none.
         "totalBytes" if is_none => pub total_bytes: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Which release to look up, the credential to look it up under, and the request id that makes the lookup cancellable.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubReleaseLookupRequest {
@@ -1779,9 +1500,7 @@ wire_struct! {
         /// The tag to look up. Required by the `tag` query and ignored by the others.
         "value" if is_none => pub value: Option<String>,
     }
-}
 
-wire_struct! {
     /// Outcome of a release lookup. `releaseJson` is present only for `found`, and `message` only for the kinds that carry an explanation.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubReleaseLookupResult {
@@ -1793,18 +1512,14 @@ wire_struct! {
         /// The release as GitHub's own JSON, verbatim. Carried as text rather than a modelled type so the contract does not have to track every field of GitHub's release payload, and so a caller reads the same shape the REST API documents.
         "releaseJson" if is_none => pub release_json: Option<String>,
     }
-}
 
-wire_struct! {
     /// A freshly registered request id. Registering it before the work starts is what lets a cancel that races the request still find something to cancel.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubReleaseRequestIdResult {
         /// Request id to pass to `gitHubRelease.lookup` or `gitHubRelease.downloadAsset` and, to abandon the work, `gitHubRelease.cancel`.
         "requestId" => pub request_id: i64,
     }
-}
 
-wire_struct! {
     /// An asset in the release snapshot. GitHub field names remain unchanged.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubReleaseSnapshotAsset {
@@ -1813,9 +1528,7 @@ wire_struct! {
         /// The published asset filename.
         "name" => pub name: String,
     }
-}
 
-wire_struct! {
     /// Release facts needed for update selection and admission. GitHub field names remain unchanged.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubReleaseSnapshotEntry {
@@ -1829,9 +1542,7 @@ wire_struct! {
         /// The release tag.
         "tag_name" => pub tag_name: String,
     }
-}
 
-wire_struct! {
     /// Immutable options for one connection-owned release snapshot.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubReleaseSnapshotRequest {
@@ -1848,9 +1559,7 @@ wire_struct! {
         #[doc(hidden)]
         "updateChannel" => pub(crate) update_channel: GitHubReleaseUpdateChannel,
     }
-}
 
-wire_struct! {
     /// The release lookup succeeded.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubReleaseSnapshotResultSuccess {
@@ -1874,9 +1583,7 @@ wire_struct! {
         #[doc(hidden)]
         "updateChannel" => pub(crate) update_channel: GitHubReleaseUpdateChannel,
     }
-}
 
-wire_struct! {
     /// The release lookup failed.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubReleaseSnapshotResultFailed {
@@ -1889,18 +1596,14 @@ wire_struct! {
         #[doc(hidden)]
         "updateChannel" => pub(crate) update_channel: GitHubReleaseUpdateChannel,
     }
-}
 
-wire_struct! {
     /// Working-tree path whose owning GitHub repository should be resolved.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubRepositoryAtPathRequest {
         /// Absolute path to a directory inside the git working tree to resolve.
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// Owner, name, and host of a GitHub repository, as resolved from a git remote URL.
     #[doc = experimental_type_docs!()]
     pub struct GitHubRepositoryIdentity {
@@ -1911,18 +1614,14 @@ wire_struct! {
         /// Repository owner login (user or organization).
         "owner" => pub owner: String,
     }
-}
 
-wire_struct! {
     /// The GitHub repository that owns the requested path, when the selected remote (`origin`, else the first) is on a GitHub host.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubRepositoryAtPathResult {
         /// Resolved repository identity, or null when the selected remote resolves to no GitHub host.
         "repository" if is_none => pub repository: Option<GitHubRepositoryIdentity>,
     }
-}
 
-wire_struct! {
     /// Selects a GitHub repository by its numeric repository id, and the credential to look it up under.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubRepositoryByIdRequest {
@@ -1933,18 +1632,14 @@ wire_struct! {
         /// GitHub's own numeric identifier for the repository, as carried by API payloads that reference a repository by id rather than by owner and name.
         "repositoryId" => pub repository_id: i64,
     }
-}
 
-wire_struct! {
     /// The repository the requested id names, when the credential can see one.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubRepositoryByIdResult {
         /// Owner and name of the repository, or null when the id names no repository visible to the credential.
         "repository" if is_none => pub repository: Option<GitHubRepositoryOwnerName>,
     }
-}
 
-wire_struct! {
     /// Client environment metadata describing the process that produced a telemetry event.
     #[doc = experimental_type_docs!()]
     pub struct GitHubTelemetryClientInfo {
@@ -1973,9 +1668,7 @@ wire_struct! {
         /// Operating system version string.
         "os_version" => pub os_version: String,
     }
-}
 
-wire_struct! {
     /// A single telemetry event in the runtime's native GitHub-shaped telemetry format, forwarded verbatim to opted-in hosts. The `restricted` flag on the enclosing GitHubTelemetryNotification distinguishes standard from restricted events; the payload shape is identical for both.
     #[doc = experimental_type_docs!()]
     pub struct GitHubTelemetryEvent {
@@ -2000,9 +1693,7 @@ wire_struct! {
         /// Session identifier the event belongs to.
         "session_id" if is_none => pub session_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Payload for a `gitHubTelemetry.event` notification: a single GitHub telemetry event the runtime forwards to a host connection that opted into telemetry forwarding during the `server.connect` handshake.
     #[doc = experimental_type_docs!()]
     pub struct GitHubTelemetryNotification {
@@ -2013,9 +1704,7 @@ wire_struct! {
         /// Session the telemetry event belongs to, when it is session-scoped. Omitted for sessionless events (for example, `server.sendTelemetry` calls with no session id), which are still forwarded to opted-in connections.
         "sessionId" if is_none => pub session_id: Option<SessionId>,
     }
-}
 
-wire_struct! {
     /// Asks the SDK client to acquire a GitHub access token from an opaque callback registration.
     #[doc = experimental_type_docs!()]
     pub struct GitHubTokenAcquireRequest {
@@ -2028,9 +1717,7 @@ wire_struct! {
         /// Session receiving the token. Absent only before a cloud session has been assigned its id.
         "sessionId" if is_none => pub session_id: Option<SessionId>,
     }
-}
 
-wire_struct! {
     pub struct GitHubTokenAcquireResultToken {
         /// GitHub access token acquired by the SDK host.
         "accessToken" => pub access_token: String,
@@ -2041,16 +1728,12 @@ wire_struct! {
         /// OAuth token type. Defaults to bearer when omitted.
         "tokenType" if is_none => pub token_type: Option<String>,
     }
-}
 
-wire_struct! {
     pub struct GitHubTokenAcquireResultCancelled {
         /// GitHub credential response variant discriminator.
         "kind" => pub kind: GitHubTokenAcquireResultCancelledKind,
     }
-}
 
-wire_struct! {
     /// Carry persisted trust from a repository root to a new worktree, without granting trust from a narrower subdirectory.
     #[doc = experimental_type_docs!()]
     pub struct GitInheritTrustRequest {
@@ -2061,9 +1744,7 @@ wire_struct! {
         /// Source checkout directory; resolved to the main repository root before the trust check.
         "source" => pub source: String,
     }
-}
 
-wire_struct! {
     /// A worktree with restored local changes.
     #[doc = experimental_type_docs!()]
     pub struct GitMovedWorktree {
@@ -2078,9 +1759,7 @@ wire_struct! {
         /// Destination directory.
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// A worktree to receive checkout changes from the current HEAD.
     #[doc = experimental_type_docs!()]
     pub struct GitMoveWorktreeRequest {
@@ -2093,9 +1772,7 @@ wire_struct! {
         /// Worktree path template. Omission uses the normal sibling layout.
         "pathTemplate" if is_none => pub path_template: Option<String>,
     }
-}
 
-wire_struct! {
     /// A completed move or an actionable recovery message.
     #[doc = experimental_type_docs!()]
     pub struct GitMoveWorktreeResult {
@@ -2104,9 +1781,7 @@ wire_struct! {
         /// Successful move, when present.
         "moved" if is_none => pub moved: Option<GitMovedWorktree>,
     }
-}
 
-wire_struct! {
     /// A named worktree to create, reuse, or check for collisions.
     #[doc = experimental_type_docs!()]
     pub struct GitNamedWorktreeRequest {
@@ -2119,18 +1794,14 @@ wire_struct! {
         /// Worktree path template.
         "pathTemplate" if is_none => pub path_template: Option<String>,
     }
-}
 
-wire_struct! {
     /// A Git value, or null when the requested identity does not exist.
     #[doc = experimental_type_docs!()]
     pub struct GitOptionalStringResult {
         /// The resolved value. Null represents an absent root or branch identity.
         "value" if is_none => pub value: Option<String>,
     }
-}
 
-wire_struct! {
     /// A created or reused worktree.
     #[doc = experimental_type_docs!()]
     pub struct GitPreparedWorktree {
@@ -2141,9 +1812,7 @@ wire_struct! {
         /// Whether an existing worktree was reused.
         "reused" => pub reused: bool,
     }
-}
 
-wire_struct! {
     /// Read a file from the HEAD tree, without changing the checkout.
     #[doc = experimental_type_docs!()]
     pub struct GitReadHeadFileRequest {
@@ -2152,9 +1821,7 @@ wire_struct! {
         /// Repository-relative file path.
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// Known forge hosts reachable through repository remotes.
     #[doc = experimental_type_docs!()]
     pub struct GitRemoteHostDetection {
@@ -2165,9 +1832,7 @@ wire_struct! {
         /// Whether a remote points to GitHub.
         "hasGitHub" => pub has_git_hub: bool,
     }
-}
 
-wire_struct! {
     /// A GitHub repository one of a working tree's remotes points at.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitRemoteRepository {
@@ -2180,18 +1845,14 @@ wire_struct! {
         /// Name of the first remote that produced this distinct repository entry, such as `origin` or `upstream`.
         "remoteName" => pub remote_name: String,
     }
-}
 
-wire_struct! {
     /// The remote names configured in a checkout.
     #[doc = experimental_type_docs!()]
     pub struct GitRemotesResult {
         /// Remote names in Git's order.
         "remotes" => pub remotes: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Repository identity and forge host.
     #[doc = experimental_type_docs!()]
     pub struct GitRepoIdentifierInfo {
@@ -2202,27 +1863,21 @@ wire_struct! {
         /// Repository identifier.
         "identifier" => pub identifier: String,
     }
-}
 
-wire_struct! {
     /// Repository identity, or null when no supported forge is configured.
     #[doc = experimental_type_docs!()]
     pub struct GitRepoIdentifierResult {
         /// The detected repository.
         "repository" if is_none => pub repository: Option<GitRepoIdentifierInfo>,
     }
-}
 
-wire_struct! {
     /// Git working tree whose GitHub remotes should be listed.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitReposFromRemotesRequest {
         /// Absolute path to the root of the git working tree.
         "gitRoot" => pub git_root: String,
     }
-}
 
-wire_struct! {
     /// The GitHub repositories a working tree's remotes point at.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitReposFromRemotesResult {
@@ -2230,9 +1885,7 @@ wire_struct! {
         #[doc(hidden)]
         "repositories" => pub(crate) repositories: Vec<GitRemoteRepository>,
     }
-}
 
-wire_struct! {
     /// A worktree for an issue or pull request.
     #[doc = experimental_type_docs!()]
     pub struct GitResourceWorktreeRequest {
@@ -2247,9 +1900,7 @@ wire_struct! {
         /// Resource title used in the branch name.
         "title" => pub title: String,
     }
-}
 
-wire_struct! {
     /// Repository discovery, including the explicit not-found result.
     #[doc = experimental_type_docs!()]
     pub struct GitRootResult {
@@ -2258,18 +1909,14 @@ wire_struct! {
         /// Root path, or the resolver's empty path when no repository exists.
         "gitRoot" => pub git_root: String,
     }
-}
 
-wire_struct! {
     /// A textual result of a Git operation.
     #[doc = experimental_type_docs!()]
     pub struct GitStringResult {
         /// The operation's text.
         "value" => pub value: String,
     }
-}
 
-wire_struct! {
     /// Tracked and untracked changes in a checkout.
     #[doc = experimental_type_docs!()]
     pub struct GitWorkingTreeStatus {
@@ -2280,9 +1927,7 @@ wire_struct! {
         /// Whether untracked files exist.
         "hasUntrackedFiles" => pub has_untracked_files: bool,
     }
-}
 
-wire_struct! {
     /// Working-tree status and explicit failure policy.
     #[doc = experimental_type_docs!()]
     pub struct GitWorkingTreeStatusRequest {
@@ -2291,9 +1936,7 @@ wire_struct! {
         /// Return a clean status on failure. Defaults to false, which propagates errors.
         "fallbackToClean" if is_none => pub fallback_to_clean: Option<bool>,
     }
-}
 
-wire_struct! {
     /// A worktree to create from a selected base.
     #[doc = experimental_type_docs!()]
     pub struct GitWorktreeRequest {
@@ -2308,9 +1951,7 @@ wire_struct! {
         /// Worktree path template. Omission uses the normal sibling layout.
         "pathTemplate" if is_none => pub path_template: Option<String>,
     }
-}
 
-wire_struct! {
     /// Checkout changes to summarize.
     #[doc = experimental_type_docs!()]
     pub struct GitWorktreeSummaryRequest {
@@ -2319,9 +1960,7 @@ wire_struct! {
         /// Maximum number of files to include.
         "maxFiles" => pub max_files: i64,
     }
-}
 
-wire_struct! {
     /// Attaches Mission Control polling and steering to this locally retained remote-session facade. Credentials remain with the runtime owner and resolve for each request.
     #[doc = experimental_type_docs!()]
     pub(crate) struct RemoteAttachMissionControlRequest {
@@ -2352,18 +1991,14 @@ wire_struct! {
         /// Cloud task whose events and commands this session follows.
         "taskId" => pub task_id: String,
     }
-}
 
-wire_struct! {
     /// Reports whether this call created the attachment. An existing attachment remains unchanged.
     #[doc = experimental_type_docs!()]
     pub(crate) struct RemoteAttachMissionControlResult {
         /// True when this call starts polling; false when the session already has an attachment.
         "started" => pub started: bool,
     }
-}
 
-wire_struct! {
     /// Remote control is connected to a local session.
     #[doc = experimental_type_docs!()]
     pub struct RemoteControlStatusActive {
@@ -2382,9 +2017,7 @@ wire_struct! {
         /// Remote control state tag: active.
         "state" => pub state: RemoteControlStatusActiveState,
     }
-}
 
-wire_struct! {
     /// Remote control is in the middle of initial setup.
     #[doc = experimental_type_docs!()]
     pub struct RemoteControlStatusConnecting {
@@ -2393,9 +2026,7 @@ wire_struct! {
         /// Remote control state tag: connecting.
         "state" => pub state: RemoteControlStatusConnectingState,
     }
-}
 
-wire_struct! {
     /// The last setup attempt failed. The singleton is otherwise off.
     #[doc = experimental_type_docs!()]
     pub struct RemoteControlStatusError {
@@ -2406,27 +2037,21 @@ wire_struct! {
         /// Remote control state tag: setup failed.
         "state" => pub state: RemoteControlStatusErrorState,
     }
-}
 
-wire_struct! {
     /// Remote control is not connected.
     #[doc = experimental_type_docs!()]
     pub struct RemoteControlStatusOff {
         /// Remote control state tag: not connected.
         "state" => pub state: RemoteControlStatusOffState,
     }
-}
 
-wire_struct! {
     /// Wrapper for the singleton's current status.
     #[doc = experimental_type_docs!()]
     pub struct RemoteControlStatusResult {
         /// State of the runtime-managed remote-control singleton.
         "status" => pub status: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Outcome of a stopRemoteControl call.
     #[doc = experimental_type_docs!()]
     pub struct RemoteControlStopResult {
@@ -2435,9 +2060,7 @@ wire_struct! {
         /// Whether the singleton was actually torn down by this call.
         "stopped" => pub stopped: bool,
     }
-}
 
-wire_struct! {
     /// Outcome of a transferRemoteControl call.
     #[doc = experimental_type_docs!()]
     pub struct RemoteControlTransferResult {
@@ -2446,18 +2069,14 @@ wire_struct! {
         /// Whether the rebinding actually happened.
         "transferred" => pub transferred: bool,
     }
-}
 
-wire_struct! {
     /// Optional remote session mode ("off", "export", or "on"); defaults to enabling both export and remote steering.
     #[doc = experimental_type_docs!()]
     pub struct RemoteEnableRequest {
         /// Per-session remote mode. "off" disables remote, "export" exports session events to GitHub without enabling remote steering, "on" enables both export and remote steering.
         "mode" if is_none => pub mode: Option<RemoteSessionMode>,
     }
-}
 
-wire_struct! {
     /// GitHub URL and remote export and steering state, with an optional warning when cloud session storage policy refuses export.
     #[doc = experimental_type_docs!()]
     pub struct RemoteEnableResult {
@@ -2470,36 +2089,28 @@ wire_struct! {
         /// Warning explaining why cloud session storage policy prevented export. Absent when no policy warning applies.
         "warning" if is_none => pub warning: Option<String>,
     }
-}
 
-wire_struct! {
     /// Reads a registered task link. A trusted in-process CLI host can select its live local attachment.
     #[doc = experimental_type_docs!()]
     pub struct RemoteGetFrontendUrlRequest {
         /// Original local attachment identity. Only the trusted in-process CLI host can use this field.
         "attachId" if is_none => pub attach_id: Option<i64>,
     }
-}
 
-wire_struct! {
     /// The runtime-registered task link for this session. The URL is null when no Mission Control attachment exists.
     #[doc = experimental_type_docs!()]
     pub struct RemoteGetFrontendUrlResult {
         /// Registered task URL, including its configured frontend origin, or null without an attachment.
         "frontendUrl" => pub frontend_url: Option<String>,
     }
-}
 
-wire_struct! {
     /// Reads the task link this host registered for a session it does not own.
     #[doc = experimental_type_docs!()]
     pub(crate) struct RemoteGetRegisteredFrontendUrlRequest {
         /// Public identity of the session that the task link was registered for.
         "publicSessionId" => pub public_session_id: String,
     }
-}
 
-wire_struct! {
     /// Authenticate resources using the connection owner's renewable credential.
     #[doc = experimental_type_docs!()]
     pub struct RemoteHostAuthenticateResourcesRequest {
@@ -2508,9 +2119,7 @@ wire_struct! {
         /// Owned outgoing connection UUID.
         "hostId" => pub host_id: String,
     }
-}
 
-wire_struct! {
     /// Authentication outcome for one protected resource.
     #[doc = experimental_type_docs!()]
     pub struct RemoteHostResourceAuthentication {
@@ -2521,18 +2130,14 @@ wire_struct! {
         /// Protected resource URI.
         "resource" => pub resource: String,
     }
-}
 
-wire_struct! {
     /// Independent authentication outcomes; one failure does not hide other outcomes.
     #[doc = experimental_type_docs!()]
     pub struct RemoteHostAuthenticateResourcesResult {
         /// One outcome for every resource answered.
         "resources" => pub resources: Vec<RemoteHostResourceAuthentication>,
     }
-}
 
-wire_struct! {
     /// Select a session from the engine's existing catalog.
     pub struct RemoteHostCommandSelectSession {
         /// Optional session identifier; absence selects the engine's default.
@@ -2540,17 +2145,13 @@ wire_struct! {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandSelectSessionType,
     }
-}
 
-wire_struct! {
     /// Read the effective client identity assigned during connection.
     pub struct RemoteHostCommandClientId {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandClientIdType,
     }
-}
 
-wire_struct! {
     /// Prepare local controller attachments before they cross the remote boundary.
     pub struct RemoteHostCommandPrepareAttachments {
         /// Existing SDK attachment descriptions.
@@ -2558,9 +2159,7 @@ wire_struct! {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandPrepareAttachmentsType,
     }
-}
 
-wire_struct! {
     /// Start a remote turn exactly once.
     pub struct RemoteHostCommandStartTurn {
         /// Prepared AHP attachments.
@@ -2574,9 +2173,7 @@ wire_struct! {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandStartTurnType,
     }
-}
 
-wire_struct! {
     /// Cancel an existing remote turn.
     pub struct RemoteHostCommandCancelTurn {
         /// Turn identifier.
@@ -2584,9 +2181,7 @@ wire_struct! {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandCancelTurnType,
     }
-}
 
-wire_struct! {
     /// Answer a pending tool approval.
     pub struct RemoteHostCommandConfirmToolCall {
         /// Approval decision.
@@ -2606,9 +2201,7 @@ wire_struct! {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandConfirmToolCallType,
     }
-}
 
-wire_struct! {
     /// Answer approval for a tool result.
     pub struct RemoteHostCommandConfirmToolResult {
         /// Approval decision.
@@ -2622,9 +2215,7 @@ wire_struct! {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandConfirmToolResultType,
     }
-}
 
-wire_struct! {
     /// Complete a tool call on its owning chat.
     pub struct RemoteHostCommandCompleteToolCall {
         /// AHP tool result.
@@ -2636,9 +2227,7 @@ wire_struct! {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandCompleteToolCallType,
     }
-}
 
-wire_struct! {
     /// Change the remote session mode.
     pub struct RemoteHostCommandSetMode {
         /// Remote mode identifier.
@@ -2646,9 +2235,7 @@ wire_struct! {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandSetModeType,
     }
-}
 
-wire_struct! {
     /// Set permitted model identifiers.
     pub struct RemoteHostCommandSetAllowedModels {
         /// Null restores the host's default model policy.
@@ -2656,9 +2243,7 @@ wire_struct! {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandSetAllowedModelsType,
     }
-}
 
-wire_struct! {
     /// Read models through the remote owner.
     pub struct RemoteHostCommandGetSessionModels {
         /// Whether to bypass the host model cache.
@@ -2666,9 +2251,7 @@ wire_struct! {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandGetSessionModelsType,
     }
-}
 
-wire_struct! {
     /// Change the approval mode.
     pub struct RemoteHostCommandSetApprovalMode {
         /// Approval mode identifier.
@@ -2676,9 +2259,7 @@ wire_struct! {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandSetApprovalModeType,
     }
-}
 
-wire_struct! {
     /// Set the remote session's approve-all state.
     pub struct RemoteHostCommandSetSessionApproveAll {
         /// Whether approve-all is enabled.
@@ -2686,9 +2267,7 @@ wire_struct! {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandSetSessionApproveAllType,
     }
-}
 
-wire_struct! {
     /// Answer a pending plan approval.
     pub struct RemoteHostCommandCompleteExitPlanInput {
         /// Approval decision.
@@ -2702,9 +2281,7 @@ wire_struct! {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandCompleteExitPlanInputType,
     }
-}
 
-wire_struct! {
     /// Answer an interactive user question.
     pub struct RemoteHostCommandCompleteUserInput {
         /// User answer.
@@ -2722,9 +2299,7 @@ wire_struct! {
         /// Whether the answer came from a freeform entry.
         "wasFreeform" => pub was_freeform: bool,
     }
-}
 
-wire_struct! {
     /// Select an AHP model.
     pub struct RemoteHostCommandSetModel {
         /// Host-advertised model selection.
@@ -2732,9 +2307,7 @@ wire_struct! {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandSetModelType,
     }
-}
 
-wire_struct! {
     /// Publish shared composer text.
     pub struct RemoteHostCommandSetDraftText {
         /// Composer text.
@@ -2742,9 +2315,7 @@ wire_struct! {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandSetDraftTextType,
     }
-}
 
-wire_struct! {
     /// Publish shared terminal view state.
     pub struct RemoteHostCommandPublishViewState {
         /// Native operation executed by the owning remote connection.
@@ -2752,9 +2323,7 @@ wire_struct! {
         /// Application view projection.
         "view" => pub view: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Select a host agent.
     pub struct RemoteHostCommandSelectAgent {
         /// Agent URI; null selects the host default.
@@ -2762,9 +2331,7 @@ wire_struct! {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandSelectAgentType,
     }
-}
 
-wire_struct! {
     /// Insert or replace a queued or steering message.
     pub struct RemoteHostCommandSetPendingMessage {
         /// Prepared AHP attachments.
@@ -2780,9 +2347,7 @@ wire_struct! {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandSetPendingMessageType,
     }
-}
 
-wire_struct! {
     /// Remove a queued or steering message.
     pub struct RemoteHostCommandRemovePendingMessage {
         /// Message identifier.
@@ -2792,9 +2357,7 @@ wire_struct! {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandRemovePendingMessageType,
     }
-}
 
-wire_struct! {
     /// Read the remote session's changeset.
     pub struct RemoteHostCommandSessionDiff {
         /// Requested workspace diff mode.
@@ -2802,9 +2365,7 @@ wire_struct! {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandSessionDiffType,
     }
-}
 
-wire_struct! {
     /// Announce this client's presence.
     pub struct RemoteHostCommandAnnounceActiveClient {
         /// Optional client display name.
@@ -2812,17 +2373,13 @@ wire_struct! {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandAnnounceActiveClientType,
     }
-}
 
-wire_struct! {
     /// Withdraw this client's presence.
     pub struct RemoteHostCommandRemoveActiveClient {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandRemoveActiveClientType,
     }
-}
 
-wire_struct! {
     /// Change a remote session title.
     pub struct RemoteHostCommandSetTitle {
         /// New title.
@@ -2830,17 +2387,13 @@ wire_struct! {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandSetTitleType,
     }
-}
 
-wire_struct! {
     /// Read the owner-authoritative Autopilot objective.
     pub struct RemoteHostCommandGetAutopilotObjectiveState {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandGetAutopilotObjectiveStateType,
     }
-}
 
-wire_struct! {
     /// Disable the sandbox through its pending owner request.
     pub struct RemoteHostCommandDisableSandboxForSession {
         /// Permission decision context.
@@ -2850,25 +2403,19 @@ wire_struct! {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandDisableSandboxForSessionType,
     }
-}
 
-wire_struct! {
     /// Read the remote plan.
     pub struct RemoteHostCommandGetPlan {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandGetPlanType,
     }
-}
 
-wire_struct! {
     /// List checkpoint titles.
     pub struct RemoteHostCommandListCheckpoints {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandListCheckpointsType,
     }
-}
 
-wire_struct! {
     /// Read one checkpoint.
     pub struct RemoteHostCommandReadCheckpoint {
         /// Checkpoint number.
@@ -2876,17 +2423,13 @@ wire_struct! {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandReadCheckpointType,
     }
-}
 
-wire_struct! {
     /// List remote workspace files.
     pub struct RemoteHostCommandListWorkspaceFiles {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandListWorkspaceFilesType,
     }
-}
 
-wire_struct! {
     /// Request remote composer completions.
     pub struct RemoteHostCommandCompletions {
         /// Cursor offset in UTF-16 code units.
@@ -2896,9 +2439,7 @@ wire_struct! {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandCompletionsType,
     }
-}
 
-wire_struct! {
     /// Associate local shell routing with the remote session.
     pub struct RemoteHostCommandBindUserRequestedShell {
         /// Native session identifier owned by the same runtime.
@@ -2906,9 +2447,7 @@ wire_struct! {
         /// Native operation executed by the owning remote connection.
         "type" => pub r#type: RemoteHostCommandBindUserRequestedShellType,
     }
-}
 
-wire_struct! {
     /// Resolve a pending MCP resource approval through the session owner.
     pub struct RemoteHostCommandAuthorizeMcpResource {
         /// Existing resource authorization context.
@@ -2945,9 +2484,7 @@ wire_struct! {
         /// Native operation result; null indicates an absent optional host feature.
         "value" => pub value: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Connect directly without sharing a GitHub credential unless explicitly allowed.
     pub struct RemoteHostTransportDirect {
         /// Explicit user permission to share the owner's GitHub credential with this endpoint.
@@ -2957,9 +2494,7 @@ wire_struct! {
         /// Absolute WebSocket endpoint selected by the application.
         "url" => pub url: String,
     }
-}
 
-wire_struct! {
     /// Connect through the authenticated account's Mission Control environment.
     pub struct RemoteHostTransportMissionControl {
         /// Mission Control service endpoint.
@@ -3001,9 +2536,7 @@ wire_struct! {
         /// Canonical initial engine state.
         "state" => pub state: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Create a session on the existing remote host.
     #[doc = experimental_type_docs!()]
     pub struct RemoteHostCreateSessionRequest {
@@ -3014,9 +2547,7 @@ wire_struct! {
         /// Optional initial prompt, sent exactly once by the owning engine.
         "text" if is_none => pub text: Option<String>,
     }
-}
 
-wire_struct! {
     /// The created session and the refresh already performed by its owning engine.
     #[doc = experimental_type_docs!()]
     pub struct RemoteHostCreateSessionResult {
@@ -3042,9 +2573,7 @@ wire_struct! {
         /// Outgoing connection UUID returned by create.
         "hostId" => pub host_id: String,
     }
-}
 
-wire_struct! {
     /// A session action projected by the existing relay engine.
     pub struct RemoteHostSessionChanged {
         /// Existing engine projection of the remote action.
@@ -3054,9 +2583,7 @@ wire_struct! {
         /// Subscribed AHP session URI.
         "sessionUri" => pub session_uri: String,
     }
-}
 
-wire_struct! {
     /// Operate on a session belonging to an owned outgoing connection.
     #[doc = experimental_type_docs!()]
     pub struct RemoteHostSessionRequest {
@@ -3065,9 +2592,7 @@ wire_struct! {
         /// AHP session URI advertised by that connection.
         "sessionUri" => pub session_uri: String,
     }
-}
 
-wire_struct! {
     /// Revisioned connection notification, delivered only to its owning SDK peer.
     pub struct RemoteHostStateChanged {
         /// Owned outgoing connection UUID.
@@ -3075,9 +2600,7 @@ wire_struct! {
         /// Canonical engine state.
         "state" => pub state: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// An outgoing connection's canonical engine snapshot.
     #[doc = experimental_type_docs!()]
     pub struct RemoteHostStateResult {
@@ -3086,9 +2609,7 @@ wire_struct! {
         /// The runtime engine's revisioned AHP state, not another session model.
         "state" => pub state: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// New remote-steerability state to persist as a `session.remote_steerable_changed` event.
     #[doc = experimental_type_docs!()]
     pub struct RemoteNotifySteerableChangedRequest {
@@ -3112,18 +2633,14 @@ wire_struct! {
         /// SDK session ID for the connected remote session.
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Waits for the attached cloud task to publish session.start. Does not create a task or shut down the retained session.
     #[doc = experimental_type_docs!()]
     pub(crate) struct RemoteWaitForStartRequest {
         /// Maximum wait in milliseconds; omission uses the cloud startup default.
         "timeoutMs" if is_none => pub timeout_ms: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Reports cloud host readiness and the existing startup error when the host did not start. The caller retains cleanup ownership.
     #[doc = experimental_type_docs!()]
     pub(crate) struct RemoteWaitForStartResult {
@@ -3132,27 +2649,21 @@ wire_struct! {
         /// True only after the attached cloud task publishes session.start.
         "started" => pub started: bool,
     }
-}
 
-wire_struct! {
     /// Agents discovered across user, project, plugin, and remote sources.
     #[doc = experimental_type_docs!()]
     pub struct ServerAgentList {
         /// All discovered agents across all sources
         "agents" => pub agents: Vec<AgentInfo>,
     }
-}
 
-wire_struct! {
     /// Instruction sources discovered across user, repository, and plugin sources.
     #[doc = experimental_type_docs!()]
     pub struct ServerInstructionSourceList {
         /// All discovered instruction sources
         "sources" => pub sources: Vec<InstructionSource>,
     }
-}
 
-wire_struct! {
     /// Skills discovered across global and project sources.
     #[doc = experimental_type_docs!()]
     pub struct ServerSkillList {
@@ -3161,9 +2672,7 @@ wire_struct! {
         /// All discovered skills across all sources
         "skills" => pub skills: Vec<ServerSkill>,
     }
-}
 
-wire_struct! {
     /// Workspace diff result for the requested mode.
     #[doc = experimental_type_docs!()]
     pub struct WorkspaceDiffResult {
@@ -3180,9 +2689,7 @@ wire_struct! {
         /// Why the session diff could not be produced, when applicable. Set only when `session` mode was requested and `isFallback` is true, so a client can tell the permanent `file-change-tracking-disabled` apart from the transient `session-busy`, which the same request answers once the session settles. Never set for `unstaged` or `branch` mode, and never `unsupported-remote-session`: a remote session's captures live on its own host, so a `session`-mode diff is rejected for one rather than answered with a controller-side fallback.
         "unavailableReason" if is_none => pub unavailable_reason: Option<HistoryRewindUnavailableReason>,
     }
-}
 
-wire_struct! {
     /// Compaction summary checkpoint to persist.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesAddSummaryRequest {
@@ -3191,9 +2698,7 @@ wire_struct! {
         /// Summary title shown in checkpoint listings.
         "title" => pub title: String,
     }
-}
 
-wire_struct! {
     /// Persisted summary metadata and refreshed workspace metadata.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesAddSummaryResult {
@@ -3202,18 +2707,14 @@ wire_struct! {
         /// Refreshed metadata for the containing workspace.
         "workspace" if is_none => pub workspace: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Whether the autopilot objective file exists.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesAutopilotObjectiveExistsResult {
         /// True when the objective file exists.
         "exists" => pub exists: bool,
     }
-}
 
-wire_struct! {
     /// Directory to create within the session workspace files directory.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesCreateDirectoryRequest {
@@ -3222,9 +2723,7 @@ wire_struct! {
         /// Whether to create missing parent directories. Defaults to false.
         "recursive" if is_none => pub recursive: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Relative path and UTF-8 content for the workspace file to create or overwrite.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesCreateFileRequest {
@@ -3233,18 +2732,14 @@ wire_struct! {
         /// Slash-separated relative path within the workspace files directory
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// Result of deleting the autopilot objective file.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesDeleteAutopilotObjectiveResult {
         /// True when a file was deleted.
         "deleted" => pub deleted: bool,
     }
-}
 
-wire_struct! {
     /// Parameters for computing a workspace diff.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesDiffRequest {
@@ -3255,18 +2750,14 @@ wire_struct! {
         /// Diff mode requested by the client.
         "mode" => pub mode: WorkspaceDiffMode,
     }
-}
 
-wire_struct! {
     /// Optional session context used when creating a local workspace.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesEnsureRequest {
         /// Opaque workspace context supplied by the session host.
         "context" if is_none => pub context: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     pub struct WorkspacesGetWorkspaceResultWorkspace {
         /// Current Git branch.
         "branch" if is_none => pub branch: Option<String>,
@@ -3303,9 +2794,7 @@ wire_struct! {
         /// Whether the workspace name was explicitly chosen by the user.
         "user_named" if is_none => pub user_named: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Current workspace metadata for the session, including its absolute filesystem path when available.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesGetWorkspaceResult {
@@ -3314,72 +2803,56 @@ wire_struct! {
         /// Current workspace metadata, or null if not available
         "workspace" => pub workspace: Option<WorkspacesGetWorkspaceResultWorkspace>,
     }
-}
 
-wire_struct! {
     /// Workspace checkpoints in chronological order; empty when the workspace is not enabled.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesListCheckpointsResult {
         /// Workspace checkpoints in chronological order. Empty when workspace is not enabled.
         "checkpoints" => pub checkpoints: Vec<WorkspacesCheckpoints>,
     }
-}
 
-wire_struct! {
     /// Relative paths of files stored in the session workspace files directory.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesListFilesResult {
         /// Slash-separated relative file paths in the workspace files directory
         "files" => pub files: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Autopilot objective file content, or null when missing.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesReadAutopilotObjectiveResult {
         /// Autopilot objective file content, or null when missing.
         "content" => pub content: Option<String>,
     }
-}
 
-wire_struct! {
     /// Checkpoint number to read.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesReadCheckpointRequest {
         /// Checkpoint number to read
         "number" => pub number: i64,
     }
-}
 
-wire_struct! {
     /// Checkpoint content as a UTF-8 string, or null when the checkpoint or workspace is missing.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesReadCheckpointResult {
         /// Checkpoint content as a UTF-8 string, or null when the checkpoint or workspace is missing
         "content" => pub content: Option<String>,
     }
-}
 
-wire_struct! {
     /// Relative path of the workspace file to read.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesReadFileRequest {
         /// Slash-separated relative path within the workspace files directory
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// Contents of the requested workspace file as a UTF-8 string.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesReadFileResult {
         /// File content as a UTF-8 string
         "content" => pub content: String,
     }
-}
 
-wire_struct! {
     /// File or directory to remove from the session workspace files directory.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesRemovePathRequest {
@@ -3390,9 +2863,7 @@ wire_struct! {
         /// Whether to remove directory contents recursively. Defaults to false.
         "recursive" if is_none => pub recursive: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Source and destination paths for a rename within the session workspace files directory.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesRenamePathRequest {
@@ -3401,18 +2872,14 @@ wire_struct! {
         /// Slash-separated source path relative to the workspace files directory
         "source" => pub source: String,
     }
-}
 
-wire_struct! {
     /// Pasted content to save as a UTF-8 file in the session workspace.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesSaveLargePasteRequest {
         /// Pasted content to save as a UTF-8 file
         "content" => pub content: String,
     }
-}
 
-wire_struct! {
     pub struct WorkspacesSaveLargePasteResultSaved {
         /// Filename within the workspace files directory
         "filename" => pub filename: String,
@@ -3421,27 +2888,21 @@ wire_struct! {
         /// Size of the saved file in bytes
         "sizeBytes" => pub size_bytes: i64,
     }
-}
 
-wire_struct! {
     /// Descriptor for the saved paste file, or null when the workspace is unavailable.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesSaveLargePasteResult {
         /// Saved-paste descriptor, or null when the workspace is unavailable (e.g. CCA runtime, non-infinite sessions, remote sessions)
         "saved" => pub saved: Option<WorkspacesSaveLargePasteResultSaved>,
     }
-}
 
-wire_struct! {
     /// Relative path of the workspace file or directory to inspect.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesStatFileRequest {
         /// Slash-separated relative path within the workspace files directory
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// Filesystem metadata for a path in the session workspace files directory.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesStatFileResult {
@@ -3456,18 +2917,14 @@ wire_struct! {
         /// Size in bytes
         "size" => pub size: f64,
     }
-}
 
-wire_struct! {
     /// Rollback point for local workspace summaries.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesTruncateSummariesRequest {
         /// Highest checkpoint number to keep. Checkpoints 1 through keepCount (the oldest) are kept and every later checkpoint is deleted; 0 deletes all.
         "keepCount" => pub keep_count: i64,
     }
-}
 
-wire_struct! {
     /// Public-facing workspace metadata for this session, or null if the session has no associated workspace. Excludes runtime-internal fields (GitHub IDs, summary count, internal flags).
     #[doc = experimental_type_docs!()]
     pub struct WorkspaceSummary {
@@ -3492,9 +2949,7 @@ wire_struct! {
         /// Whether the display name was explicitly set by the user
         "user_named" if is_none => pub user_named: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Workspace metadata fields to update.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesUpdateMetadataRequest {
@@ -3503,36 +2958,28 @@ wire_struct! {
         /// Optional workspace display name override.
         "name" if is_none => pub name: Option<String>,
     }
-}
 
-wire_struct! {
     /// Autopilot objective file content to persist.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesWriteAutopilotObjectiveRequest {
         /// Autopilot objective file content.
         "content" => pub content: String,
     }
-}
 
-wire_struct! {
     /// Result of writing the autopilot objective file.
     #[doc = experimental_type_docs!()]
     pub struct WorkspacesWriteAutopilotObjectiveResult {
         /// Filesystem operation performed.
         "operation" => pub operation: String,
     }
-}
 
-wire_struct! {
     /// Result of a closed native relay operation.
     #[doc = experimental_type_docs!()]
     pub struct RemoteHostsCommandResult {
         /// Native operation result; null indicates an absent optional host feature.
         "value" => pub value: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// An allocated, inert outgoing connection.
     #[doc = experimental_type_docs!()]
     pub struct RemoteHostsCreateResult {
@@ -3545,9 +2992,7 @@ wire_struct! {
         /// Canonical initial engine state.
         "state" => pub state: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// An outgoing connection's canonical engine snapshot.
     #[doc = experimental_type_docs!()]
     pub struct RemoteHostsConnectResult {
@@ -3556,9 +3001,7 @@ wire_struct! {
         /// The runtime engine's revisioned AHP state, not another session model.
         "state" => pub state: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// An outgoing connection's canonical engine snapshot.
     #[doc = experimental_type_docs!()]
     pub struct RemoteHostsReconnectResult {
@@ -3567,9 +3010,7 @@ wire_struct! {
         /// The runtime engine's revisioned AHP state, not another session model.
         "state" => pub state: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// An outgoing connection's canonical engine snapshot.
     #[doc = experimental_type_docs!()]
     pub struct RemoteHostsGetStateResult {
@@ -3578,9 +3019,7 @@ wire_struct! {
         /// The runtime engine's revisioned AHP state, not another session model.
         "state" => pub state: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// An outgoing connection's canonical engine snapshot.
     #[doc = experimental_type_docs!()]
     pub struct RemoteHostsListSessionsResult {
@@ -3604,9 +3043,7 @@ wire_struct! {
         /// One outcome for every resource answered.
         "resources" => pub resources: Vec<RemoteHostResourceAuthentication>,
     }
-}
 
-wire_struct! {
     /// The created session and the refresh already performed by its owning engine.
     #[doc = experimental_type_docs!()]
     pub struct RemoteHostsCreateSessionResult {
@@ -3648,9 +3085,7 @@ wire_struct! {
         /// Whether an interactive flow can upgrade the active credential.
         "tokenUpgradeable" => pub token_upgradeable: bool,
     }
-}
 
-wire_struct! {
     /// An opaque authentication identifier owned by the SDK connection.
     #[doc = experimental_type_docs!()]
     pub struct AccountAuthenticateBeginResult {
@@ -3677,36 +3112,28 @@ wire_struct! {
         /// The operation's text.
         "value" => pub value: String,
     }
-}
 
-wire_struct! {
     /// A textual result of a Git operation.
     #[doc = experimental_type_docs!()]
     pub struct GitRemoteUrlResult {
         /// The operation's text.
         "value" => pub value: String,
     }
-}
 
-wire_struct! {
     /// The answer to a repository predicate.
     #[doc = experimental_type_docs!()]
     pub struct GitBranchExistsResult {
         /// Whether the predicate holds.
         "value" => pub value: bool,
     }
-}
 
-wire_struct! {
     /// A textual result of a Git operation.
     #[doc = experimental_type_docs!()]
     pub struct GitReadHeadFileResult {
         /// The operation's text.
         "value" => pub value: String,
     }
-}
 
-wire_struct! {
     /// A created or reused worktree.
     #[doc = experimental_type_docs!()]
     pub struct GitCreateWorktreeResult {
@@ -3717,18 +3144,14 @@ wire_struct! {
         /// Whether an existing worktree was reused.
         "reused" => pub reused: bool,
     }
-}
 
-wire_struct! {
     /// The answer to a repository predicate.
     #[doc = experimental_type_docs!()]
     pub struct GitWorktreeNameAvailableResult {
         /// Whether the predicate holds.
         "value" => pub value: bool,
     }
-}
 
-wire_struct! {
     /// Repository discovery, including the explicit not-found result.
     #[doc = experimental_type_docs!()]
     pub struct GitFindRootResult {
@@ -3737,36 +3160,28 @@ wire_struct! {
         /// Root path, or the resolver's empty path when no repository exists.
         "gitRoot" => pub git_root: String,
     }
-}
 
-wire_struct! {
     /// A Git value, or null when the requested identity does not exist.
     #[doc = experimental_type_docs!()]
     pub struct GitFindRootCheckedResult {
         /// The resolved value. Null represents an absent root or branch identity.
         "value" if is_none => pub value: Option<String>,
     }
-}
 
-wire_struct! {
     /// A Git value, or null when the requested identity does not exist.
     #[doc = experimental_type_docs!()]
     pub struct GitCurrentBranchResult {
         /// The resolved value. Null represents an absent root or branch identity.
         "value" if is_none => pub value: Option<String>,
     }
-}
 
-wire_struct! {
     /// A textual result of a Git operation.
     #[doc = experimental_type_docs!()]
     pub struct GitDefaultBranchResult {
         /// The operation's text.
         "value" => pub value: String,
     }
-}
 
-wire_struct! {
     /// Known forge hosts reachable through repository remotes.
     #[doc = experimental_type_docs!()]
     pub struct GitDetectRemoteHostsResult {
@@ -3777,18 +3192,14 @@ wire_struct! {
         /// Whether a remote points to GitHub.
         "hasGitHub" => pub has_git_hub: bool,
     }
-}
 
-wire_struct! {
     /// Repository identity, or null when no supported forge is configured.
     #[doc = experimental_type_docs!()]
     pub struct GitRepositoryIdentifierResult {
         /// The detected repository.
         "repository" if is_none => pub repository: Option<GitRepoIdentifierInfo>,
     }
-}
 
-wire_struct! {
     /// Tracked and untracked changes in a checkout.
     #[doc = experimental_type_docs!()]
     pub struct GitWorkingTreeStatusResult {
@@ -3799,27 +3210,21 @@ wire_struct! {
         /// Whether untracked files exist.
         "hasUntrackedFiles" => pub has_untracked_files: bool,
     }
-}
 
-wire_struct! {
     /// A textual result of a Git operation.
     #[doc = experimental_type_docs!()]
     pub struct GitWorktreeChangeSummaryResult {
         /// The operation's text.
         "value" => pub value: String,
     }
-}
 
-wire_struct! {
     /// The answer to a repository predicate.
     #[doc = experimental_type_docs!()]
     pub struct GitIsValidBranchNameResult {
         /// Whether the predicate holds.
         "value" => pub value: bool,
     }
-}
 
-wire_struct! {
     /// A completed move or an actionable recovery message.
     #[doc = experimental_type_docs!()]
     pub struct GitMoveWorktreeChangesResult {
@@ -3828,9 +3233,7 @@ wire_struct! {
         /// Successful move, when present.
         "moved" if is_none => pub moved: Option<GitMovedWorktree>,
     }
-}
 
-wire_struct! {
     /// A new worktree and the base ref actually used.
     #[doc = experimental_type_docs!()]
     pub struct GitCreateWorktreeFromBaseResult {
@@ -3841,9 +3244,7 @@ wire_struct! {
         /// Worktree directory.
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// A created or reused worktree.
     #[doc = experimental_type_docs!()]
     pub struct GitCreatePullRequestWorktreeResult {
@@ -3854,9 +3255,7 @@ wire_struct! {
         /// Whether an existing worktree was reused.
         "reused" => pub reused: bool,
     }
-}
 
-wire_struct! {
     /// A created or reused worktree.
     #[doc = experimental_type_docs!()]
     pub struct GitCreateIssueWorktreeResult {
@@ -3867,9 +3266,7 @@ wire_struct! {
         /// Whether an existing worktree was reused.
         "reused" => pub reused: bool,
     }
-}
 
-wire_struct! {
     /// Workspace diff result for the requested mode.
     #[doc = experimental_type_docs!()]
     pub struct GitDiffResult {
@@ -3886,9 +3283,7 @@ wire_struct! {
         /// Why the session diff could not be produced, when applicable. Set only when `session` mode was requested and `isFallback` is true, so a client can tell the permanent `file-change-tracking-disabled` apart from the transient `session-busy`, which the same request answers once the session settles. Never set for `unstaged` or `branch` mode, and never `unsupported-remote-session`: a remote session's captures live on its own host, so a `session`-mode diff is rejected for one rather than answered with a controller-side fallback.
         "unavailableReason" if is_none => pub unavailable_reason: Option<HistoryRewindUnavailableReason>,
     }
-}
 
-wire_struct! {
     /// Session host's working directory and optional repository context.
     #[doc = experimental_type_docs!()]
     pub struct GitWorkingDirectoryContextResult {
@@ -3911,27 +3306,21 @@ wire_struct! {
         /// Repository remote host.
         "repositoryHost" if is_none => pub repository_host: Option<String>,
     }
-}
 
-wire_struct! {
     /// The runtime-registered task link for this session. The URL is null when no Mission Control attachment exists.
     #[doc = experimental_type_docs!()]
     pub struct RemoteGetRegisteredFrontendUrlResult {
         /// Registered task URL, including its configured frontend origin, or null without an attachment.
         "frontendUrl" => pub frontend_url: Option<String>,
     }
-}
 
-wire_struct! {
     /// The repository the requested id names, when the credential can see one.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubRepositoryGetByIdResult {
         /// Owner and name of the repository, or null when the id names no repository visible to the credential.
         "repository" if is_none => pub repository: Option<GitHubRepositoryOwnerName>,
     }
-}
 
-wire_struct! {
     /// Outcome of a branch pull-request lookup. `status` carries why, because 'not authenticated', 'no pull request' and 'the search failed' are three different answers and only the first two are conclusive.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubRepositoryLookupBranchPullRequestResult {
@@ -3941,36 +3330,28 @@ wire_struct! {
         #[doc(hidden)]
         "status" => pub(crate) status: GitHubBranchPullRequestLookupStatus,
     }
-}
 
-wire_struct! {
     /// A freshly registered request id. Registering it before the listing starts is what lets a cancel that races the request still find the owner listing slot. The id serves one listing only. Long-abandoned unused ids can be released by later allocations.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubOwnersNextRequestIdResult {
         /// Request id to pass to `gitHubOwners.list` and, to abandon it, `gitHubOwners.cancel`.
         "requestId" => pub request_id: i64,
     }
-}
 
-wire_struct! {
     /// One registered GitHub request, shared by execution and cancellation.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubFetchAllocateRequestIdResult {
         /// One fresh id from `gitHubFetch.allocateRequestId`.
         "requestId" => pub request_id: i64,
     }
-}
 
-wire_struct! {
     /// A freshly registered request id. Registering it before the work starts is what lets a cancel that races the request still find something to cancel.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubReleaseAllocateRequestIdResult {
         /// Request id to pass to `gitHubRelease.lookup` or `gitHubRelease.downloadAsset` and, to abandon the work, `gitHubRelease.cancel`.
         "requestId" => pub request_id: i64,
     }
-}
 
-wire_struct! {
     /// Byte progress of a running download.
     #[doc = experimental_type_docs!()]
     pub(crate) struct GitHubReleaseGetDownloadProgressResult {
@@ -3979,9 +3360,7 @@ wire_struct! {
         /// Size the server announced for the body. Omitted when it announced none.
         "totalBytes" if is_none => pub total_bytes: Option<i64>,
     }
-}
 
-wire_struct! {
     /// One request-owned admission decision, sent only to its originating SDK connection.
     #[doc = experimental_type_docs!()]
     pub(crate) struct RemoteCheckSendAdmissionParams {
@@ -3992,9 +3371,7 @@ wire_struct! {
         /// Recheck a deferred guard, or acknowledge the final irreversible admission.
         "phase" => pub phase: AhpSessionAdmissionPhase,
     }
-}
 
-wire_struct! {
     /// A decision for one callback, with JavaScript errors retained by its originating client.
     #[doc = experimental_type_docs!()]
     pub(crate) struct RemoteCheckSendAdmissionResult {
@@ -4084,14 +3461,10 @@ closed_enum! {
 constant_enum! {
     /// Account provider to authenticate.
     pub enum AccountAuthenticateBeginRequestEntraKind { Entra => "entra" }
-}
 
-constant_enum! {
     /// Account provider to authenticate.
     pub enum AccountAuthenticateBeginRequestEntraEmuKind { EntraEmu => "entraEmu" }
-}
 
-constant_enum! {
     /// Account provider to authenticate.
     pub enum AccountAuthenticateBeginRequestMicrosoft365CopilotKind { Microsoft365Copilot => "microsoft365Copilot" }
 }
@@ -4132,24 +3505,16 @@ closed_enum! {
 constant_enum! {
     /// Authentication step variant discriminator.
     pub enum AccountAuthenticateStepOpenUrlKind { OpenUrl => "open-url" }
-}
 
-constant_enum! {
     /// Authentication step variant discriminator.
     pub enum AccountAuthenticateStepDeviceCodeKind { DeviceCode => "device-code" }
-}
 
-constant_enum! {
     /// Authentication step variant discriminator.
     pub enum AccountAuthenticateStepPlaintextConsentRequiredKind { PlaintextConsentRequired => "plaintext-consent-required" }
-}
 
-constant_enum! {
     /// Authentication step variant discriminator.
     pub enum AccountAuthenticateStepCompletedKind { Completed => "completed" }
-}
 
-constant_enum! {
     /// Authentication step variant discriminator.
     pub enum AccountAuthenticateStepFailedKind { Failed => "failed" }
 }
@@ -4168,45 +3533,25 @@ pub enum AccountAuthenticateStep {
 
 constant_enum! {
     pub(crate) enum AccountLoginProcessRequestOpenOperation { Open => "open" }
-}
 
-constant_enum! {
     pub(crate) enum AccountLoginProcessRequestTokenOperation { Token => "token" }
-}
 
-constant_enum! {
     pub(crate) enum AccountLoginProcessRequestStartDeviceOperation { StartDevice => "startDevice" }
-}
 
-constant_enum! {
     pub(crate) enum AccountLoginProcessRequestStartWebOperation { StartWeb => "startWeb" }
-}
 
-constant_enum! {
     pub(crate) enum AccountLoginProcessRequestCompleteOperation { Complete => "complete" }
-}
 
-constant_enum! {
     pub(crate) enum AccountLoginProcessRequestOpenBrowserOperation { OpenBrowser => "openBrowser" }
-}
 
-constant_enum! {
     pub(crate) enum AccountLoginProcessRequestCancelFlowOperation { CancelFlow => "cancelFlow" }
-}
 
-constant_enum! {
     pub(crate) enum AccountLoginProcessRequestContinueOperation { Continue => "continue" }
-}
 
-constant_enum! {
     pub(crate) enum AccountLoginProcessRequestPolicyOperation { Policy => "policy" }
-}
 
-constant_enum! {
     pub(crate) enum AccountLoginProcessRequestDiscardOperation { Discard => "discard" }
-}
 
-constant_enum! {
     pub(crate) enum AccountLoginProcessRequestCloseOperation { Close => "close" }
 }
 
@@ -4230,29 +3575,17 @@ pub(crate) enum AccountLoginProcessRequest {
 
 constant_enum! {
     pub(crate) enum AccountLoginProcessResultOpenedKind { Opened => "opened" }
-}
 
-constant_enum! {
     pub(crate) enum AccountLoginProcessResultDeviceCodeKind { DeviceCode => "deviceCode" }
-}
 
-constant_enum! {
     pub(crate) enum AccountLoginProcessResultWebKind { Web => "web" }
-}
 
-constant_enum! {
     pub(crate) enum AccountLoginProcessResultPersistenceKind { Persistence => "persistence" }
-}
 
-constant_enum! {
     pub(crate) enum AccountLoginProcessResultPolicyKind { Policy => "policy" }
-}
 
-constant_enum! {
     pub(crate) enum AccountLoginProcessResultDiscardedKind { Discarded => "discarded" }
-}
 
-constant_enum! {
     pub(crate) enum AccountLoginProcessResultDoneKind { Done => "done" }
 }
 
@@ -4273,24 +3606,16 @@ pub(crate) enum AccountLoginProcessResult {
 constant_enum! {
     /// Login flow step variant discriminator.
     pub enum AuthLoginStepOpenUrlKind { OpenUrl => "open-url" }
-}
 
-constant_enum! {
     /// Login flow step variant discriminator.
     pub enum AuthLoginStepInputRequiredKind { InputRequired => "input-required" }
-}
 
-constant_enum! {
     /// Login flow step variant discriminator.
     pub enum AuthLoginStepAwaitingKind { Awaiting => "awaiting" }
-}
 
-constant_enum! {
     /// Login flow step variant discriminator.
     pub enum AuthLoginStepNeedsInteractionKind { NeedsInteraction => "needs-interaction" }
-}
 
-constant_enum! {
     /// Login flow step variant discriminator.
     pub enum AuthLoginStepCompletedKind { Completed => "completed" }
 }
@@ -4313,9 +3638,7 @@ closed_enum! {
 constant_enum! {
     /// Login flow step variant discriminator.
     pub enum AuthLoginStepErrorKind { Error => "error" }
-}
 
-constant_enum! {
     /// Login flow step variant discriminator.
     pub enum AuthLoginStepDeviceCodeKind { DeviceCode => "device-code" }
 }
@@ -4345,9 +3668,7 @@ closed_enum! {
         /// Microsoft Entra sign-in that derives service accounts from a base identity.
         Entra => "entra",
     }
-}
 
-closed_enum! {
     /// Why the runtime requests client-task cancellation.
     #[doc = experimental_type_docs!()]
     pub enum ClientTaskCancelReason {
@@ -4397,9 +3718,7 @@ closed_enum! {
         /// Writes an END-GROUP record at informational severity or the supplied group level.
         EndGroup => "endGroup",
     }
-}
 
-closed_enum! {
     /// The change made to a checkout file.
     #[doc = experimental_type_docs!()]
     pub enum GitDiffChangeType {
@@ -4412,9 +3731,7 @@ closed_enum! {
         /// A moved file.
         Renamed => "renamed",
     }
-}
 
-closed_enum! {
     /// Rolled-up state of one pull-request check. GitHub's own conclusions are collapsed to these three so a caller renders a check without enumerating every API conclusion.
     #[doc = experimental_type_docs!()]
     pub(crate) enum GitHubPullRequestCheckStatus {
@@ -4425,9 +3742,7 @@ closed_enum! {
         /// The check has not concluded, or reported a conclusion with no settled meaning.
         Pending => "pending",
     }
-}
 
-closed_enum! {
     /// Why a branch pull-request lookup reported what it did. The three unsuccessful outcomes are kept apart because each one asks the caller for something different.
     #[doc = experimental_type_docs!()]
     pub(crate) enum GitHubBranchPullRequestLookupStatus {
@@ -4440,9 +3755,7 @@ closed_enum! {
         /// The search itself could not be completed, so whether a pull request exists is unknown.
         LookupFailed => "lookup-failed",
     }
-}
 
-closed_enum! {
     /// The export purpose that selects existing account policy and error messages.
     #[doc = experimental_type_docs!()]
     pub(crate) enum GitHubSecretGistUseCase {
@@ -4455,9 +3768,7 @@ closed_enum! {
         /// Export a prompt-mode session transcript and report upload errors without a share prefix.
         Export => "export",
     }
-}
 
-closed_enum! {
     /// A runtime-owned GitHub or Copilot operation.
     #[doc = experimental_type_docs!()]
     pub(crate) enum GitHubFetchOperation {
@@ -4484,17 +3795,11 @@ closed_enum! {
 
 constant_enum! {
     pub enum GitHubFetchResultResponseKind { Response => "response" }
-}
 
-constant_enum! {
     pub enum GitHubFetchResultCircuitBreakerKind { CircuitBreaker => "circuit-breaker" }
-}
 
-constant_enum! {
     pub enum GitHubFetchResultProxyResponseKind { ProxyResponse => "proxy-response" }
-}
 
-constant_enum! {
     pub enum GitHubFetchResultFailedKind { Failed => "failed" }
 }
 
@@ -4524,9 +3829,7 @@ closed_enum! {
         /// The download failed for any other reason, described by `message`.
         Failed => "failed",
     }
-}
 
-closed_enum! {
     /// How a release lookup ended. A caller tells a conclusive absence from a transport error by this alone, without parsing `message`.
     #[doc = experimental_type_docs!()]
     pub(crate) enum GitHubReleaseLookupKind {
@@ -4541,9 +3844,7 @@ closed_enum! {
         /// The lookup failed for any other reason, described by `message`.
         Failed => "failed",
     }
-}
 
-closed_enum! {
     /// Which release to look up. Enumerated rather than free text because the runtime accepts exactly these and rejects anything else.
     #[doc = experimental_type_docs!()]
     pub(crate) enum GitHubReleaseQuery {
@@ -4558,9 +3859,7 @@ closed_enum! {
         /// Recent releases for process-scoped update and metrics decisions.
         ReleaseList => "release-list",
     }
-}
 
-closed_enum! {
     /// Whether the caller runs a development build or a release package.
     #[doc = experimental_type_docs!()]
     pub(crate) enum GitHubReleasePackageIdentity {
@@ -4569,9 +3868,7 @@ closed_enum! {
         /// The caller runs a release package.
         Release => "release",
     }
-}
 
-closed_enum! {
     /// The release channel used for update selection.
     #[doc = experimental_type_docs!()]
     pub(crate) enum GitHubReleaseUpdateChannel {
@@ -4584,9 +3881,7 @@ closed_enum! {
 
 constant_enum! {
     pub(crate) enum GitHubReleaseSnapshotResultSuccessOutcome { Success => "success" }
-}
 
-constant_enum! {
     pub(crate) enum GitHubReleaseSnapshotResultFailedOutcome { Failed => "failed" }
 }
 
@@ -4612,9 +3907,7 @@ closed_enum! {
 constant_enum! {
     /// GitHub credential response variant discriminator.
     pub enum GitHubTokenAcquireResultTokenKind { Token => "token" }
-}
 
-constant_enum! {
     /// GitHub credential response variant discriminator.
     pub enum GitHubTokenAcquireResultCancelledKind { Cancelled => "cancelled" }
 }
@@ -4631,19 +3924,13 @@ pub enum GitHubTokenAcquireResult {
 constant_enum! {
     /// Remote control state tag: active.
     pub enum RemoteControlStatusActiveState { Active => "active" }
-}
 
-constant_enum! {
     /// Remote control state tag: connecting.
     pub enum RemoteControlStatusConnectingState { Connecting => "connecting" }
-}
 
-constant_enum! {
     /// Remote control state tag: setup failed.
     pub enum RemoteControlStatusErrorState { Error => "error" }
-}
 
-constant_enum! {
     /// Remote control state tag: not connected.
     pub enum RemoteControlStatusOffState { Off => "off" }
 }
@@ -4664,94 +3951,58 @@ closed_enum! {
 constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandSelectSessionType { SelectSession => "selectSession" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandClientIdType { ClientId => "clientId" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandPrepareAttachmentsType { PrepareAttachments => "prepareAttachments" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandStartTurnType { StartTurn => "startTurn" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandCancelTurnType { CancelTurn => "cancelTurn" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandConfirmToolCallType { ConfirmToolCall => "confirmToolCall" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandConfirmToolResultType { ConfirmToolResult => "confirmToolResult" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandCompleteToolCallType { CompleteToolCall => "completeToolCall" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandSetModeType { SetMode => "setMode" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandSetAllowedModelsType { SetAllowedModels => "setAllowedModels" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandGetSessionModelsType { GetSessionModels => "getSessionModels" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandSetApprovalModeType { SetApprovalMode => "setApprovalMode" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandSetSessionApproveAllType { SetSessionApproveAll => "setSessionApproveAll" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandCompleteExitPlanInputType { CompleteExitPlanInput => "completeExitPlanInput" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandCompleteUserInputType { CompleteUserInput => "completeUserInput" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandSetModelType { SetModel => "setModel" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandSetDraftTextType { SetDraftText => "setDraftText" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandPublishViewStateType { PublishViewState => "publishViewState" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandSelectAgentType { SelectAgent => "selectAgent" }
 }
@@ -4770,74 +4021,46 @@ closed_enum! {
 constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandSetPendingMessageType { SetPendingMessage => "setPendingMessage" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandRemovePendingMessageType { RemovePendingMessage => "removePendingMessage" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandSessionDiffType { SessionDiff => "sessionDiff" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandAnnounceActiveClientType { AnnounceActiveClient => "announceActiveClient" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandRemoveActiveClientType { RemoveActiveClient => "removeActiveClient" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandSetTitleType { SetTitle => "setTitle" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandGetAutopilotObjectiveStateType { GetAutopilotObjectiveState => "getAutopilotObjectiveState" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandDisableSandboxForSessionType { DisableSandboxForSession => "disableSandboxForSession" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandGetPlanType { GetPlan => "getPlan" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandListCheckpointsType { ListCheckpoints => "listCheckpoints" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandReadCheckpointType { ReadCheckpoint => "readCheckpoint" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandListWorkspaceFilesType { ListWorkspaceFiles => "listWorkspaceFiles" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandCompletionsType { Completions => "completions" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandBindUserRequestedShellType { BindUserRequestedShell => "bindUserRequestedShell" }
-}
 
-constant_enum! {
     /// Native operation executed by the owning remote connection.
     pub enum RemoteHostCommandAuthorizeMcpResourceType { AuthorizeMcpResource => "authorizeMcpResource" }
 }
@@ -4886,9 +4109,7 @@ pub enum RemoteHostCommand {
 constant_enum! {
     /// Outgoing AHP transport selected by the application.
     pub enum RemoteHostTransportDirectKind { Direct => "direct" }
-}
 
-constant_enum! {
     /// Outgoing AHP transport selected by the application.
     pub enum RemoteHostTransportMissionControlKind { MissionControl => "missionControl" }
 }

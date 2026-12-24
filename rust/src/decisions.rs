@@ -30,13 +30,7 @@ impl ClientDecisions<'_> {
     /// [`ErrorKind::Decision`](crate::ErrorKind::Decision) error; branch on its
     /// kind, or read the full data with [`Error::decision_error`]. Other errors
     /// are returned unchanged.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!()]
     pub async fn ask(self, request: DecisionsAskRequest) -> Result<DecisionsAskResult> {
         self.client
             .rpc()

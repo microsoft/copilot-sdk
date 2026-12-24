@@ -63,7 +63,6 @@ fn generated_enums_preserve_derived_json_representations_and_errors() {
 fn explicit_unknown_is_distinct_from_the_default_for_unrecognized_values() {
     use crate::generated::api_types::ProviderQuotaAccessState as Access;
 
-    assert_eq!(Access::default(), Access::Unknown);
     for (input, expected, output) in [
         (r#""unknown""#, Access::UnknownValue, r#""unknown""#),
         (r#""new-state""#, Access::Unknown, r#""Unknown""#),

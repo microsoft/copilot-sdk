@@ -163,9 +163,7 @@ wire_struct! {
         /// An absolute attachment directory, or absent for the platform default.
         "tempDir" if is_none => pub temp_dir: Option<String>,
     }
-}
 
-wire_struct! {
     /// The models a custom agent asks for, and the models actually available.
     #[doc = experimental_type_docs!()]
     pub struct AgentsCustomAgentInitialModelDecisionParams {
@@ -174,9 +172,7 @@ wire_struct! {
         /// The models available to this session, serialized in the shape the model list carries.
         "availableModelsJson" => pub available_models_json: String,
     }
-}
 
-wire_struct! {
     /// The model to switch to, and the warning to show when the agent's preference could not be met.
     #[doc = experimental_type_docs!()]
     pub struct AgentsCustomAgentInitialModelDecisionResult {
@@ -187,9 +183,7 @@ wire_struct! {
         /// What to tell the user about an unmet preference. Absent when the preference was met. A warning with no `targetModel` means the agent's models are all unavailable.
         "warning" if is_none => pub warning: Option<String>,
     }
-}
 
-wire_struct! {
     /// The feature flags to evaluate shipped agents against.
     #[doc = experimental_type_docs!()]
     pub struct AgentsGetAvailableBuiltinsRequest {
@@ -200,9 +194,7 @@ wire_struct! {
         /// Flag overrides keyed by name. A null entry uses the corresponding base flag; false explicitly disables it. Omit or pass null for no overrides.
         "overrides" if is_none => pub overrides: Option<HashMap<String, serde_json::Value>>,
     }
-}
 
-wire_struct! {
     /// A shipped agent, named and described.
     #[doc = experimental_type_docs!()]
     pub struct BuiltinAgentSummary {
@@ -211,36 +203,28 @@ wire_struct! {
         /// The agent name, as it appears in `getBuiltins`.
         "name" => pub name: String,
     }
-}
 
-wire_struct! {
     /// The shipped agents available under the requested flags.
     #[doc = experimental_type_docs!()]
     pub struct AgentsGetAvailableBuiltinsResult {
         /// Available shipped agents, in the runtime's own order.
         "agents" => pub agents: Vec<BuiltinAgentSummary>,
     }
-}
 
-wire_struct! {
     /// The shipped agent whose definition to load.
     #[doc = experimental_type_docs!()]
     pub struct AgentsGetBuiltinDefinitionRequest {
         /// The agent name, which must be one of `getBuiltins`'s `yamlBasedNames`. A name outside that list is special-cased in code and has no definition, and is reported as an error rather than as an empty definition.
         "name" => pub name: String,
     }
-}
 
-wire_struct! {
     /// One shipped agent's definition.
     #[doc = experimental_type_docs!()]
     pub struct AgentsGetBuiltinDefinitionResult {
         /// The agent's definition, serialized as JSON. It carries the authored keys plus the runtime's projected `__nativeCustomAgent` view of the same agent. It is a string rather than an object because the runtime parses it with the agent schema's tolerant shape, which accepts keys this contract does not name.
         "definitionJson" => pub definition_json: String,
     }
-}
 
-wire_struct! {
     /// The agents this runtime ships, named so a consumer can tell them apart from authored ones.
     #[doc = experimental_type_docs!()]
     pub struct AgentsGetBuiltinsResult {
@@ -251,9 +235,7 @@ wire_struct! {
         /// The subset of `names` defined by a shipped YAML definition. The remainder are special-cased in code and have no definition to load.
         "yamlBasedNames" => pub yaml_based_names: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Authenticates pending protected resources with the connection's renewable credential source.
     #[doc = experimental_type_docs!()]
     pub struct AhpConnectionAuthenticateRequest {
@@ -262,9 +244,7 @@ wire_struct! {
         /// Additional resources to authenticate. An omitted list is empty.
         "extraResources" if is_none => pub extra_resources: Option<Vec<String>>,
     }
-}
 
-wire_struct! {
     /// Connect directly to an AHP WebSocket endpoint.
     pub struct AhpConnectionTransportDirect {
         /// Permit this endpoint to receive the original owner's GitHub credential. Defaults to false.
@@ -274,9 +254,7 @@ wire_struct! {
         /// WebSocket URL of the AHP endpoint.
         "url" => pub url: String,
     }
-}
 
-wire_struct! {
     /// Ask Mission Control to allocate the connection.
     pub struct AhpConnectionTransportMissionControl {
         /// Mission Control service URL. Defaults to the original owner's COPILOT_MC_BASE_URL or GitHub API URL.
@@ -363,9 +341,7 @@ wire_struct! {
         /// Host-advertised model identifier.
         "id" => pub id: String,
     }
-}
 
-wire_struct! {
     /// Seeds project provisioning on a newly created AHP session.
     #[doc = experimental_type_docs!()]
     pub struct AhpConnectionProjectOptions {
@@ -374,9 +350,7 @@ wire_struct! {
         /// Credential-free HTTPS clone URL.
         "cloneUrl" => pub clone_url: String,
     }
-}
 
-wire_struct! {
     /// Options understood by the remote AHP session source.
     #[doc = experimental_type_docs!()]
     pub struct AhpConnectionSessionOptions {
@@ -394,9 +368,7 @@ wire_struct! {
         /// Directory on the remote host. Omission uses its default.
         "workingDirectory" if is_none => pub working_directory: Option<String>,
     }
-}
 
-wire_struct! {
     /// Creates a session at the remote source, not a local SDK attachment.
     #[doc = experimental_type_docs!()]
     pub struct AhpConnectionCreateSessionRequest {
@@ -407,9 +379,7 @@ wire_struct! {
         /// Optional initial turn text.
         "text" if is_none => pub text: Option<String>,
     }
-}
 
-wire_struct! {
     /// A session created at the remote source and its refreshed connection snapshot.
     #[doc = experimental_type_docs!()]
     pub struct AhpConnectionCreateSessionResult {
@@ -418,9 +388,7 @@ wire_struct! {
         /// Remote AHP session URI.
         "uri" => pub uri: String,
     }
-}
 
-wire_struct! {
     /// Disposes a remote source session for every attached client.
     #[doc = experimental_type_docs!()]
     pub struct AhpConnectionDisposeSessionRequest {
@@ -429,9 +397,7 @@ wire_struct! {
         /// Remote AHP session URI.
         "sessionUri" => pub session_uri: String,
     }
-}
 
-wire_struct! {
     /// A complete connection snapshot.
     pub struct AhpConnectionEventState {
         /// Outgoing AHP event discriminator.
@@ -439,9 +405,7 @@ wire_struct! {
         /// Serialized relay state, ordered by its revision field.
         "stateJson" => pub state_json: String,
     }
-}
 
-wire_struct! {
     /// A projected action from an acquired session subscription.
     pub struct AhpConnectionEventProjected {
         /// Serialized projected action.
@@ -451,9 +415,7 @@ wire_struct! {
         /// Original AHP session URI.
         "sessionUri" => pub session_uri: String,
     }
-}
 
-wire_struct! {
     /// Opens a diagnostic log before outgoing authentication starts.
     #[doc = experimental_type_docs!()]
     pub struct AhpConnectionLogOpenRequest {
@@ -464,18 +426,14 @@ wire_struct! {
         /// Initial values to redact, in addition to the runtime's live secret filter.
         "secretValues" => pub secret_values: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Identifies a diagnostic log owned by the originating SDK connection.
     #[doc = experimental_type_docs!()]
     pub struct AhpConnectionLogRequest {
         /// Opaque identifier returned by ahp.connectionLogs.open.
         "logId" => pub log_id: String,
     }
-}
 
-wire_struct! {
     /// Appends a redacted diagnostic message to a connection log.
     #[doc = experimental_type_docs!()]
     pub struct AhpConnectionLogWriteRequest {
@@ -484,27 +442,21 @@ wire_struct! {
         /// Diagnostic text to redact and append.
         "message" => pub message: String,
     }
-}
 
-wire_struct! {
     /// Events admitted for this connection, in protocol order.
     #[doc = experimental_type_docs!()]
     pub struct AhpConnectionReadEventsResult {
         /// The next queued events. Empty only after disposal.
         "events" => pub events: Vec<AhpConnectionEvent>,
     }
-}
 
-wire_struct! {
     /// Selects an outgoing connection owned by this SDK connection.
     #[doc = experimental_type_docs!()]
     pub struct AhpConnectionRequest {
         /// Opaque identifier returned by ahp.connections.create.
         "connectionId" => pub connection_id: String,
     }
-}
 
-wire_struct! {
     /// The outcome for one protected resource.
     #[doc = experimental_type_docs!()]
     pub struct AhpConnectionResourceAuthResult {
@@ -515,9 +467,7 @@ wire_struct! {
         /// Protected resource URI.
         "resource" => pub resource: String,
     }
-}
 
-wire_struct! {
     /// Selects a remote source session without opening a session subscription.
     #[doc = experimental_type_docs!()]
     pub struct AhpConnectionSelectSessionRequest {
@@ -526,18 +476,14 @@ wire_struct! {
         /// Optional session identifier. Omission selects the host's default session.
         "sessionId" if is_none => pub session_id: Option<SessionId>,
     }
-}
 
-wire_struct! {
     /// The selected source catalog row.
     #[doc = experimental_type_docs!()]
     pub struct AhpConnectionSelectSessionResult {
         /// Serialized AHP session summary, or null when no row matches.
         "summaryJson" => pub summary_json: Option<String>,
     }
-}
 
-wire_struct! {
     /// The connection's current protocol snapshot and negotiated client identity.
     #[doc = experimental_type_docs!()]
     pub struct AhpConnectionStateResult {
@@ -548,9 +494,7 @@ wire_struct! {
         /// Serialized AHP relay state, including its monotonic revision.
         "stateJson" => pub state_json: String,
     }
-}
 
-wire_struct! {
     /// Attaches a runtime session facade to an existing AHP session.
     #[doc = experimental_type_docs!()]
     pub struct AhpSessionAttachRequest {
@@ -565,9 +509,7 @@ wire_struct! {
         /// Session URI advertised by that connection's host.
         "sessionUri" => pub session_uri: String,
     }
-}
 
-wire_struct! {
     /// Host timestamps and title for the attached session.
     #[doc = experimental_type_docs!()]
     pub struct AhpSessionMetadata {
@@ -580,9 +522,7 @@ wire_struct! {
         /// Host session title.
         "summary" if is_none => pub summary: Option<String>,
     }
-}
 
-wire_struct! {
     /// A registered runtime session and its independent attachment lease.
     /// Read session.remote.readProjection before using host state.
     /// The first read waits for subscription readiness and reports initialization errors.
@@ -596,9 +536,7 @@ wire_struct! {
         /// Runtime identity, distinct from the host's AHP URI.
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Releases this caller's runtime facade without disposing the host's session.
     #[doc = experimental_type_docs!()]
     pub struct AhpSessionDetachRequest {
@@ -607,18 +545,14 @@ wire_struct! {
         /// Runtime session identity returned by ahp.connections.attachSession.
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Runtime generation that fences the two subscription replacement phases.
     #[doc = experimental_type_docs!()]
     pub struct AhpSessionLeaseResult {
         /// Generation released or restored by this operation.
         "generation" => pub generation: i64,
     }
-}
 
-wire_struct! {
     /// A read-only host projection for clients with synchronous render paths.
     #[doc = experimental_type_docs!()]
     pub struct AhpSessionProjectionResult {
@@ -629,9 +563,7 @@ wire_struct! {
         /// Serialized collaboration, approval, and pending-request snapshot.
         "snapshotJson" => pub snapshot_json: String,
     }
-}
 
-wire_struct! {
     /// Existing initial interactive CLI readiness observation.
     #[doc = experimental_type_docs!()]
     pub struct CafeMetricsRecordCliReadyRequest {
@@ -640,9 +572,7 @@ wire_struct! {
         /// Intent captured before the first interactive mount.
         "launchScenario" => pub launch_scenario: CafeMetricsLaunchScenario,
     }
-}
 
-wire_struct! {
     /// Terminal result of one resume attempt.
     #[doc = experimental_type_docs!()]
     pub struct CafeMetricsRecordResumeResultRequest {
@@ -655,9 +585,7 @@ wire_struct! {
         /// Last phase reached.
         "stage" => pub stage: CafeMetricsResumeStage,
     }
-}
 
-wire_struct! {
     /// Release metadata without credentials or links.
     #[doc = experimental_type_docs!()]
     pub struct CafeMetricsRelease {
@@ -668,9 +596,7 @@ wire_struct! {
         /// Raw release tag.
         "tagName" => pub tag_name: String,
     }
-}
 
-wire_struct! {
     pub struct CafeMetricsResolveAdmissionRequestSuccess {
         "kind" => pub kind: CafeMetricsResolveAdmissionRequestSuccessKind,
         /// Finite non-negative lookup duration in milliseconds.
@@ -678,41 +604,29 @@ wire_struct! {
         /// Release metadata from the lookup shared with auto-update.
         "releases" => pub releases: Vec<CafeMetricsRelease>,
     }
-}
 
-wire_struct! {
     pub struct CafeMetricsResolveAdmissionRequestFailed {
         "kind" => pub kind: CafeMetricsResolveAdmissionRequestFailedKind,
         /// Finite non-negative lookup duration in milliseconds.
         "lookupDurationMs" => pub lookup_duration_ms: f64,
     }
-}
 
-wire_struct! {
     pub struct CafeMetricsResolveAdmissionResultApplied {
         "kind" => pub kind: CafeMetricsResolveAdmissionResultAppliedKind,
     }
-}
 
-wire_struct! {
     pub struct CafeMetricsResolveAdmissionResultNotStarted {
         "kind" => pub kind: CafeMetricsResolveAdmissionResultNotStartedKind,
     }
-}
 
-wire_struct! {
     pub struct CafeMetricsResolveAdmissionResultAlreadyResolved {
         "kind" => pub kind: CafeMetricsResolveAdmissionResultAlreadyResolvedKind,
     }
-}
 
-wire_struct! {
     pub struct CafeMetricsResolveAdmissionResultShutdown {
         "kind" => pub kind: CafeMetricsResolveAdmissionResultShutdownKind,
     }
-}
 
-wire_struct! {
     /// Versions and provider configuration for CAFE.
     #[doc = experimental_type_docs!()]
     pub struct CafeMetricsStartRequest {
@@ -725,9 +639,7 @@ wire_struct! {
         /// Embedded package identity. Omission enables the unbundled development fallback.
         "embeddedPackageIdentity" if is_none => pub embedded_package_identity: Option<CafeMetricsEmbeddedPackageIdentity>,
     }
-}
 
-wire_struct! {
     /// CAFE startup result.
     #[doc = experimental_type_docs!()]
     pub struct CafeMetricsStartResult {
@@ -765,18 +677,14 @@ wire_struct! {
         /// Handles to discard. Results retain this order, including repeated handles.
         "handles" => pub handles: Vec<CatalogReleasableHandle>,
     }
-}
 
-wire_struct! {
     /// Result of configuring GitHub MCP.
     #[doc = experimental_type_docs!()]
     pub struct McpConfigureGitHubResult {
         /// Whether GitHub MCP configuration changed.
         "changed" => pub changed: bool,
     }
-}
 
-wire_struct! {
     /// Operation-specific reply or a complete live-client callback frame.
     #[doc = experimental_type_docs!()]
     pub struct McpExternalClientResult {
@@ -785,9 +693,7 @@ wire_struct! {
         /// {"kind":"memory","frameJson":"..."} for each complete client-to-server packet.
         "value" => pub value: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// A caller-owned client's serializable MCP advertisement.
     #[doc = experimental_type_docs!()]
     pub struct McpExternalClientSnapshot {
@@ -804,9 +710,7 @@ wire_struct! {
         /// Complete MCP tool descriptors, without executable JavaScript.
         "tools" => pub tools: Vec<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Result of an original-host IDE operation.
     #[doc = experimental_type_docs!()]
     pub struct McpIdeClientResult {
@@ -815,9 +719,7 @@ wire_struct! {
         /// Opaque token returned only after successful registration.
         "token" if is_none => pub token: Option<String>,
     }
-}
 
-wire_struct! {
     /// Serializable snapshot of a host-owned IDE client.
     #[doc = experimental_type_docs!()]
     pub struct McpIdeClientSnapshot {
@@ -832,9 +734,7 @@ wire_struct! {
         /// Complete MCP tool descriptors as JSON.
         "toolsJson" => pub tools_json: String,
     }
-}
 
-wire_struct! {
     /// Token projection for the existing host-delegated provider.
     #[doc = experimental_type_docs!()]
     pub struct McpOauthAuthenticateResult {
@@ -845,9 +745,7 @@ wire_struct! {
         /// Token scheme. Defaults to Bearer.
         "tokenType" => pub token_type: String,
     }
-}
 
-wire_struct! {
     /// A pre-registered OAuth client for this attempt.
     #[doc = experimental_type_docs!()]
     pub struct McpOauthFlowStaticClientConfig {
@@ -862,25 +760,19 @@ wire_struct! {
         /// Scope used when the server omits its challenge scope.
         "scope" if is_none => pub scope: Option<String>,
     }
-}
 
-wire_struct! {
     /// Use the current session authorizer's store.
     pub struct McpOauthFlowStoreSession {
         "kind" => pub kind: McpOauthFlowStoreSessionKind,
     }
-}
 
-wire_struct! {
     /// Retain an isolated in-memory store until disposal or requester detachment.
     pub struct McpOauthFlowStoreMemory {
         "kind" => pub kind: McpOauthFlowStoreMemoryKind,
         /// Identity chosen by the host, scoped to this session requester.
         "storeId" => pub store_id: String,
     }
-}
 
-wire_struct! {
     /// Use the host's configured profile directory.
     pub struct McpOauthFlowStorePersistent {
         /// Profile directory containing the OAuth credential store.
@@ -891,25 +783,19 @@ wire_struct! {
         /// Original store's effective token session. An empty value selects unscoped storage.
         "tokenSessionId" => pub token_session_id: String,
     }
-}
 
-wire_struct! {
     /// Call the original requester's OAuth store host effects.
     pub struct McpOauthFlowStoreCallback {
         "kind" => pub kind: McpOauthFlowStoreCallbackKind,
         /// Host-owned callback store identity.
         "storeId" => pub store_id: String,
     }
-}
 
-wire_struct! {
     /// The server accepted an unauthenticated initialize request.
     pub struct McpOauthTestConnectionResultConnected {
         "status" => pub status: McpOauthTestConnectionResultConnectedStatus,
     }
-}
 
-wire_struct! {
     /// The server refused the initialize request with an authentication challenge.
     pub struct McpOauthTestConnectionResultNeedsAuth {
         /// The transport's authentication error message.
@@ -922,18 +808,14 @@ wire_struct! {
         /// Parsed challenge parameters from the refusing HTTP response.
         "wwwAuthenticateParams" if is_none => pub www_authenticate_params: Option<McpOauthWWWAuthenticateParams>,
     }
-}
 
-wire_struct! {
     /// The handshake failed for a reason other than authentication.
     pub struct McpOauthTestConnectionResultFailed {
         /// Transport or session policy failure detail.
         "error" => pub error: String,
         "status" => pub status: McpOauthTestConnectionResultFailedStatus,
     }
-}
 
-wire_struct! {
     /// Default resolution only needs the catalog billing multiplier.
     #[doc = experimental_type_docs!()]
     pub struct ModelDefaultResolutionBilling {
@@ -957,9 +839,7 @@ wire_struct! {
         /// Advisory text. Missing or non-string input reads as an empty string.
         "message" if is_none => pub message: Option<String>,
     }
-}
 
-wire_struct! {
     /// Policy state from the caller's catalog.
     #[doc = experimental_type_docs!()]
     pub struct ModelDefaultResolutionPolicy {
@@ -1011,9 +891,7 @@ wire_struct! {
         /// Session identifier in the controller's runtime.
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Filesystem and environment context used to resolve model-picker settings.
     #[doc = experimental_type_docs!()]
     pub struct ModelPickerSettingsContext {
@@ -1024,9 +902,7 @@ wire_struct! {
         /// User home directory used when resolving persisted settings.
         "homeDirectory" => pub home_directory: String,
     }
-}
 
-wire_struct! {
     /// Host inputs for resolving the default model without retaining an agent's selection.
     #[doc = experimental_type_docs!()]
     pub struct ModelResolveDefaultRequest {
@@ -1046,9 +922,7 @@ wire_struct! {
         /// Settings paths and host environment, read afresh for this request.
         "settingsContext" => pub settings_context: ModelPickerSettingsContext,
     }
-}
 
-wire_struct! {
     /// Default selection facts. Resolution does not change the session or persisted settings.
     #[doc = experimental_type_docs!()]
     pub struct ModelResolveDefaultResult {
@@ -1115,9 +989,7 @@ wire_struct! {
         /// Selected reasoning effort.
         "reasoningEffort" if is_none => pub reasoning_effort: Option<String>,
     }
-}
 
-wire_struct! {
     /// Host environment fields that affect model selection.
     #[doc = experimental_type_docs!()]
     pub struct ModelResolveSelectionEnvironment {
@@ -1128,9 +1000,7 @@ wire_struct! {
         /// Model from the environment.
         "model" if is_none => pub model: Option<String>,
     }
-}
 
-wire_struct! {
     /// User settings that affect model selection.
     #[doc = experimental_type_docs!()]
     pub struct ModelResolveSelectionSettings {
@@ -1141,9 +1011,7 @@ wire_struct! {
         /// Saved provider ID.
         "modelProviderId" if is_none => pub model_provider_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Captured host inputs for resolving a session's selected model.
     #[doc = experimental_type_docs!()]
     pub struct ModelResolveSelectionRequest {
@@ -1172,9 +1040,7 @@ wire_struct! {
         /// The effective user settings snapshot.
         "settings" => pub settings: ModelResolveSelectionSettings,
     }
-}
 
-wire_struct! {
     /// Selection facts without mutating the session.
     #[doc = experimental_type_docs!()]
     pub struct ModelResolveSelectionResult {
@@ -1185,9 +1051,7 @@ wire_struct! {
         /// Source of the selected model.
         "source" => pub source: String,
     }
-}
 
-wire_struct! {
     /// A message the host shows before its first turn.
     #[doc = experimental_type_docs!()]
     pub struct ModelsHeadlessConfigurationMessage {
@@ -1196,9 +1060,7 @@ wire_struct! {
         /// Message text.
         "text" => pub text: String,
     }
-}
 
-wire_struct! {
     /// The model selection a non-interactive host validates before its first turn.
     #[doc = experimental_type_docs!()]
     pub struct ModelsResolveHeadlessConfigurationRequest {
@@ -1237,9 +1099,7 @@ wire_struct! {
         /// Whether the user has token-based billing.
         "tokenBasedBilling" => pub token_based_billing: bool,
     }
-}
 
-wire_struct! {
     /// The validated model, reasoning effort, and plan-mode selection for a non-interactive first turn.
     #[doc = experimental_type_docs!()]
     pub struct ModelsResolveHeadlessConfigurationResult {
@@ -1260,9 +1120,7 @@ wire_struct! {
         /// Model the host must switch the session to, when it differs from the selection.
         "switchModel" if is_none => pub switch_model: Option<String>,
     }
-}
 
-wire_struct! {
     /// Who answered a prompt and how. A label saying a person answered (`source` `human_response`) gives the answer human authority for Assisted Permissions: for permission prompts it becomes `permission.completed.decisionSource`, and with `responseCapability` `interactive` it also covers `ask_user`, user-input and plan-review answers. The runtime accepts that claim only from the session's authenticated owning, non-extension connection, the in-process host, or a Mission Control answer the session owner wrote; any other answer settles without it. Other fields attribute the decision in telemetry.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionContext {
@@ -1277,9 +1135,7 @@ wire_struct! {
         /// Optional user-authored explanation of this decision, independent of approval scope. Collected for accepted human responses to Assisted Permissions prompts: in restricted telemetry, or, when the prompt's `assistedApproval.userFeedbackUpload` is true, uploaded to GitHub with the redacted session event log after the user consents. Never persisted in session history, sent to the agent or judge, or used to create approval rules. Existing rejection feedback is separate.
         "userFeedback" if is_none => pub user_feedback: Option<String>,
     }
-}
 
-wire_struct! {
     /// Inputs for resolving a host provider context.
     #[doc = experimental_type_docs!()]
     pub struct ProviderContextResolveRequest {
@@ -1290,9 +1146,7 @@ wire_struct! {
         /// Path to the host's provider configuration file. Native wire requests can omit this path for environment-only resolution.
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// Provider context and diagnostics for the host.
     #[doc = experimental_type_docs!()]
     pub struct ProviderContextResolveResult {
@@ -1311,45 +1165,35 @@ wire_struct! {
         /// Nonfatal diagnostics.
         "warnings" => pub warnings: Vec<String>,
     }
-}
 
-wire_struct! {
     /// The runtime-registered task link for this session. The URL is null when no Mission Control attachment exists.
     #[doc = experimental_type_docs!()]
     pub struct RemoteGetFrontendUrlResult {
         /// Registered task URL, including its configured frontend origin, or null without an attachment.
         "frontendUrl" => pub frontend_url: Option<String>,
     }
-}
 
-wire_struct! {
     /// Reads the task link this host registered for a session it does not own.
     #[doc = experimental_type_docs!()]
     pub struct RemoteGetRegisteredFrontendUrlRequest {
         /// Public identity of the session that the task link was registered for.
         "publicSessionId" => pub public_session_id: String,
     }
-}
 
-wire_struct! {
     /// Forwards the runtime's own `tracing` records to the calling host.
     #[doc = experimental_type_docs!()]
     pub struct RuntimeLogForwardRequest {
         /// The most verbose record level to forward when forwarding starts.
         "maxLevel" => pub max_level: FileLogLevel,
     }
-}
 
-wire_struct! {
     /// Existing result of the sandbox operation on its original transport owner.
     #[doc = experimental_type_docs!()]
     pub struct SandboxInvokeOwnedResult {
         /// Operation-specific result, including null for operations without a value.
         "value" => pub value: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// One local RPC attachment, not the current route for a session ID.
     #[doc = experimental_type_docs!()]
     pub struct SandboxTransportOwnerLocalRpc {
@@ -1358,9 +1202,7 @@ wire_struct! {
         /// Original sandbox transport owner discriminator.
         "kind" => pub kind: SandboxTransportOwnerLocalRpcKind,
     }
-}
 
-wire_struct! {
     /// One AHP connection and its runtime-bound session channel.
     #[doc = experimental_type_docs!()]
     pub struct SandboxTransportOwnerAhp {
@@ -1371,27 +1213,21 @@ wire_struct! {
         /// Owner-side session channel bound to the local presentation session.
         "sessionUri" => pub session_uri: String,
     }
-}
 
-wire_struct! {
     /// Result of sending a user message
     #[doc = experimental_type_docs!()]
     pub struct SendResult {
         /// Unique identifier assigned to the message
         "messageId" => pub message_id: String,
     }
-}
 
-wire_struct! {
     /// Runtime acceptance of a controller event.
     #[doc = experimental_type_docs!()]
     pub struct SessionEventPublishResult {
         /// The accepted event's identity.
         "eventId" => pub event_id: String,
     }
-}
 
-wire_struct! {
     /// Explicit host approval for account-authenticated MCP endpoints.
     #[doc = experimental_type_docs!()]
     pub struct McpGitHubAuthPrepareRequest {
@@ -1400,18 +1236,14 @@ wire_struct! {
         /// Explicit server-name and exact-origin approvals from the host command line.
         "specifications" => pub specifications: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Configuration after the original engine retains approved account-authenticated servers.
     #[doc = experimental_type_docs!()]
     pub struct McpGitHubAuthPrepareResult {
         /// Remaining ordinary MCP configuration. Approval grants never leave the engine.
         "additionalConfigJson" => pub additional_config_json: String,
     }
-}
 
-wire_struct! {
     /// Provider context and diagnostics for the host.
     #[doc = experimental_type_docs!()]
     pub struct ProvidersResolveContextResult {
@@ -1430,9 +1262,7 @@ wire_struct! {
         /// Nonfatal diagnostics.
         "warnings" => pub warnings: Vec<String>,
     }
-}
 
-wire_struct! {
     /// A session created at the remote source and its refreshed connection snapshot.
     #[doc = experimental_type_docs!()]
     pub struct AhpConnectionsCreateSessionResult {
@@ -1441,18 +1271,14 @@ wire_struct! {
         /// Remote AHP session URI.
         "uri" => pub uri: String,
     }
-}
 
-wire_struct! {
     /// The selected source catalog row.
     #[doc = experimental_type_docs!()]
     pub struct AhpConnectionsSelectSessionResult {
         /// Serialized AHP session summary, or null when no row matches.
         "summaryJson" => pub summary_json: Option<String>,
     }
-}
 
-wire_struct! {
     /// The connection's current protocol snapshot and negotiated client identity.
     #[doc = experimental_type_docs!()]
     pub struct AhpConnectionsCreateResult {
@@ -1463,9 +1289,7 @@ wire_struct! {
         /// Serialized AHP relay state, including its monotonic revision.
         "stateJson" => pub state_json: String,
     }
-}
 
-wire_struct! {
     /// A registered runtime session and its independent attachment lease.
     /// Read session.remote.readProjection before using host state.
     /// The first read waits for subscription readiness and reports initialization errors.
@@ -1479,9 +1303,7 @@ wire_struct! {
         /// Runtime identity, distinct from the host's AHP URI.
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// The connection's current protocol snapshot and negotiated client identity.
     #[doc = experimental_type_docs!()]
     pub struct AhpConnectionsConnectResult {
@@ -1492,9 +1314,7 @@ wire_struct! {
         /// Serialized AHP relay state, including its monotonic revision.
         "stateJson" => pub state_json: String,
     }
-}
 
-wire_struct! {
     /// The connection's current protocol snapshot and negotiated client identity.
     #[doc = experimental_type_docs!()]
     pub struct AhpConnectionsReconnectResult {
@@ -1505,9 +1325,7 @@ wire_struct! {
         /// Serialized AHP relay state, including its monotonic revision.
         "stateJson" => pub state_json: String,
     }
-}
 
-wire_struct! {
     /// The connection's current protocol snapshot and negotiated client identity.
     #[doc = experimental_type_docs!()]
     pub struct AhpConnectionsRefreshResult {
@@ -1518,27 +1336,21 @@ wire_struct! {
         /// Serialized AHP relay state, including its monotonic revision.
         "stateJson" => pub state_json: String,
     }
-}
 
-wire_struct! {
     /// Events admitted for this connection, in protocol order.
     #[doc = experimental_type_docs!()]
     pub struct AhpConnectionsReadEventsResult {
         /// The next queued events. Empty only after disposal.
         "events" => pub events: Vec<AhpConnectionEvent>,
     }
-}
 
-wire_struct! {
     /// Identifies a diagnostic log owned by the originating SDK connection.
     #[doc = experimental_type_docs!()]
     pub struct AhpConnectionLogsOpenResult {
         /// Opaque identifier returned by ahp.connectionLogs.open.
         "logId" => pub log_id: String,
     }
-}
 
-wire_struct! {
     /// Selection facts without mutating the session.
     #[doc = experimental_type_docs!()]
     pub struct ModelsResolveSelectionResult {
@@ -1549,9 +1361,7 @@ wire_struct! {
         /// Source of the selected model.
         "source" => pub source: String,
     }
-}
 
-wire_struct! {
     /// Default selection facts. Resolution does not change the session or persisted settings.
     #[doc = experimental_type_docs!()]
     pub struct ModelsResolveDefaultResult {
@@ -1566,36 +1376,28 @@ wire_struct! {
         /// Nonfatal selection warning. The runtime also logs resolver diagnostics.
         "warning" if is_none => pub warning: Option<String>,
     }
-}
 
-wire_struct! {
     /// The runtime-registered task link for this session. The URL is null when no Mission Control attachment exists.
     #[doc = experimental_type_docs!()]
     pub struct RemoteGetRegisteredFrontendUrlResult {
         /// Registered task URL, including its configured frontend origin, or null without an attachment.
         "frontendUrl" => pub frontend_url: Option<String>,
     }
-}
 
-wire_struct! {
     /// Preliminary flush or final disposal.
     #[doc = experimental_type_docs!()]
     pub struct CafeMetricsShutdownRequest {
         /// Send at most one batch without stopping recording. Omission means disposal.
         "flushOnly" if is_none => pub flush_only: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Configuration after the original engine retains approved account-authenticated servers.
     #[doc = experimental_type_docs!()]
     pub struct McpSourcePrepareGitHubAuthResult {
         /// Remaining ordinary MCP configuration. Approval grants never leave the engine.
         "additionalConfigJson" => pub additional_config_json: String,
     }
-}
 
-wire_struct! {
     /// Object envelope for one trusted live-client transport operation.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpExternalClientExchangeParams {
@@ -1604,9 +1406,7 @@ wire_struct! {
         /// The operation and its serializable arguments.
         "request" => pub request: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Operation-specific reply or a complete live-client callback frame.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpExternalClientExchangeResult {
@@ -1615,9 +1415,7 @@ wire_struct! {
         /// {"kind":"memory","frameJson":"..."} for each complete client-to-server packet.
         "value" => pub value: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Credential-free authentication identity used to configure GitHub MCP.
     #[doc = experimental_type_docs!()]
     pub struct McpConfigureGitHubRequest {
@@ -1626,18 +1424,14 @@ wire_struct! {
         /// Credential-free authentication identity for GitHub MCP configuration. The field retains its legacy opaque schema for compatibility.
         "authInfo" => pub auth_info: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Result of configuring GitHub MCP.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpConfigureGitHubResult {
         /// Whether GitHub MCP configuration changed.
         "changed" => pub changed: bool,
     }
-}
 
-wire_struct! {
     /// Correlation identity reserved before an effectful authentication request.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthPrepareFlowParams {
@@ -1646,9 +1440,7 @@ wire_struct! {
         /// Host-chosen identity, unique within this session requester.
         "flowId" => pub flow_id: String,
     }
-}
 
-wire_struct! {
     /// Correlation identity reserved before an effectful authentication request.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthCancelFlowParams {
@@ -1752,9 +1544,7 @@ wire_struct! {
         /// Token scheme. Defaults to Bearer.
         "tokenType" => pub token_type: String,
     }
-}
 
-wire_struct! {
     /// A narrow token-validity query against the chosen credential owner.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthHasValidTokensParams {
@@ -1769,9 +1559,7 @@ wire_struct! {
         /// Static client identity required for refresh, when configured.
         "staticClientConfig" if is_none => pub static_client_config: Option<McpOauthFlowStaticClientConfig>,
     }
-}
 
-wire_struct! {
     /// A narrow token-validity query against the chosen credential owner.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthTryRefreshTokensParams {
@@ -1786,9 +1574,7 @@ wire_struct! {
         /// Static client identity required for refresh, when configured.
         "staticClientConfig" if is_none => pub static_client_config: Option<McpOauthFlowStaticClientConfig>,
     }
-}
 
-wire_struct! {
     /// Persist a confidential client's static secret without exposing token-store CRUD.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthSaveStaticClientSecretParams {
@@ -1803,9 +1589,7 @@ wire_struct! {
         /// Credential owner. Omission uses the authoritative session store.
         "store" if is_none => pub store: Option<McpOauthFlowStore>,
     }
-}
 
-wire_struct! {
     /// Dispose an explicit host store without altering the session authorizer's owner.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthDisposeStoreParams {
@@ -1814,9 +1598,7 @@ wire_struct! {
         /// Host-selected identity of the explicit store.
         "storeId" => pub store_id: String,
     }
-}
 
-wire_struct! {
     /// Tokenless initialize handshake for a possibly unsaved remote MCP server.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthTestConnectionParams {
@@ -1831,9 +1613,7 @@ wire_struct! {
         /// Proxy fallback when no session egress entry exists.
         "sandboxProxy" if is_none => pub sandbox_proxy: Option<String>,
     }
-}
 
-wire_struct! {
     /// Derive a credential key through the selected account and store owner.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthStoreKeyParams {
@@ -1850,9 +1630,7 @@ wire_struct! {
         /// Preserve hostless credential and account selection.
         "sessionless" if is_none => pub sessionless: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Publishes a controller event through the runtime-owned session log.
     #[doc = experimental_type_docs!()]
     pub struct SessionEventLogPublishParams {
@@ -1869,18 +1647,14 @@ wire_struct! {
         /// Optional agent attribution.
         "agentId" if is_none => pub agent_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Runtime acceptance of a controller event.
     #[doc = experimental_type_docs!()]
     pub struct SessionEventLogPublishResult {
         /// The accepted event's identity.
         "eventId" => pub event_id: String,
     }
-}
 
-wire_struct! {
     /// Request for one phase of replacing an attached session's transport subscription.
     #[doc = experimental_type_docs!()]
     pub struct SessionRemoteReattachParams {
@@ -1889,18 +1663,14 @@ wire_struct! {
         /// Release or restore operation for the caller's attachment lease.
         "phase" => pub phase: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Runtime generation that fences the two subscription replacement phases.
     #[doc = experimental_type_docs!()]
     pub struct SessionRemoteReattachResult {
         /// Generation released or restored by this operation.
         "generation" => pub generation: i64,
     }
-}
 
-wire_struct! {
     /// Reads the host-owned collaboration and pending-request projection.
     #[doc = experimental_type_docs!()]
     pub struct SessionRemoteReadProjectionParams {
@@ -1909,9 +1679,7 @@ wire_struct! {
         /// Last observed revision. An unchanged projection waits for an update.
         "afterRevision" if is_none => pub after_revision: Option<i64>,
     }
-}
 
-wire_struct! {
     /// A read-only host projection for clients with synchronous render paths.
     #[doc = experimental_type_docs!()]
     pub struct SessionRemoteReadProjectionResult {
@@ -1922,9 +1690,7 @@ wire_struct! {
         /// Serialized collaboration, approval, and pending-request snapshot.
         "snapshotJson" => pub snapshot_json: String,
     }
-}
 
-wire_struct! {
     /// One trusted CLI host's message and its invocation-local admission identity.
     #[doc = experimental_type_docs!()]
     pub struct SessionRemoteSendWithAdmissionParams {
@@ -1936,18 +1702,14 @@ wire_struct! {
         /// The runtime validates these options and owns their preparation and routing.
         "requestJson" => pub request_json: String,
     }
-}
 
-wire_struct! {
     /// Result of sending a user message
     #[doc = experimental_type_docs!()]
     pub struct SessionRemoteSendWithAdmissionResult {
         /// Unique identifier assigned to the message
         "messageId" => pub message_id: String,
     }
-}
 
-wire_struct! {
     /// Publishes this client's collaboration state through the AHP host.
     #[doc = experimental_type_docs!()]
     pub struct SessionRemotePublishStateParams {
@@ -1980,9 +1742,7 @@ wire_struct! {
         /// Operation-specific result, including null for operations without a value.
         "value" => pub value: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Closes a canvas through its original owned or attached session namespace.
     #[doc = experimental_type_docs!()]
     pub struct CanvasSourceCloseRequest {
@@ -1993,36 +1753,28 @@ wire_struct! {
         /// Exact authenticated local attachment identifier. Omit for the SDK connection's owned session.
         "attachId" if is_none => pub attach_id: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionTaskAnalyticsFlushBeforeExitParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionCafeMetricsAttachParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionCafeMetricsDetachParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Installs a callback identity before the graph starts the server.
     pub struct McpIdeClientOperationRegister {
         /// Operation on the original host's IDE client.
@@ -2032,9 +1784,7 @@ wire_struct! {
         /// The current backing-client snapshot.
         "snapshot" => pub snapshot: McpIdeClientSnapshot,
     }
-}
 
-wire_struct! {
     /// Replaces descriptors only while the registration token matches.
     pub struct McpIdeClientOperationRefresh {
         /// Operation on the original host's IDE client.
@@ -2046,9 +1796,7 @@ wire_struct! {
         /// Opaque graph ownership token.
         "token" => pub token: String,
     }
-}
 
-wire_struct! {
     /// Stops the graph before the host drops its callback identity.
     pub struct McpIdeClientOperationRemove {
         /// Operation on the original host's IDE client.
@@ -2058,9 +1806,7 @@ wire_struct! {
         /// Opaque graph ownership token.
         "token" => pub token: String,
     }
-}
 
-wire_struct! {
     /// Invalidates the matching registration's resource or prompt projection.
     pub struct McpIdeClientOperationListChanged {
         /// Operation on the original host's IDE client.
@@ -2072,9 +1818,7 @@ wire_struct! {
         /// Opaque graph ownership token.
         "token" => pub token: String,
     }
-}
 
-wire_struct! {
     /// Routes a backing client's notification under its registration token.
     pub struct McpIdeClientOperationNotification {
         /// Operation on the original host's IDE client.
@@ -2088,9 +1832,7 @@ wire_struct! {
         /// Opaque graph ownership token.
         "token" => pub token: String,
     }
-}
 
-wire_struct! {
     /// Sends progress only for this callback identity's active call.
     pub struct McpIdeClientOperationProgress {
         /// Operation on the original host's IDE client.
@@ -2153,9 +1895,7 @@ pub type SessionMcpOauthStoreKeyResult = String;
 constant_enum! {
     /// Outgoing AHP transport discriminator.
     pub enum AhpConnectionTransportDirectKind { Direct => "direct" }
-}
 
-constant_enum! {
     /// Outgoing AHP transport discriminator.
     pub enum AhpConnectionTransportMissionControlKind { MissionControl => "missionControl" }
 }
@@ -2172,9 +1912,7 @@ pub enum AhpConnectionTransport {
 constant_enum! {
     /// Outgoing AHP event discriminator.
     pub enum AhpConnectionEventStateKind { State => "state" }
-}
 
-constant_enum! {
     /// Outgoing AHP event discriminator.
     pub enum AhpConnectionEventProjectedKind { Projected => "projected" }
 }
@@ -2197,9 +1935,7 @@ closed_enum! {
         /// Release package.
         Release => "release",
     }
-}
 
-closed_enum! {
     /// Initial requested CLI launch intent, not the eventual selection.
     #[doc = experimental_type_docs!()]
     pub enum CafeMetricsLaunchScenario {
@@ -2216,9 +1952,7 @@ closed_enum! {
         /// Intent unavailable.
         UnknownValue => "unknown",
     }
-}
 
-closed_enum! {
     /// Terminal resume outcome.
     #[doc = experimental_type_docs!()]
     pub enum CafeMetricsResumeOutcome {
@@ -2231,9 +1965,7 @@ closed_enum! {
         /// No session found.
         NotFound => "not_found",
     }
-}
 
-closed_enum! {
     /// Bounded resume reason, without error text.
     #[doc = experimental_type_docs!()]
     pub enum CafeMetricsResumeReason {
@@ -2256,9 +1988,7 @@ closed_enum! {
         /// Session not found.
         NotFound => "not_found",
     }
-}
 
-closed_enum! {
     /// Last resume phase.
     #[doc = experimental_type_docs!()]
     pub enum CafeMetricsResumeStage {
@@ -2275,9 +2005,7 @@ closed_enum! {
 
 constant_enum! {
     pub enum CafeMetricsResolveAdmissionRequestSuccessKind { Success => "success" }
-}
 
-constant_enum! {
     pub enum CafeMetricsResolveAdmissionRequestFailedKind { Failed => "failed" }
 }
 
@@ -2292,17 +2020,11 @@ pub enum CafeMetricsResolveAdmissionRequest {
 
 constant_enum! {
     pub enum CafeMetricsResolveAdmissionResultAppliedKind { Applied => "applied" }
-}
 
-constant_enum! {
     pub enum CafeMetricsResolveAdmissionResultNotStartedKind { NotStarted => "not-started" }
-}
 
-constant_enum! {
     pub enum CafeMetricsResolveAdmissionResultAlreadyResolvedKind { AlreadyResolved => "already-resolved" }
-}
 
-constant_enum! {
     pub enum CafeMetricsResolveAdmissionResultShutdownKind { Shutdown => "shutdown" }
 }
 
@@ -2328,9 +2050,7 @@ closed_enum! {
         /// The process already started CAFE.
         AlreadyStarted => "alreadyStarted",
     }
-}
 
-closed_enum! {
     /// Kind of unconsumed catalog handle to discard.
     #[doc = experimental_type_docs!()]
     pub enum CatalogReleasableHandleKind {
@@ -2339,9 +2059,7 @@ closed_enum! {
         /// An installation plan handle.
         Plan => "plan",
     }
-}
 
-closed_enum! {
     /// Verbosity for a runtime-owned file logger.
     #[doc = experimental_type_docs!()]
     pub enum FileLogLevel {
@@ -2356,9 +2074,7 @@ closed_enum! {
         /// Includes debug records and higher severities.
         Debug => "debug",
     }
-}
 
-closed_enum! {
     /// OAuth grant type override for this login.
     #[doc = experimental_type_docs!()]
     pub enum McpOauthLoginGrantType {
@@ -2371,17 +2087,11 @@ closed_enum! {
 
 constant_enum! {
     pub enum McpOauthFlowStoreSessionKind { Session => "session" }
-}
 
-constant_enum! {
     pub enum McpOauthFlowStoreMemoryKind { Memory => "memory" }
-}
 
-constant_enum! {
     pub enum McpOauthFlowStorePersistentKind { Persistent => "persistent" }
-}
 
-constant_enum! {
     pub enum McpOauthFlowStoreCallbackKind { Callback => "callback" }
 }
 
@@ -2398,13 +2108,9 @@ pub enum McpOauthFlowStore {
 
 constant_enum! {
     pub enum McpOauthTestConnectionResultConnectedStatus { Connected => "connected" }
-}
 
-constant_enum! {
     pub enum McpOauthTestConnectionResultNeedsAuthStatus { NeedsAuth => "needs-auth" }
-}
 
-constant_enum! {
     pub enum McpOauthTestConnectionResultFailedStatus { Failed => "failed" }
 }
 
@@ -2427,9 +2133,7 @@ closed_enum! {
         /// Legacy HTTP with server-sent events.
         Sse => "sse",
     }
-}
 
-closed_enum! {
     /// Disposition of a permission request as observed by the responding client.
     #[doc = experimental_type_docs!()]
     pub enum PermissionDecisionOutcome {
@@ -2440,9 +2144,7 @@ closed_enum! {
         /// The response came from an interactive user prompt.
         PromptedUser => "prompted_user",
     }
-}
 
-closed_enum! {
     /// Response capability available to the client when it settled a permission request.
     #[doc = experimental_type_docs!()]
     pub enum PermissionResponseCapability {
@@ -2453,9 +2155,7 @@ closed_enum! {
         /// The client had no response path available.
         None => "none",
     }
-}
 
-closed_enum! {
     /// Client surface that submitted a permission response.
     #[doc = experimental_type_docs!()]
     pub enum PermissionDecisionSurface {
@@ -2475,9 +2175,7 @@ closed_enum! {
 constant_enum! {
     /// Original sandbox transport owner discriminator.
     pub enum SandboxTransportOwnerLocalRpcKind { LocalRpc => "localRpc" }
-}
 
-constant_enum! {
     /// Original sandbox transport owner discriminator.
     pub enum SandboxTransportOwnerAhpKind { Ahp => "ahp" }
 }
@@ -2494,29 +2192,19 @@ pub enum SandboxTransportOwner {
 constant_enum! {
     /// Operation on the original host's IDE client.
     pub enum McpIdeClientOperationRegisterAction { Register => "register" }
-}
 
-constant_enum! {
     /// Operation on the original host's IDE client.
     pub enum McpIdeClientOperationRefreshAction { Refresh => "refresh" }
-}
 
-constant_enum! {
     /// Operation on the original host's IDE client.
     pub enum McpIdeClientOperationRemoveAction { Remove => "remove" }
-}
 
-constant_enum! {
     /// Operation on the original host's IDE client.
     pub enum McpIdeClientOperationListChangedAction { ListChanged => "listChanged" }
-}
 
-constant_enum! {
     /// Operation on the original host's IDE client.
     pub enum McpIdeClientOperationNotificationAction { Notification => "notification" }
-}
 
-constant_enum! {
     /// Operation on the original host's IDE client.
     pub enum McpIdeClientOperationProgressAction { Progress => "progress" }
 }

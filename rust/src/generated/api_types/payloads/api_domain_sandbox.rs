@@ -8,26 +8,9 @@
 
 use std::collections::HashMap;
 
-pub(crate) use crate::session_events::{CopilotQuotaSnapshot, M365QuotaAcquisitionStatus};
-pub(crate) use lifecycle_diagnostics::LifecycleDiagnosticEvent;
-use serde::{Deserialize, Serialize};
-pub use session_events::{
-    AbortReason, AgentModelPolicy, AssistedApprovalAssessment, AutoTier, BlockedPermissionAction,
-    ContextTier, EscalationTarget, FusionFeedbackResponse, IdeConnectedInfo, IdeSelection,
-    IndexedSearchState, ManagedPermissionsContext, ManagedSettingsResolvedSource,
-    McpOauthHttpResponse, McpOauthWWWAuthenticateParams, McpServerMetadata, McpServerSource,
-    McpServerStatus, McpSkillOrigin, ModelChangeSource, ModelProviderKind, ModelProviderRef,
-    OmittedBinaryOmittedReason, PermissionApprovalPolicy, PermissionDecisionSource, PermissionMode,
-    PermissionPromptRequest, PermissionRule, PermissionSandboxPathGrant, PolicyHelperCapabilities,
-    PolicyHelperDiagnostic, PolicyHelperFailure, Quota, QuotaDetails, QuotaMeter, ReasoningSummary,
-    RemediationAction, SensitivityLabel, ServiceTierOptions, SessionLimitsConfig, SessionMode,
-    ShutdownType, SkillSource, TaskBlocker, TaskCompletionOutcome, UsageGetMetricsResult,
-    UserInputImageAttachment, UserToolSessionApproval, Verbosity,
-};
-
 use super::api_domain_shared::*;
-use crate::generated::{lifecycle_diagnostics, session_events};
 use crate::types::{RequestId, SessionEvent, SessionId};
+use serde::{Deserialize, Serialize};
 
 wire_struct! {
     /// The stored sandbox settings to resolve against the defaults.
@@ -36,9 +19,7 @@ wire_struct! {
         /// The sandbox settings as stored in the settings file. An empty object resolves to the defaults alone.
         "stored" => pub stored: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Verbatim authored path lists for one OS branch under userPolicy.filesystem.platforms.
     #[doc = experimental_type_docs!()]
     pub struct SandboxAuthoredFilesystemPlatform {
@@ -51,9 +32,7 @@ wire_struct! {
         /// Authored read/write paths for this OS branch, if the key is present.
         "readwritePaths" if is_none => pub readwrite_paths: Option<Vec<String>>,
     }
-}
 
-wire_struct! {
     /// Verbatim authored OS branches under userPolicy.filesystem.platforms.
     #[doc = experimental_type_docs!()]
     pub struct SandboxAuthoredFilesystemPlatforms {
@@ -64,9 +43,7 @@ wire_struct! {
         /// Authored Windows filesystem path overrides, if present.
         "windows" if is_none => pub windows: Option<SandboxAuthoredFilesystemPlatform>,
     }
-}
 
-wire_struct! {
     /// Verbatim authored userPolicy.filesystem projection preserving missing keys vs explicit empty arrays.
     #[doc = experimental_type_docs!()]
     pub struct SandboxAuthoredFilesystem {
@@ -81,9 +58,7 @@ wire_struct! {
         /// Authored shared read/write paths, if the key is present.
         "readwritePaths" if is_none => pub readwrite_paths: Option<Vec<String>>,
     }
-}
 
-wire_struct! {
     /// Sandbox configurations to compare under runtime identity rules.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SandboxConfigsEqualParams {
@@ -92,27 +67,21 @@ wire_struct! {
         /// New configuration. Absent means no sandbox.
         "b" if is_none => pub b: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// The result of atomically consuming the user's first-enable sandbox marker.
     #[doc = experimental_type_docs!()]
     pub struct SandboxConsumeOnboardingResult {
         /// True only when this call first records that the user saw sandbox onboarding. False when a previous call or sandbox enable command already recorded the marker.
         "firstEnable" => pub first_enable: bool,
     }
-}
 
-wire_struct! {
     /// Possible unconfigured secrets in the sandbox shell environment, sorted by variable name, with no secret values.
     #[doc = experimental_type_docs!()]
     pub struct SandboxCredentialSuggestionsResult {
         /// Candidates for user review. Empty when sandboxing is disabled or no unconfigured candidates are present.
         "suggestions" => pub suggestions: Vec<SandboxCredentialSuggestion>,
     }
-}
 
-wire_struct! {
     /// Request to disable sandboxing for the current session while resolving an active sandbox-bypass permission prompt.
     #[doc = experimental_type_docs!()]
     pub struct SandboxDisableForSessionRequest {
@@ -121,9 +90,7 @@ wire_struct! {
         /// Identifier of the exact pending sandbox-bypass permission request that authorized the session opt-out.
         "requestId" => pub request_id: RequestId,
     }
-}
 
-wire_struct! {
     /// Result of attempting to disable sandboxing for the current session.
     #[doc = experimental_type_docs!()]
     pub struct SandboxDisableForSessionResult {
@@ -132,18 +99,14 @@ wire_struct! {
         /// Whether this call resolved the pending request and applied the session opt-out.
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// The documentation URL a host cites when it declines or downgrades a sandbox setting.
     #[doc = experimental_type_docs!()]
     pub struct SandboxDocsUrlResult {
         /// Documentation URL describing the sandbox and the settings that control it.
         "url" => pub url: String,
     }
-}
 
-wire_struct! {
     /// A sandbox config and the per-feature routing flag to resolve it for.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SandboxEffectiveForOptionalParams {
@@ -152,18 +115,14 @@ wire_struct! {
         /// The session's resolved `sandbox` slice. Omitted when the host has none, which yields a disabled sandbox rather than an error.
         "sandbox" if is_none => pub sandbox: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// The sandbox a named feature actually launches under.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SandboxEffectiveForOptionalResult {
         /// The effective sandbox config for the requested feature, or a disabled sandbox when the feature is routed out of it.
         "sandboxJson" => pub sandbox_json: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// One slash command, as typed, to test against the enforcement-block allowlist.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SandboxEnforcementCommandAllowedParams {
@@ -172,9 +131,7 @@ wire_struct! {
         /// The command name as the user typed it, with or without its leading slash.
         "commandName" => pub command_name: String,
     }
-}
 
-wire_struct! {
     /// Managed sandbox enforcement state for a session.
     #[doc = experimental_type_docs!()]
     pub struct SandboxEnforcementStatus {
@@ -185,9 +142,7 @@ wire_struct! {
         /// Whether the effective managed policy requires an available sandbox backend.
         "required" => pub required: bool,
     }
-}
 
-wire_struct! {
     /// One file-picker suggestion offered up for the sandbox filesystem check.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SandboxPickerCandidate {
@@ -196,9 +151,7 @@ wire_struct! {
         /// Absolute path the suggestion would attach.
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// A batch of file-picker candidates to check against a prepared policy.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SandboxFilterPickerCandidatesParams {
@@ -210,18 +163,14 @@ wire_struct! {
         /// The policy returned by `sandbox.preparePickerPolicy`. Omitted keeps every candidate.
         "sandbox" if is_none => pub sandbox: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Per-candidate allow decisions, positionally aligned with the request.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SandboxFilterPickerCandidatesResult {
         /// One decision per candidate, in the same order. Always the same length as the request's `candidates`.
         "allowed" => pub allowed: Vec<bool>,
     }
-}
 
-wire_struct! {
     /// The fixed command that makes one manual host change. The runtime builds it only from its own table.
     #[doc = experimental_type_docs!()]
     pub struct SandboxFixCommand {
@@ -230,9 +179,7 @@ wire_struct! {
         /// True when the change weakens a security setting for every program on the machine, such as allowing unprivileged user namespaces. Ask for consent to it separately, and never run it as part of a package install.
         "lowersSecurity" => pub lowers_security: bool,
     }
-}
 
-wire_struct! {
     /// Remote MCP endpoint and the host's existing proxy secret directory.
     #[doc = experimental_type_docs!()]
     pub struct SandboxGetRemoteMcpEgressRequest {
@@ -241,9 +188,7 @@ wire_struct! {
         /// Target endpoint for the session network policy decision.
         "url" if is_none => pub url: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session-owned remote MCP egress decision. A denial forbids connection.
     #[doc = experimental_type_docs!()]
     pub struct SandboxGetRemoteMcpEgressResult {
@@ -252,9 +197,7 @@ wire_struct! {
         /// Authorized proxy URL; absent for a direct connection or a denial.
         "proxyUrl" if is_none => pub proxy_url: Option<String>,
     }
-}
 
-wire_struct! {
     /// Request to accept the sandbox path grant offered on an active sandbox escalation permission prompt.
     #[doc = experimental_type_docs!()]
     pub struct SandboxGrantPathForRequestRequest {
@@ -263,18 +206,14 @@ wire_struct! {
         /// Identifier of the exact pending sandbox escalation permission request whose sandboxPathGrant to accept.
         "requestId" => pub request_id: RequestId,
     }
-}
 
-wire_struct! {
     /// Result of accepting a sandbox path grant.
     #[doc = experimental_type_docs!()]
     pub struct SandboxGrantPathForRequestResult {
         /// Whether this call resolved the pending request and added the path to the session's sandbox policy.
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Whether this host can run one sandbox policy feature. A session whose effective policy uses an unsupported feature fails each sandboxed command with `reason`, except `filesystem_enumeration`, whose absence degrades sandboxed PowerShell instead of failing it.
     #[doc = experimental_type_docs!()]
     pub struct SandboxHostCapability {
@@ -285,9 +224,7 @@ wire_struct! {
         /// Whether this host can run the feature.
         "supported" => pub supported: bool,
     }
-}
 
-wire_struct! {
     /// Whether the host running this runtime can run the command sandbox. The runtime checks `supported` once per process. A capability answer can change while the process runs, for example after the user installs a missing package.
     #[doc = experimental_type_docs!()]
     pub struct SandboxHostSupport {
@@ -298,9 +235,7 @@ wire_struct! {
         /// Whether a process-containment backend is usable on this host: Seatbelt on macOS, Bubblewrap on Linux, or ProcessContainer on Windows.
         "supported" => pub supported: bool,
     }
-}
 
-wire_struct! {
     /// The fixed command that installs every requirement whose fix is `install`. The runtime builds it only from its own package table.
     #[doc = experimental_type_docs!()]
     pub struct SandboxInstallPlan {
@@ -333,9 +268,7 @@ wire_struct! {
         /// Operation-specific result, including null for operations without a value.
         "value" => pub value: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Effective sandbox and managed policy used for the learning-mode probe.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SandboxLearningModeStartParams {
@@ -344,9 +277,7 @@ wire_struct! {
         /// Authoritative managed sandbox floor.
         "managedSandbox" if is_none => pub managed_sandbox: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// How shell commands start under the managed learning policy.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SandboxLearningModeStartResult {
@@ -355,9 +286,7 @@ wire_struct! {
         /// Whether the host can allow and record denials.
         "relaxed" => pub relaxed: bool,
     }
-}
 
-wire_struct! {
     /// One sandbox value to normalize before saving it.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SandboxNormalizeInputParams {
@@ -366,18 +295,14 @@ wire_struct! {
         /// User-entered value.
         "value" => pub value: String,
     }
-}
 
-wire_struct! {
     /// Normalized value, absent when the runtime rejects a proxy URL.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SandboxNormalizeInputResult {
         /// Accepted value. Invalid host patterns produce a request error.
         "value" if is_none => pub value: Option<String>,
     }
-}
 
-wire_struct! {
     /// The path a user is about to grant.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SandboxPathGrantWarningParams {
@@ -386,18 +311,14 @@ wire_struct! {
         /// The grant as it will reach the sandbox: unquoted, anchored to the session's working directory and normalized. A relative path can give a false negative.
         "resolvedPath" => pub resolved_path: String,
     }
-}
 
-wire_struct! {
     /// Advice for a path grant, when it needs any.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SandboxPathGrantWarningResult {
         /// The user-facing warning. Absent when the grant needs none, so a host can call unconditionally and show only what it gets.
         "warning" if is_none => pub warning: Option<String>,
     }
-}
 
-wire_struct! {
     /// Sparse entry-level add/remove delta for one authored sandbox filesystem path list.
     #[doc = experimental_type_docs!()]
     pub struct SandboxPathListEdit {
@@ -410,9 +331,7 @@ wire_struct! {
         /// Literal path entries to remove from the target list.
         "remove" if is_none => pub remove: Option<Vec<String>>,
     }
-}
 
-wire_struct! {
     /// Policy values a host needs to describe the effective sandbox.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SandboxPolicyPresentationParams {
@@ -431,9 +350,7 @@ wire_struct! {
         /// Saved user preference before the managed floor applies.
         "userSandboxEnabled" if is_none => pub user_sandbox_enabled: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Authoritative policy labels and opt-out capability for a host.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SandboxPolicyPresentationResult {
@@ -446,9 +363,7 @@ wire_struct! {
         /// Notice when managed policy enables the sandbox.
         "managedFloorNotice" if is_none => pub managed_floor_notice: Option<String>,
     }
-}
 
-wire_struct! {
     /// The working directory and sandbox settings to build a file-picker policy from.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SandboxPreparePickerPolicyParams {
@@ -457,27 +372,21 @@ wire_struct! {
         /// The session's resolved `sandbox` slice. Omitted, or disabled, yields no policy and every candidate is kept.
         "sandbox" if is_none => pub sandbox: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// The prepared file-picker policy, or none when the sandbox is disabled.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SandboxPreparePickerPolicyResult {
         /// The prepared policy to pass back to `sandbox.filterPickerCandidates`. Absent when the sandbox is disabled or absent, in which case filtering keeps every candidate.
         "sandboxJson" if is_none => pub sandbox_json: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Result of creating the persistent certificate authority of the sandbox credential proxy.
     #[doc = experimental_type_docs!()]
     pub struct SandboxProxyCaCreateResult {
         /// Absolute path of the public certificate of the certificate authority, in PEM format.
         "certificatePath" => pub certificate_path: String,
     }
-}
 
-wire_struct! {
     /// Selects a Copilot profile and the credential hosts that its sandbox credential-proxy certificate authority must cover. The runtime always adds the hosts from that profile's saved user settings.
     #[doc = experimental_type_docs!()]
     pub struct SandboxProxyCaProfileRequest {
@@ -486,18 +395,14 @@ wire_struct! {
         /// The sandbox configuration that the host gives its sessions. The runtime reads the credential hosts from `auth` and `credentials`; it ignores `enabled` and the other fields.
         "sandboxConfig" if is_none => pub sandbox_config: Option<SandboxConfig>,
     }
-}
 
-wire_struct! {
     /// Identifies the credential hosts that the persistent certificate authority of the sandbox credential proxy must cover. The runtime always adds the hosts from the saved user settings.
     #[doc = experimental_type_docs!()]
     pub struct SandboxProxyCaRequest {
         /// The sandbox configuration that the host gives its sessions. The runtime reads the credential hosts from `auth` and `credentials`; it ignores `enabled` and the other fields.
         "sandboxConfig" if is_none => pub sandbox_config: Option<SandboxConfig>,
     }
-}
 
-wire_struct! {
     /// Status of the persistent certificate authority of the sandbox credential proxy.
     #[doc = experimental_type_docs!()]
     pub struct SandboxProxyCaStatus {
@@ -508,9 +413,7 @@ wire_struct! {
         /// The state of the certificate authority.
         "state" => pub state: SandboxProxyCaState,
     }
-}
 
-wire_struct! {
     /// A certificate file and the credential hosts permitted by the caller for OS trust.
     #[doc = experimental_type_docs!()]
     pub struct SandboxProxyCaTrustCertificateRequest {
@@ -521,18 +424,14 @@ wire_struct! {
         /// Copilot configuration directory whose saved credential hosts authorize trust. Omit it to use the default Copilot home.
         "configDir" if is_none => pub config_dir: Option<String>,
     }
-}
 
-wire_struct! {
     /// The stored sandbox proxy password, if one is present.
     #[doc = experimental_type_docs!()]
     pub struct SandboxProxySecretGetResult {
         /// The stored password. Absent when no entry exists in either the keychain or the on-disk fallback store.
         "value" if is_none => pub value: Option<String>,
     }
-}
 
-wire_struct! {
     /// Where this runtime keeps the sandbox proxy password.
     #[doc = experimental_type_docs!()]
     pub struct SandboxProxySecretLocation {
@@ -541,27 +440,21 @@ wire_struct! {
         /// Identifier of the proxy password entry within that store. Derived from the configuration directory, so two Copilot homes on one machine never share an entry. Use it to recognize a `${secret:…}` reference in stored settings as this runtime's own proxy password.
         "secretId" => pub secret_id: String,
     }
-}
 
-wire_struct! {
     /// The sandbox proxy password to store.
     #[doc = experimental_type_docs!()]
     pub struct SandboxProxySecretSaveRequest {
         /// The password to store for the sandbox proxy.
         "value" => pub value: String,
     }
-}
 
-wire_struct! {
     /// Where the sandbox proxy password was stored.
     #[doc = experimental_type_docs!()]
     pub struct SandboxProxySecretSaveResult {
         /// Whether the OS keychain accepted the value. False means it was written to the on-disk fallback store instead, which is still readable by `sandbox.proxySecret.get`.
         "storedInKeychain" => pub stored_in_keychain: bool,
     }
-}
 
-wire_struct! {
     /// One host dependency of the command sandbox.
     #[doc = experimental_type_docs!()]
     pub struct SandboxRequirement {
@@ -586,9 +479,7 @@ wire_struct! {
         /// Whether the requirement is met.
         "status" => pub status: SandboxRequirementStatus,
     }
-}
 
-wire_struct! {
     /// Every host dependency of the command sandbox and how to install the missing ones. Only Linux has installable dependencies; other platforms report no requirements.
     #[doc = experimental_type_docs!()]
     pub struct SandboxRequirementsReport {
@@ -599,9 +490,7 @@ wire_struct! {
         /// Each requirement, in display order. Empty when `blockedReason` is set and on platforms other than Linux.
         "requirements" => pub requirements: Vec<SandboxRequirement>,
     }
-}
 
-wire_struct! {
     /// One step of sandbox verification.
     #[doc = experimental_type_docs!()]
     pub struct SandboxVerificationCheck {
@@ -612,9 +501,7 @@ wire_struct! {
         /// Whether the check succeeded.
         "passed" => pub passed: bool,
     }
-}
 
-wire_struct! {
     /// Result of running the sandbox for real to check that its host dependencies work.
     #[doc = experimental_type_docs!()]
     pub struct SandboxRequirementsVerification {
@@ -625,9 +512,7 @@ wire_struct! {
         /// True when every check passed but this runtime process still reports the sandbox as unsupported, because it probed the host before the fix. Restart the process so sessions can use the sandbox and the unsupported warning stops. A network capability the process refused is re-checked in place and never requires a restart.
         "restartRequired" => pub restart_required: bool,
     }
-}
 
-wire_struct! {
     /// Saved preference to adopt after clearing this session's temporary choices.
     #[doc = experimental_type_docs!()]
     pub struct SandboxResetSessionChoicesRequest {
@@ -679,18 +564,14 @@ wire_struct! {
         /// The user's own `sandbox` settings slice. Omitted when the user has configured none, which still yields the managed floor rather than a disabled sandbox.
         "userSandbox" if is_none => pub user_sandbox: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// The user's sandbox settings raised to the managed floor.
     #[doc = experimental_type_docs!()]
     pub struct SandboxResolveFlooredConfigResult {
         /// The floored sandbox config, normalized through the declared sandbox shape so only declared fields in a fixed order are present.
         "sandboxJson" => pub sandbox_json: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Effective session policy and runtime-owned session choices.
     #[doc = experimental_type_docs!()]
     pub struct SandboxSessionState {
@@ -709,9 +590,7 @@ wire_struct! {
         /// Explicit session enable choice, when one exists.
         "sessionOverride" => pub session_override: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Effective session policy and runtime-owned session choices.
     ///
     /// Expanded projection for the existing `Client::call` API. It includes fields added after `SandboxSessionState` was published.
@@ -735,9 +614,7 @@ wire_struct! {
         /// Explicit session enable choice, when one exists.
         "sessionOverride" => pub session_override: Option<bool>,
     }
-}
 
-wire_struct! {
     /// The host context to read sandbox settings from.
     #[doc = experimental_type_docs!()]
     pub struct SandboxSettingsLoadRequest {
@@ -746,9 +623,7 @@ wire_struct! {
         /// Reject a settings warning instead of returning recovered settings, for a caller about to edit the document.
         "rejectWarnings" if is_none => pub reject_warnings: Option<bool>,
     }
-}
 
-wire_struct! {
     /// The resolved sandbox settings and the user's sparse stored override.
     #[doc = experimental_type_docs!()]
     pub struct SandboxSettingsLoadResult {
@@ -763,9 +638,7 @@ wire_struct! {
         /// The stored sandbox object, or an empty object when the user has no override.
         "stored" => pub stored: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// A literal sandbox path grant to save in the user's settings.
     #[doc = experimental_type_docs!()]
     pub struct SandboxSettingsPersistPathGrantRequest {
@@ -774,9 +647,7 @@ wire_struct! {
         /// The path grant to persist, including read-only entries to remove by their exact stored spelling.
         "grant" => pub grant: PermissionSandboxPathGrant,
     }
-}
 
-wire_struct! {
     /// A sandbox settings patch and the host context that selects its settings file.
     #[doc = experimental_type_docs!()]
     pub struct SandboxSettingsUpdateRequest {
@@ -789,9 +660,7 @@ wire_struct! {
         /// Optional local session ID used to validate newly introduced Windows Enumerate overlaps against the session's effective policy before saving.
         "validationSessionId" if is_none => pub validation_session_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// The managed sandbox policy in force, which selects which remedy the notice offers.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SandboxUnsupportedStartupNoticeParams {
@@ -800,18 +669,14 @@ wire_struct! {
         /// The managed `sandbox` slice, when a policy supplies one. The notice treats the sandbox as enforced only when this both enables it and sets `failIfUnavailable`, because a managed sandbox that tolerates being unavailable still leaves the user able to turn it off.
         "managedSandbox" if is_none => pub managed_sandbox: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// The startup warning, absent when the machine can run a sandbox.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SandboxUnsupportedStartupNoticeResult {
         /// The user-facing warning, carrying the platform remedy and the recovery the policy in force actually allows. Absent when this machine supports a sandbox, so a host can call unconditionally and print only what it gets.
         "notice" if is_none => pub notice: Option<String>,
     }
-}
 
-wire_struct! {
     /// Status of the persistent certificate authority of the sandbox credential proxy.
     #[doc = experimental_type_docs!()]
     pub struct SandboxProxyCaRemoveForConfigDirResult {
@@ -822,9 +687,7 @@ wire_struct! {
         /// The state of the certificate authority.
         "state" => pub state: SandboxProxyCaState,
     }
-}
 
-wire_struct! {
     /// Status of the persistent certificate authority of the sandbox credential proxy.
     #[doc = experimental_type_docs!()]
     pub struct SandboxProxyCaGetStatusResult {
@@ -835,9 +698,7 @@ wire_struct! {
         /// The state of the certificate authority.
         "state" => pub state: SandboxProxyCaState,
     }
-}
 
-wire_struct! {
     /// Status of the persistent certificate authority of the sandbox credential proxy.
     #[doc = experimental_type_docs!()]
     pub struct SandboxProxyCaRotateResult {
@@ -848,9 +709,7 @@ wire_struct! {
         /// The state of the certificate authority.
         "state" => pub state: SandboxProxyCaState,
     }
-}
 
-wire_struct! {
     /// Status of the persistent certificate authority of the sandbox credential proxy.
     #[doc = experimental_type_docs!()]
     pub struct SandboxProxyCaTrustResult {
@@ -861,9 +720,7 @@ wire_struct! {
         /// The state of the certificate authority.
         "state" => pub state: SandboxProxyCaState,
     }
-}
 
-wire_struct! {
     /// Status of the persistent certificate authority of the sandbox credential proxy.
     #[doc = experimental_type_docs!()]
     pub struct SandboxProxyCaGetStatusForConfigDirResult {
@@ -874,18 +731,14 @@ wire_struct! {
         /// The state of the certificate authority.
         "state" => pub state: SandboxProxyCaState,
     }
-}
 
-wire_struct! {
     /// Result of creating the persistent certificate authority of the sandbox credential proxy.
     #[doc = experimental_type_docs!()]
     pub struct SandboxProxyCaCreateForConfigDirResult {
         /// Absolute path of the public certificate of the certificate authority, in PEM format.
         "certificatePath" => pub certificate_path: String,
     }
-}
 
-wire_struct! {
     /// Status of the persistent certificate authority of the sandbox credential proxy.
     #[doc = experimental_type_docs!()]
     pub struct SandboxProxyCaRotateForConfigDirResult {
@@ -896,9 +749,7 @@ wire_struct! {
         /// The state of the certificate authority.
         "state" => pub state: SandboxProxyCaState,
     }
-}
 
-wire_struct! {
     /// Status of the persistent certificate authority of the sandbox credential proxy.
     #[doc = experimental_type_docs!()]
     pub struct SandboxProxyCaTrustForConfigDirResult {
@@ -909,9 +760,7 @@ wire_struct! {
         /// The state of the certificate authority.
         "state" => pub state: SandboxProxyCaState,
     }
-}
 
-wire_struct! {
     /// Status of the persistent certificate authority of the sandbox credential proxy.
     #[doc = experimental_type_docs!()]
     pub struct SandboxProxyCaTrustCertificateResult {
@@ -922,9 +771,7 @@ wire_struct! {
         /// The state of the certificate authority.
         "state" => pub state: SandboxProxyCaState,
     }
-}
 
-wire_struct! {
     /// Status of the persistent certificate authority of the sandbox credential proxy.
     #[doc = experimental_type_docs!()]
     pub struct SandboxProxyCaRemoveResult {
@@ -935,9 +782,7 @@ wire_struct! {
         /// The state of the certificate authority.
         "state" => pub state: SandboxProxyCaState,
     }
-}
 
-wire_struct! {
     /// Where this runtime keeps the sandbox proxy password.
     #[doc = experimental_type_docs!()]
     pub struct SandboxProxySecretGetLocationResult {
@@ -946,9 +791,7 @@ wire_struct! {
         /// Identifier of the proxy password entry within that store. Derived from the configuration directory, so two Copilot homes on one machine never share an entry. Use it to recognize a `${secret:…}` reference in stored settings as this runtime's own proxy password.
         "secretId" => pub secret_id: String,
     }
-}
 
-wire_struct! {
     /// Authoritative policy labels and opt-out capability for a host.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SandboxGetPolicyPresentationResult {
@@ -961,9 +804,7 @@ wire_struct! {
         /// Notice when managed policy enables the sandbox.
         "managedFloorNotice" if is_none => pub managed_floor_notice: Option<String>,
     }
-}
 
-wire_struct! {
     /// How shell commands start under the managed learning policy.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SandboxGetLearningModeStartResult {
@@ -972,45 +813,35 @@ wire_struct! {
         /// Whether the host can allow and record denials.
         "relaxed" => pub relaxed: bool,
     }
-}
 
-wire_struct! {
     /// The sandbox a named feature actually launches under.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SandboxResolveForOptionalResult {
         /// The effective sandbox config for the requested feature, or a disabled sandbox when the feature is routed out of it.
         "sandboxJson" => pub sandbox_json: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// The startup warning, absent when the machine can run a sandbox.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SandboxGetUnsupportedStartupNoticeResult {
         /// The user-facing warning, carrying the platform remedy and the recovery the policy in force actually allows. Absent when this machine supports a sandbox, so a host can call unconditionally and print only what it gets.
         "notice" if is_none => pub notice: Option<String>,
     }
-}
 
-wire_struct! {
     /// Advice for a path grant, when it needs any.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SandboxGetPathGrantWarningResult {
         /// The user-facing warning. Absent when the grant needs none, so a host can call unconditionally and show only what it gets.
         "warning" if is_none => pub warning: Option<String>,
     }
-}
 
-wire_struct! {
     /// The documentation URL a host cites when it declines or downgrades a sandbox setting.
     #[doc = experimental_type_docs!()]
     pub struct SandboxGetDocsUrlResult {
         /// Documentation URL describing the sandbox and the settings that control it.
         "url" => pub url: String,
     }
-}
 
-wire_struct! {
     /// Whether the host running this runtime can run the command sandbox. The runtime checks `supported` once per process. A capability answer can change while the process runs, for example after the user installs a missing package.
     #[doc = experimental_type_docs!()]
     pub struct SandboxGetHostSupportResult {
@@ -1021,9 +852,7 @@ wire_struct! {
         /// Whether a process-containment backend is usable on this host: Seatbelt on macOS, Bubblewrap on Linux, or ProcessContainer on Windows.
         "supported" => pub supported: bool,
     }
-}
 
-wire_struct! {
     /// Every host dependency of the command sandbox and how to install the missing ones. Only Linux has installable dependencies; other platforms report no requirements.
     #[doc = experimental_type_docs!()]
     pub struct SandboxCheckRequirementsResult {
@@ -1034,9 +863,7 @@ wire_struct! {
         /// Each requirement, in display order. Empty when `blockedReason` is set and on platforms other than Linux.
         "requirements" => pub requirements: Vec<SandboxRequirement>,
     }
-}
 
-wire_struct! {
     /// Result of running the sandbox for real to check that its host dependencies work.
     #[doc = experimental_type_docs!()]
     pub struct SandboxVerifyRequirementsResult {
@@ -1116,9 +943,7 @@ closed_enum! {
         /// macOS sandbox execution target.
         Macos => "macos",
     }
-}
 
-closed_enum! {
     /// Normalization rule for a sandbox setting.
     #[doc = experimental_type_docs!()]
     pub enum SandboxInputKind {
@@ -1129,9 +954,7 @@ closed_enum! {
         /// Normalizes a proxy URL for host proxy resolution.
         ProxyResolutionUrl => "proxyResolutionUrl",
     }
-}
 
-closed_enum! {
     /// Authored filesystem branch targeted by a sparse sandbox path edit.
     #[doc = experimental_type_docs!()]
     pub enum SandboxPathBranch {
@@ -1144,9 +967,7 @@ closed_enum! {
         /// macOS-specific overrides under userPolicy.filesystem.platforms.macos.
         Macos => "macos",
     }
-}
 
-closed_enum! {
     /// Filesystem path list targeted by a sparse sandbox path edit.
     #[doc = experimental_type_docs!()]
     pub enum SandboxPathListKey {
@@ -1159,9 +980,7 @@ closed_enum! {
         /// Windows-only directories that can be listed without accessing contents.
         EnumeratePaths => "enumeratePaths",
     }
-}
 
-closed_enum! {
     /// State of the persistent certificate authority of the sandbox credential proxy.
     #[doc = experimental_type_docs!()]
     pub enum SandboxProxyCaState {
@@ -1174,9 +993,7 @@ closed_enum! {
         /// The runtime could not read the certificate authority or the OS trust store.
         Error => "error",
     }
-}
 
-closed_enum! {
     /// How an unmet sandbox requirement can be fixed.
     #[doc = experimental_type_docs!()]
     pub enum SandboxRequirementFix {
@@ -1187,9 +1004,7 @@ closed_enum! {
         /// Nothing to fix.
         None => "none",
     }
-}
 
-closed_enum! {
     /// The kind of host dependency a sandbox requirement describes.
     #[doc = experimental_type_docs!()]
     pub enum SandboxRequirementKind {
@@ -1202,9 +1017,7 @@ closed_enum! {
         /// A device node.
         Device => "device",
     }
-}
 
-closed_enum! {
     /// Whether a sandbox requirement is met.
     #[doc = experimental_type_docs!()]
     pub enum SandboxRequirementStatus {

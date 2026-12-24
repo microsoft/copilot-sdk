@@ -503,13 +503,7 @@ impl Error {
 
     /// Returns the runtime's decision error when this is an
     /// [`ErrorKind::Decision`] error.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!()]
     pub fn decision_error(&self) -> Option<&DecisionError> {
         match &self.repr {
             Repr::Custom(Custom { error, .. }) => error.downcast_ref::<DecisionError>(),

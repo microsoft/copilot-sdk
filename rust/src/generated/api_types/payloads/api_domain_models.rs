@@ -8,26 +8,9 @@
 
 use std::collections::HashMap;
 
-pub(crate) use crate::session_events::{CopilotQuotaSnapshot, M365QuotaAcquisitionStatus};
-pub(crate) use lifecycle_diagnostics::LifecycleDiagnosticEvent;
-use serde::{Deserialize, Serialize};
-pub use session_events::{
-    AbortReason, AgentModelPolicy, AssistedApprovalAssessment, AutoTier, BlockedPermissionAction,
-    ContextTier, EscalationTarget, FusionFeedbackResponse, IdeConnectedInfo, IdeSelection,
-    IndexedSearchState, ManagedPermissionsContext, ManagedSettingsResolvedSource,
-    McpOauthHttpResponse, McpOauthWWWAuthenticateParams, McpServerMetadata, McpServerSource,
-    McpServerStatus, McpSkillOrigin, ModelChangeSource, ModelProviderKind, ModelProviderRef,
-    OmittedBinaryOmittedReason, PermissionApprovalPolicy, PermissionDecisionSource, PermissionMode,
-    PermissionPromptRequest, PermissionRule, PermissionSandboxPathGrant, PolicyHelperCapabilities,
-    PolicyHelperDiagnostic, PolicyHelperFailure, Quota, QuotaDetails, QuotaMeter, ReasoningSummary,
-    RemediationAction, SensitivityLabel, ServiceTierOptions, SessionLimitsConfig, SessionMode,
-    ShutdownType, SkillSource, TaskBlocker, TaskCompletionOutcome, UsageGetMetricsResult,
-    UserInputImageAttachment, UserToolSessionApproval, Verbosity,
-};
-
 use super::api_domain_shared::*;
-use crate::generated::{lifecycle_diagnostics, session_events};
 use crate::types::{RequestId, SessionEvent, SessionId};
+use serde::{Deserialize, Serialize};
 
 wire_struct! {
     /// Request limits for one decision model.
@@ -50,9 +33,7 @@ wire_struct! {
         /// Minimum options per choice question.
         "minOptions" => pub min_options: i64,
     }
-}
 
-wire_struct! {
     /// One callable decision model.
     #[doc = experimental_type_docs!()]
     pub struct DecisionModelInfo {
@@ -67,9 +48,7 @@ wire_struct! {
         /// Whether the backend can refuse individual questions.
         "supportsRefusals" => pub supports_refusals: bool,
     }
-}
 
-wire_struct! {
     /// Default-tier text and image token prices reported for an image model, in AI credits per billing batch. Missing rates remain absent; these are not per-image quotes or actual billed usage.
     #[doc = experimental_type_docs!()]
     pub struct ImageToolModelPricing {
@@ -84,9 +63,7 @@ wire_struct! {
         /// AI credits per batch of text-output tokens, not generated image tokens.
         "textOutputPrice" if is_none => pub text_output_price: Option<f64>,
     }
-}
 
-wire_struct! {
     /// The runtime-selected image model and its account availability. Availability is independent of per-session image-generation enablement and does not override session policy or permissions.
     #[doc = experimental_type_docs!()]
     pub struct ImageToolModel {
@@ -103,25 +80,19 @@ wire_struct! {
         /// Image operations supported by the model's available versioned endpoints.
         "supportedOperations" => pub supported_operations: Vec<ImageToolModelOperation>,
     }
-}
 
-wire_struct! {
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelApplyRequestedSessionLimitsRequest {
         /// AI-credit limit the host requested for this resume.
         "maxAiCredits" => pub max_ai_credits: f64,
     }
-}
 
-wire_struct! {
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelApplyRequestedSessionLimitsResult {
         /// Why the session keeps its recorded limit. Absent when the requested limit is the session's limit.
         "rejection" if is_none => pub rejection: Option<String>,
     }
-}
 
-wire_struct! {
     /// Managed, repository, and CLI model overrides to overlay onto the session at startup.
     #[doc = experimental_type_docs!()]
     pub struct ModelApplyStartupOverlayRequest {
@@ -160,18 +131,14 @@ wire_struct! {
         /// Whether the account's startup model policy is still pending. The overlay then seeds only the Auto routing preference and leaves the model decision to a later overlay.
         "startupModelPolicyPending" if is_none => pub startup_model_policy_pending: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Client-version deprecation warnings for the session's selected model, returned at most once for each session.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelClaimStartupDeprecationWarningsResult {
         /// Warning messages to show, in catalog order. Empty until the session has a model catalog and a selected model, and empty after an earlier call returned them.
         "warnings" => pub warnings: Vec<String>,
     }
-}
 
-wire_struct! {
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelClearStartupSeedRequest {
         /// Saved settings provider installed with `sessionModelOverride`; ignored without it.
@@ -189,25 +156,19 @@ wire_struct! {
         /// clear never resolves against empty inputs. The install happens even when the seed is kept.
         "sessionModelOverride" if is_none => pub session_model_override: Option<String>,
     }
-}
 
-wire_struct! {
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelClearStartupSeedResult {
         "cleared" => pub cleared: bool,
     }
-}
 
-wire_struct! {
     /// Options for the client's session-authenticated description catalog.
     #[doc = experimental_type_docs!()]
     pub struct ModelDescribeClientCatalogRequest {
         /// Bypass the existing catalog cache. The default is false.
         "skipCache" if is_none => pub skip_cache: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Raw CAPI model descriptions for client-side catalog enrichment.
     /// Unlike `models.list` and `session.model.list`, this result does not normalize model fields.
     #[doc = experimental_type_docs!()]
@@ -216,18 +177,14 @@ wire_struct! {
         /// These include `billing.token_prices`, `capabilities.supports.tool_calls`, and snake_case token limits.
         "models" => pub models: Vec<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// A model whose organization policy the user asks to enable.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelEnablePolicyRequest {
         /// Catalog model identifier.
         "modelId" => pub model_id: String,
     }
-}
 
-wire_struct! {
     /// The result of a model policy enablement.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelEnablePolicyResult {
@@ -239,9 +196,7 @@ wire_struct! {
         #[doc(hidden)]
         "type" => pub(crate) r#type: ModelEnablePolicyResultType,
     }
-}
 
-wire_struct! {
     /// Conversation and changes for a utility-model branch slug.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelGenerateBranchSlugRequest {
@@ -254,18 +209,14 @@ wire_struct! {
         /// Original task, when available.
         "taskPrompt" if is_none => pub task_prompt: Option<String>,
     }
-}
 
-wire_struct! {
     /// A generated or derived branch slug.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelGenerateBranchSlugResult {
         /// Branch slug under the runtime's existing fallback policy.
         "slug" => pub slug: String,
     }
-}
 
-wire_struct! {
     /// The complementary-family critic model for the session's selected model.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelGetComplementaryCriticResult {
@@ -274,9 +225,7 @@ wire_struct! {
         /// complementary critic is not in the catalog.
         "modelId" if is_none => pub model_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Optional caller inputs for the current model snapshot.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelGetCurrentRequest {
@@ -285,9 +234,7 @@ wire_struct! {
         #[doc(hidden)]
         "applyManagedDefaults" if is_none => pub(crate) apply_managed_defaults: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Provider context for a session's initial reasoning effort.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelGetProviderReasoningDefaultRequest {
@@ -300,18 +247,14 @@ wire_struct! {
         /// Whether the host configured a custom provider.
         "providerConfigured" => pub provider_configured: bool,
     }
-}
 
-wire_struct! {
     /// The provider's initial reasoning effort, when applicable.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelGetProviderReasoningDefaultResult {
         /// The effort to apply, omitted when no provider default applies.
         "reasoningEffort" if is_none => pub reasoning_effort: Option<String>,
     }
-}
 
-wire_struct! {
     /// Host presentation state the reasoning-summaries policy depends on.
     #[doc = experimental_type_docs!()]
     pub struct ModelGetReasoningSummariesRequest {
@@ -320,9 +263,7 @@ wire_struct! {
         /// Whether the host is currently showing reasoning summaries. Defaults to false.
         "summariesVisible" if is_none => pub summaries_visible: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Reasoning-summaries presentation policy for the session's current model.
     #[doc = experimental_type_docs!()]
     pub struct ModelGetReasoningSummariesResult {
@@ -343,9 +284,7 @@ wire_struct! {
         /// Default reasoning visibility, and only meaningful once `ready` is true: false when the session produces no summaries, else the persisted setting, else the experiment's default. While `ready` is true it is omitted only when all three are unavailable, that is when the session produces summaries, no `persistedShowReasoning` was supplied, and `experimentSettled` is false. While `ready` is false there is no model policy to report and this field is always omitted, so an absent value alone does not imply a pending experiment.
         "visibility" if is_none => pub visibility: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Exclusions applied to a cache-only selection catalog read.
     pub(crate) struct ModelGetSelectionCatalogRequest {
         /// Excludes Fusion identities offered as enabled, visible tiers by dynamic Auto metadata.
@@ -359,9 +298,7 @@ wire_struct! {
         /// Model kinds excluded after merge: fusion and routing. Other values have no effect.
         "excludedModelKinds" if is_none => pub excluded_model_kinds: Option<Vec<String>>,
     }
-}
 
-wire_struct! {
     /// Optional caller inputs for model selection policy.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelGetSelectionPolicyRequest {
@@ -371,27 +308,21 @@ wire_struct! {
         #[doc(hidden)]
         "snapshot" if is_none => pub(crate) snapshot: Option<ModelSelectionSnapshot>,
     }
-}
 
-wire_struct! {
     /// Presentation options for a model status read.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelGetStatusRequest {
         /// Masks model names that the catalog marks as hidden in streamer mode.
         "streamerMode" if is_none => pub streamer_mode: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Selects the controller's local session projection for an Auto picker read.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelHostAutoAvailabilityRequest {
         /// Session identifier in the controller's runtime.
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Host settings for the one-time cleanup of a redundant reasoning-summaries setting.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelInitializeReasoningSummariesRequest {
@@ -400,9 +331,7 @@ wire_struct! {
         /// Settings paths and host environment that select the settings and global state documents.
         "settingsContext" => pub settings_context: ModelPickerSettingsContext,
     }
-}
 
-wire_struct! {
     /// Outcome of the one-time reasoning-summaries settings cleanup.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelInitializeReasoningSummariesResult {
@@ -411,9 +340,7 @@ wire_struct! {
         /// False until the session has a model catalog and a selected model. While false, the runtime changes no file.
         "ready" => pub ready: bool,
     }
-}
 
-wire_struct! {
     /// Startup inputs that an interactive host applies once to its own session.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelInitializeSelectionRequest {
@@ -432,9 +359,7 @@ wire_struct! {
         /// Masks model names that the catalog marks as hidden in streamer mode.
         "streamerMode" if is_none => pub streamer_mode: Option<bool>,
     }
-}
 
-wire_struct! {
     /// List of Copilot models available to the resolved user, including capabilities and billing metadata.
     #[doc = experimental_type_docs!()]
     pub struct ModelList {
@@ -449,18 +374,14 @@ wire_struct! {
         /// List of available models with full metadata
         "models" => pub models: Vec<Model>,
     }
-}
 
-wire_struct! {
     /// Optional listing options.
     #[doc = experimental_type_docs!()]
     pub struct ModelListRequest {
         /// If true, bypasses the per-session model list cache and re-fetches from CAPI.
         "skipCache" if is_none => pub skip_cache: Option<bool>,
     }
-}
 
-wire_struct! {
     /// The next Copilot Free activation status.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelListWatchNextActivationStatusResult {
@@ -468,9 +389,7 @@ wire_struct! {
         #[doc(hidden)]
         "status" if is_none => pub(crate) status: Option<ModelListWatchActivationStatus>,
     }
-}
 
-wire_struct! {
     /// The next published model-list outcome.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelListWatchNextOutcomeResult {
@@ -478,18 +397,14 @@ wire_struct! {
         #[doc(hidden)]
         "publication" if is_none => pub(crate) publication: Option<ModelListWatchPublication>,
     }
-}
 
-wire_struct! {
     /// A new model-list watch.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelListWatchOpenResult {
         /// Identifier for later `session.model.listWatch.*` calls from this connection.
         "watchId" => pub watch_id: String,
     }
-}
 
-wire_struct! {
     /// Options for one model-list refresh.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelListWatchRefreshRequest {
@@ -503,9 +418,7 @@ wire_struct! {
         /// Identifier that `session.model.listWatch.open` returned to this connection.
         "watchId" => pub watch_id: String,
     }
-}
 
-wire_struct! {
     /// The generation that a refresh started and the outcome it committed.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelListWatchRefreshResult {
@@ -516,27 +429,21 @@ wire_struct! {
         #[doc(hidden)]
         "outcome" if is_none => pub(crate) outcome: Option<ModelListWatchOutcome>,
     }
-}
 
-wire_struct! {
     /// A model-list watch that the calling connection opened on the session.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelListWatchRequest {
         /// Identifier that `session.model.listWatch.open` returned to this connection.
         "watchId" => pub watch_id: String,
     }
-}
 
-wire_struct! {
     /// Whether a Copilot Free activation started.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelListWatchStartCopilotFreeActivationResult {
         /// False when an activation for this watch is already running.
         "started" => pub started: bool,
     }
-}
 
-wire_struct! {
     /// Provider and model inputs that select the catalog a watch lists.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelListWatchUpdateContextRequest {
@@ -547,9 +454,7 @@ wire_struct! {
         /// Identifier that `session.model.listWatch.open` returned to this connection.
         "watchId" => pub watch_id: String,
     }
-}
 
-wire_struct! {
     /// Model-catalog failure facts without host-specific presentation text.
     #[doc = experimental_type_docs!()]
     pub struct ModelLoadErrorDetails {
@@ -564,18 +469,14 @@ wire_struct! {
         /// HTTP status reported by the provider, if available.
         "status" if is_none => pub status: Option<i64>,
     }
-}
 
-wire_struct! {
     /// A serialized provider error from a failed model-catalog request.
     #[doc = experimental_type_docs!()]
     pub struct ModelLoadErrorRequest {
         /// Provider error JSON, when the catalog supplied structured error details.
         "wireErrorJson" if is_none => pub wire_error_json: Option<String>,
     }
-}
 
-wire_struct! {
     #[doc = experimental_type_docs!()]
     pub struct ModelPickerPersistenceRequest {
         /// Whether context tier was explicitly selected and should be persisted.
@@ -585,18 +486,14 @@ wire_struct! {
         /// Filesystem and environment context used to resolve settings persistence.
         "settingsContext" => pub settings_context: ModelPickerSettingsContext,
     }
-}
 
-wire_struct! {
     /// Normalized model-provider adapter definitions available to the session, not discovered instances.
     #[doc = experimental_type_docs!()]
     pub struct ModelProviderAdapterCatalog {
         /// Available provider adapters ordered by adapterId.
         "providers" => pub providers: Vec<ModelProviderAdapterDescriptor>,
     }
-}
 
-wire_struct! {
     /// Reads current cached availability without fetching a remote model catalog.
     #[doc = experimental_type_docs!()]
     pub struct ModelProviderAvailabilityRequest {
@@ -605,18 +502,14 @@ wire_struct! {
         /// Provider-qualified model selection identifier.
         "selectionId" => pub selection_id: String,
     }
-}
 
-wire_struct! {
     /// Action-boundary availability of a registered provider model.
     #[doc = experimental_type_docs!()]
     pub struct ModelProviderAvailabilityResult {
         /// True for a selectable model, false for a blocked model, absent for a missing row.
         "available" if is_none => pub available: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Provider configuration prepared from a discovered model. Preparing a plan changes nothing: it neither registers the model with the session nor writes durable configuration. To apply it, pass `provider` and `model` to `session.provider.add`, omitting whichever the dispositions report as already configured.
     #[doc = experimental_type_docs!()]
     pub struct ModelProviderConfigurationPlan {
@@ -633,18 +526,14 @@ wire_struct! {
         /// Non-fatal warnings carried over from the discovered model, such as capabilities the provider did not report.
         "warnings" => pub warnings: Vec<ModelProviderWarning>,
     }
-}
 
-wire_struct! {
     /// Selection IDs from the session's completed provider catalog discovery.
     #[doc = experimental_type_docs!()]
     pub struct ModelProviderDiscoveredModelsResult {
         /// Discovered provider selection IDs in registry insertion order. Excludes explicitly configured model rows. Empty when discovery has registered no models.
         "selectionIds" => pub selection_ids: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Provider discovery parameters.
     #[doc = experimental_type_docs!()]
     pub struct ModelProviderDiscoverRequest {
@@ -653,9 +542,7 @@ wire_struct! {
         /// Provider-specific JSON input. Omission or null selects adapter defaults unless requiresInput is true. Non-null input is validated against the advertised Draft 7 schema when present; otherwise validation belongs to the adapter.
         "input" if is_none => pub input: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Provider instances found by a discovery operation.
     #[doc = experimental_type_docs!()]
     pub struct ModelProviderDiscoverResult {
@@ -664,27 +551,21 @@ wire_struct! {
         /// Typed operation outcome. Passive discovery can return `absent` with an empty instance list.
         "outcome" => pub outcome: ModelProviderOperationOutcome,
     }
-}
 
-wire_struct! {
     /// Provider status request parameters.
     #[doc = experimental_type_docs!()]
     pub struct ModelProviderGetStatusRequest {
         /// Provider instance reference returned by discovery.
         "instance" => pub instance: ModelProviderInstanceReference,
     }
-}
 
-wire_struct! {
     /// Provider model inventory request parameters.
     #[doc = experimental_type_docs!()]
     pub struct ModelProviderModelsListRequest {
         /// Provider instance reference returned by discovery.
         "instance" => pub instance: ModelProviderInstanceReference,
     }
-}
 
-wire_struct! {
     /// A discovered instance and one of its models to translate into provider configuration. Pass back the instance and model as returned by `session.providers.discover` and `session.providers.models.list`.
     #[doc = experimental_type_docs!()]
     pub struct ModelProviderPrepareConfigurationRequest {
@@ -693,9 +574,7 @@ wire_struct! {
         /// The discovered model to configure.
         "model" => pub model: DiscoveredModel,
     }
-}
 
-wire_struct! {
     /// Current health information for a provider instance.
     #[doc = experimental_type_docs!()]
     pub struct ModelProviderStatus {
@@ -708,9 +587,7 @@ wire_struct! {
         /// Provider-reported version.
         "version" if is_none => pub version: Option<String>,
     }
-}
 
-wire_struct! {
     /// Input for utility-model prompt refinement without a conversation turn.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelRefinePromptRequest {
@@ -719,9 +596,7 @@ wire_struct! {
         /// Draft text to refine. The runtime does not add it to conversation history.
         "text" => pub text: String,
     }
-}
 
-wire_struct! {
     /// Host inputs for resolving the default model without retaining an agent's selection.
     #[doc = experimental_type_docs!()]
     pub struct ModelResolveDefaultRequest {
@@ -741,9 +616,7 @@ wire_struct! {
         /// Settings paths and host environment, read afresh for this request.
         "settingsContext" => pub settings_context: ModelPickerSettingsContext,
     }
-}
 
-wire_struct! {
     /// Default selection facts. Resolution does not change the session or persisted settings.
     #[doc = experimental_type_docs!()]
     pub struct ModelResolveDefaultResult {
@@ -758,9 +631,7 @@ wire_struct! {
         /// Nonfatal selection warning. The runtime also logs resolver diagnostics.
         "warning" if is_none => pub warning: Option<String>,
     }
-}
 
-wire_struct! {
     /// Captured host inputs for resolving a session's selected model.
     #[doc = experimental_type_docs!()]
     pub struct ModelResolveSelectionRequest {
@@ -789,9 +660,7 @@ wire_struct! {
         /// The effective user settings snapshot.
         "settings" => pub settings: ModelResolveSelectionSettings,
     }
-}
 
-wire_struct! {
     /// Selection facts without mutating the session.
     #[doc = experimental_type_docs!()]
     pub struct ModelResolveSelectionResult {
@@ -802,9 +671,7 @@ wire_struct! {
         /// Source of the selected model.
         "source" => pub source: String,
     }
-}
 
-wire_struct! {
     /// Immutable catalog and runtime selection facts, without discovery or Auto resolution.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelSelectionCatalog {
@@ -850,18 +717,14 @@ wire_struct! {
         /// Whether the account uses token billing.
         "tokenBasedBilling" => pub token_based_billing: bool,
     }
-}
 
-wire_struct! {
     /// Host-supplied exact model selection IDs to allow for this running session. CAPI IDs are intersected with repository `.github/allowed_models.txt` policy; provider-qualified IDs remain exempt from repository-only policy but are restricted by this host list. Omit or pass null to clear the host restriction; an explicit empty or disjoint list is rejected. Validation and pre-selection fallback failures preserve the previous restriction. Failures after a fallback selection commits retain the new restriction and selected model; callers should inspect current session state after such an error.
     #[doc = experimental_type_docs!()]
     pub struct ModelSetAllowedModelsRequest {
         /// Exact model IDs to permit, or null to clear the host restriction.
         "allowedModels" if is_none => pub allowed_models: Option<Vec<String>>,
     }
-}
 
-wire_struct! {
     /// The applied host allowlist and effective session model policy after intersection.
     #[doc = experimental_type_docs!()]
     pub struct ModelSetAllowedModelsResult {
@@ -874,45 +737,35 @@ wire_struct! {
         /// Selected session model after reconciling a now-disallowed concrete selection.
         "modelId" if is_none => pub model_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Reasoning effort level to apply to the currently selected model.
     #[doc = experimental_type_docs!()]
     pub struct ModelSetReasoningEffortRequest {
         /// Reasoning effort level to apply to the currently selected model. The host is responsible for validating the value against the model's supported levels before calling.
         "reasoningEffort" => pub reasoning_effort: String,
     }
-}
 
-wire_struct! {
     /// Update the session's reasoning effort without changing the selected model. Use `switchTo` instead when you also need to change the model. The runtime applies the effort to the next new model request, including tool continuations, without changing retries of an already-started request.
     #[doc = experimental_type_docs!()]
     pub struct ModelSetReasoningEffortResult {
         /// Reasoning effort level recorded on the session after the update
         "reasoningEffort" => pub reasoning_effort: String,
     }
-}
 
-wire_struct! {
     /// Service tier preference to apply to the session's model requests.
     #[doc = experimental_type_docs!()]
     pub struct ModelSetServiceTierRequest {
         /// Service tier preference to record. Pass `{ tier: "default" }` to turn flex processing off.
         "serviceTier" => pub service_tier: ServiceTierOptions,
     }
-}
 
-wire_struct! {
     /// The service tier preference recorded on the session. The runtime applies it from the next model request, including tool continuations and retries in the current turn.
     #[doc = experimental_type_docs!()]
     pub struct ModelSetServiceTierResult {
         /// Service tier preference recorded on the session after the update.
         "serviceTier" => pub service_tier: ServiceTierOptions,
     }
-}
 
-wire_struct! {
     /// A message the host shows before its first turn.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelsHeadlessConfigurationMessage {
@@ -921,9 +774,7 @@ wire_struct! {
         /// Message text.
         "text" => pub text: String,
     }
-}
 
-wire_struct! {
     /// Optional opaque account selection, compatibility GitHub token, streamer-mode masking, or utility-model listing used to list models.
     #[doc = experimental_type_docs!()]
     pub struct ModelsListRequest {
@@ -936,9 +787,7 @@ wire_struct! {
         /// When true, replaces the display names of preview and hidden models with `Hidden Model N`, and masks their promotion and data-retention text. Model ids are unchanged.
         "streamerMode" if is_none => pub streamer_mode: Option<bool>,
     }
-}
 
-wire_struct! {
     /// The model selection a non-interactive host validates before its first turn.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelsResolveHeadlessConfigurationRequest {
@@ -977,9 +826,7 @@ wire_struct! {
         /// Whether the user has token-based billing.
         "tokenBasedBilling" => pub token_based_billing: bool,
     }
-}
 
-wire_struct! {
     /// The validated model, reasoning effort, and plan-mode selection for a non-interactive first turn.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelsResolveHeadlessConfigurationResult {
@@ -1001,9 +848,7 @@ wire_struct! {
         /// Model the host must switch the session to, when it differs from the selection.
         "switchModel" if is_none => pub switch_model: Option<String>,
     }
-}
 
-wire_struct! {
     /// The model selection sources a host gathered before it creates its first session.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelsResolveStartupConfigurationRequest {
@@ -1042,9 +887,7 @@ wire_struct! {
         /// Whether the host configured a custom model provider.
         "providerConfigured" => pub provider_configured: bool,
     }
-}
 
-wire_struct! {
     /// The model, Auto routing profile, reasoning effort, and context tier a host's first session starts with.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelsResolveStartupConfigurationResult {
@@ -1065,18 +908,14 @@ wire_struct! {
         /// Whether the selected provider defines reasoning-effort semantics.
         "usesProviderDefinedReasoningEffort" => pub uses_provider_defined_reasoning_effort: bool,
     }
-}
 
-wire_struct! {
     /// Options for a host's startup model admission check.
     #[doc = experimental_type_docs!()]
     pub struct ModelStartupAdmissionRequest {
         /// Claims the session's one-time enablement prompt only when its catalog is ready.
         "claimEnablement" if is_none => pub claim_enablement: Option<bool>,
     }
-}
 
-wire_struct! {
     /// A cached startup model snapshot and an optional one-time enablement prompt. This check never resolves credentials or fetches a catalog.
     #[doc = experimental_type_docs!()]
     pub struct ModelStartupAdmissionResult {
@@ -1091,9 +930,7 @@ wire_struct! {
         /// The selected model, when the session has one.
         "selectedModel" if is_none => pub selected_model: Option<String>,
     }
-}
 
-wire_struct! {
     /// The session's model selection and the display facts derived from it.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ModelStatus {
@@ -1136,9 +973,7 @@ wire_struct! {
         /// Provider of the selected model.
         "selectedProviderId" if is_none => pub selected_provider_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// An Auto preference request for the session. This updates Auto configuration only; it does not change the selected model to `auto`.
     #[doc = experimental_type_docs!()]
     pub struct ModelSwitchAutoTierRequest {
@@ -1147,9 +982,7 @@ wire_struct! {
         /// Origin to record on the effective `session.model_change` event. Defaults to `sdk` when omitted.
         "source" if is_none => pub source: Option<ModelChangeSource>,
     }
-}
 
-wire_struct! {
     /// Immediate acknowledgement and Auto preference snapshot after a switch request. This result never implies that a pending preference committed.
     #[doc = experimental_type_docs!()]
     pub struct ModelSwitchAutoTierResult {
@@ -1168,9 +1001,7 @@ wire_struct! {
         /// Earlier unclaimed preference replaced by this request. This can be present with either status, including when selecting the effective preference cancels pending work.
         "supersededAutoTier" if is_none => pub superseded_auto_tier: Option<AutoTier>,
     }
-}
 
-wire_struct! {
     /// A Copilot Fusion tier request for the session, named as the CLI's `--fusion-tier` names it. The runtime resolves the tier to the Auto routing preference it stands for and requests that preference exactly as `switchAutoTier` does. This updates Auto configuration only; it does not change the selected model to `auto`.
     #[doc = experimental_type_docs!()]
     pub struct ModelSwitchFusionTierRequest {
@@ -1179,9 +1010,7 @@ wire_struct! {
         /// Origin to record on the effective `session.model_change` event. Defaults to `sdk` when omitted.
         "source" if is_none => pub source: Option<ModelChangeSource>,
     }
-}
 
-wire_struct! {
     /// Target model identifier and optional reasoning effort, summary, capability overrides, and context tier.
     #[doc = experimental_type_docs!()]
     pub struct ModelSwitchToRequest {
@@ -1220,9 +1049,7 @@ wire_struct! {
         /// Output verbosity level to request for supported models
         "verbosity" if is_none => pub verbosity: Option<Verbosity>,
     }
-}
 
-wire_struct! {
     /// The model identifier active on the session after the switch.
     #[doc = experimental_type_docs!()]
     pub struct ModelSwitchToResult {
@@ -1247,9 +1074,7 @@ wire_struct! {
         /// User-facing warning produced while applying the model switch.
         "warning" if is_none => pub warning: Option<String>,
     }
-}
 
-wire_struct! {
     /// The unit one model's published token prices are quoted in.
     #[doc = experimental_type_docs!()]
     pub struct ModelTokenPriceUnit {
@@ -1258,18 +1083,14 @@ wire_struct! {
         /// Unit this model's token prices are quoted in.
         "unit" => pub unit: TokenPriceUnit,
     }
-}
 
-wire_struct! {
     /// Price units for every catalog model that publishes token prices.
     #[doc = experimental_type_docs!()]
     pub struct ModelTokenPriceUnitList {
         /// One entry per model that publishes token prices, in catalog order. A model with no published prices is omitted.
         "units" => pub units: Vec<ModelTokenPriceUnit>,
     }
-}
 
-wire_struct! {
     /// BYOK providers and/or models to add to the session's registry at runtime. Both fields are optional; provide providers, models, or both.
     #[doc = experimental_type_docs!()]
     pub struct ProviderAddRequest {
@@ -1278,18 +1099,14 @@ wire_struct! {
         /// Named BYOK provider connections to register, additive to the session registry. Names must not contain '/'. An existing name can be supplied only when this call adds new models for it and the connection settings, including headers, match the registered provider.
         "providers" if is_none => pub providers: Option<Vec<NamedProviderConfig>>,
     }
-}
 
-wire_struct! {
     /// The selectable model entries synthesized for the models added by this call.
     #[doc = experimental_type_docs!()]
     pub struct ProviderAddResult {
         /// Synthesized selectable model entries for the newly added BYOK models, each under its provider-qualified selection id (`provider/id`). Empty when only providers were added.
         "models" => pub models: Vec<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Inputs for resolving a host provider context.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ProviderContextResolveRequest {
@@ -1303,9 +1120,7 @@ wire_struct! {
         /// Path to the host's provider configuration file. Native wire requests can omit this path for environment-only resolution.
         "path" if is_none => pub path: Option<String>,
     }
-}
 
-wire_struct! {
     /// Provider context and diagnostics for the host.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ProviderContextResolveResult {
@@ -1324,9 +1139,7 @@ wire_struct! {
         /// Nonfatal diagnostics.
         "warnings" => pub warnings: Vec<String>,
     }
-}
 
-wire_struct! {
     /// A snapshot of the provider endpoint the session is currently configured to talk to.
     #[doc = experimental_type_docs!()]
     pub struct ProviderEndpoint {
@@ -1345,27 +1158,21 @@ wire_struct! {
         /// Wire API to be used, when required for the provider type.
         "wireApi" if is_none => pub wire_api: Option<ProviderEndpointWireApi>,
     }
-}
 
-wire_struct! {
     /// Optional model identifier to scope the endpoint snapshot to.
     #[doc = experimental_type_docs!()]
     pub struct ProviderGetEndpointRequest {
         /// Model identifier the caller intends to use against the returned endpoint. Used to pick the correct wire shape. Omit to use whichever model the session is currently using.
         "modelId" if is_none => pub model_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Credential-free provider configuration status for the selected model.
     #[doc = experimental_type_docs!()]
     pub struct ProviderStatus {
         /// Whether the selected model uses a custom provider instead of requiring GitHub authentication.
         "hasCustomProvider" => pub has_custom_provider: bool,
     }
-}
 
-wire_struct! {
     /// Authoritative BYOK provider and model registry snapshot to apply atomically to the session.
     #[doc = experimental_type_docs!()]
     pub struct ProviderSyncRequest {
@@ -1374,9 +1181,7 @@ wire_struct! {
         /// Named BYOK provider connection snapshot. Providers absent from this list are removed.
         "providers" if is_none => pub providers: Option<Vec<NamedProviderConfig>>,
     }
-}
 
-wire_struct! {
     /// The selectable model entries and selection ids synthesized for the synchronized BYOK models.
     #[doc = experimental_type_docs!()]
     pub struct ProviderSyncResult {
@@ -1387,9 +1192,7 @@ wire_struct! {
         /// Provider-qualified model selection ids present after synchronization.
         "selectionIds" => pub selection_ids: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Asks the SDK client to acquire a bearer token for a BYOK provider whose config set `hasBearerTokenProvider: true`. Issued by the runtime before each outbound model request; the runtime does no caching, so this is sent once per request.
     #[doc = experimental_type_docs!()]
     pub struct ProviderTokenAcquireRequest {
@@ -1398,45 +1201,35 @@ wire_struct! {
         /// Explicit name of the BYOK connection needing a token, including when it is the default connection.
         "providerName" => pub provider_name: String,
     }
-}
 
-wire_struct! {
     /// A bearer token supplied by the SDK client for a BYOK provider. The runtime sets it as `Authorization: Bearer <token>` on the outbound request and does no caching; the SDK consumer owns token caching and refresh.
     #[doc = experimental_type_docs!()]
     pub struct ProviderTokenAcquireResult {
         /// The bearer token value (without the `Bearer ` prefix).
         "token" => pub token: String,
     }
-}
 
-wire_struct! {
     /// Request to update one provider-local model in a single session.
     #[doc = experimental_type_docs!()]
     pub struct ProviderUpdateModelRequest {
         /// Replacement model definition. Its provider and id identify the session row to replace.
         "model" => pub model: ProviderModelConfig,
     }
-}
 
-wire_struct! {
     /// Request to update one provider's connection settings in a single session.
     #[doc = experimental_type_docs!()]
     pub struct ProviderUpdateProviderRequest {
         /// Replacement provider settings. Credentials and custom headers are not accepted in this session update.
         "provider" => pub provider: SavedProviderConfigurationProviderInput,
     }
-}
 
-wire_struct! {
     /// Host-managed model selection ids to withdraw from the session's BYOK registry.
     #[doc = experimental_type_docs!()]
     pub struct ProviderWithdrawRequest {
         /// Provider-qualified selection ids to withdraw. Ids that are not registered are ignored, so withdrawal is idempotent. A provider left with no models referencing it is removed too, unless it is the session's default provider.
         "models" => pub models: Vec<String>,
     }
-}
 
-wire_struct! {
     /// What the withdrawal actually removed from the registry.
     #[doc = experimental_type_docs!()]
     pub struct ProviderWithdrawResult {
@@ -1447,9 +1240,7 @@ wire_struct! {
         /// Selection ids that were registered and are now withdrawn. Excludes requested ids that were not present.
         "withdrawn" => pub withdrawn: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Provider context and diagnostics for the host.
     #[doc = experimental_type_docs!()]
     pub(crate) struct ProvidersResolveContextResult {
@@ -1468,9 +1259,7 @@ wire_struct! {
         /// Nonfatal diagnostics.
         "warnings" => pub warnings: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Saved configuration. Reading does not activate, select, or load a model.
     #[doc = experimental_type_docs!()]
     pub struct ProvidersConfigReadResult {
@@ -1479,18 +1268,14 @@ wire_struct! {
         /// Providers in saved order.
         "providers" => pub providers: Vec<SavedProviderConfigurationProvider>,
     }
-}
 
-wire_struct! {
     /// Result of updating shared saved provider settings.
     #[doc = experimental_type_docs!()]
     pub struct ProvidersConfigUpdateProviderResult {
         /// Name of the provider whose settings were updated.
         "providerName" => pub provider_name: String,
     }
-}
 
-wire_struct! {
     /// Result of updating one saved provider model.
     #[doc = experimental_type_docs!()]
     pub struct ProvidersConfigUpdateModelResult {
@@ -1499,27 +1284,21 @@ wire_struct! {
         /// Name of the provider that owns the updated model.
         "providerName" => pub provider_name: String,
     }
-}
 
-wire_struct! {
     /// Result of removing one saved provider model.
     #[doc = experimental_type_docs!()]
     pub struct ProvidersConfigRemoveModelResult {
         /// True when removing the final model also removed its provider and managed credential.
         "providerRemoved" => pub provider_removed: bool,
     }
-}
 
-wire_struct! {
     /// Result of adding a model to the saved provider configuration.
     #[doc = experimental_type_docs!()]
     pub struct ProvidersConfigAddModelResult {
         /// True when this operation created the provider row.
         "providerAdded" => pub provider_added: bool,
     }
-}
 
-wire_struct! {
     /// List of Copilot models available to the resolved user, including capabilities and billing metadata.
     #[doc = experimental_type_docs!()]
     pub struct ModelsListResult {
@@ -1534,9 +1313,7 @@ wire_struct! {
         /// List of available models with full metadata
         "models" => pub models: Vec<Model>,
     }
-}
 
-wire_struct! {
     /// Selection facts without mutating the session.
     #[doc = experimental_type_docs!()]
     pub struct ModelsResolveSelectionResult {
@@ -1547,27 +1324,21 @@ wire_struct! {
         /// Source of the selected model.
         "source" => pub source: String,
     }
-}
 
-wire_struct! {
     /// The running runtime's complete catalog of well-known built-in model IDs, including supported models and additional IDs with built-in metadata.
     #[doc = experimental_type_docs!()]
     pub struct ModelsGetBuiltInCatalogResult {
         /// Built-in model entries.
         "models" => pub models: Vec<BuiltInModelCatalogEntry>,
     }
-}
 
-wire_struct! {
     /// Price units for every catalog model that publishes token prices.
     #[doc = experimental_type_docs!()]
     pub struct ModelsListTokenPriceUnitsResult {
         /// One entry per model that publishes token prices, in catalog order. A model with no published prices is omitted.
         "units" => pub units: Vec<ModelTokenPriceUnit>,
     }
-}
 
-wire_struct! {
     /// Default selection facts. Resolution does not change the session or persisted settings.
     #[doc = experimental_type_docs!()]
     pub struct ModelsResolveDefaultResult {
@@ -1582,9 +1353,7 @@ wire_struct! {
         /// Nonfatal selection warning. The runtime also logs resolver diagnostics.
         "warning" if is_none => pub warning: Option<String>,
     }
-}
 
-wire_struct! {
     /// A bearer token supplied by the SDK client for a BYOK provider. The runtime sets it as `Authorization: Bearer <token>` on the outbound request and does no caching; the SDK consumer owns token caching and refresh.
     #[doc = experimental_type_docs!()]
     pub struct ProviderTokenGetTokenResult {
@@ -1606,9 +1375,7 @@ closed_enum! {
         /// The runtime default is not available to this account; enabling the tool cannot grant access.
         Unavailable => "unavailable",
     }
-}
 
-closed_enum! {
     /// A supported image-service operation.
     #[doc = experimental_type_docs!()]
     pub enum ImageToolModelOperation {
@@ -1617,9 +1384,7 @@ closed_enum! {
         /// Generate or edit an image using explicitly selected image inputs.
         Edit => "edit",
     }
-}
 
-closed_enum! {
     /// Unit the catalog publishes a model's token prices in. The numeric fields of ModelBillingTokenPrices carry no unit of their own, so a client that renders a price needs this to scale it.
     #[doc = experimental_type_docs!()]
     pub enum TokenPriceUnit {

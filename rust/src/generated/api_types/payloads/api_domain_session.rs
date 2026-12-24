@@ -8,26 +8,9 @@
 
 use std::collections::HashMap;
 
-pub(crate) use crate::session_events::{CopilotQuotaSnapshot, M365QuotaAcquisitionStatus};
-pub(crate) use lifecycle_diagnostics::LifecycleDiagnosticEvent;
-use serde::{Deserialize, Serialize};
-pub use session_events::{
-    AbortReason, AgentModelPolicy, AssistedApprovalAssessment, AutoTier, BlockedPermissionAction,
-    ContextTier, EscalationTarget, FusionFeedbackResponse, IdeConnectedInfo, IdeSelection,
-    IndexedSearchState, ManagedPermissionsContext, ManagedSettingsResolvedSource,
-    McpOauthHttpResponse, McpOauthWWWAuthenticateParams, McpServerMetadata, McpServerSource,
-    McpServerStatus, McpSkillOrigin, ModelChangeSource, ModelProviderKind, ModelProviderRef,
-    OmittedBinaryOmittedReason, PermissionApprovalPolicy, PermissionDecisionSource, PermissionMode,
-    PermissionPromptRequest, PermissionRule, PermissionSandboxPathGrant, PolicyHelperCapabilities,
-    PolicyHelperDiagnostic, PolicyHelperFailure, Quota, QuotaDetails, QuotaMeter, ReasoningSummary,
-    RemediationAction, SensitivityLabel, ServiceTierOptions, SessionLimitsConfig, SessionMode,
-    ShutdownType, SkillSource, TaskBlocker, TaskCompletionOutcome, UsageGetMetricsResult,
-    UserInputImageAttachment, UserToolSessionApproval, Verbosity,
-};
-
 use super::api_domain_shared::*;
-use crate::generated::{lifecycle_diagnostics, session_events};
 use crate::types::{RequestId, SessionEvent, SessionId};
+use serde::{Deserialize, Serialize};
 
 wire_struct! {
     /// An interactive account whose model provider owns its credentials. It carries no GitHub credential.
@@ -40,9 +23,7 @@ wire_struct! {
         /// Provider-owned account authentication.
         "type" => pub r#type: AccountAuthInfoType,
     }
-}
 
-wire_struct! {
     /// Authentication-info input variant for API-key authentication to a non-GitHub LLM provider, carrying the secret `apiKey` and host.
     #[doc = experimental_type_docs!()]
     pub struct ApiKeyAuthInfo {
@@ -55,9 +36,7 @@ wire_struct! {
         /// API-key authentication for non-GitHub LLM providers (e.g. when running BYOM-style).
         "type" => pub r#type: ApiKeyAuthInfoType,
     }
-}
 
-wire_struct! {
     /// Bounded, lifecycle-fenced host authority rendered to the Assisted Permissions judge. Source-specific meaning and scope remain opaque data interpreted by the judge. The source must match the enclosing update source. At most 8 statements of up to 1,024 characters each (4,096 total), and at most 8 user messages of 16,384 characters in total; a grant needs at least one statement or user message. Scope follows the assisted-approval context JSON bounds. A session holds at most 8 active sources and 32 KiB of rendered grants, not counting user messages, and at most one active source may quote user messages.
     #[doc = experimental_type_docs!()]
     pub struct AuthenticatedAuthorityGrant {
@@ -74,9 +53,7 @@ wire_struct! {
         /// The user's own messages in another session, verbatim and oldest first, that the host authenticates as the user's, such as what the user wrote to the session that delegated work to this one. The judge transcript shows each as one of the user's own messages, written in another session, before this session's own user messages. Never include text an agent, tool, or file wrote. Only one active source may quote user messages, because quotes from different sources have no order, and only while the session has no human messages of its own, which could be older or newer than the quotes; human messages the session receives later render after the quotes. Omit when the grant quotes no user messages.
         "userMessages" if is_none => pub user_messages: Option<Vec<String>>,
     }
-}
 
-wire_struct! {
     /// Replaces or revokes one source's revocable session-scoped authority from the owning host. A non-null grant replaces only the named source; null revokes only the named source. The revision always advances the session-global fence.
     #[doc = experimental_type_docs!()]
     pub struct AuthenticatedAuthorityUpdate {
@@ -87,9 +64,7 @@ wire_struct! {
         /// Stable source whose independent authority slot is being updated.
         "source" => pub source: String,
     }
-}
 
-wire_struct! {
     /// Authentication-info input variant for GitHub-internal HMAC auth, carrying the public GitHub host and HMAC secret.
     #[doc = experimental_type_docs!()]
     pub struct HMACAuthInfo {
@@ -102,9 +77,7 @@ wire_struct! {
         /// HMAC-based authentication used by GitHub-internal services.
         "type" => pub r#type: HMACAuthInfoType,
     }
-}
 
-wire_struct! {
     /// Authentication-info input variant for a token sourced from an environment variable, with host, optional login, token, and env var name.
     #[doc = experimental_type_docs!()]
     pub struct EnvAuthInfo {
@@ -121,9 +94,7 @@ wire_struct! {
         /// Personal access token (PAT) or server-to-server token sourced from an environment variable.
         "type" => pub r#type: EnvAuthInfoType,
     }
-}
 
-wire_struct! {
     /// Authentication-info input variant for SDK-configured token authentication, carrying host and the secret token value.
     #[doc = experimental_type_docs!()]
     pub struct TokenAuthInfo {
@@ -138,9 +109,7 @@ wire_struct! {
         /// SDK-side token authentication; the host configured the token directly via the SDK.
         "type" => pub r#type: TokenAuthInfoType,
     }
-}
 
-wire_struct! {
     /// Authentication-info variant backed by an SDK GitHub token callback. It carries routing metadata but never a plaintext token.
     #[doc = experimental_type_docs!()]
     pub struct TokenProviderAuthInfo {
@@ -153,9 +122,7 @@ wire_struct! {
         /// SDK callback-backed GitHub token authentication.
         "type" => pub r#type: TokenProviderAuthInfoType,
     }
-}
 
-wire_struct! {
     /// Authentication-info variant for direct Copilot API token auth sourced from environment variables, with public GitHub host.
     #[doc = experimental_type_docs!()]
     pub struct CopilotApiTokenAuthInfo {
@@ -166,9 +133,7 @@ wire_struct! {
         /// Direct Copilot API authentication via the `GITHUB_COPILOT_API_TOKEN` + `COPILOT_API_URL` environment-variable pair. The token itself is read from the environment by the runtime, not carried in this struct.
         "type" => pub r#type: CopilotApiTokenAuthInfoType,
     }
-}
 
-wire_struct! {
     /// Authentication-info variant for OAuth user auth, with host and login; the token remains in the runtime secret store.
     #[doc = experimental_type_docs!()]
     pub struct UserAuthInfo {
@@ -181,9 +146,7 @@ wire_struct! {
         /// OAuth user authentication. The token itself is held in the runtime's secret token store (keyed by host+login) and is NOT carried in this struct.
         "type" => pub r#type: UserAuthInfoType,
     }
-}
 
-wire_struct! {
     /// Authentication-info input variant for GitHub CLI credentials, carrying host, login, and the `gh auth token` value.
     #[doc = experimental_type_docs!()]
     pub struct GhCliAuthInfo {
@@ -198,9 +161,7 @@ wire_struct! {
         /// Authentication via the `gh` CLI's saved credentials.
         "type" => pub r#type: GhCliAuthInfoType,
     }
-}
 
-wire_struct! {
     /// Lifetime, turn, steering, and use-cap caveats enforced natively by the runtime.
     #[doc = experimental_type_docs!()]
     pub struct GrantCaveats {
@@ -213,18 +174,14 @@ wire_struct! {
         /// Optional client turn identifier (`clientTurnId`) binding this grant to a single turn; enters a pending-turn state when configured before `session.send` and expires on turn exit.
         "turnId" if is_none => pub turn_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Settles closed-world, host-owned `tool_args` (exact key-set) calls without calling the judge, behind mandatory empty custom-instruction, steering/later-human, and runtime hard-check floors.
     #[doc = experimental_type_docs!()]
     pub struct GrantEffectAllow {
         /// Authority grant effect kind discriminator.
         "kind" => pub kind: GrantEffectAllowKind,
     }
-}
 
-wire_struct! {
     /// Injects a verified structured factual claim into the volatile tail of the Assisted Permissions judge prompt only when the call matches. At most 4 matching `attest` grants are included per call, selected deterministically in ascending `grantId` order.
     #[doc = experimental_type_docs!()]
     pub struct GrantEffectAttest {
@@ -237,9 +194,7 @@ wire_struct! {
         /// Optional flat data-only key/value scope metadata (at most 32 entries, nonempty trimmed keys of 1..=64 characters, at most 1 KiB serialized, no control characters; never untrusted external text).
         "scopeData" if is_none => pub scope_data: Option<HashMap<String, String>>,
     }
-}
 
-wire_struct! {
     /// Exact UTF-8 string match.
     #[doc = experimental_type_docs!()]
     pub struct ExactArgValueString {
@@ -248,9 +203,7 @@ wire_struct! {
         /// Expected string argument value.
         "value" => pub value: String,
     }
-}
 
-wire_struct! {
     /// Exact boolean match.
     #[doc = experimental_type_docs!()]
     pub struct ExactArgValueBool {
@@ -259,9 +212,7 @@ wire_struct! {
         /// Expected boolean argument value.
         "value" => pub value: bool,
     }
-}
 
-wire_struct! {
     /// Exact safe integer match in `[-(2^53 - 1), 2^53 - 1]`. Rejects floats and out-of-range integers.
     #[doc = experimental_type_docs!()]
     pub struct ExactArgValueInteger {
@@ -270,9 +221,7 @@ wire_struct! {
         /// Expected integer argument value within JavaScript's exact safe-integer range `[-(2^53 - 1), 2^53 - 1]`.
         "value" => pub value: i64,
     }
-}
 
-wire_struct! {
     /// Matches a custom tool by exact tool name and optional exact scalar arguments. For `allow`, `exactArgs` is required with exact key-set equality.
     #[doc = experimental_type_docs!()]
     pub struct GrantMatcherToolArgs {
@@ -283,9 +232,7 @@ wire_struct! {
         /// Exact custom tool name to match.
         "toolName" => pub tool_name: String,
     }
-}
 
-wire_struct! {
     /// Matches any host-owned custom tool whose bound target resolved to the session's bound target (`none` or `same`). Strictly `attest`-only.
     #[doc = experimental_type_docs!()]
     pub struct GrantMatcherBoundTarget {
@@ -296,9 +243,7 @@ wire_struct! {
         /// Optional allowlist of custom tool names to narrow this matcher; omit to cover all bound tools of `targetKind`.
         "toolNames" if is_none => pub tool_names: Option<Vec<String>>,
     }
-}
 
-wire_struct! {
     /// Matches an `invoke_canvas_action` call on a live, ready canvas instance. Strictly `attest`-only.
     #[doc = experimental_type_docs!()]
     pub struct GrantMatcherResourceHandle {
@@ -313,9 +258,7 @@ wire_struct! {
         /// Provider-local canvas identifier (`canvasId`).
         "resourceId" => pub resource_id: String,
     }
-}
 
-wire_struct! {
     /// Matches an `open_canvas` call targeting a currently registered, non-`connection:*`
     /// canvas declared by `providerId` whose canvas ID is in `canvasIds`. Strictly `attest`-only;
     /// never attests arbitrary `input` payloads or agent-chosen `instanceId` values.
@@ -328,9 +271,7 @@ wire_struct! {
         /// Owning canvas provider identifier (`extensionId`). Must not use the reserved `connection:` prefix.
         "providerId" => pub provider_id: String,
     }
-}
 
-wire_struct! {
     /// Matches a shell command on the `commands` boundary when any command reported by the runtime's advisory shell analyzer invokes one of `programs`. Strictly `attest`-only; does not verify flags, arguments, targets, or chained commands.
     #[doc = experimental_type_docs!()]
     pub struct GrantMatcherShellPrograms {
@@ -365,9 +306,7 @@ wire_struct! {
         /// Strictly monotonically increasing host-issued revision, from 1 through 2^53 - 1 so every SDK represents it exactly.
         "revision" => pub revision: i64,
     }
-}
 
-wire_struct! {
     /// A repository, identified independently of the forge that hosts it.
     #[doc = experimental_type_docs!()]
     pub struct RepositoryTarget {
@@ -380,9 +319,7 @@ wire_struct! {
         /// Canonical HTTPS URL of the repository on `host`, without credentials, query, or fragment; at most 2,048 characters.
         "url" if is_none => pub url: Option<String>,
     }
-}
 
-wire_struct! {
     /// A pull request, identified independently of the forge that hosts it.
     #[doc = experimental_type_docs!()]
     pub struct PullRequestTarget {
@@ -393,27 +330,21 @@ wire_struct! {
         /// Canonical HTTPS URL of the pull request on `repository.host`, without credentials, query, or fragment; at most 2,048 characters.
         "url" if is_none => pub url: Option<String>,
     }
-}
 
-wire_struct! {
     /// The targets the owning host binds to the session, resolved from its own state.
     #[doc = experimental_type_docs!()]
     pub struct BoundTargets {
         /// The pull request a tool bound to `pullRequest` acts on. Omit when the session has none.
         "pullRequest" if is_none => pub pull_request: Option<PullRequestTarget>,
     }
-}
 
-wire_struct! {
     /// Replacement for the session's host-bound targets.
     #[doc = experimental_type_docs!()]
     pub struct BoundTargetsUpdate {
         /// The full set of targets the host binds to the session, replacing any earlier set, or null to clear them.
         "targets" => pub targets: Option<BoundTargets>,
     }
-}
 
-wire_struct! {
     /// Custom grammar input format accepted by a built-in tool.
     #[doc = experimental_type_docs!()]
     pub struct BuiltinToolFormat {
@@ -424,18 +355,14 @@ wire_struct! {
         /// Custom input-format discriminator.
         "type" => pub r#type: BuiltinToolFormatType,
     }
-}
 
-wire_struct! {
     /// JSON Schema object accepted by a built-in tool.
     #[doc = experimental_type_docs!()]
     pub struct BuiltinToolInputSchema {
         /// Root type of the tool input schema.
         "type" => pub r#type: BuiltinToolInputSchemaType,
     }
-}
 
-wire_struct! {
     /// Rust-owned metadata and input schema for a built-in tool.
     #[doc = experimental_type_docs!()]
     pub struct BuiltinToolDescriptor {
@@ -460,18 +387,14 @@ wire_struct! {
         /// Optional tool category discriminator.
         "type" => pub r#type: Option<String>,
     }
-}
 
-wire_struct! {
     /// The runtime-owned prompt for a context-board consolidation agent.
     #[doc = experimental_type_docs!()]
     pub struct ContextBoardConsolidationPromptResult {
         /// Instructions for the rem-agent to consolidate the session context board.
         "prompt" => pub prompt: String,
     }
-}
 
-wire_struct! {
     /// Lightweight metadata for a currently initialized session tool
     #[doc = experimental_type_docs!()]
     pub struct CurrentToolMetadata {
@@ -492,9 +415,7 @@ wire_struct! {
         /// Optional MCP/config namespaced tool name
         "namespacedName" if is_none => pub namespaced_name: Option<String>,
     }
-}
 
-wire_struct! {
     /// Replaces or clears quoted user messages from another session that the owning host authenticates as the user's own, verbatim and oldest first. At most 8 non-blank messages totaling at most 16,384 characters; an empty array clears active delegated user messages. The revision advances monotonically from 1 through 2^53 - 1.
     #[doc = experimental_type_docs!()]
     pub struct DelegatedUserMessagesUpdate {
@@ -503,9 +424,7 @@ wire_struct! {
         /// Monotonically increasing host-issued revision, from 1 to 2^53 - 1 so every SDK represents it exactly.
         "revision" => pub revision: i64,
     }
-}
 
-wire_struct! {
     /// Extensions discovered for the session, with their current status.
     #[doc = experimental_type_docs!()]
     pub struct ExtensionList {
@@ -516,9 +435,7 @@ wire_struct! {
         /// Discovered extensions and their current status
         "extensions" => pub extensions: Vec<Extension>,
     }
-}
 
-wire_struct! {
     /// Parameters for starting fleet orchestration: an optional user prompt combined with the fleet instructions, plus the send options forwarded to the resulting turn.
     #[doc = experimental_type_docs!()]
     pub struct FleetStartRequest {
@@ -532,18 +449,14 @@ wire_struct! {
         /// If true, await completion of the agentic loop for this fleet request before returning. Defaults to false.
         "wait" if is_none => pub wait: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Indicates whether fleet mode was successfully activated.
     #[doc = experimental_type_docs!()]
     pub struct FleetStartResult {
         /// Whether fleet mode was successfully activated
         "started" => pub started: bool,
     }
-}
 
-wire_struct! {
     /// Startup-only configuration for the experimental runtime lifecycle diagnostic event stream.
     #[doc = experimental_type_docs!()]
     pub(crate) struct LifecycleDiagnosticsConfiguration {
@@ -552,9 +465,7 @@ wire_struct! {
         /// Append lifecycle diagnostic events to diagnostics.jsonl in the session state directory. Defaults to false.
         "persist" if is_none => pub persist: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Persisted local session metadata, including identifiers, timestamps, summary/name, client, context, detached state, and task ID.
     #[doc = experimental_type_docs!()]
     pub struct LocalSessionMetadataValue {
@@ -581,9 +492,7 @@ wire_struct! {
         /// Short summary of the session, when one has been derived
         "summary" if is_none => pub summary: Option<String>,
     }
-}
 
-wire_struct! {
     /// Non-secret host-managed HTTP MCP server configuration. The containing map key is the stable managed identity; credentials are supplied dynamically by the host.
     #[doc = experimental_type_docs!()]
     pub struct ManagedMcpServerConfig {
@@ -598,9 +507,7 @@ wire_struct! {
         /// Hosted MCP streamable HTTP endpoint.
         "url" => pub url: String,
     }
-}
 
-wire_struct! {
     /// Retry outcome for one plugin required by managed settings.
     #[doc = experimental_type_docs!()]
     pub struct ManagedPluginRetryEntry {
@@ -611,9 +518,7 @@ wire_struct! {
         /// What the retry did for this plugin.
         "status" => pub status: ManagedPluginRetryStatus,
     }
-}
 
-wire_struct! {
     /// An opted-in local session, reported by its live owner.
     #[doc = experimental_type_docs!()]
     pub struct ManagedSessionInfo {
@@ -632,9 +537,7 @@ wire_struct! {
         /// Either idle or busy. A busy session may still accept messages.
         "state" => pub state: String,
     }
-}
 
-wire_struct! {
     /// Memory configuration for this session.
     #[doc = experimental_type_docs!()]
     pub struct MemoryConfiguration {
@@ -644,9 +547,7 @@ wire_struct! {
         #[doc = experimental_type_docs!()]
         "mode" if is_none => pub mode: Option<MemoryMode>,
     }
-}
 
-wire_struct! {
     /// A context-window choice with its runtime-resolved display label.
     #[doc = experimental_type_docs!()]
     pub struct ModelContextTierOption {
@@ -655,9 +556,7 @@ wire_struct! {
         /// Context-tier identifier accepted by model selection.
         "value" => pub value: String,
     }
-}
 
-wire_struct! {
     /// One model provider available to the session. Opaque id/label/kind plus a stable ordering; central code never branches on kind.
     #[doc = experimental_type_docs!()]
     pub struct ModelProviderDescriptor {
@@ -670,9 +569,7 @@ wire_struct! {
         /// Stable ordering key for presenting providers in a deterministic sequence.
         "ordering" => pub ordering: i64,
     }
-}
 
-wire_struct! {
     /// Runtime model policy for a host's model, reasoning, and context selectors.
     #[doc = experimental_type_docs!()]
     pub struct ModelSelectionPolicyEntry {
@@ -697,9 +594,7 @@ wire_struct! {
         /// Reasoning efforts the model currently permits.
         "reasoningEfforts" => pub reasoning_efforts: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Policy from cached and registered models without a network request.
     #[doc = experimental_type_docs!()]
     pub struct ModelSelectionPolicy {
@@ -708,9 +603,7 @@ wire_struct! {
         /// Whether this session has a loaded cache or registered catalog models.
         "ready" => pub ready: bool,
     }
-}
 
-wire_struct! {
     /// Source descriptor for a `session.options.update` content-exclusion rule, with source name and type.
     #[doc = experimental_type_docs!()]
     pub struct OptionsUpdateAdditionalContentExclusionPolicyRuleSource {
@@ -719,9 +612,7 @@ wire_struct! {
         /// Type of the policy source.
         "type" => pub r#type: String,
     }
-}
 
-wire_struct! {
     /// Single content-exclusion rule supplied to `session.options.update`, with paths, match conditions, and source.
     #[doc = experimental_type_docs!()]
     pub struct OptionsUpdateAdditionalContentExclusionPolicyRule {
@@ -734,9 +625,7 @@ wire_struct! {
         /// Source descriptor for a `session.options.update` content-exclusion rule, with source name and type.
         "source" => pub source: OptionsUpdateAdditionalContentExclusionPolicyRuleSource,
     }
-}
 
-wire_struct! {
     /// Content-exclusion policy supplied to `session.options.update`, with rules, last-updated data, and scope.
     #[doc = experimental_type_docs!()]
     pub struct OptionsUpdateAdditionalContentExclusionPolicy {
@@ -747,9 +636,7 @@ wire_struct! {
         /// Allowed values for the `OptionsUpdateAdditionalContentExclusionPolicyScope` enumeration.
         "scope" => pub scope: OptionsUpdateAdditionalContentExclusionPolicyScope,
     }
-}
 
-wire_struct! {
     /// Permission-decision request variant to approve only the current permission request.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproveOnce {
@@ -760,9 +647,7 @@ wire_struct! {
         /// Host-advertised confirmation option ID. The option must match the approval or denial.
         "selectedOptionId" if is_none => pub selected_option_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session-scoped approval details for specific command identifiers.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproveForSessionApprovalCommands {
@@ -771,27 +656,21 @@ wire_struct! {
         /// Approval scoped to specific command identifiers.
         "kind" => pub kind: PermissionDecisionApproveForSessionApprovalCommandsKind,
     }
-}
 
-wire_struct! {
     /// Session-scoped approval details for read-only filesystem operations.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproveForSessionApprovalRead {
         /// Approval covering read-only filesystem operations.
         "kind" => pub kind: PermissionDecisionApproveForSessionApprovalReadKind,
     }
-}
 
-wire_struct! {
     /// Session-scoped approval details for filesystem write operations.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproveForSessionApprovalWrite {
         /// Approval covering filesystem write operations.
         "kind" => pub kind: PermissionDecisionApproveForSessionApprovalWriteKind,
     }
-}
 
-wire_struct! {
     /// Session-scoped approval details for an MCP server tool, or all tools on the server when `toolName` is null.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproveForSessionApprovalMcp {
@@ -802,9 +681,7 @@ wire_struct! {
         /// MCP tool name, or null to cover every tool on the server.
         "toolName" => pub tool_name: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session-scoped approval details for MCP sampling requests from a server.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproveForSessionApprovalMcpSampling {
@@ -813,18 +690,14 @@ wire_struct! {
         /// MCP server name.
         "serverName" => pub server_name: String,
     }
-}
 
-wire_struct! {
     /// Session-scoped approval details for writes to long-term memory.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproveForSessionApprovalMemory {
         /// Approval covering writes to long-term memory.
         "kind" => pub kind: PermissionDecisionApproveForSessionApprovalMemoryKind,
     }
-}
 
-wire_struct! {
     /// Session-scoped approval details for a custom tool, keyed by tool name.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproveForSessionApprovalCustomTool {
@@ -833,9 +706,7 @@ wire_struct! {
         /// Custom tool name.
         "toolName" => pub tool_name: String,
     }
-}
 
-wire_struct! {
     /// Session-scoped approval details for extension-management operations, optionally narrowed by operation.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproveForSessionApprovalExtensionManagement {
@@ -844,9 +715,7 @@ wire_struct! {
         /// Optional operation identifier; when omitted, the approval covers all extension management operations.
         "operation" if is_none => pub operation: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session-scoped workflow approval, optionally narrowed by approval key.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproveForSessionApprovalWorkflow {
@@ -855,9 +724,7 @@ wire_struct! {
         /// Approval covering workflow operations.
         "kind" => pub kind: PermissionDecisionApproveForSessionApprovalWorkflowKind,
     }
-}
 
-wire_struct! {
     /// Session-scoped approval to launch an extension.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproveForSessionApprovalExtensionLaunch {
@@ -866,9 +733,7 @@ wire_struct! {
         /// Extension launch approval kind
         "kind" => pub kind: PermissionDecisionApproveForSessionApprovalExtensionLaunchKind,
     }
-}
 
-wire_struct! {
     /// Session-scoped approval details for an extension's access to sensitive environment variables, keyed by extension name and the exact set of variable names.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproveForSessionApprovalExtensionEnvAccess {
@@ -879,9 +744,7 @@ wire_struct! {
         /// Approval covering an extension's request to read sensitive environment variables.
         "kind" => pub kind: PermissionDecisionApproveForSessionApprovalExtensionEnvAccessKind,
     }
-}
 
-wire_struct! {
     /// Permission-decision request variant to approve for the rest of the session, with optional tool approval or URL domain.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproveForSession {
@@ -894,9 +757,7 @@ wire_struct! {
         /// Host-advertised confirmation option ID. The option must match the approval or denial.
         "selectedOptionId" if is_none => pub selected_option_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Approve file-tool read access to specific directories for this logical session, including continuation or resume.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproveReadOnlyForSession {
@@ -905,9 +766,7 @@ wire_struct! {
         /// Approve read-only file-tool directory access for this session
         "kind" => pub kind: PermissionDecisionApproveReadOnlyForSessionKind,
     }
-}
 
-wire_struct! {
     /// Location-scoped approval details for specific command identifiers.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproveForLocationApprovalCommands {
@@ -916,27 +775,21 @@ wire_struct! {
         /// Approval scoped to specific command identifiers.
         "kind" => pub kind: PermissionDecisionApproveForLocationApprovalCommandsKind,
     }
-}
 
-wire_struct! {
     /// Location-scoped approval details for read-only filesystem operations.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproveForLocationApprovalRead {
         /// Approval covering read-only filesystem operations.
         "kind" => pub kind: PermissionDecisionApproveForLocationApprovalReadKind,
     }
-}
 
-wire_struct! {
     /// Location-scoped approval details for filesystem write operations.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproveForLocationApprovalWrite {
         /// Approval covering filesystem write operations.
         "kind" => pub kind: PermissionDecisionApproveForLocationApprovalWriteKind,
     }
-}
 
-wire_struct! {
     /// Location-scoped approval details for an MCP server tool, or all tools on the server when `toolName` is null.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproveForLocationApprovalMcp {
@@ -947,9 +800,7 @@ wire_struct! {
         /// MCP tool name, or null to cover every tool on the server.
         "toolName" => pub tool_name: Option<String>,
     }
-}
 
-wire_struct! {
     /// Location-scoped approval details for MCP sampling requests from a server.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproveForLocationApprovalMcpSampling {
@@ -958,18 +809,14 @@ wire_struct! {
         /// MCP server name.
         "serverName" => pub server_name: String,
     }
-}
 
-wire_struct! {
     /// Location-scoped approval details for writes to long-term memory.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproveForLocationApprovalMemory {
         /// Approval covering writes to long-term memory.
         "kind" => pub kind: PermissionDecisionApproveForLocationApprovalMemoryKind,
     }
-}
 
-wire_struct! {
     /// Location-scoped approval details for a custom tool, keyed by tool name.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproveForLocationApprovalCustomTool {
@@ -978,9 +825,7 @@ wire_struct! {
         /// Custom tool name.
         "toolName" => pub tool_name: String,
     }
-}
 
-wire_struct! {
     /// Location-scoped approval details for extension-management operations, optionally narrowed by operation.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproveForLocationApprovalExtensionManagement {
@@ -989,9 +834,7 @@ wire_struct! {
         /// Optional operation identifier; when omitted, the approval covers all extension management operations.
         "operation" if is_none => pub operation: Option<String>,
     }
-}
 
-wire_struct! {
     /// Location-scoped workflow approval, optionally narrowed by approval key.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproveForLocationApprovalWorkflow {
@@ -1000,9 +843,7 @@ wire_struct! {
         /// Approval covering workflow operations.
         "kind" => pub kind: PermissionDecisionApproveForLocationApprovalWorkflowKind,
     }
-}
 
-wire_struct! {
     /// Location-scoped approval to launch an extension.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproveForLocationApprovalExtensionLaunch {
@@ -1011,9 +852,7 @@ wire_struct! {
         /// Extension launch approval kind
         "kind" => pub kind: PermissionDecisionApproveForLocationApprovalExtensionLaunchKind,
     }
-}
 
-wire_struct! {
     /// Location-scoped approval details for an extension's access to sensitive environment variables, keyed by extension name and the exact set of variable names.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproveForLocationApprovalExtensionEnvAccess {
@@ -1048,9 +887,7 @@ wire_struct! {
         /// Approve and persist across sessions (URL prompts only)
         "kind" => pub kind: PermissionDecisionApprovePermanentlyKind,
     }
-}
 
-wire_struct! {
     /// Permission-decision request variant to reject a pending permission request, with optional feedback.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionReject {
@@ -1059,9 +896,7 @@ wire_struct! {
         /// Reject the request
         "kind" => pub kind: PermissionDecisionRejectKind,
     }
-}
 
-wire_struct! {
     /// Permission-decision variant indicating no user was available to confirm the request.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionUserNotAvailable {
@@ -1070,9 +905,7 @@ wire_struct! {
         /// Host-advertised confirmation option ID. The option must match the approval or denial.
         "selectedOptionId" if is_none => pub selected_option_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Permission-decision variant indicating the request was approved.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionApproved {
@@ -1116,9 +949,7 @@ wire_struct! {
         /// Optional explanation of why the request was cancelled
         "reason" if is_none => pub reason: Option<String>,
     }
-}
 
-wire_struct! {
     /// Permission-decision variant indicating explicit denial by permission rules, with the matching rules.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionDeniedByRules {
@@ -1127,18 +958,14 @@ wire_struct! {
         /// Rules that denied the request
         "rules" => pub rules: Vec<PermissionRule>,
     }
-}
 
-wire_struct! {
     /// Permission-decision variant indicating no approval rule matched and user confirmation was unavailable.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionDeniedNoApprovalRuleAndCouldNotRequestFromUser {
         /// Denied because no approval rule matched and user confirmation was unavailable
         "kind" => pub kind: PermissionDecisionDeniedNoApprovalRuleAndCouldNotRequestFromUserKind,
     }
-}
 
-wire_struct! {
     /// Permission-decision variant indicating the user denied an interactive prompt, with optional feedback and force-reject flag.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionDeniedInteractivelyByUser {
@@ -1151,9 +978,7 @@ wire_struct! {
         /// Host-advertised confirmation option ID. The option must match the approval or denial.
         "selectedOptionId" if is_none => pub selected_option_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Permission-decision variant indicating denial by content-exclusion policy, with path and message.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionDeniedByContentExclusionPolicy {
@@ -1164,9 +989,7 @@ wire_struct! {
         /// File path that triggered the exclusion
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// Permission-decision variant indicating denial by a permission request hook, with optional message and interrupt flag.
     #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionDeniedByPermissionRequestHook {
@@ -1177,9 +1000,7 @@ wire_struct! {
         /// Optional message from the hook explaining the denial
         "message" if is_none => pub message: Option<String>,
     }
-}
 
-wire_struct! {
     /// Legacy durable location approval for an extension.
     pub(crate) struct PermissionDecisionApproveForLocationApprovalExtensionPermissionAccess {
         /// Extension name.
@@ -1187,9 +1008,7 @@ wire_struct! {
         /// Approval covering an extension's request to access a permission-gated capability.
         "kind" => pub kind: PermissionDecisionApproveForLocationApprovalExtensionPermissionAccessKind,
     }
-}
 
-wire_struct! {
     /// Legacy durable session approval for an extension.
     pub(crate) struct PermissionDecisionApproveForSessionApprovalExtensionPermissionAccess {
         /// Extension name.
@@ -1222,27 +1041,21 @@ wire_struct! {
         /// Approval scoped to specific command identifiers.
         "kind" => pub kind: PermissionsLocationsAddToolApprovalDetailsCommandsKind,
     }
-}
 
-wire_struct! {
     /// Location-persisted tool approval details for read-only filesystem operations.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsLocationsAddToolApprovalDetailsRead {
         /// Approval covering read-only filesystem operations.
         "kind" => pub kind: PermissionsLocationsAddToolApprovalDetailsReadKind,
     }
-}
 
-wire_struct! {
     /// Location-persisted tool approval details for filesystem write operations.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsLocationsAddToolApprovalDetailsWrite {
         /// Approval covering filesystem write operations.
         "kind" => pub kind: PermissionsLocationsAddToolApprovalDetailsWriteKind,
     }
-}
 
-wire_struct! {
     /// Location-persisted tool approval details for an MCP server tool, or all tools when `toolName` is null.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsLocationsAddToolApprovalDetailsMcp {
@@ -1253,9 +1066,7 @@ wire_struct! {
         /// MCP tool name, or null to cover every tool on the server.
         "toolName" => pub tool_name: Option<String>,
     }
-}
 
-wire_struct! {
     /// Location-persisted tool approval details for MCP sampling requests from a server.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsLocationsAddToolApprovalDetailsMcpSampling {
@@ -1264,18 +1075,14 @@ wire_struct! {
         /// MCP server name.
         "serverName" => pub server_name: String,
     }
-}
 
-wire_struct! {
     /// Location-persisted tool approval details for writes to long-term memory.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsLocationsAddToolApprovalDetailsMemory {
         /// Approval covering writes to long-term memory.
         "kind" => pub kind: PermissionsLocationsAddToolApprovalDetailsMemoryKind,
     }
-}
 
-wire_struct! {
     /// Location-persisted tool approval details for a custom tool, keyed by tool name.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsLocationsAddToolApprovalDetailsCustomTool {
@@ -1284,9 +1091,7 @@ wire_struct! {
         /// Custom tool name.
         "toolName" => pub tool_name: String,
     }
-}
 
-wire_struct! {
     /// Location-persisted tool approval details for extension-management operations, optionally narrowed by operation.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsLocationsAddToolApprovalDetailsExtensionManagement {
@@ -1295,9 +1100,7 @@ wire_struct! {
         /// Optional operation identifier; when omitted, the approval covers all extension management operations.
         "operation" if is_none => pub operation: Option<String>,
     }
-}
 
-wire_struct! {
     /// Location-persisted workflow approval, optionally narrowed by approval key.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsLocationsAddToolApprovalDetailsWorkflow {
@@ -1306,9 +1109,7 @@ wire_struct! {
         /// Approval covering workflow operations.
         "kind" => pub kind: PermissionsLocationsAddToolApprovalDetailsWorkflowKind,
     }
-}
 
-wire_struct! {
     /// Location-persisted approval to launch an extension.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsLocationsAddToolApprovalDetailsExtensionLaunch {
@@ -1317,9 +1118,7 @@ wire_struct! {
         /// Extension launch approval kind
         "kind" => pub kind: PermissionsLocationsAddToolApprovalDetailsExtensionLaunchKind,
     }
-}
 
-wire_struct! {
     /// Location-persisted tool approval details for an extension's access to sensitive environment variables, keyed by extension name and the exact set of variable names.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsLocationsAddToolApprovalDetailsExtensionEnvAccess {
@@ -1350,9 +1149,7 @@ wire_struct! {
         /// Working directory whose persisted location permissions should be applied
         "workingDirectory" => pub working_directory: String,
     }
-}
 
-wire_struct! {
     /// Summary of persisted location permissions applied to the session.
     #[doc = experimental_type_docs!()]
     pub struct PermissionLocationApplyResult {
@@ -1369,27 +1166,21 @@ wire_struct! {
         /// Whether the location is a git repo or directory
         "locationType" => pub location_type: PermissionLocationType,
     }
-}
 
-wire_struct! {
     /// MCP server whose sampling requests to check against the approvals saved for the session's location.
     #[doc = experimental_type_docs!()]
     pub(crate) struct PermissionLocationCheckSamplingApprovalParams {
         /// Name of the MCP server that sent the sampling request
         "serverName" => pub server_name: String,
     }
-}
 
-wire_struct! {
     /// Working directory to resolve into a location-permissions key.
     #[doc = experimental_type_docs!()]
     pub struct PermissionLocationResolveParams {
         /// Working directory whose permission location should be resolved
         "workingDirectory" => pub working_directory: String,
     }
-}
 
-wire_struct! {
     /// Resolved location-permissions key and type.
     #[doc = experimental_type_docs!()]
     pub struct PermissionLocationResolveResult {
@@ -1398,36 +1189,28 @@ wire_struct! {
         /// Whether the location is a git repo or directory
         "locationType" => pub location_type: PermissionLocationType,
     }
-}
 
-wire_struct! {
     /// Directory path to add to the session's allowed directories.
     #[doc = experimental_type_docs!()]
     pub struct PermissionPathsAddParams {
         /// Directory to add to the allow-list. The runtime resolves and validates the path before adding, then loads conventional `.github/skills/` and `.github/agents/` definitions under it when their subsystem gates are enabled. Adding the directory is therefore also a trust decision for configuration stored there.
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// Path to evaluate against the session's allowed directories.
     #[doc = experimental_type_docs!()]
     pub struct PermissionPathsAllowedCheckParams {
         /// Path to check against the session's allowed directories
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// Indicates whether the supplied path is within the session's allowed directories.
     #[doc = experimental_type_docs!()]
     pub struct PermissionPathsAllowedCheckResult {
         /// Whether the path is within the session's allowed directories
         "allowed" => pub allowed: bool,
     }
-}
 
-wire_struct! {
     /// If specified, replaces the session's path-permission policy. The runtime constructs the appropriate PathManager based on these inputs (rooted at the session's working directory). Omit to leave the current path policy unchanged.
     #[doc = experimental_type_docs!()]
     pub struct PermissionPathsConfig {
@@ -1440,9 +1223,7 @@ wire_struct! {
         /// Workspace root path (special-cased to be allowed even before the directory exists). Ignored when `unrestricted` is true.
         "workspacePath" if is_none => pub workspace_path: Option<String>,
     }
-}
 
-wire_struct! {
     /// Snapshot of the session's recursive directory grants, exact session-approved paths, and primary working directory.
     #[doc = experimental_type_docs!()]
     pub struct PermissionPathsList {
@@ -1453,63 +1234,49 @@ wire_struct! {
         /// Exact paths approved for this session without recursively allowing their descendants.
         "sessionApprovedPaths" if is_none => pub session_approved_paths: Option<Vec<String>>,
     }
-}
 
-wire_struct! {
     /// Directory path to set as the session's new primary working directory.
     #[doc = experimental_type_docs!()]
     pub struct PermissionPathsUpdatePrimaryParams {
         /// Directory to set as the new primary working directory for the session's permission policy.
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// Path to evaluate against the session's workspace (primary) directory.
     #[doc = experimental_type_docs!()]
     pub struct PermissionPathsWorkspaceCheckParams {
         /// Path to check against the session workspace directory
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// Indicates whether the supplied path is within the session's workspace directory.
     #[doc = experimental_type_docs!()]
     pub struct PermissionPathsWorkspaceCheckResult {
         /// Whether the path is within the session workspace directory
         "allowed" => pub allowed: bool,
     }
-}
 
-wire_struct! {
     /// A rendered prompt for one runtime-owned permission request.
     #[doc = experimental_type_docs!()]
     pub struct PermissionPendingPromptShownNotification {
         /// The pending permission request. The runtime uses its captured message and original notification owner.
         "requestId" => pub request_id: RequestId,
     }
-}
 
-wire_struct! {
     /// Notification payload describing the permission prompt that the client just rendered.
     #[doc = experimental_type_docs!()]
     pub struct PermissionPromptShownNotification {
         /// Human-readable description of the prompt the user is being asked to approve. Used by the runtime to fire the registered `permission_prompt` notification hook (e.g. terminal bell, desktop notification).
         "message" => pub message: String,
     }
-}
 
-wire_struct! {
     /// Indicates whether the permission decision was applied; false when the request was already resolved.
     #[doc = experimental_type_docs!()]
     pub struct PermissionRequestResult {
         /// Whether the permission request was handled successfully
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// If specified, replaces the session's approved/denied permission rules. Omit to leave the current rules unchanged.
     #[doc = experimental_type_docs!()]
     pub struct PermissionRulesSet {
@@ -1518,18 +1285,14 @@ wire_struct! {
         /// Rules that auto-deny matching requests
         "denied" => pub denied: Vec<PermissionRule>,
     }
-}
 
-wire_struct! {
     /// The session's model-facing additional directory ledger, separate from its tool-access grants.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsAdditionalDirectoriesListResult {
         /// Additional directories included in the session's model context.
         "directories" => pub directories: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Original launch permissions, before runtime escalation.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsAllowAllBaseline {
@@ -1540,9 +1303,7 @@ wire_struct! {
         /// Whether launch options permit all URLs.
         "urls" => pub urls: bool,
     }
-}
 
-wire_struct! {
     /// Available permission modes, derived from current session policy.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsCapabilities {
@@ -1568,18 +1329,14 @@ wire_struct! {
         /// `hostPolicy.preCheck` capability.
         "hostPolicyPreCheck" if is_none => pub host_policy_pre_check: Option<bool>,
     }
-}
 
-wire_struct! {
     /// MCP server whose standing sampling approval should be checked.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsCheckSamplingApprovalRequest {
         /// Name of the MCP server requesting sampling.
         "serverName" => pub server_name: String,
     }
-}
 
-wire_struct! {
     /// Standing sampling approval under the session's current permission policy.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsCheckSamplingApprovalResult {
@@ -1601,9 +1358,7 @@ wire_struct! {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Source descriptor for a `session.permissions.configure` content-exclusion rule, with source name and type.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsConfigureAdditionalContentExclusionPolicyRuleSource {
@@ -1612,9 +1367,7 @@ wire_struct! {
         /// Type of the policy source.
         "type" => pub r#type: String,
     }
-}
 
-wire_struct! {
     /// Single content-exclusion rule supplied to `session.permissions.configure`, with paths, match conditions, and source.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsConfigureAdditionalContentExclusionPolicyRule {
@@ -1627,9 +1380,7 @@ wire_struct! {
         /// Source descriptor for a `session.permissions.configure` content-exclusion rule, with source name and type.
         "source" => pub source: PermissionsConfigureAdditionalContentExclusionPolicyRuleSource,
     }
-}
 
-wire_struct! {
     /// Content-exclusion policy supplied to `session.permissions.configure`, with rules, last-updated data, and scope.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsConfigureAdditionalContentExclusionPolicy {
@@ -1640,9 +1391,7 @@ wire_struct! {
         /// Allowed values for the `PermissionsConfigureAdditionalContentExclusionPolicyScope` enumeration.
         "scope" => pub scope: PermissionsConfigureAdditionalContentExclusionPolicyScope,
     }
-}
 
-wire_struct! {
     /// One SDK-host source's bounded JSON value for future Assisted Permissions judge requests. Replaces only the named source; a null value clears that source.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsConfigureAssistedApprovalContext {
@@ -1651,9 +1400,7 @@ wire_struct! {
         /// Arbitrary bounded JSON context. A null value clears only this source. Runtime framing states that this value is not an instruction, policy decision, human authorization, or permission.
         "value" => pub value: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Owner-authenticated declaration for the non-prompting host-policy pre-check. The runtime accepts a decision only for the declared revision, which every SDK represents exactly.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsConfigureHostPolicyPreCheck {
@@ -1662,9 +1409,7 @@ wire_struct! {
         /// Host policy revision from 0 through 2^53 - 1.
         "policyRevision" => pub policy_revision: i64,
     }
-}
 
-wire_struct! {
     /// If specified, replaces the session's URL-permission policy. The runtime constructs a fresh DefaultUrlManager based on these inputs. Omit to leave the current URL policy unchanged.
     #[doc = experimental_type_docs!()]
     pub struct PermissionUrlsConfig {
@@ -1673,9 +1418,7 @@ wire_struct! {
         /// If true, the runtime allows access to all URLs without prompting. Initial allow-list is ignored when this is true.
         "unrestricted" if is_none => pub unrestricted: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Patch of permission policy fields to apply (omit a field to leave it unchanged).
     #[doc = experimental_type_docs!()]
     pub struct PermissionsConfigureParams {
@@ -1710,18 +1453,14 @@ wire_struct! {
         /// If specified, replaces the session's URL-permission policy. The runtime constructs a fresh DefaultUrlManager based on these inputs. Omit to leave the current URL policy unchanged.
         "urls" if is_none => pub urls: Option<PermissionUrlsConfig>,
     }
-}
 
-wire_struct! {
     /// Indicates whether the operation succeeded.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsConfigureResult {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Approved permission request to re-check against the session's current managed rules.
     #[doc = experimental_type_docs!()]
     pub(crate) struct PermissionsEvaluateManagedDenialRequest {
@@ -1729,9 +1468,7 @@ wire_struct! {
         #[doc(hidden)]
         "request" => pub(crate) request: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Managed-rule verdict for an approved permission request.
     #[doc = experimental_type_docs!()]
     pub(crate) struct PermissionsEvaluateManagedDenialResult {
@@ -1739,9 +1476,7 @@ wire_struct! {
         #[doc(hidden)]
         "denial" if is_none => pub(crate) denial: Option<PermissionDecision>,
     }
-}
 
-wire_struct! {
     /// Managed policy to interpret, supplied as either a legacy permissions slice or full settings. The two inputs are mutually exclusive.
     #[doc = experimental_type_docs!()]
     pub(crate) struct PermissionsEvaluateManagedPolicyParams {
@@ -1750,9 +1485,7 @@ wire_struct! {
         /// Full managed settings object, including root permissions and sandbox.permissions, used to evaluate default and sandboxed bypass restrictions together. Mutually exclusive with permissions. Omit both inputs when no managed policy applies.
         "settings" if is_none => pub settings: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// The policy questions a host asks before granting elevated permissions.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsEvaluateManagedPolicyResult {
@@ -1763,9 +1496,7 @@ wire_struct! {
         /// True when a managed policy exists but this build could not determine its meaning. Hosts fail closed on it rather than assuming permission was granted.
         "policyUndetermined" => pub policy_undetermined: bool,
     }
-}
 
-wire_struct! {
     /// The policy questions a host asks before granting elevated permissions.
     ///
     /// Expanded projection for the existing `Client::call` API. It includes fields added after `PermissionsEvaluateManagedPolicyResult` was published.
@@ -1781,9 +1512,7 @@ wire_struct! {
         /// True when a managed policy exists but this build could not determine its meaning. Hosts fail closed on it rather than assuming permission was granted.
         "policyUndetermined" => pub policy_undetermined: bool,
     }
-}
 
-wire_struct! {
     /// A user-scoped approval for one installed plugin extension and capability set.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsExtensionApproval {
@@ -1800,9 +1529,7 @@ wire_struct! {
         /// Name of the plugin that contributed the extension.
         "pluginName" => pub plugin_name: String,
     }
-}
 
-wire_struct! {
     /// Identifies a live extension permission request to persist before the host answers it normally.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsExtensionApprovalsGrantRequest {
@@ -1811,9 +1538,7 @@ wire_struct! {
         /// Session that owns the pending extension permission request.
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Whether the pending request was eligible and persisted.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsExtensionApprovalsGrantResult {
@@ -1822,27 +1547,21 @@ wire_struct! {
         /// Whether the pending request was eligible and its approval was persisted.
         "granted" => pub granted: bool,
     }
-}
 
-wire_struct! {
     /// Lists user-scoped plugin extension approvals for the server profile or an attached session profile.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsExtensionApprovalsListRequest {
         /// Optional attached session whose configuration profile should be listed.
         "sessionId" if is_none => pub session_id: Option<SessionId>,
     }
-}
 
-wire_struct! {
     /// All user-scoped plugin extension approvals.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsExtensionApprovalsListResult {
         /// Stored user-scoped plugin extension approvals.
         "approvals" => pub approvals: Vec<PermissionsExtensionApproval>,
     }
-}
 
-wire_struct! {
     /// Identifies one plugin extension installation approval to revoke.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsExtensionApprovalsRevokeRequest {
@@ -1853,27 +1572,21 @@ wire_struct! {
         /// Optional attached session whose configuration profile contains the approval.
         "sessionId" if is_none => pub session_id: Option<SessionId>,
     }
-}
 
-wire_struct! {
     /// Whether a matching approval was revoked.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsExtensionApprovalsRevokeResult {
         /// Whether a matching approval existed and was removed.
         "revoked" => pub revoked: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the operation succeeded.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsFolderTrustAddTrustedResult {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Effective permission escalation and the original launch baseline.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsGetAllowAllResult {
@@ -1905,9 +1618,7 @@ wire_struct! {
         /// Current permission mode
         "mode" => pub mode: PermissionMode,
     }
-}
 
-wire_struct! {
     /// Legacy durable location approval for an extension.
     pub(crate) struct PermissionsLocationsAddToolApprovalDetailsExtensionPermissionAccess {
         /// Extension name.
@@ -1915,27 +1626,21 @@ wire_struct! {
         /// Approval covering an extension's request to access a permission-gated capability.
         "kind" => pub kind: PermissionsLocationsAddToolApprovalDetailsExtensionPermissionAccessKind,
     }
-}
 
-wire_struct! {
     /// Indicates whether the operation succeeded.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsLocationsAddToolApprovalResult {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Permission request to evaluate against the session's current managed policy.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsManagedReviewRequiredRequest {
         /// Original permission request, including all request-specific fields.
         "request" => pub request: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Scope and add/remove instructions for modifying session- or location-scoped permission rules.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsModifyRulesParams {
@@ -1948,27 +1653,21 @@ wire_struct! {
         /// Whether the change applies to ephemeral session-scoped rules (cleared at session end) or to location-scoped rules persisted via the location-permissions config file.
         "scope" => pub scope: PermissionsModifyRulesScope,
     }
-}
 
-wire_struct! {
     /// Indicates whether the operation succeeded.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsModifyRulesResult {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the operation succeeded.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsNotifyPromptShownResult {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the operation succeeded.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsPathsAddResult {
@@ -2020,27 +1719,21 @@ wire_struct! {
         #[doc(hidden)]
         "result" => pub(crate) result: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Clears session-scoped tool approvals and optionally clears location-scoped approvals and exact session-approved paths.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsResetSessionApprovalsRequest {
         /// Whether location-scoped approvals and exact session-approved paths are cleared too. Defaults to `true`.
         "includeLocation" if is_none => pub include_location: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Indicates whether the operation succeeded.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsResetSessionApprovalsResult {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Allow-all toggle for tool permission requests, with an optional telemetry source.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsSetApproveAllRequest {
@@ -2049,18 +1742,14 @@ wire_struct! {
         /// Optional source for allow-all telemetry. Defaults to `rpc` when omitted for SDK callers.
         "source" if is_none => pub source: Option<PermissionsSetApproveAllSource>,
     }
-}
 
-wire_struct! {
     /// Indicates whether the operation succeeded.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsSetApproveAllResult {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Permission mode to apply for the session.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsSetModeRequest {
@@ -2071,9 +1760,7 @@ wire_struct! {
         /// Optional source for permission-mode telemetry. `organization_targeting` is reserved for startup selection after the authenticated account matches an organization targeting policy; SDK callers default to `rpc` and cannot claim targeting provenance.
         "source" if is_none => pub source: Option<PermissionModeSource>,
     }
-}
 
-wire_struct! {
     /// Indicates whether the requested permission mode was applied and reports the authoritative post-mutation mode.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsSetModeResult {
@@ -2084,9 +1771,7 @@ wire_struct! {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Toggles whether permission prompts should be bridged into session events for this client.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsSetRequiredRequest {
@@ -2095,18 +1780,14 @@ wire_struct! {
         /// Whether the client wants `permission.requested` events bridged from the session-owned permission service. CLI clients that render prompt UI set this to `true` for as long as their listener is mounted; headless callers leave it unset (the default is `false`).
         "required" => pub required: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the operation succeeded.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsSetRequiredResult {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Whether the runtime, not the terminal host's permission handler, settles the session's custom-tool permission requests in unattended Assisted Autopilot.
     #[doc = experimental_type_docs!()]
     pub(crate) struct PermissionsSetRuntimeOwnedCustomToolsRequest {
@@ -2114,27 +1795,21 @@ wire_struct! {
         #[doc(hidden)]
         "enabled" => pub(crate) enabled: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the operation succeeded.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsUrlsSetUnrestrictedModeResult {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Whether the URL-permission policy should run in unrestricted mode.
     #[doc = experimental_type_docs!()]
     pub struct PermissionUrlsSetUnrestrictedModeParams {
         /// Whether to allow access to all URLs without prompting. Toggles the runtime's URL-permission policy in place.
         "enabled" => pub enabled: bool,
     }
-}
 
-wire_struct! {
     /// Namespace that groups related caller-implemented tools for model tool discovery.
     #[doc = experimental_type_docs!()]
     pub struct ProtocolExternalToolNamespace {
@@ -2143,9 +1818,7 @@ wire_struct! {
         /// Namespace name: 1-64 ASCII letters, digits, underscores, or hyphens.
         "name" => pub name: String,
     }
-}
 
-wire_struct! {
     /// Names of the tool's input parameters that name a pull request explicitly.
     #[doc = experimental_type_docs!()]
     pub struct ProtocolExternalToolTargetArguments {
@@ -2154,9 +1827,7 @@ wire_struct! {
         /// Parameter holding the repository, in the form the bound target's `repository` uses.
         "repository" if is_none => pub repository: Option<String>,
     }
-}
 
-wire_struct! {
     /// How a caller-implemented tool binds its target to one of the session's host-bound targets.
     #[doc = experimental_type_docs!()]
     pub struct ProtocolExternalToolTargetBinding {
@@ -2167,9 +1838,7 @@ wire_struct! {
         /// The session's host-bound target the tool acts on when its call names none.
         "target" => pub target: ProtocolExternalToolBoundTarget,
     }
-}
 
-wire_struct! {
     /// Serializable definition of a caller-implemented tool whose execution is handled over the SDK connection.
     #[doc = experimental_type_docs!()]
     pub struct ProtocolExternalToolDefinition {
@@ -2221,9 +1890,7 @@ wire_struct! {
         /// Optional human-readable display title.
         "title" if is_none => pub title: Option<String>,
     }
-}
 
-wire_struct! {
     /// Reattach to an existing MC session without creating a new one.
     #[doc = experimental_type_docs!()]
     pub struct RemoteControlConfigExistingMcSession {
@@ -2232,9 +1899,7 @@ wire_struct! {
         /// Existing MC task ID for the reattached session.
         "mcTaskId" => pub mc_task_id: String,
     }
-}
 
-wire_struct! {
     /// Configuration for the runtime-managed remote-control singleton.
     #[doc = experimental_type_docs!()]
     pub struct RemoteControlConfig {
@@ -2251,9 +1916,7 @@ wire_struct! {
         /// Existing Mission Control task ID to attach the exported session to.
         "taskId" if is_none => pub task_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// One Mission Control task shaped as remote session metadata, with the host identity hints needed to resolve it.
     #[doc = experimental_type_docs!()]
     pub(crate) struct RemoteSessionPageEntry {
@@ -2268,9 +1931,7 @@ wire_struct! {
         /// Remote session metadata for the task.
         "metadata" => pub metadata: RemoteSessionMetadataValue,
     }
-}
 
-wire_struct! {
     /// Why a remote listing step failed, with the HTTP details needed to rebuild the caller's typed error.
     #[doc = experimental_type_docs!()]
     pub(crate) struct RemoteSessionPageFailure {
@@ -2285,9 +1946,7 @@ wire_struct! {
         /// Whether the step ran out of time.
         "timedOut" => pub timed_out: bool,
     }
-}
 
-wire_struct! {
     /// Conversation records accepted by a semantic session import.
     #[doc = experimental_type_docs!()]
     pub struct SemanticSessionImportCounts {
@@ -2302,18 +1961,14 @@ wire_struct! {
         /// Tool result records.
         "toolResults" => pub tool_results: i64,
     }
-}
 
-wire_struct! {
     /// Read quota using the session's current account.
     #[doc = experimental_type_docs!()]
     pub struct SessionAccountGetQuotaRequest {
         /// Omit to reuse recent readings and fetch missing or stale data.
         "cachePolicy" if is_none => pub cache_policy: Option<QuotaCachePolicy>,
     }
-}
 
-wire_struct! {
     /// Current activity flags for the session.
     #[doc = experimental_type_docs!()]
     pub struct SessionActivity {
@@ -2324,9 +1979,7 @@ wire_struct! {
         /// Compute demand for idle detection, separate from cancellability. Absent on older runtimes; callers must fall back to hasActiveWork or abortable. Idle-safe human waits require durable prompt suspension and restoration.
         "needsCompute" if is_none => pub needs_compute: Option<bool>,
     }
-}
 
-wire_struct! {
     /// An account selection to apply to the session's credentials.
     #[doc = experimental_type_docs!()]
     pub struct SessionAuthApplySelectionRequest {
@@ -2335,18 +1988,14 @@ wire_struct! {
         /// Session whose credential manager resolves the selection, usually the session that reported it.
         "sourceSessionId" => pub source_session_id: String,
     }
-}
 
-wire_struct! {
     /// Whether the session accepted the selected account.
     #[doc = experimental_type_docs!()]
     pub struct SessionAuthApplySelectionResult {
         /// False when the session did not accept the credential, for example because it is no longer registered.
         "applied" => pub applied: bool,
     }
-}
 
-wire_struct! {
     /// Internal GitHub login parameters.
     #[doc = experimental_type_docs!()]
     pub struct SessionAuthLoginRequest {
@@ -2377,9 +2026,7 @@ wire_struct! {
         /// Bounds the lookup in milliseconds. Omission or null means no deadline.
         "timeoutMs" if is_none => pub timeout_ms: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Authentication status and account metadata for the session.
     #[doc = experimental_type_docs!()]
     pub struct SessionAuthStatus {
@@ -2398,9 +2045,7 @@ wire_struct! {
         /// Human-readable authentication status description
         "statusMessage" if is_none => pub status_message: Option<String>,
     }
-}
 
-wire_struct! {
     /// Authentication status and account metadata for the session.
     ///
     /// Expanded projection for the existing `Client::call` API. It includes fields added after `SessionAuthStatus` was published.
@@ -2445,9 +2090,7 @@ wire_struct! {
         /// Map of sessionId -> bytes freed by removing the session's workspace directory. Sessions whose deletion failed are omitted from this map (failures are logged on the server but not surfaced per-id; check the map for absent IDs to detect them).
         "freedBytes" => pub freed_bytes: HashMap<String, i64>,
     }
-}
 
-wire_struct! {
     /// The IDE a host is connected to, as reported to the session.
     #[doc = experimental_type_docs!()]
     pub struct SessionConnectedIdeInfo {
@@ -2456,9 +2099,7 @@ wire_struct! {
         /// Absolute path of the workspace folder the IDE has open.
         "workspaceFolder" => pub workspace_folder: String,
     }
-}
 
-wire_struct! {
     /// The six normalized `/context` header buckets, computed from the same tokenization as `entries` so the two never disagree. Convenience rollups: `freeSpace` and `buffer` describe window capacity rather than occupied context, so the values do not sum to `totalTokens`.
     pub struct SessionContextAttributionCategories {
         /// Overlapping output reservation plus post-blocking-threshold buffer.
@@ -2476,17 +2117,13 @@ wire_struct! {
         /// Non-MCP tool-definition tokens.
         "systemTools" => pub system_tools: i64,
     }
-}
 
-wire_struct! {
     /// Successful compaction history for the session.
     pub struct SessionContextAttributionCompactions {
         /// Number of successful compactions in this session.
         "count" => pub count: i64,
     }
-}
 
-wire_struct! {
     pub struct SessionContextAttributionEntriesItem {
         /// Supplementary per-entry metadata (e.g. `messageCount`, `role`, `evictable`, `pluginSource`). Values are stringified; parse as needed and ignore unrecognized keys.
         "attributes" if is_none => pub attributes: Option<HashMap<String, String>>,
@@ -2559,9 +2196,7 @@ wire_struct! {
         /// Sum of system, conversation and tool-definition tokens
         "totalTokens" => pub total_tokens: i64,
     }
-}
 
-wire_struct! {
     /// Per-session context-board metadata. Configuration does not open the store or grant a store capability.
     #[doc = experimental_type_docs!()]
     pub struct SessionDynamicContextConfig {
@@ -2572,18 +2207,14 @@ wire_struct! {
         /// Session-store path on the runtime host, preserved as supplied.
         "storePath" => pub store_path: String,
     }
-}
 
-wire_struct! {
     /// Current context-board metadata, with an explicit null when absent or incomplete.
     #[doc = experimental_type_docs!()]
     pub struct SessionDynamicContextGetConfigResponse {
         /// Configuration metadata, or null when any stored field is absent or empty.
         "config" => pub config: Option<SessionDynamicContextConfig>,
     }
-}
 
-wire_struct! {
     /// Context-board configuration for the bound session. This operation does not open the store.
     #[doc = experimental_type_docs!()]
     pub struct SessionDynamicContextSetConfigRequest {
@@ -2594,18 +2225,14 @@ wire_struct! {
         /// Session-store path on the runtime host, preserved as supplied.
         "storePath" => pub store_path: String,
     }
-}
 
-wire_struct! {
     /// The enriched metadata records, with summary and context fields backfilled where available. Sessions confirmed empty and unnamed are omitted.
     #[doc = experimental_type_docs!()]
     pub struct SessionEnrichMetadataResult {
         /// Enriched records, with summary and context backfilled. Sessions confirmed empty and unnamed may be omitted.
         "sessions" => pub sessions: Vec<LocalSessionMetadataValue>,
     }
-}
 
-wire_struct! {
     /// Publishes a controller event through the runtime-owned session log.
     #[doc = experimental_type_docs!()]
     pub struct SessionEventPublishRequest {
@@ -2620,9 +2247,7 @@ wire_struct! {
         /// Existing session event type.
         "eventType" => pub event_type: String,
     }
-}
 
-wire_struct! {
     /// Runtime acceptance of a controller event.
     #[doc = experimental_type_docs!()]
     pub struct SessionEventPublishResult {
@@ -2678,18 +2303,14 @@ wire_struct! {
         /// Current discovered extensions and their status.
         "inventory" => pub inventory: ExtensionList,
     }
-}
 
-wire_struct! {
     /// Updates the original host's live management-tool gate without reinstalling its extension service.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionExtensionsSetManagementToolsEnabledRequest {
         /// Whether the host permits extension management tools.
         "enabled" => pub enabled: bool,
     }
-}
 
-wire_struct! {
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionFeatureFlagConfiguration {
         /// Installation first-launch time for experiment segmentation.
@@ -2704,9 +2325,7 @@ wire_struct! {
         /// Whether experiment requests suppress account segmentation.
         "streamerMode" if is_none => pub streamer_mode: Option<bool>,
     }
-}
 
-wire_struct! {
     /// File path, content to append, and optional mode for the client-provided session filesystem. Implementations create parent directories as needed.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsAppendFileRequest {
@@ -2719,9 +2338,7 @@ wire_struct! {
         /// Optional POSIX-style mode for newly created files
         "mode" if is_none => pub mode: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Describes a filesystem error.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsError {
@@ -2732,9 +2349,7 @@ wire_struct! {
         /// For failed writeFile requests only: true if the provider changed the target before failing. Omit when unknown or unchanged.
         "writeChanged" if is_none => pub write_changed: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Path to test for existence in the client-provided session filesystem.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsExistsRequest {
@@ -2743,18 +2358,14 @@ wire_struct! {
         /// Path using SessionFs conventions
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// Indicates whether the requested path exists in the client-provided session filesystem.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsExistsResult {
         /// Whether the path exists
         "exists" => pub exists: bool,
     }
-}
 
-wire_struct! {
     /// Directory path to create in the client-provided session filesystem, with options for recursive creation and POSIX mode.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsMkdirRequest {
@@ -2767,9 +2378,7 @@ wire_struct! {
         /// Optional POSIX-style mode for newly created directories
         "mode" if is_none => pub mode: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Directory path whose entries should be listed from the client-provided session filesystem.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsReaddirRequest {
@@ -2778,9 +2387,7 @@ wire_struct! {
         /// Path using SessionFs conventions
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// Names of entries in the requested directory, or a filesystem error if the read failed.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsReaddirResult {
@@ -2789,9 +2396,7 @@ wire_struct! {
         /// Describes a filesystem error.
         "error" if is_none => pub error: Option<SessionFsError>,
     }
-}
 
-wire_struct! {
     /// Directory entry returned by session filesystem `readdirWithTypes`, with name and entry type.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsReaddirWithTypesEntry {
@@ -2800,9 +2405,7 @@ wire_struct! {
         /// Entry type
         "type" => pub r#type: SessionFsReaddirWithTypesEntryType,
     }
-}
 
-wire_struct! {
     /// Directory path whose entries (with type information) should be listed from the client-provided session filesystem.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsReaddirWithTypesRequest {
@@ -2811,9 +2414,7 @@ wire_struct! {
         /// Path using SessionFs conventions
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// Entries in the requested directory paired with file/directory type information, or a filesystem error if the read failed.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsReaddirWithTypesResult {
@@ -2822,9 +2423,7 @@ wire_struct! {
         /// Describes a filesystem error.
         "error" if is_none => pub error: Option<SessionFsError>,
     }
-}
 
-wire_struct! {
     /// Path of the binary file to read from the client-provided session filesystem.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsReadFileBytesRequest {
@@ -2833,9 +2432,7 @@ wire_struct! {
         /// Path using SessionFs conventions
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// File bytes as standard base64, or a filesystem error if the read failed.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsReadFileBytesResult {
@@ -2844,9 +2441,7 @@ wire_struct! {
         /// Describes a filesystem error.
         "error" if is_none => pub error: Option<SessionFsError>,
     }
-}
 
-wire_struct! {
     /// A byte range in a provider-owned file. Offsets and lengths count bytes, not Unicode characters.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsReadFileRangeRequest {
@@ -2859,9 +2454,7 @@ wire_struct! {
         /// Maximum bytes to return. Omit to read through EOF; zero returns only the authoritative file byte length.
         "length" if is_none => pub length: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Raw file bytes encoded as base64 and the authoritative total file byte length at the read, or a filesystem error.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsReadFileRangeResult {
@@ -2872,9 +2465,7 @@ wire_struct! {
         /// Describes a filesystem error.
         "error" if is_none => pub error: Option<SessionFsError>,
     }
-}
 
-wire_struct! {
     /// Path of the file to read from the client-provided session filesystem.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsReadFileRequest {
@@ -2883,9 +2474,7 @@ wire_struct! {
         /// Path using SessionFs conventions
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// File content as a UTF-8 string, or a filesystem error if the read failed.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsReadFileResult {
@@ -2894,9 +2483,7 @@ wire_struct! {
         /// Describes a filesystem error.
         "error" if is_none => pub error: Option<SessionFsError>,
     }
-}
 
-wire_struct! {
     /// Source and destination paths for renaming or moving an entry in the client-provided session filesystem.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsRenameRequest {
@@ -2907,9 +2494,7 @@ wire_struct! {
         /// Destination path using SessionFs conventions
         "dest" => pub dest: String,
     }
-}
 
-wire_struct! {
     /// Path to remove from the client-provided session filesystem, with options for recursive removal and force.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsRmRequest {
@@ -2922,9 +2507,7 @@ wire_struct! {
         /// Ignore errors if the path does not exist
         "force" if is_none => pub force: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Optional capabilities declared by the provider
     #[doc = experimental_type_docs!()]
     pub struct SessionFsSetProviderCapabilities {
@@ -2935,9 +2518,7 @@ wire_struct! {
         /// Whether the provider supports SQLite query/exists operations
         "sqlite" if is_none => pub sqlite: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Initial working directory, session-state path layout, and path conventions used to register the calling SDK client as the session filesystem provider. A registered provider is authoritative for path interpretation and filesystem facts used by workspace permission validation. Paths are interpreted lexically; home-relative paths (`~` and `~/...`) and Windows drive-relative paths such as `C:foo` are unsupported. Until provider-side canonicalization is supported, providers must not expose symlinks inside allowed roots that escape those roots.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsSetProviderRequest {
@@ -2950,27 +2531,21 @@ wire_struct! {
         /// Path within each session's SessionFs where the runtime stores files for that session
         "sessionStatePath" => pub session_state_path: String,
     }
-}
 
-wire_struct! {
     /// Indicates whether the calling client was registered as the session filesystem provider.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsSetProviderResult {
         /// Whether the provider was set successfully
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the per-session SQLite database already exists.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsSqliteExistsResult {
         /// Whether the session database already exists
         "exists" => pub exists: bool,
     }
-}
 
-wire_struct! {
     /// SQL query, query type, and optional bind parameters for executing a SQLite query against the per-session database. The provider applies its SQLite busy timeout for every call.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsSqliteQueryRequest {
@@ -2983,9 +2558,7 @@ wire_struct! {
         /// Optional named bind parameters
         "params" if is_none => pub params: Option<HashMap<String, serde_json::Value>>,
     }
-}
 
-wire_struct! {
     /// Query results including rows, columns, and rows affected, or a filesystem error if execution failed.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsSqliteQueryResult {
@@ -3000,9 +2573,7 @@ wire_struct! {
         /// Number of rows affected (for INSERT/UPDATE/DELETE)
         "rowsAffected" => pub rows_affected: i64,
     }
-}
 
-wire_struct! {
     /// Classified SQLite transaction failure. busyOrLocked guarantees rollback; postCommitAmbiguous must never be retried.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsSqliteTransactionError {
@@ -3011,9 +2582,7 @@ wire_struct! {
         /// Human-readable transaction failure message.
         "message" => pub message: String,
     }
-}
 
-wire_struct! {
     /// One statement in an atomic SQLite transaction.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsSqliteTransactionStatement {
@@ -3024,9 +2593,7 @@ wire_struct! {
         /// How to execute the statement.
         "queryType" => pub query_type: SessionFsSqliteQueryType,
     }
-}
 
-wire_struct! {
     /// Statements to execute atomically. Providers apply busy handling for every call.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsSqliteTransactionRequest {
@@ -3035,9 +2602,7 @@ wire_struct! {
         /// Ordered SQL statements to execute in one transaction.
         "statements" => pub statements: Vec<SessionFsSqliteTransactionStatement>,
     }
-}
 
-wire_struct! {
     /// Per-statement results, or a classified transaction error.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsSqliteTransactionResult {
@@ -3046,9 +2611,7 @@ wire_struct! {
         /// Per-statement query results in input order.
         "results" => pub results: Vec<SessionFsSqliteQueryResult>,
     }
-}
 
-wire_struct! {
     /// Path whose metadata should be returned from the client-provided session filesystem.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsStatRequest {
@@ -3057,9 +2620,7 @@ wire_struct! {
         /// Path using SessionFs conventions
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// Filesystem metadata for the requested path, or a filesystem error if the stat failed.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsStatResult {
@@ -3076,9 +2637,7 @@ wire_struct! {
         /// File size in bytes
         "size" => pub size: i64,
     }
-}
 
-wire_struct! {
     /// File path, standard-base64-encoded bytes to write, and optional mode for the client-provided session filesystem.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsWriteFileBytesRequest {
@@ -3091,9 +2650,7 @@ wire_struct! {
         /// Optional POSIX-style mode for newly created files
         "mode" if is_none => pub mode: Option<i64>,
     }
-}
 
-wire_struct! {
     /// File path, content to write, and optional mode for the client-provided session filesystem.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsWriteFileRequest {
@@ -3106,9 +2663,7 @@ wire_struct! {
         /// Optional POSIX-style mode for newly created files
         "mode" if is_none => pub mode: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Options for refreshing the Copilot user of the session's current authentication.
     #[doc = experimental_type_docs!()]
     pub struct SessionGitHubAuthRefreshCopilotUserRequest {
@@ -3119,9 +2674,7 @@ wire_struct! {
         /// User agent to send with a lookup that does not apply. Defaults to the session's authentication user agent. Requires `apply` false.
         "userAgent" if is_none => pub user_agent: Option<String>,
     }
-}
 
-wire_struct! {
     /// The refresh succeeded for the session's current authentication.
     pub struct SessionGitHubAuthRefreshCopilotUserResultRefreshed {
         /// Credential-free identity with the fetched Copilot user metadata.
@@ -3129,25 +2682,19 @@ wire_struct! {
         /// Copilot user lookup outcome.
         "status" => pub status: SessionGitHubAuthRefreshCopilotUserResultRefreshedStatus,
     }
-}
 
-wire_struct! {
     /// The session has no usable GitHub credential for the requested host, or GitHub rejected the credential.
     pub struct SessionGitHubAuthRefreshCopilotUserResultAuthenticationRequired {
         /// Copilot user lookup outcome.
         "status" => pub status: SessionGitHubAuthRefreshCopilotUserResultAuthenticationRequiredStatus,
     }
-}
 
-wire_struct! {
     /// The refresh failed, timed out, ran offline, or the session's account selection changed during it.
     pub struct SessionGitHubAuthRefreshCopilotUserResultUnavailable {
         /// Copilot user lookup outcome.
         "status" => pub status: SessionGitHubAuthRefreshCopilotUserResultUnavailableStatus,
     }
-}
 
-wire_struct! {
     /// Requests confirmation before a handoff uses a different local repository.
     pub struct SessionHandoffConfirmationRequest {
         /// The callback ID supplied by the handoff requester.
@@ -3157,17 +2704,13 @@ wire_struct! {
         /// The owner/name recorded by the remote session.
         "remoteRepo" => pub remote_repo: String,
     }
-}
 
-wire_struct! {
     /// A decision for the handoff's repository mismatch.
     pub struct SessionHandoffConfirmationResponse {
         /// Whether the requester permits the handoff to use the local repository.
         "confirmed" => pub confirmed: bool,
     }
-}
 
-wire_struct! {
     /// `sessions.open` handoff progress update with step, status, and optional message.
     #[doc = experimental_type_docs!()]
     pub struct SessionsOpenProgress {
@@ -3178,9 +2721,7 @@ wire_struct! {
         /// Handoff step.
         "step" => pub step: SessionsOpenProgressStep,
     }
-}
 
-wire_struct! {
     /// Progress for one remote handoff requested through `sessions.open`.
     pub struct SessionHandoffProgressNotification {
         /// The callback ID supplied by the handoff requester.
@@ -3188,9 +2729,7 @@ wire_struct! {
         /// The runtime-owned handoff step and its current status.
         "update" => pub update: SessionsOpenProgress,
     }
-}
 
-wire_struct! {
     /// Counts of prepared or imported session records.
     #[doc = experimental_type_docs!()]
     pub struct SessionImportCounts {
@@ -3205,9 +2744,7 @@ wire_struct! {
         /// Number of tool result records.
         "toolResults" => pub tool_results: i64,
     }
-}
 
-wire_struct! {
     /// Input for a semantic session import.
     #[doc = experimental_type_docs!()]
     pub struct SessionImportRequest {
@@ -3314,9 +2851,7 @@ wire_struct! {
         /// Created native session identifier.
         "sessionId" if is_none => pub session_id: Option<SessionId>,
     }
-}
 
-wire_struct! {
     /// Installed plugin record for a session, with marketplace, version, install time, enabled state, cache path, and source.
     #[doc = experimental_type_docs!()]
     pub struct SessionInstalledPlugin {
@@ -3341,9 +2876,7 @@ wire_struct! {
         /// Installed version, if known
         "version" if is_none => pub version: Option<String>,
     }
-}
 
-wire_struct! {
     /// Source descriptor for a direct GitHub plugin install, with `owner/repo`, optional ref or full commit SHA, and optional subpath.
     #[doc = experimental_type_docs!()]
     pub struct SessionInstalledPluginSourceGitHub {
@@ -3358,9 +2891,7 @@ wire_struct! {
         /// Constant value. Always "github".
         "source" => pub source: SessionInstalledPluginSourceGitHubSource,
     }
-}
 
-wire_struct! {
     /// Source descriptor for a direct local plugin install, with a local filesystem path.
     #[doc = experimental_type_docs!()]
     pub struct SessionInstalledPluginSourceLocal {
@@ -3369,9 +2900,7 @@ wire_struct! {
         /// Constant value. Always "local".
         "source" => pub source: SessionInstalledPluginSourceLocalSource,
     }
-}
 
-wire_struct! {
     /// Source descriptor for a direct URL plugin install, with URL, optional ref or full commit SHA, and optional subpath.
     #[doc = experimental_type_docs!()]
     pub struct SessionInstalledPluginSourceUrl {
@@ -3386,9 +2915,7 @@ wire_struct! {
         /// URL of the plugin source.
         "url" => pub url: String,
     }
-}
 
-wire_struct! {
     /// Baseline data provenance for a prediction.
     #[doc = experimental_type_docs!()]
     pub struct SessionLimitPredictionBaselineData {
@@ -3397,9 +2924,7 @@ wire_struct! {
         /// Start of the baseline data slice.
         "windowStart" => pub window_start: String,
     }
-}
 
-wire_struct! {
     /// Semantic usage tier and its AI-credit cap.
     #[doc = experimental_type_docs!()]
     pub struct SessionLimitPredictionTierOption {
@@ -3408,9 +2933,7 @@ wire_struct! {
         /// Semantic usage tier.
         "tier" => pub tier: SessionLimitPredictionTier,
     }
-}
 
-wire_struct! {
     /// Explainable AI-credit session-limit prediction.
     #[doc = experimental_type_docs!()]
     pub struct SessionLimitPredictionDetails {
@@ -3433,9 +2956,7 @@ wire_struct! {
         /// Ordered usage tiers and their AI-credit caps.
         "tiers" => pub tiers: Vec<SessionLimitPredictionTierOption>,
     }
-}
 
-wire_struct! {
     /// Parameters for predicting an AI-credit session limit. Omitting `modelId` uses the session's currently selected model.
     #[doc = experimental_type_docs!()]
     pub struct SessionLimitPredictionRequest {
@@ -3444,36 +2965,28 @@ wire_struct! {
         /// Optional model identifier override. If omitted, the session's current model is used.
         "modelId" if is_none => pub model_id: Option<String>,
     }
-}
 
-wire_struct! {
     pub struct SessionLimitPredictionResultAvailable {
         /// Prediction result variant discriminator.
         "kind" => pub kind: SessionLimitPredictionResultAvailableKind,
         /// Predicted session limit details.
         "prediction" => pub prediction: SessionLimitPredictionDetails,
     }
-}
 
-wire_struct! {
     pub struct SessionLimitPredictionResultUnavailable {
         /// Prediction result variant discriminator.
         "kind" => pub kind: SessionLimitPredictionResultUnavailableKind,
         /// Reason no prediction is available.
         "reason" => pub reason: SessionLimitPredictionUnavailableReason,
     }
-}
 
-wire_struct! {
     /// Sessions matching the filter, ordered most-recently-modified first.
     #[doc = experimental_type_docs!()]
     pub struct SessionList {
         /// Sessions ordered most-recently-modified first. Discriminated by `isRemote`.
         "sessions" => pub sessions: Vec<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Optional filter applied to the returned sessions
     #[doc = experimental_type_docs!()]
     pub struct SessionListFilter {
@@ -3486,9 +2999,7 @@ wire_struct! {
         /// Match sessions whose context.repository equals this value
         "repository" if is_none => pub repository: Option<String>,
     }
-}
 
-wire_struct! {
     /// Queued repo-level startup prompts and the total hook command count after loading.
     #[doc = experimental_type_docs!()]
     pub struct SessionLoadDeferredRepoHooksResult {
@@ -3499,9 +3010,7 @@ wire_struct! {
         /// Repo-level startup prompts queued from repo hook configs. Empty on resume, when no repo configs were pending, or when disableAllHooks is set.
         "startupPrompts" => pub startup_prompts: Vec<String>,
     }
-}
 
-wire_struct! {
     /// One published skill, including source labels supplied by a remote host.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionLoadedSkillSnapshotEntry {
@@ -3550,9 +3059,7 @@ wire_struct! {
         /// Whether the user can invoke this skill.
         "userInvocable" => pub user_invocable: bool,
     }
-}
 
-wire_struct! {
     /// Enterprise permission policy expressed with the runtime's managed permission-rule syntax.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagedPermissions {
@@ -3569,27 +3076,21 @@ wire_struct! {
         /// Closed-world host boundary expressed as `Domain(hostname)`, `Domain(IP)`, or `Domain(*.example.com)` rules. Schemes, ports, paths, queries, and fragments are rejected because every network request must be enforceable at host-level egress. Multiple managed sources intersect their lists; an empty list denies all hosts.
         "limitTo" if is_none => pub limit_to: Option<Vec<String>>,
     }
-}
 
-wire_struct! {
     /// Narrow bypass-permissions override for sandboxed execution.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagedSandboxPermissions {
         /// Overrides this layer's default bypass restriction during sandboxed execution. False permits sandboxed bypass unless another managed layer restricts it; true prohibits it. Omit to inherit the root permission setting.
         "disableBypassPermissionsMode" if is_none => pub disable_bypass_permissions_mode: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Sandboxed permission override injected by the SDK host. Other sandbox settings are not accepted through this injection contract.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagedSandbox {
         /// Permission override applied to sandboxed execution.
         "permissions" if is_none => pub permissions: Option<SessionManagedSandboxPermissions>,
     }
-}
 
-wire_struct! {
     /// Managed permission settings an SDK host may inject at session startup, including the sandboxed bypass override.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagedSettings {
@@ -3598,27 +3099,21 @@ wire_struct! {
         /// Permission override for sandboxed execution. Does not configure or enable the sandbox.
         "sandbox" if is_none => pub sandbox: Option<SessionManagedSandbox>,
     }
-}
 
-wire_struct! {
     /// Closes one live opted-in descendant without deleting its saved history or closing its children.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagementCloseRequest {
         /// Live created descendant whose owning host should close it.
         "targetSessionId" => pub target_session_id: String,
     }
-}
 
-wire_struct! {
     /// Completion of the existing non-deleting close lifecycle.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagementCloseResult {
         /// True after the owning host has completed the existing session-close lifecycle.
         "closed" => pub closed: bool,
     }
-}
 
-wire_struct! {
     /// Per-operation overrides for an enabled session management policy.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagementToolOverrides {
@@ -3631,9 +3126,7 @@ wire_struct! {
         /// Allow delivering peer text to another eligible session.
         "message" if is_none => pub message: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Updates the session's live policy without changing persistent host settings.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagementConfigureRequest {
@@ -3704,36 +3197,28 @@ wire_struct! {
         /// Optional effort supported by the selected model.
         "reasoningEffort" if is_none => pub reasoning_effort: Option<String>,
     }
-}
 
-wire_struct! {
     /// Identifies a session owned and supervised by the creating host.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagementCreateResult {
         /// Runtime-allocated identifier of the newly created session.
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Lists opted-in local peers. The caller is omitted.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagementListRequest {
         /// Optional exact working-directory filter.
         "cwd" if is_none => pub cwd: Option<String>,
     }
-}
 
-wire_struct! {
     /// Eligible live peers reported by their owning runtimes.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagementListResult {
         /// Matching peers, excluding the caller.
         "sessions" => pub sessions: Vec<ManagedSessionInfo>,
     }
-}
 
-wire_struct! {
     /// Sends peer text, never human approval, to another opted-in session.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagementMessageRequest {
@@ -3742,9 +3227,7 @@ wire_struct! {
         /// Eligible live peer that should receive the message.
         "targetSessionId" => pub target_session_id: String,
     }
-}
 
-wire_struct! {
     /// Acceptance is not a completed turn or a reply.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagementMessageResult {
@@ -3753,9 +3236,7 @@ wire_struct! {
         /// Destination title captured by the receiving runtime at message admission.
         "targetSessionName" if is_none => pub target_session_name: Option<String>,
     }
-}
 
-wire_struct! {
     /// Opt-in policy for local session management.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagementPolicy {
@@ -3772,9 +3253,7 @@ wire_struct! {
         /// Discovery and direct access boundary. Defaults to all eligible local peers.
         "scope" => pub scope: SessionManagementScope,
     }
-}
 
-wire_struct! {
     /// Inspects MCP source configuration without starting servers. The bound session owns workspace trust.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionMcpInspectConfigurationRequest {
@@ -3787,18 +3266,14 @@ wire_struct! {
         /// Directory whose workspace sources to inspect.
         "workingDirectory" => pub working_directory: String,
     }
-}
 
-wire_struct! {
     /// Records which IDE the host is connected to, or clears it.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpSetConnectedIdeInfoParams {
         /// The connected IDE. Null or omitted clears the recorded IDE, which is how a host reports that it is disconnected.
         "ide" if is_none => pub ide: Option<SessionConnectedIdeInfo>,
     }
-}
 
-wire_struct! {
     /// Public-facing projection of workspace metadata for SDK / TUI consumers
     pub struct SessionMetadataSnapshotWorkspace {
         /// Branch checked out at session start, if any
@@ -3822,9 +3297,7 @@ wire_struct! {
         /// Whether the display name was explicitly set by the user
         "user_named" if is_none => pub user_named: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Point-in-time snapshot of slow-changing session identifier and state fields
     #[doc = experimental_type_docs!()]
     pub struct SessionMetadataSnapshot {
@@ -3861,9 +3334,7 @@ wire_struct! {
         /// Absolute path to the session's workspace directory on disk, or null if the session has no associated workspace
         "workspacePath" => pub workspace_path: Option<String>,
     }
-}
 
-wire_struct! {
     /// Cost-category metadata for a CAPI model.
     #[doc = experimental_type_docs!()]
     pub struct SessionModelPriceCategory {
@@ -3872,9 +3343,7 @@ wire_struct! {
         /// Cost category assigned to the model.
         "priceCategory" => pub price_category: ModelPickerPriceCategory,
     }
-}
 
-wire_struct! {
     /// The list of models available to this session.
     #[doc = experimental_type_docs!()]
     pub struct SessionModelList {
@@ -3889,9 +3358,7 @@ wire_struct! {
         /// Per-quota snapshots returned alongside the model list, keyed by quota type.
         "quotaSnapshots" if is_none => pub quota_snapshots: Option<HashMap<String, serde_json::Value>>,
     }
-}
 
-wire_struct! {
     /// Persisted name candidate, not a guarantee of valid history or successful resume.
     #[doc = experimental_type_docs!()]
     pub struct SessionNameMatch {
@@ -3900,9 +3367,7 @@ wire_struct! {
         /// Session directory identifier. The candidate need not have a UUID or event history.
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Agent definitions, selection, and source filters.
     #[doc = experimental_type_docs!()]
     pub struct SessionOpenAgentOptions {
@@ -3917,18 +3382,14 @@ wire_struct! {
         /// Whether custom agents default to local-only execution.
         "localDiscoveryOnly" if is_none => pub local_discovery_only: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Event delivery and streaming.
     #[doc = experimental_type_docs!()]
     pub struct SessionOpenEventOptions {
         /// Whether model responses stream as delta events.
         "streaming" if is_none => pub streaming: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Execution accounting and autonomous continuation.
     #[doc = experimental_type_docs!()]
     pub struct SessionOpenExecutionOptions {
@@ -3941,9 +3402,7 @@ wire_struct! {
         /// Default maximum logical model turns per request. Zero permits no model turns. Needing another turn after the limit is an error.
         "maxToolTurns" if is_none => pub max_tool_turns: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Feature experimentation and trusted assignments.
     #[doc = experimental_type_docs!()]
     pub struct SessionOpenExperimentOptions {
@@ -3958,9 +3417,7 @@ wire_struct! {
         /// Feature-flag values resolved by the host.
         "flags" if is_none => pub flags: Option<HashMap<String, bool>>,
     }
-}
 
-wire_struct! {
     /// Project directory access and change tracking.
     #[doc = experimental_type_docs!()]
     pub struct SessionOpenFilesystemOptions {
@@ -3971,9 +3428,7 @@ wire_struct! {
         /// Pre-resolved working-directory context for session startup.
         "workingDirectoryContext" if is_none => pub working_directory_context: Option<SessionContext>,
     }
-}
 
-wire_struct! {
     /// GitHub integration and session credentials.
     #[doc = experimental_type_docs!()]
     pub struct SessionOpenGitHubOptions {
@@ -3991,18 +3446,14 @@ wire_struct! {
         /// Declares that a human drives this session's conversation, enabling user-message analysis (sentiment, task completion criteria, and task analytics) for user-authored messages. Automated messages remain excluded. Defaults to false for SDK sessions. Applied when the session is created or loaded from storage; ignored when resuming a session that is already active, and for cloud sessions.
         "interactiveUser" if is_none => pub interactive_user: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Host Git context and commit attribution.
     #[doc = experimental_type_docs!()]
     pub struct SessionOpenGitOptions {
         /// Whether commit-message coauthor trailers are enabled.
         "coauthorEnabled" if is_none => pub coauthor_enabled: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Callback and filesystem hook sources.
     #[doc = experimental_type_docs!()]
     pub struct SessionOpenHookOptions {
@@ -4086,9 +3537,7 @@ wire_struct! {
         /// Whether to skip custom instruction sources.
         "skipCustomInstructions" if is_none => pub skip_custom_instructions: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Human input and mode-switch callback capabilities.
     #[doc = experimental_type_docs!()]
     pub struct SessionOpenInteractionOptions {
@@ -4099,9 +3548,7 @@ wire_struct! {
         /// Whether the host is an interactive UI.
         "runningInInteractiveMode" if is_none => pub running_in_interactive_mode: Option<bool>,
     }
-}
 
-wire_struct! {
     /// MCP servers, OAuth, and renderer capability.
     #[doc = experimental_type_docs!()]
     pub struct SessionOpenMcpOptions {
@@ -4117,9 +3564,7 @@ wire_struct! {
         #[doc = experimental_type_docs!()]
         "managedServers" if is_none => pub managed_servers: Option<HashMap<String, ManagedMcpServerConfig>>,
     }
-}
 
-wire_struct! {
     /// Permission decisions and sandboxing.
     #[doc = experimental_type_docs!()]
     pub struct SessionOpenPermissionOptions {
@@ -4129,18 +3574,14 @@ wire_struct! {
         #[doc = experimental_type_docs!()]
         "sandboxSource" if is_none => pub sandbox_source: Option<SandboxConfigSource>,
     }
-}
 
-wire_struct! {
     /// Explicit plugin sources.
     #[doc = experimental_type_docs!()]
     pub struct SessionOpenPluginOptions {
         /// Installed plugins visible to the session.
         "installed" if is_none => pub installed: Option<Vec<InstalledPlugin>>,
     }
-}
 
-wire_struct! {
     /// Source descriptor for a `sessions.open` content-exclusion rule, with source name and type.
     #[doc = experimental_type_docs!()]
     pub struct SessionOpenOptionsAdditionalContentExclusionPolicyRuleSource {
@@ -4149,9 +3590,7 @@ wire_struct! {
         /// Type of the policy source.
         "type" => pub r#type: String,
     }
-}
 
-wire_struct! {
     /// Single content-exclusion rule supplied to `sessions.open` options, with paths, match conditions, and source.
     #[doc = experimental_type_docs!()]
     pub struct SessionOpenOptionsAdditionalContentExclusionPolicyRule {
@@ -4164,9 +3603,7 @@ wire_struct! {
         /// Source descriptor for a `sessions.open` content-exclusion rule, with source name and type.
         "source" => pub source: SessionOpenOptionsAdditionalContentExclusionPolicyRuleSource,
     }
-}
 
-wire_struct! {
     /// Content-exclusion policy supplied to `sessions.open` options, with rules, last-updated data, and scope.
     #[doc = experimental_type_docs!()]
     pub struct SessionOpenOptionsAdditionalContentExclusionPolicy {
@@ -4177,9 +3614,7 @@ wire_struct! {
         /// Allowed values for the `SessionOpenOptionsAdditionalContentExclusionPolicyScope` enumeration.
         "scope" => pub scope: SessionOpenOptionsAdditionalContentExclusionPolicyScope,
     }
-}
 
-wire_struct! {
     /// Host-injected session policy.
     #[doc = experimental_type_docs!()]
     pub struct SessionOpenPolicyOptions {
@@ -4193,9 +3628,7 @@ wire_struct! {
         /// Permissions-only enterprise policy injected by the SDK host at session create or resume. Composes restrictively with self-fetched and device policy and is not persisted.
         "managedSettings" if is_none => pub managed_settings: Option<SessionManagedSettings>,
     }
-}
 
-wire_struct! {
     /// Skill loading, sources, and provider capability.
     #[doc = experimental_type_docs!()]
     pub struct SessionOpenSkillOptions {
@@ -4214,9 +3647,7 @@ wire_struct! {
         /// Built-in skill names to include in this session. When specified, only these runtime-bundled skills are available. Skills from other sources with the same name remain available.
         "includedBuiltinSkills" if is_none => pub included_builtin_skills: Option<Vec<String>>,
     }
-}
 
-wire_struct! {
     /// Context retention and session-state storage.
     #[doc = experimental_type_docs!()]
     pub struct SessionOpenStateOptions {
@@ -4232,9 +3663,7 @@ wire_struct! {
         /// Optional trajectory output file path.
         "trajectoryFile" if is_none => pub trajectory_file: Option<String>,
     }
-}
 
-wire_struct! {
     /// Tool declarations, exposure, and behavior.
     #[doc = experimental_type_docs!()]
     pub struct SessionOpenToolOptions {
@@ -4385,9 +3814,7 @@ wire_struct! {
         /// Session construction options.
         "options" if is_none => pub options: Option<SessionOpenOptions>,
     }
-}
 
-wire_struct! {
     /// Parameters for resuming a specific local session.
     #[doc = experimental_type_docs!()]
     pub struct SessionsOpenResume {
@@ -4402,9 +3829,7 @@ wire_struct! {
         /// Suppress workspace.yaml metadata writeback when resuming from an incidental cwd.
         "suppressResumeWorkspaceMetadataWriteback" if is_none => pub suppress_resume_workspace_metadata_writeback: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Parameters for resuming the most relevant local session.
     #[doc = experimental_type_docs!()]
     pub struct SessionsOpenResumeLast {
@@ -4417,9 +3842,7 @@ wire_struct! {
         /// Suppress workspace.yaml metadata writeback when resuming from an incidental cwd.
         "suppressResumeWorkspaceMetadataWriteback" if is_none => pub suppress_resume_workspace_metadata_writeback: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Parameters for attaching to an already-active session by ID.
     #[doc = experimental_type_docs!()]
     pub struct SessionsOpenAttach {
@@ -4428,9 +3851,7 @@ wire_struct! {
         /// Session ID to attach to.
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Parameters for connecting to a live remote session.
     #[doc = experimental_type_docs!()]
     pub struct SessionsOpenRemote {
@@ -4443,9 +3864,7 @@ wire_struct! {
         /// Repository context for the remote session.
         "repository" if is_none => pub repository: Option<RemoteSessionRepository>,
     }
-}
 
-wire_struct! {
     /// Parameters for creating a new cloud session.
     #[doc = experimental_type_docs!()]
     pub struct SessionsOpenCloud {
@@ -4461,9 +3880,7 @@ wire_struct! {
         /// Repository for the cloud session.
         "repository" if is_none => pub repository: Option<RemoteSessionRepository>,
     }
-}
 
-wire_struct! {
     /// Parameters for fetching a remote session and handing it off to a new local session.
     #[doc = experimental_type_docs!()]
     pub struct SessionsOpenHandoff {
@@ -4484,9 +3901,7 @@ wire_struct! {
         /// Task type determines the handoff strategy (CCA fetches events; CLI prepares a transient session).
         "taskType" if is_none => pub task_type: Option<SessionsOpenHandoffTaskType>,
     }
-}
 
-wire_struct! {
     /// Result of opening a session.
     #[doc = experimental_type_docs!()]
     pub struct SessionOpenResult {
@@ -4509,9 +3924,7 @@ wire_struct! {
         /// Outcome of the open request.
         "status" => pub status: SessionsOpenStatus,
     }
-}
 
-wire_struct! {
     /// A typed request to the original host's retained persistence resources.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionPersistenceBarrierRequest {
@@ -4540,9 +3953,7 @@ wire_struct! {
         /// Persist an otherwise empty session when true. Defaults to false.
         "force" if is_none => pub force: Option<bool>,
     }
-}
 
-wire_struct! {
     #[doc = experimental_type_docs!()]
     pub struct TeamPluginMarketplaceSource {
         /// Folder in the repository that holds the marketplace. Absent means the repository root.
@@ -4554,18 +3965,14 @@ wire_struct! {
         /// Marketplace source discriminator. Currently only github is supported.
         "source" => pub source: TeamPluginMarketplaceSourceSource,
     }
-}
 
-wire_struct! {
     /// A Team marketplace fallback. Explicit marketplace configuration takes precedence.
     #[doc = experimental_type_docs!()]
     pub struct TeamPluginMarketplace {
         /// Validated GitHub repository source for the marketplace.
         "source" => pub source: TeamPluginMarketplaceSource,
     }
-}
 
-wire_struct! {
     /// Soft plugin defaults for this session, without persistent user preferences or hard policy.
     #[doc = experimental_type_docs!()]
     pub struct SessionPluginDefaults {
@@ -4578,18 +3985,14 @@ wire_struct! {
         /// Team-only defaults for hosts that retain activation inputs. Managed assignments are read live by the runtime resolver and must not be retained as Team defaults.
         "teamDefaultEnabledPlugins" => pub team_default_enabled_plugins: HashMap<String, bool>,
     }
-}
 
-wire_struct! {
     /// Inspects extension directories contributed by a changed plugin under the selected session's activation and profile.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionPluginInspectExtensionContributionsRequest {
         /// Plugin name or marketplace-qualified spec whose in-place change can require extension restarts.
         "changedPluginSpec" => pub changed_plugin_spec: String,
     }
-}
 
-wire_struct! {
     /// Whether a changed active plugin contributes extension directories, including empty directories.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionPluginInspectExtensionContributionsResult {
@@ -4599,9 +4002,7 @@ wire_struct! {
         #[doc(hidden)]
         "warnings" => pub(crate) warnings: Vec<PluginPolicyDiagnostic>,
     }
-}
 
-wire_struct! {
     /// One available plugin, including inactive live plugins and trusted bundled provenance.
     #[doc = experimental_type_docs!()]
     pub struct SessionPluginInventoryEntry {
@@ -4625,9 +4026,7 @@ wire_struct! {
         /// Version reported by the manifest.
         "version" if is_none => pub version: Option<String>,
     }
-}
 
-wire_struct! {
     /// Available plugin inventory under the selected session's settings, policy, source roots, and trusted bundle registration.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionPluginInventoryResult {
@@ -4636,54 +4035,42 @@ wire_struct! {
         /// Installed, live, and explicit plugins, including disabled entries.
         "plugins" => pub plugins: Vec<SessionPluginInventoryEntry>,
     }
-}
 
-wire_struct! {
     /// Plugin names (or specs) to disable in the session's authoritative working directory.
     #[doc = experimental_type_docs!()]
     pub struct SessionPluginsDisableRequest {
         /// Plugin names, "plugin@marketplace" specs, or opaque directSourceId values from inventory to disable. Use directSourceId to distinguish same-named direct installations. This persists user-level enablement, not a session-only override. Unknown targets and session-only plugin-directory mounts are ignored. Plugin-owned MCP servers are stopped in active sessions immediately; other plugin contributions remain available until each session reloads plugins.
         "names" => pub names: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Plugin names (or specs) to enable in the session's authoritative working directory.
     #[doc = experimental_type_docs!()]
     pub struct SessionPluginsEnableRequest {
         /// Plugin names, "plugin@marketplace" specs, or opaque directSourceId values from inventory to enable. Use directSourceId to distinguish same-named direct installations. This persists user-level enablement, not a session-only override. Unknown targets and session-only plugin-directory mounts are ignored; active sessions must reload plugins to load newly enabled contributions.
         "names" => pub names: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Plugin source resolved relative to the session's authoritative working directory.
     #[doc = experimental_type_docs!()]
     pub struct SessionPluginsInstallRequest {
         /// Plugin install spec. Accepts the same forms as the CLI: "plugin@marketplace" (marketplace install), "owner/repo" or "owner/repo:subpath" (GitHub direct), an http/https/ssh URL, or a local path. Direct (non-marketplace) installs are deprecated and will produce a deprecationWarning in the result.
         "source" => pub source: String,
     }
-}
 
-wire_struct! {
     /// Plugins required by the session's managed settings to install or update again.
     #[doc = experimental_type_docs!()]
     pub struct SessionPluginsRetryManagedRequest {
         /// "plugin@marketplace" specs to retry. Omit to retry every plugin the session's managed settings require.
         "plugins" if is_none => pub plugins: Option<Vec<String>>,
     }
-}
 
-wire_struct! {
     /// Per-plugin outcomes of retrying the plugins required by the session's managed settings.
     #[doc = experimental_type_docs!()]
     pub struct SessionPluginsRetryManagedResult {
         /// One entry per requested plugin, in request order. When no plugins were requested, one entry per plugin the managed settings require.
         "plugins" => pub plugins: Vec<ManagedPluginRetryEntry>,
     }
-}
 
-wire_struct! {
     /// Outcome of the prune operation: deleted IDs, dry-run candidates, skipped IDs, total bytes freed, and the dry-run flag.
     #[doc = experimental_type_docs!()]
     pub struct SessionPruneResult {
@@ -4698,9 +4085,7 @@ wire_struct! {
         /// Session IDs that were skipped (e.g., named sessions)
         "skipped" => pub skipped: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Reads repository resource disables using the bound session's configuration and trust authority.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionRepositoryDisabledNamesRequest {
@@ -4709,9 +4094,7 @@ wire_struct! {
         /// Directory whose repository settings to inspect.
         "workingDirectory" => pub working_directory: String,
     }
-}
 
-wire_struct! {
     /// A content-addressed binary asset with its bytes.
     #[doc = experimental_type_docs!()]
     pub struct SessionsBinaryAsset {
@@ -4730,36 +4113,28 @@ wire_struct! {
         /// Binary asset type discriminator: "image" for images and "resource" otherwise.
         "type" => pub r#type: SessionsBinaryAssetType,
     }
-}
 
-wire_struct! {
     /// Session IDs to close, deactivate, and delete from disk.
     #[doc = experimental_type_docs!()]
     pub struct SessionsBulkDeleteRequest {
         /// Session IDs to close, deactivate, and delete from disk
         "sessionIds" => pub session_ids: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Session IDs to test for live in-use locks.
     #[doc = experimental_type_docs!()]
     pub struct SessionsCheckInUseRequest {
         /// Session IDs to test for live in-use locks
         "sessionIds" => pub session_ids: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Session IDs from the input set that are currently in use by another process.
     #[doc = experimental_type_docs!()]
     pub struct SessionsCheckInUseResult {
         /// Session IDs from the input set that are currently held by another running process via an alive lock file
         "inUse" => pub in_use: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Session ID to close.
     #[doc = experimental_type_docs!()]
     pub struct SessionsCloseRequest {
@@ -4799,9 +4174,7 @@ wire_struct! {
         /// Raw host string from the git remote URL
         "repositoryHost" if is_none => pub repository_host: Option<String>,
     }
-}
 
-wire_struct! {
     /// Identity, state location and starting context for a workspace record.
     #[doc = experimental_type_docs!()]
     pub struct SessionsCreateWorkspaceRequest {
@@ -4816,18 +4189,14 @@ wire_struct! {
         /// Directory the session's state is written under when no session filesystem provider is configured. Ignored when a provider is configured; the provider's session state path is used instead.
         "sessionStatePath" => pub session_state_path: String,
     }
-}
 
-wire_struct! {
     /// The workspace record that was written.
     #[doc = experimental_type_docs!()]
     pub struct SessionsCreateWorkspaceResult {
         /// The created workspace record, as JSON
         "workspaceJson" => pub workspace_json: String,
     }
-}
 
-wire_struct! {
     /// Session ID to delete from disk.
     #[doc = experimental_type_docs!()]
     pub struct SessionsDeleteRequest {
@@ -4836,9 +4205,7 @@ wire_struct! {
         /// Internal resolved session directory path to delete
         "sessionPath" if is_none => pub session_path: Option<String>,
     }
-}
 
-wire_struct! {
     /// Acknowledges one admitted send to its original in-process SDK owner without completing the turn.
     #[doc = experimental_type_docs!()]
     pub struct SessionSendAdmissionRequest {
@@ -4847,18 +4214,14 @@ wire_struct! {
         /// Canonical session that admitted the send.
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Session metadata records to enrich with summary and context information.
     #[doc = experimental_type_docs!()]
     pub struct SessionsEnrichMetadataRequest {
         /// Session metadata records to enrich. Records that already have summary and context are returned unchanged.
         "sessions" => pub sessions: Vec<LocalSessionMetadataValue>,
     }
-}
 
-wire_struct! {
     /// Token authentication accepted by session.gitHubAuth.setCredentials.
     #[doc = experimental_type_docs!()]
     pub struct SettableTokenAuthInfo {
@@ -4871,18 +4234,14 @@ wire_struct! {
         /// SDK-side token authentication; the host configured the token directly via the SDK.
         "type" => pub r#type: SettableTokenAuthInfoType,
     }
-}
 
-wire_struct! {
     /// New auth credentials to install on the session. Omit to leave credentials unchanged.
     #[doc = experimental_type_docs!()]
     pub struct SessionSetCredentialsParams {
         /// The new auth credentials to install on the session. When omitted or `undefined`, the call is a no-op and the session's existing credentials are preserved. The runtime installs the supplied value immediately for outbound model/API requests. When the credential carries a raw token (`token`, `env`, or `gh-cli`) but no `copilotUser`, the runtime additionally re-resolves `copilotUser` server-side (best-effort, asynchronously, after the synchronous install) so plan/quota/billing metadata regains fidelity; on resolution failure the verbatim credential remains installed. It does NOT otherwise validate the credential. Several variants carry secret material; treat this method's params as containing secrets at rest and in transit.
         "credentials" if is_none => pub credentials: Option<SettableAuthInfo>,
     }
-}
 
-wire_struct! {
     /// Indicates whether the credential update succeeded.
     #[doc = experimental_type_docs!()]
     pub struct SessionSetCredentialsResult {
@@ -4891,9 +4250,7 @@ wire_struct! {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Availability of built-in job tools surfaced to boundary consumers.
     #[doc = experimental_type_docs!()]
     pub struct SessionSettingsBuiltInToolAvailabilitySnapshot {
@@ -4902,9 +4259,7 @@ wire_struct! {
         /// Whether the report-progress tool is available.
         "reportProgress" if is_none => pub report_progress: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Named Rust-owned settings predicate to evaluate for this session.
     #[doc = experimental_type_docs!()]
     pub struct SessionSettingsEvaluatePredicateRequest {
@@ -4913,18 +4268,14 @@ wire_struct! {
         /// Tool name for tool-scoped predicates such as trivial-change handling.
         "toolName" if is_none => pub tool_name: Option<String>,
     }
-}
 
-wire_struct! {
     /// Result of evaluating a Rust-owned settings predicate.
     #[doc = experimental_type_docs!()]
     pub struct SessionSettingsEvaluatePredicateResult {
         /// Whether the named settings predicate evaluated to enabled.
         "enabled" => pub enabled: bool,
     }
-}
 
-wire_struct! {
     /// Redacted job settings for a session. The job nonce is excluded.
     #[doc = experimental_type_docs!()]
     pub struct SessionSettingsJobSnapshot {
@@ -4935,9 +4286,7 @@ wire_struct! {
         /// Whether this is the workflow's trigger job.
         "isTriggerJob" if is_none => pub is_trigger_job: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Redacted model routing settings for a session.
     #[doc = experimental_type_docs!()]
     pub struct SessionSettingsModelSnapshot {
@@ -4950,9 +4299,7 @@ wire_struct! {
         /// Selected model identifier.
         "model" if is_none => pub model: Option<String>,
     }
-}
 
-wire_struct! {
     /// Online-evaluation settings safe to expose across the SDK boundary.
     #[doc = experimental_type_docs!()]
     pub struct SessionSettingsOnlineEvaluationSnapshot {
@@ -4961,9 +4308,7 @@ wire_struct! {
         /// Whether online-evaluation output-file generation is enabled.
         "enableOnlineEvaluationOutputFile" if is_none => pub enable_online_evaluation_output_file: Option<bool>,
     }
-}
 
-wire_struct! {
     #[doc = experimental_type_docs!()]
     pub struct SessionSettingsPatch {
         /// Explicit feature preferences. A null value removes that preference.
@@ -4973,9 +4318,7 @@ wire_struct! {
         /// Optional generation guard for a live configuration view.
         "serviceId" if is_none => pub service_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Redacted repository and GitHub host settings for a session.
     #[doc = experimental_type_docs!()]
     pub struct SessionSettingsRepoSnapshot {
@@ -5069,9 +4412,7 @@ wire_struct! {
         /// Agent runtime version selector copied from the session settings, such as `latest` or a runtime release identifier.
         "version" if is_none => pub version: Option<String>,
     }
-}
 
-wire_struct! {
     /// Friendly name to find in the configured or explicitly selected session profile.
     #[doc = experimental_type_docs!()]
     pub struct SessionsFindByNameRequest {
@@ -5080,18 +4421,14 @@ wire_struct! {
         /// Exact persisted name to match after ECMAScript whitespace trimming of the query, Unicode case folding, and canonical composition. Stored names are not trimmed. A blank query returns no matches without scanning.
         "name" => pub name: String,
     }
-}
 
-wire_struct! {
     /// All local persisted name candidates, including candidates without resumable history.
     #[doc = experimental_type_docs!()]
     pub struct SessionsFindByNameResult {
         /// Every match in directory enumeration order, without sorting, deduplication, or a limit. Order is not stable across calls.
         "matches" => pub matches: Vec<SessionNameMatch>,
     }
-}
 
-wire_struct! {
     /// UUID prefix to resolve to a unique session ID.
     #[doc = experimental_type_docs!()]
     pub struct SessionsFindByPrefixRequest {
@@ -5100,36 +4437,28 @@ wire_struct! {
         /// UUID prefix (>=7 hex chars, <36 chars). Returns the unique session ID, or undefined when there is no match or the prefix matches multiple sessions.
         "prefix" => pub prefix: String,
     }
-}
 
-wire_struct! {
     /// Session ID matching the prefix, omitted when no unique match exists.
     #[doc = experimental_type_docs!()]
     pub struct SessionsFindByPrefixResult {
         /// Omitted when no unique session matches the prefix (no match or ambiguous)
         "sessionId" if is_none => pub session_id: Option<SessionId>,
     }
-}
 
-wire_struct! {
     /// GitHub task ID to look up.
     #[doc = experimental_type_docs!()]
     pub struct SessionsFindByTaskIDRequest {
         /// GitHub task ID to look up
         "taskId" => pub task_id: String,
     }
-}
 
-wire_struct! {
     /// ID of the local session bound to the given GitHub task, or omitted when none.
     #[doc = experimental_type_docs!()]
     pub struct SessionsFindByTaskIDResult {
         /// Omitted when no local session is bound to that GitHub task
         "sessionId" if is_none => pub session_id: Option<SessionId>,
     }
-}
 
-wire_struct! {
     /// Source session identifier to fork from, optional event-ID boundary, and optional friendly name for the new session.
     #[doc = experimental_type_docs!()]
     pub struct SessionsForkRequest {
@@ -5140,9 +4469,7 @@ wire_struct! {
         /// Optional event ID boundary. When provided, the fork includes only events before this ID (exclusive). When omitted, all events are included.
         "toEventId" if is_none => pub to_event_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Identifier and optional friendly name assigned to the newly forked session.
     #[doc = experimental_type_docs!()]
     pub struct SessionsForkResult {
@@ -5151,27 +4478,21 @@ wire_struct! {
         /// The new forked session's ID
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Session ID whose board entry count should be returned.
     #[doc = experimental_type_docs!()]
     pub struct SessionsGetBoardEntryCountRequest {
         /// Session ID whose board entry count should be returned.
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Dynamic-context board entry count, when available.
     #[doc = experimental_type_docs!()]
     pub struct SessionsGetBoardEntryCountResult {
         /// Board entry count, when available.
         "count" if is_none => pub count: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Bounded batch request for client-owned metadata from persisted local sessions.
     #[doc = experimental_type_docs!()]
     pub struct SessionsGetClientMetadataRequest {
@@ -5180,45 +4501,35 @@ wire_struct! {
         /// Session IDs to inspect. Results preserve this order.
         "sessionIds" => pub session_ids: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Session ID whose event-log file path to compute.
     #[doc = experimental_type_docs!()]
     pub struct SessionsGetEventFilePathRequest {
         /// Session ID whose event-log file path to compute
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Absolute path to the session's events.jsonl file on disk.
     #[doc = experimental_type_docs!()]
     pub struct SessionsGetEventFilePathResult {
         /// Absolute path to the session's events.jsonl file
         "filePath" => pub file_path: String,
     }
-}
 
-wire_struct! {
     /// Optional working-directory context used to score session relevance.
     #[doc = experimental_type_docs!()]
     pub struct SessionsGetLastForContextRequest {
         /// Optional working-directory context used to score session relevance. When omitted the most-recently-modified session wins.
         "context" if is_none => pub context: Option<SessionContext>,
     }
-}
 
-wire_struct! {
     /// Most-relevant session ID for the supplied context, or omitted when no sessions exist.
     #[doc = experimental_type_docs!()]
     pub struct SessionsGetLastForContextResult {
         /// Most-relevant session ID for the supplied context, or omitted when no sessions exist
         "sessionId" if is_none => pub session_id: Option<SessionId>,
     }
-}
 
-wire_struct! {
     /// Session ID whose persisted metadata should be read.
     #[doc = experimental_type_docs!()]
     pub struct SessionsGetMetadataRequest {
@@ -5227,54 +4538,42 @@ wire_struct! {
         /// Session ID to inspect
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Persisted local session metadata when the session exists.
     #[doc = experimental_type_docs!()]
     pub struct SessionsGetMetadataResult {
         /// Local session metadata, omitted when the session does not exist.
         "session" if is_none => pub session: Option<LocalSessionMetadataValue>,
     }
-}
 
-wire_struct! {
     /// Session ID to look up the persisted remote-steerable flag for.
     #[doc = experimental_type_docs!()]
     pub struct SessionsGetPersistedRemoteSteerableRequest {
         /// Session ID to look up the persisted remote-steerable flag for
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// The session's persisted remote-steerable flag, or omitted when no value has been persisted.
     #[doc = experimental_type_docs!()]
     pub struct SessionsGetPersistedRemoteSteerableResult {
         /// The session's persisted remote-steerable flag if recorded; omitted when no value has been persisted
         "remoteSteerable" if is_none => pub remote_steerable: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Local session whose persisted event-log presence to check without opening or scanning it.
     #[doc = experimental_type_docs!()]
     pub struct SessionsHasEventsRequest {
         /// Identifier of the local session to check.
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Whether the local session has a persisted event-log path, including an empty log.
     #[doc = experimental_type_docs!()]
     pub struct SessionsHasEventsResult {
         /// True when the session's event-log path exists.
         "exists" => pub exists: bool,
     }
-}
 
-wire_struct! {
     /// Semantic conversation input for local import or validation.
     #[doc = experimental_type_docs!()]
     pub struct SessionsImportSemanticRequest {
@@ -5390,18 +4689,14 @@ wire_struct! {
         /// Runtime session identifier after persistence, or incomplete rollback.
         "sessionId" if is_none => pub session_id: Option<SessionId>,
     }
-}
 
-wire_struct! {
     /// Map of sessionId -> on-disk size in bytes for each session's workspace directory.
     #[doc = experimental_type_docs!()]
     pub struct SessionSizes {
         /// Map of sessionId -> on-disk size in bytes for the session's workspace directory
         "sizes" => pub sizes: HashMap<String, i64>,
     }
-}
 
-wire_struct! {
     /// A complete skill row for session-owned inspection and catalog publication.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionSkillInventoryEntry {
@@ -5450,9 +4745,7 @@ wire_struct! {
         /// Whether the user can invoke this skill.
         "userInvocable" => pub user_invocable: bool,
     }
-}
 
-wire_struct! {
     /// Install a skill with the selected session's profile and working directory.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionSkillResourceInstallRequest {
@@ -5461,18 +4754,14 @@ wire_struct! {
         /// Local definition, directory, or HTTPS source.
         "source" => pub source: String,
     }
-}
 
-wire_struct! {
     /// Remove a skill with the selected session's full inventory and profile.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionSkillResourceRemoveRequest {
         /// Skill name or registered directory.
         "target" => pub target: String,
     }
-}
 
-wire_struct! {
     /// Full inventory under the selected session's discovery and activation policy.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionSkillsInspectInventoryResult {
@@ -5486,9 +4775,7 @@ wire_struct! {
         /// Nonfatal loader warnings.
         "warnings" => pub warnings: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Already published skill records without discovery or catalog refresh.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionSkillsLoadedSnapshotResult {
@@ -5496,9 +4783,7 @@ wire_struct! {
         #[doc(hidden)]
         "skills" => pub(crate) skills: Vec<SessionLoadedSkillSnapshotEntry>,
     }
-}
 
-wire_struct! {
     /// Cheap activity flags from one canonical local session.
     #[doc = experimental_type_docs!()]
     pub struct SessionsListActiveActivity {
@@ -5509,18 +4794,14 @@ wire_struct! {
         /// Whether this session's agent turn is active, excluding its queue processor.
         "turnControllerActive" => pub turn_controller_active: bool,
     }
-}
 
-wire_struct! {
     /// Optional private projections of canonical live membership.
     #[doc = experimental_type_docs!()]
     pub struct SessionsListActiveRequest {
         /// Include cheap activity flags. Only the original runtime controller may request them.
         "includeActivity" if is_none => pub include_activity: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Canonical live membership owned by this runtime engine.
     #[doc = experimental_type_docs!()]
     pub struct SessionsListActiveResult {
@@ -5529,9 +4810,7 @@ wire_struct! {
         /// Native identities of the engine's live sessions, including protocol-created sessions.
         "sessionIds" => pub session_ids: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Lists persisted local sessions with optional filter and result limit pushdown.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionsListLocalRequest {
@@ -5544,27 +4823,21 @@ wire_struct! {
         /// Repository filter (`owner/repo`), matched ASCII case-insensitively.
         "repository" if is_none => pub repository: Option<String>,
     }
-}
 
-wire_struct! {
     /// Limit for non-empty local session IDs.
     #[doc = experimental_type_docs!()]
     pub struct SessionsListNonEmptySessionIdsRequest {
         /// Maximum number of session IDs to return.
         "limit" if is_none => pub limit: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Recent local session IDs that contain user-visible history.
     #[doc = experimental_type_docs!()]
     pub struct SessionsListNonEmptySessionIdsResult {
         /// Session IDs ordered newest-first.
         "sessionIds" => pub session_ids: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Requests the next step of a Mission Control task listing that follows `Link: rel="next"` pagination.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionsListRemotePageRequest {
@@ -5577,9 +4850,7 @@ wire_struct! {
         /// Signed-in account to list tasks for, as an account selection identifier. When set, the step fails rather than falling back to another account if this one is no longer signed in. Defaults to the runtime's current account.
         "selectionId" if is_none => pub selection_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// One step of a Mission Control task listing: up to one active page and one archived page.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionsListRemotePageResult {
@@ -5596,9 +4867,7 @@ wire_struct! {
         #[doc(hidden)]
         "sessions" => pub(crate) sessions: Vec<RemoteSessionPageEntry>,
     }
-}
 
-wire_struct! {
     /// Optional source filter, metadata-load limit, and context filter applied to the returned sessions.
     #[doc = experimental_type_docs!()]
     pub struct SessionsListRequest {
@@ -5613,18 +4882,14 @@ wire_struct! {
         /// Only meaningful when `source` includes remote. When true, propagates errors from the remote service instead of silently returning an empty remote list. Defaults to false.
         "throwOnError" if is_none => pub throw_on_error: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Active session ID whose deferred repo-level hooks should be loaded.
     #[doc = experimental_type_docs!()]
     pub struct SessionsLoadDeferredRepoHooksRequest {
         /// Active session ID whose deferred repo-level hooks should be loaded
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Where the session's state lives, as a root directory and the session ID under it.
     #[doc = experimental_type_docs!()]
     pub struct SessionsLoadWorkspaceRequest {
@@ -5633,18 +4898,14 @@ wire_struct! {
         /// Root directory every session's state directory sits under
         "sessionsHome" => pub sessions_home: String,
     }
-}
 
-wire_struct! {
     /// The workspace record on disk, omitted when the session has none.
     #[doc = experimental_type_docs!()]
     pub struct SessionsLoadWorkspaceResult {
         /// The workspace record, as JSON. Omitted when the record does not exist.
         "workspaceJson" if is_none => pub workspace_json: Option<String>,
     }
-}
 
-wire_struct! {
     /// Age threshold and optional flags controlling which old sessions are pruned (or simulated when dryRun is true).
     #[doc = experimental_type_docs!()]
     pub struct SessionsPruneOldRequest {
@@ -5657,9 +4918,7 @@ wire_struct! {
         /// Delete sessions whose modifiedTime is at least this many days old
         "olderThanDays" => pub older_than_days: i64,
     }
-}
 
-wire_struct! {
     /// Session and content-addressed id of a binary asset to read from its persisted history.
     #[doc = experimental_type_docs!()]
     pub struct SessionsReadBinaryAssetRequest {
@@ -5668,18 +4927,14 @@ wire_struct! {
         /// Session ID whose history holds the asset.
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// The requested binary asset, when the session's history holds a usable copy of it.
     #[doc = experimental_type_docs!()]
     pub struct SessionsReadBinaryAssetResult {
         /// The asset, omitted when the session's history, including archived predecessor journals that still exist, holds no usable record with this id.
         "asset" if is_none => pub asset: Option<SessionsBinaryAsset>,
     }
-}
 
-wire_struct! {
     /// Pagination options for reading an inactive or active local session's persisted event journal.
     #[doc = experimental_type_docs!()]
     pub struct SessionsReadPersistedEventsRequest {
@@ -5832,18 +5087,14 @@ wire_struct! {
         /// Session ID to reserve
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Outcome of reserving a caller-supplied session ID.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionsReserveNewResult {
         /// True when this process now holds the in-use lock for the unused session ID. False when the ID already has persisted history or a live owner.
         "reserved" => pub reserved: bool,
     }
-}
 
-wire_struct! {
     /// Session ID whose pending events should be flushed to disk.
     #[doc = experimental_type_docs!()]
     pub struct SessionsSaveRequest {
@@ -5909,9 +5160,7 @@ wire_struct! {
         /// Target steering state. Today only `true` is actionable on the underlying exporter; `false` is reserved for future use.
         "enabled" => pub enabled: bool,
     }
-}
 
-wire_struct! {
     /// Parameters for attaching the remote-control singleton to a session.
     #[doc = experimental_type_docs!()]
     pub struct SessionsStartRemoteControlRequest {
@@ -5920,9 +5169,7 @@ wire_struct! {
         /// Local session id to attach remote control to.
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Parameters for stopping the remote-control singleton.
     #[doc = experimental_type_docs!()]
     pub struct SessionsStopRemoteControlRequest {
@@ -5931,9 +5178,7 @@ wire_struct! {
         /// When true, the singleton is unconditionally torn down regardless of `expectedSessionId`. Use during shutdown or explicit `/remote off`.
         "force" if is_none => pub force: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Parameters for atomically rebinding the remote-control singleton.
     #[doc = experimental_type_docs!()]
     pub struct SessionsTransferRemoteControlRequest {
@@ -5942,9 +5187,7 @@ wire_struct! {
         /// Local session id to point remote control at.
         "toSessionId" => pub to_session_id: String,
     }
-}
 
-wire_struct! {
     /// Where the session's state lives, plus workspace-schema fields to merge into its workspace record. Stored keys outside the schema are not preserved, and a stored `fork_count` is never replaced.
     #[doc = experimental_type_docs!()]
     pub struct SessionsUpdateWorkspaceFieldsRequest {
@@ -5970,36 +5213,28 @@ wire_struct! {
         /// When true, pending permission requests stay pending instead of being recorded as cancelled, so a later resume can surface them again. Defaults to false.
         "preservePendingPermissions" if is_none => pub preserve_pending_permissions: Option<bool>,
     }
-}
 
-wire_struct! {
     /// A friendly name to validate before a session mutation.
     #[doc = experimental_type_docs!()]
     pub struct SessionsValidateNameRequest {
         /// Original name, without whitespace normalization.
         "name" => pub name: String,
     }
-}
 
-wire_struct! {
     /// The shared session-name policy decision.
     #[doc = experimental_type_docs!()]
     pub struct SessionsValidateNameResult {
         /// Validation error; absent when the name is valid.
         "error" if is_none => pub error: Option<String>,
     }
-}
 
-wire_struct! {
     /// Telemetry engagement ID for the session, when available.
     #[doc = experimental_type_docs!()]
     pub struct SessionTelemetryEngagement {
         /// Current telemetry engagement ID, when available.
         "engagementId" if is_none => pub engagement_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Agent definitions, selection, and source filters.
     #[doc = experimental_type_docs!()]
     pub struct SessionUpdateAgentOptions {
@@ -6016,18 +5251,14 @@ wire_struct! {
         /// When true, the selected custom agent's prompt is not injected into the user message (skill context is still injected). Used by automation triggers where the agent prompt is already in the problem statement.
         "suppressCustomAgentPrompt" if is_none => pub suppress_custom_agent_prompt: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Event delivery and streaming.
     #[doc = experimental_type_docs!()]
     pub struct SessionUpdateEventOptions {
         /// Whether to stream model responses.
         "streaming" if is_none => pub streaming: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Execution accounting and autonomous continuation.
     #[doc = experimental_type_docs!()]
     pub struct SessionUpdateExecutionOptions {
@@ -6041,9 +5272,7 @@ wire_struct! {
         #[doc = experimental_type_docs!()]
         "nextActionPrediction" if is_none => pub next_action_prediction: Option<NextActionPredictionOptions>,
     }
-}
 
-wire_struct! {
     /// Feature experimentation and trusted assignments.
     #[doc = experimental_type_docs!()]
     pub struct SessionUpdateExperimentOptions {
@@ -6052,9 +5281,7 @@ wire_struct! {
         /// Map of feature-flag IDs to their boolean enabled state.
         "flags" if is_none => pub flags: Option<HashMap<String, bool>>,
     }
-}
 
-wire_struct! {
     /// GitHub integration and session credentials.
     #[doc = experimental_type_docs!()]
     pub struct SessionUpdateGitHubOptions {
@@ -6063,9 +5290,7 @@ wire_struct! {
         /// Override URL for the Copilot API endpoint.
         "copilotUrl" if is_none => pub copilot_url: Option<String>,
     }
-}
 
-wire_struct! {
     /// Host Git context and commit attribution.
     #[doc = experimental_type_docs!()]
     pub struct SessionUpdateGitOptions {
@@ -6074,9 +5299,7 @@ wire_struct! {
         /// Whether to enable host git operations (context resolution, child repo scanning, git info in system prompt).
         "enableHostGitOperations" if is_none => pub enable_host_git_operations: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Callback and filesystem hook sources.
     #[doc = experimental_type_docs!()]
     pub struct SessionUpdateHookOptions {
@@ -6154,9 +5377,7 @@ wire_struct! {
         /// Whether to skip loading custom instruction sources.
         "skipCustomInstructions" if is_none => pub skip_custom_instructions: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Human input and mode-switch callback capabilities.
     #[doc = experimental_type_docs!()]
     pub struct SessionUpdateInteractionOptions {
@@ -6165,9 +5386,7 @@ wire_struct! {
         /// Whether the session is running in an interactive UI.
         "runningInInteractiveMode" if is_none => pub running_in_interactive_mode: Option<bool>,
     }
-}
 
-wire_struct! {
     /// MCP servers, OAuth, and renderer capability.
     #[doc = experimental_type_docs!()]
     pub struct SessionUpdateMcpOptions {
@@ -6176,9 +5395,7 @@ wire_struct! {
         /// How env values are passed to MCP servers (`direct` inlines literal values; `indirect` resolves at launch).
         "envValueMode" if is_none => pub env_value_mode: Option<OptionsUpdateEnvValueMode>,
     }
-}
 
-wire_struct! {
     /// Permission decisions and sandboxing.
     #[doc = experimental_type_docs!()]
     pub struct SessionUpdatePermissionOptions {
@@ -6188,18 +5405,14 @@ wire_struct! {
         #[doc = experimental_type_docs!()]
         "sandboxSource" if is_none => pub sandbox_source: Option<SandboxConfigSource>,
     }
-}
 
-wire_struct! {
     /// Explicit plugin sources.
     #[doc = experimental_type_docs!()]
     pub struct SessionUpdatePluginOptions {
         /// Full set of installed plugins for the session. Replaces the existing list; the runtime invalidates the skills cache only when the list materially changes.
         "installed" if is_none => pub installed: Option<Vec<SessionInstalledPlugin>>,
     }
-}
 
-wire_struct! {
     /// Host-injected session policy.
     #[doc = experimental_type_docs!()]
     pub struct SessionUpdatePolicyOptions {
@@ -6209,9 +5422,7 @@ wire_struct! {
         /// Managed-setting paths this trusted SDK host enforces externally or does not support. Omitted values retain current exclusions; an empty list restores full enforcement. Exact dotted paths include descendants; wildcards and array indices are not supported. Applies to fetched, device, and policy-helper settings, not host-injected managedSettings or policy availability checks. Exclusions are not persisted; supply them again on resume.
         "excludedManagedSettings" if is_none => pub excluded_managed_settings: Option<Vec<String>>,
     }
-}
 
-wire_struct! {
     /// Skill loading, sources, and provider capability.
     #[doc = experimental_type_docs!()]
     pub struct SessionUpdateSkillOptions {
@@ -6226,9 +5437,7 @@ wire_struct! {
         /// Built-in skill names to include in this session. When specified, only these runtime-bundled skills are available. Skills from other sources with the same name remain available. Set to null to remove the allowlist restriction.
         "includedBuiltinSkills" if is_none => pub included_builtin_skills: Option<Vec<String>>,
     }
-}
 
-wire_struct! {
     /// Context retention and session-state storage.
     #[doc = experimental_type_docs!()]
     pub struct SessionUpdateStateOptions {
@@ -6246,9 +5455,7 @@ wire_struct! {
         /// Optional path for trajectory output.
         "trajectoryFile" if is_none => pub trajectory_file: Option<String>,
     }
-}
 
-wire_struct! {
     /// Tool declarations, exposure, and behavior.
     #[doc = experimental_type_docs!()]
     pub struct SessionUpdateToolOptions {
@@ -6276,9 +5483,7 @@ wire_struct! {
         /// PowerShell process flags applied to built-in and user-requested shell commands.
         "shellProcessFlags" if is_none => pub shell_process_flags: Option<Vec<String>>,
     }
-}
 
-wire_struct! {
     /// Patch of mutable session options to apply to the running session.
     #[doc = experimental_type_docs!()]
     pub struct SessionUpdateOptionsParams {
@@ -6333,9 +5538,7 @@ wire_struct! {
         /// Absolute working-directory path for shell tools.
         "workingDirectory" if is_none => pub working_directory: Option<String>,
     }
-}
 
-wire_struct! {
     /// Indicates whether the session options patch was applied successfully.
     #[doc = experimental_type_docs!()]
     pub struct SessionUpdateOptionsResult {
@@ -6344,36 +5547,28 @@ wire_struct! {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Releases one view retention acquired by this connection for this session generation.
     #[doc = experimental_type_docs!()]
     pub struct SessionViewReleaseRequest {
         /// The token returned by session.retainView on the original connection.
         "retentionId" => pub retention_id: i64,
     }
-}
 
-wire_struct! {
     /// Whether this request released its original view retention.
     #[doc = experimental_type_docs!()]
     pub struct SessionViewReleaseResult {
         /// False for an unknown token, another owner, or a superseded session generation.
         "released" => pub released: bool,
     }
-}
 
-wire_struct! {
     /// One connection-owned view retention for the current session generation.
     #[doc = experimental_type_docs!()]
     pub struct SessionViewRetainResult {
         /// Opaque retention token owned by this connection and session generation.
         "retentionId" => pub retention_id: i64,
     }
-}
 
-wire_struct! {
     /// Tracked background agent task metadata, including IDs, status, timing, agent type, prompt, model, result, and latest response.
     #[doc = experimental_type_docs!()]
     pub struct TaskAgentInfo {
@@ -6418,9 +5613,7 @@ wire_struct! {
         /// Task kind
         "type" => pub r#type: TaskAgentInfoType,
     }
-}
 
-wire_struct! {
     /// Timestamped display line for task progress output or recent agent activity.
     #[doc = experimental_type_docs!()]
     pub struct TaskProgressLine {
@@ -6429,9 +5622,7 @@ wire_struct! {
         /// ISO 8601 timestamp when this event occurred
         "timestamp" => pub timestamp: String,
     }
-}
 
-wire_struct! {
     /// Progress snapshot for an agent task, with recent activity lines and optional latest intent.
     #[doc = experimental_type_docs!()]
     pub struct TaskAgentProgress {
@@ -6442,9 +5633,7 @@ wire_struct! {
         /// Progress kind
         "type" => pub r#type: TaskAgentProgressType,
     }
-}
 
-wire_struct! {
     /// Request-local judge override. Credentials, endpoint, and integration remain owned by the server connection.
     #[doc = experimental_type_docs!()]
     pub struct TaskAnalyticsJudge {
@@ -6540,9 +5729,7 @@ wire_struct! {
         /// Whether the archive and execution options passed local checks.
         "valid" => pub valid: bool,
     }
-}
 
-wire_struct! {
     /// Categorical retrospective measurements of the supplied trajectory, not verification that its claims are true. Model-derived classifications can be inaccurate or manipulated by adversarial content. Treat them as untrusted measurements; independently validate results used for consequential decisions and never use them as authorization or security decisions.
     #[doc = experimental_type_docs!()]
     pub struct TaskAnalyticsClassifyTrajectoryResult {
@@ -6555,9 +5742,7 @@ wire_struct! {
         /// Local validation results. No inference runs when valid is false or validateOnly was requested.
         "validation" if is_none => pub validation: Option<TaskAnalyticsTrajectoryValidation>,
     }
-}
 
-wire_struct! {
     /// Retrospectively classify a recorded Copilot or ATIF trajectory without a conversation session. Explicitly requests model processing through the connection's GitHub CAPI credentials, independently of background telemetry consent, not through BYOK endpoints. Callers must be authorized to send the supplied content for analysis. Does not execute archived tools, append conversation history, or emit classification telemetry.
     #[doc = experimental_type_docs!()]
     pub struct TaskAnalyticsClassifyTrajectoryRequest {
@@ -6574,9 +5759,7 @@ wire_struct! {
         /// Validate input locally without authentication, model discovery, or inference. Returns validation diagnostics and no classifications. Invalid input never starts paid inference, even when this option is omitted.
         "validateOnly" if is_none => pub validate_only: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Public owner attribution for a client-owned task. Identifiers are opaque and never authorize requests.
     #[doc = experimental_type_docs!()]
     pub struct TaskClientOwner {
@@ -6726,9 +5909,7 @@ wire_struct! {
         /// Optional active status transition
         "status" if is_none => pub status: Option<TaskClientActiveStatus>,
     }
-}
 
-wire_struct! {
     /// Reports successful terminal completion.
     pub struct TaskClientUpdateCompleted {
         /// Client task update variant discriminator.
@@ -6738,9 +5919,7 @@ wire_struct! {
         /// Optional opaque successful terminal result
         "result" if is_none => pub result: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Reports terminal failure.
     pub struct TaskClientUpdateFailed {
         /// Optional owner-supplied terminal failure code
@@ -6752,9 +5931,7 @@ wire_struct! {
         /// Optional final progress message
         "message" if is_none => pub message: Option<String>,
     }
-}
 
-wire_struct! {
     /// Reports terminal cancellation after external work stopped.
     pub struct TaskClientUpdateCancelled {
         /// Client task update variant discriminator.
@@ -6764,9 +5941,7 @@ wire_struct! {
         /// Optional human-readable cancellation reason
         "reason" if is_none => pub reason: Option<String>,
     }
-}
 
-wire_struct! {
     /// Task completion notification with summary from the agent
     #[doc = experimental_type_docs!()]
     pub struct TaskCompleteData {
@@ -6785,9 +5960,7 @@ wire_struct! {
         /// Summary of the completed task, provided by the agent
         "summary" if is_none => pub summary: Option<String>,
     }
-}
 
-wire_struct! {
     #[doc = experimental_type_docs!()]
     pub struct TaskCompletionDecision {
         /// Objective eligibility token captured when the decision was evaluated.
@@ -6805,63 +5978,49 @@ wire_struct! {
         /// Information-flow metadata captured from the completion reviewer.
         "reviewerResultMeta" if is_none => pub reviewer_result_meta: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Background tasks currently tracked by the session.
     #[doc = experimental_type_docs!()]
     pub struct TaskList {
         /// Currently tracked tasks
         "tasks" => pub tasks: Vec<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Identifier of the background task to cancel.
     #[doc = experimental_type_docs!()]
     pub struct TasksCancelRequest {
         /// Task identifier
         "id" => pub id: String,
     }
-}
 
-wire_struct! {
     /// Indicates whether the background task was successfully cancelled.
     #[doc = experimental_type_docs!()]
     pub struct TasksCancelResult {
         /// Whether the task was successfully cancelled
         "cancelled" => pub cancelled: bool,
     }
-}
 
-wire_struct! {
     /// The first sync-waiting task that can currently be promoted to background mode.
     #[doc = experimental_type_docs!()]
     pub struct TasksGetCurrentPromotableResult {
         /// The first sync-waiting task (agent first, then shell) that can currently be promoted to background mode. Omitted if no such task exists. The returned task is guaranteed to have executionMode='sync' and canPromoteToBackground=true at the time of the call.
         "task" if is_none => pub task: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Identifier of the background task to fetch progress for.
     #[doc = experimental_type_docs!()]
     pub struct TasksGetProgressRequest {
         /// Task identifier (agent ID or shell ID)
         "id" => pub id: String,
     }
-}
 
-wire_struct! {
     /// Progress information for the task, or null when no task with that ID is tracked.
     #[doc = experimental_type_docs!()]
     pub struct TasksGetProgressResult {
         /// Progress information for the task, discriminated by type. Returns null when no task with this ID is currently tracked.
         "progress" => pub progress: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Tracked shell task metadata, including ID, command, status, timing, attachment/execution mode, log path, and PID.
     #[doc = experimental_type_docs!()]
     pub struct TaskShellInfo {
@@ -6890,9 +6049,7 @@ wire_struct! {
         /// Task kind
         "type" => pub r#type: TaskShellInfoType,
     }
-}
 
-wire_struct! {
     /// How a shell task ended, reported with the read that reaches the end of its output.
     #[doc = experimental_type_docs!()]
     pub struct TaskShellOutputExit {
@@ -6901,9 +6058,7 @@ wire_struct! {
         /// Final lifecycle status of the shell task: completed, failed, or cancelled
         "status" => pub status: TaskStatus,
     }
-}
 
-wire_struct! {
     /// Progress snapshot for a shell task, with recent stdout/stderr output and optional process ID.
     #[doc = experimental_type_docs!()]
     pub struct TaskShellProgress {
@@ -6914,36 +6069,28 @@ wire_struct! {
         /// Progress kind
         "type" => pub r#type: TaskShellProgressType,
     }
-}
 
-wire_struct! {
     /// The promoted task as it now exists in background mode, omitted if no promotable task was waiting.
     #[doc = experimental_type_docs!()]
     pub struct TasksPromoteCurrentToBackgroundResult {
         /// The promoted task as it now exists in background mode, omitted if no promotable task was waiting. Atomic operation: avoids the race window of getCurrentPromotable + promoteToBackground.
         "task" if is_none => pub task: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Identifier of the task to promote to background mode.
     #[doc = experimental_type_docs!()]
     pub struct TasksPromoteToBackgroundRequest {
         /// Task identifier
         "id" => pub id: String,
     }
-}
 
-wire_struct! {
     /// Indicates whether the task was successfully promoted to background mode.
     #[doc = experimental_type_docs!()]
     pub struct TasksPromoteToBackgroundResult {
         /// Whether the task was successfully promoted to background mode
         "promoted" => pub promoted: bool,
     }
-}
 
-wire_struct! {
     /// Detached shell task to read output from, with an optional cursor and long-poll wait. waitMs defaults to zero (maximum 30000).
     #[doc = experimental_type_docs!()]
     pub struct TasksReadOutputRequest {
@@ -6954,9 +6101,7 @@ wire_struct! {
         /// Milliseconds to wait for new output, or for the shell to finish, when the cursor is already at the end of the available output. 0 (default) returns immediately. Capped at 30000ms.
         "waitMs" if is_none => pub wait_ms: Option<i32>,
     }
-}
 
-wire_struct! {
     /// Output a detached shell task wrote after the request cursor, with the cursor for the next read.
     #[doc = experimental_type_docs!()]
     pub struct TasksReadOutputResult {
@@ -7021,27 +6166,21 @@ wire_struct! {
         /// Authoritative registered or reclaimed task
         "task" => pub task: TaskClientInfo,
     }
-}
 
-wire_struct! {
     /// Identifier of the completed or cancelled task to remove from tracking.
     #[doc = experimental_type_docs!()]
     pub struct TasksRemoveRequest {
         /// Task identifier
         "id" => pub id: String,
     }
-}
 
-wire_struct! {
     /// Indicates whether the task was removed. False when the task does not exist or is still running/idle.
     #[doc = experimental_type_docs!()]
     pub struct TasksRemoveResult {
         /// Whether the task was removed. Returns false if the task does not exist or is still running/idle (cancel it first).
         "removed" => pub removed: bool,
     }
-}
 
-wire_struct! {
     /// Identifier of the target agent task, message content, and optional sender agent ID.
     #[doc = experimental_type_docs!()]
     pub struct TasksSendMessageRequest {
@@ -7052,9 +6191,7 @@ wire_struct! {
         /// Message content to send to the agent
         "message" => pub message: String,
     }
-}
 
-wire_struct! {
     /// Indicates whether the message was delivered, with an error message when delivery failed.
     #[doc = experimental_type_docs!()]
     pub struct TasksSendMessageResult {
@@ -7063,9 +6200,7 @@ wire_struct! {
         /// Whether the message was successfully delivered or steered
         "sent" => pub sent: bool,
     }
-}
 
-wire_struct! {
     /// Agent type, prompt, name, and optional description and model override for the new task.
     #[doc = experimental_type_docs!()]
     pub struct TasksStartAgentRequest {
@@ -7080,9 +6215,7 @@ wire_struct! {
         /// Task prompt for the agent
         "prompt" => pub prompt: String,
     }
-}
 
-wire_struct! {
     /// Identifier assigned to the newly started background agent task.
     #[doc = experimental_type_docs!()]
     pub struct TasksStartAgentResult {
@@ -7141,18 +6274,14 @@ wire_struct! {
         #[doc = experimental_type_docs!()]
         "safeForTelemetry" if is_none => pub safe_for_telemetry: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Built-in tools available for the requested model, with their parameters and instructions.
     #[doc = experimental_type_docs!()]
     pub struct ToolList {
         /// List of available built-in tools with metadata
         "tools" => pub tools: Vec<Tool>,
     }
-}
 
-wire_struct! {
     /// A message injected by a tool result.
     #[doc = experimental_type_docs!()]
     pub struct ToolResultNewMessage {
@@ -7235,9 +6364,7 @@ wire_struct! {
         /// Optional identifier used to correlate this invocation with its tool call.
         "toolCallId" if is_none => pub tool_call_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Shell-specific names and description lines used to materialize built-in shell tool descriptors.
     #[doc = experimental_type_docs!()]
     pub struct ToolsShellDescriptorConfig {
@@ -7256,9 +6383,7 @@ wire_struct! {
         /// Tool name used to stop shell commands.
         "stopShellToolName" => pub stop_shell_tool_name: String,
     }
-}
 
-wire_struct! {
     /// Options controlling how Rust-owned built-in tool descriptors are materialized.
     #[doc = experimental_type_docs!()]
     pub struct ToolsGetBuiltinDescriptorsRequest {
@@ -7277,27 +6402,21 @@ wire_struct! {
         /// Whether semantic skill lookup is available.
         "skillEmbeddingEnabled" if is_none => pub skill_embedding_enabled: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Rust-owned built-in tool descriptors for the session.
     #[doc = experimental_type_docs!()]
     pub struct ToolsGetBuiltinDescriptorsResult {
         /// Built-in tool descriptors materialized for the session.
         "tools" => pub tools: Vec<BuiltinToolDescriptor>,
     }
-}
 
-wire_struct! {
     /// Current lightweight tool metadata snapshot for the session.
     #[doc = experimental_type_docs!()]
     pub struct ToolsGetCurrentMetadataResult {
         /// Current tool metadata, or null when tools have not been initialized yet
         "tools" => pub tools: Option<Vec<CurrentToolMetadata>>,
     }
-}
 
-wire_struct! {
     /// Current configured subagent settings for the session, before resolving defaults or inheritance.
     #[doc = experimental_type_docs!()]
     pub struct ToolsGetSubagentSettingsResult {
@@ -7325,9 +6444,7 @@ wire_struct! {
         /// Optional model ID — when provided, the returned tool list reflects model-specific overrides
         "model" if is_none => pub model: Option<String>,
     }
-}
 
-wire_struct! {
     /// Pending external tool call request ID and a progress message for its running tool call.
     #[doc = experimental_type_docs!()]
     pub struct ToolsReportProgressRequest {
@@ -7336,9 +6453,7 @@ wire_struct! {
         /// Request ID of the pending tool call
         "requestId" => pub request_id: RequestId,
     }
-}
 
-wire_struct! {
     /// Complete externally implemented tool list for the calling connection. An empty list removes every tool previously supplied by that connection.
     #[doc = experimental_type_docs!()]
     pub struct ToolsSetRequest {
@@ -7391,9 +6506,7 @@ wire_struct! {
         /// Created native session identifier.
         "sessionId" if is_none => pub session_id: Option<SessionId>,
     }
-}
 
-wire_struct! {
     /// Result of opening a session.
     #[doc = experimental_type_docs!()]
     pub struct SessionsOpenResult {
@@ -7416,9 +6529,7 @@ wire_struct! {
         /// Outcome of the open request.
         "status" => pub status: SessionsOpenStatus,
     }
-}
 
-wire_struct! {
     /// Remote session connection result.
     #[doc = experimental_type_docs!()]
     pub struct SessionsConnectResult {
@@ -7427,27 +6538,21 @@ wire_struct! {
         /// SDK session ID for the connected remote session.
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Sessions matching the filter, ordered most-recently-modified first.
     #[doc = experimental_type_docs!()]
     pub struct SessionsListResult {
         /// Sessions ordered most-recently-modified first. Discriminated by `isRemote`.
         "sessions" => pub sessions: Vec<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Sessions matching the filter, ordered most-recently-modified first.
     #[doc = experimental_type_docs!()]
     pub struct SessionsListLocalResult {
         /// Sessions ordered most-recently-modified first. Discriminated by `isRemote`.
         "sessions" => pub sessions: Vec<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Batch of session events returned by a read, with cursor and continuation metadata.
     #[doc = experimental_type_docs!()]
     pub struct SessionsReadPersistedEventsResult {
@@ -7460,45 +6565,35 @@ wire_struct! {
         /// True when more events are available in the read's direction. For a backward read, true means older persisted events remain before the returned window. A persisted-event page may contain fewer than `max` events because of its byte budget while still reporting hasMore true; continue according to this flag rather than the event count.
         "hasMore" => pub has_more: bool,
     }
-}
 
-wire_struct! {
     /// ID of the local session bound to the given GitHub task, or omitted when none.
     #[doc = experimental_type_docs!()]
     pub struct SessionsFindByTaskIdResult {
         /// Omitted when no local session is bound to that GitHub task
         "sessionId" if is_none => pub session_id: Option<SessionId>,
     }
-}
 
-wire_struct! {
     /// Session ID matching the prefix, omitted when no unique match exists.
     #[doc = experimental_type_docs!()]
     pub struct SessionsResolvePersistedPrefixResult {
         /// Omitted when no unique session matches the prefix (no match or ambiguous)
         "sessionId" if is_none => pub session_id: Option<SessionId>,
     }
-}
 
-wire_struct! {
     /// Map of sessionId -> on-disk size in bytes for each session's workspace directory.
     #[doc = experimental_type_docs!()]
     pub struct SessionsGetSizesResult {
         /// Map of sessionId -> on-disk size in bytes for the session's workspace directory
         "sizes" => pub sizes: HashMap<String, i64>,
     }
-}
 
-wire_struct! {
     /// Map of sessionId -> bytes freed by removing the session's workspace directory.
     #[doc = experimental_type_docs!()]
     pub struct SessionsBulkDeleteResult {
         /// Map of sessionId -> bytes freed by removing the session's workspace directory. Sessions whose deletion failed are omitted from this map (failures are logged on the server but not surfaced per-id; check the map for absent IDs to detect them).
         "freedBytes" => pub freed_bytes: HashMap<String, i64>,
     }
-}
 
-wire_struct! {
     /// Outcome of the prune operation: deleted IDs, dry-run candidates, skipped IDs, total bytes freed, and the dry-run flag.
     #[doc = experimental_type_docs!()]
     pub struct SessionsPruneOldResult {
@@ -7513,18 +6608,14 @@ wire_struct! {
         /// Session IDs that were skipped (e.g., named sessions)
         "skipped" => pub skipped: Vec<String>,
     }
-}
 
-wire_struct! {
     /// The enriched metadata records, with summary and context fields backfilled where available. Sessions confirmed empty and unnamed are omitted.
     #[doc = experimental_type_docs!()]
     pub struct SessionsEnrichMetadataResult {
         /// Enriched records, with summary and context backfilled. Sessions confirmed empty and unnamed may be omitted.
         "sessions" => pub sessions: Vec<LocalSessionMetadataValue>,
     }
-}
 
-wire_struct! {
     /// Queued repo-level startup prompts and the total hook command count after loading.
     #[doc = experimental_type_docs!()]
     pub struct SessionsLoadDeferredRepoHooksResult {
@@ -7535,18 +6626,14 @@ wire_struct! {
         /// Repo-level startup prompts queued from repo hook configs. Empty on resume, when no repo configs were pending, or when disableAllHooks is set.
         "startupPrompts" => pub startup_prompts: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Wrapper for the singleton's current status.
     #[doc = experimental_type_docs!()]
     pub struct SessionsStartRemoteControlResult {
         /// State of the runtime-managed remote-control singleton.
         "status" => pub status: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Outcome of a transferRemoteControl call.
     #[doc = experimental_type_docs!()]
     pub struct SessionsTransferRemoteControlResult {
@@ -7555,18 +6642,14 @@ wire_struct! {
         /// Whether the rebinding actually happened.
         "transferred" => pub transferred: bool,
     }
-}
 
-wire_struct! {
     /// Wrapper for the singleton's current status.
     #[doc = experimental_type_docs!()]
     pub struct SessionsSetRemoteControlSteeringResult {
         /// State of the runtime-managed remote-control singleton.
         "status" => pub status: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Outcome of a stopRemoteControl call.
     #[doc = experimental_type_docs!()]
     pub struct SessionsStopRemoteControlResult {
@@ -7575,45 +6658,35 @@ wire_struct! {
         /// Whether the singleton was actually torn down by this call.
         "stopped" => pub stopped: bool,
     }
-}
 
-wire_struct! {
     /// Wrapper for the singleton's current status.
     #[doc = experimental_type_docs!()]
     pub struct SessionsGetRemoteControlStatusResult {
         /// State of the runtime-managed remote-control singleton.
         "status" => pub status: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Stored before-generation capture, or null when no capture exists.
     #[doc = experimental_type_docs!()]
     pub struct SessionsForgeProposalsWorkspaceBeforeResult {
         /// Original path-to-content mapping; an empty map remains distinct from no capture.
         "contents" => pub contents: Option<HashMap<String, String>>,
     }
-}
 
-wire_struct! {
     /// Existing ready proposal or completed generation; null for an ineligible automatic generation.
     #[doc = experimental_type_docs!()]
     pub struct SessionsForgeProposalsReconcileResult {
         /// Canonical proposal selected or completed by reconciliation.
         "proposal" => pub proposal: Option<ForgeProposalRecord>,
     }
-}
 
-wire_struct! {
     /// Number of generations that the canonical store marked failed.
     #[doc = experimental_type_docs!()]
     pub struct SessionsForgeProposalsFailStaleResult {
         /// Number of changed proposal rows.
         "count" => pub count: i64,
     }
-}
 
-wire_struct! {
     /// Exact binary before-generation capture of one proposal.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionsForgeProposalsBinaryBeforeResult {
@@ -7621,81 +6694,63 @@ wire_struct! {
         /// marks an exact capture.
         "contents" if is_none => pub contents: Option<HashMap<String, String>>,
     }
-}
 
-wire_struct! {
     /// Canonical Forge proposals in one scope.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionsForgeProposalsListResult {
         /// Matching proposals, most recently updated first.
         "proposals" => pub proposals: Vec<ForgeProposalRecord>,
     }
-}
 
-wire_struct! {
     /// Generating proposal created by the runtime.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionsForgeProposalsBeginResult {
         /// New proposal in the generating state, with its runtime-assigned identifier.
         "proposal" => pub proposal: ForgeProposalRecord,
     }
-}
 
-wire_struct! {
     /// Whether the canonical store changed the proposal.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionsForgeProposalsTransitionResult {
         /// False when the proposal does not exist or its status was not expected.
         "transitioned" => pub transitioned: bool,
     }
-}
 
-wire_struct! {
     /// Which stored location permissions were dropped because their directory is gone.
     #[doc = experimental_type_docs!()]
     pub(crate) struct PermissionsLocationsCleanupOrphanedResult {
         /// Location keys whose grants were removed. Empty when every stored location still exists.
         "removedLocationKeys" => pub removed_location_keys: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Folder trust check result.
     #[doc = experimental_type_docs!()]
     pub struct PermissionsFolderTrustCheckTrustResult {
         /// Whether the folder is trusted
         "trusted" => pub trusted: bool,
     }
-}
 
-wire_struct! {
     /// Built-in tools available for the requested model, with their parameters and instructions.
     #[doc = experimental_type_docs!()]
     pub struct ToolsListResult {
         /// List of available built-in tools with metadata
         "tools" => pub tools: Vec<Tool>,
     }
-}
 
-wire_struct! {
     /// The runtime-owned prompt for a context-board consolidation agent.
     #[doc = experimental_type_docs!()]
     pub struct ContextBoardGetConsolidationPromptResult {
         /// Instructions for the rem-agent to consolidate the session context board.
         "prompt" => pub prompt: String,
     }
-}
 
-wire_struct! {
     /// Flushes durable session state through its original runtime and client owners.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionPersistenceFlushParams {
         /// Persist an otherwise empty session when true. Defaults to false.
         "force" if is_none => pub force: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Distinguishes an absent extension service from an installed service with an empty inventory.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionExtensionsConfigureHostResult {
@@ -7704,27 +6759,21 @@ wire_struct! {
         /// Current discovered extensions and their status.
         "inventory" => pub inventory: ExtensionList,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionExtensionsInspectServiceParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionExtensionsGetHostStateParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Canonical extension policy and readiness for an existing local session.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionExtensionsGetHostStateResult {
@@ -7737,27 +6786,21 @@ wire_struct! {
         /// An SDK create or resume explicitly disabled extensions for this session.
         "userOptedOut" => pub user_opted_out: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionExtensionsShutdownParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionExtensionsGetPolicyParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Runtime support and session-context standalone executable extension policy.
     #[doc = experimental_type_docs!()]
     pub struct SessionExtensionsGetPolicyResult {
@@ -7770,18 +6813,14 @@ wire_struct! {
         /// Whether standalone extensions are allowed, prohibited by plugin-only policy, or pending unresolved managed policy.
         "standalone" => pub standalone: StandaloneExtensionAdmission,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionExtensionsListParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Extensions discovered for the session, with their current status.
     #[doc = experimental_type_docs!()]
     pub struct SessionExtensionsListResult {
@@ -7792,9 +6831,7 @@ wire_struct! {
         /// Discovered extensions and their current status
         "extensions" => pub extensions: Vec<Extension>,
     }
-}
 
-wire_struct! {
     /// Extensions discovered for the session, with their current status.
     #[doc = experimental_type_docs!()]
     pub struct SessionExtensionsSetDisabledResult {
@@ -7805,27 +6842,21 @@ wire_struct! {
         /// Discovered extensions and their current status
         "extensions" => pub extensions: Vec<Extension>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionExtensionsReloadParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionExtensionsReconcileParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Extensions discovered for the session, with their current status.
     #[doc = experimental_type_docs!()]
     pub struct SessionExtensionsReconcileResult {
@@ -7836,9 +6867,7 @@ wire_struct! {
         /// Discovered extensions and their current status
         "extensions" => pub extensions: Vec<Extension>,
     }
-}
 
-wire_struct! {
     /// Whether a changed active plugin contributes extension directories, including empty directories.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionPluginsInspectExtensionContributionsResult {
@@ -7848,27 +6877,21 @@ wire_struct! {
         #[doc(hidden)]
         "warnings" => pub(crate) warnings: Vec<PluginPolicyDiagnostic>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionPluginsListParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Plugins installed for the session, with their enabled state and version metadata.
     #[doc = experimental_type_docs!()]
     pub struct SessionPluginsListResult {
         /// Installed plugins
         "plugins" => pub plugins: Vec<Plugin>,
     }
-}
 
-wire_struct! {
     /// Result of installing a plugin.
     #[doc = experimental_type_docs!()]
     pub struct SessionPluginsInstallResult {
@@ -7885,9 +6908,7 @@ wire_struct! {
         /// Warnings raised while reading the plugin's manifest: a field the manifest's schema does not define, which the loader ignores, or the reason the loader rejects the whole manifest. Callers should surface these to end users: a plugin whose skills sit behind an ignored field, or whose manifest is rejected, otherwise installs, lists, and contributes nothing, with no signal to its author. Absent when the manifest raised none.
         "warnings" if is_none => pub warnings: Option<Vec<String>>,
     }
-}
 
-wire_struct! {
     /// Result of updating a single plugin.
     #[doc = experimental_type_docs!()]
     pub struct SessionPluginsUpdateResult {
@@ -7902,36 +6923,28 @@ wire_struct! {
         /// Warnings from the updated plugin's manifest, including ignored fields or the reason the loader rejects the plugin. Callers should surface these to end users. Absent when the manifest raised none.
         "warnings" if is_none => pub warnings: Option<Vec<String>>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionPluginsMarketplacesListParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// All registered marketplaces, including built-in defaults.
     #[doc = experimental_type_docs!()]
     pub struct SessionPluginsMarketplacesListResult {
         /// Registered marketplaces
         "marketplaces" => pub marketplaces: Vec<MarketplaceInfo>,
     }
-}
 
-wire_struct! {
     /// Result of registering a new marketplace.
     #[doc = experimental_type_docs!()]
     pub struct SessionPluginsMarketplacesAddResult {
         /// Final name of the marketplace as resolved from its manifest
         "name" => pub name: String,
     }
-}
 
-wire_struct! {
     /// Outcome of the remove attempt, including dependent-plugin info when applicable.
     #[doc = experimental_type_docs!()]
     pub struct SessionPluginsMarketplacesRemoveResult {
@@ -7940,27 +6953,21 @@ wire_struct! {
         /// True when the marketplace was actually removed. False when removal was skipped because the marketplace has dependent plugins and `force` was not set.
         "removed" => pub removed: bool,
     }
-}
 
-wire_struct! {
     /// Plugins advertised by the marketplace.
     #[doc = experimental_type_docs!()]
     pub struct SessionPluginsMarketplacesBrowseResult {
         /// Plugins advertised by the marketplace
         "plugins" => pub plugins: Vec<MarketplacePluginInfo>,
     }
-}
 
-wire_struct! {
     /// Result of refreshing one or more marketplace catalogs.
     #[doc = experimental_type_docs!()]
     pub struct SessionPluginsMarketplacesRefreshResult {
         /// Per-marketplace refresh results in deterministic order.
         "results" => pub results: Vec<MarketplaceRefreshEntry>,
     }
-}
 
-wire_struct! {
     /// Matching plugins across configured marketplaces, with partial failures.
     #[doc = experimental_type_docs!()]
     pub struct SessionPluginsMarketplacesSearchResult {
@@ -7969,9 +6976,7 @@ wire_struct! {
         /// Matching catalog entries in configured marketplace order.
         "plugins" => pub plugins: Vec<PluginMarketplaceSearchEntry>,
     }
-}
 
-wire_struct! {
     /// Update availability without installation or checkout mutation. An error means availability is unknown.
     #[doc = experimental_type_docs!()]
     pub struct SessionPluginsMarketplacesCheckUpdateResult {
@@ -7986,18 +6991,14 @@ wire_struct! {
         /// True only when the probe establishes an available update.
         "updateAvailable" => pub update_available: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionPluginsGetDefaultsParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Soft plugin defaults for this session, without persistent user preferences or hard policy.
     #[doc = experimental_type_docs!()]
     pub struct SessionPluginsGetDefaultsResult {
@@ -8010,9 +7011,7 @@ wire_struct! {
         /// Team-only defaults for hosts that retain activation inputs. Managed assignments are read live by the runtime resolver and must not be retained as Team defaults.
         "teamDefaultEnabledPlugins" => pub team_default_enabled_plugins: HashMap<String, bool>,
     }
-}
 
-wire_struct! {
     /// Update availability without installation or checkout mutation. An error means availability is unknown.
     #[doc = experimental_type_docs!()]
     pub struct SessionPluginsCheckUpdateResult {
@@ -8027,18 +7026,14 @@ wire_struct! {
         /// True only when the probe establishes an available update.
         "updateAvailable" => pub update_available: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionPluginsResolveActivationParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Canonical activation after workspace consent and plugin policy reconciliation.
     #[doc = experimental_type_docs!()]
     pub struct SessionPluginsResolveActivationResult {
@@ -8051,18 +7046,14 @@ wire_struct! {
         /// Authoritative workspace root, when known.
         "workspaceRoot" if is_none => pub workspace_root: Option<String>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionPluginsInspectInventoryParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Available plugin inventory under the selected session's settings, policy, source roots, and trusted bundle registration.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionPluginsInspectInventoryResult {
@@ -8071,9 +7062,7 @@ wire_struct! {
         /// Installed, live, and explicit plugins, including disabled entries.
         "plugins" => pub plugins: Vec<SessionPluginInventoryEntry>,
     }
-}
 
-wire_struct! {
     /// Input for utility-model session name generation.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionNameGenerateParams {
@@ -8082,9 +7071,7 @@ wire_struct! {
         /// Whether a user explicitly requested the name. Defaults to false.
         "manual" if is_none => pub manual: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Utility generation outcome under the session's model and credential policy.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionNameGenerateResult {
@@ -8096,36 +7083,28 @@ wire_struct! {
         /// Generated value, or absent when the utility model is unavailable.
         "value" if is_none => pub value: Option<String>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionNameGetParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// The session's friendly name, or null when not yet set.
     #[doc = experimental_type_docs!()]
     pub struct SessionNameGetResult {
         /// The session name (user-set or auto-generated), or null if not yet set
         "name" => pub name: Option<String>,
     }
-}
 
-wire_struct! {
     /// Indicates whether the auto-generated summary was applied as the session's name.
     #[doc = experimental_type_docs!()]
     pub struct SessionNameSetAutoResult {
         /// Whether the auto-generated summary was persisted. False if the session already has a user-set name, the summary normalized to empty, the normalized summary already is the session's name, or the session does not have a workspace.
         "applied" => pub applied: bool,
     }
-}
 
-wire_struct! {
     /// Input for utility-model prompt refinement without a conversation turn.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelRefinePromptParams {
@@ -8134,9 +7113,7 @@ wire_struct! {
         /// Original authenticated local attachment, when the in-process CLI refines an attached draft.
         "attachId" if is_none => pub attach_id: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Utility generation outcome under the session's model and credential policy.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelRefinePromptResult {
@@ -8148,9 +7125,7 @@ wire_struct! {
         /// Generated value, or absent when the utility model is unavailable.
         "value" if is_none => pub value: Option<String>,
     }
-}
 
-wire_struct! {
     /// Conversation and changes for a utility-model branch slug.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelGenerateBranchSlugParams {
@@ -8163,27 +7138,21 @@ wire_struct! {
         /// Prefix for the established derived-name fallback.
         "fallbackPrefix" => pub fallback_prefix: String,
     }
-}
 
-wire_struct! {
     /// A generated or derived branch slug.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelGenerateBranchSlugResult {
         /// Branch slug under the runtime's existing fallback policy.
         "slug" => pub slug: String,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionModelGetCurrentParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Complete wire parameters for a session current model request.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelGetCurrentWireParams {
@@ -8194,9 +7163,7 @@ wire_struct! {
         #[doc(hidden)]
         "applyManagedDefaults" if is_none => pub(crate) apply_managed_defaults: Option<bool>,
     }
-}
 
-wire_struct! {
     /// The session's authoritative model snapshot. Auto preference fields are configuration for the virtual `auto` model and do not change the selected model identifier. The context tier is restored from the session journal on resume.
     #[doc = experimental_type_docs!()]
     pub struct SessionModelGetCurrentResult {
@@ -8224,9 +7191,7 @@ wire_struct! {
         #[doc = experimental_type_docs!()]
         "serviceTier" if is_none => pub service_tier: Option<ServiceTierOptions>,
     }
-}
 
-wire_struct! {
     /// Host inputs for resolving the default model without retaining an agent's selection.
     #[doc = experimental_type_docs!()]
     pub struct SessionModelResolveDefaultParams {
@@ -8246,9 +7211,7 @@ wire_struct! {
         /// The host's current GPT-default experiment evaluation.
         "gptDefaultEnabled" => pub gpt_default_enabled: bool,
     }
-}
 
-wire_struct! {
     /// Default selection facts. Resolution does not change the session or persisted settings.
     #[doc = experimental_type_docs!()]
     pub struct SessionModelResolveDefaultResult {
@@ -8314,9 +7277,7 @@ wire_struct! {
         /// Source of the selected model.
         "source" => pub source: String,
     }
-}
 
-wire_struct! {
     /// A cached startup model snapshot and an optional one-time enablement prompt. This check never resolves credentials or fetches a catalog.
     #[doc = experimental_type_docs!()]
     pub struct SessionModelStartupAdmissionResult {
@@ -8331,27 +7292,21 @@ wire_struct! {
         /// The selected model, when the session has one.
         "selectedModel" if is_none => pub selected_model: Option<String>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelIsAutoAvailableForPickerParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// A serialized provider error from a failed model-catalog request.
     #[doc = experimental_type_docs!()]
     pub struct SessionModelDescribeLoadErrorParams {
         /// Provider error JSON, when the catalog supplied structured error details.
         "wireErrorJson" if is_none => pub wire_error_json: Option<String>,
     }
-}
 
-wire_struct! {
     /// Model-catalog failure facts without host-specific presentation text.
     #[doc = experimental_type_docs!()]
     pub struct SessionModelDescribeLoadErrorResult {
@@ -8366,9 +7321,7 @@ wire_struct! {
         /// HTTP status reported by the provider, if available.
         "status" if is_none => pub status: Option<i64>,
     }
-}
 
-wire_struct! {
     /// The model identifier active on the session after the switch.
     #[doc = experimental_type_docs!()]
     pub struct SessionModelSwitchToResult {
@@ -8393,9 +7346,7 @@ wire_struct! {
         /// User-facing warning produced while applying the model switch.
         "warning" if is_none => pub warning: Option<String>,
     }
-}
 
-wire_struct! {
     /// Immediate acknowledgement and Auto preference snapshot after a switch request. This result never implies that a pending preference committed.
     #[doc = experimental_type_docs!()]
     pub struct SessionModelSwitchAutoTierResult {
@@ -8414,9 +7365,7 @@ wire_struct! {
         /// Earlier unclaimed preference replaced by this request. This can be present with either status, including when selecting the effective preference cancels pending work.
         "supersededAutoTier" if is_none => pub superseded_auto_tier: Option<AutoTier>,
     }
-}
 
-wire_struct! {
     /// Immediate acknowledgement and Auto preference snapshot after a switch request. This result never implies that a pending preference committed.
     #[doc = experimental_type_docs!()]
     pub struct SessionModelSwitchFusionTierResult {
@@ -8435,9 +7384,7 @@ wire_struct! {
         /// Earlier unclaimed preference replaced by this request. This can be present with either status, including when selecting the effective preference cancels pending work.
         "supersededAutoTier" if is_none => pub superseded_auto_tier: Option<AutoTier>,
     }
-}
 
-wire_struct! {
     /// The model identifier active on the session after the switch.
     #[doc = experimental_type_docs!()]
     pub struct SessionModelApplyStartupOverlayResult {
@@ -8462,9 +7409,7 @@ wire_struct! {
         /// User-facing warning produced while applying the model switch.
         "warning" if is_none => pub warning: Option<String>,
     }
-}
 
-wire_struct! {
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelClearStartupSeedParams {
         "expectedModel" => pub expected_model: String,
@@ -8482,32 +7427,24 @@ wire_struct! {
         /// GPT default-model experiment flag installed with `sessionModelOverride`; omission means false.
         "gptDefaultModelEnabled" if is_none => pub gpt_default_model_enabled: Option<bool>,
     }
-}
 
-wire_struct! {
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelClearStartupSeedResult {
         "cleared" => pub cleared: bool,
     }
-}
 
-wire_struct! {
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelApplyRequestedSessionLimitsParams {
         /// AI-credit limit the host requested for this resume.
         "maxAiCredits" => pub max_ai_credits: f64,
     }
-}
 
-wire_struct! {
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelApplyRequestedSessionLimitsResult {
         /// Why the session keeps its recorded limit. Absent when the requested limit is the session's limit.
         "rejection" if is_none => pub rejection: Option<String>,
     }
-}
 
-wire_struct! {
     /// The applied host allowlist and effective session model policy after intersection.
     #[doc = experimental_type_docs!()]
     pub struct SessionModelSetAllowedModelsResult {
@@ -8520,27 +7457,21 @@ wire_struct! {
         /// Selected session model after reconciling a now-disallowed concrete selection.
         "modelId" if is_none => pub model_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Update the session's reasoning effort without changing the selected model. Use `switchTo` instead when you also need to change the model. The runtime applies the effort to the next new model request, including tool continuations, without changing retries of an already-started request.
     #[doc = experimental_type_docs!()]
     pub struct SessionModelSetReasoningEffortResult {
         /// Reasoning effort level recorded on the session after the update
         "reasoningEffort" => pub reasoning_effort: String,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionModelGetSelectionPolicyParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Complete wire parameters for a session model selection policy request.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelGetSelectionPolicyWireParams {
@@ -8552,9 +7483,7 @@ wire_struct! {
         #[doc(hidden)]
         "snapshot" if is_none => pub(crate) snapshot: Option<ModelSelectionSnapshot>,
     }
-}
 
-wire_struct! {
     /// Exclusions applied to a cache-only selection catalog read.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelGetSelectionCatalogParams {
@@ -8569,9 +7498,7 @@ wire_struct! {
         /// Excludes Fusion identities offered as enabled, visible tiers by dynamic Auto metadata.
         "excludeAutoTierModels" if is_none => pub exclude_auto_tier_models: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Immutable catalog and runtime selection facts, without discovery or Auto resolution.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelGetSelectionCatalogResult {
@@ -8617,9 +7544,7 @@ wire_struct! {
         /// Whether the account uses token billing.
         "tokenBasedBilling" => pub token_based_billing: bool,
     }
-}
 
-wire_struct! {
     /// The session's model selection and the display facts derived from it.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelGetStatusResult {
@@ -8662,9 +7587,7 @@ wire_struct! {
         /// Provider of the selected model.
         "selectedProviderId" if is_none => pub selected_provider_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Startup inputs that an interactive host applies once to its own session.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelInitializeSelectionParams {
@@ -8683,9 +7606,7 @@ wire_struct! {
         /// Masks model names that the catalog marks as hidden in streamer mode.
         "streamerMode" if is_none => pub streamer_mode: Option<bool>,
     }
-}
 
-wire_struct! {
     /// The session's model selection and the display facts derived from it.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelInitializeSelectionResult {
@@ -8728,27 +7649,21 @@ wire_struct! {
         /// Provider of the selected model.
         "selectedProviderId" if is_none => pub selected_provider_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// The service tier preference recorded on the session. The runtime applies it from the next model request, including tool continuations and retries in the current turn.
     #[doc = experimental_type_docs!()]
     pub struct SessionModelSetServiceTierResult {
         /// Service tier preference recorded on the session after the update.
         "serviceTier" => pub service_tier: ServiceTierOptions,
     }
-}
 
-wire_struct! {
     /// The provider's initial reasoning effort, when applicable.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelGetProviderReasoningDefaultResult {
         /// The effort to apply, omitted when no provider default applies.
         "reasoningEffort" if is_none => pub reasoning_effort: Option<String>,
     }
-}
 
-wire_struct! {
     /// Reasoning-summaries presentation policy for the session's current model.
     #[doc = experimental_type_docs!()]
     pub struct SessionModelGetReasoningSummariesResult {
@@ -8769,9 +7684,7 @@ wire_struct! {
         /// Default reasoning visibility, and only meaningful once `ready` is true: false when the session produces no summaries, else the persisted setting, else the experiment's default. While `ready` is true it is omitted only when all three are unavailable, that is when the session produces summaries, no `persistedShowReasoning` was supplied, and `experimentSettled` is false. While `ready` is false there is no model policy to report and this field is always omitted, so an absent value alone does not imply a pending experiment.
         "visibility" if is_none => pub visibility: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Outcome of the one-time reasoning-summaries settings cleanup.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelInitializeReasoningSummariesResult {
@@ -8780,36 +7693,28 @@ wire_struct! {
         /// False until the session has a model catalog and a selected model. While false, the runtime changes no file.
         "ready" => pub ready: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionModelClaimStartupDeprecationWarningsParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Client-version deprecation warnings for the session's selected model, returned at most once for each session.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelClaimStartupDeprecationWarningsResult {
         /// Warning messages to show, in catalog order. Empty until the session has a model catalog and a selected model, and empty after an earlier call returned them.
         "warnings" => pub warnings: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionModelGetComplementaryCriticParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// The complementary-family critic model for the session's selected model.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelGetComplementaryCriticResult {
@@ -8818,18 +7723,14 @@ wire_struct! {
         /// complementary critic is not in the catalog.
         "modelId" if is_none => pub model_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Options for the client's session-authenticated description catalog.
     #[doc = experimental_type_docs!()]
     pub struct SessionModelDescribeClientCatalogParams {
         /// Bypass the existing catalog cache. The default is false.
         "skipCache" if is_none => pub skip_cache: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Raw CAPI model descriptions for client-side catalog enrichment.
     /// Unlike `models.list` and `session.model.list`, this result does not normalize model fields.
     #[doc = experimental_type_docs!()]
@@ -8838,27 +7739,21 @@ wire_struct! {
         /// These include `billing.token_prices`, `capabilities.supports.tool_calls`, and snake_case token limits.
         "models" => pub models: Vec<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelListWatchOpenParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// A new model-list watch.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelListWatchOpenResult {
         /// Identifier for later `session.model.listWatch.*` calls from this connection.
         "watchId" => pub watch_id: String,
     }
-}
 
-wire_struct! {
     /// Provider and model inputs that select the catalog a watch lists.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelListWatchUpdateContextParams {
@@ -8869,9 +7764,7 @@ wire_struct! {
         /// Model named on the command line, used to describe a provider model.
         "cliModel" if is_none => pub cli_model: Option<String>,
     }
-}
 
-wire_struct! {
     /// Options for one model-list refresh.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelListWatchRefreshParams {
@@ -8885,9 +7778,7 @@ wire_struct! {
         /// Keep the last successful catalog when this refresh fails. The default is false.
         "preserveExistingOnFailure" if is_none => pub preserve_existing_on_failure: Option<bool>,
     }
-}
 
-wire_struct! {
     /// The generation that a refresh started and the outcome it committed.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelListWatchRefreshResult {
@@ -8898,18 +7789,14 @@ wire_struct! {
         #[doc(hidden)]
         "outcome" if is_none => pub(crate) outcome: Option<ModelListWatchOutcome>,
     }
-}
 
-wire_struct! {
     /// A model-list watch that the calling connection opened on the session.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelListWatchNextOutcomeParams {
         /// Identifier that `session.model.listWatch.open` returned to this connection.
         "watchId" => pub watch_id: String,
     }
-}
 
-wire_struct! {
     /// The next published model-list outcome.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelListWatchNextOutcomeResult {
@@ -8917,36 +7804,28 @@ wire_struct! {
         #[doc(hidden)]
         "publication" if is_none => pub(crate) publication: Option<ModelListWatchPublication>,
     }
-}
 
-wire_struct! {
     /// A model-list watch that the calling connection opened on the session.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelListWatchStartCopilotFreeActivationParams {
         /// Identifier that `session.model.listWatch.open` returned to this connection.
         "watchId" => pub watch_id: String,
     }
-}
 
-wire_struct! {
     /// Whether a Copilot Free activation started.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelListWatchStartCopilotFreeActivationResult {
         /// False when an activation for this watch is already running.
         "started" => pub started: bool,
     }
-}
 
-wire_struct! {
     /// A model-list watch that the calling connection opened on the session.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelListWatchNextActivationStatusParams {
         /// Identifier that `session.model.listWatch.open` returned to this connection.
         "watchId" => pub watch_id: String,
     }
-}
 
-wire_struct! {
     /// The next Copilot Free activation status.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelListWatchNextActivationStatusResult {
@@ -8954,27 +7833,21 @@ wire_struct! {
         #[doc(hidden)]
         "status" if is_none => pub(crate) status: Option<ModelListWatchActivationStatus>,
     }
-}
 
-wire_struct! {
     /// A model-list watch that the calling connection opened on the session.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelListWatchCloseParams {
         /// Identifier that `session.model.listWatch.open` returned to this connection.
         "watchId" => pub watch_id: String,
     }
-}
 
-wire_struct! {
     /// A model whose organization policy the user asks to enable.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelEnablePolicyParams {
         /// Catalog model identifier.
         "modelId" => pub model_id: String,
     }
-}
 
-wire_struct! {
     /// The result of a model policy enablement.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionModelEnablePolicyResult {
@@ -8986,9 +7859,7 @@ wire_struct! {
         #[doc(hidden)]
         "type" => pub(crate) r#type: ModelEnablePolicyResultType,
     }
-}
 
-wire_struct! {
     /// The list of models available to this session.
     #[doc = experimental_type_docs!()]
     pub struct SessionModelListResult {
@@ -9003,18 +7874,14 @@ wire_struct! {
         /// Per-quota snapshots returned alongside the model list, keyed by quota type.
         "quotaSnapshots" if is_none => pub quota_snapshots: Option<HashMap<String, serde_json::Value>>,
     }
-}
 
-wire_struct! {
     /// Object envelope for one trusted live-client transport operation.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpExternalClientExchangeParams {
         /// The operation and its serializable arguments.
         "request" => pub request: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Operation-specific reply or a complete live-client callback frame.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpExternalClientExchangeResult {
@@ -9023,18 +7890,14 @@ wire_struct! {
         /// {"kind":"memory","frameJson":"..."} for each complete client-to-server packet.
         "value" => pub value: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpIdeStateParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Live IDE state. This state never restores a connection from session history.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpIdeStateResult {
@@ -9045,9 +7908,7 @@ wire_struct! {
         /// Latest observed selection, absent after disconnect.
         "selection" if is_none => pub selection: Option<IdeSelection>,
     }
-}
 
-wire_struct! {
     /// Invokes a tool on a session MCP server through the server's permission policy.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpCallToolParams {
@@ -9058,18 +7919,14 @@ wire_struct! {
         /// MCP tool arguments.
         "arguments" => pub arguments: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpListParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// MCP servers configured for the session, with their connection status and host-level state.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpListResult {
@@ -9078,63 +7935,49 @@ wire_struct! {
         /// Configured MCP servers
         "servers" => pub servers: Vec<McpServer>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpListConfiguredParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Effective MCP configuration with optional live observations from matching already materialized servers.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpListConfiguredResult {
         /// Effective configured MCP servers.
         "servers" => pub servers: Vec<McpConfiguredServer>,
     }
-}
 
-wire_struct! {
     /// Tools exposed by the connected MCP server. Throws when the server is not connected.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpListToolsResult {
         /// Tools exposed by the server.
         "tools" => pub tools: Vec<McpTools>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpReloadParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpMoveLoadingToBackgroundParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Result of moving in-flight MCP loading to the background.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpMoveLoadingToBackgroundResult {
         /// Whether an in-flight MCP load was moved to the background, releasing turns that were waiting on it. False when no MCP load was in flight or the waiting turns had already been released.
         "movedToBackground" => pub moved_to_background: bool,
     }
-}
 
-wire_struct! {
     /// MCP server startup filtering result.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpReloadWithConfigResult {
@@ -9145,9 +7988,7 @@ wire_struct! {
         /// Servers filtered out before startup
         "filteredServers" => pub filtered_servers: Vec<McpFilteredServer>,
     }
-}
 
-wire_struct! {
     /// The session's host-provided MCP configuration and its reload revision.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionMcpGetConfigStateResult {
@@ -9164,9 +8005,7 @@ wire_struct! {
         /// Opaque reload revision. With `awaitReload`, the revision of the admitted configuration. Without it, a readiness token that also changes while managed MCP policy input is pending.
         "reloadRevision" => pub reload_revision: String,
     }
-}
 
-wire_struct! {
     /// Outcome of an MCP sampling execution: success result, failure error, or cancellation.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpExecuteSamplingResult {
@@ -9177,54 +8016,42 @@ wire_struct! {
         /// MCP CreateMessageResult payload (with optional 'tools' extension), present when action='success'. Treated as opaque at the schema layer; consumers should construct/consume it per the MCP CreateMessageResult shape.
         "result" if is_none => pub result: Option<McpExecuteSamplingResult>,
     }
-}
 
-wire_struct! {
     /// Indicates whether an in-flight sampling execution with the given requestId was found and cancelled.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpCancelSamplingExecutionResult {
         /// True if an in-flight execution with the given requestId was found and signalled to cancel. False when no such execution is in flight (already completed, never started, or cancelled by another caller).
         "cancelled" => pub cancelled: bool,
     }
-}
 
-wire_struct! {
     /// Env-value mode recorded on the session after the update.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpSetEnvValueModeResult {
         /// Mode recorded on the session after the update
         "mode" => pub mode: McpSetEnvValueModeDetails,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpRemoveGitHubParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Indicates whether the auto-managed `github` MCP server was removed (false when nothing to remove).
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpRemoveGitHubResult {
         /// True when the auto-managed `github` MCP server was removed; false when no removal happened (e.g. user has explicitly configured a `github` server, or the server was not registered).
         "removed" => pub removed: bool,
     }
-}
 
-wire_struct! {
     /// Result of configuring GitHub MCP.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpConfigureGitHubResult {
         /// Whether GitHub MCP configuration changed.
         "changed" => pub changed: bool,
     }
-}
 
-wire_struct! {
     /// Plugin identity for a scoped MCP server stop.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpStopPluginServersParams {
@@ -9246,36 +8073,28 @@ wire_struct! {
         /// True if the server has an active client and transport.
         "running" => pub running: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpGetToolTokenBreakdownParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Per-server MCP tool definition token costs.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpGetToolTokenBreakdownResult {
         /// One entry per MCP server with tools in the session's current tool set, in tool order. Empty both when the session has not computed its tool set yet and when the computed tool set contains no MCP tools; the two cases are not distinguished.
         "servers" => pub servers: Vec<McpServerToolTokenBreakdown>,
     }
-}
 
-wire_struct! {
     /// Indicates whether the pending MCP OAuth response was accepted.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthHandlePendingRequestResult {
         /// Whether the response was accepted. False if the request was unknown, timed out, or already resolved.
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Effect-free preparation bound to the existing local session, requester and installation, with frozen options.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthPrepareLoginParams {
@@ -9290,9 +8109,7 @@ wire_struct! {
         /// Text shown on the loopback callback page after successful authorisation.
         "callbackSuccessMessage" if is_none => pub callback_success_message: Option<String>,
     }
-}
 
-wire_struct! {
     /// An inert runtime-issued login handle. Preparation alone performs no activation or OAuth work.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthPrepareLoginResult {
@@ -9301,18 +8118,14 @@ wire_struct! {
         /// Retain with the original requester and use for one login or cancellation.
         "loginId" => pub login_id: String,
     }
-}
 
-wire_struct! {
     /// Correlation identity reserved before an effectful authentication request.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionMcpOauthPrepareFlowParams {
         /// Host-chosen identity, unique within this session requester.
         "flowId" => pub flow_id: String,
     }
-}
 
-wire_struct! {
     /// Correlation identity reserved before an effectful authentication request.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionMcpOauthCancelFlowParams {
@@ -9412,9 +8225,7 @@ wire_struct! {
         /// Token scheme. Defaults to Bearer.
         "tokenType" => pub token_type: String,
     }
-}
 
-wire_struct! {
     /// A narrow token-validity query against the chosen credential owner.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionMcpOauthHasValidTokensParams {
@@ -9427,9 +8238,7 @@ wire_struct! {
         /// Static client identity required for refresh, when configured.
         "staticClientConfig" if is_none => pub static_client_config: Option<McpOauthFlowStaticClientConfig>,
     }
-}
 
-wire_struct! {
     /// A narrow token-validity query against the chosen credential owner.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionMcpOauthTryRefreshTokensParams {
@@ -9442,9 +8251,7 @@ wire_struct! {
         /// Static client identity required for refresh, when configured.
         "staticClientConfig" if is_none => pub static_client_config: Option<McpOauthFlowStaticClientConfig>,
     }
-}
 
-wire_struct! {
     /// Persist a confidential client's static secret without exposing token-store CRUD.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionMcpOauthSaveStaticClientSecretParams {
@@ -9457,18 +8264,14 @@ wire_struct! {
         /// Credential owner. Omission uses the authoritative session store.
         "store" if is_none => pub store: Option<McpOauthFlowStore>,
     }
-}
 
-wire_struct! {
     /// Dispose an explicit host store without altering the session authorizer's owner.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionMcpOauthDisposeStoreParams {
         /// Host-selected identity of the explicit store.
         "storeId" => pub store_id: String,
     }
-}
 
-wire_struct! {
     /// Tokenless initialize handshake for a possibly unsaved remote MCP server.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionMcpOauthTestConnectionParams {
@@ -9481,9 +8284,7 @@ wire_struct! {
         /// Proxy fallback when no session egress entry exists.
         "sandboxProxy" if is_none => pub sandbox_proxy: Option<String>,
     }
-}
 
-wire_struct! {
     /// Derive a credential key through the selected account and store owner.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionMcpOauthStoreKeyParams {
@@ -9498,9 +8299,7 @@ wire_struct! {
         /// Preserve hostless credential and account selection.
         "sessionless" if is_none => pub sessionless: Option<bool>,
     }
-}
 
-wire_struct! {
     /// OAuth authorization URL the caller should open, or empty when cached tokens already authenticated the server.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthLoginResult {
@@ -9513,9 +8312,7 @@ wire_struct! {
         /// Explicit outcome for owned sign-in. Manual callers retain their legacy response shape.
         "status" if is_none => pub status: Option<McpOwnedOauthLoginStatus>,
     }
-}
 
-wire_struct! {
     /// Targets only the original prepared/applying owned login on this exact session requester.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthCancelLoginParams {
@@ -9524,72 +8321,56 @@ wire_struct! {
         /// Runtime-issued login handle known before the effectful login request begins.
         "loginId" => pub login_id: String,
     }
-}
 
-wire_struct! {
     /// Honest terminal cancellation result; persistence or recovery failures remain RPC errors.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthCancelLoginResult {
         /// True after cancellation settles, false when the original login already connected successfully.
         "cancelled" => pub cancelled: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the pending MCP OAuth response was accepted.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthRespondResult {
         /// Whether the response was accepted. False if the request was unknown, timed out, or already resolved.
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the pending MCP headers refresh response was accepted.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpHeadersHandlePendingHeadersRefreshRequestResult {
         /// Whether the response was accepted. False if the request was unknown, timed out, or already resolved.
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Resource contents returned by the MCP server.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpAppsReadResourceResult {
         /// Resource contents returned by the server
         "contents" => pub contents: Vec<McpAppsResourceContent>,
     }
-}
 
-wire_struct! {
     /// App-callable tools from the named MCP server.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpAppsListToolsResult {
         /// App-callable tools from the server
         "tools" => pub tools: Vec<HashMap<String, serde_json::Value>>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpAppsGetHostContextParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Current host context advertised to MCP App guests.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpAppsGetHostContextResult {
         /// Current host context
         "context" => pub context: McpAppsHostContextDetails,
     }
-}
 
-wire_struct! {
     /// Diagnostic snapshot of MCP Apps wiring for the named server.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpAppsDiagnoseResult {
@@ -9598,18 +8379,14 @@ wire_struct! {
         /// What the server returned for this session
         "server" => pub server: McpAppsDiagnoseServer,
     }
-}
 
-wire_struct! {
     /// Resource contents returned by the MCP server.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpResourcesReadResult {
         /// Resource contents returned by the server
         "contents" => pub contents: Vec<McpResourceContent>,
     }
-}
 
-wire_struct! {
     /// One page of resources advertised by the named MCP server.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpResourcesListResult {
@@ -9618,9 +8395,7 @@ wire_struct! {
         /// Resources advertised by the server (proxied MCP `resources/list`)
         "resources" => pub resources: Vec<McpResource>,
     }
-}
 
-wire_struct! {
     /// One page of resource templates advertised by the named MCP server.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpResourcesListTemplatesResult {
@@ -9629,9 +8404,7 @@ wire_struct! {
         /// Resource templates advertised by the server (proxied MCP `resources/templates/list`)
         "resourceTemplates" => pub resource_templates: Vec<McpResourceTemplate>,
     }
-}
 
-wire_struct! {
     /// One page of prompts advertised by the named MCP server.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpPromptsListResult {
@@ -9644,9 +8417,7 @@ wire_struct! {
         /// Prompts advertised by the server
         "prompts" => pub prompts: Vec<McpPrompt>,
     }
-}
 
-wire_struct! {
     /// Prompt messages returned by the MCP server without sending them to the model.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpPromptsGetResult {
@@ -9659,9 +8430,7 @@ wire_struct! {
         /// Ordered prompt messages
         "messages" => pub messages: Vec<McpPromptMessage>,
     }
-}
 
-wire_struct! {
     /// The composed MCP configuration and all omitted-source diagnostics.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionMcpInspectConfigurationResult {
@@ -9680,18 +8449,14 @@ wire_struct! {
         #[doc(hidden)]
         "workspaceErrors" => pub(crate) workspace_errors: Vec<McpConfigSourceDiagnostic>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionMcpGetThirdPartyPolicyParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Publishes a controller event through the runtime-owned session log.
     #[doc = experimental_type_docs!()]
     pub struct SessionEventLogPublishParams {
@@ -9706,18 +8471,14 @@ wire_struct! {
         /// Optional agent attribution.
         "agentId" if is_none => pub agent_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Runtime acceptance of a controller event.
     #[doc = experimental_type_docs!()]
     pub struct SessionEventLogPublishResult {
         /// The accepted event's identity.
         "eventId" => pub event_id: String,
     }
-}
 
-wire_struct! {
     /// Batch of session events returned by a read, with cursor and continuation metadata.
     #[doc = experimental_type_docs!()]
     pub struct SessionEventLogReadResult {
@@ -9730,81 +8491,63 @@ wire_struct! {
         /// True when more events are available in the read's direction. For a backward read, true means older persisted events remain before the returned window. A persisted-event page may contain fewer than `max` events because of its byte budget while still reporting hasMore true; continue according to this flag rather than the event count.
         "hasMore" => pub has_more: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionEventLogTailParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Snapshot of the current tail cursor without returning any events. Use this when a consumer wants to subscribe to live events going forward without first paginating through the entire persisted history (which would happen if `read` were called without a cursor on a long-lived session).
     #[doc = experimental_type_docs!()]
     pub struct SessionEventLogTailResult {
         /// Opaque cursor pointing at the current tail of the session's persisted-events history. Pass back to `read` to receive only events that arrive AFTER this snapshot. When the session has no events, this returns the same sentinel as an unset cursor (i.e. equivalent to omitting the cursor on a first read).
         "cursor" => pub cursor: String,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionEventLogEvictParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Opaque handle representing an event-type interest registration.
     #[doc = experimental_type_docs!()]
     pub struct SessionEventLogRegisterInterestResult {
         /// Opaque handle for this registration. Pass to releaseInterest to release. Each call to registerInterest produces a fresh handle, even when the same eventType is registered multiple times.
         "handle" => pub handle: String,
     }
-}
 
-wire_struct! {
     /// Indicates whether the operation succeeded.
     #[doc = experimental_type_docs!()]
     pub struct SessionEventLogReleaseInterestResult {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Request for one phase of replacing an attached session's transport subscription.
     #[doc = experimental_type_docs!()]
     pub struct SessionRemoteReattachParams {
         /// Release or restore operation for the caller's attachment lease.
         "phase" => pub phase: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Runtime generation that fences the two subscription replacement phases.
     #[doc = experimental_type_docs!()]
     pub struct SessionRemoteReattachResult {
         /// Generation released or restored by this operation.
         "generation" => pub generation: i64,
     }
-}
 
-wire_struct! {
     /// Reads the host-owned collaboration and pending-request projection.
     #[doc = experimental_type_docs!()]
     pub struct SessionRemoteReadProjectionParams {
         /// Last observed revision. An unchanged projection waits for an update.
         "afterRevision" if is_none => pub after_revision: Option<i64>,
     }
-}
 
-wire_struct! {
     /// A read-only host projection for clients with synchronous render paths.
     #[doc = experimental_type_docs!()]
     pub struct SessionRemoteReadProjectionResult {
@@ -9815,9 +8558,7 @@ wire_struct! {
         /// Serialized collaboration, approval, and pending-request snapshot.
         "snapshotJson" => pub snapshot_json: String,
     }
-}
 
-wire_struct! {
     /// One trusted CLI host's message and its invocation-local admission identity.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionRemoteSendWithAdmissionParams {
@@ -9827,18 +8568,14 @@ wire_struct! {
         /// The runtime validates these options and owns their preparation and routing.
         "requestJson" => pub request_json: String,
     }
-}
 
-wire_struct! {
     /// Result of sending a user message
     #[doc = experimental_type_docs!()]
     pub struct SessionRemoteSendWithAdmissionResult {
         /// Unique identifier assigned to the message
         "messageId" => pub message_id: String,
     }
-}
 
-wire_struct! {
     /// Publishes this client's collaboration state through the AHP host.
     #[doc = experimental_type_docs!()]
     pub struct SessionRemotePublishStateParams {
@@ -9847,18 +8584,14 @@ wire_struct! {
         /// Serialized peer view, when the visible surfaces change.
         "viewJson" if is_none => pub view_json: Option<String>,
     }
-}
 
-wire_struct! {
     /// Reports whether this call created the attachment. An existing attachment remains unchanged.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionRemoteAttachMissionControlResult {
         /// True when this call starts polling; false when the session already has an attachment.
         "started" => pub started: bool,
     }
-}
 
-wire_struct! {
     /// Reports cloud host readiness and the existing startup error when the host did not start. The caller retains cleanup ownership.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionRemoteWaitForStartResult {
@@ -9867,18 +8600,14 @@ wire_struct! {
         /// True only after the attached cloud task publishes session.start.
         "started" => pub started: bool,
     }
-}
 
-wire_struct! {
     /// The runtime-registered task link for this session. The URL is null when no Mission Control attachment exists.
     #[doc = experimental_type_docs!()]
     pub struct SessionRemoteGetFrontendUrlResult {
         /// Registered task URL, including its configured frontend origin, or null without an attachment.
         "frontendUrl" => pub frontend_url: Option<String>,
     }
-}
 
-wire_struct! {
     /// GitHub URL and remote export and steering state, with an optional warning when cloud session storage policy refuses export.
     #[doc = experimental_type_docs!()]
     pub struct SessionRemoteEnableResult {
@@ -9891,9 +8620,7 @@ wire_struct! {
         /// Warning explaining why cloud session storage policy prevented export. Absent when no policy warning applies.
         "warning" if is_none => pub warning: Option<String>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionRemoteDisableParams {
@@ -9925,27 +8652,21 @@ wire_struct! {
         /// Discovery and direct access boundary. Defaults to all eligible local peers.
         "scope" => pub scope: SessionManagementScope,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionProvidersGetCatalogParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Normalized model-provider adapter definitions available to the session, not discovered instances.
     #[doc = experimental_type_docs!()]
     pub struct SessionProvidersGetCatalogResult {
         /// Available provider adapters ordered by adapterId.
         "providers" => pub providers: Vec<ModelProviderAdapterDescriptor>,
     }
-}
 
-wire_struct! {
     /// Provider instances found by a discovery operation.
     #[doc = experimental_type_docs!()]
     pub struct SessionProvidersDiscoverResult {
@@ -9954,9 +8675,7 @@ wire_struct! {
         /// Typed operation outcome. Passive discovery can return `absent` with an empty instance list.
         "outcome" => pub outcome: ModelProviderOperationOutcome,
     }
-}
 
-wire_struct! {
     /// Current health information for a provider instance.
     #[doc = experimental_type_docs!()]
     pub struct SessionProvidersGetStatusResult {
@@ -9969,9 +8688,7 @@ wire_struct! {
         /// Provider-reported version.
         "version" if is_none => pub version: Option<String>,
     }
-}
 
-wire_struct! {
     /// Models offered for agent conversations by one provider instance. Adapters exclude known-incompatible models, but retain candidates with unknown capabilities. Listing does not guarantee compatibility.
     #[doc = experimental_type_docs!()]
     pub struct SessionProvidersModelsListResult {
@@ -9980,27 +8697,21 @@ wire_struct! {
         /// Typed operation outcome.
         "outcome" => pub outcome: ModelProviderOperationOutcome,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionProvidersModelsListDiscoveredParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Selection IDs from the session's completed provider catalog discovery.
     #[doc = experimental_type_docs!()]
     pub struct SessionProvidersModelsListDiscoveredResult {
         /// Discovered provider selection IDs in registry insertion order. Excludes explicitly configured model rows. Empty when discovery has registered no models.
         "selectionIds" => pub selection_ids: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Provider configuration prepared from a discovered model. Preparing a plan changes nothing: it neither registers the model with the session nor writes durable configuration. To apply it, pass `provider` and `model` to `session.provider.add`, omitting whichever the dispositions report as already configured.
     #[doc = experimental_type_docs!()]
     pub struct SessionProvidersModelsPrepareConfigurationResult {
@@ -10017,9 +8728,7 @@ wire_struct! {
         /// Non-fatal warnings carried over from the discovered model, such as capabilities the provider did not report.
         "warnings" => pub warnings: Vec<ModelProviderWarning>,
     }
-}
 
-wire_struct! {
     /// Reads current cached availability without fetching a remote model catalog.
     #[doc = experimental_type_docs!()]
     pub struct SessionProvidersModelsDiagnoseParams {
@@ -10028,63 +8737,49 @@ wire_struct! {
         /// Optional provider identity used to disambiguate a selection.
         "providerId" if is_none => pub provider_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Action-boundary availability of a registered provider model.
     #[doc = experimental_type_docs!()]
     pub struct SessionProvidersModelsDiagnoseResult {
         /// True for a selectable model, false for a blocked model, absent for a missing row.
         "available" if is_none => pub available: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionRetainViewParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// One connection-owned view retention for the current session generation.
     #[doc = experimental_type_docs!()]
     pub struct SessionRetainViewResult {
         /// Opaque retention token owned by this connection and session generation.
         "retentionId" => pub retention_id: i64,
     }
-}
 
-wire_struct! {
     /// Releases one view retention acquired by this connection for this session generation.
     #[doc = experimental_type_docs!()]
     pub struct SessionReleaseViewParams {
         /// The token returned by session.retainView on the original connection.
         "retentionId" => pub retention_id: i64,
     }
-}
 
-wire_struct! {
     /// Whether this request released its original view retention.
     #[doc = experimental_type_docs!()]
     pub struct SessionReleaseViewResult {
         /// False for an unknown token, another owner, or a superseded session generation.
         "released" => pub released: bool,
     }
-}
 
-wire_struct! {
     /// Result of sending a user message
     #[doc = experimental_type_docs!()]
     pub struct SessionSendResult {
         /// Unique identifier assigned to the message
         "messageId" => pub message_id: String,
     }
-}
 
-wire_struct! {
     /// Internal request-correlated completion of one submitted message.
     #[doc = experimental_type_docs!()]
     pub struct SessionSendAndWaitResult {
@@ -10097,27 +8792,21 @@ wire_struct! {
         /// The exact existing root assistant event owned by this request. Absent when the request completed without an assistant response.
         "response" if is_none => pub response: Option<SessionEvent>,
     }
-}
 
-wire_struct! {
     /// Result of sending an ordered batch of messages
     #[doc = experimental_type_docs!()]
     pub struct SessionSendMessagesResult {
         /// Unique identifiers assigned to the messages, one per provided message in order. For a batch that starts a run, assistant messages use the last user message's ID as originatingMessageId throughout that run, including tool iterations and stop-hook corrections. Immediate steering does not replace the active run's origin. Empty when no messages were provided; that run has no originatingMessageId.
         "messageIds" => pub message_ids: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionSandboxGetEnforcementStatusParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Managed sandbox enforcement state for a session.
     #[doc = experimental_type_docs!()]
     pub struct SessionSandboxGetEnforcementStatusResult {
@@ -10128,18 +8817,14 @@ wire_struct! {
         /// Whether the effective managed policy requires an available sandbox backend.
         "required" => pub required: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionSandboxGetCachedEnforcementStatusParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Managed sandbox enforcement state for a session.
     #[doc = experimental_type_docs!()]
     pub struct SessionSandboxGetCachedEnforcementStatusResult {
@@ -10150,18 +8835,14 @@ wire_struct! {
         /// Whether the effective managed policy requires an available sandbox backend.
         "required" => pub required: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionSandboxGetStateParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Effective session policy and runtime-owned session choices.
     #[doc = experimental_type_docs!()]
     pub struct SessionSandboxGetStateResult {
@@ -10180,9 +8861,7 @@ wire_struct! {
         /// Explicit session enable choice, when one exists.
         "sessionOverride" => pub session_override: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Effective session policy and runtime-owned session choices.
     ///
     /// Expanded projection for the existing `Client::call` API. It includes fields added after `SessionSandboxGetStateResult` was published.
@@ -10206,18 +8885,14 @@ wire_struct! {
         /// Explicit session enable choice, when one exists.
         "sessionOverride" => pub session_override: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionSandboxRegisterProxySecretsParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Saved preference to adopt after clearing this session's temporary choices.
     #[doc = experimental_type_docs!()]
     pub struct SessionSandboxResetSessionChoicesParams {
@@ -10279,9 +8954,7 @@ wire_struct! {
         /// Explicit session enable choice, when one exists.
         "sessionOverride" => pub session_override: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Effective session policy and runtime-owned session choices.
     ///
     /// Expanded projection for the existing `Client::call` API. It includes fields added after `SessionSandboxResetSessionChoicesResult` was published.
@@ -10325,27 +8998,21 @@ wire_struct! {
         /// Operation-specific result, including null for operations without a value.
         "value" => pub value: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionSandboxGetCredentialSuggestionsParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Possible unconfigured secrets in the sandbox shell environment, sorted by variable name, with no secret values.
     #[doc = experimental_type_docs!()]
     pub struct SessionSandboxGetCredentialSuggestionsResult {
         /// Candidates for user review. Empty when sandboxing is disabled or no unconfigured candidates are present.
         "suggestions" => pub suggestions: Vec<SandboxCredentialSuggestion>,
     }
-}
 
-wire_struct! {
     /// Result of attempting to disable sandboxing for the current session.
     #[doc = experimental_type_docs!()]
     pub struct SessionSandboxDisableForSessionResult {
@@ -10354,36 +9021,28 @@ wire_struct! {
         /// Whether this call resolved the pending request and applied the session opt-out.
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Result of accepting a sandbox path grant.
     #[doc = experimental_type_docs!()]
     pub struct SessionSandboxGrantPathForRequestResult {
         /// Whether this call resolved the pending request and added the path to the session's sandbox policy.
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Result of accepting a sandbox path grant.
     #[doc = experimental_type_docs!()]
     pub struct SessionSandboxGrantPathWithoutRerunForRequestResult {
         /// Whether this call resolved the pending request and added the path to the session's sandbox policy.
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionSandboxEnsureEnforcementAvailableParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Remote MCP endpoint and the host's existing proxy secret directory.
     #[doc = experimental_type_docs!()]
     pub struct SessionSandboxGetRemoteMcpEgressParams {
@@ -10392,9 +9051,7 @@ wire_struct! {
         /// Target endpoint for the session network policy decision.
         "url" if is_none => pub url: Option<String>,
     }
-}
 
-wire_struct! {
     /// Session-owned remote MCP egress decision. A denial forbids connection.
     #[doc = experimental_type_docs!()]
     pub struct SessionSandboxGetRemoteMcpEgressResult {
@@ -10403,9 +9060,7 @@ wire_struct! {
         /// Authorized proxy URL; absent for a direct connection or a denial.
         "proxyUrl" if is_none => pub proxy_url: Option<String>,
     }
-}
 
-wire_struct! {
     /// Result of aborting the current turn
     #[doc = experimental_type_docs!()]
     pub struct SessionAbortResult {
@@ -10414,9 +9069,7 @@ wire_struct! {
         /// Whether the abort completed successfully
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Result of escalating a session turn to a stronger model or Fusion plan (Escalate & Fix).
     #[doc = experimental_type_docs!()]
     pub struct SessionEscalateResult {
@@ -10427,36 +9080,28 @@ wire_struct! {
         /// Validated model or Fusion workflow plan that escalation switched to.
         "target" => pub target: EscalationTarget,
     }
-}
 
-wire_struct! {
     /// Result of interrupting the main agent turn.
     #[doc = experimental_type_docs!()]
     pub struct SessionInterruptMainTurnResult {
         /// Whether an in-flight main agent turn was interrupted. False when the main loop was not processing.
         "interrupted" => pub interrupted: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionCancelAllBackgroundAgentsParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionGitHubAuthGetStatusParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Authentication status and account metadata for the session.
     #[doc = experimental_type_docs!()]
     pub struct SessionGitHubAuthGetStatusResult {
@@ -10475,9 +9120,7 @@ wire_struct! {
         /// Human-readable authentication status description
         "statusMessage" if is_none => pub status_message: Option<String>,
     }
-}
 
-wire_struct! {
     /// Indicates whether the credential update succeeded.
     #[doc = experimental_type_docs!()]
     pub struct SessionGitHubAuthSetCredentialsResult {
@@ -10486,45 +9129,35 @@ wire_struct! {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionGitHubAuthGetCurrentAuthInfoParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionGitHubAuthResolveCurrentAuthInfoParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Options for resolving the session credential owner's current identity without applying credentials.
     #[doc = experimental_type_docs!()]
     pub struct SessionGitHubAuthResolveCurrentStateParams {
         /// Bounds the lookup in milliseconds. Omission or null means no deadline.
         "timeoutMs" if is_none => pub timeout_ms: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionGitHubAuthApplyCurrentStateParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// An account selection to apply to the session's credentials.
     #[doc = experimental_type_docs!()]
     pub struct SessionGitHubAuthApplySelectionParams {
@@ -10533,72 +9166,56 @@ wire_struct! {
         /// Session whose credential manager resolves the selection, usually the session that reported it.
         "sourceSessionId" => pub source_session_id: String,
     }
-}
 
-wire_struct! {
     /// Whether the session accepted the selected account.
     #[doc = experimental_type_docs!()]
     pub struct SessionGitHubAuthApplySelectionResult {
         /// False when the session did not accept the credential, for example because it is no longer registered.
         "applied" => pub applied: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionGitHubAuthClearCredentialsParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionGitHubAuthGetAllAuthAvailableParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionGitHubAuthWaitForStaffModeActivationParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionAccountGetActiveParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionAccountLastErrorsParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionAccountLogoutParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Result of collecting a session debug bundle.
     #[doc = experimental_type_docs!()]
     pub struct SessionDebugCollectLogsResult {
@@ -10611,45 +9228,35 @@ wire_struct! {
         /// Optional files or directories that could not be included.
         "skippedEntries" if is_none => pub skipped_entries: Option<Vec<DebugCollectLogsSkippedEntry>>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionCanvasListParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Declared canvases available in this session.
     #[doc = experimental_type_docs!()]
     pub struct SessionCanvasListResult {
         /// Declared canvases available in this session
         "canvases" => pub canvases: Vec<DiscoveredCanvas>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionCanvasListOpenParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Live open-canvas snapshot.
     #[doc = experimental_type_docs!()]
     pub struct SessionCanvasListOpenResult {
         /// Currently open canvas instances
         "openCanvases" => pub open_canvases: Vec<OpenCanvasInstance>,
     }
-}
 
-wire_struct! {
     /// Open canvas instance snapshot.
     #[doc = experimental_type_docs!()]
     pub struct SessionCanvasOpenResult {
@@ -10672,18 +9279,14 @@ wire_struct! {
         /// URL for web-rendered canvases
         "url" if is_none => pub url: Option<String>,
     }
-}
 
-wire_struct! {
     /// Canvas action invocation result.
     #[doc = experimental_type_docs!()]
     pub struct SessionCanvasActionInvokeResult {
         /// Provider-supplied action result
         "result" if is_none => pub result: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Complete current or terminal workflow run envelope.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkflowRunResult {
@@ -10706,9 +9309,7 @@ wire_struct! {
         /// Current or terminal workflow run status.
         "status" => pub status: WorkflowRunStatus,
     }
-}
 
-wire_struct! {
     /// Resolved persisted workflow identity and resumed run envelope.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkflowResumeResult {
@@ -10717,9 +9318,7 @@ wire_struct! {
         /// Persisted workflow name resolved for the resumed run.
         "workflowName" => pub workflow_name: String,
     }
-}
 
-wire_struct! {
     /// Complete current or terminal workflow run envelope.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkflowRunFromToolResult {
@@ -10742,9 +9341,7 @@ wire_struct! {
         /// Current or terminal workflow run status.
         "status" => pub status: WorkflowRunStatus,
     }
-}
 
-wire_struct! {
     /// Resolved persisted workflow identity and resumed run envelope.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkflowResumeFromToolResult {
@@ -10753,9 +9350,7 @@ wire_struct! {
         /// Persisted workflow name resolved for the resumed run.
         "workflowName" => pub workflow_name: String,
     }
-}
 
-wire_struct! {
     /// Complete current or terminal workflow run envelope.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkflowGetRunResult {
@@ -10778,9 +9373,7 @@ wire_struct! {
         /// Current or terminal workflow run status.
         "status" => pub status: WorkflowRunStatus,
     }
-}
 
-wire_struct! {
     /// A page of workflow runs in durable creation order.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkflowListRunsResult {
@@ -10795,9 +9388,7 @@ wire_struct! {
         /// Workflow run summaries in durable creation order.
         "runs" => pub runs: Vec<WorkflowRunSummary>,
     }
-}
 
-wire_struct! {
     /// Full workflow run observability detail.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkflowGetRunDetailResult {
@@ -10848,9 +9439,7 @@ wire_struct! {
         /// Registered workflow name.
         "workflowName" => pub workflow_name: String,
     }
-}
 
-wire_struct! {
     /// A bidirectional page of workflow progress.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkflowGetRunProgressResult {
@@ -10867,9 +9456,7 @@ wire_struct! {
         /// Run revision reflected by this page.
         "revision" => pub revision: i64,
     }
-}
 
-wire_struct! {
     /// Complete current or terminal workflow run envelope.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkflowCancelResult {
@@ -10892,9 +9479,7 @@ wire_struct! {
         /// Current or terminal workflow run status.
         "status" => pub status: WorkflowRunStatus,
     }
-}
 
-wire_struct! {
     /// Complete current or terminal workflow run envelope.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkflowPauseResult {
@@ -10917,9 +9502,7 @@ wire_struct! {
         /// Current or terminal workflow run status.
         "status" => pub status: WorkflowRunStatus,
     }
-}
 
-wire_struct! {
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkflowPauseAtCheckpointResult {
         /// Whether this execution attempt must pause or may continue.
@@ -10940,9 +9523,7 @@ wire_struct! {
         /// Agent result, omitted when the agent produced no result.
         "result" if is_none => pub result: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Result of reading a workflow journal entry.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkflowJournalGetResult {
@@ -11034,9 +9615,7 @@ wire_struct! {
         /// Decimal instance identity, without integer precision loss.
         "serviceId" => pub service_id: String,
     }
-}
 
-wire_struct! {
     /// Optional evaluations and readiness barriers for one feature snapshot.
     #[doc = experimental_type_docs!()]
     pub struct SessionFeatureFlagsReadParams {
@@ -11053,9 +9632,7 @@ wire_struct! {
         /// Original display generation; a replaced service returns an unavailable projection.
         "serviceId" if is_none => pub service_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// One authoritative snapshot and the requested evaluations.
     #[doc = experimental_type_docs!()]
     pub struct SessionFeatureFlagsReadResult {
@@ -11068,9 +9645,7 @@ wire_struct! {
         /// The state used by these evaluations.
         "snapshot" => pub snapshot: FeatureFlagServiceSnapshot,
     }
-}
 
-wire_struct! {
     /// Changes apply in field order: config, preference, assignments, secondary context.
     #[doc = experimental_type_docs!()]
     pub struct SessionFeatureFlagsUpdateParams {
@@ -11083,9 +9658,7 @@ wire_struct! {
         /// Retain a nonempty secondary context using the original whitespace rules.
         "secondaryAssignmentContext" if is_none => pub secondary_assignment_context: Option<String>,
     }
-}
 
-wire_struct! {
     /// Current service state, without configuration documents or credentials.
     #[doc = experimental_type_docs!()]
     pub struct SessionFeatureFlagsUpdateResult {
@@ -11116,36 +9689,28 @@ wire_struct! {
         /// Decimal instance identity, without integer precision loss.
         "serviceId" => pub service_id: String,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionDynamicContextGetConfigParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Current context-board metadata, with an explicit null when absent or incomplete.
     #[doc = experimental_type_docs!()]
     pub struct SessionDynamicContextGetConfigResult {
         /// Configuration metadata, or null when any stored field is absent or empty.
         "config" => pub config: Option<SessionDynamicContextConfig>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionModeGetParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Outcome of a session mode change, including any model switch it triggered and follow-up the host must perform.
     #[doc = experimental_type_docs!()]
     pub struct SessionModeSetResult {
@@ -11168,18 +9733,14 @@ wire_struct! {
         /// User-facing warning produced while applying the mode change.
         "warning" if is_none => pub warning: Option<String>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionPlanReadParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Existence, contents, and resolved path of the session plan file.
     #[doc = experimental_type_docs!()]
     pub struct SessionPlanReadResult {
@@ -11190,45 +9751,35 @@ wire_struct! {
         /// Absolute file path of the plan file, or null if workspace is not enabled
         "path" => pub path: Option<String>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionPlanDeleteParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionPlanReadSqlTodosParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Todo rows read from the session SQL database. Empty when no session database is available.
     #[doc = experimental_type_docs!()]
     pub struct SessionPlanReadSqlTodosResult {
         /// Rows from the session SQL todos table, ordered by creation time with insertion order used to break ties when available and id used for WITHOUT ROWID tables.
         "rows" => pub rows: Vec<PlanSqlTodosRow>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionPlanReadSqlTodosWithDependenciesParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Todo rows + dependency edges read from the session SQL database.
     #[doc = experimental_type_docs!()]
     pub struct SessionPlanReadSqlTodosWithDependenciesResult {
@@ -11237,18 +9788,14 @@ wire_struct! {
         /// Rows from the session SQL todos table, ordered by creation time with insertion order used to break ties when available and id used for WITHOUT ROWID tables. Empty when no database, no todos table, or the SELECT failed.
         "rows" => pub rows: Vec<PlanSqlTodosRow>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkspacesGetWorkspaceParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     pub struct SessionWorkspacesGetWorkspaceResultWorkspace {
         /// Current Git branch.
         "branch" if is_none => pub branch: Option<String>,
@@ -11285,9 +9832,7 @@ wire_struct! {
         /// Whether the workspace name was explicitly chosen by the user.
         "user_named" if is_none => pub user_named: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Current workspace metadata for the session, including its absolute filesystem path when available.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkspacesGetWorkspaceResult {
@@ -11296,9 +9841,7 @@ wire_struct! {
         /// Current workspace metadata, or null if not available
         "workspace" => pub workspace: Option<SessionWorkspacesGetWorkspaceResultWorkspace>,
     }
-}
 
-wire_struct! {
     pub struct SessionWorkspacesUpdateMetadataResultWorkspace {
         /// Current Git branch.
         "branch" if is_none => pub branch: Option<String>,
@@ -11335,9 +9878,7 @@ wire_struct! {
         /// Whether the workspace name was explicitly chosen by the user.
         "user_named" if is_none => pub user_named: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Current workspace metadata for the session, including its absolute filesystem path when available.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkspacesUpdateMetadataResult {
@@ -11346,9 +9887,7 @@ wire_struct! {
         /// Current workspace metadata, or null if not available
         "workspace" => pub workspace: Option<SessionWorkspacesUpdateMetadataResultWorkspace>,
     }
-}
 
-wire_struct! {
     pub struct SessionWorkspacesEnsureResultWorkspace {
         /// Current Git branch.
         "branch" if is_none => pub branch: Option<String>,
@@ -11385,9 +9924,7 @@ wire_struct! {
         /// Whether the workspace name was explicitly chosen by the user.
         "user_named" if is_none => pub user_named: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Current workspace metadata for the session, including its absolute filesystem path when available.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkspacesEnsureResult {
@@ -11396,36 +9933,28 @@ wire_struct! {
         /// Current workspace metadata, or null if not available
         "workspace" => pub workspace: Option<SessionWorkspacesEnsureResultWorkspace>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkspacesListFilesParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Relative paths of files stored in the session workspace files directory.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkspacesListFilesResult {
         /// Slash-separated relative file paths in the workspace files directory
         "files" => pub files: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Contents of the requested workspace file as a UTF-8 string.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkspacesReadFileResult {
         /// File content as a UTF-8 string
         "content" => pub content: String,
     }
-}
 
-wire_struct! {
     /// Filesystem metadata for a path in the session workspace files directory.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkspacesStatFileResult {
@@ -11440,36 +9969,28 @@ wire_struct! {
         /// Size in bytes
         "size" => pub size: f64,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkspacesListCheckpointsParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Workspace checkpoints in chronological order; empty when the workspace is not enabled.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkspacesListCheckpointsResult {
         /// Workspace checkpoints in chronological order. Empty when workspace is not enabled.
         "checkpoints" => pub checkpoints: Vec<WorkspacesCheckpoints>,
     }
-}
 
-wire_struct! {
     /// Checkpoint content as a UTF-8 string, or null when the checkpoint or workspace is missing.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkspacesReadCheckpointResult {
         /// Checkpoint content as a UTF-8 string, or null when the checkpoint or workspace is missing
         "content" => pub content: Option<String>,
     }
-}
 
-wire_struct! {
     /// Persisted summary metadata and refreshed workspace metadata.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkspacesAddSummaryResult {
@@ -11478,9 +9999,7 @@ wire_struct! {
         /// Refreshed metadata for the containing workspace.
         "workspace" if is_none => pub workspace: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     pub struct SessionWorkspacesTruncateSummariesResultWorkspace {
         /// Current Git branch.
         "branch" if is_none => pub branch: Option<String>,
@@ -11517,9 +10036,7 @@ wire_struct! {
         /// Whether the workspace name was explicitly chosen by the user.
         "user_named" if is_none => pub user_named: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Current workspace metadata for the session, including its absolute filesystem path when available.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkspacesTruncateSummariesResult {
@@ -11528,72 +10045,56 @@ wire_struct! {
         /// Current workspace metadata, or null if not available
         "workspace" => pub workspace: Option<SessionWorkspacesTruncateSummariesResultWorkspace>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkspacesReadAutopilotObjectiveParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Autopilot objective file content, or null when missing.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkspacesReadAutopilotObjectiveResult {
         /// Autopilot objective file content, or null when missing.
         "content" => pub content: Option<String>,
     }
-}
 
-wire_struct! {
     /// Result of writing the autopilot objective file.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkspacesWriteAutopilotObjectiveResult {
         /// Filesystem operation performed.
         "operation" => pub operation: String,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkspacesDeleteAutopilotObjectiveParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Result of deleting the autopilot objective file.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkspacesDeleteAutopilotObjectiveResult {
         /// True when a file was deleted.
         "deleted" => pub deleted: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkspacesAutopilotObjectiveExistsParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Whether the autopilot objective file exists.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkspacesAutopilotObjectiveExistsResult {
         /// True when the objective file exists.
         "exists" => pub exists: bool,
     }
-}
 
-wire_struct! {
     pub struct SessionWorkspacesSaveLargePasteResultSaved {
         /// Filename within the workspace files directory
         "filename" => pub filename: String,
@@ -11602,18 +10103,14 @@ wire_struct! {
         /// Size of the saved file in bytes
         "sizeBytes" => pub size_bytes: i64,
     }
-}
 
-wire_struct! {
     /// Descriptor for the saved paste file, or null when the workspace is unavailable.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkspacesSaveLargePasteResult {
         /// Saved-paste descriptor, or null when the workspace is unavailable (e.g. CCA runtime, non-infinite sessions, remote sessions)
         "saved" => pub saved: Option<SessionWorkspacesSaveLargePasteResultSaved>,
     }
-}
 
-wire_struct! {
     /// Workspace diff result for the requested mode.
     #[doc = experimental_type_docs!()]
     pub struct SessionWorkspacesDiffResult {
@@ -11630,108 +10127,84 @@ wire_struct! {
         /// Why the session diff could not be produced, when applicable. Set only when `session` mode was requested and `isFallback` is true, so a client can tell the permanent `file-change-tracking-disabled` apart from the transient `session-busy`, which the same request answers once the session settles. Never set for `unstaged` or `branch` mode, and never `unsupported-remote-session`: a remote session's captures live on its own host, so a `session`-mode diff is rejected for one rather than answered with a controller-side fallback.
         "unavailableReason" if is_none => pub unavailable_reason: Option<HistoryRewindUnavailableReason>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionAutopilotObjectiveGetStateParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Canonical runtime state for the session's current autopilot objective.
     #[doc = experimental_type_docs!()]
     pub struct SessionAutopilotObjectiveGetStateResult {
         /// Current objective state, or `null` when the session has no objective.
         "state" => pub state: Option<AutopilotObjectiveState>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionAutopilotEvaluateIdleContinuationParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Result of applying the ordinary session-idle Autopilot continuation decision.
     #[doc = experimental_type_docs!()]
     pub struct SessionAutopilotEvaluateIdleContinuationResult {
         /// Applied continuation outcome.
         "outcome" => pub outcome: AutopilotEvaluateIdleContinuationOutcome,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionCompletionsGetTriggerCharactersParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Characters that, when typed in the composer, should trigger a `completions.request`. Empty when the session has no host-driven completions (e.g. local sessions, or a relay host that does not advertise `completionTriggerCharacters`).
     #[doc = experimental_type_docs!()]
     pub struct SessionCompletionsGetTriggerCharactersResult {
         /// Trigger characters advertised by the host (e.g. `["@", "#"]`). Empty disables host-driven completions for the session.
         "triggerCharacters" => pub trigger_characters: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Host-driven completion items for the current composer input. Empty when the host returns no items or does not support completions.
     #[doc = experimental_type_docs!()]
     pub struct SessionCompletionsRequestResult {
         /// Completion items in host-ranked order.
         "items" => pub items: Vec<SessionCompletionItem>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionInstructionsGetSourcesParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Instruction sources loaded for the session, in merge order.
     #[doc = experimental_type_docs!()]
     pub struct SessionInstructionsGetSourcesResult {
         /// Instruction sources for the session
         "sources" => pub sources: Vec<InstructionSource>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionInstructionsReloadParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionCustomizationsGetPolicyParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Current enterprise restrictions on session customizations. Malformed managed policy fails closed. MCP also remains restricted while its policy is pending; other surfaces reflect resolved policy.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionCustomizationsGetPolicyResult {
@@ -11748,45 +10221,35 @@ wire_struct! {
         #[doc(hidden)]
         "managedForceEnabledPluginKeys" => pub(crate) managed_force_enabled_plugin_keys: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionCustomizationsReloadParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Indicates whether fleet mode was successfully activated.
     #[doc = experimental_type_docs!()]
     pub struct SessionFleetStartResult {
         /// Whether fleet mode was successfully activated
         "started" => pub started: bool,
     }
-}
 
-wire_struct! {
     /// Agents available to the session.
     #[doc = experimental_type_docs!()]
     pub struct SessionAgentListResult {
         /// Available agents
         "agents" => pub agents: Vec<AgentInfo>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionAgentGetAvailableSnapshotParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Already loaded and selected custom-agent definitions without discovery, plugin admission, or events.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionAgentGetAvailableSnapshotResult {
@@ -11795,108 +10258,84 @@ wire_struct! {
         /// Selected custom-agent definition record as the session stores it, with the same callback markers. Omitted when no custom agent is selected, or when the agents lockdown blocks the selected agent.
         "selectedAgent" if is_none => pub selected_agent: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// The authored prompt of a remote custom agent.
     #[doc = experimental_type_docs!()]
     pub struct SessionAgentFetchRemotePromptResult {
         /// Authored prompt text. Omitted when the service does not find the agent.
         "prompt" if is_none => pub prompt: Option<String>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionAgentGetCurrentParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// The currently selected custom agent, or null when using the default agent.
     #[doc = experimental_type_docs!()]
     pub struct SessionAgentGetCurrentResult {
         /// Currently selected custom agent, or null if using the default agent
         "agent" => pub agent: Option<AgentInfo>,
     }
-}
 
-wire_struct! {
     /// The newly selected custom agent.
     #[doc = experimental_type_docs!()]
     pub struct SessionAgentSelectResult {
         /// The newly selected custom agent
         "agent" => pub agent: AgentInfo,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionAgentDeselectParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionAgentReloadParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Custom agents available to the session after reloading definitions from disk.
     #[doc = experimental_type_docs!()]
     pub struct SessionAgentReloadResult {
         /// Reloaded custom agents
         "agents" => pub agents: Vec<AgentInfo>,
     }
-}
 
-wire_struct! {
     /// A metadata attempt owned by the accepting connection and session incarnation.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionAgentStartMetadataGenerationResult {
         /// The runtime-generated attempt identifier.
         "generationId" => pub generation_id: String,
     }
-}
 
-wire_struct! {
     /// Identifier assigned to the newly started background agent task.
     #[doc = experimental_type_docs!()]
     pub struct SessionTasksStartAgentResult {
         /// Generated agent ID for the background task
         "agentId" => pub agent_id: String,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionTasksListParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Background tasks currently tracked by the session.
     #[doc = experimental_type_docs!()]
     pub struct SessionTasksListResult {
         /// Currently tracked tasks
         "tasks" => pub tasks: Vec<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Result of registering or reclaiming a client-owned task.
     #[doc = experimental_type_docs!()]
     pub struct SessionTasksRegisterResult {
@@ -11907,9 +10346,7 @@ wire_struct! {
         /// Authoritative registered or reclaimed task
         "task" => pub task: TaskClientInfo,
     }
-}
 
-wire_struct! {
     /// Result of publishing a client-owned task update.
     #[doc = experimental_type_docs!()]
     pub struct SessionTasksUpdateResult {
@@ -11920,9 +10357,7 @@ wire_struct! {
         /// Authoritative task after processing the update
         "task" => pub task: TaskClientInfo,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionTasksRefreshParams {
@@ -11959,9 +10394,7 @@ wire_struct! {
         /// Progress information for the task, discriminated by type. Returns null when no task with this ID is currently tracked.
         "progress" => pub progress: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Output a detached shell task wrote after the request cursor, with the cursor for the next read.
     #[doc = experimental_type_docs!()]
     pub struct SessionTasksReadOutputResult {
@@ -11972,72 +10405,56 @@ wire_struct! {
         /// Output after the request cursor, decoded as UTF-8 and redacted. At most 64 KiB per read, so a large backlog takes several reads; the text never splits a character, and text that stops before the end of the output ends at a line break when it contains one. Empty when no new output is available. Detached shells write stdout and stderr to one output, so the text does not separate them.
         "text" => pub text: String,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionTasksGetCurrentPromotableParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// The first sync-waiting task that can currently be promoted to background mode.
     #[doc = experimental_type_docs!()]
     pub struct SessionTasksGetCurrentPromotableResult {
         /// The first sync-waiting task (agent first, then shell) that can currently be promoted to background mode. Omitted if no such task exists. The returned task is guaranteed to have executionMode='sync' and canPromoteToBackground=true at the time of the call.
         "task" if is_none => pub task: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Indicates whether the task was successfully promoted to background mode.
     #[doc = experimental_type_docs!()]
     pub struct SessionTasksPromoteToBackgroundResult {
         /// Whether the task was successfully promoted to background mode
         "promoted" => pub promoted: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionTasksPromoteCurrentToBackgroundParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// The promoted task as it now exists in background mode, omitted if no promotable task was waiting.
     #[doc = experimental_type_docs!()]
     pub struct SessionTasksPromoteCurrentToBackgroundResult {
         /// The promoted task as it now exists in background mode, omitted if no promotable task was waiting. Atomic operation: avoids the race window of getCurrentPromotable + promoteToBackground.
         "task" if is_none => pub task: Option<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Indicates whether the background task was successfully cancelled.
     #[doc = experimental_type_docs!()]
     pub struct SessionTasksCancelResult {
         /// Whether the task was successfully cancelled
         "cancelled" => pub cancelled: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the task was removed. False when the task does not exist or is still running/idle.
     #[doc = experimental_type_docs!()]
     pub struct SessionTasksRemoveResult {
         /// Whether the task was removed. Returns false if the task does not exist or is still running/idle (cancel it first).
         "removed" => pub removed: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the message was delivered, with an error message when delivery failed.
     #[doc = experimental_type_docs!()]
     pub struct SessionTasksSendMessageResult {
@@ -12046,36 +10463,28 @@ wire_struct! {
         /// Whether the message was successfully delivered or steered
         "sent" => pub sent: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionSkillsListParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Skills available to the session, with their enabled state.
     #[doc = experimental_type_docs!()]
     pub struct SessionSkillsListResult {
         /// Available skills
         "skills" => pub skills: Vec<Skill>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionSkillsGetDefinitionsParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Local definitions and diagnostics from an admitted runtime session.
     #[doc = experimental_type_docs!()]
     pub struct SessionSkillsGetDefinitionsResult {
@@ -12088,36 +10497,28 @@ wire_struct! {
         /// Nonfatal diagnostics for loaded definitions.
         "warnings" => pub warnings: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionSkillsGetInvokedParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Skills invoked during this session, ordered by invocation time (most recent last).
     #[doc = experimental_type_docs!()]
     pub struct SessionSkillsGetInvokedResult {
         /// Skills invoked during this session, ordered by invocation time (most recent last)
         "skills" => pub skills: Vec<SkillsInvokedSkill>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionSkillsReloadParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Diagnostics from reloading skill definitions, with warnings and errors as separate lists.
     #[doc = experimental_type_docs!()]
     pub struct SessionSkillsReloadResult {
@@ -12126,18 +10527,14 @@ wire_struct! {
         /// Warnings emitted while loading skills (e.g. skills that loaded but had issues)
         "warnings" => pub warnings: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionSkillsGetDiagnosticsParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Diagnostics from reloading skill definitions, with warnings and errors as separate lists.
     #[doc = experimental_type_docs!()]
     pub struct SessionSkillsGetDiagnosticsResult {
@@ -12146,27 +10543,21 @@ wire_struct! {
         /// Warnings emitted while loading skills (e.g. skills that loaded but had issues)
         "warnings" => pub warnings: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionSkillsEnsureLoadedParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionSkillsGetLoadedSnapshotParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Already published skill records without discovery or catalog refresh.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionSkillsGetLoadedSnapshotResult {
@@ -12174,18 +10565,14 @@ wire_struct! {
         #[doc(hidden)]
         "skills" => pub(crate) skills: Vec<SessionLoadedSkillSnapshotEntry>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionSkillsInspectInventoryParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// The persisted result of a skill source installation.
     #[doc = experimental_type_docs!()]
     pub struct SessionSkillsResourcesInstallResult {
@@ -12198,9 +10585,7 @@ wire_struct! {
         /// Destination scope, absent for a registered directory.
         "scope" if is_none => pub scope: Option<SkillResourceInstallScope>,
     }
-}
 
-wire_struct! {
     /// The completed skill removal, with conservative disabled-state cleanup.
     #[doc = experimental_type_docs!()]
     pub struct SessionSkillsResourcesRemoveResult {
@@ -12211,18 +10596,14 @@ wire_struct! {
         /// Removed definition path or unregistered directory.
         "path" => pub path: String,
     }
-}
 
-wire_struct! {
     /// Per-source session diagnostics configuration.
     #[doc = experimental_type_docs!()]
     pub struct SessionDiagnosticsConfigureResult {
         /// Diagnostic thresholds keyed by supported source.
         "sources" => pub sources: DiagnosticSourcesConfiguration,
     }
-}
 
-wire_struct! {
     pub struct SessionDiagnosticsReadResultEntriesItem {
         /// Agent identifier for a subagent host. Omitted for the root agent.
         "agentId" if is_none => pub agent_id: Option<String>,
@@ -12241,9 +10622,7 @@ wire_struct! {
         /// Whether message or data was truncated to the record-size bound.
         "truncated" if is_none => pub truncated: Option<bool>,
     }
-}
 
-wire_struct! {
     /// One cursor-addressed page of retained session diagnostics.
     #[doc = experimental_type_docs!()]
     pub struct SessionDiagnosticsReadResult {
@@ -12258,9 +10637,7 @@ wire_struct! {
         /// Whether additional retained records follow this page.
         "hasMore" => pub has_more: bool,
     }
-}
 
-wire_struct! {
     /// One cursor-addressed page of retained experimental runtime lifecycle diagnostic events.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionDiagnosticsLifecycleReadResult {
@@ -12275,18 +10652,14 @@ wire_struct! {
         /// Whether additional retained lifecycle diagnostic events follow this page.
         "hasMore" => pub has_more: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionConnectorsGetCapabilitiesParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Feature detection and hard polling limits for the EXPERIMENTAL session connector API.
     #[doc = experimental_type_docs!()]
     pub struct SessionConnectorsGetCapabilitiesResult {
@@ -12309,27 +10682,21 @@ wire_struct! {
         /// Whether reconcile accepts forceConnectorName. Absence means false.
         "targetedReconcile" if is_none => pub targeted_reconcile: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionConnectorsGetAccountParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionConnectorsGetStatusParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Authoritative session connector state. Account IDs are opaque routing identifiers and credentials are never included.
     #[doc = experimental_type_docs!()]
     pub struct SessionConnectorsGetStatusResult {
@@ -12352,9 +10719,7 @@ wire_struct! {
         /// Exact selected account requiring single sign-on (SSO) authorization, when proven by the Connector service. All Connector calls are blocked until the credential is authorized or replaced.
         "ssoRequirement" if is_none => pub sso_requirement: Option<ConnectorSsoRequirement>,
     }
-}
 
-wire_struct! {
     /// Validated Connector catalog snapshot cached by the session.
     #[doc = experimental_type_docs!()]
     pub struct SessionConnectorsListResult {
@@ -12365,9 +10730,7 @@ wire_struct! {
         /// Monotonically increasing session-local catalog revision.
         "revision" => pub revision: i64,
     }
-}
 
-wire_struct! {
     /// Validated Connector catalog snapshot cached by the session.
     #[doc = experimental_type_docs!()]
     pub struct SessionConnectorsRefreshResult {
@@ -12378,9 +10741,7 @@ wire_struct! {
         /// Monotonically increasing session-local catalog revision.
         "revision" => pub revision: i64,
     }
-}
 
-wire_struct! {
     /// Authoritative result after disconnect and MCP reconciliation.
     #[doc = experimental_type_docs!()]
     pub struct SessionConnectorsDisconnectResult {
@@ -12389,9 +10750,7 @@ wire_struct! {
         /// Fresh authoritative session state after removing Connector-owned MCP servers.
         "status" => pub status: ConnectorStatus,
     }
-}
 
-wire_struct! {
     /// Authoritative session connector state. Account IDs are opaque routing identifiers and credentials are never included.
     #[doc = experimental_type_docs!()]
     pub struct SessionConnectorsReconcileResult {
@@ -12414,9 +10773,7 @@ wire_struct! {
         /// Exact selected account requiring single sign-on (SSO) authorization, when proven by the Connector service. All Connector calls are blocked until the credential is authorized or replaced.
         "ssoRequirement" if is_none => pub sso_requirement: Option<ConnectorSsoRequirement>,
     }
-}
 
-wire_struct! {
     /// Authoritative session connector state. Account IDs are opaque routing identifiers and credentials are never included.
     #[doc = experimental_type_docs!()]
     pub struct SessionConnectorsReconcileForStartupResult {
@@ -12439,18 +10796,14 @@ wire_struct! {
         /// Exact selected account requiring single sign-on (SSO) authorization, when proven by the Connector service. All Connector calls are blocked until the credential is authorized or replaced.
         "ssoRequirement" if is_none => pub sso_requirement: Option<ConnectorSsoRequirement>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionConnectorsWithdrawProjectionParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Authoritative session connector state. Account IDs are opaque routing identifiers and credentials are never included.
     #[doc = experimental_type_docs!()]
     pub struct SessionConnectorsWithdrawProjectionResult {
@@ -12473,27 +10826,21 @@ wire_struct! {
         /// Exact selected account requiring single sign-on (SSO) authorization, when proven by the Connector service. All Connector calls are blocked until the credential is authorized or replaced.
         "ssoRequirement" if is_none => pub sso_requirement: Option<ConnectorSsoRequirement>,
     }
-}
 
-wire_struct! {
     /// A started GitHub CLI scope expansion.
     #[doc = experimental_type_docs!()]
     pub struct SessionConnectorsGitHubCliAuthorizationBeginResult {
         /// Opaque flow ID, owned by the session and the connection that started it.
         "flowId" => pub flow_id: String,
     }
-}
 
-wire_struct! {
     /// Transient GitHub CLI instructions.
     #[doc = experimental_type_docs!()]
     pub struct SessionConnectorsGitHubCliAuthorizationReadOutputResult {
         /// Output gh has written so far. It can contain a one-time code; do not persist or log it.
         "output" => pub output: String,
     }
-}
 
-wire_struct! {
     /// One resolved credential owner's selection and credential-free identity.
     #[doc = experimental_type_docs!()]
     pub struct SessionConnectorsGitHubCliAuthorizationCompleteResult {
@@ -12502,54 +10849,42 @@ wire_struct! {
         /// Opaque credential-source identity, independent of Copilot user metadata.
         "selectionId" => pub selection_id: String,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagedSettingsGetCurrentSnapshotParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagedSettingsEmitResolvedSnapshotParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagedSettingsAwaitAppliedParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagedSettingsAwaitPublishedParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagedSettingsGetParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Effective enterprise managed settings and contributing channels. Session events report applied policy; sessionless resolve reports an account/device snapshot, and compose reports a non-applying preview of candidate documents. Device values take precedence over server values, then the policy helper, per ordinary key, while permissions compose restrictively. Session-local SDK-client policy is included only in session results. Marked experimental while the managed-settings surface stabilizes.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagedSettingsGetResult {
@@ -12584,18 +10919,14 @@ wire_struct! {
         /// Channel summary: `server`, `device`, `client`, or `policyHelper` when exactly one channel contributed; `mixed` when multiple channels contributed; otherwise `none`. Consult the per-channel booleans for exact provenance.
         "source" => pub source: ManagedSettingsResolvedSource,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagedSettingsRefreshParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Effective enterprise managed settings and contributing channels. Session events report applied policy; sessionless resolve reports an account/device snapshot, and compose reports a non-applying preview of candidate documents. Device values take precedence over server values, then the policy helper, per ordinary key, while permissions compose restrictively. Session-local SDK-client policy is included only in session results. Marked experimental while the managed-settings surface stabilizes.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagedSettingsRefreshResult {
@@ -12630,18 +10961,14 @@ wire_struct! {
         /// Channel summary: `server`, `device`, `client`, or `policyHelper` when exactly one channel contributed; `mixed` when multiple channels contributed; otherwise `none`. Consult the per-channel booleans for exact provenance.
         "source" => pub source: ManagedSettingsResolvedSource,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionManagedSettingsRecheckPolicyHelperParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// A snapshot of the provider endpoint the session is currently configured to talk to.
     #[doc = experimental_type_docs!()]
     pub struct SessionProviderGetEndpointResult {
@@ -12660,36 +10987,28 @@ wire_struct! {
         /// Wire API to be used, when required for the provider type.
         "wireApi" if is_none => pub wire_api: Option<ProviderEndpointWireApi>,
     }
-}
 
-wire_struct! {
     /// The selectable model entries synthesized for the models added by this call.
     #[doc = experimental_type_docs!()]
     pub struct SessionProviderAddResult {
         /// Synthesized selectable model entries for the newly added BYOK models, each under its provider-qualified selection id (`provider/id`). Empty when only providers were added.
         "models" => pub models: Vec<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Request to update one provider's connection settings in a single session.
     #[doc = experimental_type_docs!()]
     pub struct SessionProviderUpdateProviderParams {
         /// Replacement provider settings. Credentials and custom headers are not accepted in this session update.
         "provider" => pub provider: SavedProviderConfigurationProviderInput,
     }
-}
 
-wire_struct! {
     /// Request to update one provider-local model in a single session.
     #[doc = experimental_type_docs!()]
     pub struct SessionProviderUpdateModelParams {
         /// Replacement model definition. Its provider and id identify the session row to replace.
         "model" => pub model: ProviderModelConfig,
     }
-}
 
-wire_struct! {
     /// The selectable model entries and selection ids synthesized for the synchronized BYOK models.
     #[doc = experimental_type_docs!()]
     pub struct SessionProviderSyncResult {
@@ -12700,45 +11019,35 @@ wire_struct! {
         /// Provider-qualified model selection ids present after synchronization.
         "selectionIds" => pub selection_ids: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionProviderGetStatusParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Credential-free provider configuration status for the selected model.
     #[doc = experimental_type_docs!()]
     pub struct SessionProviderGetStatusResult {
         /// Whether the selected model uses a custom provider instead of requiring GitHub authentication.
         "hasCustomProvider" => pub has_custom_provider: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionProviderGetSelectedModelUsageStatusParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Credential-free provider configuration status for the selected model.
     #[doc = experimental_type_docs!()]
     pub struct SessionProviderGetSelectedModelUsageStatusResult {
         /// Whether the selected model uses a custom provider instead of requiring GitHub authentication.
         "hasCustomProvider" => pub has_custom_provider: bool,
     }
-}
 
-wire_struct! {
     /// What the withdrawal actually removed from the registry.
     #[doc = experimental_type_docs!()]
     pub struct SessionProviderWithdrawResult {
@@ -12749,9 +11058,7 @@ wire_struct! {
         /// Selection ids that were registered and are now withdrawn. Excludes requested ids that were not present.
         "withdrawn" => pub withdrawn: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Indicates whether the session options patch was applied successfully.
     #[doc = experimental_type_docs!()]
     pub struct SessionOptionsUpdateResult {
@@ -12760,9 +11067,7 @@ wire_struct! {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Transient controls owned by the original embedding host.
     #[doc = experimental_type_docs!()]
     pub struct SessionHostUpdateControlsParams {
@@ -12773,27 +11078,21 @@ wire_struct! {
         /// Whether managed-policy reconciliation pauses queued prompt processing.
         "managedPolicyQueueDrainPaused" if is_none => pub managed_policy_queue_drain_paused: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Queue scheduling work released by a host control update.
     #[doc = experimental_type_docs!()]
     pub struct SessionHostUpdateControlsResult {
         /// Whether the update released queued work for processing.
         "scheduleProcessQueue" => pub schedule_process_queue: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionHostGetCallbackFileSinksParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Callback file sinks currently stored for the session.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionHostGetCallbackFileSinksResult {
@@ -12802,18 +11101,14 @@ wire_struct! {
         /// Trajectory output file, when one is set.
         "trajectoryFile" if is_none => pub trajectory_file: Option<String>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionHostWatchCloseParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Runtime-owned configuration inventory and configuration diagnostics.
     #[doc = experimental_type_docs!()]
     pub struct SessionLspListResult {
@@ -12842,9 +11137,7 @@ wire_struct! {
         /// Configuration loader diagnostics.
         "warnings" => pub warnings: Vec<String>,
     }
-}
 
-wire_struct! {
     /// The servers retained by the session after warmup.
     #[doc = experimental_type_docs!()]
     pub struct SessionLspStartResult {
@@ -12853,27 +11146,21 @@ wire_struct! {
         /// Successfully acquired server identifiers.
         "servers" => pub servers: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionLspStopParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// A server selected for a startup probe.
     #[doc = experimental_type_docs!()]
     pub struct SessionLspDiagnoseParams {
         /// Configured server identifier.
         "serverId" => pub server_id: String,
     }
-}
 
-wire_struct! {
     /// Result of a language-server startup probe.
     #[doc = experimental_type_docs!()]
     pub struct SessionLspDiagnoseResult {
@@ -12890,9 +11177,7 @@ wire_struct! {
         /// Runtime selection outcome: started, disabled, missing, or unavailable.
         "status" => pub status: String,
     }
-}
 
-wire_struct! {
     /// A persistent user-level server toggle.
     #[doc = experimental_type_docs!()]
     pub struct SessionLspSetParams {
@@ -12901,18 +11186,14 @@ wire_struct! {
         /// True to remove the user-level disable override.
         "enabled" => pub enabled: bool,
     }
-}
 
-wire_struct! {
     /// Rust-owned built-in tool descriptors for the session.
     #[doc = experimental_type_docs!()]
     pub struct SessionToolsGetBuiltinDescriptorsResult {
         /// Built-in tool descriptors materialized for the session.
         "tools" => pub tools: Vec<BuiltinToolDescriptor>,
     }
-}
 
-wire_struct! {
     /// Task completion notification with summary from the agent
     #[doc = experimental_type_docs!()]
     pub struct SessionToolsTaskCompleteEventDataResult {
@@ -12931,27 +11212,21 @@ wire_struct! {
         /// Summary of the completed task, provided by the agent
         "summary" if is_none => pub summary: Option<String>,
     }
-}
 
-wire_struct! {
     /// Indicates whether the external tool call result was handled successfully.
     #[doc = experimental_type_docs!()]
     pub struct SessionToolsHandlePendingToolCallResult {
         /// Whether the tool call result was handled successfully
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// External tool calls still waiting for a result.
     #[doc = experimental_type_docs!()]
     pub struct SessionToolsListPendingRequestsResult {
         /// External tool calls of the session and its sub-agents that session.tools.handlePendingToolCall would still accept, in the order they were requested. Includes calls that were pending when the session was last suspended and resumed with pending work continued, so a host that did not observe the original external_tool.requested event can answer them.
         "items" => pub items: Vec<PendingExternalToolRequest>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionToolsInitializeAndValidateParams {
@@ -12973,9 +11248,7 @@ wire_struct! {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Current lightweight tool metadata snapshot for the session.
     #[doc = experimental_type_docs!()]
     pub struct SessionToolsGetCurrentMetadataResult {
@@ -12997,9 +11270,7 @@ wire_struct! {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Current configured subagent settings for the session, before resolving defaults or inheritance.
     #[doc = experimental_type_docs!()]
     pub struct SessionToolsGetSubagentSettingsResult {
@@ -13029,9 +11300,7 @@ wire_struct! {
         /// Sources that support the fact.
         "citations" => pub citations: String,
     }
-}
 
-wire_struct! {
     /// Result from the session's cloud memory service, without a local fallback.
     #[doc = experimental_type_docs!()]
     pub struct SessionMemoryImportRecordResult {
@@ -13044,18 +11313,14 @@ wire_struct! {
         /// Import outcome, including conflicts and policy refusals.
         "status" => pub status: MemoryImportStatus,
     }
-}
 
-wire_struct! {
     /// Which of the session's repository indexes to request.
     #[doc = experimental_type_docs!()]
     pub struct SessionIndexRequestParams {
         /// The index to request.
         "index" => pub index: IndexKind,
     }
-}
 
-wire_struct! {
     /// Result of asking for the session's repository to be indexed. Describes the
     /// repository as a whole.
     #[doc = experimental_type_docs!()]
@@ -13065,18 +11330,14 @@ wire_struct! {
         /// The repository as `owner/name`, absent when the session has none the index covers.
         "repository" if is_none => pub repository: Option<String>,
     }
-}
 
-wire_struct! {
     /// Slash commands available in the session, after applying any include/exclude filters.
     #[doc = experimental_type_docs!()]
     pub struct SessionCommandsListResult {
         /// Commands available in this session
         "commands" => pub commands: Vec<SlashCommandInfo>,
     }
-}
 
-wire_struct! {
     /// Whether finalizing the invocation effect succeeded, and the failure reason when it did not.
     #[doc = experimental_type_docs!()]
     pub struct SessionCommandsFinalizeInvocationEffectResult {
@@ -13085,90 +11346,70 @@ wire_struct! {
         /// Whether the pending invocation effect was finalized successfully.
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the pending client-handled command was completed successfully.
     #[doc = experimental_type_docs!()]
     pub struct SessionCommandsHandlePendingCommandResult {
         /// Whether the command was handled successfully
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Error message produced while executing the command, if any.
     #[doc = experimental_type_docs!()]
     pub struct SessionCommandsExecuteResult {
         /// Error message produced while executing the command, if any. Omitted when the handler succeeded.
         "error" if is_none => pub error: Option<String>,
     }
-}
 
-wire_struct! {
     /// Indicates whether the queued-command response was matched to a pending request.
     #[doc = experimental_type_docs!()]
     pub struct SessionCommandsRespondToQueuedCommandResult {
         /// Whether a pending queued command with the given request ID was found and resolved. False when the request was already resolved, cancelled, or unknown.
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Whether the runtime recorded the queued-command wait.
     #[doc = experimental_type_docs!()]
     pub struct SessionCommandsReportQueuedCommandWaitResult {
         /// False when the queued command is no longer pending or the awaited state is not observed.
         "recorded" => pub recorded: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionTaskAnalyticsFlushBeforeExitParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionTelemetryGetEngagementIdParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Telemetry engagement ID for the session, when available.
     #[doc = experimental_type_docs!()]
     pub struct SessionTelemetryGetEngagementIdResult {
         /// Current telemetry engagement ID, when available.
         "engagementId" if is_none => pub engagement_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionTelemetryReloadParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionCapabilitiesGetLocalParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// This runtime's current session capabilities, in the `SessionCapabilities` shape.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionCapabilitiesGetLocalResult {
@@ -13183,18 +11424,14 @@ wire_struct! {
         #[doc(hidden)]
         "ui" => pub(crate) ui: LocalSessionUICapabilities,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionUiSnapshotParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Current transient prompts and native service state for an attached conversation view.
     #[doc = experimental_type_docs!()]
     pub struct SessionUiSnapshotResult {
@@ -13237,18 +11474,14 @@ wire_struct! {
         /// Canonical working-directory revision for this live session.
         "workingDirectoryRevision" if is_none => pub working_directory_revision: Option<i64>,
     }
-}
 
-wire_struct! {
     /// Completed transient query. Ordered chunks and the terminal outcome are also delivered through `ui.ephemeral_query` session events while it runs.
     #[doc = experimental_type_docs!()]
     pub struct SessionUiEphemeralQueryResult {
         /// Answer returned by the model
         "answer" => pub answer: String,
     }
-}
 
-wire_struct! {
     /// The elicitation response (accept with form values, decline, or cancel)
     #[doc = experimental_type_docs!()]
     pub struct SessionUiElicitationResult {
@@ -13259,18 +11492,14 @@ wire_struct! {
         /// The form values submitted by the user (present when action is 'accept')
         "content" if is_none => pub content: Option<HashMap<String, serde_json::Value>>,
     }
-}
 
-wire_struct! {
     /// Indicates whether the elicitation response was accepted; false if it was already resolved by another client.
     #[doc = experimental_type_docs!()]
     pub struct SessionUiHandlePendingElicitationResult {
         /// Whether the response was accepted. False if the request was already resolved by another client.
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Rate one live Fusion feedback request. Invalid, unknown, and duplicate submissions return RPC errors.
     #[doc = experimental_type_docs!()]
     pub struct SessionUiHandlePendingFusionFeedbackParams {
@@ -13281,9 +11510,7 @@ wire_struct! {
         /// Optional nonempty written detail, accepted only with a negative rating.
         "detail" if is_none => pub detail: Option<String>,
     }
-}
 
-wire_struct! {
     /// Add written detail once to an already accepted negative Fusion rating.
     #[doc = experimental_type_docs!()]
     pub struct SessionUiSubmitFusionFeedbackDetailParams {
@@ -13292,81 +11519,63 @@ wire_struct! {
         /// Nonempty user-authored detail, accepted only once.
         "detail" => pub detail: String,
     }
-}
 
-wire_struct! {
     /// Indicates whether the elicitation response was accepted; false if it was already resolved by another client.
     #[doc = experimental_type_docs!()]
     pub struct SessionUiHandleHumanAskUserResult {
         /// Whether the response was accepted. False if the request was already resolved by another client.
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the pending UI request was resolved by this call.
     #[doc = experimental_type_docs!()]
     pub struct SessionUiHandlePendingUserInputResult {
         /// True if the request was still pending and was resolved by this call. False if the request ID was unknown, already resolved by another client (e.g. GitHub), expired, or otherwise no longer pending.
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the pending UI request was resolved by this call.
     #[doc = experimental_type_docs!()]
     pub struct SessionUiHandleHumanUserInputResult {
         /// True if the request was still pending and was resolved by this call. False if the request ID was unknown, already resolved by another client (e.g. GitHub), expired, or otherwise no longer pending.
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the pending UI request was resolved by this call.
     #[doc = experimental_type_docs!()]
     pub struct SessionUiHandlePendingSamplingResult {
         /// True if the request was still pending and was resolved by this call. False if the request ID was unknown, already resolved by another client (e.g. GitHub), expired, or otherwise no longer pending.
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the pending UI request was resolved by this call.
     #[doc = experimental_type_docs!()]
     pub struct SessionUiHandlePendingAutoModeSwitchResult {
         /// True if the request was still pending and was resolved by this call. False if the request ID was unknown, already resolved by another client (e.g. GitHub), expired, or otherwise no longer pending.
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the pending UI request was resolved by this call.
     #[doc = experimental_type_docs!()]
     pub struct SessionUiHandlePendingSessionLimitsExhaustedResult {
         /// True if the request was still pending and was resolved by this call. False if the request ID was unknown, already resolved by another client (e.g. GitHub), expired, or otherwise no longer pending.
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the pending UI request was resolved by this call.
     #[doc = experimental_type_docs!()]
     pub struct SessionUiHandlePendingExitPlanModeResult {
         /// True if the request was still pending and was resolved by this call. False if the request ID was unknown, already resolved by another client (e.g. GitHub), expired, or otherwise no longer pending.
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the pending UI request was resolved by this call.
     #[doc = experimental_type_docs!()]
     pub struct SessionUiHandleHumanExitPlanModeResult {
         /// True if the request was still pending and was resolved by this call. False if the request ID was unknown, already resolved by another client (e.g. GitHub), expired, or otherwise no longer pending.
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Registers an in-process Auto-switch responder and suppresses server-bridge dispatch to avoid competing responders for the same requestId. When requested, also enrolls the responder for active-request Auto recovery and acknowledges support. Attach the actual listener separately through standard event subscriptions before starting a turn, and release the handle when the responder is removed.
     #[doc = experimental_type_docs!()]
     pub struct SessionUiRegisterDirectAutoModeSwitchHandlerResult {
@@ -13375,54 +11584,42 @@ wire_struct! {
         /// Opaque handle representing the registration. Pass this same handle to `unregisterDirectAutoModeSwitchHandler` when the in-process handler is no longer active. Multiple registrations are reference-counted; the server bridge will only dispatch auto-mode-switch requests when no handles are active.
         "handle" => pub handle: String,
     }
-}
 
-wire_struct! {
     /// Indicates whether the handle was active and the registration count was decremented.
     #[doc = experimental_type_docs!()]
     pub struct SessionUiUnregisterDirectAutoModeSwitchHandlerResult {
         /// True if the handle was active and decremented the counter; false if the handle was unknown.
         "unregistered" => pub unregistered: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the operation succeeded.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsConfigureResult {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the permission decision was applied; false when the request was already resolved.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsHandlePendingPermissionRequestResult {
         /// Whether the permission request was handled successfully
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// List of pending permission requests reconstructed from event history.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsPendingRequestsResult {
         /// Pending permission prompts reconstructed from the session's event history. Equivalent to the set of `permission.requested` events that have not yet been followed by a matching `permission.completed` event. Used by clients (e.g. the CLI) to hydrate UI for prompts that were emitted before the client attached to the session.
         "items" => pub items: Vec<PendingPermissionRequest>,
     }
-}
 
-wire_struct! {
     /// Indicates whether the operation succeeded.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsSetApproveAllResult {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the requested permission mode was applied and reports the authoritative post-mutation mode.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsSetModeResult {
@@ -13433,27 +11630,21 @@ wire_struct! {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Current permission mode.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsGetModeResult {
         /// Current permission mode
         "mode" => pub mode: PermissionMode,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsGetCapabilitiesParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Available permission modes, derived from current session policy.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsGetCapabilitiesResult {
@@ -13479,27 +11670,21 @@ wire_struct! {
         /// `hostPolicy.preCheck` capability.
         "hostPolicyPreCheck" if is_none => pub host_policy_pre_check: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Indicates whether the operation succeeded.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsModifyRulesResult {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsGetAllowAllParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Effective permission escalation and the original launch baseline.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsGetAllowAllResult {
@@ -13516,36 +11701,28 @@ wire_struct! {
         /// Whether automatic permission approval is stored before the managed-policy cap.
         "storedAutoApproval" => pub stored_auto_approval: bool,
     }
-}
 
-wire_struct! {
     /// MCP server whose standing sampling approval should be checked.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsCheckSamplingApprovalParams {
         /// Name of the MCP server requesting sampling.
         "serverName" => pub server_name: String,
     }
-}
 
-wire_struct! {
     /// Standing sampling approval under the session's current permission policy.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsCheckSamplingApprovalResult {
         /// Whether sampling is preapproved by effective blanket approval or an explicit server or wildcard sampling rule.
         "approved" => pub approved: bool,
     }
-}
 
-wire_struct! {
     /// Permission request to evaluate against the session's current managed policy.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsManagedReviewRequiredParams {
         /// Original permission request, including all request-specific fields.
         "request" => pub request: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Approved permission request to re-check against the session's current managed rules.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionPermissionsEvaluateManagedDenialParams {
@@ -13553,9 +11730,7 @@ wire_struct! {
         #[doc(hidden)]
         "request" => pub(crate) request: serde_json::Value,
     }
-}
 
-wire_struct! {
     /// Managed-rule verdict for an approved permission request.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionPermissionsEvaluateManagedDenialResult {
@@ -13563,9 +11738,7 @@ wire_struct! {
         #[doc(hidden)]
         "denial" if is_none => pub(crate) denial: Option<PermissionDecision>,
     }
-}
 
-wire_struct! {
     /// Permission decision that a host-side handler settled before the session's permission service ran.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionPermissionsRecordPreServiceDecisionParams {
@@ -13585,72 +11758,56 @@ wire_struct! {
         #[doc(hidden)]
         "agentMode" if is_none => pub(crate) agent_mode: Option<String>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsGetRequiredParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Indicates whether the operation succeeded.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsSetRequiredResult {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the operation succeeded.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsResetSessionApprovalsResult {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the operation succeeded.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsClearResumeEscalationResult {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the operation succeeded.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsNotifyPromptShownResult {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsAdditionalDirectoriesListParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// The session's model-facing additional directory ledger, separate from its tool-access grants.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsAdditionalDirectoriesListResult {
         /// Additional directories included in the session's model context.
         "directories" => pub directories: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Snapshot of the session's recursive directory grants, exact session-approved paths, and primary working directory.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsPathsListResult {
@@ -13661,9 +11818,7 @@ wire_struct! {
         /// Exact paths approved for this session without recursively allowing their descendants.
         "sessionApprovedPaths" if is_none => pub session_approved_paths: Option<Vec<String>>,
     }
-}
 
-wire_struct! {
     /// Indicates whether the operation succeeded.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsPathsAddResult {
@@ -13672,36 +11827,28 @@ wire_struct! {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the operation succeeded.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsPathsUpdatePrimaryResult {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the supplied path is within the session's allowed directories.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsPathsIsPathWithinAllowedDirectoriesResult {
         /// Whether the path is within the session's allowed directories
         "allowed" => pub allowed: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the supplied path is within the session's workspace directory.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsPathsIsPathWithinWorkspaceResult {
         /// Whether the path is within the session workspace directory
         "allowed" => pub allowed: bool,
     }
-}
 
-wire_struct! {
     /// Resolved location-permissions key and type.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsLocationsResolveResult {
@@ -13710,9 +11857,7 @@ wire_struct! {
         /// Whether the location is a git repo or directory
         "locationType" => pub location_type: PermissionLocationType,
     }
-}
 
-wire_struct! {
     /// Summary of persisted location permissions applied to the session.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsLocationsApplyResult {
@@ -13729,54 +11874,42 @@ wire_struct! {
         /// Whether the location is a git repo or directory
         "locationType" => pub location_type: PermissionLocationType,
     }
-}
 
-wire_struct! {
     /// Indicates whether the operation succeeded.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsLocationsAddToolApprovalResult {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Folder trust check result.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsFolderTrustIsTrustedResult {
         /// Whether the folder is trusted
         "trusted" => pub trusted: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the operation succeeded.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsFolderTrustAddSessionTrustedResult {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the operation succeeded.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsFolderTrustAddTrustedResult {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// Indicates whether the operation succeeded.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsUrlsSetUnrestrictedModeResult {
         /// Whether the operation succeeded
         "success" => pub success: bool,
     }
-}
 
-wire_struct! {
     /// The advisory repository disable list. A read failure returns no names and a diagnostic, rather than blocking a listing or mutation.
     #[doc = experimental_type_docs!()]
     pub struct SessionPermissionsRepositoryDisabledNamesResult {
@@ -13785,9 +11918,7 @@ wire_struct! {
         /// Debug diagnostic for a repository that could not be inspected.
         "warning" if is_none => pub warning: Option<String>,
     }
-}
 
-wire_struct! {
     /// Working directory context options. Git access follows the original session host's authority.
     #[doc = experimental_type_docs!()]
     pub struct SessionMetadataGetWorkingDirectoryContextParams {
@@ -13796,9 +11927,7 @@ wire_struct! {
         /// Resolve the default branch when true; defaults to false.
         "includeDefaultBranch" if is_none => pub include_default_branch: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Session host's working directory and optional repository context.
     #[doc = experimental_type_docs!()]
     pub struct SessionMetadataGetWorkingDirectoryContextResult {
@@ -13821,18 +11950,14 @@ wire_struct! {
         /// Repository remote host.
         "repositoryHost" if is_none => pub repository_host: Option<String>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionMetadataSnapshotParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Public-facing projection of workspace metadata for SDK / TUI consumers
     pub struct SessionMetadataSnapshotResultWorkspace {
         /// Branch checked out at session start, if any
@@ -13856,9 +11981,7 @@ wire_struct! {
         /// Whether the display name was explicitly set by the user
         "user_named" if is_none => pub user_named: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Point-in-time snapshot of slow-changing session identifier and state fields
     #[doc = experimental_type_docs!()]
     pub struct SessionMetadataSnapshotResult {
@@ -13895,9 +12018,7 @@ wire_struct! {
         /// Absolute path to the session's workspace directory on disk, or null if the session has no associated workspace
         "workspacePath" => pub workspace_path: Option<String>,
     }
-}
 
-wire_struct! {
     /// Public-facing projection of workspace metadata for SDK / TUI consumers
     pub struct SessionMetadataSnapshotResultDetailsWorkspace {
         /// Branch checked out at session start, if any
@@ -13921,9 +12042,7 @@ wire_struct! {
         /// Whether the display name was explicitly set by the user
         "user_named" if is_none => pub user_named: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Point-in-time snapshot of slow-changing session identifier and state fields
     ///
     /// Expanded projection for the existing `Client::call` API. It includes fields added after `SessionMetadataSnapshotResult` was published.
@@ -13973,45 +12092,35 @@ wire_struct! {
         /// Absolute path to the session's workspace directory on disk, or null if the session has no associated workspace
         "workspacePath" => pub workspace_path: Option<String>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionMetadataGetClientMetadataParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionMetadataIsProcessingParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Indicates whether the local session is currently processing a turn or background continuation.
     #[doc = experimental_type_docs!()]
     pub struct SessionMetadataIsProcessingResult {
         /// Whether the session is currently processing user/agent messages. False for non-local sessions (which don't run a local agentic loop). Reflects an in-flight turn or background continuation.
         "processing" => pub processing: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionMetadataGetLiveMetadataParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifying metadata held by the live session, read without workspace I/O or execution-directory restoration.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionMetadataGetLiveMetadataResult {
@@ -14037,18 +12146,14 @@ wire_struct! {
         #[doc(hidden)]
         "summary" if is_none => pub(crate) summary: Option<String>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionMetadataActivityParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Current activity flags for the session.
     #[doc = experimental_type_docs!()]
     pub struct SessionMetadataActivityResult {
@@ -14059,9 +12164,7 @@ wire_struct! {
         /// Compute demand for idle detection, separate from cancellability. Absent on older runtimes; callers must fall back to hasActiveWork or abortable. Idle-safe human waits require durable prompt suspension and restoration.
         "needsCompute" if is_none => pub needs_compute: Option<bool>,
     }
-}
 
-wire_struct! {
     /// Token-usage breakdown for the session's current context window
     pub struct SessionMetadataContextInfoResultContextInfo {
         /// Output reservation overlapping the displayed prompt allowance plus tokens after the effective input budget's buffer-exhaustion blocking threshold (default 95%).
@@ -14089,27 +12192,21 @@ wire_struct! {
         /// Sum of system, conversation and tool-definition tokens
         "totalTokens" => pub total_tokens: i64,
     }
-}
 
-wire_struct! {
     /// Token breakdown for the session's current context window, or null if uninitialized.
     #[doc = experimental_type_docs!()]
     pub struct SessionMetadataContextInfoResult {
         /// Token breakdown for the current context window, or null if the session has not yet been initialized (no system prompt or tool metadata cached).
         "contextInfo" => pub context_info: Option<SessionMetadataContextInfoResultContextInfo>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionMetadataGetContextAttributionParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// The six normalized `/context` header buckets, computed from the same tokenization as `entries` so the two never disagree. Convenience rollups: `freeSpace` and `buffer` describe window capacity rather than occupied context, so the values do not sum to `totalTokens`.
     pub struct SessionMetadataGetContextAttributionResultContextAttributionCategories {
         /// Overlapping output reservation plus post-blocking-threshold buffer.
@@ -14127,17 +12224,13 @@ wire_struct! {
         /// Non-MCP tool-definition tokens.
         "systemTools" => pub system_tools: i64,
     }
-}
 
-wire_struct! {
     /// Successful compaction history for the session.
     pub struct SessionMetadataGetContextAttributionResultContextAttributionCompactions {
         /// Number of successful compactions in this session.
         "count" => pub count: i64,
     }
-}
 
-wire_struct! {
     pub struct SessionMetadataGetContextAttributionResultContextAttributionEntriesItem {
         /// Supplementary per-entry metadata (e.g. `messageCount`, `role`, `evictable`, `pluginSource`). Values are stringified; parse as needed and ignore unrecognized keys.
         "attributes" if is_none => pub attributes: Option<HashMap<String, String>>,
@@ -14187,9 +12280,7 @@ wire_struct! {
         /// Per-source context-window attribution, or null if the session has not yet been initialized (no system prompt or tool metadata cached).
         "contextAttribution" => pub context_attribution: Option<SessionMetadataGetContextAttributionResultContextAttribution>,
     }
-}
 
-wire_struct! {
     /// The heaviest individual messages in the session's context window, most-expensive first.
     #[doc = experimental_type_docs!()]
     pub struct SessionMetadataGetContextHeaviestMessagesResult {
@@ -14213,9 +12304,7 @@ wire_struct! {
         /// Working directory after the update
         "workingDirectory" => pub working_directory: String,
     }
-}
 
-wire_struct! {
     /// Re-tokenize the session's existing messages against `modelId` and return the token totals. Useful for hosts that want an initial estimate of context usage on session resume, before the next agent turn fires `session.usage_info` events. Returns zeros for an empty session.
     #[doc = experimental_type_docs!()]
     pub struct SessionMetadataRecomputeContextTokensResult {
@@ -14226,27 +12315,21 @@ wire_struct! {
         /// Sum of tokens across chat-context and system-context messages currently held by the session.
         "totalTokens" => pub total_tokens: i64,
     }
-}
 
-wire_struct! {
     /// Identifier of the session event that was emitted for the log message.
     #[doc = experimental_type_docs!()]
     pub struct SessionLogResult {
         /// The unique identifier of the emitted session event
         "eventId" => pub event_id: String,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionSettingsSnapshotParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Redacted, serializable view of session runtime settings for SDK boundary consumers. Secrets and raw feature flags are intentionally excluded.
     #[doc = experimental_type_docs!()]
     pub struct SessionSettingsSnapshotResult {
@@ -14275,9 +12358,7 @@ wire_struct! {
         /// Agent runtime version selector copied from the session settings, such as `latest` or a runtime release identifier.
         "version" if is_none => pub version: Option<String>,
     }
-}
 
-wire_struct! {
     /// Batch content-exclusion result. Callers must fail closed when policy evaluation is unavailable.
     #[doc = experimental_type_docs!()]
     pub struct SessionContentExclusionCheckPathsResult {
@@ -14286,27 +12367,21 @@ wire_struct! {
         /// Per-path decisions in request order. Empty when available is false.
         "checks" => pub checks: Vec<ContentExclusionPathCheck>,
     }
-}
 
-wire_struct! {
     /// Identifier of the spawned shell process, usable with shell.kill while the process is running.
     #[doc = experimental_type_docs!()]
     pub struct SessionShellExecResult {
         /// Identifier usable with shell.kill while the process is running
         "processId" => pub process_id: String,
     }
-}
 
-wire_struct! {
     /// Indicates whether the signal was delivered; false if the process was unknown or already exited.
     #[doc = experimental_type_docs!()]
     pub struct SessionShellKillResult {
         /// Whether the signal was sent successfully
         "killed" => pub killed: bool,
     }
-}
 
-wire_struct! {
     /// Result of a user-requested shell command.
     #[doc = experimental_type_docs!()]
     pub struct SessionShellExecuteUserRequestedResult {
@@ -14321,27 +12396,21 @@ wire_struct! {
         /// Tool call id emitted for the shell execution
         "toolCallId" => pub tool_call_id: String,
     }
-}
 
-wire_struct! {
     /// Cancellation result for a user-requested shell command.
     #[doc = experimental_type_docs!()]
     pub struct SessionShellCancelUserRequestedResult {
         /// Whether an in-flight execution was found and signalled to cancel
         "cancelled" => pub cancelled: bool,
     }
-}
 
-wire_struct! {
     /// Conversation history to append through the session's canonical event writer.
     #[doc = experimental_type_docs!()]
     pub struct SessionHistoryImportConversationParams {
         /// Conversation records in their original order. The runtime generates event IDs and timestamps.
         "events" => pub events: Vec<HistoryImportConversationEvent>,
     }
-}
 
-wire_struct! {
     /// Compaction outcome with the number of tokens and messages removed, summary text, and the resulting context window breakdown.
     #[doc = experimental_type_docs!()]
     pub struct SessionHistoryCompactResult {
@@ -14356,9 +12425,7 @@ wire_struct! {
         /// Number of tokens freed by compaction
         "tokensRemoved" => pub tokens_removed: i64,
     }
-}
 
-wire_struct! {
     /// Number of events that were removed by the truncation.
     #[doc = experimental_type_docs!()]
     pub struct SessionHistoryTruncateResult {
@@ -14369,18 +12436,14 @@ wire_struct! {
         /// Number of events that were removed
         "eventsRemoved" => pub events_removed: i64,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionHistoryListRewindPointsParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Rewind points and file-change-tracking availability for the session.
     #[doc = experimental_type_docs!()]
     pub struct SessionHistoryListRewindPointsResult {
@@ -14391,18 +12454,14 @@ wire_struct! {
         /// Why the listed points could not be produced, when applicable; the points list is empty whenever it is set. `unsupported-remote-session` is permanent for the session and comes with `fileChangeTrackingEnabled: false`. `session-busy` is transient and only ever reported by a session that *is* tracking (`fileChangeTrackingEnabled: true`), because the file-change captures cannot be read while work that may still mutate them is in flight; the same request succeeds once the session settles, so a client that wants points should retry rather than treat it as a failure. It is never `file-change-tracking-disabled`: an untracked local session still lists conversation-only points and reports that through `fileChangeTrackingEnabled: false`.
         "unavailableReason" if is_none => pub unavailable_reason: Option<HistoryRewindUnavailableReason>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionHistoryWasFileChangeTrackingActiveParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Whether the session's local state directory holds durable evidence of earlier file-change tracking.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionHistoryWasFileChangeTrackingActiveResult {
@@ -14410,27 +12469,21 @@ wire_struct! {
         #[doc(hidden)]
         "active" => pub(crate) active: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionHistoryEnableFileChangeTrackingParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionHistoryDisableFileChangeTrackingParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// The session's chat history with deferred shell output hydrated.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionHistoryGetChatMessagesResult {
@@ -14438,9 +12491,7 @@ wire_struct! {
         #[doc(hidden)]
         "messages" => pub(crate) messages: Vec<serde_json::Value>,
     }
-}
 
-wire_struct! {
     /// Files and aggregate changes for a prospective rewind.
     #[doc = experimental_type_docs!()]
     pub struct SessionHistoryPreviewRewindResult {
@@ -14453,9 +12504,7 @@ wire_struct! {
         /// Why file restore is unavailable, when applicable. Populated only when `available` is false and never set when `available` is true.
         "reason" if is_none => pub reason: Option<HistoryRewindUnavailableReason>,
     }
-}
 
-wire_struct! {
     /// Structured outcome of a rewind request.
     #[doc = experimental_type_docs!()]
     pub struct SessionHistoryRewindResult {
@@ -14470,81 +12519,63 @@ wire_struct! {
         /// Captured files intentionally left unchanged. Always empty for conversation-only rewinds and for the unavailable outcomes (`session-busy`, `file-change-tracking-disabled`, `unsupported-remote-session`); only conversation-and-files outcomes that reached the file-restore stage populate it.
         "skippedFiles" => pub skipped_files: Vec<HistorySkippedFileRestore>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionHistoryCancelBackgroundCompactionParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Indicates whether an in-progress background compaction was cancelled.
     #[doc = experimental_type_docs!()]
     pub struct SessionHistoryCancelBackgroundCompactionResult {
         /// Whether an in-progress background compaction was cancelled. False when no compaction was running, when the session is remote, or when the underlying processor was unavailable.
         "cancelled" => pub cancelled: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionHistoryAbortManualCompactionParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Indicates whether an in-progress manual compaction was aborted.
     #[doc = experimental_type_docs!()]
     pub struct SessionHistoryAbortManualCompactionResult {
         /// Whether an in-progress manual compaction was aborted. False when no manual compaction was running, when its abort controller was already aborted, or when the session is remote.
         "aborted" => pub aborted: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionHistorySummarizeForHandoffParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Markdown summary of the conversation context (empty when not available).
     #[doc = experimental_type_docs!()]
     pub struct SessionHistorySummarizeForHandoffResult {
         /// Markdown summary of the conversation context produced by an LLM. Empty string when there are no messages or when the session does not support local summarization.
         "summary" => pub summary: String,
     }
-}
 
-wire_struct! {
     /// What a successful clear removed. A clear that could not be applied rejects instead of reporting a count.
     #[doc = experimental_type_docs!()]
     pub struct SessionHistoryClearContextResult {
         /// Number of non-system, non-developer messages that were removed from the conversation. Zero only when the window already held no conversation.
         "messagesCleared" => pub messages_cleared: i64,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionQueuePendingItemsParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Snapshot of the session's pending queued items and immediate-steering messages.
     #[doc = experimental_type_docs!()]
     pub struct SessionQueuePendingItemsResult {
@@ -14557,18 +12588,14 @@ wire_struct! {
         /// ID of the running turn's user message while the model has not answered it, so `withdrawMessage` can still take it back once nothing sent after it is pending. A message leaves `items` when its turn starts, before its `user.message` is recorded; this tells that message apart from one that was removed. Absent when no turn prompt can be taken back.
         "withdrawableTurnMessageId" if is_none => pub withdrawable_turn_message_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionQueueSnapshotParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Internal snapshot of native queue state for local session orchestration.
     #[doc = experimental_type_docs!()]
     pub struct SessionQueueSnapshotResult {
@@ -14583,45 +12610,35 @@ wire_struct! {
         /// Immediate steering messages waiting for an active turn.
         "steeringMessages" => pub steering_messages: Vec<String>,
     }
-}
 
-wire_struct! {
     /// Result of moving a queued item.
     #[doc = experimental_type_docs!()]
     pub struct SessionQueueMoveItemResult {
         /// True when the item changed position; false when it was already at the requested position.
         "changed" => pub changed: bool,
     }
-}
 
-wire_struct! {
     /// Result of inserting a queued message.
     #[doc = experimental_type_docs!()]
     pub struct SessionQueueInsertAtResult {
         /// Fresh stable opaque id assigned to the inserted item.
         "id" => pub id: String,
     }
-}
 
-wire_struct! {
     /// Result of removing a queued item.
     #[doc = experimental_type_docs!()]
     pub struct SessionQueueRemoveAtResult {
         /// True when the addressed item was removed.
         "removed" => pub removed: bool,
     }
-}
 
-wire_struct! {
     /// Result of editing a queued message.
     #[doc = experimental_type_docs!()]
     pub struct SessionQueueUpdateTextResult {
         /// True when the stored text changed.
         "updated" => pub updated: bool,
     }
-}
 
-wire_struct! {
     /// Result of withdrawing a user message.
     #[doc = experimental_type_docs!()]
     pub struct SessionQueueWithdrawMessageResult {
@@ -14630,63 +12647,49 @@ wire_struct! {
         /// True when the message left the queue or, for a running turn, history.
         "removed" => pub removed: bool,
     }
-}
 
-wire_struct! {
     /// Result of editing a queued message.
     #[doc = experimental_type_docs!()]
     pub struct SessionQueueAppendSteeringResult {
         /// True when the stored text changed.
         "updated" => pub updated: bool,
     }
-}
 
-wire_struct! {
     /// Result of duplicating a queued item.
     #[doc = experimental_type_docs!()]
     pub struct SessionQueueDuplicateAtResult {
         /// Fresh stable opaque id assigned to the duplicate.
         "id" => pub id: String,
     }
-}
 
-wire_struct! {
     /// Result of trying to steer a queued message into a live turn.
     #[doc = experimental_type_docs!()]
     pub struct SessionQueueSendNowResult {
         /// True when the item was accepted into the steering lane; false when no main turn was live.
         "steered" => pub steered: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionQueueHasPendingParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Whether the native queue has pending work.
     #[doc = experimental_type_docs!()]
     pub struct SessionQueueHasPendingResult {
         /// True when queued or immediate native work is pending.
         "hasPending" => pub has_pending: bool,
     }
-}
 
-wire_struct! {
     /// Whether a deferred-idle drain should run.
     #[doc = experimental_type_docs!()]
     pub struct SessionQueueBeginDeferredIdleDrainResult {
         /// True when the host should run finishDeferredIdleDrain asynchronously.
         "shouldDrain" => pub should_drain: bool,
     }
-}
 
-wire_struct! {
     /// Action selected by the native deferred-idle drain.
     #[doc = experimental_type_docs!()]
     pub struct SessionQueueFinishDeferredIdleDrainResult {
@@ -14695,81 +12698,63 @@ wire_struct! {
         /// One of none, processQueue, or emitSessionIdle.
         "action" => pub action: String,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionQueueRemoveMostRecentParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Indicates whether a user-facing pending item was removed.
     #[doc = experimental_type_docs!()]
     pub struct SessionQueueRemoveMostRecentResult {
         /// True if a user-facing pending item was removed (LIFO across both queues); false when no removable items remained.
         "removed" => pub removed: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionQueueClearParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Indicates whether a user-facing pending item was removed.
     #[doc = experimental_type_docs!()]
     pub struct SessionQueueConsumeSystemNotificationsResult {
         /// True if a user-facing pending item was removed (LIFO across both queues); false when no removable items remained.
         "removed" => pub removed: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionQueueEnqueueResumePendingParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Result of enqueueing the resume-pending wake item.
     #[doc = experimental_type_docs!()]
     pub struct SessionQueueEnqueueResumePendingResult {
         /// True when a wake item was newly queued.
         "queued" => pub queued: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionQueueProcessParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionUsageGetMetricsParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Internal absolute code-change totals reported by the owning host.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionUsageSetCodeChangesParams {
@@ -14780,18 +12765,14 @@ wire_struct! {
         /// Absolute changed-file count; omission preserves the previous count.
         "filesCount" if is_none => pub files_count: Option<f64>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionNextActionPredictionSuggestParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// What came of a `suggest` request: a suggestion's `id`, or why there is none. The suggestion is also in `next_action_prediction.changed`.
     #[doc = experimental_type_docs!()]
     pub struct SessionNextActionPredictionSuggestResult {
@@ -14800,18 +12781,14 @@ wire_struct! {
         /// The suggestion's `id`: the open suggestion that already fits, or the one a prediction made. Absent exactly when `reason` is set.
         "suggestionId" if is_none => pub suggestion_id: Option<String>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionVisibilityGetParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Current sharing status and shareable GitHub URL for a session.
     #[doc = experimental_type_docs!()]
     pub struct SessionVisibilityGetResult {
@@ -14822,9 +12799,7 @@ wire_struct! {
         /// Whether the session has been synced to Mission Control (i.e. has a GitHub task). When false, the session cannot be shared and `status`/`shareUrl` are absent.
         "synced" => pub synced: bool,
     }
-}
 
-wire_struct! {
     /// Effective sharing status and shareable GitHub URL after updating session visibility.
     #[doc = experimental_type_docs!()]
     pub struct SessionVisibilitySetResult {
@@ -14835,54 +12810,42 @@ wire_struct! {
         /// Whether the session has been synced to Mission Control (i.e. has a GitHub task). When false, the visibility change could not be applied and `status`/`shareUrl` are absent.
         "synced" => pub synced: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionScheduleListParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Snapshot of the currently active recurring prompts for this session.
     #[doc = experimental_type_docs!()]
     pub struct SessionScheduleListResult {
         /// Active scheduled prompts, ordered by id.
         "entries" => pub entries: Vec<ScheduleEntry>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionScheduleHydrateParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionScheduleHasSelfPacedParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Whether the session currently has an active self-paced schedule.
     #[doc = experimental_type_docs!()]
     pub struct SessionScheduleHasSelfPacedResult {
         /// True when at least one active schedule is self-paced.
         "hasSelfPaced" => pub has_self_paced: bool,
     }
-}
 
-wire_struct! {
     /// Result of registering or re-arming a scheduled prompt.
     #[doc = experimental_type_docs!()]
     pub struct SessionScheduleAddResult {
@@ -14891,9 +12854,7 @@ wire_struct! {
         /// User-facing validation error, when registration failed.
         "error" if is_none => pub error: Option<String>,
     }
-}
 
-wire_struct! {
     /// Result of registering or re-arming a scheduled prompt.
     #[doc = experimental_type_docs!()]
     pub struct SessionScheduleAddCronResult {
@@ -14902,9 +12863,7 @@ wire_struct! {
         /// User-facing validation error, when registration failed.
         "error" if is_none => pub error: Option<String>,
     }
-}
 
-wire_struct! {
     /// Result of registering or re-arming a scheduled prompt.
     #[doc = experimental_type_docs!()]
     pub struct SessionScheduleAddAtResult {
@@ -14913,9 +12872,7 @@ wire_struct! {
         /// User-facing validation error, when registration failed.
         "error" if is_none => pub error: Option<String>,
     }
-}
 
-wire_struct! {
     /// Result of registering or re-arming a scheduled prompt.
     #[doc = experimental_type_docs!()]
     pub struct SessionScheduleAddSelfPacedResult {
@@ -14924,9 +12881,7 @@ wire_struct! {
         /// User-facing validation error, when registration failed.
         "error" if is_none => pub error: Option<String>,
     }
-}
 
-wire_struct! {
     /// Result of registering or re-arming a scheduled prompt.
     #[doc = experimental_type_docs!()]
     pub struct SessionScheduleRearmSelfPacedResult {
@@ -14935,18 +12890,14 @@ wire_struct! {
         /// User-facing validation error, when registration failed.
         "error" if is_none => pub error: Option<String>,
     }
-}
 
-wire_struct! {
     /// Remove a scheduled prompt by id. The result entry is omitted if the id was unknown.
     #[doc = experimental_type_docs!()]
     pub struct SessionScheduleStopResult {
         /// The removed entry, or omitted if no entry matched.
         "entry" if is_none => pub entry: Option<ScheduleEntry>,
     }
-}
 
-wire_struct! {
     /// Current status of the session's runtime-owned pull request automation controller.
     #[doc = experimental_type_docs!()]
     pub struct SessionPrAutoStartResult {
@@ -14973,18 +12924,14 @@ wire_struct! {
         /// Current wake transport mode.
         "transportMode" if is_none => pub transport_mode: Option<PrAutoTransportMode>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionPrAutoStatusParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Current status of the session's runtime-owned pull request automation controller.
     #[doc = experimental_type_docs!()]
     pub struct SessionPrAutoStatusResult {
@@ -15011,9 +12958,7 @@ wire_struct! {
         /// Current wake transport mode.
         "transportMode" if is_none => pub transport_mode: Option<PrAutoTransportMode>,
     }
-}
 
-wire_struct! {
     /// Result of stopping the session's runtime-owned pull request automation controller.
     #[doc = experimental_type_docs!()]
     pub struct SessionPrAutoStopResult {
@@ -15022,18 +12967,14 @@ wire_struct! {
         /// Whether an active controller was running and stopped by this call.
         "stopped" => pub stopped: bool,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionCafeMetricsAttachParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionCafeMetricsDetachParams {
@@ -15060,36 +13001,28 @@ wire_struct! {
         /// Opaque token returned only after successful registration.
         "token" if is_none => pub token: Option<String>,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionResearchListReportsParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
-}
 
-wire_struct! {
     /// Stored Markdown reports, newest first, from the selected session.
     #[doc = experimental_type_docs!()]
     pub struct SessionResearchListReportsResult {
         /// Reports sorted by descending modification time with stable ties.
         "reports" => pub reports: Vec<ResearchStoredReport>,
     }
-}
 
-wire_struct! {
     /// The URL returned by GitHub after it creates the secret gist.
     #[doc = experimental_type_docs!()]
     pub(crate) struct SessionGitHubCreateSecretGistResult {
         /// The URL of the new secret gist.
         "url" => pub url: String,
     }
-}
 
-wire_struct! {
     /// Identifies the target session.
     #[doc = experimental_type_docs!()]
     pub struct SessionFsSqliteExistsParams {
@@ -15261,9 +13194,7 @@ pub type SessionFsRenameResult = Option<SessionFsError>;
 constant_enum! {
     /// Provider-owned account authentication.
     pub enum AccountAuthInfoType { Account => "account" }
-}
 
-constant_enum! {
     /// API-key authentication for non-GitHub LLM providers (e.g. when running BYOM-style).
     pub enum ApiKeyAuthInfoType { ApiKey => "api-key" }
 }
@@ -15284,44 +13215,28 @@ closed_enum! {
 constant_enum! {
     /// Authentication host. HMAC auth always targets the public GitHub host.
     pub enum HMACAuthInfoHost { HttpsGitHubCom => "https://github.com" }
-}
 
-constant_enum! {
     /// HMAC-based authentication used by GitHub-internal services.
     pub enum HMACAuthInfoType { Hmac => "hmac" }
-}
 
-constant_enum! {
     /// Personal access token (PAT) or server-to-server token sourced from an environment variable.
     pub enum EnvAuthInfoType { Env => "env" }
-}
 
-constant_enum! {
     /// SDK-side token authentication; the host configured the token directly via the SDK.
     pub enum TokenAuthInfoType { Token => "token" }
-}
 
-constant_enum! {
     /// SDK callback-backed GitHub token authentication.
     pub enum TokenProviderAuthInfoType { TokenProvider => "token-provider" }
-}
 
-constant_enum! {
     /// Authentication host (always the public GitHub host).
     pub enum CopilotApiTokenAuthInfoHost { HttpsGitHubCom => "https://github.com" }
-}
 
-constant_enum! {
     /// Direct Copilot API authentication via the `GITHUB_COPILOT_API_TOKEN` + `COPILOT_API_URL` environment-variable pair. The token itself is read from the environment by the runtime, not carried in this struct.
     pub enum CopilotApiTokenAuthInfoType { CopilotApiToken => "copilot-api-token" }
-}
 
-constant_enum! {
     /// OAuth user authentication. The token itself is held in the runtime's secret token store (keyed by host+login) and is NOT carried in this struct.
     pub enum UserAuthInfoType { User => "user" }
-}
 
-constant_enum! {
     /// Authentication via the `gh` CLI's saved credentials.
     pub enum GhCliAuthInfoType { GhCli => "gh-cli" }
 }
@@ -15345,9 +13260,7 @@ pub enum AuthInfo {
 constant_enum! {
     /// Authority grant effect kind discriminator.
     pub enum GrantEffectAllowKind { Allow => "allow" }
-}
 
-constant_enum! {
     /// Authority grant effect kind discriminator.
     pub enum GrantEffectAttestKind { Attest => "attest" }
 }
@@ -15364,14 +13277,10 @@ pub enum GrantEffect {
 constant_enum! {
     /// Exact scalar argument value type discriminator.
     pub enum ExactArgValueStringKind { String => "string" }
-}
 
-constant_enum! {
     /// Exact scalar argument value type discriminator.
     pub enum ExactArgValueBoolKind { Bool => "bool" }
-}
 
-constant_enum! {
     /// Exact scalar argument value type discriminator.
     pub enum ExactArgValueIntegerKind { Integer => "integer" }
 }
@@ -15389,9 +13298,7 @@ pub enum ExactArgValue {
 constant_enum! {
     /// Authority grant matcher kind discriminator.
     pub enum GrantMatcherToolArgsKind { ToolArgs => "tool_args" }
-}
 
-constant_enum! {
     /// Authority grant matcher kind discriminator.
     pub enum GrantMatcherBoundTargetKind { BoundTarget => "bound_target" }
 }
@@ -15408,14 +13315,10 @@ closed_enum! {
 constant_enum! {
     /// Authority grant matcher kind discriminator.
     pub enum GrantMatcherResourceHandleKind { ResourceHandle => "resource_handle" }
-}
 
-constant_enum! {
     /// Authority grant matcher kind discriminator.
     pub enum GrantMatcherOpenCanvasKind { OpenCanvas => "open_canvas" }
-}
 
-constant_enum! {
     /// Authority grant matcher kind discriminator.
     pub enum GrantMatcherShellProgramsKind { ShellPrograms => "shell_programs" }
 }
@@ -15443,27 +13346,21 @@ closed_enum! {
         /// Another forge.
         Other => "other",
     }
-}
 
-closed_enum! {
     /// Custom input-format kind.
     #[doc = experimental_type_docs!()]
     pub enum BuiltinToolFormatType {
         /// The tool input is parsed with the supplied grammar.
         Grammar => "grammar",
     }
-}
 
-closed_enum! {
     /// Root JSON Schema type for a built-in tool input.
     #[doc = experimental_type_docs!()]
     pub enum BuiltinToolInputSchemaType {
         /// The tool accepts a JSON object.
         Object => "object",
     }
-}
 
-closed_enum! {
     /// What retrying did for one plugin required by managed settings.
     #[doc = experimental_type_docs!()]
     pub enum ManagedPluginRetryStatus {
@@ -15480,9 +13377,7 @@ closed_enum! {
         /// The session's managed settings do not require this plugin, so nothing was done.
         NotRequired => "not_required",
     }
-}
 
-closed_enum! {
     /// Memory injection mode. Defaults to system-prompt.
     #[doc = experimental_type_docs!()]
     pub enum MemoryMode {
@@ -15491,9 +13386,7 @@ closed_enum! {
         /// Include memories in user messages.
         UserPrompt => "user-prompt",
     }
-}
 
-closed_enum! {
     /// Allowed values for the `OptionsUpdateAdditionalContentExclusionPolicyScope` enumeration.
     #[doc = experimental_type_docs!()]
     pub enum OptionsUpdateAdditionalContentExclusionPolicyScope {
@@ -15502,9 +13395,7 @@ closed_enum! {
         /// The content exclusion policy applies across all repositories.
         All => "all",
     }
-}
 
-closed_enum! {
     /// Context tier for models with tiered pricing. The session uses this to derive effective `modelCapabilitiesOverrides` so compaction, truncation, token display, and request limits honor the selected tier.
     #[doc = experimental_type_docs!()]
     pub enum OptionsUpdateContextTier {
@@ -15513,9 +13404,7 @@ closed_enum! {
         /// Use the model's long-context tier (when available) so larger inputs are accepted and tier-specific pricing applies.
         LongContext => "long_context",
     }
-}
 
-closed_enum! {
     /// How env values are passed to MCP servers (`direct` inlines literal values; `indirect` resolves at launch).
     #[doc = experimental_type_docs!()]
     pub enum OptionsUpdateEnvValueMode {
@@ -15524,9 +13413,7 @@ closed_enum! {
         /// Resolve MCP server environment values from host-side references.
         Indirect => "indirect",
     }
-}
 
-closed_enum! {
     /// Reasoning summary mode for supported model clients.
     #[doc = experimental_type_docs!()]
     pub enum OptionsUpdateReasoningSummary {
@@ -15542,59 +13429,37 @@ closed_enum! {
 constant_enum! {
     /// Approve this single request only
     pub enum PermissionDecisionApproveOnceKind { ApproveOnce => "approve-once" }
-}
 
-constant_enum! {
     /// Approval scoped to specific command identifiers.
     pub enum PermissionDecisionApproveForSessionApprovalCommandsKind { Commands => "commands" }
-}
 
-constant_enum! {
     /// Approval covering read-only filesystem operations.
     pub enum PermissionDecisionApproveForSessionApprovalReadKind { Read => "read" }
-}
 
-constant_enum! {
     /// Approval covering filesystem write operations.
     pub enum PermissionDecisionApproveForSessionApprovalWriteKind { Write => "write" }
-}
 
-constant_enum! {
     /// Approval covering an MCP tool.
     pub enum PermissionDecisionApproveForSessionApprovalMcpKind { Mcp => "mcp" }
-}
 
-constant_enum! {
     /// Approval covering MCP sampling requests for a server.
     pub enum PermissionDecisionApproveForSessionApprovalMcpSamplingKind { McpSampling => "mcp-sampling" }
-}
 
-constant_enum! {
     /// Approval covering writes to long-term memory.
     pub enum PermissionDecisionApproveForSessionApprovalMemoryKind { Memory => "memory" }
-}
 
-constant_enum! {
     /// Approval covering a custom tool.
     pub enum PermissionDecisionApproveForSessionApprovalCustomToolKind { CustomTool => "custom-tool" }
-}
 
-constant_enum! {
     /// Approval covering extension lifecycle operations such as enable, disable, or reload.
     pub enum PermissionDecisionApproveForSessionApprovalExtensionManagementKind { ExtensionManagement => "extension-management" }
-}
 
-constant_enum! {
     /// Approval covering workflow operations.
     pub enum PermissionDecisionApproveForSessionApprovalWorkflowKind { Workflow => "workflow" }
-}
 
-constant_enum! {
     /// Extension launch approval kind
     pub enum PermissionDecisionApproveForSessionApprovalExtensionLaunchKind { ExtensionLaunch => "extension-launch" }
-}
 
-constant_enum! {
     /// Approval covering an extension's request to read sensitive environment variables.
     pub enum PermissionDecisionApproveForSessionApprovalExtensionEnvAccessKind { ExtensionEnvAccess => "extension-env-access" }
 }
@@ -15620,64 +13485,40 @@ pub enum PermissionDecisionApproveForSessionApproval {
 constant_enum! {
     /// Approve and remember for the rest of the session
     pub enum PermissionDecisionApproveForSessionKind { ApproveForSession => "approve-for-session" }
-}
 
-constant_enum! {
     /// Approve read-only file-tool directory access for this session
     pub enum PermissionDecisionApproveReadOnlyForSessionKind { ApproveReadOnlyForSession => "approve-read-only-for-session" }
-}
 
-constant_enum! {
     /// Approval scoped to specific command identifiers.
     pub enum PermissionDecisionApproveForLocationApprovalCommandsKind { Commands => "commands" }
-}
 
-constant_enum! {
     /// Approval covering read-only filesystem operations.
     pub enum PermissionDecisionApproveForLocationApprovalReadKind { Read => "read" }
-}
 
-constant_enum! {
     /// Approval covering filesystem write operations.
     pub enum PermissionDecisionApproveForLocationApprovalWriteKind { Write => "write" }
-}
 
-constant_enum! {
     /// Approval covering an MCP tool.
     pub enum PermissionDecisionApproveForLocationApprovalMcpKind { Mcp => "mcp" }
-}
 
-constant_enum! {
     /// Approval covering MCP sampling requests for a server.
     pub enum PermissionDecisionApproveForLocationApprovalMcpSamplingKind { McpSampling => "mcp-sampling" }
-}
 
-constant_enum! {
     /// Approval covering writes to long-term memory.
     pub enum PermissionDecisionApproveForLocationApprovalMemoryKind { Memory => "memory" }
-}
 
-constant_enum! {
     /// Approval covering a custom tool.
     pub enum PermissionDecisionApproveForLocationApprovalCustomToolKind { CustomTool => "custom-tool" }
-}
 
-constant_enum! {
     /// Approval covering extension lifecycle operations such as enable, disable, or reload.
     pub enum PermissionDecisionApproveForLocationApprovalExtensionManagementKind { ExtensionManagement => "extension-management" }
-}
 
-constant_enum! {
     /// Approval covering workflow operations.
     pub enum PermissionDecisionApproveForLocationApprovalWorkflowKind { Workflow => "workflow" }
-}
 
-constant_enum! {
     /// Extension launch approval kind
     pub enum PermissionDecisionApproveForLocationApprovalExtensionLaunchKind { ExtensionLaunch => "extension-launch" }
-}
 
-constant_enum! {
     /// Approval covering an extension's request to read sensitive environment variables.
     pub enum PermissionDecisionApproveForLocationApprovalExtensionEnvAccessKind { ExtensionEnvAccess => "extension-env-access" }
 }
@@ -15703,64 +13544,40 @@ pub enum PermissionDecisionApproveForLocationApproval {
 constant_enum! {
     /// Approve and persist for this project location
     pub enum PermissionDecisionApproveForLocationKind { ApproveForLocation => "approve-for-location" }
-}
 
-constant_enum! {
     /// Approve and persist across sessions (URL prompts only)
     pub enum PermissionDecisionApprovePermanentlyKind { ApprovePermanently => "approve-permanently" }
-}
 
-constant_enum! {
     /// Reject the request
     pub enum PermissionDecisionRejectKind { Reject => "reject" }
-}
 
-constant_enum! {
     /// No user is available to confirm the request
     pub enum PermissionDecisionUserNotAvailableKind { UserNotAvailable => "user-not-available" }
-}
 
-constant_enum! {
     /// The permission request was approved
     pub enum PermissionDecisionApprovedKind { Approved => "approved" }
-}
 
-constant_enum! {
     /// Approved and remembered for the rest of the session
     pub enum PermissionDecisionApprovedForSessionKind { ApprovedForSession => "approved-for-session" }
-}
 
-constant_enum! {
     /// Approved and persisted for this project location
     pub enum PermissionDecisionApprovedForLocationKind { ApprovedForLocation => "approved-for-location" }
-}
 
-constant_enum! {
     /// The permission request was cancelled before a response was used
     pub enum PermissionDecisionCancelledKind { Cancelled => "cancelled" }
-}
 
-constant_enum! {
     /// Denied because approval rules explicitly blocked it
     pub enum PermissionDecisionDeniedByRulesKind { DeniedByRules => "denied-by-rules" }
-}
 
-constant_enum! {
     /// Denied because no approval rule matched and user confirmation was unavailable
     pub enum PermissionDecisionDeniedNoApprovalRuleAndCouldNotRequestFromUserKind { DeniedNoApprovalRuleAndCouldNotRequestFromUser => "denied-no-approval-rule-and-could-not-request-from-user" }
-}
 
-constant_enum! {
     /// Denied by the user during an interactive prompt
     pub enum PermissionDecisionDeniedInteractivelyByUserKind { DeniedInteractivelyByUser => "denied-interactively-by-user" }
-}
 
-constant_enum! {
     /// Denied by the organization's content exclusion policy
     pub enum PermissionDecisionDeniedByContentExclusionPolicyKind { DeniedByContentExclusionPolicy => "denied-by-content-exclusion-policy" }
-}
 
-constant_enum! {
     /// Denied by a permission request hook registered by an extension or plugin
     pub enum PermissionDecisionDeniedByPermissionRequestHookKind { DeniedByPermissionRequestHook => "denied-by-permission-request-hook" }
 }
@@ -15793,64 +13610,40 @@ pub enum PermissionDecision {
 constant_enum! {
     /// Approval covering an extension's request to access a permission-gated capability.
     pub(crate) enum PermissionDecisionApproveForLocationApprovalExtensionPermissionAccessKind { ExtensionPermissionAccess => "extension-permission-access" }
-}
 
-constant_enum! {
     /// Approval covering an extension's request to access a permission-gated capability.
     pub(crate) enum PermissionDecisionApproveForSessionApprovalExtensionPermissionAccessKind { ExtensionPermissionAccess => "extension-permission-access" }
-}
 
-constant_enum! {
     /// Approval scoped to specific command identifiers.
     pub enum PermissionsLocationsAddToolApprovalDetailsCommandsKind { Commands => "commands" }
-}
 
-constant_enum! {
     /// Approval covering read-only filesystem operations.
     pub enum PermissionsLocationsAddToolApprovalDetailsReadKind { Read => "read" }
-}
 
-constant_enum! {
     /// Approval covering filesystem write operations.
     pub enum PermissionsLocationsAddToolApprovalDetailsWriteKind { Write => "write" }
-}
 
-constant_enum! {
     /// Approval covering an MCP tool.
     pub enum PermissionsLocationsAddToolApprovalDetailsMcpKind { Mcp => "mcp" }
-}
 
-constant_enum! {
     /// Approval covering MCP sampling requests for a server.
     pub enum PermissionsLocationsAddToolApprovalDetailsMcpSamplingKind { McpSampling => "mcp-sampling" }
-}
 
-constant_enum! {
     /// Approval covering writes to long-term memory.
     pub enum PermissionsLocationsAddToolApprovalDetailsMemoryKind { Memory => "memory" }
-}
 
-constant_enum! {
     /// Approval covering a custom tool.
     pub enum PermissionsLocationsAddToolApprovalDetailsCustomToolKind { CustomTool => "custom-tool" }
-}
 
-constant_enum! {
     /// Approval covering extension lifecycle operations such as enable, disable, or reload.
     pub enum PermissionsLocationsAddToolApprovalDetailsExtensionManagementKind { ExtensionManagement => "extension-management" }
-}
 
-constant_enum! {
     /// Approval covering workflow operations.
     pub enum PermissionsLocationsAddToolApprovalDetailsWorkflowKind { Workflow => "workflow" }
-}
 
-constant_enum! {
     /// Extension launch approval kind
     pub enum PermissionsLocationsAddToolApprovalDetailsExtensionLaunchKind { ExtensionLaunch => "extension-launch" }
-}
 
-constant_enum! {
     /// Approval covering an extension's request to read sensitive environment variables.
     pub enum PermissionsLocationsAddToolApprovalDetailsExtensionEnvAccessKind { ExtensionEnvAccess => "extension-env-access" }
 }
@@ -15882,9 +13675,7 @@ closed_enum! {
         /// The permission location is persisted at the working directory.
         Dir => "dir",
     }
-}
 
-closed_enum! {
     /// Optional source for permission-mode telemetry. `organization_targeting` is reserved for startup selection after the authenticated account matches an organization targeting policy; SDK callers default to `rpc` and cannot claim targeting provenance.
     #[doc = experimental_type_docs!()]
     pub enum PermissionModeSource {
@@ -15901,9 +13692,7 @@ closed_enum! {
         /// The mode was set through an RPC caller.
         Rpc => "rpc",
     }
-}
 
-closed_enum! {
     /// Allowed values for the `PermissionsConfigureAdditionalContentExclusionPolicyScope` enumeration.
     #[doc = experimental_type_docs!()]
     pub enum PermissionsConfigureAdditionalContentExclusionPolicyScope {
@@ -15928,9 +13717,7 @@ closed_enum! {
         /// Persist the rule change for this project location.
         Location => "location",
     }
-}
 
-closed_enum! {
     /// Optional source for allow-all telemetry. Defaults to `rpc` when omitted for SDK callers.
     #[doc = experimental_type_docs!()]
     pub enum PermissionsSetApproveAllSource {
@@ -15945,9 +13732,7 @@ closed_enum! {
         /// Allow-all was enabled through an RPC caller.
         Rpc => "rpc",
     }
-}
 
-closed_enum! {
     /// Controls whether the runtime may defer loading an external tool definition.
     #[doc = experimental_type_docs!()]
     pub enum ProtocolExternalToolDefer {
@@ -15956,9 +13741,7 @@ closed_enum! {
         /// The runtime must include the tool without deferring it.
         Never => "never",
     }
-}
 
-closed_enum! {
     /// Controls how agents receive an external tool definition. This is a visibility policy, not an execution permission.
     #[doc = experimental_type_docs!()]
     pub enum ProtocolExternalToolExposure {
@@ -15967,9 +13750,7 @@ closed_enum! {
         /// Expose the tool only to custom agents whose tools list explicitly names it.
         Explicit => "explicit",
     }
-}
 
-closed_enum! {
     /// Session capability enabled for this session
     #[doc = experimental_type_docs!()]
     pub enum SessionCapability {
@@ -15996,9 +13777,7 @@ closed_enum! {
         /// Host-provided canvas rendering support.
         CanvasRenderer => "canvas-renderer",
     }
-}
 
-closed_enum! {
     #[doc = experimental_type_docs!()]
     pub(crate) enum SessionFeatureFlagsMode {
         /// Creates static local flags without an online assignment source.
@@ -16006,9 +13785,7 @@ closed_enum! {
         /// Retains the CLI assignment source and its refresh lifecycle.
         Cli => "cli",
     }
-}
 
-closed_enum! {
     /// Error classification
     #[doc = experimental_type_docs!()]
     pub enum SessionFsErrorCode {
@@ -16017,9 +13794,7 @@ closed_enum! {
         /// The filesystem operation failed for an unspecified reason.
         UNKNOWN => "UNKNOWN",
     }
-}
 
-closed_enum! {
     /// Entry type
     #[doc = experimental_type_docs!()]
     pub enum SessionFsReaddirWithTypesEntryType {
@@ -16028,9 +13803,7 @@ closed_enum! {
         /// The entry is a directory.
         Directory => "directory",
     }
-}
 
-closed_enum! {
     /// Path conventions used by this filesystem
     #[doc = experimental_type_docs!()]
     pub enum SessionFsSetProviderConventions {
@@ -16039,9 +13812,7 @@ closed_enum! {
         /// Paths use POSIX path conventions.
         Posix => "posix",
     }
-}
 
-closed_enum! {
     /// How to execute the query: 'exec' for DDL/multi-statement (no results), 'query' for SELECT (returns rows), 'run' for INSERT/UPDATE/DELETE (returns rowsAffected)
     #[doc = experimental_type_docs!()]
     pub enum SessionFsSqliteQueryType {
@@ -16052,9 +13823,7 @@ closed_enum! {
         /// Execute INSERT, UPDATE, or DELETE SQL and return affected-row metadata.
         Run => "run",
     }
-}
 
-closed_enum! {
     /// SQLite transaction failure classification.
     #[doc = experimental_type_docs!()]
     pub enum SessionFsSqliteTransactionErrorClass {
@@ -16070,14 +13839,10 @@ closed_enum! {
 constant_enum! {
     /// Copilot user lookup outcome.
     pub enum SessionGitHubAuthRefreshCopilotUserResultRefreshedStatus { Refreshed => "refreshed" }
-}
 
-constant_enum! {
     /// Copilot user lookup outcome.
     pub enum SessionGitHubAuthRefreshCopilotUserResultAuthenticationRequiredStatus { AuthenticationRequired => "authentication-required" }
-}
 
-constant_enum! {
     /// Copilot user lookup outcome.
     pub enum SessionGitHubAuthRefreshCopilotUserResultUnavailableStatus { Unavailable => "unavailable" }
 }
@@ -16101,9 +13866,7 @@ closed_enum! {
         /// The step has completed successfully.
         Complete => "complete",
     }
-}
 
-closed_enum! {
     /// Handoff step.
     #[doc = experimental_type_docs!()]
     pub enum SessionsOpenProgressStep {
@@ -16125,14 +13888,10 @@ closed_enum! {
 constant_enum! {
     /// Constant value. Always "github".
     pub enum SessionInstalledPluginSourceGitHubSource { GitHub => "github" }
-}
 
-constant_enum! {
     /// Constant value. Always "local".
     pub enum SessionInstalledPluginSourceLocalSource { Local => "local" }
-}
 
-constant_enum! {
     /// Constant value. Always "url".
     pub enum SessionInstalledPluginSourceUrlSource { Url => "url" }
 }
@@ -16146,9 +13905,7 @@ closed_enum! {
         /// Prompt/non-interactive CLI sessions where the initial limit must cover more of the run.
         CliPrompt => "cli-prompt",
     }
-}
 
-closed_enum! {
     /// Semantic usage tier used for a recommended cap or additional headroom.
     #[doc = experimental_type_docs!()]
     pub enum SessionLimitPredictionTier {
@@ -16161,9 +13918,7 @@ closed_enum! {
         /// Maximum available headroom tier.
         MaximumHeadroom => "maximum_headroom",
     }
-}
 
-closed_enum! {
     /// Baseline fallback level used to create the prediction.
     #[doc = experimental_type_docs!()]
     pub enum SessionLimitPredictionSource {
@@ -16179,9 +13934,7 @@ closed_enum! {
 constant_enum! {
     /// Prediction result variant discriminator.
     pub enum SessionLimitPredictionResultAvailableKind { Available => "available" }
-}
 
-constant_enum! {
     /// Prediction result variant discriminator.
     pub enum SessionLimitPredictionResultUnavailableKind { Unavailable => "unavailable" }
 }
@@ -16224,9 +13977,7 @@ closed_enum! {
         /// Only peers hosted in this native runtime process.
         InProcess => "in-process",
     }
-}
 
-closed_enum! {
     /// Initial reasoning summary mode for supported model clients.
     #[doc = experimental_type_docs!()]
     pub enum SessionOpenOptionsReasoningSummary {
@@ -16237,9 +13988,7 @@ closed_enum! {
         /// Request a detailed summary of model reasoning.
         Detailed => "detailed",
     }
-}
 
-closed_enum! {
     /// How MCP server environment values are interpreted.
     #[doc = experimental_type_docs!()]
     pub enum SessionOpenOptionsEnvValueMode {
@@ -16248,9 +13997,7 @@ closed_enum! {
         /// Resolve MCP server environment values from host-side references.
         Indirect => "indirect",
     }
-}
 
-closed_enum! {
     /// Allowed values for the `SessionOpenOptionsAdditionalContentExclusionPolicyScope` enumeration.
     #[doc = experimental_type_docs!()]
     pub enum SessionOpenOptionsAdditionalContentExclusionPolicyScope {
@@ -16264,34 +14011,22 @@ closed_enum! {
 constant_enum! {
     /// Create a new local session.
     pub enum SessionsOpenCreateKind { Create => "create" }
-}
 
-constant_enum! {
     /// Resume a specific local session by ID or prefix.
     pub enum SessionsOpenResumeKind { Resume => "resume" }
-}
 
-constant_enum! {
     /// Resume the most relevant existing local session.
     pub enum SessionsOpenResumeLastKind { ResumeLast => "resumeLast" }
-}
 
-constant_enum! {
     /// Attach to an already-active in-process session by ID. Unlike `resume`, this does NOT re-load from disk; the session must already be loaded by an earlier `create`/`resume` call. Returns `status: 'not_found'` when no active session matches the id. Useful for in-process consumers that need a fresh API handle to a session opened elsewhere (e.g., a peer foreground-session switch).
     pub enum SessionsOpenAttachKind { Attach => "attach" }
-}
 
-constant_enum! {
     /// Connect to a live remote session.
     pub enum SessionsOpenRemoteKind { Remote => "remote" }
-}
 
-constant_enum! {
     /// Create a new cloud (coding-agent) session.
     pub enum SessionsOpenCloudKind { Cloud => "cloud" }
-}
 
-constant_enum! {
     /// Fetch a remote session and hand it off to a new local session.
     pub enum SessionsOpenHandoffKind { Handoff => "handoff" }
 }
@@ -16419,9 +14154,7 @@ closed_enum! {
         /// Whether trivial-change skip behavior is enabled for a specific tool.
         TrivialChangeSkipEnabledForTool => "trivialChangeSkipEnabledForTool",
     }
-}
 
-closed_enum! {
     /// Which session sources to include. Defaults to `local` for backward compatibility.
     #[doc = experimental_type_docs!()]
     pub enum SessionSource {
@@ -16432,9 +14165,7 @@ closed_enum! {
         /// Return both local and remote sessions.
         All => "all",
     }
-}
 
-closed_enum! {
     /// Whether task execution is synchronously awaited or managed in the background
     #[doc = experimental_type_docs!()]
     pub enum TaskExecutionMode {
@@ -16443,9 +14174,7 @@ closed_enum! {
         /// The task is managed in the background.
         Background => "background",
     }
-}
 
-closed_enum! {
     /// Current lifecycle status of the task
     #[doc = experimental_type_docs!()]
     pub enum TaskStatus {
@@ -16465,9 +14194,7 @@ closed_enum! {
 constant_enum! {
     /// Task kind
     pub enum TaskAgentInfoType { Agent => "agent" }
-}
 
-constant_enum! {
     /// Progress kind
     pub enum TaskAgentProgressType { Agent => "agent" }
 }
@@ -16481,17 +14208,13 @@ closed_enum! {
         /// The external owner is connected but waiting.
         Idle => "idle",
     }
-}
 
-closed_enum! {
     /// Client-owned tasks always execute outside the runtime in background mode.
     #[doc = experimental_type_docs!()]
     pub enum TaskClientExecutionMode {
         Background => "background",
     }
-}
 
-closed_enum! {
     /// Connection class owning a client task.
     #[doc = experimental_type_docs!()]
     pub enum TaskClientOwnerKind {
@@ -16500,9 +14223,7 @@ closed_enum! {
         /// A generic SDK connection owns the task.
         Sdk => "sdk",
     }
-}
 
-closed_enum! {
     /// Presence of the task's bound join.
     #[doc = experimental_type_docs!()]
     pub enum TaskClientOwnerPresence {
@@ -16511,9 +14232,7 @@ closed_enum! {
         /// The bound session join is disconnected.
         Disconnected => "disconnected",
     }
-}
 
-closed_enum! {
     /// Lifecycle status of a client-owned task.
     #[doc = experimental_type_docs!()]
     pub enum TaskClientStatus {
@@ -16530,9 +14249,7 @@ closed_enum! {
         /// The bound owner join disappeared; external executor state is unknown.
         Orphaned => "orphaned",
     }
-}
 
-closed_enum! {
     /// Discriminator for a client-owned task.
     #[doc = experimental_type_docs!()]
     pub enum TaskClientType {
@@ -16543,19 +14260,13 @@ closed_enum! {
 constant_enum! {
     /// Client task update variant discriminator.
     pub enum TaskClientUpdateProgressKind { Progress => "progress" }
-}
 
-constant_enum! {
     /// Client task update variant discriminator.
     pub enum TaskClientUpdateCompletedKind { Completed => "completed" }
-}
 
-constant_enum! {
     /// Client task update variant discriminator.
     pub enum TaskClientUpdateFailedKind { Failed => "failed" }
-}
 
-constant_enum! {
     /// Client task update variant discriminator.
     pub enum TaskClientUpdateCancelledKind { Cancelled => "cancelled" }
 }
@@ -16585,9 +14296,7 @@ closed_enum! {
 constant_enum! {
     /// Task kind
     pub enum TaskShellInfoType { Shell => "shell" }
-}
 
-constant_enum! {
     /// Progress kind
     pub enum TaskShellProgressType { Shell => "shell" }
 }

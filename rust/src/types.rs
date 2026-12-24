@@ -7218,13 +7218,7 @@ impl crate::generated::api_types::TaskAnalyticsClassifyTrajectoryRequest {
     /// directly to the request's `events` field instead.
     ///
     /// Other request fields use their defaults and can be set on the result.
-    ///
-    /// <div class="warning">
-    ///
-    /// **Experimental.** This API is part of an experimental wire-protocol surface
-    /// and may change or be removed in future SDK or CLI releases.
-    ///
-    /// </div>
+    #[doc = experimental_api_docs!()]
     pub fn from_session_events(events: &[SessionEvent]) -> Result<Self, crate::Error> {
         Ok(Self {
             events: events
