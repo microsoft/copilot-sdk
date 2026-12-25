@@ -6,10 +6,8 @@
 #     bazel run @@//src/sdk/rust/bazel:vendor
 ###############################################################################
 
+load("@copilot_agent_runtime//src/sdk/rust/bazel/crates:alias_rules.bzl", "hub_alias")
+
 package(default_visibility = ["//visibility:public"])
 
-alias(
-    name = "flate2",
-    actual = "@sdk_vendor__flate2-1.1.11//:flate2",
-    tags = ["manual"],
-)
+hub_alias("flate2")

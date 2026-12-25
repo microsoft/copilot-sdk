@@ -6,25 +6,19 @@
 #     bazel run @@//src/sdk/rust/bazel:vendor
 ###############################################################################
 
-load("@copilot_agent_runtime//bazel/3rdparty:crate_inputs.bzl", "crate_inputs", "crate_tags", "vendored_crate")
-load(
-    "@rules_rust//cargo:defs.bzl",
-    "cargo_build_script",
-)
+load("@copilot_agent_runtime//bazel/3rdparty:crate_inputs.bzl", "vendored_crate")
 
 package(default_visibility = ["//visibility:public"])
 
-INPUTS = crate_inputs(build_script = True)
-
 vendored_crate(
     name = "getrandom",
+    build_script = {},
     cargo_name = "getrandom",
     crate_features = [
         "std",
         "sys_rng",
     ],
     edition = "2024",
-    inputs = INPUTS,
     version = "0.4.4",
     deps = [
         ":build_script_build",
@@ -45,32 +39,4 @@ vendored_crate(
         ],
         "//conditions:default": [],
     }),
-)
-
-cargo_build_script(
-    name = "_bs",
-    srcs = INPUTS.srcs,
-    build_script_env_files = INPUTS.env_files,
-    compile_data = INPUTS.build_script_compile_data,
-    crate_features = [
-        "std",
-        "sys_rng",
-    ],
-    crate_name = "build_script_build",
-    crate_root = "build.rs",
-    data = INPUTS.data,
-    edition = "2024",
-    emit_warnings = False,
-    pkg_name = "getrandom",
-    rustc_env_files = INPUTS.env_files,
-    rustc_flags = INPUTS.rustc_flags,
-    tags = crate_tags("getrandom"),
-    version = "0.4.4",
-    visibility = ["//visibility:private"],
-)
-
-alias(
-    name = "build_script_build",
-    actual = ":_bs",
-    tags = ["manual"],
 )

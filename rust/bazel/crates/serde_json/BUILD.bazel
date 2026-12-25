@@ -6,10 +6,8 @@
 #     bazel run @@//src/sdk/rust/bazel:vendor
 ###############################################################################
 
+load("@copilot_agent_runtime//src/sdk/rust/bazel/crates:alias_rules.bzl", "hub_alias")
+
 package(default_visibility = ["//visibility:public"])
 
-alias(
-    name = "serde_json",
-    actual = "@sdk_vendor__serde_json-1.0.157//:serde_json",
-    tags = ["manual"],
-)
+hub_alias("serde_json")

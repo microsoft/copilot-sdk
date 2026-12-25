@@ -45,1369 +45,520 @@ fn call_session<T: serde::de::DeserializeOwned>(
 /// Session method paths for in-process host adapters.
 #[doc(hidden)]
 pub const SESSION_METHOD_PATHS: &[(&str, &[&str])] = &[
-    ("session.persistence.flush", &["persistence", "flush"]),
-    (
-        "session.extensions.setManagementToolsEnabled",
-        &["extensions", "setManagementToolsEnabled"],
-    ),
-    (
-        "session.extensions.configureHost",
-        &["extensions", "configureHost"],
-    ),
-    (
-        "session.extensions.inspectService",
-        &["extensions", "inspectService"],
-    ),
-    ("session.extensions.configure", &["extensions", "configure"]),
-    (
-        "session.extensions.getHostState",
-        &["extensions", "getHostState"],
-    ),
-    (
-        "session.extensions.setManagementTools",
-        &["extensions", "setManagementTools"],
-    ),
-    ("session.extensions.shutdown", &["extensions", "shutdown"]),
-    ("session.extensions.getPolicy", &["extensions", "getPolicy"]),
-    ("session.extensions.list", &["extensions", "list"]),
-    ("session.extensions.enable", &["extensions", "enable"]),
-    ("session.extensions.disable", &["extensions", "disable"]),
-    (
-        "session.extensions.setDisabled",
-        &["extensions", "setDisabled"],
-    ),
-    ("session.extensions.reload", &["extensions", "reload"]),
-    ("session.extensions.reconcile", &["extensions", "reconcile"]),
-    (
-        "session.extensions.sendAttachmentsToMessage",
-        &["extensions", "sendAttachmentsToMessage"],
-    ),
-    (
-        "session.plugins.inspectExtensionContributions",
-        &["plugins", "inspectExtensionContributions"],
-    ),
-    ("session.plugins.list", &["plugins", "list"]),
-    ("session.plugins.install", &["plugins", "install"]),
-    ("session.plugins.uninstall", &["plugins", "uninstall"]),
-    ("session.plugins.update", &["plugins", "update"]),
-    ("session.plugins.enable", &["plugins", "enable"]),
-    ("session.plugins.disable", &["plugins", "disable"]),
-    (
-        "session.plugins.marketplaces.list",
-        &["plugins", "marketplaces", "list"],
-    ),
-    (
-        "session.plugins.marketplaces.add",
-        &["plugins", "marketplaces", "add"],
-    ),
-    (
-        "session.plugins.marketplaces.remove",
-        &["plugins", "marketplaces", "remove"],
-    ),
-    (
-        "session.plugins.marketplaces.browse",
-        &["plugins", "marketplaces", "browse"],
-    ),
-    (
-        "session.plugins.marketplaces.refresh",
-        &["plugins", "marketplaces", "refresh"],
-    ),
-    (
-        "session.plugins.marketplaces.search",
-        &["plugins", "marketplaces", "search"],
-    ),
-    (
-        "session.plugins.marketplaces.checkUpdate",
-        &["plugins", "marketplaces", "checkUpdate"],
-    ),
-    ("session.plugins.getDefaults", &["plugins", "getDefaults"]),
-    ("session.plugins.checkUpdate", &["plugins", "checkUpdate"]),
-    ("session.plugins.reload", &["plugins", "reload"]),
-    (
-        "session.plugins.resolveActivation",
-        &["plugins", "resolveActivation"],
-    ),
-    ("session.plugins.retryManaged", &["plugins", "retryManaged"]),
-    (
-        "session.plugins.inspectInventory",
-        &["plugins", "inspectInventory"],
-    ),
-    ("session.name.generate", &["name", "generate"]),
-    ("session.name.get", &["name", "get"]),
-    ("session.name.set", &["name", "set"]),
-    ("session.name.setAuto", &["name", "setAuto"]),
-    ("session.model.refinePrompt", &["model", "refinePrompt"]),
-    (
-        "session.model.generateBranchSlug",
-        &["model", "generateBranchSlug"],
-    ),
-    ("session.model.getCurrent", &["model", "getCurrent"]),
-    ("session.model.resolveDefault", &["model", "resolveDefault"]),
-    (
-        "session.model.resolveSelection",
-        &["model", "resolveSelection"],
-    ),
-    (
-        "session.model.startupAdmission",
-        &["model", "startupAdmission"],
-    ),
-    (
-        "session.model.isAutoAvailableForPicker",
-        &["model", "isAutoAvailableForPicker"],
-    ),
-    (
-        "session.model.describeLoadError",
-        &["model", "describeLoadError"],
-    ),
-    ("session.model.switchTo", &["model", "switchTo"]),
-    ("session.model.switchAutoTier", &["model", "switchAutoTier"]),
-    (
-        "session.model.switchFusionTier",
-        &["model", "switchFusionTier"],
-    ),
-    (
-        "session.model.applyStartupOverlay",
-        &["model", "applyStartupOverlay"],
-    ),
-    (
-        "session.model.clearStartupSeed",
-        &["model", "clearStartupSeed"],
-    ),
-    (
-        "session.model.applyRequestedSessionLimits",
-        &["model", "applyRequestedSessionLimits"],
-    ),
-    (
-        "session.model.setAllowedModels",
-        &["model", "setAllowedModels"],
-    ),
-    (
-        "session.model.setReasoningEffort",
-        &["model", "setReasoningEffort"],
-    ),
-    (
-        "session.model.getSelectionPolicy",
-        &["model", "getSelectionPolicy"],
-    ),
-    (
-        "session.model.getSelectionCatalog",
-        &["model", "getSelectionCatalog"],
-    ),
-    ("session.model.getStatus", &["model", "getStatus"]),
-    (
-        "session.model.initializeSelection",
-        &["model", "initializeSelection"],
-    ),
-    ("session.model.setServiceTier", &["model", "setServiceTier"]),
-    (
-        "session.model.getRepositoryPolicy",
-        &["model", "getRepositoryPolicy"],
-    ),
-    (
-        "session.model.getProviderReasoningDefault",
-        &["model", "getProviderReasoningDefault"],
-    ),
-    (
-        "session.model.getReasoningSummaries",
-        &["model", "getReasoningSummaries"],
-    ),
-    (
-        "session.model.initializeReasoningSummaries",
-        &["model", "initializeReasoningSummaries"],
-    ),
-    (
-        "session.model.claimStartupDeprecationWarnings",
-        &["model", "claimStartupDeprecationWarnings"],
-    ),
-    (
-        "session.model.getComplementaryCritic",
-        &["model", "getComplementaryCritic"],
-    ),
-    (
-        "session.model.describeClientCatalog",
-        &["model", "describeClientCatalog"],
-    ),
-    (
-        "session.model.listWatch.open",
-        &["model", "listWatch", "open"],
-    ),
-    (
-        "session.model.listWatch.updateContext",
-        &["model", "listWatch", "updateContext"],
-    ),
-    (
-        "session.model.listWatch.refresh",
-        &["model", "listWatch", "refresh"],
-    ),
-    (
-        "session.model.listWatch.nextOutcome",
-        &["model", "listWatch", "nextOutcome"],
-    ),
-    (
-        "session.model.listWatch.startCopilotFreeActivation",
-        &["model", "listWatch", "startCopilotFreeActivation"],
-    ),
-    (
-        "session.model.listWatch.nextActivationStatus",
-        &["model", "listWatch", "nextActivationStatus"],
-    ),
-    (
-        "session.model.listWatch.close",
-        &["model", "listWatch", "close"],
-    ),
-    ("session.model.enablePolicy", &["model", "enablePolicy"]),
-    ("session.model.list", &["model", "list"]),
-    (
-        "session.mcp.externalClient.exchange",
-        &["mcp", "externalClient", "exchange"],
-    ),
-    ("session.mcp.ide.state", &["mcp", "ide", "state"]),
-    ("session.mcp.callTool", &["mcp", "callTool"]),
-    (
-        "session.mcp.setConnectedIdeInfo",
-        &["mcp", "setConnectedIdeInfo"],
-    ),
-    ("session.mcp.list", &["mcp", "list"]),
-    ("session.mcp.listConfigured", &["mcp", "listConfigured"]),
-    ("session.mcp.listTools", &["mcp", "listTools"]),
-    ("session.mcp.enable", &["mcp", "enable"]),
-    ("session.mcp.disable", &["mcp", "disable"]),
-    (
-        "session.mcp.releaseSessionDisable",
-        &["mcp", "releaseSessionDisable"],
-    ),
-    ("session.mcp.reload", &["mcp", "reload"]),
-    (
-        "session.mcp.moveLoadingToBackground",
-        &["mcp", "moveLoadingToBackground"],
-    ),
-    ("session.mcp.reloadWithConfig", &["mcp", "reloadWithConfig"]),
-    ("session.mcp.getConfigState", &["mcp", "getConfigState"]),
-    ("session.mcp.executeSampling", &["mcp", "executeSampling"]),
-    (
-        "session.mcp.cancelSamplingExecution",
-        &["mcp", "cancelSamplingExecution"],
-    ),
-    ("session.mcp.setEnvValueMode", &["mcp", "setEnvValueMode"]),
-    ("session.mcp.removeGitHub", &["mcp", "removeGitHub"]),
-    ("session.mcp.configureGitHub", &["mcp", "configureGitHub"]),
-    ("session.mcp.startServer", &["mcp", "startServer"]),
-    ("session.mcp.restartServer", &["mcp", "restartServer"]),
-    ("session.mcp.stopServer", &["mcp", "stopServer"]),
-    (
-        "session.mcp.stopPluginServers",
-        &["mcp", "stopPluginServers"],
-    ),
-    (
-        "session.mcp.registerExternalClient",
-        &["mcp", "registerExternalClient"],
-    ),
-    (
-        "session.mcp.unregisterExternalClient",
-        &["mcp", "unregisterExternalClient"],
-    ),
-    ("session.mcp.isServerRunning", &["mcp", "isServerRunning"]),
-    (
-        "session.mcp.getToolTokenBreakdown",
-        &["mcp", "getToolTokenBreakdown"],
-    ),
-    (
-        "session.mcp.oauth.handlePendingRequest",
-        &["mcp", "oauth", "handlePendingRequest"],
-    ),
-    (
-        "session.mcp.oauth.authenticationStateChanged",
-        &["mcp", "oauth", "authenticationStateChanged"],
-    ),
-    (
-        "session.mcp.oauth.prepareLogin",
-        &["mcp", "oauth", "prepareLogin"],
-    ),
-    (
-        "session.mcp.oauth.prepareFlow",
-        &["mcp", "oauth", "prepareFlow"],
-    ),
-    (
-        "session.mcp.oauth.cancelFlow",
-        &["mcp", "oauth", "cancelFlow"],
-    ),
-    (
-        "session.mcp.oauth.authenticate",
-        &["mcp", "oauth", "authenticate"],
-    ),
-    (
-        "session.mcp.oauth.hasValidTokens",
-        &["mcp", "oauth", "hasValidTokens"],
-    ),
-    (
-        "session.mcp.oauth.tryRefreshTokens",
-        &["mcp", "oauth", "tryRefreshTokens"],
-    ),
-    (
-        "session.mcp.oauth.saveStaticClientSecret",
-        &["mcp", "oauth", "saveStaticClientSecret"],
-    ),
-    (
-        "session.mcp.oauth.disposeStore",
-        &["mcp", "oauth", "disposeStore"],
-    ),
-    (
-        "session.mcp.oauth.testConnection",
-        &["mcp", "oauth", "testConnection"],
-    ),
-    ("session.mcp.oauth.storeKey", &["mcp", "oauth", "storeKey"]),
-    ("session.mcp.oauth.login", &["mcp", "oauth", "login"]),
-    ("session.mcp.oauth.complete", &["mcp", "oauth", "complete"]),
-    ("session.mcp.oauth.probe", &["mcp", "oauth", "probe"]),
-    (
-        "session.mcp.oauth.cancelLogin",
-        &["mcp", "oauth", "cancelLogin"],
-    ),
-    ("session.mcp.oauth.respond", &["mcp", "oauth", "respond"]),
-    (
-        "session.mcp.headers.handlePendingHeadersRefreshRequest",
-        &["mcp", "headers", "handlePendingHeadersRefreshRequest"],
-    ),
-    (
-        "session.mcp.apps.readResource",
-        &["mcp", "apps", "readResource"],
-    ),
-    ("session.mcp.apps.listTools", &["mcp", "apps", "listTools"]),
-    ("session.mcp.apps.callTool", &["mcp", "apps", "callTool"]),
-    (
-        "session.mcp.apps.setHostContext",
-        &["mcp", "apps", "setHostContext"],
-    ),
-    (
-        "session.mcp.apps.getHostContext",
-        &["mcp", "apps", "getHostContext"],
-    ),
-    ("session.mcp.apps.diagnose", &["mcp", "apps", "diagnose"]),
-    ("session.mcp.resources.read", &["mcp", "resources", "read"]),
-    ("session.mcp.resources.list", &["mcp", "resources", "list"]),
-    (
-        "session.mcp.resources.listTemplates",
-        &["mcp", "resources", "listTemplates"],
-    ),
-    ("session.mcp.prompts.list", &["mcp", "prompts", "list"]),
-    ("session.mcp.prompts.get", &["mcp", "prompts", "get"]),
-    (
-        "session.mcp.inspectConfiguration",
-        &["mcp", "inspectConfiguration"],
-    ),
-    (
-        "session.mcp.getThirdPartyPolicy",
-        &["mcp", "getThirdPartyPolicy"],
-    ),
-    ("session.eventLog.publish", &["eventLog", "publish"]),
-    ("session.eventLog.read", &["eventLog", "read"]),
-    ("session.eventLog.tail", &["eventLog", "tail"]),
-    ("session.eventLog.evict", &["eventLog", "evict"]),
-    (
-        "session.eventLog.registerInterest",
-        &["eventLog", "registerInterest"],
-    ),
-    (
-        "session.eventLog.releaseInterest",
-        &["eventLog", "releaseInterest"],
-    ),
-    ("session.remote.reattach", &["remote", "reattach"]),
-    (
-        "session.remote.readProjection",
-        &["remote", "readProjection"],
-    ),
-    (
-        "session.remote.sendWithAdmission",
-        &["remote", "sendWithAdmission"],
-    ),
-    ("session.remote.publishState", &["remote", "publishState"]),
-    (
-        "session.remote.attachMissionControl",
-        &["remote", "attachMissionControl"],
-    ),
-    ("session.remote.waitForStart", &["remote", "waitForStart"]),
-    (
-        "session.remote.getFrontendUrl",
-        &["remote", "getFrontendUrl"],
-    ),
-    ("session.remote.enable", &["remote", "enable"]),
-    ("session.remote.disable", &["remote", "disable"]),
-    (
-        "session.remote.notifySteerableChanged",
-        &["remote", "notifySteerableChanged"],
-    ),
-    ("session.management.configure", &["management", "configure"]),
-    ("session.management.list", &["management", "list"]),
-    ("session.management.message", &["management", "message"]),
-    ("session.management.create", &["management", "create"]),
-    ("session.management.close", &["management", "close"]),
-    ("session.providers.getCatalog", &["providers", "getCatalog"]),
-    ("session.providers.discover", &["providers", "discover"]),
-    ("session.providers.getStatus", &["providers", "getStatus"]),
-    (
-        "session.providers.models.list",
-        &["providers", "models", "list"],
-    ),
-    (
-        "session.providers.models.listDiscovered",
-        &["providers", "models", "listDiscovered"],
-    ),
-    (
-        "session.providers.models.prepareConfiguration",
-        &["providers", "models", "prepareConfiguration"],
-    ),
-    (
-        "session.providers.models.diagnose",
-        &["providers", "models", "diagnose"],
-    ),
-    ("session.suspend", &["suspend"]),
-    ("session.retainView", &["retainView"]),
-    ("session.releaseView", &["releaseView"]),
-    ("session.send", &["send"]),
-    ("session.sendAndWait", &["sendAndWait"]),
-    ("session.sendMessages", &["sendMessages"]),
-    (
-        "session.sandbox.getEnforcementStatus",
-        &["sandbox", "getEnforcementStatus"],
-    ),
-    (
-        "session.sandbox.getCachedEnforcementStatus",
-        &["sandbox", "getCachedEnforcementStatus"],
-    ),
-    ("session.sandbox.getState", &["sandbox", "getState"]),
-    (
-        "session.sandbox.registerProxySecrets",
-        &["sandbox", "registerProxySecrets"],
-    ),
-    (
-        "session.sandbox.resetSessionChoices",
-        &["sandbox", "resetSessionChoices"],
-    ),
-    ("session.sandbox.invokeOwned", &["sandbox", "invokeOwned"]),
-    (
-        "session.sandbox.getCredentialSuggestions",
-        &["sandbox", "getCredentialSuggestions"],
-    ),
-    (
-        "session.sandbox.disableForSession",
-        &["sandbox", "disableForSession"],
-    ),
-    (
-        "session.sandbox.grantPathForRequest",
-        &["sandbox", "grantPathForRequest"],
-    ),
-    (
-        "session.sandbox.grantPathWithoutRerunForRequest",
-        &["sandbox", "grantPathWithoutRerunForRequest"],
-    ),
-    (
-        "session.sandbox.ensureEnforcementAvailable",
-        &["sandbox", "ensureEnforcementAvailable"],
-    ),
-    (
-        "session.sandbox.getRemoteMcpEgress",
-        &["sandbox", "getRemoteMcpEgress"],
-    ),
-    (
-        "session.sendSystemNotification",
-        &["sendSystemNotification"],
-    ),
-    ("session.abort", &["abort"]),
-    ("session.escalate", &["escalate"]),
-    ("session.interruptMainTurn", &["interruptMainTurn"]),
-    (
-        "session.cancelAllBackgroundAgents",
-        &["cancelAllBackgroundAgents"],
-    ),
-    ("session.shutdown", &["shutdown"]),
-    ("session.gitHubAuth.getStatus", &["gitHubAuth", "getStatus"]),
-    (
-        "session.gitHubAuth.setCredentials",
-        &["gitHubAuth", "setCredentials"],
-    ),
-    (
-        "session.gitHubAuth.getCurrentAuthInfo",
-        &["gitHubAuth", "getCurrentAuthInfo"],
-    ),
-    (
-        "session.gitHubAuth.resolveCurrentAuthInfo",
-        &["gitHubAuth", "resolveCurrentAuthInfo"],
-    ),
-    (
-        "session.gitHubAuth.resolveCurrentState",
-        &["gitHubAuth", "resolveCurrentState"],
-    ),
-    (
-        "session.gitHubAuth.applyCurrentState",
-        &["gitHubAuth", "applyCurrentState"],
-    ),
-    (
-        "session.gitHubAuth.applySelection",
-        &["gitHubAuth", "applySelection"],
-    ),
-    (
-        "session.gitHubAuth.clearCredentials",
-        &["gitHubAuth", "clearCredentials"],
-    ),
-    (
-        "session.gitHubAuth.getAllAuthAvailable",
-        &["gitHubAuth", "getAllAuthAvailable"],
-    ),
-    (
-        "session.gitHubAuth.refreshCopilotUser",
-        &["gitHubAuth", "refreshCopilotUser"],
-    ),
-    ("session.gitHubAuth.login", &["gitHubAuth", "login"]),
-    (
-        "session.gitHubAuth.switchToAuth",
-        &["gitHubAuth", "switchToAuth"],
-    ),
-    (
-        "session.gitHubAuth.logoutUser",
-        &["gitHubAuth", "logoutUser"],
-    ),
-    (
-        "session.gitHubAuth.waitForStaffModeActivation",
-        &["gitHubAuth", "waitForStaffModeActivation"],
-    ),
-    ("session.account.getActive", &["account", "getActive"]),
-    ("session.account.lastErrors", &["account", "lastErrors"]),
-    ("session.account.setActive", &["account", "setActive"]),
-    ("session.account.logout", &["account", "logout"]),
-    ("session.account.getQuota", &["account", "getQuota"]),
-    ("session.debug.collectLogs", &["debug", "collectLogs"]),
-    ("session.canvas.list", &["canvas", "list"]),
-    ("session.canvas.listOpen", &["canvas", "listOpen"]),
-    ("session.canvas.open", &["canvas", "open"]),
-    ("session.canvas.close", &["canvas", "close"]),
-    (
-        "session.canvas.action.invoke",
-        &["canvas", "action", "invoke"],
-    ),
-    (
-        "session.canvas.provider.register",
-        &["canvas", "provider", "register"],
-    ),
-    (
-        "session.canvas.provider.unregister",
-        &["canvas", "provider", "unregister"],
-    ),
-    ("session.canvasSource.close", &["canvasSource", "close"]),
-    ("session.workflow.run", &["workflow", "run"]),
-    ("session.workflow.resume", &["workflow", "resume"]),
-    ("session.workflow.runFromTool", &["workflow", "runFromTool"]),
-    (
-        "session.workflow.resumeFromTool",
-        &["workflow", "resumeFromTool"],
-    ),
-    ("session.workflow.getRun", &["workflow", "getRun"]),
-    ("session.workflow.listRuns", &["workflow", "listRuns"]),
-    (
-        "session.workflow.getRunDetail",
-        &["workflow", "getRunDetail"],
-    ),
-    (
-        "session.workflow.getRunProgress",
-        &["workflow", "getRunProgress"],
-    ),
-    ("session.workflow.cancel", &["workflow", "cancel"]),
-    ("session.workflow.pause", &["workflow", "pause"]),
-    (
-        "session.workflow.pauseAtCheckpoint",
-        &["workflow", "pauseAtCheckpoint"],
-    ),
-    ("session.workflow.log", &["workflow", "log"]),
-    ("session.workflow.agent", &["workflow", "agent"]),
-    (
-        "session.workflow.journal.get",
-        &["workflow", "journal", "get"],
-    ),
-    (
-        "session.workflow.journal.put",
-        &["workflow", "journal", "put"],
-    ),
-    (
-        "session.featureFlags.configure",
-        &["featureFlags", "configure"],
-    ),
-    ("session.featureFlags.read", &["featureFlags", "read"]),
-    ("session.featureFlags.update", &["featureFlags", "update"]),
-    (
-        "session.dynamicContext.getConfig",
-        &["dynamicContext", "getConfig"],
-    ),
-    (
-        "session.dynamicContext.setConfig",
-        &["dynamicContext", "setConfig"],
-    ),
-    ("session.mode.get", &["mode", "get"]),
-    ("session.mode.set", &["mode", "set"]),
-    ("session.plan.read", &["plan", "read"]),
-    ("session.plan.update", &["plan", "update"]),
-    ("session.plan.delete", &["plan", "delete"]),
-    ("session.plan.readSqlTodos", &["plan", "readSqlTodos"]),
-    (
-        "session.plan.readSqlTodosWithDependencies",
-        &["plan", "readSqlTodosWithDependencies"],
-    ),
-    (
-        "session.workspaces.getWorkspace",
-        &["workspaces", "getWorkspace"],
-    ),
-    (
-        "session.workspaces.updateMetadata",
-        &["workspaces", "updateMetadata"],
-    ),
-    ("session.workspaces.ensure", &["workspaces", "ensure"]),
-    ("session.workspaces.listFiles", &["workspaces", "listFiles"]),
-    ("session.workspaces.readFile", &["workspaces", "readFile"]),
-    (
-        "session.workspaces.createFile",
-        &["workspaces", "createFile"],
-    ),
-    ("session.workspaces.statFile", &["workspaces", "statFile"]),
-    (
-        "session.workspaces.createDirectory",
-        &["workspaces", "createDirectory"],
-    ),
-    (
-        "session.workspaces.removePath",
-        &["workspaces", "removePath"],
-    ),
-    (
-        "session.workspaces.renamePath",
-        &["workspaces", "renamePath"],
-    ),
-    (
-        "session.workspaces.listCheckpoints",
-        &["workspaces", "listCheckpoints"],
-    ),
-    (
-        "session.workspaces.readCheckpoint",
-        &["workspaces", "readCheckpoint"],
-    ),
-    (
-        "session.workspaces.addSummary",
-        &["workspaces", "addSummary"],
-    ),
-    (
-        "session.workspaces.truncateSummaries",
-        &["workspaces", "truncateSummaries"],
-    ),
-    (
-        "session.workspaces.readAutopilotObjective",
-        &["workspaces", "readAutopilotObjective"],
-    ),
-    (
-        "session.workspaces.writeAutopilotObjective",
-        &["workspaces", "writeAutopilotObjective"],
-    ),
-    (
-        "session.workspaces.deleteAutopilotObjective",
-        &["workspaces", "deleteAutopilotObjective"],
-    ),
-    (
-        "session.workspaces.autopilotObjectiveExists",
-        &["workspaces", "autopilotObjectiveExists"],
-    ),
-    (
-        "session.workspaces.saveLargePaste",
-        &["workspaces", "saveLargePaste"],
-    ),
-    ("session.workspaces.diff", &["workspaces", "diff"]),
-    (
-        "session.autopilotObjective.getState",
-        &["autopilotObjective", "getState"],
-    ),
-    (
-        "session.autopilotObjective.setStayInAutopilot",
-        &["autopilotObjective", "setStayInAutopilot"],
-    ),
-    (
-        "session.autopilot.evaluateIdleContinuation",
-        &["autopilot", "evaluateIdleContinuation"],
-    ),
-    (
-        "session.completions.getTriggerCharacters",
-        &["completions", "getTriggerCharacters"],
-    ),
-    ("session.completions.request", &["completions", "request"]),
-    (
-        "session.instructions.getSources",
-        &["instructions", "getSources"],
-    ),
-    ("session.instructions.reload", &["instructions", "reload"]),
-    (
-        "session.customizations.getPolicy",
-        &["customizations", "getPolicy"],
-    ),
-    (
-        "session.customizations.reload",
-        &["customizations", "reload"],
-    ),
-    ("session.fleet.start", &["fleet", "start"]),
-    ("session.agent.list", &["agent", "list"]),
-    (
-        "session.agent.getAvailableSnapshot",
-        &["agent", "getAvailableSnapshot"],
-    ),
-    ("session.agent.setPrompt", &["agent", "setPrompt"]),
-    (
-        "session.agent.fetchRemotePrompt",
-        &["agent", "fetchRemotePrompt"],
-    ),
-    ("session.agent.getCurrent", &["agent", "getCurrent"]),
-    ("session.agent.select", &["agent", "select"]),
-    ("session.agent.deselect", &["agent", "deselect"]),
-    ("session.agent.reload", &["agent", "reload"]),
-    (
-        "session.agent.startMetadataGeneration",
-        &["agent", "startMetadataGeneration"],
-    ),
-    (
-        "session.agent.getMetadataGenerationResult",
-        &["agent", "getMetadataGenerationResult"],
-    ),
-    (
-        "session.agent.cancelMetadataGeneration",
-        &["agent", "cancelMetadataGeneration"],
-    ),
-    ("session.tasks.startAgent", &["tasks", "startAgent"]),
-    ("session.tasks.list", &["tasks", "list"]),
-    ("session.tasks.register", &["tasks", "register"]),
-    ("session.tasks.update", &["tasks", "update"]),
-    ("session.tasks.refresh", &["tasks", "refresh"]),
-    ("session.tasks.waitForPending", &["tasks", "waitForPending"]),
-    ("session.tasks.getProgress", &["tasks", "getProgress"]),
-    ("session.tasks.readOutput", &["tasks", "readOutput"]),
-    (
-        "session.tasks.getCurrentPromotable",
-        &["tasks", "getCurrentPromotable"],
-    ),
-    (
-        "session.tasks.promoteToBackground",
-        &["tasks", "promoteToBackground"],
-    ),
-    (
-        "session.tasks.promoteCurrentToBackground",
-        &["tasks", "promoteCurrentToBackground"],
-    ),
-    ("session.tasks.cancel", &["tasks", "cancel"]),
-    ("session.tasks.remove", &["tasks", "remove"]),
-    ("session.tasks.sendMessage", &["tasks", "sendMessage"]),
-    ("session.skills.list", &["skills", "list"]),
-    (
-        "session.skills.getDefinitions",
-        &["skills", "getDefinitions"],
-    ),
-    ("session.skills.getInvoked", &["skills", "getInvoked"]),
-    ("session.skills.enable", &["skills", "enable"]),
-    ("session.skills.disable", &["skills", "disable"]),
-    ("session.skills.reload", &["skills", "reload"]),
-    (
-        "session.skills.getDiagnostics",
-        &["skills", "getDiagnostics"],
-    ),
-    ("session.skills.ensureLoaded", &["skills", "ensureLoaded"]),
-    (
-        "session.skills.getLoadedSnapshot",
-        &["skills", "getLoadedSnapshot"],
-    ),
-    (
-        "session.skills.inspectInventory",
-        &["skills", "inspectInventory"],
-    ),
-    (
-        "session.skills.resources.install",
-        &["skills", "resources", "install"],
-    ),
-    (
-        "session.skills.resources.remove",
-        &["skills", "resources", "remove"],
-    ),
-    (
-        "session.diagnostics.configure",
-        &["diagnostics", "configure"],
-    ),
-    ("session.diagnostics.read", &["diagnostics", "read"]),
-    (
-        "session.diagnostics.lifecycle.read",
-        &["diagnostics", "lifecycle", "read"],
-    ),
-    (
-        "session.connectors.getCapabilities",
-        &["connectors", "getCapabilities"],
-    ),
-    (
-        "session.connectors.getAccount",
-        &["connectors", "getAccount"],
-    ),
-    ("session.connectors.getStatus", &["connectors", "getStatus"]),
-    ("session.connectors.list", &["connectors", "list"]),
-    ("session.connectors.refresh", &["connectors", "refresh"]),
-    ("session.connectors.connect", &["connectors", "connect"]),
-    ("session.connectors.reconnect", &["connectors", "reconnect"]),
-    (
-        "session.connectors.continueConnection",
-        &["connectors", "continueConnection"],
-    ),
-    (
-        "session.connectors.disconnect",
-        &["connectors", "disconnect"],
-    ),
-    ("session.connectors.reconcile", &["connectors", "reconcile"]),
-    (
-        "session.connectors.reconcileForStartup",
-        &["connectors", "reconcileForStartup"],
-    ),
-    (
-        "session.connectors.withdrawProjection",
-        &["connectors", "withdrawProjection"],
-    ),
-    (
-        "session.connectors.gitHubCliAuthorization.begin",
-        &["connectors", "gitHubCliAuthorization", "begin"],
-    ),
-    (
-        "session.connectors.gitHubCliAuthorization.readOutput",
-        &["connectors", "gitHubCliAuthorization", "readOutput"],
-    ),
-    (
-        "session.connectors.gitHubCliAuthorization.complete",
-        &["connectors", "gitHubCliAuthorization", "complete"],
-    ),
-    (
-        "session.connectors.gitHubCliAuthorization.apply",
-        &["connectors", "gitHubCliAuthorization", "apply"],
-    ),
-    (
-        "session.connectors.gitHubCliAuthorization.cancel",
-        &["connectors", "gitHubCliAuthorization", "cancel"],
-    ),
-    (
-        "session.connectors.gitHubCliAuthorization.abandon",
-        &["connectors", "gitHubCliAuthorization", "abandon"],
-    ),
-    (
-        "session.managedSettings.getCurrentSnapshot",
-        &["managedSettings", "getCurrentSnapshot"],
-    ),
-    (
-        "session.managedSettings.emitResolvedSnapshot",
-        &["managedSettings", "emitResolvedSnapshot"],
-    ),
-    (
-        "session.managedSettings.awaitApplied",
-        &["managedSettings", "awaitApplied"],
-    ),
-    (
-        "session.managedSettings.awaitPublished",
-        &["managedSettings", "awaitPublished"],
-    ),
-    ("session.managedSettings.get", &["managedSettings", "get"]),
-    (
-        "session.managedSettings.refresh",
-        &["managedSettings", "refresh"],
-    ),
-    (
-        "session.managedSettings.recheckPolicyHelper",
-        &["managedSettings", "recheckPolicyHelper"],
-    ),
-    ("session.provider.getEndpoint", &["provider", "getEndpoint"]),
-    ("session.provider.add", &["provider", "add"]),
-    (
-        "session.provider.updateProvider",
-        &["provider", "updateProvider"],
-    ),
-    ("session.provider.updateModel", &["provider", "updateModel"]),
-    ("session.provider.sync", &["provider", "sync"]),
-    ("session.provider.getStatus", &["provider", "getStatus"]),
-    (
-        "session.provider.getSelectedModelUsageStatus",
-        &["provider", "getSelectedModelUsageStatus"],
-    ),
-    ("session.provider.withdraw", &["provider", "withdraw"]),
-    ("session.options.update", &["options", "update"]),
-    ("session.host.updateControls", &["host", "updateControls"]),
-    (
-        "session.host.getCallbackFileSinks",
-        &["host", "getCallbackFileSinks"],
-    ),
-    ("session.host.watchClose", &["host", "watchClose"]),
-    ("session.lsp.initialize", &["lsp", "initialize"]),
-    ("session.lsp.list", &["lsp", "list"]),
-    ("session.lsp.start", &["lsp", "start"]),
-    ("session.lsp.stop", &["lsp", "stop"]),
-    ("session.lsp.diagnose", &["lsp", "diagnose"]),
-    ("session.lsp.set", &["lsp", "set"]),
-    ("session.tools.execute", &["tools", "execute"]),
-    (
-        "session.tools.getBuiltinDescriptors",
-        &["tools", "getBuiltinDescriptors"],
-    ),
-    (
-        "session.tools.taskCompleteEventData",
-        &["tools", "taskCompleteEventData"],
-    ),
-    (
-        "session.tools.handlePendingToolCall",
-        &["tools", "handlePendingToolCall"],
-    ),
-    ("session.tools.reportProgress", &["tools", "reportProgress"]),
-    (
-        "session.tools.listPendingRequests",
-        &["tools", "listPendingRequests"],
-    ),
-    (
-        "session.tools.initializeAndValidate",
-        &["tools", "initializeAndValidate"],
-    ),
-    (
-        "session.tools.getCurrentMetadata",
-        &["tools", "getCurrentMetadata"],
-    ),
-    ("session.tools.set", &["tools", "set"]),
-    (
-        "session.tools.getSubagentSettings",
-        &["tools", "getSubagentSettings"],
-    ),
-    (
-        "session.tools.updateSubagentSettings",
-        &["tools", "updateSubagentSettings"],
-    ),
-    ("session.memory.importRecord", &["memory", "importRecord"]),
-    ("session.index.request", &["index", "request"]),
-    ("session.commands.list", &["commands", "list"]),
-    ("session.commands.invoke", &["commands", "invoke"]),
-    (
-        "session.commands.finalizeInvocationEffect",
-        &["commands", "finalizeInvocationEffect"],
-    ),
-    (
-        "session.commands.handlePendingCommand",
-        &["commands", "handlePendingCommand"],
-    ),
-    ("session.commands.execute", &["commands", "execute"]),
-    ("session.commands.enqueue", &["commands", "enqueue"]),
-    (
-        "session.commands.respondToQueuedCommand",
-        &["commands", "respondToQueuedCommand"],
-    ),
-    (
-        "session.commands.reportQueuedCommandWait",
-        &["commands", "reportQueuedCommandWait"],
-    ),
-    (
-        "session.taskAnalytics.flushBeforeExit",
-        &["taskAnalytics", "flushBeforeExit"],
-    ),
-    (
-        "session.telemetry.getEngagementId",
-        &["telemetry", "getEngagementId"],
-    ),
-    ("session.telemetry.reload", &["telemetry", "reload"]),
-    (
-        "session.telemetry.setFeatureOverrides",
-        &["telemetry", "setFeatureOverrides"],
-    ),
-    (
-        "session.capabilities.getLocal",
-        &["capabilities", "getLocal"],
-    ),
-    ("session.ui.snapshot", &["ui", "snapshot"]),
-    ("session.ui.ephemeralQuery", &["ui", "ephemeralQuery"]),
-    ("session.ui.elicitation", &["ui", "elicitation"]),
-    (
-        "session.ui.handlePendingElicitation",
-        &["ui", "handlePendingElicitation"],
-    ),
-    (
-        "session.ui.handlePendingFusionFeedback",
-        &["ui", "handlePendingFusionFeedback"],
-    ),
-    (
-        "session.ui.submitFusionFeedbackDetail",
-        &["ui", "submitFusionFeedbackDetail"],
-    ),
-    (
-        "session.ui.handleHumanAskUser",
-        &["ui", "handleHumanAskUser"],
-    ),
-    (
-        "session.ui.handlePendingUserInput",
-        &["ui", "handlePendingUserInput"],
-    ),
-    (
-        "session.ui.handleHumanUserInput",
-        &["ui", "handleHumanUserInput"],
-    ),
-    (
-        "session.ui.handlePendingSampling",
-        &["ui", "handlePendingSampling"],
-    ),
-    (
-        "session.ui.handlePendingAutoModeSwitch",
-        &["ui", "handlePendingAutoModeSwitch"],
-    ),
-    (
-        "session.ui.handlePendingSessionLimitsExhausted",
-        &["ui", "handlePendingSessionLimitsExhausted"],
-    ),
-    (
-        "session.ui.handlePendingExitPlanMode",
-        &["ui", "handlePendingExitPlanMode"],
-    ),
-    (
-        "session.ui.handleHumanExitPlanMode",
-        &["ui", "handleHumanExitPlanMode"],
-    ),
-    (
-        "session.ui.registerDirectAutoModeSwitchHandler",
-        &["ui", "registerDirectAutoModeSwitchHandler"],
-    ),
-    (
-        "session.ui.unregisterDirectAutoModeSwitchHandler",
-        &["ui", "unregisterDirectAutoModeSwitchHandler"],
-    ),
-    (
-        "session.permissions.configure",
-        &["permissions", "configure"],
-    ),
-    (
-        "session.permissions.handlePendingPermissionRequest",
-        &["permissions", "handlePendingPermissionRequest"],
-    ),
-    (
-        "session.permissions.pendingRequests",
-        &["permissions", "pendingRequests"],
-    ),
-    (
-        "session.permissions.setApproveAll",
-        &["permissions", "setApproveAll"],
-    ),
-    ("session.permissions.setMode", &["permissions", "setMode"]),
-    ("session.permissions.getMode", &["permissions", "getMode"]),
-    (
-        "session.permissions.getCapabilities",
-        &["permissions", "getCapabilities"],
-    ),
-    (
-        "session.permissions.modifyRules",
-        &["permissions", "modifyRules"],
-    ),
-    (
-        "session.permissions.getAllowAll",
-        &["permissions", "getAllowAll"],
-    ),
-    (
-        "session.permissions.checkSamplingApproval",
-        &["permissions", "checkSamplingApproval"],
-    ),
-    (
-        "session.permissions.managedReviewRequired",
-        &["permissions", "managedReviewRequired"],
-    ),
-    (
-        "session.permissions.evaluateManagedDenial",
-        &["permissions", "evaluateManagedDenial"],
-    ),
-    (
-        "session.permissions.recordPreServiceDecision",
-        &["permissions", "recordPreServiceDecision"],
-    ),
-    (
-        "session.permissions.setRuntimeOwnedCustomTools",
-        &["permissions", "setRuntimeOwnedCustomTools"],
-    ),
-    (
-        "session.permissions.getRequired",
-        &["permissions", "getRequired"],
-    ),
-    (
-        "session.permissions.setRequired",
-        &["permissions", "setRequired"],
-    ),
-    (
-        "session.permissions.resetSessionApprovals",
-        &["permissions", "resetSessionApprovals"],
-    ),
-    (
-        "session.permissions.clearResumeEscalation",
-        &["permissions", "clearResumeEscalation"],
-    ),
-    (
-        "session.permissions.notifyPromptShown",
-        &["permissions", "notifyPromptShown"],
-    ),
-    (
-        "session.permissions.notifyPendingPromptShown",
-        &["permissions", "notifyPendingPromptShown"],
-    ),
-    (
-        "session.permissions.additionalDirectories.list",
-        &["permissions", "additionalDirectories", "list"],
-    ),
-    (
-        "session.permissions.paths.list",
-        &["permissions", "paths", "list"],
-    ),
-    (
-        "session.permissions.paths.add",
-        &["permissions", "paths", "add"],
-    ),
-    (
-        "session.permissions.paths.updatePrimary",
-        &["permissions", "paths", "updatePrimary"],
-    ),
-    (
-        "session.permissions.paths.isPathWithinAllowedDirectories",
-        &["permissions", "paths", "isPathWithinAllowedDirectories"],
-    ),
-    (
-        "session.permissions.paths.isPathWithinWorkspace",
-        &["permissions", "paths", "isPathWithinWorkspace"],
-    ),
-    (
-        "session.permissions.locations.resolve",
-        &["permissions", "locations", "resolve"],
-    ),
-    (
-        "session.permissions.locations.apply",
-        &["permissions", "locations", "apply"],
-    ),
-    (
-        "session.permissions.locations.checkSamplingApproval",
-        &["permissions", "locations", "checkSamplingApproval"],
-    ),
-    (
-        "session.permissions.locations.addToolApproval",
-        &["permissions", "locations", "addToolApproval"],
-    ),
-    (
-        "session.permissions.folderTrust.isTrusted",
-        &["permissions", "folderTrust", "isTrusted"],
-    ),
-    (
-        "session.permissions.folderTrust.addSessionTrusted",
-        &["permissions", "folderTrust", "addSessionTrusted"],
-    ),
-    (
-        "session.permissions.folderTrust.addTrusted",
-        &["permissions", "folderTrust", "addTrusted"],
-    ),
-    (
-        "session.permissions.urls.setUnrestrictedMode",
-        &["permissions", "urls", "setUnrestrictedMode"],
-    ),
-    (
-        "session.permissions.repositoryDisabledNames",
-        &["permissions", "repositoryDisabledNames"],
-    ),
-    (
-        "session.metadata.getWorkingDirectoryContext",
-        &["metadata", "getWorkingDirectoryContext"],
-    ),
-    ("session.metadata.snapshot", &["metadata", "snapshot"]),
-    (
-        "session.metadata.getClientMetadata",
-        &["metadata", "getClientMetadata"],
-    ),
-    (
-        "session.metadata.updateClientMetadata",
-        &["metadata", "updateClientMetadata"],
-    ),
-    (
-        "session.metadata.isProcessing",
-        &["metadata", "isProcessing"],
-    ),
-    (
-        "session.metadata.getLiveMetadata",
-        &["metadata", "getLiveMetadata"],
-    ),
-    ("session.metadata.activity", &["metadata", "activity"]),
-    ("session.metadata.contextInfo", &["metadata", "contextInfo"]),
-    (
-        "session.metadata.getContextAttribution",
-        &["metadata", "getContextAttribution"],
-    ),
-    (
-        "session.metadata.getContextHeaviestMessages",
-        &["metadata", "getContextHeaviestMessages"],
-    ),
-    (
-        "session.metadata.recordContextChange",
-        &["metadata", "recordContextChange"],
-    ),
-    (
-        "session.metadata.setWorkingDirectory",
-        &["metadata", "setWorkingDirectory"],
-    ),
-    (
-        "session.metadata.recomputeContextTokens",
-        &["metadata", "recomputeContextTokens"],
-    ),
-    ("session.log", &["log"]),
-    ("session.settings.snapshot", &["settings", "snapshot"]),
-    (
-        "session.settings.evaluatePredicate",
-        &["settings", "evaluatePredicate"],
-    ),
-    (
-        "session.contentExclusion.checkPaths",
-        &["contentExclusion", "checkPaths"],
-    ),
-    ("session.shell.exec", &["shell", "exec"]),
-    ("session.shell.kill", &["shell", "kill"]),
-    (
-        "session.shell.executeUserRequested",
-        &["shell", "executeUserRequested"],
-    ),
-    (
-        "session.shell.cancelUserRequested",
-        &["shell", "cancelUserRequested"],
-    ),
-    (
-        "session.history.importConversation",
-        &["history", "importConversation"],
-    ),
-    ("session.history.compact", &["history", "compact"]),
-    ("session.history.truncate", &["history", "truncate"]),
-    (
-        "session.history.listRewindPoints",
-        &["history", "listRewindPoints"],
-    ),
-    (
-        "session.history.wasFileChangeTrackingActive",
-        &["history", "wasFileChangeTrackingActive"],
-    ),
-    (
-        "session.history.enableFileChangeTracking",
-        &["history", "enableFileChangeTracking"],
-    ),
-    (
-        "session.history.disableFileChangeTracking",
-        &["history", "disableFileChangeTracking"],
-    ),
-    (
-        "session.history.getChatMessages",
-        &["history", "getChatMessages"],
-    ),
-    (
-        "session.history.previewRewind",
-        &["history", "previewRewind"],
-    ),
-    ("session.history.rewind", &["history", "rewind"]),
-    (
-        "session.history.cancelBackgroundCompaction",
-        &["history", "cancelBackgroundCompaction"],
-    ),
-    (
-        "session.history.setCompactionConfig",
-        &["history", "setCompactionConfig"],
-    ),
-    (
-        "session.history.abortManualCompaction",
-        &["history", "abortManualCompaction"],
-    ),
-    (
-        "session.history.summarizeForHandoff",
-        &["history", "summarizeForHandoff"],
-    ),
-    ("session.history.clearContext", &["history", "clearContext"]),
-    ("session.queue.pendingItems", &["queue", "pendingItems"]),
-    ("session.queue.snapshot", &["queue", "snapshot"]),
-    ("session.queue.moveItem", &["queue", "moveItem"]),
-    ("session.queue.insertAt", &["queue", "insertAt"]),
-    ("session.queue.removeAt", &["queue", "removeAt"]),
-    ("session.queue.updateText", &["queue", "updateText"]),
-    (
-        "session.queue.withdrawMessage",
-        &["queue", "withdrawMessage"],
-    ),
-    ("session.queue.appendSteering", &["queue", "appendSteering"]),
-    ("session.queue.duplicateAt", &["queue", "duplicateAt"]),
-    ("session.queue.setDrainPaused", &["queue", "setDrainPaused"]),
-    ("session.queue.sendNow", &["queue", "sendNow"]),
-    ("session.queue.hasPending", &["queue", "hasPending"]),
-    (
-        "session.queue.beginDeferredIdleDrain",
-        &["queue", "beginDeferredIdleDrain"],
-    ),
-    (
-        "session.queue.finishDeferredIdleDrain",
-        &["queue", "finishDeferredIdleDrain"],
-    ),
-    (
-        "session.queue.deferSessionIdle",
-        &["queue", "deferSessionIdle"],
-    ),
-    (
-        "session.queue.removeMostRecent",
-        &["queue", "removeMostRecent"],
-    ),
-    ("session.queue.clear", &["queue", "clear"]),
-    (
-        "session.queue.consumeSystemNotifications",
-        &["queue", "consumeSystemNotifications"],
-    ),
-    (
-        "session.queue.enqueueResumePending",
-        &["queue", "enqueueResumePending"],
-    ),
-    ("session.queue.process", &["queue", "process"]),
-    ("session.usage.getMetrics", &["usage", "getMetrics"]),
-    ("session.usage.setCodeChanges", &["usage", "setCodeChanges"]),
-    (
-        "session.limitPrediction.predict",
-        &["limitPrediction", "predict"],
-    ),
-    (
-        "session.nextActionPrediction.reportInteraction",
-        &["nextActionPrediction", "reportInteraction"],
-    ),
-    (
-        "session.nextActionPrediction.updateInput",
-        &["nextActionPrediction", "updateInput"],
-    ),
-    (
-        "session.nextActionPrediction.suggest",
-        &["nextActionPrediction", "suggest"],
-    ),
-    (
-        "session.nextActionPrediction.reportSessions",
-        &["nextActionPrediction", "reportSessions"],
-    ),
-    ("session.visibility.get", &["visibility", "get"]),
-    ("session.visibility.set", &["visibility", "set"]),
-    ("session.schedule.list", &["schedule", "list"]),
-    ("session.schedule.hydrate", &["schedule", "hydrate"]),
-    (
-        "session.schedule.hasSelfPaced",
-        &["schedule", "hasSelfPaced"],
-    ),
-    ("session.schedule.add", &["schedule", "add"]),
-    ("session.schedule.addCron", &["schedule", "addCron"]),
-    ("session.schedule.addAt", &["schedule", "addAt"]),
-    (
-        "session.schedule.addSelfPaced",
-        &["schedule", "addSelfPaced"],
-    ),
-    (
-        "session.schedule.rearmSelfPaced",
-        &["schedule", "rearmSelfPaced"],
-    ),
-    ("session.schedule.stop", &["schedule", "stop"]),
-    ("session.prAuto.start", &["prAuto", "start"]),
-    ("session.prAuto.status", &["prAuto", "status"]),
-    ("session.prAuto.stop", &["prAuto", "stop"]),
-    ("session.cafeMetrics.attach", &["cafeMetrics", "attach"]),
-    ("session.cafeMetrics.detach", &["cafeMetrics", "detach"]),
-    ("session.mcpSource.ideClient", &["mcpSource", "ideClient"]),
-    ("session.research.listReports", &["research", "listReports"]),
-    (
-        "session.github.createSecretGist",
-        &["github", "createSecretGist"],
-    ),
+    session_path!("persistence", "flush"),
+    session_path!("extensions", "setManagementToolsEnabled"),
+    session_path!("extensions", "configureHost"),
+    session_path!("extensions", "inspectService"),
+    session_path!("extensions", "configure"),
+    session_path!("extensions", "getHostState"),
+    session_path!("extensions", "setManagementTools"),
+    session_path!("extensions", "shutdown"),
+    session_path!("extensions", "getPolicy"),
+    session_path!("extensions", "list"),
+    session_path!("extensions", "enable"),
+    session_path!("extensions", "disable"),
+    session_path!("extensions", "setDisabled"),
+    session_path!("extensions", "reload"),
+    session_path!("extensions", "reconcile"),
+    session_path!("extensions", "sendAttachmentsToMessage"),
+    session_path!("plugins", "inspectExtensionContributions"),
+    session_path!("plugins", "list"),
+    session_path!("plugins", "install"),
+    session_path!("plugins", "uninstall"),
+    session_path!("plugins", "update"),
+    session_path!("plugins", "enable"),
+    session_path!("plugins", "disable"),
+    session_path!("plugins", "marketplaces", "list"),
+    session_path!("plugins", "marketplaces", "add"),
+    session_path!("plugins", "marketplaces", "remove"),
+    session_path!("plugins", "marketplaces", "browse"),
+    session_path!("plugins", "marketplaces", "refresh"),
+    session_path!("plugins", "marketplaces", "search"),
+    session_path!("plugins", "marketplaces", "checkUpdate"),
+    session_path!("plugins", "getDefaults"),
+    session_path!("plugins", "checkUpdate"),
+    session_path!("plugins", "reload"),
+    session_path!("plugins", "resolveActivation"),
+    session_path!("plugins", "retryManaged"),
+    session_path!("plugins", "inspectInventory"),
+    session_path!("name", "generate"),
+    session_path!("name", "get"),
+    session_path!("name", "set"),
+    session_path!("name", "setAuto"),
+    session_path!("model", "refinePrompt"),
+    session_path!("model", "generateBranchSlug"),
+    session_path!("model", "getCurrent"),
+    session_path!("model", "resolveDefault"),
+    session_path!("model", "resolveSelection"),
+    session_path!("model", "startupAdmission"),
+    session_path!("model", "isAutoAvailableForPicker"),
+    session_path!("model", "describeLoadError"),
+    session_path!("model", "switchTo"),
+    session_path!("model", "switchAutoTier"),
+    session_path!("model", "switchFusionTier"),
+    session_path!("model", "applyStartupOverlay"),
+    session_path!("model", "clearStartupSeed"),
+    session_path!("model", "applyRequestedSessionLimits"),
+    session_path!("model", "setAllowedModels"),
+    session_path!("model", "setReasoningEffort"),
+    session_path!("model", "getSelectionPolicy"),
+    session_path!("model", "getSelectionCatalog"),
+    session_path!("model", "getStatus"),
+    session_path!("model", "initializeSelection"),
+    session_path!("model", "setServiceTier"),
+    session_path!("model", "getRepositoryPolicy"),
+    session_path!("model", "getProviderReasoningDefault"),
+    session_path!("model", "getReasoningSummaries"),
+    session_path!("model", "initializeReasoningSummaries"),
+    session_path!("model", "claimStartupDeprecationWarnings"),
+    session_path!("model", "getComplementaryCritic"),
+    session_path!("model", "describeClientCatalog"),
+    session_path!("model", "listWatch", "open"),
+    session_path!("model", "listWatch", "updateContext"),
+    session_path!("model", "listWatch", "refresh"),
+    session_path!("model", "listWatch", "nextOutcome"),
+    session_path!("model", "listWatch", "startCopilotFreeActivation"),
+    session_path!("model", "listWatch", "nextActivationStatus"),
+    session_path!("model", "listWatch", "close"),
+    session_path!("model", "enablePolicy"),
+    session_path!("model", "list"),
+    session_path!("mcp", "externalClient", "exchange"),
+    session_path!("mcp", "ide", "state"),
+    session_path!("mcp", "callTool"),
+    session_path!("mcp", "setConnectedIdeInfo"),
+    session_path!("mcp", "list"),
+    session_path!("mcp", "listConfigured"),
+    session_path!("mcp", "listTools"),
+    session_path!("mcp", "enable"),
+    session_path!("mcp", "disable"),
+    session_path!("mcp", "releaseSessionDisable"),
+    session_path!("mcp", "reload"),
+    session_path!("mcp", "moveLoadingToBackground"),
+    session_path!("mcp", "reloadWithConfig"),
+    session_path!("mcp", "getConfigState"),
+    session_path!("mcp", "executeSampling"),
+    session_path!("mcp", "cancelSamplingExecution"),
+    session_path!("mcp", "setEnvValueMode"),
+    session_path!("mcp", "removeGitHub"),
+    session_path!("mcp", "configureGitHub"),
+    session_path!("mcp", "startServer"),
+    session_path!("mcp", "restartServer"),
+    session_path!("mcp", "stopServer"),
+    session_path!("mcp", "stopPluginServers"),
+    session_path!("mcp", "registerExternalClient"),
+    session_path!("mcp", "unregisterExternalClient"),
+    session_path!("mcp", "isServerRunning"),
+    session_path!("mcp", "getToolTokenBreakdown"),
+    session_path!("mcp", "oauth", "handlePendingRequest"),
+    session_path!("mcp", "oauth", "authenticationStateChanged"),
+    session_path!("mcp", "oauth", "prepareLogin"),
+    session_path!("mcp", "oauth", "prepareFlow"),
+    session_path!("mcp", "oauth", "cancelFlow"),
+    session_path!("mcp", "oauth", "authenticate"),
+    session_path!("mcp", "oauth", "hasValidTokens"),
+    session_path!("mcp", "oauth", "tryRefreshTokens"),
+    session_path!("mcp", "oauth", "saveStaticClientSecret"),
+    session_path!("mcp", "oauth", "disposeStore"),
+    session_path!("mcp", "oauth", "testConnection"),
+    session_path!("mcp", "oauth", "storeKey"),
+    session_path!("mcp", "oauth", "login"),
+    session_path!("mcp", "oauth", "complete"),
+    session_path!("mcp", "oauth", "probe"),
+    session_path!("mcp", "oauth", "cancelLogin"),
+    session_path!("mcp", "oauth", "respond"),
+    session_path!("mcp", "headers", "handlePendingHeadersRefreshRequest"),
+    session_path!("mcp", "apps", "readResource"),
+    session_path!("mcp", "apps", "listTools"),
+    session_path!("mcp", "apps", "callTool"),
+    session_path!("mcp", "apps", "setHostContext"),
+    session_path!("mcp", "apps", "getHostContext"),
+    session_path!("mcp", "apps", "diagnose"),
+    session_path!("mcp", "resources", "read"),
+    session_path!("mcp", "resources", "list"),
+    session_path!("mcp", "resources", "listTemplates"),
+    session_path!("mcp", "prompts", "list"),
+    session_path!("mcp", "prompts", "get"),
+    session_path!("mcp", "inspectConfiguration"),
+    session_path!("mcp", "getThirdPartyPolicy"),
+    session_path!("eventLog", "publish"),
+    session_path!("eventLog", "read"),
+    session_path!("eventLog", "tail"),
+    session_path!("eventLog", "evict"),
+    session_path!("eventLog", "registerInterest"),
+    session_path!("eventLog", "releaseInterest"),
+    session_path!("remote", "reattach"),
+    session_path!("remote", "readProjection"),
+    session_path!("remote", "sendWithAdmission"),
+    session_path!("remote", "publishState"),
+    session_path!("remote", "attachMissionControl"),
+    session_path!("remote", "waitForStart"),
+    session_path!("remote", "getFrontendUrl"),
+    session_path!("remote", "enable"),
+    session_path!("remote", "disable"),
+    session_path!("remote", "notifySteerableChanged"),
+    session_path!("management", "configure"),
+    session_path!("management", "list"),
+    session_path!("management", "message"),
+    session_path!("management", "create"),
+    session_path!("management", "close"),
+    session_path!("providers", "getCatalog"),
+    session_path!("providers", "discover"),
+    session_path!("providers", "getStatus"),
+    session_path!("providers", "models", "list"),
+    session_path!("providers", "models", "listDiscovered"),
+    session_path!("providers", "models", "prepareConfiguration"),
+    session_path!("providers", "models", "diagnose"),
+    session_path!("suspend"),
+    session_path!("retainView"),
+    session_path!("releaseView"),
+    session_path!("send"),
+    session_path!("sendAndWait"),
+    session_path!("sendMessages"),
+    session_path!("sandbox", "getEnforcementStatus"),
+    session_path!("sandbox", "getCachedEnforcementStatus"),
+    session_path!("sandbox", "getState"),
+    session_path!("sandbox", "registerProxySecrets"),
+    session_path!("sandbox", "resetSessionChoices"),
+    session_path!("sandbox", "invokeOwned"),
+    session_path!("sandbox", "getCredentialSuggestions"),
+    session_path!("sandbox", "disableForSession"),
+    session_path!("sandbox", "grantPathForRequest"),
+    session_path!("sandbox", "grantPathWithoutRerunForRequest"),
+    session_path!("sandbox", "ensureEnforcementAvailable"),
+    session_path!("sandbox", "getRemoteMcpEgress"),
+    session_path!("sendSystemNotification"),
+    session_path!("abort"),
+    session_path!("escalate"),
+    session_path!("interruptMainTurn"),
+    session_path!("cancelAllBackgroundAgents"),
+    session_path!("shutdown"),
+    session_path!("gitHubAuth", "getStatus"),
+    session_path!("gitHubAuth", "setCredentials"),
+    session_path!("gitHubAuth", "getCurrentAuthInfo"),
+    session_path!("gitHubAuth", "resolveCurrentAuthInfo"),
+    session_path!("gitHubAuth", "resolveCurrentState"),
+    session_path!("gitHubAuth", "applyCurrentState"),
+    session_path!("gitHubAuth", "applySelection"),
+    session_path!("gitHubAuth", "clearCredentials"),
+    session_path!("gitHubAuth", "getAllAuthAvailable"),
+    session_path!("gitHubAuth", "refreshCopilotUser"),
+    session_path!("gitHubAuth", "login"),
+    session_path!("gitHubAuth", "switchToAuth"),
+    session_path!("gitHubAuth", "logoutUser"),
+    session_path!("gitHubAuth", "waitForStaffModeActivation"),
+    session_path!("account", "getActive"),
+    session_path!("account", "lastErrors"),
+    session_path!("account", "setActive"),
+    session_path!("account", "logout"),
+    session_path!("account", "getQuota"),
+    session_path!("debug", "collectLogs"),
+    session_path!("canvas", "list"),
+    session_path!("canvas", "listOpen"),
+    session_path!("canvas", "open"),
+    session_path!("canvas", "close"),
+    session_path!("canvas", "action", "invoke"),
+    session_path!("canvas", "provider", "register"),
+    session_path!("canvas", "provider", "unregister"),
+    session_path!("canvasSource", "close"),
+    session_path!("workflow", "run"),
+    session_path!("workflow", "resume"),
+    session_path!("workflow", "runFromTool"),
+    session_path!("workflow", "resumeFromTool"),
+    session_path!("workflow", "getRun"),
+    session_path!("workflow", "listRuns"),
+    session_path!("workflow", "getRunDetail"),
+    session_path!("workflow", "getRunProgress"),
+    session_path!("workflow", "cancel"),
+    session_path!("workflow", "pause"),
+    session_path!("workflow", "pauseAtCheckpoint"),
+    session_path!("workflow", "log"),
+    session_path!("workflow", "agent"),
+    session_path!("workflow", "journal", "get"),
+    session_path!("workflow", "journal", "put"),
+    session_path!("featureFlags", "configure"),
+    session_path!("featureFlags", "read"),
+    session_path!("featureFlags", "update"),
+    session_path!("dynamicContext", "getConfig"),
+    session_path!("dynamicContext", "setConfig"),
+    session_path!("mode", "get"),
+    session_path!("mode", "set"),
+    session_path!("plan", "read"),
+    session_path!("plan", "update"),
+    session_path!("plan", "delete"),
+    session_path!("plan", "readSqlTodos"),
+    session_path!("plan", "readSqlTodosWithDependencies"),
+    session_path!("workspaces", "getWorkspace"),
+    session_path!("workspaces", "updateMetadata"),
+    session_path!("workspaces", "ensure"),
+    session_path!("workspaces", "listFiles"),
+    session_path!("workspaces", "readFile"),
+    session_path!("workspaces", "createFile"),
+    session_path!("workspaces", "statFile"),
+    session_path!("workspaces", "createDirectory"),
+    session_path!("workspaces", "removePath"),
+    session_path!("workspaces", "renamePath"),
+    session_path!("workspaces", "listCheckpoints"),
+    session_path!("workspaces", "readCheckpoint"),
+    session_path!("workspaces", "addSummary"),
+    session_path!("workspaces", "truncateSummaries"),
+    session_path!("workspaces", "readAutopilotObjective"),
+    session_path!("workspaces", "writeAutopilotObjective"),
+    session_path!("workspaces", "deleteAutopilotObjective"),
+    session_path!("workspaces", "autopilotObjectiveExists"),
+    session_path!("workspaces", "saveLargePaste"),
+    session_path!("workspaces", "diff"),
+    session_path!("autopilotObjective", "getState"),
+    session_path!("autopilotObjective", "setStayInAutopilot"),
+    session_path!("autopilot", "evaluateIdleContinuation"),
+    session_path!("completions", "getTriggerCharacters"),
+    session_path!("completions", "request"),
+    session_path!("instructions", "getSources"),
+    session_path!("instructions", "reload"),
+    session_path!("customizations", "getPolicy"),
+    session_path!("customizations", "reload"),
+    session_path!("fleet", "start"),
+    session_path!("agent", "list"),
+    session_path!("agent", "getAvailableSnapshot"),
+    session_path!("agent", "setPrompt"),
+    session_path!("agent", "fetchRemotePrompt"),
+    session_path!("agent", "getCurrent"),
+    session_path!("agent", "select"),
+    session_path!("agent", "deselect"),
+    session_path!("agent", "reload"),
+    session_path!("agent", "startMetadataGeneration"),
+    session_path!("agent", "getMetadataGenerationResult"),
+    session_path!("agent", "cancelMetadataGeneration"),
+    session_path!("tasks", "startAgent"),
+    session_path!("tasks", "list"),
+    session_path!("tasks", "register"),
+    session_path!("tasks", "update"),
+    session_path!("tasks", "refresh"),
+    session_path!("tasks", "waitForPending"),
+    session_path!("tasks", "getProgress"),
+    session_path!("tasks", "readOutput"),
+    session_path!("tasks", "getCurrentPromotable"),
+    session_path!("tasks", "promoteToBackground"),
+    session_path!("tasks", "promoteCurrentToBackground"),
+    session_path!("tasks", "cancel"),
+    session_path!("tasks", "remove"),
+    session_path!("tasks", "sendMessage"),
+    session_path!("skills", "list"),
+    session_path!("skills", "getDefinitions"),
+    session_path!("skills", "getInvoked"),
+    session_path!("skills", "enable"),
+    session_path!("skills", "disable"),
+    session_path!("skills", "reload"),
+    session_path!("skills", "getDiagnostics"),
+    session_path!("skills", "ensureLoaded"),
+    session_path!("skills", "getLoadedSnapshot"),
+    session_path!("skills", "inspectInventory"),
+    session_path!("skills", "resources", "install"),
+    session_path!("skills", "resources", "remove"),
+    session_path!("diagnostics", "configure"),
+    session_path!("diagnostics", "read"),
+    session_path!("diagnostics", "lifecycle", "read"),
+    session_path!("connectors", "getCapabilities"),
+    session_path!("connectors", "getAccount"),
+    session_path!("connectors", "getStatus"),
+    session_path!("connectors", "list"),
+    session_path!("connectors", "refresh"),
+    session_path!("connectors", "connect"),
+    session_path!("connectors", "reconnect"),
+    session_path!("connectors", "continueConnection"),
+    session_path!("connectors", "disconnect"),
+    session_path!("connectors", "reconcile"),
+    session_path!("connectors", "reconcileForStartup"),
+    session_path!("connectors", "withdrawProjection"),
+    session_path!("connectors", "gitHubCliAuthorization", "begin"),
+    session_path!("connectors", "gitHubCliAuthorization", "readOutput"),
+    session_path!("connectors", "gitHubCliAuthorization", "complete"),
+    session_path!("connectors", "gitHubCliAuthorization", "apply"),
+    session_path!("connectors", "gitHubCliAuthorization", "cancel"),
+    session_path!("connectors", "gitHubCliAuthorization", "abandon"),
+    session_path!("managedSettings", "getCurrentSnapshot"),
+    session_path!("managedSettings", "emitResolvedSnapshot"),
+    session_path!("managedSettings", "awaitApplied"),
+    session_path!("managedSettings", "awaitPublished"),
+    session_path!("managedSettings", "get"),
+    session_path!("managedSettings", "refresh"),
+    session_path!("managedSettings", "recheckPolicyHelper"),
+    session_path!("provider", "getEndpoint"),
+    session_path!("provider", "add"),
+    session_path!("provider", "updateProvider"),
+    session_path!("provider", "updateModel"),
+    session_path!("provider", "sync"),
+    session_path!("provider", "getStatus"),
+    session_path!("provider", "getSelectedModelUsageStatus"),
+    session_path!("provider", "withdraw"),
+    session_path!("options", "update"),
+    session_path!("host", "updateControls"),
+    session_path!("host", "getCallbackFileSinks"),
+    session_path!("host", "watchClose"),
+    session_path!("lsp", "initialize"),
+    session_path!("lsp", "list"),
+    session_path!("lsp", "start"),
+    session_path!("lsp", "stop"),
+    session_path!("lsp", "diagnose"),
+    session_path!("lsp", "set"),
+    session_path!("tools", "execute"),
+    session_path!("tools", "getBuiltinDescriptors"),
+    session_path!("tools", "taskCompleteEventData"),
+    session_path!("tools", "handlePendingToolCall"),
+    session_path!("tools", "reportProgress"),
+    session_path!("tools", "listPendingRequests"),
+    session_path!("tools", "initializeAndValidate"),
+    session_path!("tools", "getCurrentMetadata"),
+    session_path!("tools", "set"),
+    session_path!("tools", "getSubagentSettings"),
+    session_path!("tools", "updateSubagentSettings"),
+    session_path!("memory", "importRecord"),
+    session_path!("index", "request"),
+    session_path!("commands", "list"),
+    session_path!("commands", "invoke"),
+    session_path!("commands", "finalizeInvocationEffect"),
+    session_path!("commands", "handlePendingCommand"),
+    session_path!("commands", "execute"),
+    session_path!("commands", "enqueue"),
+    session_path!("commands", "respondToQueuedCommand"),
+    session_path!("commands", "reportQueuedCommandWait"),
+    session_path!("taskAnalytics", "flushBeforeExit"),
+    session_path!("telemetry", "getEngagementId"),
+    session_path!("telemetry", "reload"),
+    session_path!("telemetry", "setFeatureOverrides"),
+    session_path!("capabilities", "getLocal"),
+    session_path!("ui", "snapshot"),
+    session_path!("ui", "ephemeralQuery"),
+    session_path!("ui", "elicitation"),
+    session_path!("ui", "handlePendingElicitation"),
+    session_path!("ui", "handlePendingFusionFeedback"),
+    session_path!("ui", "submitFusionFeedbackDetail"),
+    session_path!("ui", "handleHumanAskUser"),
+    session_path!("ui", "handlePendingUserInput"),
+    session_path!("ui", "handleHumanUserInput"),
+    session_path!("ui", "handlePendingSampling"),
+    session_path!("ui", "handlePendingAutoModeSwitch"),
+    session_path!("ui", "handlePendingSessionLimitsExhausted"),
+    session_path!("ui", "handlePendingExitPlanMode"),
+    session_path!("ui", "handleHumanExitPlanMode"),
+    session_path!("ui", "registerDirectAutoModeSwitchHandler"),
+    session_path!("ui", "unregisterDirectAutoModeSwitchHandler"),
+    session_path!("permissions", "configure"),
+    session_path!("permissions", "handlePendingPermissionRequest"),
+    session_path!("permissions", "pendingRequests"),
+    session_path!("permissions", "setApproveAll"),
+    session_path!("permissions", "setMode"),
+    session_path!("permissions", "getMode"),
+    session_path!("permissions", "getCapabilities"),
+    session_path!("permissions", "modifyRules"),
+    session_path!("permissions", "getAllowAll"),
+    session_path!("permissions", "checkSamplingApproval"),
+    session_path!("permissions", "managedReviewRequired"),
+    session_path!("permissions", "evaluateManagedDenial"),
+    session_path!("permissions", "recordPreServiceDecision"),
+    session_path!("permissions", "setRuntimeOwnedCustomTools"),
+    session_path!("permissions", "getRequired"),
+    session_path!("permissions", "setRequired"),
+    session_path!("permissions", "resetSessionApprovals"),
+    session_path!("permissions", "clearResumeEscalation"),
+    session_path!("permissions", "notifyPromptShown"),
+    session_path!("permissions", "notifyPendingPromptShown"),
+    session_path!("permissions", "additionalDirectories", "list"),
+    session_path!("permissions", "paths", "list"),
+    session_path!("permissions", "paths", "add"),
+    session_path!("permissions", "paths", "updatePrimary"),
+    session_path!("permissions", "paths", "isPathWithinAllowedDirectories"),
+    session_path!("permissions", "paths", "isPathWithinWorkspace"),
+    session_path!("permissions", "locations", "resolve"),
+    session_path!("permissions", "locations", "apply"),
+    session_path!("permissions", "locations", "checkSamplingApproval"),
+    session_path!("permissions", "locations", "addToolApproval"),
+    session_path!("permissions", "folderTrust", "isTrusted"),
+    session_path!("permissions", "folderTrust", "addSessionTrusted"),
+    session_path!("permissions", "folderTrust", "addTrusted"),
+    session_path!("permissions", "urls", "setUnrestrictedMode"),
+    session_path!("permissions", "repositoryDisabledNames"),
+    session_path!("metadata", "getWorkingDirectoryContext"),
+    session_path!("metadata", "snapshot"),
+    session_path!("metadata", "getClientMetadata"),
+    session_path!("metadata", "updateClientMetadata"),
+    session_path!("metadata", "isProcessing"),
+    session_path!("metadata", "getLiveMetadata"),
+    session_path!("metadata", "activity"),
+    session_path!("metadata", "contextInfo"),
+    session_path!("metadata", "getContextAttribution"),
+    session_path!("metadata", "getContextHeaviestMessages"),
+    session_path!("metadata", "recordContextChange"),
+    session_path!("metadata", "setWorkingDirectory"),
+    session_path!("metadata", "recomputeContextTokens"),
+    session_path!("log"),
+    session_path!("settings", "snapshot"),
+    session_path!("settings", "evaluatePredicate"),
+    session_path!("contentExclusion", "checkPaths"),
+    session_path!("shell", "exec"),
+    session_path!("shell", "kill"),
+    session_path!("shell", "executeUserRequested"),
+    session_path!("shell", "cancelUserRequested"),
+    session_path!("history", "importConversation"),
+    session_path!("history", "compact"),
+    session_path!("history", "truncate"),
+    session_path!("history", "listRewindPoints"),
+    session_path!("history", "wasFileChangeTrackingActive"),
+    session_path!("history", "enableFileChangeTracking"),
+    session_path!("history", "disableFileChangeTracking"),
+    session_path!("history", "getChatMessages"),
+    session_path!("history", "previewRewind"),
+    session_path!("history", "rewind"),
+    session_path!("history", "cancelBackgroundCompaction"),
+    session_path!("history", "setCompactionConfig"),
+    session_path!("history", "abortManualCompaction"),
+    session_path!("history", "summarizeForHandoff"),
+    session_path!("history", "clearContext"),
+    session_path!("queue", "pendingItems"),
+    session_path!("queue", "snapshot"),
+    session_path!("queue", "moveItem"),
+    session_path!("queue", "insertAt"),
+    session_path!("queue", "removeAt"),
+    session_path!("queue", "updateText"),
+    session_path!("queue", "withdrawMessage"),
+    session_path!("queue", "appendSteering"),
+    session_path!("queue", "duplicateAt"),
+    session_path!("queue", "setDrainPaused"),
+    session_path!("queue", "sendNow"),
+    session_path!("queue", "hasPending"),
+    session_path!("queue", "beginDeferredIdleDrain"),
+    session_path!("queue", "finishDeferredIdleDrain"),
+    session_path!("queue", "deferSessionIdle"),
+    session_path!("queue", "removeMostRecent"),
+    session_path!("queue", "clear"),
+    session_path!("queue", "consumeSystemNotifications"),
+    session_path!("queue", "enqueueResumePending"),
+    session_path!("queue", "process"),
+    session_path!("usage", "getMetrics"),
+    session_path!("usage", "setCodeChanges"),
+    session_path!("limitPrediction", "predict"),
+    session_path!("nextActionPrediction", "reportInteraction"),
+    session_path!("nextActionPrediction", "updateInput"),
+    session_path!("nextActionPrediction", "suggest"),
+    session_path!("nextActionPrediction", "reportSessions"),
+    session_path!("visibility", "get"),
+    session_path!("visibility", "set"),
+    session_path!("schedule", "list"),
+    session_path!("schedule", "hydrate"),
+    session_path!("schedule", "hasSelfPaced"),
+    session_path!("schedule", "add"),
+    session_path!("schedule", "addCron"),
+    session_path!("schedule", "addAt"),
+    session_path!("schedule", "addSelfPaced"),
+    session_path!("schedule", "rearmSelfPaced"),
+    session_path!("schedule", "stop"),
+    session_path!("prAuto", "start"),
+    session_path!("prAuto", "status"),
+    session_path!("prAuto", "stop"),
+    session_path!("cafeMetrics", "attach"),
+    session_path!("cafeMetrics", "detach"),
+    session_path!("mcpSource", "ideClient"),
+    session_path!("research", "listReports"),
+    session_path!("github", "createSecretGist"),
 ];
 
 /// Typed view over the [`Client`]'s server-level RPC namespace.
@@ -1417,412 +568,66 @@ pub struct ClientRpc<'a> {
 }
 
 impl<'a> ClientRpc<'a> {
-    /// `account.*` sub-namespace.
-    pub fn account(&self) -> ClientRpcAccount<'a> {
-        ClientRpcAccount {
-            client: self.client,
-        }
+    rpc_children! { client;
+        pub fn account(&self) -> ClientRpcAccount<'a> = "account.*";
+        pub(crate) fn acp(&self) -> ClientRpcAcp<'a> = "acp.*";
+        pub fn agent_registry(&self) -> ClientRpcAgentRegistry<'a> = "agentRegistry.*";
+        pub fn agents(&self) -> ClientRpcAgents<'a> = "agents.*";
+        pub(crate) fn ahp(&self) -> ClientRpcAhp<'a> = "ahp.*";
+        pub fn azure_ml(&self) -> ClientRpcAzureMl<'a> = "azureMl.*";
+        pub(crate) fn cafe_metrics(&self) -> ClientRpcCafeMetrics<'a> = "cafeMetrics.*";
+        pub fn catalog(&self) -> ClientRpcCatalog<'a> = "catalog.*";
+        pub(crate) fn cloud_tasks(&self) -> ClientRpcCloudTasks<'a> = "cloudTasks.*";
+        pub fn commands(&self) -> ClientRpcCommands<'a> = "commands.*";
+        pub fn connectors(&self) -> ClientRpcConnectors<'a> = "connectors.*";
+        pub fn content_exclusion(&self) -> ClientRpcContentExclusion<'a> = "contentExclusion.*";
+        pub fn context_board(&self) -> ClientRpcContextBoard<'a> = "contextBoard.*";
+        pub(crate) fn debug(&self) -> ClientRpcDebug<'a> = "debug.*";
+        pub fn decisions(&self) -> ClientRpcDecisions<'a> = "decisions.*";
+        pub fn environments(&self) -> ClientRpcEnvironments<'a> = "environments.*";
+        pub fn extensions(&self) -> ClientRpcExtensions<'a> = "extensions.*";
+        pub(crate) fn feature_flags(&self) -> ClientRpcFeatureFlags<'a> = "featureFlags.*";
+        pub(crate) fn feedback(&self) -> ClientRpcFeedback<'a> = "feedback.*";
+        pub fn fetch(&self) -> ClientRpcFetch<'a> = "fetch.*";
+        pub(crate) fn git(&self) -> ClientRpcGit<'a> = "git.*";
+        pub(crate) fn git_hub_fetch(&self) -> ClientRpcGitHubFetch<'a> = "gitHubFetch.*";
+        pub(crate) fn git_hub_owners(&self) -> ClientRpcGitHubOwners<'a> = "gitHubOwners.*";
+        pub(crate) fn git_hub_release(&self) -> ClientRpcGitHubRelease<'a> = "gitHubRelease.*";
+        pub(crate) fn git_hub_repository(&self) -> ClientRpcGitHubRepository<'a> = "gitHubRepository.*";
+        pub(crate) fn global_state(&self) -> ClientRpcGlobalState<'a> = "globalState.*";
+        pub fn hooks(&self) -> ClientRpcHooks<'a> = "hooks.*";
+        pub fn host(&self) -> ClientRpcHost<'a> = "host.*";
+        pub fn instructions(&self) -> ClientRpcInstructions<'a> = "instructions.*";
+        pub fn llm_inference(&self) -> ClientRpcLlmInference<'a> = "llmInference.*";
+        pub fn local_models(&self) -> ClientRpcLocalModels<'a> = "localModels.*";
+        pub fn logging(&self) -> ClientRpcLogging<'a> = "logging.*";
+        pub fn lsp(&self) -> ClientRpcLsp<'a> = "lsp.*";
+        pub fn managed_settings(&self) -> ClientRpcManagedSettings<'a> = "managedSettings.*";
+        pub fn mcp(&self) -> ClientRpcMcp<'a> = "mcp.*";
+        pub(crate) fn mcp_source(&self) -> ClientRpcMcpSource<'a> = "mcpSource.*";
+        pub fn memories(&self) -> ClientRpcMemories<'a> = "memories.*";
+        pub fn models(&self) -> ClientRpcModels<'a> = "models.*";
+        pub fn network(&self) -> ClientRpcNetwork<'a> = "network.*";
+        pub fn permissions(&self) -> ClientRpcPermissions<'a> = "permissions.*";
+        pub(crate) fn persistence(&self) -> ClientRpcPersistence<'a> = "persistence.*";
+        pub fn plugins(&self) -> ClientRpcPlugins<'a> = "plugins.*";
+        pub fn providers(&self) -> ClientRpcProviders<'a> = "providers.*";
+        pub(crate) fn remote(&self) -> ClientRpcRemote<'a> = "remote.*";
+        pub(crate) fn remote_hosts(&self) -> ClientRpcRemoteHosts<'a> = "remoteHosts.*";
+        pub(crate) fn repo(&self) -> ClientRpcRepo<'a> = "repo.*";
+        pub fn runtime(&self) -> ClientRpcRuntime<'a> = "runtime.*";
+        pub fn sandbox(&self) -> ClientRpcSandbox<'a> = "sandbox.*";
+        pub fn secrets(&self) -> ClientRpcSecrets<'a> = "secrets.*";
+        pub fn session_fs(&self) -> ClientRpcSessionFs<'a> = "sessionFs.*";
+        pub fn sessions(&self) -> ClientRpcSessions<'a> = "sessions.*";
+        pub(crate) fn settings(&self) -> ClientRpcSettings<'a> = "settings.*";
+        pub fn shell(&self) -> ClientRpcShell<'a> = "shell.*";
+        pub fn skills(&self) -> ClientRpcSkills<'a> = "skills.*";
+        pub fn task_analytics(&self) -> ClientRpcTaskAnalytics<'a> = "taskAnalytics.*";
+        pub(crate) fn telemetry(&self) -> ClientRpcTelemetry<'a> = "telemetry.*";
+        pub fn tools(&self) -> ClientRpcTools<'a> = "tools.*";
+        pub fn user(&self) -> ClientRpcUser<'a> = "user.*";
     }
-
-    /// `acp.*` sub-namespace.
-    pub(crate) fn acp(&self) -> ClientRpcAcp<'a> {
-        ClientRpcAcp {
-            client: self.client,
-        }
-    }
-
-    /// `agentRegistry.*` sub-namespace.
-    pub fn agent_registry(&self) -> ClientRpcAgentRegistry<'a> {
-        ClientRpcAgentRegistry {
-            client: self.client,
-        }
-    }
-
-    /// `agents.*` sub-namespace.
-    pub fn agents(&self) -> ClientRpcAgents<'a> {
-        ClientRpcAgents {
-            client: self.client,
-        }
-    }
-
-    /// `ahp.*` sub-namespace.
-    pub(crate) fn ahp(&self) -> ClientRpcAhp<'a> {
-        ClientRpcAhp {
-            client: self.client,
-        }
-    }
-
-    /// `azureMl.*` sub-namespace.
-    pub fn azure_ml(&self) -> ClientRpcAzureMl<'a> {
-        ClientRpcAzureMl {
-            client: self.client,
-        }
-    }
-
-    /// `cafeMetrics.*` sub-namespace.
-    pub(crate) fn cafe_metrics(&self) -> ClientRpcCafeMetrics<'a> {
-        ClientRpcCafeMetrics {
-            client: self.client,
-        }
-    }
-
-    /// `catalog.*` sub-namespace.
-    pub fn catalog(&self) -> ClientRpcCatalog<'a> {
-        ClientRpcCatalog {
-            client: self.client,
-        }
-    }
-
-    /// `cloudTasks.*` sub-namespace.
-    pub(crate) fn cloud_tasks(&self) -> ClientRpcCloudTasks<'a> {
-        ClientRpcCloudTasks {
-            client: self.client,
-        }
-    }
-
-    /// `commands.*` sub-namespace.
-    pub fn commands(&self) -> ClientRpcCommands<'a> {
-        ClientRpcCommands {
-            client: self.client,
-        }
-    }
-
-    /// `connectors.*` sub-namespace.
-    pub fn connectors(&self) -> ClientRpcConnectors<'a> {
-        ClientRpcConnectors {
-            client: self.client,
-        }
-    }
-
-    /// `contentExclusion.*` sub-namespace.
-    pub fn content_exclusion(&self) -> ClientRpcContentExclusion<'a> {
-        ClientRpcContentExclusion {
-            client: self.client,
-        }
-    }
-
-    /// `contextBoard.*` sub-namespace.
-    pub fn context_board(&self) -> ClientRpcContextBoard<'a> {
-        ClientRpcContextBoard {
-            client: self.client,
-        }
-    }
-
-    /// `debug.*` sub-namespace.
-    pub(crate) fn debug(&self) -> ClientRpcDebug<'a> {
-        ClientRpcDebug {
-            client: self.client,
-        }
-    }
-
-    /// `decisions.*` sub-namespace.
-    pub fn decisions(&self) -> ClientRpcDecisions<'a> {
-        ClientRpcDecisions {
-            client: self.client,
-        }
-    }
-
-    /// `environments.*` sub-namespace.
-    pub fn environments(&self) -> ClientRpcEnvironments<'a> {
-        ClientRpcEnvironments {
-            client: self.client,
-        }
-    }
-
-    /// `extensions.*` sub-namespace.
-    pub fn extensions(&self) -> ClientRpcExtensions<'a> {
-        ClientRpcExtensions {
-            client: self.client,
-        }
-    }
-
-    /// `featureFlags.*` sub-namespace.
-    pub(crate) fn feature_flags(&self) -> ClientRpcFeatureFlags<'a> {
-        ClientRpcFeatureFlags {
-            client: self.client,
-        }
-    }
-
-    /// `feedback.*` sub-namespace.
-    pub(crate) fn feedback(&self) -> ClientRpcFeedback<'a> {
-        ClientRpcFeedback {
-            client: self.client,
-        }
-    }
-
-    /// `fetch.*` sub-namespace.
-    pub fn fetch(&self) -> ClientRpcFetch<'a> {
-        ClientRpcFetch {
-            client: self.client,
-        }
-    }
-
-    /// `git.*` sub-namespace.
-    pub(crate) fn git(&self) -> ClientRpcGit<'a> {
-        ClientRpcGit {
-            client: self.client,
-        }
-    }
-
-    /// `gitHubFetch.*` sub-namespace.
-    pub(crate) fn git_hub_fetch(&self) -> ClientRpcGitHubFetch<'a> {
-        ClientRpcGitHubFetch {
-            client: self.client,
-        }
-    }
-
-    /// `gitHubOwners.*` sub-namespace.
-    pub(crate) fn git_hub_owners(&self) -> ClientRpcGitHubOwners<'a> {
-        ClientRpcGitHubOwners {
-            client: self.client,
-        }
-    }
-
-    /// `gitHubRelease.*` sub-namespace.
-    pub(crate) fn git_hub_release(&self) -> ClientRpcGitHubRelease<'a> {
-        ClientRpcGitHubRelease {
-            client: self.client,
-        }
-    }
-
-    /// `gitHubRepository.*` sub-namespace.
-    pub(crate) fn git_hub_repository(&self) -> ClientRpcGitHubRepository<'a> {
-        ClientRpcGitHubRepository {
-            client: self.client,
-        }
-    }
-
-    /// `globalState.*` sub-namespace.
-    pub(crate) fn global_state(&self) -> ClientRpcGlobalState<'a> {
-        ClientRpcGlobalState {
-            client: self.client,
-        }
-    }
-
-    /// `hooks.*` sub-namespace.
-    pub fn hooks(&self) -> ClientRpcHooks<'a> {
-        ClientRpcHooks {
-            client: self.client,
-        }
-    }
-
-    /// `host.*` sub-namespace.
-    pub fn host(&self) -> ClientRpcHost<'a> {
-        ClientRpcHost {
-            client: self.client,
-        }
-    }
-
-    /// `instructions.*` sub-namespace.
-    pub fn instructions(&self) -> ClientRpcInstructions<'a> {
-        ClientRpcInstructions {
-            client: self.client,
-        }
-    }
-
-    /// `llmInference.*` sub-namespace.
-    pub fn llm_inference(&self) -> ClientRpcLlmInference<'a> {
-        ClientRpcLlmInference {
-            client: self.client,
-        }
-    }
-
-    /// `localModels.*` sub-namespace.
-    pub fn local_models(&self) -> ClientRpcLocalModels<'a> {
-        ClientRpcLocalModels {
-            client: self.client,
-        }
-    }
-
-    /// `logging.*` sub-namespace.
-    pub fn logging(&self) -> ClientRpcLogging<'a> {
-        ClientRpcLogging {
-            client: self.client,
-        }
-    }
-
-    /// `lsp.*` sub-namespace.
-    pub fn lsp(&self) -> ClientRpcLsp<'a> {
-        ClientRpcLsp {
-            client: self.client,
-        }
-    }
-
-    /// `managedSettings.*` sub-namespace.
-    pub fn managed_settings(&self) -> ClientRpcManagedSettings<'a> {
-        ClientRpcManagedSettings {
-            client: self.client,
-        }
-    }
-
-    /// `mcp.*` sub-namespace.
-    pub fn mcp(&self) -> ClientRpcMcp<'a> {
-        ClientRpcMcp {
-            client: self.client,
-        }
-    }
-
-    /// `mcpSource.*` sub-namespace.
-    pub(crate) fn mcp_source(&self) -> ClientRpcMcpSource<'a> {
-        ClientRpcMcpSource {
-            client: self.client,
-        }
-    }
-
-    /// `memories.*` sub-namespace.
-    pub fn memories(&self) -> ClientRpcMemories<'a> {
-        ClientRpcMemories {
-            client: self.client,
-        }
-    }
-
-    /// `models.*` sub-namespace.
-    pub fn models(&self) -> ClientRpcModels<'a> {
-        ClientRpcModels {
-            client: self.client,
-        }
-    }
-
-    /// `network.*` sub-namespace.
-    pub fn network(&self) -> ClientRpcNetwork<'a> {
-        ClientRpcNetwork {
-            client: self.client,
-        }
-    }
-
-    /// `permissions.*` sub-namespace.
-    pub fn permissions(&self) -> ClientRpcPermissions<'a> {
-        ClientRpcPermissions {
-            client: self.client,
-        }
-    }
-
-    /// `persistence.*` sub-namespace.
-    pub(crate) fn persistence(&self) -> ClientRpcPersistence<'a> {
-        ClientRpcPersistence {
-            client: self.client,
-        }
-    }
-
-    /// `plugins.*` sub-namespace.
-    pub fn plugins(&self) -> ClientRpcPlugins<'a> {
-        ClientRpcPlugins {
-            client: self.client,
-        }
-    }
-
-    /// `providers.*` sub-namespace.
-    pub fn providers(&self) -> ClientRpcProviders<'a> {
-        ClientRpcProviders {
-            client: self.client,
-        }
-    }
-
-    /// `remote.*` sub-namespace.
-    pub(crate) fn remote(&self) -> ClientRpcRemote<'a> {
-        ClientRpcRemote {
-            client: self.client,
-        }
-    }
-
-    /// `remoteHosts.*` sub-namespace.
-    pub(crate) fn remote_hosts(&self) -> ClientRpcRemoteHosts<'a> {
-        ClientRpcRemoteHosts {
-            client: self.client,
-        }
-    }
-
-    /// `repo.*` sub-namespace.
-    pub(crate) fn repo(&self) -> ClientRpcRepo<'a> {
-        ClientRpcRepo {
-            client: self.client,
-        }
-    }
-
-    /// `runtime.*` sub-namespace.
-    pub fn runtime(&self) -> ClientRpcRuntime<'a> {
-        ClientRpcRuntime {
-            client: self.client,
-        }
-    }
-
-    /// `sandbox.*` sub-namespace.
-    pub fn sandbox(&self) -> ClientRpcSandbox<'a> {
-        ClientRpcSandbox {
-            client: self.client,
-        }
-    }
-
-    /// `secrets.*` sub-namespace.
-    pub fn secrets(&self) -> ClientRpcSecrets<'a> {
-        ClientRpcSecrets {
-            client: self.client,
-        }
-    }
-
-    /// `sessionFs.*` sub-namespace.
-    pub fn session_fs(&self) -> ClientRpcSessionFs<'a> {
-        ClientRpcSessionFs {
-            client: self.client,
-        }
-    }
-
-    /// `sessions.*` sub-namespace.
-    pub fn sessions(&self) -> ClientRpcSessions<'a> {
-        ClientRpcSessions {
-            client: self.client,
-        }
-    }
-
-    /// `settings.*` sub-namespace.
-    pub(crate) fn settings(&self) -> ClientRpcSettings<'a> {
-        ClientRpcSettings {
-            client: self.client,
-        }
-    }
-
-    /// `shell.*` sub-namespace.
-    pub fn shell(&self) -> ClientRpcShell<'a> {
-        ClientRpcShell {
-            client: self.client,
-        }
-    }
-
-    /// `skills.*` sub-namespace.
-    pub fn skills(&self) -> ClientRpcSkills<'a> {
-        ClientRpcSkills {
-            client: self.client,
-        }
-    }
-
-    /// `taskAnalytics.*` sub-namespace.
-    pub fn task_analytics(&self) -> ClientRpcTaskAnalytics<'a> {
-        ClientRpcTaskAnalytics {
-            client: self.client,
-        }
-    }
-
-    /// `telemetry.*` sub-namespace.
-    pub(crate) fn telemetry(&self) -> ClientRpcTelemetry<'a> {
-        ClientRpcTelemetry {
-            client: self.client,
-        }
-    }
-
-    /// `tools.*` sub-namespace.
-    pub fn tools(&self) -> ClientRpcTools<'a> {
-        ClientRpcTools {
-            client: self.client,
-        }
-    }
-
-    /// `user.*` sub-namespace.
-    pub fn user(&self) -> ClientRpcUser<'a> {
-        ClientRpcUser {
-            client: self.client,
-        }
-    }
-
     rpc_methods! {
         /// Checks server responsiveness and returns protocol information.
         wire "ping"
@@ -1856,27 +661,11 @@ pub struct ClientRpcAccount<'a> {
 }
 
 impl<'a> ClientRpcAccount<'a> {
-    /// `account.authProvider.*` sub-namespace.
-    pub fn auth_provider(&self) -> ClientRpcAccountAuthProvider<'a> {
-        ClientRpcAccountAuthProvider {
-            client: self.client,
-        }
+    rpc_children! { client;
+        pub fn auth_provider(&self) -> ClientRpcAccountAuthProvider<'a> = "account.authProvider.*";
+        pub fn authenticate(&self) -> ClientRpcAccountAuthenticate<'a> = "account.authenticate.*";
+        pub(crate) fn web_reauthorize(&self) -> ClientRpcAccountWebReauthorize<'a> = "account.webReauthorize.*";
     }
-
-    /// `account.authenticate.*` sub-namespace.
-    pub fn authenticate(&self) -> ClientRpcAccountAuthenticate<'a> {
-        ClientRpcAccountAuthenticate {
-            client: self.client,
-        }
-    }
-
-    /// `account.webReauthorize.*` sub-namespace.
-    pub(crate) fn web_reauthorize(&self) -> ClientRpcAccountWebReauthorize<'a> {
-        ClientRpcAccountWebReauthorize {
-            client: self.client,
-        }
-    }
-
     rpc_methods! {
         /// Runs a connection-owned interactive account login through the original process authentication handle, preserving device and browser flows, policy, persistence, and cancellation.
         wire "account.loginProcess"
@@ -2338,18 +1127,9 @@ pub(crate) struct ClientRpcAhp<'a> {
 }
 
 impl<'a> ClientRpcAhp<'a> {
-    /// `ahp.connectionLogs.*` sub-namespace.
-    pub(crate) fn connection_logs(&self) -> ClientRpcAhpConnectionLogs<'a> {
-        ClientRpcAhpConnectionLogs {
-            client: self.client,
-        }
-    }
-
-    /// `ahp.connections.*` sub-namespace.
-    pub(crate) fn connections(&self) -> ClientRpcAhpConnections<'a> {
-        ClientRpcAhpConnections {
-            client: self.client,
-        }
+    rpc_children! { client;
+        pub(crate) fn connection_logs(&self) -> ClientRpcAhpConnectionLogs<'a> = "ahp.connectionLogs.*";
+        pub(crate) fn connections(&self) -> ClientRpcAhpConnections<'a> = "ahp.connections.*";
     }
 }
 
@@ -3157,11 +1937,8 @@ pub(crate) struct ClientRpcFeedback<'a> {
 }
 
 impl<'a> ClientRpcFeedback<'a> {
-    /// `feedback.upload.*` sub-namespace.
-    pub(crate) fn upload(&self) -> ClientRpcFeedbackUpload<'a> {
-        ClientRpcFeedbackUpload {
-            client: self.client,
-        }
+    rpc_children! { client;
+        pub(crate) fn upload(&self) -> ClientRpcFeedbackUpload<'a> = "feedback.upload.*";
     }
 }
 
@@ -3765,27 +2542,11 @@ pub struct ClientRpcHost<'a> {
 }
 
 impl<'a> ClientRpcHost<'a> {
-    /// `host.callbacks.*` sub-namespace.
-    pub fn callbacks(&self) -> ClientRpcHostCallbacks<'a> {
-        ClientRpcHostCallbacks {
-            client: self.client,
-        }
+    rpc_children! { client;
+        pub fn callbacks(&self) -> ClientRpcHostCallbacks<'a> = "host.callbacks.*";
+        pub(crate) fn events(&self) -> ClientRpcHostEvents<'a> = "host.events.*";
+        pub fn transports(&self) -> ClientRpcHostTransports<'a> = "host.transports.*";
     }
-
-    /// `host.events.*` sub-namespace.
-    pub(crate) fn events(&self) -> ClientRpcHostEvents<'a> {
-        ClientRpcHostEvents {
-            client: self.client,
-        }
-    }
-
-    /// `host.transports.*` sub-namespace.
-    pub fn transports(&self) -> ClientRpcHostTransports<'a> {
-        ClientRpcHostTransports {
-            client: self.client,
-        }
-    }
-
     rpc_methods! {
         /// Reads or atomically creates the stable compute UUID used by hosted environments in the selected canonical settings document. Preserves concurrent edits and refuses malformed files or identities.
         wire "host.getOrCreateComputeId"
@@ -4246,18 +3007,9 @@ pub struct ClientRpcLogging<'a> {
 }
 
 impl<'a> ClientRpcLogging<'a> {
-    /// `logging.file.*` sub-namespace.
-    pub fn file(&self) -> ClientRpcLoggingFile<'a> {
-        ClientRpcLoggingFile {
-            client: self.client,
-        }
-    }
-
-    /// `logging.runtime.*` sub-namespace.
-    pub(crate) fn runtime(&self) -> ClientRpcLoggingRuntime<'a> {
-        ClientRpcLoggingRuntime {
-            client: self.client,
-        }
+    rpc_children! { client;
+        pub fn file(&self) -> ClientRpcLoggingFile<'a> = "logging.file.*";
+        pub(crate) fn runtime(&self) -> ClientRpcLoggingRuntime<'a> = "logging.runtime.*";
     }
 }
 
@@ -4353,13 +3105,9 @@ pub struct ClientRpcManagedSettings<'a> {
 }
 
 impl<'a> ClientRpcManagedSettings<'a> {
-    /// `managedSettings.permissions.*` sub-namespace.
-    pub fn permissions(&self) -> ClientRpcManagedSettingsPermissions<'a> {
-        ClientRpcManagedSettingsPermissions {
-            client: self.client,
-        }
+    rpc_children! { client;
+        pub fn permissions(&self) -> ClientRpcManagedSettingsPermissions<'a> = "managedSettings.permissions.*";
     }
-
     rpc_methods! {
         /// Discovers device-managed settings the way the runtime's own device layer does, and reports the sandbox floor and the load outcome alongside the validated document. This differs from `managedSettings.read` in three ways a policy-enforcing host depends on: a document that validates to an empty object is reported as absent rather than as an empty policy, a discovery error does not suppress a document that still validates, and a failure is reported as a flag rather than only as error text. Hosts that compose the device layer into an effective policy use this, because `managedSettings.read` cannot distinguish "no device policy" from "device policy could not be read" and would silently hand the user's own layer the win.
         wire "managedSettings.readDevice"
@@ -4527,55 +3275,15 @@ pub struct ClientRpcMcp<'a> {
 }
 
 impl<'a> ClientRpcMcp<'a> {
-    /// `mcp.computerUse.*` sub-namespace.
-    pub(crate) fn computer_use(&self) -> ClientRpcMcpComputerUse<'a> {
-        ClientRpcMcpComputerUse {
-            client: self.client,
-        }
+    rpc_children! { client;
+        pub(crate) fn computer_use(&self) -> ClientRpcMcpComputerUse<'a> = "mcp.computerUse.*";
+        pub fn config(&self) -> ClientRpcMcpConfig<'a> = "mcp.config.*";
+        pub(crate) fn github(&self) -> ClientRpcMcpGitHub<'a> = "mcp.github.*";
+        pub fn installations(&self) -> ClientRpcMcpInstallations<'a> = "mcp.installations.*";
+        pub(crate) fn oauth(&self) -> ClientRpcMcpOauth<'a> = "mcp.oauth.*";
+        pub(crate) fn registry(&self) -> ClientRpcMcpRegistry<'a> = "mcp.registry.*";
+        pub fn secrets(&self) -> ClientRpcMcpSecrets<'a> = "mcp.secrets.*";
     }
-
-    /// `mcp.config.*` sub-namespace.
-    pub fn config(&self) -> ClientRpcMcpConfig<'a> {
-        ClientRpcMcpConfig {
-            client: self.client,
-        }
-    }
-
-    /// `mcp.github.*` sub-namespace.
-    pub(crate) fn github(&self) -> ClientRpcMcpGitHub<'a> {
-        ClientRpcMcpGitHub {
-            client: self.client,
-        }
-    }
-
-    /// `mcp.installations.*` sub-namespace.
-    pub fn installations(&self) -> ClientRpcMcpInstallations<'a> {
-        ClientRpcMcpInstallations {
-            client: self.client,
-        }
-    }
-
-    /// `mcp.oauth.*` sub-namespace.
-    pub(crate) fn oauth(&self) -> ClientRpcMcpOauth<'a> {
-        ClientRpcMcpOauth {
-            client: self.client,
-        }
-    }
-
-    /// `mcp.registry.*` sub-namespace.
-    pub(crate) fn registry(&self) -> ClientRpcMcpRegistry<'a> {
-        ClientRpcMcpRegistry {
-            client: self.client,
-        }
-    }
-
-    /// `mcp.secrets.*` sub-namespace.
-    pub fn secrets(&self) -> ClientRpcMcpSecrets<'a> {
-        ClientRpcMcpSecrets {
-            client: self.client,
-        }
-    }
-
     rpc_methods! {
         /// Discovers MCP servers from user, workspace, plugin, and builtin sources.
         wire "mcp.discover"
@@ -5199,27 +3907,11 @@ pub struct ClientRpcPermissions<'a> {
 }
 
 impl<'a> ClientRpcPermissions<'a> {
-    /// `permissions.extensionApprovals.*` sub-namespace.
-    pub fn extension_approvals(&self) -> ClientRpcPermissionsExtensionApprovals<'a> {
-        ClientRpcPermissionsExtensionApprovals {
-            client: self.client,
-        }
+    rpc_children! { client;
+        pub fn extension_approvals(&self) -> ClientRpcPermissionsExtensionApprovals<'a> = "permissions.extensionApprovals.*";
+        pub fn folder_trust(&self) -> ClientRpcPermissionsFolderTrust<'a> = "permissions.folderTrust.*";
+        pub(crate) fn locations(&self) -> ClientRpcPermissionsLocations<'a> = "permissions.locations.*";
     }
-
-    /// `permissions.folderTrust.*` sub-namespace.
-    pub fn folder_trust(&self) -> ClientRpcPermissionsFolderTrust<'a> {
-        ClientRpcPermissionsFolderTrust {
-            client: self.client,
-        }
-    }
-
-    /// `permissions.locations.*` sub-namespace.
-    pub(crate) fn locations(&self) -> ClientRpcPermissionsLocations<'a> {
-        ClientRpcPermissionsLocations {
-            client: self.client,
-        }
-    }
-
     rpc_methods! {
         /// Interprets a verbatim managed `permissions` slice into the three policy questions a host asks before granting elevated permissions: whether bypass-permissions mode is forbidden, whether a policy exists that this build could not determine, and whether the layer supplies permission rules the session must enforce. An absent or empty slice means no managed policy applies. The runtime and its permission service share one policy type, so a new managed permission setting is interpreted in exactly one place; a host that reimplements the reading would silently diverge the first time that set grows. Hosts must fail closed on an undetermined policy rather than treating it as permission granted.
         wire "permissions.evaluateManagedPolicy"
@@ -5348,34 +4040,12 @@ pub struct ClientRpcPlugins<'a> {
 }
 
 impl<'a> ClientRpcPlugins<'a> {
-    /// `plugins.builtin.*` sub-namespace.
-    pub fn builtin(&self) -> ClientRpcPluginsBuiltin<'a> {
-        ClientRpcPluginsBuiltin {
-            client: self.client,
-        }
+    rpc_children! { client;
+        pub fn builtin(&self) -> ClientRpcPluginsBuiltin<'a> = "plugins.builtin.*";
+        pub fn marketplaces(&self) -> ClientRpcPluginsMarketplaces<'a> = "plugins.marketplaces.*";
+        pub(crate) fn policy(&self) -> ClientRpcPluginsPolicy<'a> = "plugins.policy.*";
+        pub(crate) fn sources(&self) -> ClientRpcPluginsSources<'a> = "plugins.sources.*";
     }
-
-    /// `plugins.marketplaces.*` sub-namespace.
-    pub fn marketplaces(&self) -> ClientRpcPluginsMarketplaces<'a> {
-        ClientRpcPluginsMarketplaces {
-            client: self.client,
-        }
-    }
-
-    /// `plugins.policy.*` sub-namespace.
-    pub(crate) fn policy(&self) -> ClientRpcPluginsPolicy<'a> {
-        ClientRpcPluginsPolicy {
-            client: self.client,
-        }
-    }
-
-    /// `plugins.sources.*` sub-namespace.
-    pub(crate) fn sources(&self) -> ClientRpcPluginsSources<'a> {
-        ClientRpcPluginsSources {
-            client: self.client,
-        }
-    }
-
     rpc_methods! {
         /// Lists plugin inventory with invocation settings and policy without changing the existing plugin list operation.
         wire "plugins.inspectInventory"
@@ -5647,13 +4317,9 @@ pub struct ClientRpcProviders<'a> {
 }
 
 impl<'a> ClientRpcProviders<'a> {
-    /// `providers.config.*` sub-namespace.
-    pub fn config(&self) -> ClientRpcProvidersConfig<'a> {
-        ClientRpcProvidersConfig {
-            client: self.client,
-        }
+    rpc_children! { client;
+        pub fn config(&self) -> ClientRpcProvidersConfig<'a> = "providers.config.*";
     }
-
     rpc_methods! {
         /// Resolves the host provider context and its diagnostics before creating a session.
         wire "providers.resolveContext"
@@ -5849,11 +4515,8 @@ pub(crate) struct ClientRpcRepo<'a> {
 }
 
 impl<'a> ClientRpcRepo<'a> {
-    /// `repo.settings.*` sub-namespace.
-    pub(crate) fn settings(&self) -> ClientRpcRepoSettings<'a> {
-        ClientRpcRepoSettings {
-            client: self.client,
-        }
+    rpc_children! { client;
+        pub(crate) fn settings(&self) -> ClientRpcRepoSettings<'a> = "repo.settings.*";
     }
 }
 
@@ -5936,27 +4599,11 @@ pub struct ClientRpcSandbox<'a> {
 }
 
 impl<'a> ClientRpcSandbox<'a> {
-    /// `sandbox.proxyCa.*` sub-namespace.
-    pub fn proxy_ca(&self) -> ClientRpcSandboxProxyCa<'a> {
-        ClientRpcSandboxProxyCa {
-            client: self.client,
-        }
+    rpc_children! { client;
+        pub fn proxy_ca(&self) -> ClientRpcSandboxProxyCa<'a> = "sandbox.proxyCa.*";
+        pub(crate) fn proxy_secret(&self) -> ClientRpcSandboxProxySecret<'a> = "sandbox.proxySecret.*";
+        pub(crate) fn settings(&self) -> ClientRpcSandboxSettings<'a> = "sandbox.settings.*";
     }
-
-    /// `sandbox.proxySecret.*` sub-namespace.
-    pub(crate) fn proxy_secret(&self) -> ClientRpcSandboxProxySecret<'a> {
-        ClientRpcSandboxProxySecret {
-            client: self.client,
-        }
-    }
-
-    /// `sandbox.settings.*` sub-namespace.
-    pub(crate) fn settings(&self) -> ClientRpcSandboxSettings<'a> {
-        ClientRpcSandboxSettings {
-            client: self.client,
-        }
-    }
-
     rpc_methods! {
         /// Atomically consumes the first-enable sandbox onboarding marker in the supplied host context. Reports whether this call first recorded the marker, including prior consumption through the sandbox enable command. The caller owns its onboarding message.
         wire "sandbox.consumeOnboarding"
@@ -6413,13 +5060,9 @@ pub struct ClientRpcSessions<'a> {
 }
 
 impl<'a> ClientRpcSessions<'a> {
-    /// `sessions.forgeProposals.*` sub-namespace.
-    pub(crate) fn forge_proposals(&self) -> ClientRpcSessionsForgeProposals<'a> {
-        ClientRpcSessionsForgeProposals {
-            client: self.client,
-        }
+    rpc_children! { client;
+        pub(crate) fn forge_proposals(&self) -> ClientRpcSessionsForgeProposals<'a> = "sessions.forgeProposals.*";
     }
-
     rpc_methods! {
         /// Validates an explicit session name with the canonical session naming rules and returns an optional error.
         wire "sessions.validateName"
@@ -6985,27 +5628,11 @@ pub struct ClientRpcSkills<'a> {
 }
 
 impl<'a> ClientRpcSkills<'a> {
-    /// `skills.config.*` sub-namespace.
-    pub fn config(&self) -> ClientRpcSkillsConfig<'a> {
-        ClientRpcSkillsConfig {
-            client: self.client,
-        }
+    rpc_children! { client;
+        pub fn config(&self) -> ClientRpcSkillsConfig<'a> = "skills.config.*";
+        pub fn installations(&self) -> ClientRpcSkillsInstallations<'a> = "skills.installations.*";
+        pub(crate) fn resources(&self) -> ClientRpcSkillsResources<'a> = "skills.resources.*";
     }
-
-    /// `skills.installations.*` sub-namespace.
-    pub fn installations(&self) -> ClientRpcSkillsInstallations<'a> {
-        ClientRpcSkillsInstallations {
-            client: self.client,
-        }
-    }
-
-    /// `skills.resources.*` sub-namespace.
-    pub(crate) fn resources(&self) -> ClientRpcSkillsResources<'a> {
-        ClientRpcSkillsResources {
-            client: self.client,
-        }
-    }
-
     rpc_methods! {
         /// Plans installation of a verified Agent Finder Skill candidate without writing files. The returned review is safe to present to a user and installing always leaves the Skill disabled until separately enabled.
         wire "skills.planInstall"
@@ -7287,13 +5914,9 @@ pub struct ClientRpcTools<'a> {
 }
 
 impl<'a> ClientRpcTools<'a> {
-    /// `tools.largeOutput.*` sub-namespace.
-    pub(crate) fn large_output(&self) -> ClientRpcToolsLargeOutput<'a> {
-        ClientRpcToolsLargeOutput {
-            client: self.client,
-        }
+    rpc_children! { client;
+        pub(crate) fn large_output(&self) -> ClientRpcToolsLargeOutput<'a> = "tools.largeOutput.*";
     }
-
     rpc_methods! {
         /// Lists built-in tools available for a model.
         wire "tools.list"
@@ -7330,11 +5953,8 @@ pub struct ClientRpcUser<'a> {
 }
 
 impl<'a> ClientRpcUser<'a> {
-    /// `user.settings.*` sub-namespace.
-    pub fn settings(&self) -> ClientRpcUserSettings<'a> {
-        ClientRpcUserSettings {
-            client: self.client,
-        }
+    rpc_children! { client;
+        pub fn settings(&self) -> ClientRpcUserSettings<'a> = "user.settings.*";
     }
 }
 
@@ -7669,447 +6289,71 @@ pub struct SessionRpc<'a> {
 }
 
 impl<'a> SessionRpc<'a> {
-    /// `session.account.*` sub-namespace.
-    pub fn account(&self) -> SessionRpcAccount<'a> {
-        SessionRpcAccount {
-            session: self.session,
-        }
+    rpc_children! { session;
+        pub fn account(&self) -> SessionRpcAccount<'a> = "session.account.*";
+        pub fn agent(&self) -> SessionRpcAgent<'a> = "session.agent.*";
+        pub(crate) fn autopilot(&self) -> SessionRpcAutopilot<'a> = "session.autopilot.*";
+        pub fn autopilot_objective(&self) -> SessionRpcAutopilotObjective<'a> = "session.autopilotObjective.*";
+        pub(crate) fn cafe_metrics(&self) -> SessionRpcCafeMetrics<'a> = "session.cafeMetrics.*";
+        pub fn canvas(&self) -> SessionRpcCanvas<'a> = "session.canvas.*";
+        pub(crate) fn canvas_source(&self) -> SessionRpcCanvasSource<'a> = "session.canvasSource.*";
+        pub(crate) fn capabilities(&self) -> SessionRpcCapabilities<'a> = "session.capabilities.*";
+        pub fn commands(&self) -> SessionRpcCommands<'a> = "session.commands.*";
+        pub fn completions(&self) -> SessionRpcCompletions<'a> = "session.completions.*";
+        pub fn connectors(&self) -> SessionRpcConnectors<'a> = "session.connectors.*";
+        pub fn content_exclusion(&self) -> SessionRpcContentExclusion<'a> = "session.contentExclusion.*";
+        pub fn customizations(&self) -> SessionRpcCustomizations<'a> = "session.customizations.*";
+        pub fn debug(&self) -> SessionRpcDebug<'a> = "session.debug.*";
+        pub fn diagnostics(&self) -> SessionRpcDiagnostics<'a> = "session.diagnostics.*";
+        pub fn dynamic_context(&self) -> SessionRpcDynamicContext<'a> = "session.dynamicContext.*";
+        pub fn event_log(&self) -> SessionRpcEventLog<'a> = "session.eventLog.*";
+        pub fn extensions(&self) -> SessionRpcExtensions<'a> = "session.extensions.*";
+        pub fn feature_flags(&self) -> SessionRpcFeatureFlags<'a> = "session.featureFlags.*";
+        pub fn fleet(&self) -> SessionRpcFleet<'a> = "session.fleet.*";
+        pub fn git_hub_auth(&self) -> SessionRpcGitHubAuth<'a> = "session.gitHubAuth.*";
+        pub(crate) fn github(&self) -> SessionRpcGitHub<'a> = "session.github.*";
+        pub fn history(&self) -> SessionRpcHistory<'a> = "session.history.*";
+        pub(crate) fn host(&self) -> SessionRpcHost<'a> = "session.host.*";
+        pub fn index(&self) -> SessionRpcIndex<'a> = "session.index.*";
+        pub fn instructions(&self) -> SessionRpcInstructions<'a> = "session.instructions.*";
+        pub fn limit_prediction(&self) -> SessionRpcLimitPrediction<'a> = "session.limitPrediction.*";
+        pub fn lsp(&self) -> SessionRpcLsp<'a> = "session.lsp.*";
+        pub fn managed_settings(&self) -> SessionRpcManagedSettings<'a> = "session.managedSettings.*";
+        pub fn management(&self) -> SessionRpcManagement<'a> = "session.management.*";
+        pub fn mcp(&self) -> SessionRpcMcp<'a> = "session.mcp.*";
+        pub(crate) fn mcp_source(&self) -> SessionRpcMcpSource<'a> = "session.mcpSource.*";
+        pub fn memory(&self) -> SessionRpcMemory<'a> = "session.memory.*";
+        pub fn metadata(&self) -> SessionRpcMetadata<'a> = "session.metadata.*";
+        pub fn mode(&self) -> SessionRpcMode<'a> = "session.mode.*";
+        pub fn model(&self) -> SessionRpcModel<'a> = "session.model.*";
+        pub fn name(&self) -> SessionRpcName<'a> = "session.name.*";
+        pub fn next_action_prediction(&self) -> SessionRpcNextActionPrediction<'a> = "session.nextActionPrediction.*";
+        pub fn options(&self) -> SessionRpcOptions<'a> = "session.options.*";
+        pub fn permissions(&self) -> SessionRpcPermissions<'a> = "session.permissions.*";
+        pub(crate) fn persistence(&self) -> SessionRpcPersistence<'a> = "session.persistence.*";
+        pub fn plan(&self) -> SessionRpcPlan<'a> = "session.plan.*";
+        pub fn plugins(&self) -> SessionRpcPlugins<'a> = "session.plugins.*";
+        pub(crate) fn pr_auto(&self) -> SessionRpcPrAuto<'a> = "session.prAuto.*";
+        pub fn provider(&self) -> SessionRpcProvider<'a> = "session.provider.*";
+        pub fn providers(&self) -> SessionRpcProviders<'a> = "session.providers.*";
+        pub fn queue(&self) -> SessionRpcQueue<'a> = "session.queue.*";
+        pub fn remote(&self) -> SessionRpcRemote<'a> = "session.remote.*";
+        pub(crate) fn research(&self) -> SessionRpcResearch<'a> = "session.research.*";
+        pub fn sandbox(&self) -> SessionRpcSandbox<'a> = "session.sandbox.*";
+        pub fn schedule(&self) -> SessionRpcSchedule<'a> = "session.schedule.*";
+        pub(crate) fn settings(&self) -> SessionRpcSettings<'a> = "session.settings.*";
+        pub fn shell(&self) -> SessionRpcShell<'a> = "session.shell.*";
+        pub fn skills(&self) -> SessionRpcSkills<'a> = "session.skills.*";
+        pub(crate) fn task_analytics(&self) -> SessionRpcTaskAnalytics<'a> = "session.taskAnalytics.*";
+        pub fn tasks(&self) -> SessionRpcTasks<'a> = "session.tasks.*";
+        pub fn telemetry(&self) -> SessionRpcTelemetry<'a> = "session.telemetry.*";
+        pub fn tools(&self) -> SessionRpcTools<'a> = "session.tools.*";
+        pub fn ui(&self) -> SessionRpcUi<'a> = "session.ui.*";
+        pub fn usage(&self) -> SessionRpcUsage<'a> = "session.usage.*";
+        pub fn visibility(&self) -> SessionRpcVisibility<'a> = "session.visibility.*";
+        pub fn workflow(&self) -> SessionRpcWorkflow<'a> = "session.workflow.*";
+        pub fn workspaces(&self) -> SessionRpcWorkspaces<'a> = "session.workspaces.*";
     }
-
-    /// `session.agent.*` sub-namespace.
-    pub fn agent(&self) -> SessionRpcAgent<'a> {
-        SessionRpcAgent {
-            session: self.session,
-        }
-    }
-
-    /// `session.autopilot.*` sub-namespace.
-    pub(crate) fn autopilot(&self) -> SessionRpcAutopilot<'a> {
-        SessionRpcAutopilot {
-            session: self.session,
-        }
-    }
-
-    /// `session.autopilotObjective.*` sub-namespace.
-    pub fn autopilot_objective(&self) -> SessionRpcAutopilotObjective<'a> {
-        SessionRpcAutopilotObjective {
-            session: self.session,
-        }
-    }
-
-    /// `session.cafeMetrics.*` sub-namespace.
-    pub(crate) fn cafe_metrics(&self) -> SessionRpcCafeMetrics<'a> {
-        SessionRpcCafeMetrics {
-            session: self.session,
-        }
-    }
-
-    /// `session.canvas.*` sub-namespace.
-    pub fn canvas(&self) -> SessionRpcCanvas<'a> {
-        SessionRpcCanvas {
-            session: self.session,
-        }
-    }
-
-    /// `session.canvasSource.*` sub-namespace.
-    pub(crate) fn canvas_source(&self) -> SessionRpcCanvasSource<'a> {
-        SessionRpcCanvasSource {
-            session: self.session,
-        }
-    }
-
-    /// `session.capabilities.*` sub-namespace.
-    pub(crate) fn capabilities(&self) -> SessionRpcCapabilities<'a> {
-        SessionRpcCapabilities {
-            session: self.session,
-        }
-    }
-
-    /// `session.commands.*` sub-namespace.
-    pub fn commands(&self) -> SessionRpcCommands<'a> {
-        SessionRpcCommands {
-            session: self.session,
-        }
-    }
-
-    /// `session.completions.*` sub-namespace.
-    pub fn completions(&self) -> SessionRpcCompletions<'a> {
-        SessionRpcCompletions {
-            session: self.session,
-        }
-    }
-
-    /// `session.connectors.*` sub-namespace.
-    pub fn connectors(&self) -> SessionRpcConnectors<'a> {
-        SessionRpcConnectors {
-            session: self.session,
-        }
-    }
-
-    /// `session.contentExclusion.*` sub-namespace.
-    pub fn content_exclusion(&self) -> SessionRpcContentExclusion<'a> {
-        SessionRpcContentExclusion {
-            session: self.session,
-        }
-    }
-
-    /// `session.customizations.*` sub-namespace.
-    pub fn customizations(&self) -> SessionRpcCustomizations<'a> {
-        SessionRpcCustomizations {
-            session: self.session,
-        }
-    }
-
-    /// `session.debug.*` sub-namespace.
-    pub fn debug(&self) -> SessionRpcDebug<'a> {
-        SessionRpcDebug {
-            session: self.session,
-        }
-    }
-
-    /// `session.diagnostics.*` sub-namespace.
-    pub fn diagnostics(&self) -> SessionRpcDiagnostics<'a> {
-        SessionRpcDiagnostics {
-            session: self.session,
-        }
-    }
-
-    /// `session.dynamicContext.*` sub-namespace.
-    pub fn dynamic_context(&self) -> SessionRpcDynamicContext<'a> {
-        SessionRpcDynamicContext {
-            session: self.session,
-        }
-    }
-
-    /// `session.eventLog.*` sub-namespace.
-    pub fn event_log(&self) -> SessionRpcEventLog<'a> {
-        SessionRpcEventLog {
-            session: self.session,
-        }
-    }
-
-    /// `session.extensions.*` sub-namespace.
-    pub fn extensions(&self) -> SessionRpcExtensions<'a> {
-        SessionRpcExtensions {
-            session: self.session,
-        }
-    }
-
-    /// `session.featureFlags.*` sub-namespace.
-    pub fn feature_flags(&self) -> SessionRpcFeatureFlags<'a> {
-        SessionRpcFeatureFlags {
-            session: self.session,
-        }
-    }
-
-    /// `session.fleet.*` sub-namespace.
-    pub fn fleet(&self) -> SessionRpcFleet<'a> {
-        SessionRpcFleet {
-            session: self.session,
-        }
-    }
-
-    /// `session.gitHubAuth.*` sub-namespace.
-    pub fn git_hub_auth(&self) -> SessionRpcGitHubAuth<'a> {
-        SessionRpcGitHubAuth {
-            session: self.session,
-        }
-    }
-
-    /// `session.github.*` sub-namespace.
-    pub(crate) fn github(&self) -> SessionRpcGitHub<'a> {
-        SessionRpcGitHub {
-            session: self.session,
-        }
-    }
-
-    /// `session.history.*` sub-namespace.
-    pub fn history(&self) -> SessionRpcHistory<'a> {
-        SessionRpcHistory {
-            session: self.session,
-        }
-    }
-
-    /// `session.host.*` sub-namespace.
-    pub(crate) fn host(&self) -> SessionRpcHost<'a> {
-        SessionRpcHost {
-            session: self.session,
-        }
-    }
-
-    /// `session.index.*` sub-namespace.
-    pub fn index(&self) -> SessionRpcIndex<'a> {
-        SessionRpcIndex {
-            session: self.session,
-        }
-    }
-
-    /// `session.instructions.*` sub-namespace.
-    pub fn instructions(&self) -> SessionRpcInstructions<'a> {
-        SessionRpcInstructions {
-            session: self.session,
-        }
-    }
-
-    /// `session.limitPrediction.*` sub-namespace.
-    pub fn limit_prediction(&self) -> SessionRpcLimitPrediction<'a> {
-        SessionRpcLimitPrediction {
-            session: self.session,
-        }
-    }
-
-    /// `session.lsp.*` sub-namespace.
-    pub fn lsp(&self) -> SessionRpcLsp<'a> {
-        SessionRpcLsp {
-            session: self.session,
-        }
-    }
-
-    /// `session.managedSettings.*` sub-namespace.
-    pub fn managed_settings(&self) -> SessionRpcManagedSettings<'a> {
-        SessionRpcManagedSettings {
-            session: self.session,
-        }
-    }
-
-    /// `session.management.*` sub-namespace.
-    pub fn management(&self) -> SessionRpcManagement<'a> {
-        SessionRpcManagement {
-            session: self.session,
-        }
-    }
-
-    /// `session.mcp.*` sub-namespace.
-    pub fn mcp(&self) -> SessionRpcMcp<'a> {
-        SessionRpcMcp {
-            session: self.session,
-        }
-    }
-
-    /// `session.mcpSource.*` sub-namespace.
-    pub(crate) fn mcp_source(&self) -> SessionRpcMcpSource<'a> {
-        SessionRpcMcpSource {
-            session: self.session,
-        }
-    }
-
-    /// `session.memory.*` sub-namespace.
-    pub fn memory(&self) -> SessionRpcMemory<'a> {
-        SessionRpcMemory {
-            session: self.session,
-        }
-    }
-
-    /// `session.metadata.*` sub-namespace.
-    pub fn metadata(&self) -> SessionRpcMetadata<'a> {
-        SessionRpcMetadata {
-            session: self.session,
-        }
-    }
-
-    /// `session.mode.*` sub-namespace.
-    pub fn mode(&self) -> SessionRpcMode<'a> {
-        SessionRpcMode {
-            session: self.session,
-        }
-    }
-
-    /// `session.model.*` sub-namespace.
-    pub fn model(&self) -> SessionRpcModel<'a> {
-        SessionRpcModel {
-            session: self.session,
-        }
-    }
-
-    /// `session.name.*` sub-namespace.
-    pub fn name(&self) -> SessionRpcName<'a> {
-        SessionRpcName {
-            session: self.session,
-        }
-    }
-
-    /// `session.nextActionPrediction.*` sub-namespace.
-    pub fn next_action_prediction(&self) -> SessionRpcNextActionPrediction<'a> {
-        SessionRpcNextActionPrediction {
-            session: self.session,
-        }
-    }
-
-    /// `session.options.*` sub-namespace.
-    pub fn options(&self) -> SessionRpcOptions<'a> {
-        SessionRpcOptions {
-            session: self.session,
-        }
-    }
-
-    /// `session.permissions.*` sub-namespace.
-    pub fn permissions(&self) -> SessionRpcPermissions<'a> {
-        SessionRpcPermissions {
-            session: self.session,
-        }
-    }
-
-    /// `session.persistence.*` sub-namespace.
-    pub(crate) fn persistence(&self) -> SessionRpcPersistence<'a> {
-        SessionRpcPersistence {
-            session: self.session,
-        }
-    }
-
-    /// `session.plan.*` sub-namespace.
-    pub fn plan(&self) -> SessionRpcPlan<'a> {
-        SessionRpcPlan {
-            session: self.session,
-        }
-    }
-
-    /// `session.plugins.*` sub-namespace.
-    pub fn plugins(&self) -> SessionRpcPlugins<'a> {
-        SessionRpcPlugins {
-            session: self.session,
-        }
-    }
-
-    /// `session.prAuto.*` sub-namespace.
-    pub(crate) fn pr_auto(&self) -> SessionRpcPrAuto<'a> {
-        SessionRpcPrAuto {
-            session: self.session,
-        }
-    }
-
-    /// `session.provider.*` sub-namespace.
-    pub fn provider(&self) -> SessionRpcProvider<'a> {
-        SessionRpcProvider {
-            session: self.session,
-        }
-    }
-
-    /// `session.providers.*` sub-namespace.
-    pub fn providers(&self) -> SessionRpcProviders<'a> {
-        SessionRpcProviders {
-            session: self.session,
-        }
-    }
-
-    /// `session.queue.*` sub-namespace.
-    pub fn queue(&self) -> SessionRpcQueue<'a> {
-        SessionRpcQueue {
-            session: self.session,
-        }
-    }
-
-    /// `session.remote.*` sub-namespace.
-    pub fn remote(&self) -> SessionRpcRemote<'a> {
-        SessionRpcRemote {
-            session: self.session,
-        }
-    }
-
-    /// `session.research.*` sub-namespace.
-    pub(crate) fn research(&self) -> SessionRpcResearch<'a> {
-        SessionRpcResearch {
-            session: self.session,
-        }
-    }
-
-    /// `session.sandbox.*` sub-namespace.
-    pub fn sandbox(&self) -> SessionRpcSandbox<'a> {
-        SessionRpcSandbox {
-            session: self.session,
-        }
-    }
-
-    /// `session.schedule.*` sub-namespace.
-    pub fn schedule(&self) -> SessionRpcSchedule<'a> {
-        SessionRpcSchedule {
-            session: self.session,
-        }
-    }
-
-    /// `session.settings.*` sub-namespace.
-    pub(crate) fn settings(&self) -> SessionRpcSettings<'a> {
-        SessionRpcSettings {
-            session: self.session,
-        }
-    }
-
-    /// `session.shell.*` sub-namespace.
-    pub fn shell(&self) -> SessionRpcShell<'a> {
-        SessionRpcShell {
-            session: self.session,
-        }
-    }
-
-    /// `session.skills.*` sub-namespace.
-    pub fn skills(&self) -> SessionRpcSkills<'a> {
-        SessionRpcSkills {
-            session: self.session,
-        }
-    }
-
-    /// `session.taskAnalytics.*` sub-namespace.
-    pub(crate) fn task_analytics(&self) -> SessionRpcTaskAnalytics<'a> {
-        SessionRpcTaskAnalytics {
-            session: self.session,
-        }
-    }
-
-    /// `session.tasks.*` sub-namespace.
-    pub fn tasks(&self) -> SessionRpcTasks<'a> {
-        SessionRpcTasks {
-            session: self.session,
-        }
-    }
-
-    /// `session.telemetry.*` sub-namespace.
-    pub fn telemetry(&self) -> SessionRpcTelemetry<'a> {
-        SessionRpcTelemetry {
-            session: self.session,
-        }
-    }
-
-    /// `session.tools.*` sub-namespace.
-    pub fn tools(&self) -> SessionRpcTools<'a> {
-        SessionRpcTools {
-            session: self.session,
-        }
-    }
-
-    /// `session.ui.*` sub-namespace.
-    pub fn ui(&self) -> SessionRpcUi<'a> {
-        SessionRpcUi {
-            session: self.session,
-        }
-    }
-
-    /// `session.usage.*` sub-namespace.
-    pub fn usage(&self) -> SessionRpcUsage<'a> {
-        SessionRpcUsage {
-            session: self.session,
-        }
-    }
-
-    /// `session.visibility.*` sub-namespace.
-    pub fn visibility(&self) -> SessionRpcVisibility<'a> {
-        SessionRpcVisibility {
-            session: self.session,
-        }
-    }
-
-    /// `session.workflow.*` sub-namespace.
-    pub fn workflow(&self) -> SessionRpcWorkflow<'a> {
-        SessionRpcWorkflow {
-            session: self.session,
-        }
-    }
-
-    /// `session.workspaces.*` sub-namespace.
-    pub fn workspaces(&self) -> SessionRpcWorkspaces<'a> {
-        SessionRpcWorkspaces {
-            session: self.session,
-        }
-    }
-
     rpc_methods! {
         /// Suspends the session while preserving persisted state for later resume.
         wire "session.suspend"
@@ -8483,20 +6727,10 @@ pub struct SessionRpcCanvas<'a> {
 }
 
 impl<'a> SessionRpcCanvas<'a> {
-    /// `session.canvas.action.*` sub-namespace.
-    pub fn action(&self) -> SessionRpcCanvasAction<'a> {
-        SessionRpcCanvasAction {
-            session: self.session,
-        }
+    rpc_children! { session;
+        pub fn action(&self) -> SessionRpcCanvasAction<'a> = "session.canvas.action.*";
+        pub(crate) fn provider(&self) -> SessionRpcCanvasProvider<'a> = "session.canvas.provider.*";
     }
-
-    /// `session.canvas.provider.*` sub-namespace.
-    pub(crate) fn provider(&self) -> SessionRpcCanvasProvider<'a> {
-        SessionRpcCanvasProvider {
-            session: self.session,
-        }
-    }
-
     rpc_methods! {
         /// Lists canvases declared for the session.
         wire "session.canvas.list"
@@ -8744,15 +6978,9 @@ pub struct SessionRpcConnectors<'a> {
 }
 
 impl<'a> SessionRpcConnectors<'a> {
-    /// `session.connectors.gitHubCliAuthorization.*` sub-namespace.
-    pub(crate) fn git_hub_cli_authorization(
-        &self,
-    ) -> SessionRpcConnectorsGitHubCliAuthorization<'a> {
-        SessionRpcConnectorsGitHubCliAuthorization {
-            session: self.session,
-        }
+    rpc_children! { session;
+        pub(crate) fn git_hub_cli_authorization(&self) -> SessionRpcConnectorsGitHubCliAuthorization<'a> = "session.connectors.gitHubCliAuthorization.*";
     }
-
     rpc_methods! {
         /// Returns feature availability and bounded polling limits for the EXPERIMENTAL session connector API. This method never performs a Connector service request.
         wire "session.connectors.getCapabilities"
@@ -8976,13 +7204,9 @@ pub struct SessionRpcDiagnostics<'a> {
 }
 
 impl<'a> SessionRpcDiagnostics<'a> {
-    /// `session.diagnostics.lifecycle.*` sub-namespace.
-    pub(crate) fn lifecycle(&self) -> SessionRpcDiagnosticsLifecycle<'a> {
-        SessionRpcDiagnosticsLifecycle {
-            session: self.session,
-        }
+    rpc_children! { session;
+        pub(crate) fn lifecycle(&self) -> SessionRpcDiagnosticsLifecycle<'a> = "session.diagnostics.lifecycle.*";
     }
-
     rpc_methods! {
         /// Patches configured session diagnostic sources without restarting their producers. Setting a source level to off clears its retained diagnostics and invalidates cursors selecting that source.
         wire "session.diagnostics.configure"
@@ -9824,55 +8048,15 @@ pub struct SessionRpcMcp<'a> {
 }
 
 impl<'a> SessionRpcMcp<'a> {
-    /// `session.mcp.apps.*` sub-namespace.
-    pub fn apps(&self) -> SessionRpcMcpApps<'a> {
-        SessionRpcMcpApps {
-            session: self.session,
-        }
+    rpc_children! { session;
+        pub fn apps(&self) -> SessionRpcMcpApps<'a> = "session.mcp.apps.*";
+        pub(crate) fn external_client(&self) -> SessionRpcMcpExternalClient<'a> = "session.mcp.externalClient.*";
+        pub fn headers(&self) -> SessionRpcMcpHeaders<'a> = "session.mcp.headers.*";
+        pub fn ide(&self) -> SessionRpcMcpIde<'a> = "session.mcp.ide.*";
+        pub fn oauth(&self) -> SessionRpcMcpOauth<'a> = "session.mcp.oauth.*";
+        pub fn prompts(&self) -> SessionRpcMcpPrompts<'a> = "session.mcp.prompts.*";
+        pub fn resources(&self) -> SessionRpcMcpResources<'a> = "session.mcp.resources.*";
     }
-
-    /// `session.mcp.externalClient.*` sub-namespace.
-    pub(crate) fn external_client(&self) -> SessionRpcMcpExternalClient<'a> {
-        SessionRpcMcpExternalClient {
-            session: self.session,
-        }
-    }
-
-    /// `session.mcp.headers.*` sub-namespace.
-    pub fn headers(&self) -> SessionRpcMcpHeaders<'a> {
-        SessionRpcMcpHeaders {
-            session: self.session,
-        }
-    }
-
-    /// `session.mcp.ide.*` sub-namespace.
-    pub fn ide(&self) -> SessionRpcMcpIde<'a> {
-        SessionRpcMcpIde {
-            session: self.session,
-        }
-    }
-
-    /// `session.mcp.oauth.*` sub-namespace.
-    pub fn oauth(&self) -> SessionRpcMcpOauth<'a> {
-        SessionRpcMcpOauth {
-            session: self.session,
-        }
-    }
-
-    /// `session.mcp.prompts.*` sub-namespace.
-    pub fn prompts(&self) -> SessionRpcMcpPrompts<'a> {
-        SessionRpcMcpPrompts {
-            session: self.session,
-        }
-    }
-
-    /// `session.mcp.resources.*` sub-namespace.
-    pub fn resources(&self) -> SessionRpcMcpResources<'a> {
-        SessionRpcMcpResources {
-            session: self.session,
-        }
-    }
-
     rpc_methods! {
         /// Calls a session MCP tool with the existing server admission and tool permission checks. IDE calls require local host authority, including programmatic tools not exposed to the model. Returns null only when the IDE is disconnected. IDE open_diff waits for user action; other IDE calls use a 60-second timeout.
         wire "session.mcp.callTool"
@@ -10581,13 +8765,9 @@ pub struct SessionRpcModel<'a> {
 }
 
 impl<'a> SessionRpcModel<'a> {
-    /// `session.model.listWatch.*` sub-namespace.
-    pub(crate) fn list_watch(&self) -> SessionRpcModelListWatch<'a> {
-        SessionRpcModelListWatch {
-            session: self.session,
-        }
+    rpc_children! { session;
+        pub(crate) fn list_watch(&self) -> SessionRpcModelListWatch<'a> = "session.model.listWatch.*";
     }
-
     rpc_methods! {
         /// Refines draft text with the original session's utility-model policy and renewable credentials. Does not send a conversation turn, run tools, or change history.
         wire "session.model.refinePrompt"
@@ -11023,41 +9203,13 @@ pub struct SessionRpcPermissions<'a> {
 }
 
 impl<'a> SessionRpcPermissions<'a> {
-    /// `session.permissions.additionalDirectories.*` sub-namespace.
-    pub fn additional_directories(&self) -> SessionRpcPermissionsAdditionalDirectories<'a> {
-        SessionRpcPermissionsAdditionalDirectories {
-            session: self.session,
-        }
+    rpc_children! { session;
+        pub fn additional_directories(&self) -> SessionRpcPermissionsAdditionalDirectories<'a> = "session.permissions.additionalDirectories.*";
+        pub fn folder_trust(&self) -> SessionRpcPermissionsFolderTrust<'a> = "session.permissions.folderTrust.*";
+        pub fn locations(&self) -> SessionRpcPermissionsLocations<'a> = "session.permissions.locations.*";
+        pub fn paths(&self) -> SessionRpcPermissionsPaths<'a> = "session.permissions.paths.*";
+        pub fn urls(&self) -> SessionRpcPermissionsUrls<'a> = "session.permissions.urls.*";
     }
-
-    /// `session.permissions.folderTrust.*` sub-namespace.
-    pub fn folder_trust(&self) -> SessionRpcPermissionsFolderTrust<'a> {
-        SessionRpcPermissionsFolderTrust {
-            session: self.session,
-        }
-    }
-
-    /// `session.permissions.locations.*` sub-namespace.
-    pub fn locations(&self) -> SessionRpcPermissionsLocations<'a> {
-        SessionRpcPermissionsLocations {
-            session: self.session,
-        }
-    }
-
-    /// `session.permissions.paths.*` sub-namespace.
-    pub fn paths(&self) -> SessionRpcPermissionsPaths<'a> {
-        SessionRpcPermissionsPaths {
-            session: self.session,
-        }
-    }
-
-    /// `session.permissions.urls.*` sub-namespace.
-    pub fn urls(&self) -> SessionRpcPermissionsUrls<'a> {
-        SessionRpcPermissionsUrls {
-            session: self.session,
-        }
-    }
-
     rpc_methods! {
         /// Replaces selected session permission fields, including rules, paths, URLs, exclusions, allow-all flags, user-authored judge instructions, bounded host-supplied advisory judge context, owner-authenticated session authority, host-bound targets, delegated user messages, typed ephemeral authority grants, and the owner's host-policy declaration for its own tools.
         wire "session.permissions.configure"
@@ -11457,13 +9609,9 @@ pub struct SessionRpcPlugins<'a> {
 }
 
 impl<'a> SessionRpcPlugins<'a> {
-    /// `session.plugins.marketplaces.*` sub-namespace.
-    pub fn marketplaces(&self) -> SessionRpcPluginsMarketplaces<'a> {
-        SessionRpcPluginsMarketplaces {
-            session: self.session,
-        }
+    rpc_children! { session;
+        pub fn marketplaces(&self) -> SessionRpcPluginsMarketplaces<'a> = "session.plugins.marketplaces.*";
     }
-
     rpc_methods! {
         /// Inspects extension contributions for a changed plugin under the selected session's activation policy and installation root.
         wire "session.plugins.inspectExtensionContributions"
@@ -11776,13 +9924,9 @@ pub struct SessionRpcProviders<'a> {
 }
 
 impl<'a> SessionRpcProviders<'a> {
-    /// `session.providers.models.*` sub-namespace.
-    pub fn models(&self) -> SessionRpcProvidersModels<'a> {
-        SessionRpcProvidersModels {
-            session: self.session,
-        }
+    rpc_children! { session;
+        pub fn models(&self) -> SessionRpcProvidersModels<'a> = "session.providers.models.*";
     }
-
     rpc_methods! {
         /// Returns adapter definitions and supported operations in this session's effective provider catalog, without running discovery. Does not list provider instances or select inference models.
         wire "session.providers.getCatalog"
@@ -12409,13 +10553,9 @@ pub struct SessionRpcSkills<'a> {
 }
 
 impl<'a> SessionRpcSkills<'a> {
-    /// `session.skills.resources.*` sub-namespace.
-    pub(crate) fn resources(&self) -> SessionRpcSkillsResources<'a> {
-        SessionRpcSkillsResources {
-            session: self.session,
-        }
+    rpc_children! { session;
+        pub(crate) fn resources(&self) -> SessionRpcSkillsResources<'a> = "session.skills.resources.*";
     }
-
     rpc_methods! {
         /// Lists skills available to the session.
         wire "session.skills.list"
@@ -12997,13 +11137,9 @@ pub struct SessionRpcWorkflow<'a> {
 }
 
 impl<'a> SessionRpcWorkflow<'a> {
-    /// `session.workflow.journal.*` sub-namespace.
-    pub fn journal(&self) -> SessionRpcWorkflowJournal<'a> {
-        SessionRpcWorkflowJournal {
-            session: self.session,
-        }
+    rpc_children! { session;
+        pub fn journal(&self) -> SessionRpcWorkflowJournal<'a> = "session.workflow.journal.*";
     }
-
     rpc_methods! {
         /// Runs a registered dynamic workflow by name at the top level.
         wire "session.workflow.run"

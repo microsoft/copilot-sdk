@@ -6,10 +6,8 @@
 #     bazel run @@//src/sdk/rust/bazel:vendor
 ###############################################################################
 
+load("@copilot_agent_runtime//src/sdk/rust/bazel/crates:alias_rules.bzl", "hub_alias")
+
 package(default_visibility = ["//visibility:public"])
 
-alias(
-    name = "base64",
-    actual = "@sdk_vendor__base64-0.23.1//:base64",
-    tags = ["manual"],
-)
+hub_alias("base64")

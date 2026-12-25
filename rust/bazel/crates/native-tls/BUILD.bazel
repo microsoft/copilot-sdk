@@ -6,10 +6,8 @@
 #     bazel run @@//src/sdk/rust/bazel:vendor
 ###############################################################################
 
+load("@copilot_agent_runtime//src/sdk/rust/bazel/crates:alias_rules.bzl", "hub_alias")
+
 package(default_visibility = ["//visibility:public"])
 
-alias(
-    name = "native-tls",
-    actual = "@sdk_vendor__native-tls-0.2.18//:native_tls",
-    tags = ["manual"],
-)
+hub_alias("native-tls")

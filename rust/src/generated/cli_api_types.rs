@@ -16,131 +16,71 @@ use crate::types::SessionId;
 
 /// JSON-RPC method name constants.
 pub mod rpc_methods {
-    /// `providers.resolveContext`
-    pub const PROVIDERS_RESOLVECONTEXT: &str = "providers.resolveContext";
-    /// `logging.runtime.forward`
-    pub const LOGGING_RUNTIME_FORWARD: &str = "logging.runtime.forward";
-    /// `ahp.connections.createSession`
-    pub const AHP_CONNECTIONS_CREATESESSION: &str = "ahp.connections.createSession";
-    /// `ahp.connections.selectSession`
-    pub const AHP_CONNECTIONS_SELECTSESSION: &str = "ahp.connections.selectSession";
-    /// `ahp.connections.disposeSession`
-    pub const AHP_CONNECTIONS_DISPOSESESSION: &str = "ahp.connections.disposeSession";
-    /// `ahp.connections.create`
-    pub const AHP_CONNECTIONS_CREATE: &str = "ahp.connections.create";
-    /// `ahp.connections.attachSession`
-    pub const AHP_CONNECTIONS_ATTACHSESSION: &str = "ahp.connections.attachSession";
-    /// `ahp.connections.detachSession`
-    pub const AHP_CONNECTIONS_DETACHSESSION: &str = "ahp.connections.detachSession";
-    /// `ahp.connections.connect`
-    pub const AHP_CONNECTIONS_CONNECT: &str = "ahp.connections.connect";
-    /// `ahp.connections.reconnect`
-    pub const AHP_CONNECTIONS_RECONNECT: &str = "ahp.connections.reconnect";
-    /// `ahp.connections.refresh`
-    pub const AHP_CONNECTIONS_REFRESH: &str = "ahp.connections.refresh";
-    /// `ahp.connections.authenticate`
-    pub const AHP_CONNECTIONS_AUTHENTICATE: &str = "ahp.connections.authenticate";
-    /// `ahp.connections.readEvents`
-    pub const AHP_CONNECTIONS_READEVENTS: &str = "ahp.connections.readEvents";
-    /// `ahp.connections.dispose`
-    pub const AHP_CONNECTIONS_DISPOSE: &str = "ahp.connections.dispose";
-    /// `ahp.connectionLogs.open`
-    pub const AHP_CONNECTIONLOGS_OPEN: &str = "ahp.connectionLogs.open";
-    /// `ahp.connectionLogs.write`
-    pub const AHP_CONNECTIONLOGS_WRITE: &str = "ahp.connectionLogs.write";
-    /// `ahp.connectionLogs.flush`
-    pub const AHP_CONNECTIONLOGS_FLUSH: &str = "ahp.connectionLogs.flush";
-    /// `ahp.connectionLogs.close`
-    pub const AHP_CONNECTIONLOGS_CLOSE: &str = "ahp.connectionLogs.close";
-    /// `models.resolveSelection`
-    pub const MODELS_RESOLVESELECTION: &str = "models.resolveSelection";
-    /// `models.resolveHeadlessConfiguration`
-    pub const MODELS_RESOLVEHEADLESSCONFIGURATION: &str = "models.resolveHeadlessConfiguration";
-    /// `models.resolveDefault`
-    pub const MODELS_RESOLVEDEFAULT: &str = "models.resolveDefault";
-    /// `models.hostAutoAvailability`
-    pub const MODELS_HOSTAUTOAVAILABILITY: &str = "models.hostAutoAvailability";
-    /// `remote.getRegisteredFrontendUrl`
-    pub const REMOTE_GETREGISTEREDFRONTENDURL: &str = "remote.getRegisteredFrontendUrl";
-    /// `catalog.releaseHandles`
-    pub const CATALOG_RELEASEHANDLES: &str = "catalog.releaseHandles";
-    /// `agents.getBuiltins`
-    pub const AGENTS_GETBUILTINS: &str = "agents.getBuiltins";
-    /// `agents.getAvailableBuiltins`
-    pub const AGENTS_GETAVAILABLEBUILTINS: &str = "agents.getAvailableBuiltins";
-    /// `agents.getBuiltinDefinition`
-    pub const AGENTS_GETBUILTINDEFINITION: &str = "agents.getBuiltinDefinition";
-    /// `agents.customAgentInitialModelDecision`
-    pub const AGENTS_CUSTOMAGENTINITIALMODELDECISION: &str =
-        "agents.customAgentInitialModelDecision";
-    /// `cafeMetrics.start`
-    pub const CAFEMETRICS_START: &str = "cafeMetrics.start";
-    /// `cafeMetrics.resolveAdmission`
-    pub const CAFEMETRICS_RESOLVEADMISSION: &str = "cafeMetrics.resolveAdmission";
-    /// `cafeMetrics.recordCliReady`
-    pub const CAFEMETRICS_RECORDCLIREADY: &str = "cafeMetrics.recordCliReady";
-    /// `cafeMetrics.recordResumeResult`
-    pub const CAFEMETRICS_RECORDRESUMERESULT: &str = "cafeMetrics.recordResumeResult";
-    /// `cafeMetrics.shutdown`
-    pub const CAFEMETRICS_SHUTDOWN: &str = "cafeMetrics.shutdown";
-    /// `acp.serve`
-    pub const ACP_SERVE: &str = "acp.serve";
-    /// `acp.shutdown`
-    pub const ACP_SHUTDOWN: &str = "acp.shutdown";
-    /// `acp.requestShutdown`
-    pub const ACP_REQUESTSHUTDOWN: &str = "acp.requestShutdown";
-    /// `mcpSource.prepareGitHubAuth`
-    pub const MCPSOURCE_PREPAREGITHUBAUTH: &str = "mcpSource.prepareGitHubAuth";
-    /// `session.mcp.externalClient.exchange`
-    pub const SESSION_MCP_EXTERNALCLIENT_EXCHANGE: &str = "session.mcp.externalClient.exchange";
-    /// `session.mcp.configureGitHub`
-    pub const SESSION_MCP_CONFIGUREGITHUB: &str = "session.mcp.configureGitHub";
-    /// `session.mcp.oauth.prepareFlow`
-    pub const SESSION_MCP_OAUTH_PREPAREFLOW: &str = "session.mcp.oauth.prepareFlow";
-    /// `session.mcp.oauth.cancelFlow`
-    pub const SESSION_MCP_OAUTH_CANCELFLOW: &str = "session.mcp.oauth.cancelFlow";
-    /// `session.mcp.oauth.authenticate`
-    pub const SESSION_MCP_OAUTH_AUTHENTICATE: &str = "session.mcp.oauth.authenticate";
-    /// `session.mcp.oauth.hasValidTokens`
-    pub const SESSION_MCP_OAUTH_HASVALIDTOKENS: &str = "session.mcp.oauth.hasValidTokens";
-    /// `session.mcp.oauth.tryRefreshTokens`
-    pub const SESSION_MCP_OAUTH_TRYREFRESHTOKENS: &str = "session.mcp.oauth.tryRefreshTokens";
-    /// `session.mcp.oauth.saveStaticClientSecret`
-    pub const SESSION_MCP_OAUTH_SAVESTATICCLIENTSECRET: &str =
-        "session.mcp.oauth.saveStaticClientSecret";
-    /// `session.mcp.oauth.disposeStore`
-    pub const SESSION_MCP_OAUTH_DISPOSESTORE: &str = "session.mcp.oauth.disposeStore";
-    /// `session.mcp.oauth.testConnection`
-    pub const SESSION_MCP_OAUTH_TESTCONNECTION: &str = "session.mcp.oauth.testConnection";
-    /// `session.mcp.oauth.storeKey`
-    pub const SESSION_MCP_OAUTH_STOREKEY: &str = "session.mcp.oauth.storeKey";
-    /// `session.eventLog.publish`
-    pub const SESSION_EVENTLOG_PUBLISH: &str = "session.eventLog.publish";
-    /// `session.remote.reattach`
-    pub const SESSION_REMOTE_REATTACH: &str = "session.remote.reattach";
-    /// `session.remote.readProjection`
-    pub const SESSION_REMOTE_READPROJECTION: &str = "session.remote.readProjection";
-    /// `session.remote.sendWithAdmission`
-    pub const SESSION_REMOTE_SENDWITHADMISSION: &str = "session.remote.sendWithAdmission";
-    /// `session.remote.publishState`
-    pub const SESSION_REMOTE_PUBLISHSTATE: &str = "session.remote.publishState";
-    /// `session.sandbox.invokeOwned`
-    pub const SESSION_SANDBOX_INVOKEOWNED: &str = "session.sandbox.invokeOwned";
-    /// `session.canvasSource.close`
-    pub const SESSION_CANVASSOURCE_CLOSE: &str = "session.canvasSource.close";
-    /// `session.taskAnalytics.flushBeforeExit`
-    pub const SESSION_TASKANALYTICS_FLUSHBEFOREEXIT: &str = "session.taskAnalytics.flushBeforeExit";
-    /// `session.cafeMetrics.attach`
-    pub const SESSION_CAFEMETRICS_ATTACH: &str = "session.cafeMetrics.attach";
-    /// `session.cafeMetrics.detach`
-    pub const SESSION_CAFEMETRICS_DETACH: &str = "session.cafeMetrics.detach";
-    /// `session.mcpSource.ideClient`
-    pub const SESSION_MCPSOURCE_IDECLIENT: &str = "session.mcpSource.ideClient";
+    rpc_names! {
+        pub const PROVIDERS_RESOLVECONTEXT: &str = "providers.resolveContext";
+        pub const LOGGING_RUNTIME_FORWARD: &str = "logging.runtime.forward";
+        pub const AHP_CONNECTIONS_CREATESESSION: &str = "ahp.connections.createSession";
+        pub const AHP_CONNECTIONS_SELECTSESSION: &str = "ahp.connections.selectSession";
+        pub const AHP_CONNECTIONS_DISPOSESESSION: &str = "ahp.connections.disposeSession";
+        pub const AHP_CONNECTIONS_CREATE: &str = "ahp.connections.create";
+        pub const AHP_CONNECTIONS_ATTACHSESSION: &str = "ahp.connections.attachSession";
+        pub const AHP_CONNECTIONS_DETACHSESSION: &str = "ahp.connections.detachSession";
+        pub const AHP_CONNECTIONS_CONNECT: &str = "ahp.connections.connect";
+        pub const AHP_CONNECTIONS_RECONNECT: &str = "ahp.connections.reconnect";
+        pub const AHP_CONNECTIONS_REFRESH: &str = "ahp.connections.refresh";
+        pub const AHP_CONNECTIONS_AUTHENTICATE: &str = "ahp.connections.authenticate";
+        pub const AHP_CONNECTIONS_READEVENTS: &str = "ahp.connections.readEvents";
+        pub const AHP_CONNECTIONS_DISPOSE: &str = "ahp.connections.dispose";
+        pub const AHP_CONNECTIONLOGS_OPEN: &str = "ahp.connectionLogs.open";
+        pub const AHP_CONNECTIONLOGS_WRITE: &str = "ahp.connectionLogs.write";
+        pub const AHP_CONNECTIONLOGS_FLUSH: &str = "ahp.connectionLogs.flush";
+        pub const AHP_CONNECTIONLOGS_CLOSE: &str = "ahp.connectionLogs.close";
+        pub const MODELS_RESOLVESELECTION: &str = "models.resolveSelection";
+        pub const MODELS_RESOLVEHEADLESSCONFIGURATION: &str = "models.resolveHeadlessConfiguration";
+        pub const MODELS_RESOLVEDEFAULT: &str = "models.resolveDefault";
+        pub const MODELS_HOSTAUTOAVAILABILITY: &str = "models.hostAutoAvailability";
+        pub const REMOTE_GETREGISTEREDFRONTENDURL: &str = "remote.getRegisteredFrontendUrl";
+        pub const CATALOG_RELEASEHANDLES: &str = "catalog.releaseHandles";
+        pub const AGENTS_GETBUILTINS: &str = "agents.getBuiltins";
+        pub const AGENTS_GETAVAILABLEBUILTINS: &str = "agents.getAvailableBuiltins";
+        pub const AGENTS_GETBUILTINDEFINITION: &str = "agents.getBuiltinDefinition";
+        pub const AGENTS_CUSTOMAGENTINITIALMODELDECISION: &str = "agents.customAgentInitialModelDecision";
+        pub const CAFEMETRICS_START: &str = "cafeMetrics.start";
+        pub const CAFEMETRICS_RESOLVEADMISSION: &str = "cafeMetrics.resolveAdmission";
+        pub const CAFEMETRICS_RECORDCLIREADY: &str = "cafeMetrics.recordCliReady";
+        pub const CAFEMETRICS_RECORDRESUMERESULT: &str = "cafeMetrics.recordResumeResult";
+        pub const CAFEMETRICS_SHUTDOWN: &str = "cafeMetrics.shutdown";
+        pub const ACP_SERVE: &str = "acp.serve";
+        pub const ACP_SHUTDOWN: &str = "acp.shutdown";
+        pub const ACP_REQUESTSHUTDOWN: &str = "acp.requestShutdown";
+        pub const MCPSOURCE_PREPAREGITHUBAUTH: &str = "mcpSource.prepareGitHubAuth";
+        pub const SESSION_MCP_EXTERNALCLIENT_EXCHANGE: &str = "session.mcp.externalClient.exchange";
+        pub const SESSION_MCP_CONFIGUREGITHUB: &str = "session.mcp.configureGitHub";
+        pub const SESSION_MCP_OAUTH_PREPAREFLOW: &str = "session.mcp.oauth.prepareFlow";
+        pub const SESSION_MCP_OAUTH_CANCELFLOW: &str = "session.mcp.oauth.cancelFlow";
+        pub const SESSION_MCP_OAUTH_AUTHENTICATE: &str = "session.mcp.oauth.authenticate";
+        pub const SESSION_MCP_OAUTH_HASVALIDTOKENS: &str = "session.mcp.oauth.hasValidTokens";
+        pub const SESSION_MCP_OAUTH_TRYREFRESHTOKENS: &str = "session.mcp.oauth.tryRefreshTokens";
+        pub const SESSION_MCP_OAUTH_SAVESTATICCLIENTSECRET: &str = "session.mcp.oauth.saveStaticClientSecret";
+        pub const SESSION_MCP_OAUTH_DISPOSESTORE: &str = "session.mcp.oauth.disposeStore";
+        pub const SESSION_MCP_OAUTH_TESTCONNECTION: &str = "session.mcp.oauth.testConnection";
+        pub const SESSION_MCP_OAUTH_STOREKEY: &str = "session.mcp.oauth.storeKey";
+        pub const SESSION_EVENTLOG_PUBLISH: &str = "session.eventLog.publish";
+        pub const SESSION_REMOTE_REATTACH: &str = "session.remote.reattach";
+        pub const SESSION_REMOTE_READPROJECTION: &str = "session.remote.readProjection";
+        pub const SESSION_REMOTE_SENDWITHADMISSION: &str = "session.remote.sendWithAdmission";
+        pub const SESSION_REMOTE_PUBLISHSTATE: &str = "session.remote.publishState";
+        pub const SESSION_SANDBOX_INVOKEOWNED: &str = "session.sandbox.invokeOwned";
+        pub const SESSION_CANVASSOURCE_CLOSE: &str = "session.canvasSource.close";
+        pub const SESSION_TASKANALYTICS_FLUSHBEFOREEXIT: &str = "session.taskAnalytics.flushBeforeExit";
+        pub const SESSION_CAFEMETRICS_ATTACH: &str = "session.cafeMetrics.attach";
+        pub const SESSION_CAFEMETRICS_DETACH: &str = "session.cafeMetrics.detach";
+        pub const SESSION_MCPSOURCE_IDECLIENT: &str = "session.mcpSource.ideClient";
+    }
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// ACP transport configuration for an existing in-process SDK engine.
-    #[doc = experimental_type_docs!()]
     pub struct AcpServeRequest {
         /// The host application version.
         "agentVersion" => pub agent_version: String,
@@ -165,7 +105,6 @@ wire_struct! {
     }
 
     /// The models a custom agent asks for, and the models actually available.
-    #[doc = experimental_type_docs!()]
     pub struct AgentsCustomAgentInitialModelDecisionParams {
         /// The agent's declared `model:` entry, serialized. A single name or an ordered list of acceptable names.
         "agentModelsJson" => pub agent_models_json: String,
@@ -174,7 +113,6 @@ wire_struct! {
     }
 
     /// The model to switch to, and the warning to show when the agent's preference could not be met.
-    #[doc = experimental_type_docs!()]
     pub struct AgentsCustomAgentInitialModelDecisionResult {
         /// The reasoning effort attached to the selected model preference. Absent when that preference does not specify an effort.
         "reasoningEffort" if is_none => pub reasoning_effort: Option<String>,
@@ -185,7 +123,6 @@ wire_struct! {
     }
 
     /// The feature flags to evaluate shipped agents against.
-    #[doc = experimental_type_docs!()]
     pub struct AgentsGetAvailableBuiltinsRequest {
         /// The surface asking, which gates agents that only apply to one client. Omit or pass null to apply no client filter.
         "context" if is_none => pub context: Option<String>,
@@ -196,7 +133,6 @@ wire_struct! {
     }
 
     /// A shipped agent, named and described.
-    #[doc = experimental_type_docs!()]
     pub struct BuiltinAgentSummary {
         /// One-line description of what the agent does.
         "description" => pub description: String,
@@ -205,28 +141,24 @@ wire_struct! {
     }
 
     /// The shipped agents available under the requested flags.
-    #[doc = experimental_type_docs!()]
     pub struct AgentsGetAvailableBuiltinsResult {
         /// Available shipped agents, in the runtime's own order.
         "agents" => pub agents: Vec<BuiltinAgentSummary>,
     }
 
     /// The shipped agent whose definition to load.
-    #[doc = experimental_type_docs!()]
     pub struct AgentsGetBuiltinDefinitionRequest {
         /// The agent name, which must be one of `getBuiltins`'s `yamlBasedNames`. A name outside that list is special-cased in code and has no definition, and is reported as an error rather than as an empty definition.
         "name" => pub name: String,
     }
 
     /// One shipped agent's definition.
-    #[doc = experimental_type_docs!()]
     pub struct AgentsGetBuiltinDefinitionResult {
         /// The agent's definition, serialized as JSON. It carries the authored keys plus the runtime's projected `__nativeCustomAgent` view of the same agent. It is a string rather than an object because the runtime parses it with the agent schema's tolerant shape, which accepts keys this contract does not name.
         "definitionJson" => pub definition_json: String,
     }
 
     /// The agents this runtime ships, named so a consumer can tell them apart from authored ones.
-    #[doc = experimental_type_docs!()]
     pub struct AgentsGetBuiltinsResult {
         /// The subset of `names` a user is allowed to turn off. A shipped agent outside this list is always active and a client should not offer a toggle for it.
         "disableableNames" => pub disableable_names: Vec<String>,
@@ -237,14 +169,15 @@ wire_struct! {
     }
 
     /// Authenticates pending protected resources with the connection's renewable credential source.
-    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionAuthenticateRequest {
         /// Opaque connection identifier.
         "connectionId" => pub connection_id: String,
         /// Additional resources to authenticate. An omitted list is empty.
         "extraResources" if is_none => pub extra_resources: Option<Vec<String>>,
     }
+}
 
+wire_struct! {
     /// Connect directly to an AHP WebSocket endpoint.
     pub struct AhpConnectionTransportDirect {
         /// Permit this endpoint to receive the original owner's GitHub credential. Defaults to false.
@@ -332,9 +265,8 @@ impl AhpConnectionCreateOptions {
     }
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Seeds a model selection on a newly created AHP session.
-    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionModelSelection {
         /// Provider-defined model configuration.
         "config" if is_none => pub config: Option<HashMap<String, serde_json::Value>>,
@@ -343,7 +275,6 @@ wire_struct! {
     }
 
     /// Seeds project provisioning on a newly created AHP session.
-    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionProjectOptions {
         /// Optional branch for the session worktree.
         "baseBranch" if is_none => pub base_branch: Option<String>,
@@ -352,7 +283,6 @@ wire_struct! {
     }
 
     /// Options understood by the remote AHP session source.
-    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionSessionOptions {
         /// Agent-specific initial configuration.
         "config" if is_none => pub config: Option<HashMap<String, serde_json::Value>>,
@@ -370,7 +300,6 @@ wire_struct! {
     }
 
     /// Creates a session at the remote source, not a local SDK attachment.
-    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionCreateSessionRequest {
         /// Owned outgoing connection identifier.
         "connectionId" => pub connection_id: String,
@@ -381,7 +310,6 @@ wire_struct! {
     }
 
     /// A session created at the remote source and its refreshed connection snapshot.
-    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionCreateSessionResult {
         /// Connection state after the source refreshed its catalog.
         "stateJson" => pub state_json: String,
@@ -390,14 +318,15 @@ wire_struct! {
     }
 
     /// Disposes a remote source session for every attached client.
-    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionDisposeSessionRequest {
         /// Owned outgoing connection identifier.
         "connectionId" => pub connection_id: String,
         /// Remote AHP session URI.
         "sessionUri" => pub session_uri: String,
     }
+}
 
+wire_struct! {
     /// A complete connection snapshot.
     pub struct AhpConnectionEventState {
         /// Outgoing AHP event discriminator.
@@ -415,9 +344,10 @@ wire_struct! {
         /// Original AHP session URI.
         "sessionUri" => pub session_uri: String,
     }
+}
 
+experimental_wire! { wire_struct;
     /// Opens a diagnostic log before outgoing authentication starts.
-    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionLogOpenRequest {
         /// Serialized environment metadata for the log header.
         "environmentJson" => pub environment_json: String,
@@ -428,14 +358,12 @@ wire_struct! {
     }
 
     /// Identifies a diagnostic log owned by the originating SDK connection.
-    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionLogRequest {
         /// Opaque identifier returned by ahp.connectionLogs.open.
         "logId" => pub log_id: String,
     }
 
     /// Appends a redacted diagnostic message to a connection log.
-    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionLogWriteRequest {
         /// Opaque connection-owned log identifier.
         "logId" => pub log_id: String,
@@ -444,21 +372,18 @@ wire_struct! {
     }
 
     /// Events admitted for this connection, in protocol order.
-    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionReadEventsResult {
         /// The next queued events. Empty only after disposal.
         "events" => pub events: Vec<AhpConnectionEvent>,
     }
 
     /// Selects an outgoing connection owned by this SDK connection.
-    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionRequest {
         /// Opaque identifier returned by ahp.connections.create.
         "connectionId" => pub connection_id: String,
     }
 
     /// The outcome for one protected resource.
-    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionResourceAuthResult {
         /// Failure detail when the host rejected the credential.
         "error" if is_none => pub error: Option<String>,
@@ -469,7 +394,6 @@ wire_struct! {
     }
 
     /// Selects a remote source session without opening a session subscription.
-    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionSelectSessionRequest {
         /// Owned outgoing connection identifier.
         "connectionId" => pub connection_id: String,
@@ -478,14 +402,12 @@ wire_struct! {
     }
 
     /// The selected source catalog row.
-    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionSelectSessionResult {
         /// Serialized AHP session summary, or null when no row matches.
         "summaryJson" => pub summary_json: Option<String>,
     }
 
     /// The connection's current protocol snapshot and negotiated client identity.
-    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionStateResult {
         /// Effective client identity, including any Mission Control assignment.
         "clientId" => pub client_id: String,
@@ -496,7 +418,6 @@ wire_struct! {
     }
 
     /// Attaches a runtime session facade to an existing AHP session.
-    #[doc = experimental_type_docs!()]
     pub struct AhpSessionAttachRequest {
         /// Connection returned by ahp.connections.create, owned by this caller.
         "connectionId" => pub connection_id: String,
@@ -511,7 +432,6 @@ wire_struct! {
     }
 
     /// Host timestamps and title for the attached session.
-    #[doc = experimental_type_docs!()]
     pub struct AhpSessionMetadata {
         /// Host modification time in ISO 8601 format.
         "modifiedTime" => pub modified_time: String,
@@ -527,7 +447,6 @@ wire_struct! {
     /// Read session.remote.readProjection before using host state.
     /// The first read waits for subscription readiness and reports initialization errors.
     /// Release the lease if initialization fails.
-    #[doc = experimental_type_docs!()]
     pub struct AhpSessionAttachResult {
         /// Lease for independent facade teardown on this SDK connection.
         "attachmentId" => pub attachment_id: String,
@@ -538,7 +457,6 @@ wire_struct! {
     }
 
     /// Releases this caller's runtime facade without disposing the host's session.
-    #[doc = experimental_type_docs!()]
     pub struct AhpSessionDetachRequest {
         /// Lease returned to this facade by attachSession.
         "attachmentId" => pub attachment_id: String,
@@ -547,14 +465,12 @@ wire_struct! {
     }
 
     /// Runtime generation that fences the two subscription replacement phases.
-    #[doc = experimental_type_docs!()]
     pub struct AhpSessionLeaseResult {
         /// Generation released or restored by this operation.
         "generation" => pub generation: i64,
     }
 
     /// A read-only host projection for clients with synchronous render paths.
-    #[doc = experimental_type_docs!()]
     pub struct AhpSessionProjectionResult {
         /// Whether this attachment has closed.
         "closed" => pub closed: bool,
@@ -565,7 +481,6 @@ wire_struct! {
     }
 
     /// Existing initial interactive CLI readiness observation.
-    #[doc = experimental_type_docs!()]
     pub struct CafeMetricsRecordCliReadyRequest {
         /// Existing startup_duration_ms, without rounding or a new clock. Absent when unavailable.
         "durationMs" if is_none => pub duration_ms: Option<f64>,
@@ -574,7 +489,6 @@ wire_struct! {
     }
 
     /// Terminal result of one resume attempt.
-    #[doc = experimental_type_docs!()]
     pub struct CafeMetricsRecordResumeResultRequest {
         /// Terminal outcome.
         "outcome" => pub outcome: CafeMetricsResumeOutcome,
@@ -587,7 +501,6 @@ wire_struct! {
     }
 
     /// Release metadata without credentials or links.
-    #[doc = experimental_type_docs!()]
     pub struct CafeMetricsRelease {
         /// Whether this is a draft.
         "draft" if is_none => pub draft: Option<bool>,
@@ -596,7 +509,9 @@ wire_struct! {
         /// Raw release tag.
         "tagName" => pub tag_name: String,
     }
+}
 
+wire_struct! {
     pub struct CafeMetricsResolveAdmissionRequestSuccess {
         "kind" => pub kind: CafeMetricsResolveAdmissionRequestSuccessKind,
         /// Finite non-negative lookup duration in milliseconds.
@@ -626,9 +541,10 @@ wire_struct! {
     pub struct CafeMetricsResolveAdmissionResultShutdown {
         "kind" => pub kind: CafeMetricsResolveAdmissionResultShutdownKind,
     }
+}
 
+experimental_wire! { wire_struct;
     /// Versions and provider configuration for CAFE.
-    #[doc = experimental_type_docs!()]
     pub struct CafeMetricsStartRequest {
         /// Effective comparison version and appVersion tag.
         "appVersion" => pub app_version: String,
@@ -641,7 +557,6 @@ wire_struct! {
     }
 
     /// CAFE startup result.
-    #[doc = experimental_type_docs!()]
     pub struct CafeMetricsStartResult {
         /// Refusal reason, absent on success.
         "reason" if is_none => pub reason: Option<CafeMetricsStartRefusal>,
@@ -670,23 +585,20 @@ impl std::fmt::Debug for CatalogReleasableHandle {
     }
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Discards unconsumed catalog handles in one collection without installing anything.
-    #[doc = experimental_type_docs!()]
     pub struct CatalogReleaseHandlesRequest {
         /// Handles to discard. Results retain this order, including repeated handles.
         "handles" => pub handles: Vec<CatalogReleasableHandle>,
     }
 
     /// Result of configuring GitHub MCP.
-    #[doc = experimental_type_docs!()]
     pub struct McpConfigureGitHubResult {
         /// Whether GitHub MCP configuration changed.
         "changed" => pub changed: bool,
     }
 
     /// Operation-specific reply or a complete live-client callback frame.
-    #[doc = experimental_type_docs!()]
     pub struct McpExternalClientResult {
         /// Operation-specific reply or callback frame. A null next value closes the channel.
         /// Memory opens return bridgeId, completion returns registered, and next returns
@@ -695,7 +607,6 @@ wire_struct! {
     }
 
     /// A caller-owned client's serializable MCP advertisement.
-    #[doc = experimental_type_docs!()]
     pub struct McpExternalClientSnapshot {
         /// Original server configuration for policy and tool selection.
         "config" if is_none => pub config: Option<serde_json::Value>,
@@ -712,7 +623,6 @@ wire_struct! {
     }
 
     /// Result of an original-host IDE operation.
-    #[doc = experimental_type_docs!()]
     pub struct McpIdeClientResult {
         /// Whether this operation changed or addressed the current registration.
         "applied" => pub applied: bool,
@@ -721,7 +631,6 @@ wire_struct! {
     }
 
     /// Serializable snapshot of a host-owned IDE client.
-    #[doc = experimental_type_docs!()]
     pub struct McpIdeClientSnapshot {
         /// Actual backing-server capabilities as JSON.
         "capabilitiesJson" => pub capabilities_json: String,
@@ -736,7 +645,6 @@ wire_struct! {
     }
 
     /// Token projection for the existing host-delegated provider.
-    #[doc = experimental_type_docs!()]
     pub struct McpOauthAuthenticateResult {
         /// Access token from the runtime-owned store.
         "accessToken" => pub access_token: String,
@@ -747,7 +655,6 @@ wire_struct! {
     }
 
     /// A pre-registered OAuth client for this attempt.
-    #[doc = experimental_type_docs!()]
     pub struct McpOauthFlowStaticClientConfig {
         /// Pre-registered client identifier.
         "clientId" => pub client_id: String,
@@ -760,7 +667,9 @@ wire_struct! {
         /// Scope used when the server omits its challenge scope.
         "scope" if is_none => pub scope: Option<String>,
     }
+}
 
+wire_struct! {
     /// Use the current session authorizer's store.
     pub struct McpOauthFlowStoreSession {
         "kind" => pub kind: McpOauthFlowStoreSessionKind,
@@ -815,9 +724,10 @@ wire_struct! {
         "error" => pub error: String,
         "status" => pub status: McpOauthTestConnectionResultFailedStatus,
     }
+}
 
+experimental_wire! { wire_struct;
     /// Default resolution only needs the catalog billing multiplier.
-    #[doc = experimental_type_docs!()]
     pub struct ModelDefaultResolutionBilling {
         /// Cost multiplier used by the default ordering.
         "multiplier" if is_none => pub multiplier: Option<f64>,
@@ -830,9 +740,8 @@ wire_struct! {
 #[serde(rename_all = "camelCase")]
 pub struct ModelDefaultResolutionCustomModel {}
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// A captured catalog advisory. Unknown fields do not affect model resolution.
-    #[doc = experimental_type_docs!()]
     pub struct ModelDefaultResolutionIssue {
         /// Advisory code. Missing or non-string input reads as an empty string.
         "code" if is_none => pub code: Option<String>,
@@ -841,7 +750,6 @@ wire_struct! {
     }
 
     /// Policy state from the caller's catalog.
-    #[doc = experimental_type_docs!()]
     pub struct ModelDefaultResolutionPolicy {
         /// Model policy state, when supplied.
         "state" if is_none => pub state: Option<String>,
@@ -884,16 +792,14 @@ pub struct ModelDefaultResolutionCatalogEntry {
     pub preview: Option<bool>,
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Selects the controller's local session projection for an Auto picker read.
-    #[doc = experimental_type_docs!()]
     pub struct ModelHostAutoAvailabilityRequest {
         /// Session identifier in the controller's runtime.
         "sessionId" => pub session_id: SessionId,
     }
 
     /// Filesystem and environment context used to resolve model-picker settings.
-    #[doc = experimental_type_docs!()]
     pub struct ModelPickerSettingsContext {
         /// Optional Copilot configuration directory containing persisted settings.
         "configDir" if is_none => pub config_dir: Option<String>,
@@ -904,7 +810,6 @@ wire_struct! {
     }
 
     /// Host inputs for resolving the default model without retaining an agent's selection.
-    #[doc = experimental_type_docs!()]
     pub struct ModelResolveDefaultRequest {
         /// Original local attachment, supplied only by the trusted CLI bridge.
         "attachId" if is_none => pub attach_id: Option<i64>,
@@ -924,7 +829,6 @@ wire_struct! {
     }
 
     /// Default selection facts. Resolution does not change the session or persisted settings.
-    #[doc = experimental_type_docs!()]
     pub struct ModelResolveDefaultResult {
         /// Resolved model, omitted when no supported default exists.
         "modelId" if is_none => pub model_id: Option<String>,
@@ -978,9 +882,8 @@ pub struct ModelResolveSelectionCatalogEntry {
     pub provider: Option<serde_json::Value>,
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Selected model facts captured before resolution.
-    #[doc = experimental_type_docs!()]
     pub struct ModelResolveSelectionCurrent {
         /// Selected model ID.
         "modelId" if is_none => pub model_id: Option<String>,
@@ -991,7 +894,6 @@ wire_struct! {
     }
 
     /// Host environment fields that affect model selection.
-    #[doc = experimental_type_docs!()]
     pub struct ModelResolveSelectionEnvironment {
         /// Agent model from the environment.
         "agentModel" if is_none => pub agent_model: Option<String>,
@@ -1002,7 +904,6 @@ wire_struct! {
     }
 
     /// User settings that affect model selection.
-    #[doc = experimental_type_docs!()]
     pub struct ModelResolveSelectionSettings {
         /// Saved reasoning effort.
         "effortLevel" if is_none => pub effort_level: Option<String>,
@@ -1013,7 +914,6 @@ wire_struct! {
     }
 
     /// Captured host inputs for resolving a session's selected model.
-    #[doc = experimental_type_docs!()]
     pub struct ModelResolveSelectionRequest {
         /// Whether Auto is available.
         "autoAvailable" => pub auto_available: bool,
@@ -1042,7 +942,6 @@ wire_struct! {
     }
 
     /// Selection facts without mutating the session.
-    #[doc = experimental_type_docs!()]
     pub struct ModelResolveSelectionResult {
         /// Resolved model ID, if available.
         "modelId" if is_none => pub model_id: Option<String>,
@@ -1053,7 +952,6 @@ wire_struct! {
     }
 
     /// A message the host shows before its first turn.
-    #[doc = experimental_type_docs!()]
     pub struct ModelsHeadlessConfigurationMessage {
         /// Message level: `info` or `warning`.
         "level" => pub level: String,
@@ -1062,7 +960,6 @@ wire_struct! {
     }
 
     /// The model selection a non-interactive host validates before its first turn.
-    #[doc = experimental_type_docs!()]
     pub struct ModelsResolveHeadlessConfigurationRequest {
         /// Model the host pins for its agent, which owns reasoning-effort semantics when set.
         "agentModel" if is_none => pub agent_model: Option<String>,
@@ -1101,7 +998,6 @@ wire_struct! {
     }
 
     /// The validated model, reasoning effort, and plan-mode selection for a non-interactive first turn.
-    #[doc = experimental_type_docs!()]
     pub struct ModelsResolveHeadlessConfigurationResult {
         /// Model the turn runs on.
         "effectiveModel" => pub effective_model: String,
@@ -1122,7 +1018,6 @@ wire_struct! {
     }
 
     /// Who answered a prompt and how. A label saying a person answered (`source` `human_response`) gives the answer human authority for Assisted Permissions: for permission prompts it becomes `permission.completed.decisionSource`, and with `responseCapability` `interactive` it also covers `ask_user`, user-input and plan-review answers. The runtime accepts that claim only from the session's authenticated owning, non-extension connection, the in-process host, or a Mission Control answer the session owner wrote; any other answer settles without it. Other fields attribute the decision in telemetry.
-    #[doc = experimental_type_docs!()]
     pub struct PermissionDecisionContext {
         /// Disposition of the permission request as observed by the responding client.
         "outcome" => pub outcome: PermissionDecisionOutcome,
@@ -1137,7 +1032,6 @@ wire_struct! {
     }
 
     /// Inputs for resolving a host provider context.
-    #[doc = experimental_type_docs!()]
     pub struct ProviderContextResolveRequest {
         /// Model selected by the host, when present.
         "cliModel" if is_none => pub cli_model: Option<String>,
@@ -1148,7 +1042,6 @@ wire_struct! {
     }
 
     /// Provider context and diagnostics for the host.
-    #[doc = experimental_type_docs!()]
     pub struct ProviderContextResolveResult {
         /// Whether a provider context was configured.
         "configured" => pub configured: bool,
@@ -1167,35 +1060,30 @@ wire_struct! {
     }
 
     /// The runtime-registered task link for this session. The URL is null when no Mission Control attachment exists.
-    #[doc = experimental_type_docs!()]
     pub struct RemoteGetFrontendUrlResult {
         /// Registered task URL, including its configured frontend origin, or null without an attachment.
         "frontendUrl" => pub frontend_url: Option<String>,
     }
 
     /// Reads the task link this host registered for a session it does not own.
-    #[doc = experimental_type_docs!()]
     pub struct RemoteGetRegisteredFrontendUrlRequest {
         /// Public identity of the session that the task link was registered for.
         "publicSessionId" => pub public_session_id: String,
     }
 
     /// Forwards the runtime's own `tracing` records to the calling host.
-    #[doc = experimental_type_docs!()]
     pub struct RuntimeLogForwardRequest {
         /// The most verbose record level to forward when forwarding starts.
         "maxLevel" => pub max_level: FileLogLevel,
     }
 
     /// Existing result of the sandbox operation on its original transport owner.
-    #[doc = experimental_type_docs!()]
     pub struct SandboxInvokeOwnedResult {
         /// Operation-specific result, including null for operations without a value.
         "value" => pub value: serde_json::Value,
     }
 
     /// One local RPC attachment, not the current route for a session ID.
-    #[doc = experimental_type_docs!()]
     pub struct SandboxTransportOwnerLocalRpc {
         /// Identity of the original authenticated attachment.
         "attachId" => pub attach_id: i64,
@@ -1204,7 +1092,6 @@ wire_struct! {
     }
 
     /// One AHP connection and its runtime-bound session channel.
-    #[doc = experimental_type_docs!()]
     pub struct SandboxTransportOwnerAhp {
         /// Original sandbox transport owner discriminator.
         "kind" => pub kind: SandboxTransportOwnerAhpKind,
@@ -1215,21 +1102,18 @@ wire_struct! {
     }
 
     /// Result of sending a user message
-    #[doc = experimental_type_docs!()]
     pub struct SendResult {
         /// Unique identifier assigned to the message
         "messageId" => pub message_id: String,
     }
 
     /// Runtime acceptance of a controller event.
-    #[doc = experimental_type_docs!()]
     pub struct SessionEventPublishResult {
         /// The accepted event's identity.
         "eventId" => pub event_id: String,
     }
 
     /// Explicit host approval for account-authenticated MCP endpoints.
-    #[doc = experimental_type_docs!()]
     pub struct McpGitHubAuthPrepareRequest {
         /// Additional MCP configuration before approved servers leave ordinary configuration.
         "additionalConfigJson" => pub additional_config_json: String,
@@ -1238,14 +1122,12 @@ wire_struct! {
     }
 
     /// Configuration after the original engine retains approved account-authenticated servers.
-    #[doc = experimental_type_docs!()]
     pub struct McpGitHubAuthPrepareResult {
         /// Remaining ordinary MCP configuration. Approval grants never leave the engine.
         "additionalConfigJson" => pub additional_config_json: String,
     }
 
     /// Provider context and diagnostics for the host.
-    #[doc = experimental_type_docs!()]
     pub struct ProvidersResolveContextResult {
         /// Whether a provider context was configured.
         "configured" => pub configured: bool,
@@ -1264,7 +1146,6 @@ wire_struct! {
     }
 
     /// A session created at the remote source and its refreshed connection snapshot.
-    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionsCreateSessionResult {
         /// Connection state after the source refreshed its catalog.
         "stateJson" => pub state_json: String,
@@ -1273,14 +1154,12 @@ wire_struct! {
     }
 
     /// The selected source catalog row.
-    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionsSelectSessionResult {
         /// Serialized AHP session summary, or null when no row matches.
         "summaryJson" => pub summary_json: Option<String>,
     }
 
     /// The connection's current protocol snapshot and negotiated client identity.
-    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionsCreateResult {
         /// Effective client identity, including any Mission Control assignment.
         "clientId" => pub client_id: String,
@@ -1294,7 +1173,6 @@ wire_struct! {
     /// Read session.remote.readProjection before using host state.
     /// The first read waits for subscription readiness and reports initialization errors.
     /// Release the lease if initialization fails.
-    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionsAttachSessionResult {
         /// Lease for independent facade teardown on this SDK connection.
         "attachmentId" => pub attachment_id: String,
@@ -1305,7 +1183,6 @@ wire_struct! {
     }
 
     /// The connection's current protocol snapshot and negotiated client identity.
-    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionsConnectResult {
         /// Effective client identity, including any Mission Control assignment.
         "clientId" => pub client_id: String,
@@ -1316,7 +1193,6 @@ wire_struct! {
     }
 
     /// The connection's current protocol snapshot and negotiated client identity.
-    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionsReconnectResult {
         /// Effective client identity, including any Mission Control assignment.
         "clientId" => pub client_id: String,
@@ -1327,7 +1203,6 @@ wire_struct! {
     }
 
     /// The connection's current protocol snapshot and negotiated client identity.
-    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionsRefreshResult {
         /// Effective client identity, including any Mission Control assignment.
         "clientId" => pub client_id: String,
@@ -1338,21 +1213,18 @@ wire_struct! {
     }
 
     /// Events admitted for this connection, in protocol order.
-    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionsReadEventsResult {
         /// The next queued events. Empty only after disposal.
         "events" => pub events: Vec<AhpConnectionEvent>,
     }
 
     /// Identifies a diagnostic log owned by the originating SDK connection.
-    #[doc = experimental_type_docs!()]
     pub struct AhpConnectionLogsOpenResult {
         /// Opaque identifier returned by ahp.connectionLogs.open.
         "logId" => pub log_id: String,
     }
 
     /// Selection facts without mutating the session.
-    #[doc = experimental_type_docs!()]
     pub struct ModelsResolveSelectionResult {
         /// Resolved model ID, if available.
         "modelId" if is_none => pub model_id: Option<String>,
@@ -1363,7 +1235,6 @@ wire_struct! {
     }
 
     /// Default selection facts. Resolution does not change the session or persisted settings.
-    #[doc = experimental_type_docs!()]
     pub struct ModelsResolveDefaultResult {
         /// Resolved model, omitted when no supported default exists.
         "modelId" if is_none => pub model_id: Option<String>,
@@ -1378,28 +1249,24 @@ wire_struct! {
     }
 
     /// The runtime-registered task link for this session. The URL is null when no Mission Control attachment exists.
-    #[doc = experimental_type_docs!()]
     pub struct RemoteGetRegisteredFrontendUrlResult {
         /// Registered task URL, including its configured frontend origin, or null without an attachment.
         "frontendUrl" => pub frontend_url: Option<String>,
     }
 
     /// Preliminary flush or final disposal.
-    #[doc = experimental_type_docs!()]
     pub struct CafeMetricsShutdownRequest {
         /// Send at most one batch without stopping recording. Omission means disposal.
         "flushOnly" if is_none => pub flush_only: Option<bool>,
     }
 
     /// Configuration after the original engine retains approved account-authenticated servers.
-    #[doc = experimental_type_docs!()]
     pub struct McpSourcePrepareGitHubAuthResult {
         /// Remaining ordinary MCP configuration. Approval grants never leave the engine.
         "additionalConfigJson" => pub additional_config_json: String,
     }
 
     /// Object envelope for one trusted live-client transport operation.
-    #[doc = experimental_type_docs!()]
     pub struct SessionMcpExternalClientExchangeParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -1408,7 +1275,6 @@ wire_struct! {
     }
 
     /// Operation-specific reply or a complete live-client callback frame.
-    #[doc = experimental_type_docs!()]
     pub struct SessionMcpExternalClientExchangeResult {
         /// Operation-specific reply or callback frame. A null next value closes the channel.
         /// Memory opens return bridgeId, completion returns registered, and next returns
@@ -1417,7 +1283,6 @@ wire_struct! {
     }
 
     /// Credential-free authentication identity used to configure GitHub MCP.
-    #[doc = experimental_type_docs!()]
     pub struct McpConfigureGitHubRequest {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -1426,14 +1291,12 @@ wire_struct! {
     }
 
     /// Result of configuring GitHub MCP.
-    #[doc = experimental_type_docs!()]
     pub struct SessionMcpConfigureGitHubResult {
         /// Whether GitHub MCP configuration changed.
         "changed" => pub changed: bool,
     }
 
     /// Correlation identity reserved before an effectful authentication request.
-    #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthPrepareFlowParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -1442,7 +1305,6 @@ wire_struct! {
     }
 
     /// Correlation identity reserved before an effectful authentication request.
-    #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthCancelFlowParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -1533,9 +1395,8 @@ pub struct SessionMcpOauthAuthenticateParams {
     pub server_name: Option<String>,
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Token projection for the existing host-delegated provider.
-    #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthAuthenticateResult {
         /// Access token from the runtime-owned store.
         "accessToken" => pub access_token: String,
@@ -1546,7 +1407,6 @@ wire_struct! {
     }
 
     /// A narrow token-validity query against the chosen credential owner.
-    #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthHasValidTokensParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -1561,7 +1421,6 @@ wire_struct! {
     }
 
     /// A narrow token-validity query against the chosen credential owner.
-    #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthTryRefreshTokensParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -1576,7 +1435,6 @@ wire_struct! {
     }
 
     /// Persist a confidential client's static secret without exposing token-store CRUD.
-    #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthSaveStaticClientSecretParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -1591,7 +1449,6 @@ wire_struct! {
     }
 
     /// Dispose an explicit host store without altering the session authorizer's owner.
-    #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthDisposeStoreParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -1600,7 +1457,6 @@ wire_struct! {
     }
 
     /// Tokenless initialize handshake for a possibly unsaved remote MCP server.
-    #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthTestConnectionParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -1615,7 +1471,6 @@ wire_struct! {
     }
 
     /// Derive a credential key through the selected account and store owner.
-    #[doc = experimental_type_docs!()]
     pub struct SessionMcpOauthStoreKeyParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -1632,7 +1487,6 @@ wire_struct! {
     }
 
     /// Publishes a controller event through the runtime-owned session log.
-    #[doc = experimental_type_docs!()]
     pub struct SessionEventLogPublishParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -1649,14 +1503,12 @@ wire_struct! {
     }
 
     /// Runtime acceptance of a controller event.
-    #[doc = experimental_type_docs!()]
     pub struct SessionEventLogPublishResult {
         /// The accepted event's identity.
         "eventId" => pub event_id: String,
     }
 
     /// Request for one phase of replacing an attached session's transport subscription.
-    #[doc = experimental_type_docs!()]
     pub struct SessionRemoteReattachParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -1665,14 +1517,12 @@ wire_struct! {
     }
 
     /// Runtime generation that fences the two subscription replacement phases.
-    #[doc = experimental_type_docs!()]
     pub struct SessionRemoteReattachResult {
         /// Generation released or restored by this operation.
         "generation" => pub generation: i64,
     }
 
     /// Reads the host-owned collaboration and pending-request projection.
-    #[doc = experimental_type_docs!()]
     pub struct SessionRemoteReadProjectionParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -1681,7 +1531,6 @@ wire_struct! {
     }
 
     /// A read-only host projection for clients with synchronous render paths.
-    #[doc = experimental_type_docs!()]
     pub struct SessionRemoteReadProjectionResult {
         /// Whether this attachment has closed.
         "closed" => pub closed: bool,
@@ -1692,7 +1541,6 @@ wire_struct! {
     }
 
     /// One trusted CLI host's message and its invocation-local admission identity.
-    #[doc = experimental_type_docs!()]
     pub struct SessionRemoteSendWithAdmissionParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -1704,14 +1552,12 @@ wire_struct! {
     }
 
     /// Result of sending a user message
-    #[doc = experimental_type_docs!()]
     pub struct SessionRemoteSendWithAdmissionResult {
         /// Unique identifier assigned to the message
         "messageId" => pub message_id: String,
     }
 
     /// Publishes this client's collaboration state through the AHP host.
-    #[doc = experimental_type_docs!()]
     pub struct SessionRemotePublishStateParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -1735,16 +1581,14 @@ pub struct SessionSandboxInvokeOwnedParams {
     pub operation: serde_json::Value,
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Existing result of the sandbox operation on its original transport owner.
-    #[doc = experimental_type_docs!()]
     pub struct SessionSandboxInvokeOwnedResult {
         /// Operation-specific result, including null for operations without a value.
         "value" => pub value: serde_json::Value,
     }
 
     /// Closes a canvas through its original owned or attached session namespace.
-    #[doc = experimental_type_docs!()]
     pub struct CanvasSourceCloseRequest {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -1755,26 +1599,25 @@ wire_struct! {
     }
 
     /// Identifies the target session.
-    #[doc = experimental_type_docs!()]
     pub struct SessionTaskAnalyticsFlushBeforeExitParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
 
     /// Identifies the target session.
-    #[doc = experimental_type_docs!()]
     pub struct SessionCafeMetricsAttachParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
 
     /// Identifies the target session.
-    #[doc = experimental_type_docs!()]
     pub struct SessionCafeMetricsDetachParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
+}
 
+wire_struct! {
     /// Installs a callback identity before the graph starts the server.
     pub struct McpIdeClientOperationRegister {
         /// Operation on the original host's IDE client.
@@ -1857,9 +1700,8 @@ pub struct SessionMcpSourceIdeClientParams {
     pub operation: McpIdeClientOperation,
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Result of an original-host IDE operation.
-    #[doc = experimental_type_docs!()]
     pub struct SessionMcpSourceIdeClientResult {
         /// Whether this operation changed or addressed the current registration.
         "applied" => pub applied: bool,
@@ -1926,9 +1768,8 @@ pub enum AhpConnectionEvent {
     Projected(AhpConnectionEventProjected),
 }
 
-closed_enum! {
+experimental_wire! { closed_enum;
     /// Embedded package identity.
-    #[doc = experimental_type_docs!()]
     pub enum CafeMetricsEmbeddedPackageIdentity {
         /// Development package.
         Dev => "dev",
@@ -1937,7 +1778,6 @@ closed_enum! {
     }
 
     /// Initial requested CLI launch intent, not the eventual selection.
-    #[doc = experimental_type_docs!()]
     pub enum CafeMetricsLaunchScenario {
         /// Intentional new session.
         Fresh => "fresh",
@@ -1954,7 +1794,6 @@ closed_enum! {
     }
 
     /// Terminal resume outcome.
-    #[doc = experimental_type_docs!()]
     pub enum CafeMetricsResumeOutcome {
         /// Resumed.
         Success => "success",
@@ -1967,7 +1806,6 @@ closed_enum! {
     }
 
     /// Bounded resume reason, without error text.
-    #[doc = experimental_type_docs!()]
     pub enum CafeMetricsResumeReason {
         /// No detail.
         None => "none",
@@ -1990,7 +1828,6 @@ closed_enum! {
     }
 
     /// Last resume phase.
-    #[doc = experimental_type_docs!()]
     pub enum CafeMetricsResumeStage {
         /// Read the event log.
         EventLog => "event_log",
@@ -2039,9 +1876,8 @@ pub enum CafeMetricsResolveAdmissionResult {
     Shutdown(CafeMetricsResolveAdmissionResultShutdown),
 }
 
-closed_enum! {
+experimental_wire! { closed_enum;
     /// Reason startup was refused.
-    #[doc = experimental_type_docs!()]
     pub enum CafeMetricsStartRefusal {
         /// The process is offline.
         Offline => "offline",
@@ -2052,7 +1888,6 @@ closed_enum! {
     }
 
     /// Kind of unconsumed catalog handle to discard.
-    #[doc = experimental_type_docs!()]
     pub enum CatalogReleasableHandleKind {
         /// A search candidate handle.
         Candidate => "candidate",
@@ -2061,7 +1896,6 @@ closed_enum! {
     }
 
     /// Verbosity for a runtime-owned file logger.
-    #[doc = experimental_type_docs!()]
     pub enum FileLogLevel {
         /// Disables level-filtered records. Unconditional log operations still write.
         None => "none",
@@ -2076,7 +1910,6 @@ closed_enum! {
     }
 
     /// OAuth grant type override for this login.
-    #[doc = experimental_type_docs!()]
     pub enum McpOauthLoginGrantType {
         /// Interactive browser-based OAuth flow using an authorization code, typically with PKCE.
         AuthorizationCode => "authorization_code",
@@ -2124,9 +1957,8 @@ pub enum McpOauthTestConnectionResult {
     Failed(McpOauthTestConnectionResultFailed),
 }
 
-closed_enum! {
+experimental_wire! { closed_enum;
     /// Remote protocol selected for the tokenless handshake.
-    #[doc = experimental_type_docs!()]
     pub enum McpOauthTestConnectionTransport {
         /// Streamable HTTP.
         Http => "http",
@@ -2135,7 +1967,6 @@ closed_enum! {
     }
 
     /// Disposition of a permission request as observed by the responding client.
-    #[doc = experimental_type_docs!()]
     pub enum PermissionDecisionOutcome {
         /// The request was approved automatically without a new human decision.
         AutoApproved => "auto_approved",
@@ -2146,7 +1977,6 @@ closed_enum! {
     }
 
     /// Response capability available to the client when it settled a permission request.
-    #[doc = experimental_type_docs!()]
     pub enum PermissionResponseCapability {
         /// The client could ask a user for this decision.
         Interactive => "interactive",
@@ -2157,7 +1987,6 @@ closed_enum! {
     }
 
     /// Client surface that submitted a permission response.
-    #[doc = experimental_type_docs!()]
     pub enum PermissionDecisionSurface {
         /// The interactive Copilot CLI terminal UI.
         Tui => "tui",

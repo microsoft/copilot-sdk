@@ -15142,11 +15142,6 @@ type HostStartResultDetails struct {
 type HostTelemetryConfiguration struct {
 	// Runtime telemetry service configuration serialized by the host.
 	HostConfigJSON string `json:"hostConfigJson"`
-	// Attach native runtime backtraces to N-API errors for the rest of this process. Defaults
-	// to false.
-	// Internal: NativeErrorBacktraces is part of the SDK's internal API surface and is not
-	// intended for external use.
-	NativeErrorBacktraces *bool `json:"nativeErrorBacktraces,omitempty"`
 	// Resolved application telemetry policy and attribution.
 	// Internal: Options is part of the SDK's internal API surface and is not intended for
 	// external use.

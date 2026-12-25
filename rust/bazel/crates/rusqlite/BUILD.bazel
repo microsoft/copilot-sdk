@@ -6,10 +6,8 @@
 #     bazel run @@//src/sdk/rust/bazel:vendor
 ###############################################################################
 
+load("@copilot_agent_runtime//src/sdk/rust/bazel/crates:alias_rules.bzl", "hub_alias")
+
 package(default_visibility = ["//visibility:public"])
 
-alias(
-    name = "rusqlite",
-    actual = "@sdk_vendor__rusqlite-0.44.0//:rusqlite",
-    tags = ["manual"],
-)
+hub_alias("rusqlite")

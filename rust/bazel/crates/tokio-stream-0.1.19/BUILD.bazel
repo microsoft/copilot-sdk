@@ -6,10 +6,8 @@
 #     bazel run @@//src/sdk/rust/bazel:vendor
 ###############################################################################
 
+load("@copilot_agent_runtime//src/sdk/rust/bazel/crates:alias_rules.bzl", "hub_alias")
+
 package(default_visibility = ["//visibility:public"])
 
-alias(
-    name = "tokio-stream-0.1.19",
-    actual = "@sdk_vendor__tokio-stream-0.1.19//:tokio_stream",
-    tags = ["manual"],
-)
+hub_alias("tokio-stream-0.1.19")

@@ -6,10 +6,8 @@
 #     bazel run @@//src/sdk/rust/bazel:vendor
 ###############################################################################
 
+load("@copilot_agent_runtime//src/sdk/rust/bazel/crates:alias_rules.bzl", "hub_alias")
+
 package(default_visibility = ["//visibility:public"])
 
-alias(
-    name = "tracing",
-    actual = "@sdk_vendor__tracing-0.1.45//:tracing",
-    tags = ["manual"],
-)
+hub_alias("tracing")

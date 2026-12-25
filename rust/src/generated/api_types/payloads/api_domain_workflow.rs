@@ -12,9 +12,8 @@ use super::api_domain_shared::*;
 use crate::types::{RequestId, SessionEvent, SessionId};
 use serde::{Deserialize, Serialize};
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Parameters for cooperatively aborting a workflow body.
-    #[doc = experimental_type_docs!()]
     pub struct WorkflowAbortRequest {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -31,9 +30,8 @@ wire_struct! {
 #[serde(rename_all = "camelCase")]
 pub struct WorkflowAckResult {}
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Options for one workflow-scoped subagent call.
-    #[doc = experimental_type_docs!()]
     pub struct WorkflowAgentOptions {
         /// Optional built-in or custom agent name whose definition configures the subagent.
         "agent" if is_none => pub agent: Option<String>,
@@ -52,7 +50,6 @@ wire_struct! {
     }
 
     /// Parameters for one workflow-scoped subagent call.
-    #[doc = experimental_type_docs!()]
     pub struct WorkflowAgentRequest {
         /// Opaque token identifying the current workflow execution attempt.
         "executionToken" => pub execution_token: String,
@@ -65,21 +62,18 @@ wire_struct! {
     }
 
     /// Result of one workflow-scoped subagent call.
-    #[doc = experimental_type_docs!()]
     pub struct WorkflowAgentResult {
         /// Agent result, omitted when the agent produced no result.
         "result" if is_none => pub result: Option<serde_json::Value>,
     }
 
     /// Parameters for cancelling a workflow run.
-    #[doc = experimental_type_docs!()]
     pub struct WorkflowCancelRequest {
         /// Workflow run identifier.
         "runId" => pub run_id: String,
     }
 
     /// Parameters sent to the owning extension to execute a workflow closure.
-    #[doc = experimental_type_docs!()]
     pub struct WorkflowExecuteRequest {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -94,14 +88,12 @@ wire_struct! {
     }
 
     /// Result returned by an extension workflow closure.
-    #[doc = experimental_type_docs!()]
     pub struct WorkflowExecuteResult {
         /// Workflow result value.
         "result" if is_none => pub result: Option<serde_json::Value>,
     }
 
     /// Parameters for paging workflow progress.
-    #[doc = experimental_type_docs!()]
     pub struct WorkflowGetRunProgressRequest {
         /// Exclusive forward cursor.
         "afterSeq" if is_none => pub after_seq: Option<i64>,
@@ -116,14 +108,12 @@ wire_struct! {
     }
 
     /// Parameters for retrieving a workflow run.
-    #[doc = experimental_type_docs!()]
     pub struct WorkflowGetRunRequest {
         /// Workflow run identifier.
         "runId" => pub run_id: String,
     }
 
     /// Parameters for reading a workflow journal entry.
-    #[doc = experimental_type_docs!()]
     pub struct WorkflowJournalGetRequest {
         /// Opaque token identifying the current workflow execution attempt.
         "executionToken" => pub execution_token: String,
@@ -134,7 +124,6 @@ wire_struct! {
     }
 
     /// Result of reading a workflow journal entry.
-    #[doc = experimental_type_docs!()]
     pub struct WorkflowJournalGetResult {
         /// Whether the journal contained the requested key.
         "hit" => pub hit: bool,
@@ -143,7 +132,6 @@ wire_struct! {
     }
 
     /// Parameters for storing a workflow journal entry.
-    #[doc = experimental_type_docs!()]
     pub struct WorkflowJournalPutRequest {
         /// Opaque token identifying the current workflow execution attempt.
         "executionToken" => pub execution_token: String,
@@ -156,7 +144,6 @@ wire_struct! {
     }
 
     /// Parameters for paging workflow runs.
-    #[doc = experimental_type_docs!()]
     pub struct WorkflowListRunsRequest {
         /// Exclusive forward cursor.
         "afterSeq" if is_none => pub after_seq: Option<i64>,
@@ -167,7 +154,6 @@ wire_struct! {
     }
 
     /// A page of workflow runs in durable creation order.
-    #[doc = experimental_type_docs!()]
     pub struct WorkflowListRunsResult {
         /// Whether terminal runs newer than this page exist.
         "hasMoreNewer" if is_none => pub has_more_newer: Option<bool>,
@@ -182,7 +168,6 @@ wire_struct! {
     }
 
     /// One ordered workflow progress line.
-    #[doc = experimental_type_docs!()]
     pub struct WorkflowLogLine {
         /// Progress line kind.
         "kind" => pub kind: WorkflowLogLineKind,
@@ -193,7 +178,6 @@ wire_struct! {
     }
 
     /// Parameters for recording workflow progress.
-    #[doc = experimental_type_docs!()]
     pub struct WorkflowLogRequest {
         /// Opaque token identifying the current workflow execution attempt.
         "executionToken" => pub execution_token: String,
@@ -204,7 +188,6 @@ wire_struct! {
     }
 
     /// Parameters for an owned durable pause checkpoint.
-    #[doc = experimental_type_docs!()]
     pub struct WorkflowPauseCheckpointRequest {
         /// Opaque token identifying the execution attempt that reached the checkpoint.
         "executionToken" => pub execution_token: String,
@@ -214,21 +197,18 @@ wire_struct! {
         "runId" => pub run_id: String,
     }
 
-    #[doc = experimental_type_docs!()]
     pub struct WorkflowPauseCheckpointResult {
         /// Whether this execution attempt must pause or may continue.
         "action" => pub action: WorkflowPauseCheckpointAction,
     }
 
     /// Parameters for pausing a running workflow.
-    #[doc = experimental_type_docs!()]
     pub struct WorkflowPauseRequest {
         /// Workflow run identifier.
         "runId" => pub run_id: String,
     }
 
     /// Wire-only per-invocation workflow resource ceiling overrides.
-    #[doc = experimental_type_docs!()]
     pub struct WorkflowRunLimits {
         /// Maximum AI credits consumed by workflow subagents and their descendants. The post-paid ceiling is soft: parallel turns can settle beyond it before the run stops.
         "maxAiCredits" if is_none => pub max_ai_credits: Option<f64>,
@@ -241,7 +221,6 @@ wire_struct! {
     }
 
     /// Parameters for resuming a workflow run from its persisted identity.
-    #[doc = experimental_type_docs!()]
     pub struct WorkflowResumeRequest {
         /// Optional per-invocation resource ceiling overrides.
         "limits" if is_none => pub limits: Option<WorkflowRunLimits>,
@@ -254,7 +233,6 @@ wire_struct! {
     }
 
     /// Resolved persisted workflow identity and resumed run envelope.
-    #[doc = experimental_type_docs!()]
     pub struct WorkflowResumeResult {
         /// Terminal resumed run envelope.
         "run" => pub run: WorkflowRunResult,
@@ -263,7 +241,6 @@ wire_struct! {
     }
 
     /// Full workflow run observability detail.
-    #[doc = experimental_type_docs!()]
     pub struct WorkflowRunDetail {
         /// Epoch milliseconds when the current active segment started, or null while inactive.
         "activeSegmentStartedAt" => pub active_segment_started_at: Option<i64>,
@@ -314,7 +291,6 @@ wire_struct! {
     }
 
     /// Options controlling workflow invocation.
-    #[doc = experimental_type_docs!()]
     pub struct WorkflowRunOptions {
         /// Per-invocation resource ceiling overrides.
         "limits" if is_none => pub limits: Option<WorkflowRunLimits>,
@@ -327,7 +303,6 @@ wire_struct! {
     }
 
     /// Parameters for invoking a registered workflow.
-    #[doc = experimental_type_docs!()]
     pub struct WorkflowRunRequest {
         /// Workflow input value.
         "args" => pub args: serde_json::Value,
@@ -338,7 +313,6 @@ wire_struct! {
     }
 
     /// Internal parameters for resuming a workflow run from a tool.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct WorkflowToolResumeRequest {
         /// Optional per-invocation resource ceiling overrides.
         "limits" if is_none => pub limits: Option<WorkflowRunLimits>,
@@ -349,7 +323,6 @@ wire_struct! {
     }
 
     /// Options for an internal tool-originated workflow invocation.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct WorkflowToolRunOptions {
         /// Per-invocation resource ceiling overrides.
         "limits" if is_none => pub limits: Option<WorkflowRunLimits>,
@@ -358,7 +331,6 @@ wire_struct! {
     }
 
     /// Internal parameters for invoking a registered workflow from a tool.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct WorkflowToolRunRequest {
         /// Workflow input value.
         "args" => pub args: serde_json::Value,
@@ -378,9 +350,8 @@ wire_struct! {
 #[serde(rename_all = "camelCase")]
 pub struct WorkflowAbortResult {}
 
-closed_enum! {
+experimental_wire! { closed_enum;
     /// Execution-critical workflow storage operation.
-    #[doc = experimental_type_docs!()]
     pub enum WorkflowDurableOperation {
         /// Creating the durable run and declared phases.
         CreateRun => "createRun",
@@ -407,7 +378,6 @@ closed_enum! {
     }
 
     /// Cumulative resource ceiling that stopped a workflow run.
-    #[doc = experimental_type_docs!()]
     pub enum WorkflowRunFailureKind {
         /// The run admitted the approved maximum total number of subagents.
         MaxTotalSubagents => "maxTotalSubagents",

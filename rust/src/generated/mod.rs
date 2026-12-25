@@ -69,6 +69,40 @@ macro_rules! closed_enum {
     )+};
 }
 
+// Apply the same warning to every type in an experimental batch.
+macro_rules! experimental_wire {
+    ($codec:ident; $($(#[$attr:meta])* $vis:vis $kind:ident $name:ident $body:tt)+) => {
+        $codec! { $(
+            $(#[$attr])*
+            #[doc = experimental_type_docs!()]
+            $vis $kind $name $body
+        )+ }
+    };
+}
+
+// Keep each constant's documentation tied to its actual wire value.
+macro_rules! rpc_names {
+    ($($vis:vis const $name:ident: &str = $wire:literal;)*) => {$(
+        #[doc = concat!(" `", $wire, "`")]
+        $vis const $name: &str = $wire;
+    )*};
+}
+
+macro_rules! session_path {
+    ($($part:literal),+) => {
+        (concat!("session" $(, ".", $part)+), &[$($part),+])
+    };
+}
+
+macro_rules! rpc_children {
+    ($holder:ident; $($vis:vis fn $name:ident(&self) -> $child:ident<$lt:lifetime> = $path:literal;)+) => {$(
+        #[doc = concat!(" `", $path, "` sub-namespace.")]
+        $vis fn $name(&self) -> $child<$lt> {
+            $child { $holder: self.$holder }
+        }
+    )+};
+}
+
 // The namespace supplies the signature and transport call. Cancellation helpers
 // have their own documentation rather than another wire-method section.
 macro_rules! rpc_methods {

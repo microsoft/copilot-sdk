@@ -1197,12 +1197,6 @@ internal sealed class HostConfigureTelemetryRequest
     [JsonPropertyName("hostConfigJson")]
     public string HostConfigJson { get; set; } = string.Empty;
 
-    /// <summary>Attach native runtime backtraces to N-API errors for the rest of this process. Defaults to false.</summary>
-    [JsonInclude]
-    [JsonPropertyName("nativeErrorBacktraces")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    internal bool? NativeErrorBacktraces { get; set; }
-
     /// <summary>Resolved application telemetry policy and attribution.</summary>
     [JsonPropertyName("options")]
     public HostTelemetryOptions Options { get => field ??= new(); set; }
@@ -86553,14 +86547,13 @@ public sealed class ServerHostApi
     /// <summary>Supplies resolved application facts to a runtime started with applicationTelemetry enabled. Only the original SDK controller can configure this process pipeline. Configuration is accepted once, before telemetry initialization completes; credentials remain with the live runtime auth owner.</summary>
     /// <param name="options">Resolved application telemetry policy and attribution.</param>
     /// <param name="hostConfigJson">Runtime telemetry service configuration serialized by the host.</param>
-    /// <param name="nativeErrorBacktraces">Attach native runtime backtraces to N-API errors for the rest of this process. Defaults to false.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task ConfigureTelemetryAsync(HostTelemetryOptions options, string hostConfigJson, bool? nativeErrorBacktraces = null, CancellationToken cancellationToken = default)
+    internal async Task ConfigureTelemetryAsync(HostTelemetryOptions options, string hostConfigJson, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(hostConfigJson);
 
-        var request = new HostConfigureTelemetryRequest { Options = options, HostConfigJson = hostConfigJson, NativeErrorBacktraces = nativeErrorBacktraces };
+        var request = new HostConfigureTelemetryRequest { Options = options, HostConfigJson = hostConfigJson };
         await CopilotClient.InvokeRpcAsync(_rpc, "host.configureTelemetry", [request], cancellationToken);
     }
 

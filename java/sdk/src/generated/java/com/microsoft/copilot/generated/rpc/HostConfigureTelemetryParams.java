@@ -26,9 +26,7 @@ record HostConfigureTelemetryParams(
     /** Resolved application telemetry policy and attribution. */
     @JsonProperty("options") HostTelemetryOptions options,
     /** Runtime telemetry service configuration serialized by the host. */
-    @JsonProperty("hostConfigJson") String hostConfigJson,
-    /** Attach native runtime backtraces to N-API errors for the rest of this process. Defaults to false. */
-    @JsonProperty("nativeErrorBacktraces") Boolean nativeErrorBacktraces
+    @JsonProperty("hostConfigJson") String hostConfigJson
 ) {
 
     /**
@@ -54,7 +52,6 @@ record HostConfigureTelemetryParams(
         private Builder() {}
         private HostTelemetryOptions options;
         private String hostConfigJson;
-        private Boolean nativeErrorBacktraces;
 
         /**
          * Sets the {@code options} property.
@@ -81,25 +78,13 @@ record HostConfigureTelemetryParams(
         }
 
         /**
-         * Sets the {@code nativeErrorBacktraces} property.
-         * @param value the property value
-         * @return this builder
-         * @since 2.0.0
-         */
-        @com.microsoft.copilot.CopilotExperimental
-        public Builder nativeErrorBacktraces(Boolean value) {
-            this.nativeErrorBacktraces = value;
-            return this;
-        }
-
-        /**
          * Builds a record after checking required property presence.
          * @return a new record
          * @throws IllegalStateException if a required property is missing
          * @since 2.0.0
          */
         public HostConfigureTelemetryParams build() {
-            return new HostConfigureTelemetryParams(WireJson.required(options, "options"), WireJson.required(hostConfigJson, "hostConfigJson"), nativeErrorBacktraces);
+            return new HostConfigureTelemetryParams(WireJson.required(options, "options"), WireJson.required(hostConfigJson, "hostConfigJson"));
         }
     }
 }

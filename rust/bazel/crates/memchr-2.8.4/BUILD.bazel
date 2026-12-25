@@ -6,10 +6,8 @@
 #     bazel run @@//src/sdk/rust/bazel:vendor
 ###############################################################################
 
+load("@copilot_agent_runtime//src/sdk/rust/bazel/crates:alias_rules.bzl", "hub_alias")
+
 package(default_visibility = ["//visibility:public"])
 
-alias(
-    name = "memchr-2.8.4",
-    actual = "@sdk_vendor__memchr-2.8.4//:memchr",
-    tags = ["manual"],
-)
+hub_alias("memchr-2.8.4")

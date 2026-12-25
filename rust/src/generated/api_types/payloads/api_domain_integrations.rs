@@ -12,9 +12,8 @@ use super::api_domain_shared::*;
 use crate::types::{RequestId, SessionEvent, SessionId};
 use serde::{Deserialize, Serialize};
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Canvas action invocation parameters.
-    #[doc = experimental_type_docs!()]
     pub struct CanvasActionInvokeRequest {
         /// Action name to invoke
         "actionName" => pub action_name: String,
@@ -25,49 +24,42 @@ wire_struct! {
     }
 
     /// Canvas action invocation result.
-    #[doc = experimental_type_docs!()]
     pub struct CanvasActionInvokeResult {
         /// Provider-supplied action result
         "result" if is_none => pub result: Option<serde_json::Value>,
     }
 
     /// Canvas close parameters.
-    #[doc = experimental_type_docs!()]
     pub struct CanvasCloseRequest {
         /// Open canvas instance identifier
         "instanceId" => pub instance_id: String,
     }
 
     /// Host capabilities
-    #[doc = experimental_type_docs!()]
     pub struct CanvasHostContextCapabilities {
         /// Whether canvas rendering is supported
         "canvases" if is_none => pub canvases: Option<bool>,
     }
 
     /// Host context supplied by the runtime.
-    #[doc = experimental_type_docs!()]
     pub struct CanvasHostContext {
         /// Host capabilities
         "capabilities" if is_none => pub capabilities: Option<CanvasHostContextCapabilities>,
     }
 
     /// Declared canvases available in this session.
-    #[doc = experimental_type_docs!()]
     pub struct CanvasList {
         /// Declared canvases available in this session
         "canvases" => pub canvases: Vec<DiscoveredCanvas>,
     }
 
     /// Live open-canvas snapshot.
-    #[doc = experimental_type_docs!()]
     pub struct CanvasListOpenResult {
         /// Currently open canvas instances
         "openCanvases" => pub open_canvases: Vec<OpenCanvasInstance>,
     }
 
     /// Canvas open parameters.
-    #[doc = experimental_type_docs!()]
     pub struct CanvasOpenRequest {
         /// Provider-local canvas identifier
         "canvasId" => pub canvas_id: String,
@@ -80,14 +72,12 @@ wire_struct! {
     }
 
     /// Session context supplied by the runtime.
-    #[doc = experimental_type_docs!()]
     pub struct CanvasSessionContext {
         /// Active session working directory, when known.
         "workingDirectory" if is_none => pub working_directory: Option<String>,
     }
 
     /// Canvas close parameters sent to the provider.
-    #[doc = experimental_type_docs!()]
     pub struct CanvasProviderCloseRequest {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -104,7 +94,6 @@ wire_struct! {
     }
 
     /// Canvas action invocation parameters sent to the provider.
-    #[doc = experimental_type_docs!()]
     pub struct CanvasProviderInvokeActionRequest {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -125,7 +114,6 @@ wire_struct! {
     }
 
     /// Canvas open parameters sent to the provider.
-    #[doc = experimental_type_docs!()]
     pub struct CanvasProviderOpenRequest {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -144,7 +132,6 @@ wire_struct! {
     }
 
     /// Canvas open result returned by the provider.
-    #[doc = experimental_type_docs!()]
     pub struct CanvasProviderOpenResult {
         /// Provider-supplied status text
         "status" if is_none => pub status: Option<String>,
@@ -155,7 +142,6 @@ wire_struct! {
     }
 
     /// Internal canvas provider registration parameters.
-    #[doc = experimental_type_docs!()]
     pub struct CanvasProviderRegisterRequest {
         /// Canvas contributions supplied by the provider
         "canvases" => pub canvases: Vec<serde_json::Value>,
@@ -166,14 +152,12 @@ wire_struct! {
     }
 
     /// Internal canvas provider unregistration parameters.
-    #[doc = experimental_type_docs!()]
     pub struct CanvasProviderUnregisterRequest {
         /// Connection identifier to unregister
         "connectionId" => pub connection_id: String,
     }
 
     /// Closes a canvas through its original owned or attached session namespace.
-    #[doc = experimental_type_docs!()]
     pub struct CanvasSourceCloseRequest {
         /// Exact authenticated local attachment identifier. Omit for the SDK connection's owned session.
         "attachId" if is_none => pub attach_id: Option<i64>,
@@ -182,7 +166,6 @@ wire_struct! {
     }
 
     /// A presented handle was not accepted. Handles are runtime-instance scoped, TTL-bound, and single-use, so each way of failing is reported distinctly.
-    #[doc = experimental_type_docs!()]
     pub struct CatalogHandleRejectedError {
         /// Which kind of handle was presented.
         "handleType" => pub handle_type: CatalogHandleType,
@@ -195,7 +178,6 @@ wire_struct! {
     }
 
     /// The candidate is discoverable but cannot be installed. `application/ai-skill` resolves here, because it stays searchable while remaining typed non-installable.
-    #[doc = experimental_type_docs!()]
     pub struct CatalogNotInstallableError {
         /// Discriminator: the candidate cannot be installed
         "kind" => pub kind: CatalogNotInstallableErrorKind,
@@ -206,7 +188,6 @@ wire_struct! {
     }
 
     /// No transport this runtime can use is available for the requested server.
-    #[doc = experimental_type_docs!()]
     pub struct CatalogUnavailableTransportError {
         /// Discriminator: no usable transport is available
         "kind" => pub kind: CatalogUnavailableTransportErrorKind,
@@ -217,7 +198,6 @@ wire_struct! {
     }
 
     /// Concrete configuration file containing an MCP server declaration.
-    #[doc = experimental_type_docs!()]
     pub struct McpSourceFile {
         /// RFC 6901 JSON Pointer to the server declaration, when known
         "jsonPointer" if is_none => pub json_pointer: Option<String>,
@@ -226,7 +206,6 @@ wire_struct! {
     }
 
     /// Plugin identity associated with an MCP server declaration.
-    #[doc = experimental_type_docs!()]
     pub struct McpSourcePlugin {
         /// Canonical plugin identity
         "id" => pub id: String,
@@ -237,7 +216,6 @@ wire_struct! {
     }
 
     /// Canonical identity and location of the effective MCP server declaration. The declaration is uniquely addressed by this source id together with the discovered server name.
-    #[doc = experimental_type_docs!()]
     pub struct McpSourceRef {
         /// Open semantic editability identifier. Known values are editable and read-only.
         "editability" => pub editability: String,
@@ -320,9 +298,10 @@ wire_struct! {
         /// Current status: running, dormant, disabled, failed, or starting
         "status" => pub status: ExtensionStatus,
     }
+}
 
+experimental_wire! { wire_struct;
     /// Slim input shape for extension_context attachments; identity fields are runtime-derived.
-    #[doc = experimental_type_docs!()]
     pub struct ExtensionContextPushInput {
         /// Caller-supplied JSON payload (required, may be null but not undefined)
         "payload" => pub payload: serde_json::Value,
@@ -333,7 +312,6 @@ wire_struct! {
     }
 
     /// Opaque integrator-owned process launch profile for one extension entrypoint.
-    #[doc = experimental_type_docs!()]
     pub struct ExtensionLaunchProfile {
         /// Opaque integrator-defined arguments passed to the executable. The runtime does not append the extension entrypoint.
         "args" => pub args: Vec<String>,
@@ -344,7 +322,6 @@ wire_struct! {
     }
 
     /// A discovered extension entrypoint that the registered integrator may classify and resolve to an opaque launch profile.
-    #[doc = experimental_type_docs!()]
     pub struct ExtensionLaunchProviderResolveRequest {
         /// Source-qualified extension identifier.
         "id" => pub id: String,
@@ -357,14 +334,12 @@ wire_struct! {
     }
 
     /// The launch profile for a supported entrypoint. Omit launch when the provider does not support the entrypoint.
-    #[doc = experimental_type_docs!()]
     pub struct ExtensionLaunchProviderResolveResult {
         /// Opaque launch profile, omitted when this provider does not support the entrypoint.
         "launch" if is_none => pub launch: Option<ExtensionLaunchProfile>,
     }
 
     /// Runtime support and session-context standalone executable extension policy.
-    #[doc = experimental_type_docs!()]
     pub struct ExtensionManagedPolicy {
         /// Executable entries discovered from this session's runtime-verified eligible plugins. Under plugin_only, independently launched targets must match these entry paths; an external package, a caller-supplied plugin label, or a synthetic transport bootstrap does not establish eligibility. Empty while pending or when no extension controller is configured.
         "eligiblePluginEntries" => pub eligible_plugin_entries: Vec<EligiblePluginExtensionEntry>,
@@ -377,7 +352,6 @@ wire_struct! {
     }
 
     /// Host-owned extension installation inputs. The runtime retains the service, process policy, and connection lifecycle.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct ExtensionsConfigureRequest {
         /// Environment names excluded from inherited child environments.
         "blockedEnv" => pub blocked_env: Vec<String>,
@@ -412,21 +386,18 @@ wire_struct! {
     }
 
     /// Source-qualified extension identifier to disable for the session.
-    #[doc = experimental_type_docs!()]
     pub struct ExtensionsDisableRequest {
         /// Source-qualified extension ID to disable
         "id" => pub id: String,
     }
 
     /// Source-qualified extension identifier to enable for the session.
-    #[doc = experimental_type_docs!()]
     pub struct ExtensionsEnableRequest {
         /// Source-qualified extension ID to enable
         "id" => pub id: String,
     }
 
     /// Canonical extension policy and readiness for an existing local session.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct ExtensionsHostState {
         /// Configuration directory from the canonical session settings, when set.
         "configDir" if is_none => pub config_dir: Option<String>,
@@ -439,7 +410,6 @@ wire_struct! {
     }
 
     /// Session-owned extension source overrides. These do not enable extensions or activate plugins.
-    #[doc = experimental_type_docs!()]
     pub struct ExtensionSources {
         /// Permit extensions from otherwise-active plugins, including bundles. Defaults to true; other plugin contributions are unaffected.
         "plugins" if is_none => pub plugins: Option<bool>,
@@ -452,19 +422,19 @@ wire_struct! {
     }
 
     /// Session-scoped extension identifiers to disable without modifying persisted user settings.
-    #[doc = experimental_type_docs!()]
     pub struct ExtensionsSetDisabledRequest {
         /// Source-qualified extension IDs to disable for this session only (for example, `user:my-ext`). Replaces this session's prior per-session override list and composes restrictively (union) with persisted global disables and managed policy.
         "ids" => pub ids: Vec<String>,
     }
 
     /// The live extension management gate for the current session service.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct ExtensionsSetManagementToolsRequest {
         /// Whether extension management tools can change extension state.
         "enabled" => pub enabled: bool,
     }
+}
 
+wire_struct! {
     /// Final remote configuration, not a template. The producer refuses external-value
     /// expansion before presenting this review. Receipt-owned secrets appear only as
     /// `${installation-secret:<id>}` references whose `<id>` matches a reviewed
@@ -480,9 +450,10 @@ wire_struct! {
         /// Exact resolved endpoint, without templates or secret placeholders.
         "url" => pub url: String,
     }
+}
 
+experimental_wire! { wire_struct;
     /// One Registry string-valued configuration entry for the selected transport.
-    #[doc = experimental_type_docs!()]
     pub struct McpInstallationInput {
         /// Exact category declared by the selected choice.
         "category" => pub category: McpPlanValueCategory,
@@ -657,9 +628,10 @@ wire_struct! {
         /// Absolute path resolved by the caller.
         "path" => pub path: String,
     }
+}
 
+experimental_wire! { wire_struct;
     /// Applies exactly one previously prepared operation on its original connection.
-    #[doc = experimental_type_docs!()]
     pub struct McpApplyInstallRequest {
         /// Capabilities required by the original prepared operation.
         "contract" => pub contract: CatalogClientContract,
@@ -670,7 +642,6 @@ wire_struct! {
     }
 
     /// One-use application of the exact retained removal plan.
-    #[doc = experimental_type_docs!()]
     pub struct McpApplyUninstallRequest {
         /// Required authenticated bound installation capabilities.
         "contract" => pub contract: CatalogClientContract,
@@ -681,7 +652,6 @@ wire_struct! {
     }
 
     /// MCP server, tool name, and arguments to invoke from an MCP App view.
-    #[doc = experimental_type_docs!()]
     pub struct McpAppsCallToolRequest {
         /// MCP tools/call request metadata, forwarded separately from tool arguments. Host-owned progress tokens and protocol metadata take precedence.
         "_meta" if is_none => pub meta: Option<HashMap<String, serde_json::Value>>,
@@ -696,14 +666,12 @@ wire_struct! {
     }
 
     /// MCP server to diagnose MCP Apps wiring for.
-    #[doc = experimental_type_docs!()]
     pub struct McpAppsDiagnoseRequest {
         /// MCP server to probe
         "serverName" => pub server_name: String,
     }
 
     /// Diagnostic snapshot of MCP Apps wiring for the named server.
-    #[doc = experimental_type_docs!()]
     pub struct McpAppsDiagnoseResult {
         /// Capability negotiation snapshot
         "capability" => pub capability: McpAppsDiagnoseCapability,
@@ -712,14 +680,12 @@ wire_struct! {
     }
 
     /// Current host context advertised to MCP App guests.
-    #[doc = experimental_type_docs!()]
     pub struct McpAppsHostContext {
         /// Current host context
         "context" => pub context: McpAppsHostContextDetails,
     }
 
     /// MCP server to list app-callable tools for.
-    #[doc = experimental_type_docs!()]
     pub struct McpAppsListToolsRequest {
         /// **Required.** Server whose ui:// view issued the request. Per SEP-1865 ('callable by the app from this server only'), the call is rejected when this differs from `serverName`, and rejected outright when missing.
         "originServerName" => pub origin_server_name: String,
@@ -728,14 +694,12 @@ wire_struct! {
     }
 
     /// App-callable tools from the named MCP server.
-    #[doc = experimental_type_docs!()]
     pub struct McpAppsListToolsResult {
         /// App-callable tools from the server
         "tools" => pub tools: Vec<HashMap<String, serde_json::Value>>,
     }
 
     /// MCP server and resource URI to fetch.
-    #[doc = experimental_type_docs!()]
     pub struct McpAppsReadResourceRequest {
         /// Name of the MCP server hosting the resource
         "serverName" => pub server_name: String,
@@ -744,14 +708,12 @@ wire_struct! {
     }
 
     /// Resource contents returned by the MCP server.
-    #[doc = experimental_type_docs!()]
     pub struct McpAppsReadResourceResult {
         /// Resource contents returned by the server
         "contents" => pub contents: Vec<McpAppsResourceContent>,
     }
 
     /// Host context advertised to MCP App guests
-    #[doc = experimental_type_docs!()]
     pub struct McpAppsSetHostContextDetails {
         /// Display modes the host supports
         "availableDisplayModes" if is_none => pub available_display_modes: Option<Vec<McpAppsSetHostContextDetailsAvailableDisplayMode>>,
@@ -770,14 +732,12 @@ wire_struct! {
     }
 
     /// Host context to advertise to MCP App guests.
-    #[doc = experimental_type_docs!()]
     pub struct McpAppsSetHostContextRequest {
         /// Host context advertised to MCP App guests
         "context" => pub context: McpAppsSetHostContextDetails,
     }
 
     /// Invokes a tool on a session MCP server through the server's permission policy.
-    #[doc = experimental_type_docs!()]
     pub struct McpCallToolRequest {
         /// MCP tool arguments.
         "arguments" => pub arguments: serde_json::Value,
@@ -788,21 +748,18 @@ wire_struct! {
     }
 
     /// The requestId previously passed to executeSampling that should be cancelled.
-    #[doc = experimental_type_docs!()]
     pub struct McpCancelSamplingExecutionParams {
         /// The requestId previously passed to executeSampling that should be cancelled
         "requestId" => pub request_id: RequestId,
     }
 
     /// Indicates whether an in-flight sampling execution with the given requestId was found and cancelled.
-    #[doc = experimental_type_docs!()]
     pub struct McpCancelSamplingExecutionResult {
         /// True if an in-flight execution with the given requestId was found and signalled to cancel. False when no such execution is in flight (already completed, never started, or cancelled by another caller).
         "cancelled" => pub cancelled: bool,
     }
 
     /// Apply the host's Computer Use platform overlay without starting a server.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpComputerUseApplyConfigurationRequest {
         /// Disabled servers after invocation precedence.
         "disabledServers" => pub disabled_servers: Vec<String>,
@@ -813,7 +770,6 @@ wire_struct! {
     }
 
     /// Effective configuration after the existing platform overlay.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpComputerUseApplyConfigurationResult {
         /// Effective disabled server names.
         "disabledServers" => pub disabled_servers: Vec<String>,
@@ -822,7 +778,6 @@ wire_struct! {
     }
 
     /// MCP server name and configuration to add to user configuration.
-    #[doc = experimental_type_docs!()]
     pub struct McpConfigAddRequest {
         /// MCP server configuration (stdio process or remote HTTP/SSE)
         "config" => pub config: serde_json::Value,
@@ -863,23 +818,20 @@ impl McpConfigAddOptions {
     }
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Validates and combines additional MCP documents in source order.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigComposeAdditionalRequest {
         /// Documents in low-to-high precedence order.
         "sources" => pub sources: Vec<McpAdditionalConfigSource>,
     }
 
     /// Validated additional MCP servers in source precedence order. Runtime-owned filtering remains outside the serialized document.
-    #[doc = experimental_type_docs!()]
     pub struct McpConfigComposeAdditionalResult {
         /// Server names mapped to their validated document configuration.
         "mcpServers" => pub mcp_servers: HashMap<String, serde_json::Value>,
     }
 
     /// MCP server names to disable for new sessions.
-    #[doc = experimental_type_docs!()]
     pub struct McpConfigDisableRequest {
         /// Names of MCP servers to disable. Each server is added to the persisted disabled list so new sessions skip it. Already-disabled names are ignored. Active sessions keep their current connections until they end.
         "names" => pub names: Vec<String>,
@@ -915,9 +867,8 @@ impl McpConfigDisableOptions {
     }
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// MCP server names to enable for new sessions.
-    #[doc = experimental_type_docs!()]
     pub struct McpConfigEnableRequest {
         /// Names of MCP servers to enable. Each server is removed from the persisted disabled list so new sessions spawn it. Unknown or already-enabled names are ignored.
         "names" => pub names: Vec<String>,
@@ -953,9 +904,8 @@ impl McpConfigEnableOptions {
     }
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// One regular JSON file in the MCP configuration directory.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigFile {
         /// Birth time in milliseconds since the Unix epoch, using the existing platform fallback when unavailable.
         "birthtimeMs" => pub birthtime_ms: f64,
@@ -966,14 +916,12 @@ wire_struct! {
     }
 
     /// MCP configuration directory selection for metadata enumeration.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigFilesRequest {
         /// Configuration root override. Omitted uses the host's root without changing its authentication owner.
         "configDir" if is_none => pub config_dir: Option<String>,
     }
 
     /// Regular JSON files in the MCP configuration directory, newest modification time first. Unreadable or absent directories return an empty list.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigFilesResult {
         /// File metadata with stable ordering for equal whole-millisecond modification times.
         #[doc(hidden)]
@@ -981,28 +929,24 @@ wire_struct! {
     }
 
     /// Selects an explicit user MCP configuration root without changing the connection owner.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigForConfigDirRequest {
         /// Configuration root containing the user MCP document.
         "configDir" => pub config_dir: String,
     }
 
     /// User-configured MCP servers, keyed by server name.
-    #[doc = experimental_type_docs!()]
     pub struct McpConfigList {
         /// All MCP servers from user config, keyed by name
         "servers" => pub servers: HashMap<String, serde_json::Value>,
     }
 
     /// Optional configuration root for user MCP servers. Omission retains the connection's root.
-    #[doc = experimental_type_docs!()]
     pub struct McpConfigListRequest {
         /// Configuration root containing the user MCP document. Only trusted hosts or direct SDK callers can override it.
         "configDir" if is_none => pub config_dir: Option<String>,
     }
 
     /// Read-only MCP configuration composition from explicit source inventories. The result grants no execution authority.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigMergeSourcesRequest {
         /// Additional MCP configuration, merged after the other sources.
         "additionalConfig" if is_none => pub additional_config: Option<serde_json::Value>,
@@ -1024,7 +968,6 @@ wire_struct! {
     }
 
     /// The composed MCP configuration and all omitted-source diagnostics.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigMergeSourcesResult {
         /// The complete merged configuration, including source provenance.
         "config" => pub config: serde_json::Value,
@@ -1043,7 +986,6 @@ wire_struct! {
     }
 
     /// Persisted MCP document or fresh raw membership selection. Does not change the existing normalized list response.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigReadRequest {
         /// Configuration root override. Omitted uses the host's root without changing its authentication owner.
         "configDir" if is_none => pub config_dir: Option<String>,
@@ -1055,7 +997,6 @@ wire_struct! {
     }
 
     /// Persisted MCP document or raw user membership. Separate from the existing normalized list result to preserve public SDK construction patterns.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigReadResult {
         /// Validated persisted JSON, including unknown document fields. Present only for the document view when the file exists. Installation-owned entries are visible only to the admitted host.
         "configJson" if is_none => pub config_json: Option<String>,
@@ -1064,7 +1005,6 @@ wire_struct! {
     }
 
     /// MCP server name to remove from user configuration.
-    #[doc = experimental_type_docs!()]
     pub struct McpConfigRemoveRequest {
         /// OAuth Client ID Metadata Document URL whose persisted credentials should also be removed.
         "authClientIdMetadataUrl" if is_none => pub auth_client_id_metadata_url: Option<String>,
@@ -1111,9 +1051,8 @@ impl McpConfigRemoveOptions {
     }
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// The session's host-provided MCP configuration and its reload revision.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigState {
         /// Whether a host-driven MCP load has completed for this session.
         "ensured" => pub ensured: bool,
@@ -1130,7 +1069,6 @@ wire_struct! {
     }
 
     /// MCP server name and replacement configuration to write to user configuration.
-    #[doc = experimental_type_docs!()]
     pub struct McpConfigUpdateRequest {
         /// MCP server configuration (stdio process or remote HTTP/SSE)
         "config" => pub config: serde_json::Value,
@@ -1139,14 +1077,12 @@ wire_struct! {
     }
 
     /// Effective MCP configuration with optional live observations from matching already materialized servers.
-    #[doc = experimental_type_docs!()]
     pub struct McpConfiguredServerList {
         /// Effective configured MCP servers.
         "servers" => pub servers: Vec<McpConfiguredServer>,
     }
 
     /// Credential-free authentication identity used to configure GitHub MCP.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigureGitHubRequest {
         /// Credential-free authentication identity for GitHub MCP configuration. The field retains its legacy opaque schema for compatibility.
         #[doc(hidden)]
@@ -1154,21 +1090,18 @@ wire_struct! {
     }
 
     /// Result of configuring GitHub MCP.
-    #[doc = experimental_type_docs!()]
     pub struct McpConfigureGitHubResult {
         /// Whether GitHub MCP configuration changed.
         "changed" => pub changed: bool,
     }
 
     /// Fresh user MCP server names, including invalid entries but excluding installation-owned entries. This read does not change the validated configuration cache.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigUserServerNamesResult {
         /// User-owned persisted server names, including entries that validation skips.
         "names" => pub names: Vec<String>,
     }
 
     /// Atomic bulk MCP document write. Uses the same runtime-owned installation leases, validation, metadata preservation, and cache update as persisted configuration writes.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigWriteRequest {
         /// Configuration root override. Omitted uses the host's root without changing its authentication owner.
         "configDir" if is_none => pub config_dir: Option<String>,
@@ -1179,7 +1112,6 @@ wire_struct! {
     }
 
     /// Name of the MCP server to disable for the session.
-    #[doc = experimental_type_docs!()]
     pub struct McpDisableRequest {
         /// Required for an owned installation; omission preserves only manual-server behaviour.
         "expectedInstallationId" if is_none => pub expected_installation_id: Option<String>,
@@ -1188,7 +1120,6 @@ wire_struct! {
     }
 
     /// Plugin-only MCP configuration preview, without ambient user or workspace servers.
-    #[doc = experimental_type_docs!()]
     pub struct McpDiscoverPluginServersRequest {
         /// Names selected from the runtime's registered builtins, regardless of their enabled defaults.
         /// Preview does not activate plugins. Requests cannot attest builtin roots.
@@ -1202,7 +1133,6 @@ wire_struct! {
     }
 
     /// Optional working directory used as context for MCP server discovery.
-    #[doc = experimental_type_docs!()]
     pub struct McpDiscoverRequest {
         /// Whether to include canonical effectiveSource metadata for each discovered server. Callers must opt in so protocol-3 clients retain the legacy closed response shape.
         "includeEffectiveSource" if is_none => pub include_effective_source: Option<bool>,
@@ -1336,9 +1266,8 @@ impl Default for McpDiscoverOptions {
     }
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// A nonfatal discovery problem. Paths and messages are untrusted display text and can contain private configuration data.
-    #[doc = experimental_type_docs!()]
     pub struct McpDiscoveryDiagnostic {
         /// Problem detail for display. Clients must sanitize terminal control characters before printing it.
         "message" => pub message: String,
@@ -1351,7 +1280,6 @@ wire_struct! {
     }
 
     /// MCP servers discovered from user, workspace, plugin, and built-in sources.
-    #[doc = experimental_type_docs!()]
     pub struct McpDiscoverResult {
         /// Discovery warnings, present only when includeConfiguration is true. Empty when discovery has no warnings.
         "diagnostics" if is_none => pub diagnostics: Option<Vec<McpDiscoveryDiagnostic>>,
@@ -1360,7 +1288,6 @@ wire_struct! {
     }
 
     /// Discovered configuration for a registered in-process MCP bridge.
-    #[doc = experimental_type_docs!()]
     pub struct McpDiscoveryMemoryConfig {
         /// Configuration warnings recorded while loading the server.
         "configWarnings" if is_none => pub config_warnings: Option<Vec<String>>,
@@ -1409,7 +1336,6 @@ wire_struct! {
     }
 
     /// Name of the MCP server to enable for the session.
-    #[doc = experimental_type_docs!()]
     pub struct McpEnableRequest {
         /// Exact receipt identity for explicit owned activation in this session.
         "expectedInstallationId" if is_none => pub expected_installation_id: Option<String>,
@@ -1424,9 +1350,8 @@ wire_struct! {
 #[serde(rename_all = "camelCase")]
 pub struct McpExecuteSamplingRequest {}
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Identifiers and raw MCP CreateMessageRequest params used to run a sampling inference.
-    #[doc = experimental_type_docs!()]
     pub struct McpExecuteSamplingParams {
         /// The original MCP JSON-RPC request ID (string or number). Used by the runtime to correlate the inference with the originating MCP request for telemetry; this is distinct from `requestId` (which is the schema-level cancellation handle).
         "mcpRequestId" => pub mcp_request_id: serde_json::Value,
@@ -1439,14 +1364,12 @@ wire_struct! {
     }
 
     /// Object envelope for one trusted live-client transport operation.
-    #[doc = experimental_type_docs!()]
     pub struct McpExternalClientExchangeRequest {
         /// The operation and its serializable arguments.
         "request" => pub request: serde_json::Value,
     }
 
     /// Operation-specific reply or a complete live-client callback frame.
-    #[doc = experimental_type_docs!()]
     pub struct McpExternalClientResult {
         /// Operation-specific reply or callback frame. A null next value closes the channel.
         /// Memory opens return bridgeId, completion returns registered, and next returns
@@ -1455,7 +1378,6 @@ wire_struct! {
     }
 
     /// A caller-owned client's serializable MCP advertisement.
-    #[doc = experimental_type_docs!()]
     pub struct McpExternalClientSnapshot {
         /// Original server configuration for policy and tool selection.
         "config" if is_none => pub config: Option<serde_json::Value>,
@@ -1472,14 +1394,12 @@ wire_struct! {
     }
 
     /// Selects whether the MCP configuration state read waits for an in-flight reload.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpGetConfigStateRequest {
         /// Wait until no reload holds the session's MCP reload lock, then read the admitted configuration and its reload revision. When omitted or false, read the current state without waiting.
         "awaitReload" if is_none => pub await_reload: Option<bool>,
     }
 
     /// One invocation's GitHub MCP tool overrides.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpGitHubInvocationToolOptions {
         /// Additional tools.
         "additionalTools" if is_none => pub additional_tools: Option<Vec<String>>,
@@ -1494,7 +1414,6 @@ wire_struct! {
     }
 
     /// Feature populations for a sessionless capability inspection.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpInvocationAudience {
         /// First launch time in Unix milliseconds.
         "firstLaunchAtMillis" if is_none => pub first_launch_at_millis: Option<f64>,
@@ -1513,7 +1432,6 @@ wire_struct! {
     }
 
     /// The session tool filters that decide whether the session still has a shell to run `gh` with.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpShouldExcludeGitHubToolsRequest {
         /// The session's tool allowlist, when it set one. Omitted means the session constrains nothing this way.
         "availableTools" if is_none => pub available_tools: Option<Vec<String>>,
@@ -1524,7 +1442,6 @@ wire_struct! {
     }
 
     /// Resolve the authentication-derived built-in without a session or MCP connection.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpGitHubResolveInvocationRequest {
         /// Existing launch populations; account identity comes only from the connection.
         #[doc(hidden)]
@@ -1546,7 +1463,6 @@ wire_struct! {
     }
 
     /// A secret-free GitHub descriptor, an ordinary signed-out result, or a bounded degraded result.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpGitHubResolveInvocationResult {
         /// Built-in descriptor without authentication headers; absent when unavailable.
         "server" if is_none => pub server: Option<serde_json::Value>,
@@ -1557,7 +1473,6 @@ wire_struct! {
     }
 
     /// Repository and server state for GitHub MCP exposure.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpGitHubWorkspace {
         /// Server names already disabled by the host.
         "alreadyDisabled" => pub already_disabled: Vec<String>,
@@ -1568,7 +1483,9 @@ wire_struct! {
         /// A user configured the GitHub MCP server.
         "userConfiguredGithubMcp" => pub user_configured_github_mcp: bool,
     }
+}
 
+wire_struct! {
     pub struct McpHeadersHandlePendingHeadersRefreshRequestHeaders {
         /// Headers to overlay onto the MCP request. Dynamic headers override static config headers but do not replace SDK-managed request headers.
         "headers" => pub headers: HashMap<String, String>,
@@ -1602,14 +1519,15 @@ pub struct McpHeadersHandlePendingHeadersRefreshRequestRequest {
     pub result: McpHeadersHandlePendingHeadersRefreshRequest,
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Indicates whether the pending MCP headers refresh response was accepted.
-    #[doc = experimental_type_docs!()]
     pub struct McpHeadersHandlePendingHeadersRefreshRequestResult {
         /// Whether the response was accepted. False if the request was unknown, timed out, or already resolved.
         "success" => pub success: bool,
     }
+}
 
+wire_struct! {
     /// One callback routed only to the engine's original observer.
     pub struct McpIdeClientCallback {
         /// Unique live-client identity, independent of server name and graph token.
@@ -1636,9 +1554,8 @@ pub(crate) struct McpIdeClientRequest {
     pub operation: McpIdeClientOperation,
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Result of an original-host IDE operation.
-    #[doc = experimental_type_docs!()]
     pub struct McpIdeClientResult {
         /// Whether this operation changed or addressed the current registration.
         "applied" => pub applied: bool,
@@ -1647,7 +1564,6 @@ wire_struct! {
     }
 
     /// IDE metadata for an existing local MCP endpoint on the runtime host.
-    #[doc = experimental_type_docs!()]
     pub struct McpIdeConfig {
         /// Client process identifier sent to the IDE.
         "clientPid" => pub client_pid: i64,
@@ -1664,31 +1580,37 @@ wire_struct! {
         /// Absolute workspace path on the runtime host.
         "workspaceFolder" => pub workspace_folder: String,
     }
+}
 
+wire_struct! {
     /// Already-confirmed durable work must be reconciled before new mutations or inventory.
     pub struct McpInstallationManagementOutcomeRecoveryRequired {
         /// Installation management outcome discriminator.
         "kind" => pub kind: McpInstallationManagementOutcomeRecoveryRequiredKind,
     }
+}
 
+experimental_wire! { wire_struct;
     /// Inert, runtime-owned admission. The operation ID is known before confirmation or effects.
-    #[doc = experimental_type_docs!()]
     pub struct McpPreparedInstall {
         /// Original plan expiry in Unix epoch milliseconds; preparation does not extend it.
         "expiresAtEpochMs" => pub expires_at_epoch_ms: i64,
         /// Original connection-owned operation, known before the first confirmation callback.
         "operationId" => pub operation_id: String,
     }
+}
 
+wire_struct! {
     pub struct McpInstallationManagementOutcomeInstallPrepared {
         /// Installation management outcome discriminator.
         "kind" => pub kind: McpInstallationManagementOutcomeInstallPreparedKind,
         /// Known original operation identity, returned before callback or effects.
         "operation" => pub operation: McpPreparedInstall,
     }
+}
 
+experimental_wire! { wire_struct;
     /// Durable configuration ownership is distinct from session-specific usability.
-    #[doc = experimental_type_docs!()]
     pub struct McpInstallationSummary {
         /// Catalogue identity retained from the installed plan when available.
         "catalogue" if is_none => pub catalogue: Option<InstallationCatalogueIdentity>,
@@ -1705,7 +1627,9 @@ wire_struct! {
         /// Ownership or setup state, never inferred proof of tool usability.
         "state" => pub state: McpInstallationState,
     }
+}
 
+wire_struct! {
     pub struct McpInstallationManagementOutcomeListed {
         /// Owned receipts visible to the selected account and host.
         "installations" => pub installations: Vec<McpInstallationSummary>,
@@ -1719,9 +1643,10 @@ wire_struct! {
         /// Installation management outcome discriminator.
         "kind" => pub kind: McpInstallationManagementOutcomeRecoveredKind,
     }
+}
 
+experimental_wire! { wire_struct;
     /// Exact inert removal plan. No configuration or credentials have changed.
-    #[doc = experimental_type_docs!()]
     pub struct McpUninstallPlan {
         /// Original wall-clock expiry in milliseconds. Applying never renews it.
         "expiresAtEpochMs" => pub expires_at_epoch_ms: i64,
@@ -1738,7 +1663,9 @@ wire_struct! {
         /// Whether removal restores a protected earlier configuration.
         "restoresPreviousConfiguration" => pub restores_previous_configuration: bool,
     }
+}
 
+wire_struct! {
     pub struct McpInstallationManagementOutcomeUninstallPlanned {
         /// Installation management outcome discriminator.
         "kind" => pub kind: McpInstallationManagementOutcomeUninstallPlannedKind,
@@ -1901,9 +1828,8 @@ pub struct McpInstallationManagementResultOutcome {
     pub outcome: McpInstallationManagementOutcome,
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Existing-operation control. A new session selector is deliberately not accepted.
-    #[doc = experimental_type_docs!()]
     pub struct McpInstallationOperationRequest {
         /// Original installation wire capability; new-work authentication is not reacquired.
         "contract" => pub contract: CatalogClientContract,
@@ -1923,9 +1849,8 @@ pub struct McpInstallationResultOutcome {
     pub outcome: McpInstallationOutcome,
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// A request-local value for one exact reviewed placeholder. Never logged or persisted in a plan.
-    #[doc = experimental_type_docs!()]
     pub struct McpInstallationSecret {
         /// Exact placeholder from the selected choice, not a caller-chosen backend identifier.
         "placeholder" => pub placeholder: String,
@@ -1934,7 +1859,6 @@ wire_struct! {
     }
 
     /// New-work inventory or recovery request under an explicitly selected existing session.
-    #[doc = experimental_type_docs!()]
     pub struct McpInstallationsRequest {
         /// Required authenticated bound installation contract.
         "contract" => pub contract: CatalogClientContract,
@@ -1943,42 +1867,36 @@ wire_struct! {
     }
 
     /// Server name to check running status for.
-    #[doc = experimental_type_docs!()]
     pub struct McpIsServerRunningRequest {
         /// Name of the MCP server to check
         "serverName" => pub server_name: String,
     }
 
     /// Whether the named MCP server is running.
-    #[doc = experimental_type_docs!()]
     pub struct McpIsServerRunningResult {
         /// True if the server has an active client and transport.
         "running" => pub running: bool,
     }
 
     /// Names of the MCP servers the runtime supplies itself.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpListBuiltinServerNamesResult {
         /// Every built-in server name. A host disabling the built-ins wholesale suppresses exactly this set.
         "names" => pub names: Vec<String>,
     }
 
     /// Server name whose tool list should be returned.
-    #[doc = experimental_type_docs!()]
     pub struct McpListToolsRequest {
         /// Name of the connected MCP server whose tools to list.
         "serverName" => pub server_name: String,
     }
 
     /// Tools exposed by the connected MCP server. Throws when the server is not connected.
-    #[doc = experimental_type_docs!()]
     pub struct McpListToolsResult {
         /// Tools exposed by the server.
         "tools" => pub tools: Vec<McpTools>,
     }
 
     /// Full host-driven authentication for an arbitrary, possibly unsaved, MCP URL.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpOauthAuthenticateRequest {
         /// Authorization timeout in milliseconds. Defaults to five minutes.
         "authorizationTimeoutMs" if is_none => pub authorization_timeout_ms: Option<i64>,
@@ -2035,7 +1953,6 @@ wire_struct! {
     }
 
     /// Token projection for the existing host-delegated provider.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpOauthAuthenticateResult {
         /// Access token from the runtime-owned store.
         "accessToken" => pub access_token: String,
@@ -2046,14 +1963,15 @@ wire_struct! {
     }
 
     /// Identifies the MCP server whose persisted OAuth credentials were updated.
-    #[doc = experimental_type_docs!()]
     pub struct McpOauthAuthenticationStateChangedRequest {
         /// Whether the target session must mint a session-scoped access token instead of reusing a shared access token persisted by another session.
         "refreshSessionToken" if is_none => pub refresh_session_token: Option<bool>,
         /// Name of the MCP server whose OAuth credentials were updated. Omit only when the host cannot identify the server.
         "serverName" if is_none => pub server_name: Option<String>,
     }
+}
 
+wire_struct! {
     /// Authorization URL presented by the original SDK requester.
     pub(crate) struct McpOauthAuthorizationUrlCallback {
         /// Authorization URL that the requester must present.
@@ -2063,9 +1981,10 @@ wire_struct! {
         /// Session that owns the authentication attempt.
         "sessionId" => pub session_id: SessionId,
     }
+}
 
+experimental_wire! { wire_struct;
     /// Targets only the original prepared/applying owned login on this exact session requester.
-    #[doc = experimental_type_docs!()]
     pub struct McpOauthCancelLoginRequest {
         /// The same authoritative installation identity supplied during preparation.
         "expectedInstallationId" => pub expected_installation_id: String,
@@ -2074,14 +1993,12 @@ wire_struct! {
     }
 
     /// Honest terminal cancellation result; persistence or recovery failures remain RPC errors.
-    #[doc = experimental_type_docs!()]
     pub struct McpOauthCancelLoginResult {
         /// True after cancellation settles, false when the original login already connected successfully.
         "cancelled" => pub cancelled: bool,
     }
 
     /// A remote MCP server whose authorization server should be asked about Dynamic Client Registration.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpOauthCheckDcrSupportRequest {
         /// Raw protected-resource metadata text from the server's `WWW-Authenticate` challenge. Omit to discover the authorization server from the server URL instead.
         "resourceMetadataText" if is_none => pub resource_metadata_text: Option<String>,
@@ -2094,7 +2011,6 @@ wire_struct! {
     }
 
     /// Whether the server's authorization server registers clients dynamically.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpOauthCheckDcrSupportResult {
         /// Authorization server the metadata pointed at. Absent when none could be discovered.
         "authorizationServerUrl" if is_none => pub authorization_server_url: Option<String>,
@@ -2103,22 +2019,24 @@ wire_struct! {
     }
 
     /// Host-delivered callback for a runtime-managed MCP OAuth login.
-    #[doc = experimental_type_docs!()]
     pub struct McpOauthCompleteRequest {
         /// Opaque identifier returned by session.mcp.oauth.login for the pending external callback.
         "authorizationId" => pub authorization_id: String,
         /// Full externally visible HTTPS callback URL received by the host, including the authorization response query parameters. Applications behind a reverse proxy must reconstruct the public URL rather than passing an internal proxy URL.
         "callbackUrl" => pub callback_url: String,
     }
+}
 
+wire_struct! {
     /// Dispose an explicit host store without altering the session authorizer's owner.
     pub(crate) struct McpOauthDisposeStoreRequest {
         /// Host-selected identity of the explicit store.
         "storeId" => pub store_id: String,
     }
+}
 
+experimental_wire! { wire_struct;
     /// An OAuth challenge from a remote MCP server whose protected-resource metadata should be read.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpOauthFetchProtectedResourceMetadataRequest {
         /// Request headers the configured server sends, as a serialized JSON object. Omit to send none.
         "headersJson" if is_none => pub headers_json: Option<String>,
@@ -2135,12 +2053,13 @@ wire_struct! {
     }
 
     /// Raw protected-resource metadata from the explicit metadata URL or conventional discovery.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpOauthFetchProtectedResourceMetadataResult {
         /// Metadata document exactly as the server returned it, unparsed. Absent when no document could be read from the explicit metadata URL or, when omitted, the conventional metadata endpoints.
         "metadataText" if is_none => pub metadata_text: Option<String>,
     }
+}
 
+wire_struct! {
     /// Correlation identity reserved before an effectful authentication request.
     pub(crate) struct McpOauthFlowIdentityRequest {
         /// Host-chosen identity, unique within this session requester.
@@ -2196,30 +2115,26 @@ pub struct McpOauthHandlePendingRequest {
     pub result: McpOauthPendingRequestResponse,
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Indicates whether the pending MCP OAuth response was accepted.
-    #[doc = experimental_type_docs!()]
     pub struct McpOauthHandlePendingResult {
         /// Whether the response was accepted. False if the request was unknown, timed out, or already resolved.
         "success" => pub success: bool,
     }
 
     /// An authorization server URL to classify.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpOauthIsMicrosoftAuthorizationServerRequest {
         /// Authorization server URL, typically the one `mcp.oauth.checkDcrSupport` discovered.
         "authorizationServerUrl" => pub authorization_server_url: String,
     }
 
     /// Whether the URL is a Microsoft Entra ID authorization server.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpOauthIsMicrosoftAuthorizationServerResult {
         /// Whether the host is one Microsoft Entra ID serves authorization from.
         "isMicrosoftAuthorizationServer" => pub is_microsoft_authorization_server: bool,
     }
 
     /// Remote MCP server name and optional overrides controlling reauthentication, OAuth client display name, callback handling, and static OAuth client selection.
-    #[doc = experimental_type_docs!()]
     pub struct McpOauthLoginRequest {
         /// Optional override for the body text shown on the OAuth loopback callback success page. When omitted, the runtime applies a neutral fallback; callers driving interactive auth should pass surface-specific copy telling the user where to return.
         "callbackSuccessMessage" if is_none => pub callback_success_message: Option<String>,
@@ -2247,7 +2162,6 @@ wire_struct! {
     }
 
     /// OAuth authorization URL the caller should open, or empty when cached tokens already authenticated the server.
-    #[doc = experimental_type_docs!()]
     pub struct McpOauthLoginResult {
         /// Opaque authorization identifier returned only for a host-managed redirect URI. The runtime also sends it as the OAuth state value, so the callback endpoint can read state and pass it with the full callback URL to session.mcp.oauth.complete.
         "authorizationId" if is_none => pub authorization_id: Option<String>,
@@ -2260,7 +2174,6 @@ wire_struct! {
     }
 
     /// Effect-free preparation bound to the existing local session, requester and installation, with frozen options.
-    #[doc = experimental_type_docs!()]
     pub struct McpOauthPrepareLoginRequest {
         /// Text shown on the loopback callback page after successful authorisation.
         "callbackSuccessMessage" if is_none => pub callback_success_message: Option<String>,
@@ -2275,7 +2188,6 @@ wire_struct! {
     }
 
     /// An inert runtime-issued login handle. Preparation alone performs no activation or OAuth work.
-    #[doc = experimental_type_docs!()]
     pub struct McpOauthPrepareLoginResult {
         /// Original expiry, not extended by consumption, retries or cancellation.
         "expiresAt" => pub expires_at: String,
@@ -2284,14 +2196,15 @@ wire_struct! {
     }
 
     /// Remote MCP server name for a passive OAuth status probe.
-    #[doc = experimental_type_docs!()]
     pub struct McpOauthProbeRequest {
         /// Exact owned receipt identity; probing never activates a dormant installation.
         "expectedInstallationId" if is_none => pub expected_installation_id: Option<String>,
         /// Name of the configured remote MCP server to probe.
         "serverName" => pub server_name: String,
     }
+}
 
+wire_struct! {
     pub struct McpOauthProbeResultNoAuthRequired {
         /// HTTP response returned by the server.
         "httpResponse" => pub http_response: McpOauthHttpResponse,
@@ -2325,21 +2238,23 @@ wire_struct! {
         /// Probe outcome variant discriminator.
         "status" => pub status: McpOauthProbeResultFailedStatus,
     }
+}
 
+experimental_wire! { wire_struct;
     /// Pending MCP OAuth request id to respond to.
-    #[doc = experimental_type_docs!()]
     pub struct McpOauthRespondRequest {
         /// OAuth request identifier from the mcp.oauth_required event
         "requestId" => pub request_id: RequestId,
     }
 
     /// Indicates whether the pending MCP OAuth response was accepted.
-    #[doc = experimental_type_docs!()]
     pub struct McpOauthRespondResult {
         /// Whether the response was accepted. False if the request was unknown, timed out, or already resolved.
         "success" => pub success: bool,
     }
+}
 
+wire_struct! {
     /// Persist a confidential client's static secret without exposing token-store CRUD.
     pub(crate) struct McpOauthSaveStaticClientSecretRequest {
         /// Secret to persist in the selected credential owner.
@@ -2352,9 +2267,10 @@ wire_struct! {
         /// Runtime OAuth credential key.
         "storeKey" => pub store_key: String,
     }
+}
 
+experimental_wire! { wire_struct;
     /// An OAuth client a server configuration pins, without its secret.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpOauthStaticClientConfig {
         /// Configured OAuth client identifier.
         "clientId" => pub client_id: String,
@@ -2367,20 +2283,20 @@ wire_struct! {
     }
 
     /// A remote MCP server configuration whose pinned OAuth client should be read.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpOauthStaticClientConfigRequest {
         /// The server configuration to read. A configuration that pins no client answers nothing.
         "config" => pub config: serde_json::Value,
     }
 
     /// The OAuth client the configuration pins, when it pins one.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpOauthStaticClientConfigResult {
         /// The pinned client. Absent when the configuration pins no non-empty client id, so the flow should register one dynamically.
         #[doc(hidden)]
         "clientConfig" if is_none => pub(crate) client_config: Option<McpOauthStaticClientConfig>,
     }
+}
 
+wire_struct! {
     /// A narrow token-validity query against the chosen credential owner.
     pub(crate) struct McpOauthStoredGrantRequest {
         /// Preserve hostless credential and account selection.
@@ -2409,9 +2325,10 @@ wire_struct! {
         #[doc(hidden)]
         "store" if is_none => pub(crate) store: Option<McpOauthFlowStore>,
     }
+}
 
+experimental_wire! { wire_struct;
     /// Tokenless initialize handshake for a possibly unsaved remote MCP server.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpOauthTestConnectionRequest {
         /// Headers sent during the handshake.
         "headers" if is_none => pub headers: Option<HashMap<String, String>>,
@@ -2423,7 +2340,9 @@ wire_struct! {
         /// Remote endpoint to initialize without an OAuth token.
         "url" => pub url: String,
     }
+}
 
+wire_struct! {
     /// The server accepted an unauthenticated initialize request.
     pub struct McpOauthTestConnectionResultConnected {
         "status" => pub status: McpOauthTestConnectionResultConnectedStatus,
@@ -2448,9 +2367,10 @@ wire_struct! {
         "error" => pub error: String,
         "status" => pub status: McpOauthTestConnectionResultFailedStatus,
     }
+}
 
+experimental_wire! { wire_struct;
     /// A computed MCP install plan. Nothing has been applied: the plan describes what installing would change, and the plan handle is what a later apply operation would consume.
-    #[doc = experimental_type_docs!()]
     pub struct McpPlanInstallPlanned {
         /// Discriminator: a plan was computed and nothing was changed
         "kind" => pub kind: McpPlanInstallPlannedKind,
@@ -2536,9 +2456,8 @@ pub struct McpPlanInstallRequest {
     pub source: McpPlanInstallSource,
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Read-only preparation of one owned removal under fresh selected-session authority.
-    #[doc = experimental_type_docs!()]
     pub struct McpPlanUninstallRequest {
         /// Required authenticated bound installation capabilities.
         "contract" => pub contract: CatalogClientContract,
@@ -2574,9 +2493,8 @@ pub struct McpPrepareInstallRequest {
     pub source: McpServerCardReference,
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// MCP server, prompt name, and optional string-valued arguments.
-    #[doc = experimental_type_docs!()]
     pub struct McpPromptsGetRequest {
         /// String-valued arguments to pass to the prompt
         "arguments" if is_none => pub arguments: Option<HashMap<String, String>>,
@@ -2587,7 +2505,6 @@ wire_struct! {
     }
 
     /// Prompt messages returned by the MCP server without sending them to the model.
-    #[doc = experimental_type_docs!()]
     pub struct McpPromptsGetResult {
         /// MCP result metadata
         "_meta" if is_none => pub meta: Option<HashMap<String, serde_json::Value>>,
@@ -2600,7 +2517,6 @@ wire_struct! {
     }
 
     /// MCP server whose prompts to enumerate.
-    #[doc = experimental_type_docs!()]
     pub struct McpPromptsListRequest {
         /// Opaque MCP pagination cursor from a prior `nextCursor` value
         "cursor" if is_none => pub cursor: Option<String>,
@@ -2609,7 +2525,6 @@ wire_struct! {
     }
 
     /// One page of prompts advertised by the named MCP server.
-    #[doc = experimental_type_docs!()]
     pub struct McpPromptsListResult {
         /// MCP result metadata
         "_meta" if is_none => pub meta: Option<HashMap<String, serde_json::Value>>,
@@ -2622,7 +2537,6 @@ wire_struct! {
     }
 
     /// Registration parameters for an external MCP client.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegisterExternalClientRequest {
         /// In-process MCP Client instance. Marked internal: cannot be serialized across the JSON-RPC boundary.
         #[doc(hidden)]
@@ -2638,21 +2552,18 @@ wire_struct! {
     }
 
     /// Registry search to abandon.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegistryCancelRequest {
         /// Request ID from `mcp.registry.allocateRequestId` that the search uses.
         "requestId" => pub request_id: i64,
     }
 
     /// Whether the cancel reached a live search.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegistryCancelResult {
         /// True when the cancel stopped a running search. False for unknown or reclaimed IDs, completed or canceled searches, and unused reservations. The cancel releases an unused reservation.
         "canceled" => pub canceled: bool,
     }
 
     /// A resolved MCP registry policy. Send it back unchanged to `mcp.registry.filterConfig`.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegistryPolicy {
         /// How the policy filters servers.
         #[doc(hidden)]
@@ -2664,7 +2575,6 @@ wire_struct! {
     }
 
     /// An MCP server configuration to filter through a resolved registry policy.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegistryFilterConfigRequest {
         /// The configuration to filter, with `mcpServers` keyed by server name. An in-process server carries `serverInstance` as a boolean marker.
         "config" => pub config: serde_json::Value,
@@ -2674,7 +2584,6 @@ wire_struct! {
     }
 
     /// A log message the host writes to its own log.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegistryPolicyLog {
         /// Message severity.
         #[doc(hidden)]
@@ -2684,7 +2593,6 @@ wire_struct! {
     }
 
     /// The configuration with blocked servers removed, and the policy decision for each non-default server.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegistryFilterConfigResult {
         /// Non-default servers that the policy allowed.
         "allowedServers" => pub allowed_servers: Vec<McpAllowedServer>,
@@ -2698,14 +2606,12 @@ wire_struct! {
     }
 
     /// Request id naming a cancellable registry search.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegistryRequestIdResult {
         /// Request ID for `mcp.registry.search` and `mcp.registry.cancel`. It serves one search. Allocation can reclaim unused IDs at the 1,024-ID reservation limit.
         "requestId" => pub request_id: i64,
     }
 
     /// The account and workspace whose MCP registry policy a host applies to servers it starts itself.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegistryResolvePolicyRequest {
         /// The account whose policy applies, carried opaquely as the host's `AuthInfo`. The runtime resolves its credential and never returns it. Omitted resolves the policy without a credential.
         "authInfo" if is_none => pub auth_info: Option<serde_json::Value>,
@@ -2720,7 +2626,6 @@ wire_struct! {
     }
 
     /// The resolved MCP registry policy, its telemetry metadata, and its log messages.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegistryResolvePolicyResult {
         /// Milliseconds the policy resolution took.
         "durationMs" => pub duration_ms: i64,
@@ -2745,7 +2650,6 @@ wire_struct! {
     }
 
     /// Registry search terms, the credential to search under, and the request id that makes the search cancellable.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegistrySearchRequest {
         /// The credential the search runs under, carried opaquely. Hosts usually send credential-free `AuthIdentity`; a `token` identity can be resolved only when it embeds a token, while `env` and `gh-cli` identities can use a token embedded in the request first.
         "authInfo" => pub auth_info: serde_json::Value,
@@ -2760,21 +2664,18 @@ wire_struct! {
     }
 
     /// Servers selected from the registry response.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegistrySearchResult {
         /// The server objects, carried opaquely. The runtime follows pages, keeps the newest entry per server name, cuts the list to `limit`, and sorts an empty-query result by GitHub stars. Each server object remains unchanged because the registry owns that shape.
         "servers" => pub servers: serde_json::Value,
     }
 
     /// An MCP server whose saved disable replaces its session-only override.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpReleaseSessionDisableRequest {
         /// Name of the MCP server whose disable the host saved.
         "serverName" => pub server_name: String,
     }
 
     /// In-process MCP reload configuration.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpReloadConfig {
         "activeGitHubToken" if is_none => pub active_git_hub_token: Option<String>,
         /// Server names the CLI enabled for this session via `--enable-mcp-server`.
@@ -2800,7 +2701,6 @@ wire_struct! {
     }
 
     /// Opaque MCP reload configuration.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpReloadWithConfigRequest {
         /// Opaque runtime MCP reload configuration. Marked internal: an in-process runtime shape (reloadMcpServers throws over the wire).
         #[doc(hidden)]
@@ -2808,14 +2708,12 @@ wire_struct! {
     }
 
     /// Indicates whether the auto-managed `github` MCP server was removed (false when nothing to remove).
-    #[doc = experimental_type_docs!()]
     pub struct McpRemoveGitHubResult {
         /// True when the auto-managed `github` MCP server was removed; false when no removal happened (e.g. user has explicitly configured a `github` server, or the server was not registered).
         "removed" => pub removed: bool,
     }
 
     /// Resolve GitHub MCP exposure and optionally build a secretless server descriptor.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpResolveGitHubConfigRequest {
         /// Existing host auth context for an explicit session credential.
         "authContextId" if is_none => pub auth_context_id: Option<String>,
@@ -2840,7 +2738,6 @@ wire_struct! {
     }
 
     /// Effective GitHub MCP configuration and override attribution.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpResolveGitHubConfigResult {
         /// Secretless descriptor. Omitted when not requested or not authenticated.
         "configJson" if is_none => pub config_json: Option<String>,
@@ -2858,7 +2755,6 @@ wire_struct! {
     }
 
     /// MCP server whose resources to enumerate.
-    #[doc = experimental_type_docs!()]
     pub struct McpResourcesListRequest {
         /// Opaque MCP pagination cursor from a prior `nextCursor` value
         "cursor" if is_none => pub cursor: Option<String>,
@@ -2867,7 +2763,6 @@ wire_struct! {
     }
 
     /// One page of resources advertised by the named MCP server.
-    #[doc = experimental_type_docs!()]
     pub struct McpResourcesListResult {
         /// Opaque cursor for the next page, if the server has more resources
         "nextCursor" if is_none => pub next_cursor: Option<String>,
@@ -2876,7 +2771,6 @@ wire_struct! {
     }
 
     /// MCP server whose resource templates to enumerate.
-    #[doc = experimental_type_docs!()]
     pub struct McpResourcesListTemplatesRequest {
         /// Opaque MCP pagination cursor from a prior `nextCursor` value
         "cursor" if is_none => pub cursor: Option<String>,
@@ -2885,7 +2779,6 @@ wire_struct! {
     }
 
     /// One page of resource templates advertised by the named MCP server.
-    #[doc = experimental_type_docs!()]
     pub struct McpResourcesListTemplatesResult {
         /// Opaque cursor for the next page, if the server has more resource templates
         "nextCursor" if is_none => pub next_cursor: Option<String>,
@@ -2894,7 +2787,6 @@ wire_struct! {
     }
 
     /// MCP server and resource URI to fetch.
-    #[doc = experimental_type_docs!()]
     pub struct McpResourcesReadRequest {
         /// Name of the MCP server hosting the resource
         "serverName" => pub server_name: String,
@@ -2903,14 +2795,12 @@ wire_struct! {
     }
 
     /// Resource contents returned by the MCP server.
-    #[doc = experimental_type_docs!()]
     pub struct McpResourcesReadResult {
         /// Resource contents returned by the server
         "contents" => pub contents: Vec<McpResourceContent>,
     }
 
     /// Server name and optional replacement configuration for an individual MCP server restart. Omit `config` for a config-free restart-by-name of an already-configured server.
-    #[doc = experimental_type_docs!()]
     pub struct McpRestartServerRequest {
         /// Replacement MCP server configuration (stdio process or remote HTTP/SSE). Omit to restart the server with its already-registered configuration (config-free restart-by-name).
         "config" if is_none => pub config: Option<serde_json::Value>,
@@ -2921,7 +2811,6 @@ wire_struct! {
     }
 
     /// Per-field MCP telemetry-obfuscation policy.
-    #[doc = experimental_type_docs!()]
     pub struct McpSafeForTelemetryFields {
         /// Whether MCP tool input names may be included in telemetry without obfuscation.
         "inputsNames" => pub inputs_names: bool,
@@ -2930,7 +2819,6 @@ wire_struct! {
     }
 
     /// Outcome of an MCP sampling execution: success result, failure error, or cancellation.
-    #[doc = experimental_type_docs!()]
     pub struct McpSamplingExecutionResult {
         /// Outcome of the sampling inference. 'success' produced a response; 'failure' encountered an error (including agent-side rejection by content filter or criteria); 'cancelled' the caller cancelled this execution via cancelSamplingExecution.
         "action" => pub action: McpSamplingExecutionAction,
@@ -2941,7 +2829,6 @@ wire_struct! {
     }
 
     /// An MCP configuration credential to remove from the host's secret store.
-    #[doc = experimental_type_docs!()]
     pub struct McpSecretDeleteRequest {
         /// Expected mcp-secrets directory. Omit to use the runtime configuration root.
         "configDir" if is_none => pub config_dir: Option<String>,
@@ -2950,7 +2837,6 @@ wire_struct! {
     }
 
     /// A legacy MCP server whose configuration credentials must be removed.
-    #[doc = experimental_type_docs!()]
     pub struct McpSecretDeleteServerRequest {
         /// Expected mcp-secrets directory. Omit to use the runtime configuration root.
         "configDir" if is_none => pub config_dir: Option<String>,
@@ -2983,23 +2869,20 @@ impl std::fmt::Debug for McpSecretSaveRequest {
     }
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Whether the OS keychain accepted the saved MCP credential.
-    #[doc = experimental_type_docs!()]
     pub struct McpSecretSaveResult {
         /// True for keychain storage; false for the existing file backend.
         "usedKeychain" => pub used_keychain: bool,
     }
 
     /// Authentication settings with optional redirect port and path configuration.
-    #[doc = experimental_type_docs!()]
     pub struct McpServerAuthConfigRedirectPort {
         /// Fixed port for the OAuth redirect callback server.
         "redirectPort" if is_none => pub redirect_port: Option<i32>,
     }
 
     /// Remote MCP server configuration accessed over HTTP or SSE.
-    #[doc = experimental_type_docs!()]
     pub struct McpServerConfigHttp {
         /// Set to `true` to use defaults, or provide an object with additional auth or OIDC settings.
         "auth" if is_none => pub auth: Option<serde_json::Value>,
@@ -3062,7 +2945,6 @@ wire_struct! {
     }
 
     /// A session-only local IDE endpoint. Starting it never writes persistent configuration.
-    #[doc = experimental_type_docs!()]
     pub struct McpServerConfigLocal {
         /// Endpoint headers from IDE discovery.
         "headers" if is_none => pub headers: Option<HashMap<String, String>>,
@@ -3075,7 +2957,6 @@ wire_struct! {
     }
 
     /// In-process MCP server configuration used by embedded SDK clients.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpServerConfigMemory {
         /// Configuration warnings recorded while loading the server.
         "configWarnings" if is_none => pub config_warnings: Option<Vec<String>>,
@@ -3125,7 +3006,6 @@ wire_struct! {
     }
 
     /// Stdio MCP server configuration launched as a child process.
-    #[doc = experimental_type_docs!()]
     pub struct McpServerConfigStdio {
         /// Command-line arguments passed to the Stdio MCP server process.
         "args" if is_none => pub args: Option<Vec<String>>,
@@ -3184,7 +3064,6 @@ wire_struct! {
     }
 
     /// MCP servers configured for the session, with their connection status and host-level state.
-    #[doc = experimental_type_docs!()]
     pub struct McpServerList {
         /// Host-level state, omitted when no MCP host is initialized.
         "host" if is_none => pub host: Option<McpHostState>,
@@ -3193,7 +3072,6 @@ wire_struct! {
     }
 
     /// MCP server configurations keyed by server name.
-    #[doc = experimental_type_docs!()]
     pub struct McpServersConfig {
         /// Server names explicitly disabled by configuration.
         "disabledServers" if is_none => pub disabled_servers: Option<Vec<String>>,
@@ -3204,28 +3082,24 @@ wire_struct! {
     }
 
     /// Mode controlling how MCP server env values are resolved (`direct` or `indirect`).
-    #[doc = experimental_type_docs!()]
     pub struct McpSetEnvValueModeParams {
         /// How environment-variable values supplied to MCP servers are resolved. "direct" passes literal string values; "indirect" treats values as references (e.g. names of environment variables on the host) that the runtime resolves before launch. Defaults to the runtime's startup mode; clients that intentionally launch MCP servers with literal values (e.g. CLI prompt mode and ACP) set this to "direct".
         "mode" => pub mode: McpSetEnvValueModeDetails,
     }
 
     /// Env-value mode recorded on the session after the update.
-    #[doc = experimental_type_docs!()]
     pub struct McpSetEnvValueModeResult {
         /// Mode recorded on the session after the update
         "mode" => pub mode: McpSetEnvValueModeDetails,
     }
 
     /// Whether the gh-replaceable GitHub MCP tools may be clipped for the session described by the request.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpShouldExcludeGitHubToolsResult {
         /// True only when both halves hold: the session's filters still reach the platform shell tool, and the host actually has the `gh` those tools would be replaced by. Feed it straight back as the `excludeGhReplaceableTools` build option.
         "excludeGhReplaceableTools" => pub exclude_gh_replaceable_tools: bool,
     }
 
     /// Server name and optional configuration for an individual MCP server start. Omit `config` for a config-free start-by-name of an already-configured server.
-    #[doc = experimental_type_docs!()]
     pub struct McpStartServerRequest {
         /// MCP server configuration (stdio, remote HTTP/SSE, or session-only local IDE endpoint). Local IDE endpoints never write persistent configuration. Omit to start with the already-registered configuration.
         "config" if is_none => pub config: Option<serde_json::Value>,
@@ -3236,7 +3110,6 @@ wire_struct! {
     }
 
     /// MCP server startup filtering result.
-    #[doc = experimental_type_docs!()]
     pub struct McpStartServersResult {
         /// Non-default servers allowed by policy
         "allowedServers" if is_none => pub allowed_servers: Option<Vec<McpAllowedServer>>,
@@ -3247,7 +3120,6 @@ wire_struct! {
     }
 
     /// Plugin identity for a scoped MCP server stop.
-    #[doc = experimental_type_docs!()]
     pub struct McpStopPluginServersRequest {
         /// Name of the plugin whose owned MCP servers must stop.
         "pluginName" => pub plugin_name: String,
@@ -3260,9 +3132,8 @@ wire_struct! {
 #[serde(rename_all = "camelCase")]
 pub struct McpStopPluginServersResult {}
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Server name and optional transport selector for an individual MCP server stop. Omit transport to stop the server by name.
-    #[doc = experimental_type_docs!()]
     pub struct McpStopServerRequest {
         /// Exact owned receipt identity. Stop also forgets this session's durable activation.
         "expectedInstallationId" if is_none => pub expected_installation_id: Option<String>,
@@ -3273,21 +3144,18 @@ wire_struct! {
     }
 
     /// Per-server MCP tool definition token costs.
-    #[doc = experimental_type_docs!()]
     pub struct McpToolTokenBreakdownResult {
         /// One entry per MCP server with tools in the session's current tool set, in tool order. Empty both when the session has not computed its tool set yet and when the computed tool set contains no MCP tools; the two cases are not distinguished.
         "servers" => pub servers: Vec<McpServerToolTokenBreakdown>,
     }
 
     /// Server name identifying the external client to remove.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpUnregisterExternalClientRequest {
         /// Server name of the external client to unregister
         "serverName" => pub server_name: String,
     }
 
     /// Applies exactly one retained verified Agent Plugin installation plan.
-    #[doc = experimental_type_docs!()]
     pub struct PluginApplyInstallRequest {
         /// Required authenticated bound catalogue and agent-plugin-confirmed-installation capabilities.
         "contract" => pub contract: CatalogClientContract,
@@ -3298,14 +3166,12 @@ wire_struct! {
     }
 
     /// Locates bundled plugin manifests relative to one installed host directory.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginBuiltinDiscoverRequest {
         /// Host module directory used to locate the installed distribution.
         "baseDirectory" => pub base_directory: String,
     }
 
     /// Bundled plugin records and diagnostics from the original manifest scanner.
-    #[doc = experimental_type_docs!()]
     pub struct PluginBuiltinDiscoverResult {
         /// Scanned bundled records in host precedence order.
         "plugins" => pub plugins: Vec<serde_json::Value>,
@@ -3314,7 +3180,6 @@ wire_struct! {
     }
 
     /// Identifies a plugin and its configured marketplace without accepting configuration or policy overrides.
-    #[doc = experimental_type_docs!()]
     pub struct PluginCheckUpdateRequest {
         /// Configured marketplace name.
         "marketplace" => pub marketplace: String,
@@ -3323,7 +3188,6 @@ wire_struct! {
     }
 
     /// Directory metadata resolved by the runtime for an explicit plugin mount.
-    #[doc = experimental_type_docs!()]
     pub struct PluginDirectoryMetadata {
         /// Canonical directory eligible for the host's existing plugin read grant.
         "canonicalDirectory" if is_none => pub canonical_directory: Option<String>,
@@ -3334,7 +3198,6 @@ wire_struct! {
     }
 
     /// Inspects persisted and live plugins under an explicit effective configuration without changing the existing user-only plugins.list API.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginInspectInventoryRequest {
         /// Trusted caller-composed read configuration, not persisted by inspection.
         "configOverride" => pub config_override: serde_json::Value,
@@ -3349,7 +3212,9 @@ wire_struct! {
         /// Working directory for repository overlay and live marketplace resolution.
         "workingDirectory" => pub working_directory: String,
     }
+}
 
+wire_struct! {
     /// A verified Agent Plugin installation plan was prepared.
     pub struct PluginInstallationManagementOutcomeInstallPlanned {
         /// Agent Plugin installation management outcome discriminator.
@@ -3380,9 +3245,8 @@ pub struct PluginInstallationManagementResultOutcome {
     pub outcome: PluginInstallationManagementOutcome,
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// A plugin registered from a verified materialisation.
-    #[doc = experimental_type_docs!()]
     pub struct PluginInstallationSummary {
         /// Catalogue identity retained at install time.
         "catalogue" => pub catalogue: InstallationCatalogueIdentity,
@@ -3399,7 +3263,9 @@ wire_struct! {
         /// Install location without an absolute host path.
         "target" => pub target: PluginInstallationLocation,
     }
+}
 
+wire_struct! {
     /// The verified plugin was registered disabled.
     pub struct PluginInstallationOutcomeInstalled {
         /// Installed plugin summary.
@@ -3448,9 +3314,8 @@ pub struct PluginInstallationResultOutcome {
     pub outcome: PluginInstallationOutcome,
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Safe verified Agent Plugin review fields. No raw credential, candidate handle or plan handle.
-    #[doc = experimental_type_docs!()]
     pub struct PluginInstallationReview {
         /// Exact reviewed Agent Plugin installation action.
         "action" => pub action: PluginInstallationReviewAction,
@@ -3483,7 +3348,6 @@ wire_struct! {
     }
 
     /// Result of installing a plugin.
-    #[doc = experimental_type_docs!()]
     pub struct PluginInstallResult {
         /// Set when the install path is deprecated (e.g. direct repo / URL / local installs). Callers should surface this to end users.
         "deprecationWarning" if is_none => pub deprecation_warning: Option<String>,
@@ -3500,7 +3364,6 @@ wire_struct! {
     }
 
     /// One plugin in a host invocation's complete merged inventory.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginInvocationInventoryEntry {
         /// Whether an explicit host directory supplies this plugin.
         "external" => pub external: bool,
@@ -3509,7 +3372,6 @@ wire_struct! {
     }
 
     /// Persisted, live, built-in, and host-directory plugins with canonical shadowing and scan diagnostics.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginInvocationInventoryResult {
         /// Merged inventory in canonical precedence order.
         #[doc(hidden)]
@@ -3519,14 +3381,12 @@ wire_struct! {
     }
 
     /// Plugins installed for the session, with their enabled state and version metadata.
-    #[doc = experimental_type_docs!()]
     pub struct PluginList {
         /// Installed plugins
         "plugins" => pub plugins: Vec<Plugin>,
     }
 
     /// Plugins installed in user/global state.
-    #[doc = experimental_type_docs!()]
     pub struct PluginListResult {
         /// Installed plugins
         "plugins" => pub plugins: Vec<InstalledPluginInfo>,
@@ -3535,14 +3395,12 @@ wire_struct! {
     }
 
     /// Identifies a marketplace to probe without refreshing its checkout.
-    #[doc = experimental_type_docs!()]
     pub struct PluginMarketplaceCheckUpdateRequest {
         /// Configured marketplace name.
         "name" => pub name: String,
     }
 
     /// Searches all configured plugin marketplaces, not the Agent Finder catalog.
-    #[doc = experimental_type_docs!()]
     pub struct PluginMarketplaceSearchRequest {
         /// Refreshes the configured marketplace checkouts before the search. Defaults to false.
         "forceRefresh" if is_none => pub force_refresh: Option<bool>,
@@ -3551,7 +3409,6 @@ wire_struct! {
     }
 
     /// Matching plugins across configured marketplaces, with partial failures.
-    #[doc = experimental_type_docs!()]
     pub struct PluginMarketplaceSearchResult {
         /// Catalog or installation-inventory failures that did not prevent other results.
         "errors" => pub errors: Vec<PluginMarketplaceSearchError>,
@@ -3560,7 +3417,6 @@ wire_struct! {
     }
 
     /// Side-effect-free planning of one Agent Plugin search candidate through its Agent Finder materialisation.
-    #[doc = experimental_type_docs!()]
     pub struct PluginPlanInstallRequest {
         /// Fresh single-use Agent Plugin candidate handle returned by a bound catalogue search.
         "candidateHandle" => pub candidate_handle: String,
@@ -3571,7 +3427,6 @@ wire_struct! {
     }
 
     /// Resolves plugin policy through the requesting connection's original credential owner.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginPolicyResolveInvocationRequest {
         /// Optional active account identity; credentials still resolve through the original owner.
         "authInfo" if is_none => pub auth_info: Option<AuthIdentity>,
@@ -3596,7 +3451,6 @@ wire_struct! {
     }
 
     /// Resolved plugin policy and authoritative failure posture. Fresh successful resolutions retain the original policy layers for mutation guards; cache-only inspection never changes retained policy.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginPolicyResolveInvocationResult {
         /// Resolution diagnostics in source order.
         #[doc(hidden)]
@@ -3622,14 +3476,12 @@ wire_struct! {
     }
 
     /// Built-in plugin to activate.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsActivateRequest {
         /// Name of a built-in plugin of this server, for example "browser-use".
         "name" => pub name: String,
     }
 
     /// The result of a built-in plugin activation.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsActivateResult {
         /// The hook error. Present only when status is failed.
         "message" if is_none => pub message: Option<String>,
@@ -3638,7 +3490,6 @@ wire_struct! {
     }
 
     /// Resolve managed Browser activation through the connection's original credential owner.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginsBuiltinResolveActivationRequest {
         /// Existing launch populations for the policy-helper gate.
         #[doc(hidden)]
@@ -3652,7 +3503,6 @@ wire_struct! {
     }
 
     /// Browser activation after the managed-over-user whole-plugin policy.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginsBuiltinResolveActivationResult {
         /// Whether the bundled Browser may contribute MCP servers.
         "browserEnabled" => pub browser_enabled: bool,
@@ -3661,7 +3511,6 @@ wire_struct! {
     }
 
     /// Trusted built-in plugin directories to use for this runtime process.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsBuiltinSetRequest {
         /// Complete replacement set of trusted built-in plugin directories. Every entry must be an absolute local filesystem path no longer than 4096 characters.
         "paths" => pub paths: Vec<String>,
@@ -3697,9 +3546,8 @@ impl PluginsBuiltinSetOptions {
     }
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Plugin names (or specs) to disable, plus the optional working directory the repository-controlled guard is evaluated against.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsDisableRequest {
         /// Plugin names, "plugin@marketplace" specs, or opaque directSourceId values from inventory to disable. Use directSourceId to distinguish same-named direct installations. Unknown targets and session-only plugin-directory mounts are ignored. Direct-install decisions persist on the installation record. Plugin-owned MCP servers are stopped in active sessions immediately; other plugin contributions remain available until each session reloads plugins.
         "names" => pub names: Vec<String>,
@@ -3708,7 +3556,6 @@ wire_struct! {
     }
 
     /// Plugin names (or specs) to enable, plus the optional working directory the repository-controlled guard is evaluated against.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsEnableRequest {
         /// Plugin names, "plugin@marketplace" specs, or opaque directSourceId values from inventory to enable. Use directSourceId to distinguish same-named direct installations. Unknown targets and session-only plugin-directory mounts are ignored. Direct-install decisions persist on the installation record; active sessions must reload plugins to load newly enabled contributions.
         "names" => pub names: Vec<String>,
@@ -3717,7 +3564,6 @@ wire_struct! {
     }
 
     /// Plugin source and optional working directory for relative-path resolution.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsInstallRequest {
         /// Plugin install spec. Accepts the same forms as the CLI: "plugin@marketplace" (marketplace install), "owner/repo" or "owner/repo:subpath" (GitHub direct), an http/https/ssh URL, or a local path. Direct (non-marketplace) installs are deprecated and will produce a deprecationWarning in the result.
         "source" => pub source: String,
@@ -3726,7 +3572,6 @@ wire_struct! {
     }
 
     /// Optional workspace settings for a plugin catalog or bulk update through the original caller's runtime. Omission retains the server's configuration.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsInvocationRequest {
         /// Effective user and repository settings for this invocation. Runtime-owned managed restrictions still apply.
         "configOverride" if is_none => pub config_override: Option<serde_json::Value>,
@@ -3737,7 +3582,6 @@ wire_struct! {
     }
 
     /// Optional read-only plugin discovery context. The runtime resolves account, policy, and workspace trust. This query does not change settings.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsListRequest {
         /// External plugin directories mounted for this query only. Relative paths resolve against workingDirectory. These directories do not become trusted built-ins.
         "pluginDirectories" if is_none => pub plugin_directories: Option<Vec<String>>,
@@ -3746,7 +3590,6 @@ wire_struct! {
     }
 
     /// Marketplace source and optional working directory for relative-path resolution.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsMarketplacesAddRequest {
         /// Marketplace source. Accepts the same forms as the CLI: "owner/repo" or "owner/repo#ref" (GitHub), an http/https/ssh URL (optionally with #ref), a git scp-style URL (user@host:path), or a local path. The marketplace's own name (from its manifest) is used as the registration key.
         "source" => pub source: String,
@@ -3755,21 +3598,18 @@ wire_struct! {
     }
 
     /// Name of the marketplace whose plugin catalog to fetch.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsMarketplacesBrowseRequest {
         /// Marketplace name to browse
         "name" => pub name: String,
     }
 
     /// Optional marketplace name; omit to refresh all.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsMarketplacesRefreshRequest {
         /// Marketplace name to refresh. When omitted, every registered marketplace is refreshed.
         "name" if is_none => pub name: Option<String>,
     }
 
     /// Name of the marketplace to remove and an optional force flag.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsMarketplacesRemoveRequest {
         /// When true, also uninstall every plugin sourced from this marketplace. When false (default), removal is a no-op if any plugin from this marketplace is installed and the dependent plugin names are returned in the result.
         "force" if is_none => pub force: Option<bool>,
@@ -3778,7 +3618,6 @@ wire_struct! {
     }
 
     /// Resolves active plugin sources with runtime-owned folder trust and managed policy.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginSourcesResolveRequest {
         /// Configuration root for user settings and persisted installations.
         "configDir" => pub config_dir: String,
@@ -3789,7 +3628,6 @@ wire_struct! {
     }
 
     /// Active plugins and the separate persisted inventory, without persisting live directory records.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginSourcesResolveResult {
         /// Registered builtins with activation from this configuration root and managed policy.
         "builtinPlugins" if is_none => pub builtin_plugins: Option<Vec<serde_json::Value>>,
@@ -3806,7 +3644,6 @@ wire_struct! {
     }
 
     /// Optional flags controlling which side effects the reload performs.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsReloadRequest {
         /// When true, skip repo-level hooks during the hook reload. Use before folder trust is confirmed; load them post-trust via `sessions.loadDeferredRepoHooks`.
         "deferRepoHooks" if is_none => pub defer_repo_hooks: Option<bool>,
@@ -3821,7 +3658,6 @@ wire_struct! {
     }
 
     /// Canonical activation after workspace consent and plugin policy reconciliation.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsResolveActivationResult {
         /// Current activation, or null before activation resolves.
         "snapshot" if is_none => pub snapshot: Option<UIPluginActivationSnapshot>,
@@ -3834,7 +3670,6 @@ wire_struct! {
     }
 
     /// Explicit directories to inspect without installing or activating their contents.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsScanDirectoriesRequest {
         /// Plugin directories in caller precedence order.
         "paths" => pub paths: Vec<String>,
@@ -3843,7 +3678,6 @@ wire_struct! {
     }
 
     /// Recognized directory mounts and their manifest diagnostics.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsScanDirectoriesResult {
         /// Runtime-resolved directory metadata, in the same order as the plugin records.
         "directories" => pub directories: Vec<PluginDirectoryMetadata>,
@@ -3854,7 +3688,6 @@ wire_struct! {
     }
 
     /// Name (or spec) of the plugin to uninstall.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsUninstallRequest {
         /// Stable source identity for a direct (non-marketplace) install. Disambiguates uninstall when multiple installed plugins share the same name.
         "directSourceId" if is_none => pub direct_source_id: Option<String>,
@@ -3863,14 +3696,12 @@ wire_struct! {
     }
 
     /// Name (or spec) of the plugin to update.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsUpdateRequest {
         /// Plugin name or "plugin@marketplace" spec to update.
         "name" => pub name: String,
     }
 
     /// Per-plugin result from updating all plugins, with versions, skills installed, success flag, and optional error.
-    #[doc = experimental_type_docs!()]
     pub struct PluginUpdateAllEntry {
         /// Whether the plugin's installed content or persisted metadata actually changed (success only). Absent on older runtimes.
         "changed" if is_none => pub changed: Option<bool>,
@@ -3893,14 +3724,12 @@ wire_struct! {
     }
 
     /// Result of updating all installed plugins.
-    #[doc = experimental_type_docs!()]
     pub struct PluginUpdateAllResult {
         /// Per-plugin update results in deterministic order.
         "results" => pub results: Vec<PluginUpdateAllEntry>,
     }
 
     /// Update availability without installation or checkout mutation. An error means availability is unknown.
-    #[doc = experimental_type_docs!()]
     pub struct PluginUpdateCheckResult {
         /// Explanation when availability cannot be established.
         "error" if is_none => pub error: Option<String>,
@@ -3915,7 +3744,6 @@ wire_struct! {
     }
 
     /// Result of updating a single plugin.
-    #[doc = experimental_type_docs!()]
     pub struct PluginUpdateResult {
         /// Whether the plugin's installed content or persisted metadata actually changed. Absent on older runtimes.
         "changed" if is_none => pub changed: Option<bool>,
@@ -3930,7 +3758,6 @@ wire_struct! {
     }
 
     /// Applies exactly one retained verified Skill installation plan.
-    #[doc = experimental_type_docs!()]
     pub struct SkillApplyInstallRequest {
         /// Required authenticated bound catalogue and Skill installation capabilities.
         "contract" => pub contract: CatalogClientContract,
@@ -3941,7 +3768,6 @@ wire_struct! {
     }
 
     /// One-use application of the exact retained Skill removal plan.
-    #[doc = experimental_type_docs!()]
     pub struct SkillApplyUninstallRequest {
         /// Required authenticated bound installation contract.
         "contract" => pub contract: CatalogClientContract,
@@ -3952,7 +3778,6 @@ wire_struct! {
     }
 
     /// Canonical directory where skills can be discovered or created, with scope, preference, and optional project path.
-    #[doc = experimental_type_docs!()]
     pub struct SkillDiscoveryPath {
         /// Absolute path of the create/discovery target (may not exist on disk yet)
         "path" => pub path: String,
@@ -3965,12 +3790,13 @@ wire_struct! {
     }
 
     /// Canonical locations where skills can be created so the runtime will recognize them.
-    #[doc = experimental_type_docs!()]
     pub struct SkillDiscoveryPathList {
         /// Canonical skill create/discovery directories, in priority order
         "paths" => pub paths: Vec<SkillDiscoveryPath>,
     }
+}
 
+wire_struct! {
     /// Already-confirmed durable work must be reconciled before new mutations or inventory.
     pub struct SkillInstallationManagementOutcomeRecoveryRequired {
         /// Skill installation management outcome discriminator.
@@ -4210,9 +4036,8 @@ pub struct SkillInstallationManagementResultOutcome {
     pub outcome: SkillInstallationManagementOutcome,
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Existing-operation control. A new session selector is deliberately not accepted.
-    #[doc = experimental_type_docs!()]
     pub struct SkillInstallationOperationRequest {
         /// Required authenticated bound Skill installation capability.
         "contract" => pub contract: CatalogClientContract,
@@ -4232,9 +4057,8 @@ pub struct SkillInstallationResultOutcome {
     pub outcome: SkillInstallationOutcome,
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Inventory request under an explicitly selected existing session.
-    #[doc = experimental_type_docs!()]
     pub struct SkillInstallationsRequest {
         /// Required authenticated bound installation contract.
         "contract" => pub contract: CatalogClientContract,
@@ -4243,14 +4067,12 @@ wire_struct! {
     }
 
     /// Skills available to the session, with their enabled state.
-    #[doc = experimental_type_docs!()]
     pub struct SkillList {
         /// Available skills
         "skills" => pub skills: Vec<Skill>,
     }
 
     /// Side-effect-free planning of one verified Agent Finder Skill candidate.
-    #[doc = experimental_type_docs!()]
     pub struct SkillPlanInstallRequest {
         /// Fresh single-use AI skill candidate handle returned by a bound catalogue search.
         "candidateHandle" => pub candidate_handle: String,
@@ -4261,7 +4083,6 @@ wire_struct! {
     }
 
     /// Read-only preparation of one owned Skill removal under fresh selected-session authority.
-    #[doc = experimental_type_docs!()]
     pub struct SkillPlanUninstallRequest {
         /// Required authenticated bound installation contract.
         "contract" => pub contract: CatalogClientContract,
@@ -4272,7 +4093,6 @@ wire_struct! {
     }
 
     /// Authoritative catalog metadata for one SDK-provided skill. The skill's SKILL.md text is fetched separately and lazily.
-    #[doc = experimental_type_docs!()]
     pub struct SkillProviderDescriptor {
         /// Optional freeform argument hint used by slash-command catalogs.
         "argumentHint" if is_none => pub argument_hint: Option<String>,
@@ -4289,14 +4109,12 @@ wire_struct! {
     }
 
     /// Catalog metadata returned by an SDK session's skill provider. Catalogs are limited to 1024 descriptors and 1 MiB of aggregate metadata.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct SkillProviderListResult {
         /// Skill descriptors in provider order. Invocation names must be unique under case-insensitive comparison.
         "skills" => pub skills: Vec<SkillProviderDescriptor>,
     }
 
     /// Identifies one SDK-provided skill by invocation name.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct SkillProviderReadRequest {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
@@ -4305,14 +4123,12 @@ wire_struct! {
     }
 
     /// SKILL.md content returned by an SDK session's skill provider. YAML frontmatter is optional: fields it omits come from the catalog descriptor, fields it declares must match the descriptor, and `allowed-tools` is read only from frontmatter. Supporting files come from the descriptor's `directory`.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct SkillProviderReadResult {
         /// SKILL.md text, with or without YAML frontmatter, or null when the provider has no skill with the requested name. The runtime enforces a 1 MiB UTF-8 byte limit.
         "markdown" => pub markdown: Option<String>,
     }
 
     /// One discovered local skill, without its content.
-    #[doc = experimental_type_docs!()]
     pub struct SkillRemoveSourceEntry {
         /// Discovery directory that owns the skill file.
         "baseDir" => pub base_dir: String,
@@ -4323,7 +4139,6 @@ wire_struct! {
     }
 
     /// Host-owned paths and environment for standalone skill management.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct SkillResourceContext {
         /// Settings paths and hook environment for the original host.
         "context" => pub context: UserSettingsHostContext,
@@ -4332,7 +4147,6 @@ wire_struct! {
     }
 
     /// Loads full local skill records, including disabled records and command metadata.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct SkillResourceDiscoverRequest {
         /// Host paths and working directory.
         #[doc(hidden)]
@@ -4342,7 +4156,6 @@ wire_struct! {
     }
 
     /// Full local skill inventory and report-and-ignore source diagnostics.
-    #[doc = experimental_type_docs!()]
     pub struct SkillResourceDiscoverResult {
         /// Sources that failed to load; the remaining inventory is incomplete.
         "errors" => pub errors: Vec<String>,
@@ -4355,7 +4168,6 @@ wire_struct! {
     }
 
     /// Registers a skill directory or installs a local or HTTPS skill definition.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct SkillResourceInstallRequest {
         /// Host paths and working directory.
         #[doc(hidden)]
@@ -4369,7 +4181,6 @@ wire_struct! {
     }
 
     /// The persisted result of a skill source installation.
-    #[doc = experimental_type_docs!()]
     pub struct SkillResourceInstallResult {
         /// Source classification.
         "kind" => pub kind: SkillResourceInstallKind,
@@ -4382,7 +4193,6 @@ wire_struct! {
     }
 
     /// Removes a personal or project skill, or unregisters a custom directory.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct SkillResourceRemoveRequest {
         /// Host paths and working directory.
         #[doc(hidden)]
@@ -4392,7 +4202,6 @@ wire_struct! {
     }
 
     /// The completed skill removal, with conservative disabled-state cleanup.
-    #[doc = experimental_type_docs!()]
     pub struct SkillResourceRemoveResult {
         /// Removed storage tier.
         "kind" => pub kind: SkillResourceRemoveKind,
@@ -4403,7 +4212,6 @@ wire_struct! {
     }
 
     /// Atomically changes only one user's disabled skill entry under explicit host paths.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct SkillResourceSetEnabledRequest {
         /// Desired user-scope enablement.
         "enabled" => pub enabled: bool,
@@ -4415,14 +4223,12 @@ wire_struct! {
     }
 
     /// Current runtime skill cache generation.
-    #[doc = experimental_type_docs!()]
     pub struct SkillsCacheGeneration {
         /// Monotonic runtime cache invalidation generation.
         "generation" => pub generation: i64,
     }
 
     /// A skill or command directory supplied explicitly by a client.
-    #[doc = experimental_type_docs!()]
     pub struct SkillScanSource {
         /// Absolute directory to scan.
         "path" => pub path: String,
@@ -4439,7 +4245,6 @@ wire_struct! {
     }
 
     /// Explicit discovery inputs for clients that compose their own source set.
-    #[doc = experimental_type_docs!()]
     pub struct SkillScanInputs {
         /// Explicit command directories and their source metadata.
         "commandSources" => pub command_sources: Vec<SkillScanSource>,
@@ -4454,14 +4259,12 @@ wire_struct! {
     }
 
     /// Skill names to mark as disabled in global configuration, replacing any previous list.
-    #[doc = experimental_type_docs!()]
     pub struct SkillsConfigSetDisabledSkillsRequest {
         /// List of skill names to disable
         "disabledSkills" => pub disabled_skills: Vec<String>,
     }
 
     /// Adds or removes a single skill from the global disabled list, leaving every other entry untouched.
-    #[doc = experimental_type_docs!()]
     pub struct SkillsConfigSetSkillDisabledRequest {
         /// True to disable the skill, false to enable it
         "disabled" => pub disabled: bool,
@@ -4502,16 +4305,14 @@ impl SkillsConfigSetSkillDisabledOptions {
     }
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Name of the skill to disable for the session.
-    #[doc = experimental_type_docs!()]
     pub struct SkillsDisableRequest {
         /// Name of the skill to disable
         "name" => pub name: String,
     }
 
     /// Optional project paths and additional skill directories to include in discovery.
-    #[doc = experimental_type_docs!()]
     pub struct SkillsDiscoverRequest {
         /// When true, omit skills from the host's global sources (personal, custom, plugin, and built-in), returning only project-scoped skills. For multitenant deployments.
         "excludeHostSkills" if is_none => pub exclude_host_skills: Option<bool>,
@@ -4624,16 +4425,14 @@ impl Default for SkillsDiscoverOptions {
     }
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Name of the skill to enable for the session.
-    #[doc = experimental_type_docs!()]
     pub struct SkillsEnableRequest {
         /// Name of the skill to enable
         "name" => pub name: String,
     }
 
     /// Persisted enablement update for one owned Skill installation.
-    #[doc = experimental_type_docs!()]
     pub struct SkillSetEnabledRequest {
         /// Required authenticated bound Skill installation capability.
         "contract" => pub contract: CatalogClientContract,
@@ -4646,7 +4445,6 @@ wire_struct! {
     }
 
     /// Optional project paths to enumerate.
-    #[doc = experimental_type_docs!()]
     pub struct SkillsGetDiscoveryPathsRequest {
         /// When true, omit the host's personal and custom skill directories, leaving only project directories. For multitenant deployments.
         "excludeHostSkills" if is_none => pub exclude_host_skills: Option<bool>,
@@ -4732,16 +4530,14 @@ impl Default for SkillsGetDiscoveryPathsOptions {
     }
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Skills invoked during this session, ordered by invocation time (most recent last).
-    #[doc = experimental_type_docs!()]
     pub struct SkillsGetInvokedResult {
         /// Skills invoked during this session, ordered by invocation time (most recent last)
         "skills" => pub skills: Vec<SkillsInvokedSkill>,
     }
 
     /// Installs a user-selected skill source without catalog plan semantics.
-    #[doc = experimental_type_docs!()]
     pub struct SkillsInstallSourceRequest {
         /// Working directory for relative source paths.
         "cwd" => pub cwd: String,
@@ -4760,7 +4556,6 @@ wire_struct! {
     }
 
     /// Result of direct source installation. Catalog consent and defaults remain separate.
-    #[doc = experimental_type_docs!()]
     pub struct SkillsInstallSourceResult {
         /// Source acquisition used by this operation.
         "kind" => pub kind: SkillInstallSourceKind,
@@ -4775,7 +4570,6 @@ wire_struct! {
     }
 
     /// Diagnostics from reloading skill definitions, with warnings and errors as separate lists.
-    #[doc = experimental_type_docs!()]
     pub struct SkillsLoadDiagnostics {
         /// Errors emitted while loading skills (e.g. skills that failed to load entirely)
         "errors" => pub errors: Vec<String>,
@@ -4843,9 +4637,8 @@ pub struct SkillsLoadRequest {
     pub use_cache: Option<bool>,
 }
 
-wire_struct! {
+experimental_wire! { wire_struct;
     /// Parsed definitions and source diagnostics from one canonical runtime load.
-    #[doc = experimental_type_docs!()]
     pub struct SkillsLoadResult {
         /// Monotonic runtime cache invalidation generation.
         "cacheGeneration" => pub cache_generation: i64,
@@ -4864,7 +4657,6 @@ wire_struct! {
     }
 
     /// Caller-owned inventory and storage roots for direct file removal.
-    #[doc = experimental_type_docs!()]
     pub struct SkillsRemoveSourceInventory {
         /// Personal storage roots that the existing removal rules recognize.
         "personalSkillsDirs" => pub personal_skills_dirs: Vec<String>,
@@ -4875,15 +4667,18 @@ wire_struct! {
         /// Local skills discovered before removal.
         "skills" => pub skills: Vec<SkillRemoveSourceEntry>,
     }
+}
 
+wire_struct! {
     /// No directory registration matched. No files or settings changed.
     pub struct SkillsRemoveSourceOutcomeNeedsInventory {
         /// Direct source removal or an inventory request without mutation.
         "kind" => pub kind: SkillsRemoveSourceOutcomeNeedsInventoryKind,
     }
+}
 
+experimental_wire! { wire_struct;
     /// Direct removal result. The caller persists discovery and disabled settings.
-    #[doc = experimental_type_docs!()]
     pub struct SkillsRemoveSourceResult {
         /// Resource removed by this operation.
         "kind" => pub kind: SkillRemoveSourceKind,
@@ -4894,7 +4689,9 @@ wire_struct! {
         /// Updated discovery directories for the caller to persist.
         "skillDirectories" => pub skill_directories: Vec<String>,
     }
+}
 
+wire_struct! {
     /// The existing source removal rules resolved and removed the target.
     pub struct SkillsRemoveSourceOutcomeRemoved {
         /// Direct source removal or an inventory request without mutation.
@@ -4902,9 +4699,10 @@ wire_struct! {
         /// Removal result and updated discovery directories.
         "result" => pub result: SkillsRemoveSourceResult,
     }
+}
 
+experimental_wire! { wire_struct;
     /// Removes a user-selected source without changing verified catalog removal.
-    #[doc = experimental_type_docs!()]
     pub struct SkillsRemoveSourceRequest {
         /// Working directory for relative removal paths.
         "cwd" => pub cwd: String,
@@ -4917,7 +4715,6 @@ wire_struct! {
     }
 
     /// Explicit host approval for account-authenticated MCP endpoints.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpGitHubAuthPrepareRequest {
         /// Additional MCP configuration before approved servers leave ordinary configuration.
         "additionalConfigJson" => pub additional_config_json: String,
@@ -4926,14 +4723,12 @@ wire_struct! {
     }
 
     /// Configuration after the original engine retains approved account-authenticated servers.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpGitHubAuthPrepareResult {
         /// Remaining ordinary MCP configuration. Approval grants never leave the engine.
         "additionalConfigJson" => pub additional_config_json: String,
     }
 
     /// Resolved plugin policy and authoritative failure posture. Fresh successful resolutions retain the original policy layers for mutation guards; cache-only inspection never changes retained policy.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginsPolicyResolveForInvocationResult {
         /// Resolution diagnostics in source order.
         #[doc(hidden)]
@@ -4959,7 +4754,6 @@ wire_struct! {
     }
 
     /// Persisted, live, built-in, and host-directory plugins with canonical shadowing and scan diagnostics.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginsInspectInventoryResult {
         /// Merged inventory in canonical precedence order.
         #[doc(hidden)]
@@ -4969,7 +4763,6 @@ wire_struct! {
     }
 
     /// Plugins installed in user/global state.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsListResult {
         /// Installed plugins
         "plugins" => pub plugins: Vec<InstalledPluginInfo>,
@@ -4978,7 +4771,6 @@ wire_struct! {
     }
 
     /// Result of installing a plugin.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsInstallResult {
         /// Set when the install path is deprecated (e.g. direct repo / URL / local installs). Callers should surface this to end users.
         "deprecationWarning" if is_none => pub deprecation_warning: Option<String>,
@@ -4995,7 +4787,6 @@ wire_struct! {
     }
 
     /// Result of updating a single plugin.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsUpdateResult {
         /// Whether the plugin's installed content or persisted metadata actually changed. Absent on older runtimes.
         "changed" if is_none => pub changed: Option<bool>,
@@ -5010,14 +4801,12 @@ wire_struct! {
     }
 
     /// Result of updating all installed plugins.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsUpdateAllResult {
         /// Per-plugin update results in deterministic order.
         "results" => pub results: Vec<PluginUpdateAllEntry>,
     }
 
     /// Bundled plugin records and diagnostics from the original manifest scanner.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsBuiltinDiscoverResult {
         /// Scanned bundled records in host precedence order.
         "plugins" => pub plugins: Vec<serde_json::Value>,
@@ -5026,14 +4815,12 @@ wire_struct! {
     }
 
     /// All registered marketplaces, including built-in defaults.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsMarketplacesListResult {
         /// Registered marketplaces
         "marketplaces" => pub marketplaces: Vec<MarketplaceInfo>,
     }
 
     /// The retired marketplace migration result for the runtime's configured profile.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsMarketplacesMigrateRetiredDefaultResult {
         /// The marketplace registered by this call. Present only when status is migrated.
         "marketplace" if is_none => pub marketplace: Option<String>,
@@ -5042,14 +4829,12 @@ wire_struct! {
     }
 
     /// Result of registering a new marketplace.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsMarketplacesAddResult {
         /// Final name of the marketplace as resolved from its manifest
         "name" => pub name: String,
     }
 
     /// Outcome of the remove attempt, including dependent-plugin info when applicable.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsMarketplacesRemoveResult {
         /// Names of installed plugins that prevented removal. Populated only when `removed=false`.
         "dependentPlugins" if is_none => pub dependent_plugins: Option<Vec<String>>,
@@ -5058,21 +4843,18 @@ wire_struct! {
     }
 
     /// Plugins advertised by the marketplace.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsMarketplacesBrowseResult {
         /// Plugins advertised by the marketplace
         "plugins" => pub plugins: Vec<MarketplacePluginInfo>,
     }
 
     /// Result of refreshing one or more marketplace catalogs.
-    #[doc = experimental_type_docs!()]
     pub struct PluginsMarketplacesRefreshResult {
         /// Per-marketplace refresh results in deterministic order.
         "results" => pub results: Vec<MarketplaceRefreshEntry>,
     }
 
     /// Active plugins and the separate persisted inventory, without persisting live directory records.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct PluginsSourcesResolveResult {
         /// Registered builtins with activation from this configuration root and managed policy.
         "builtinPlugins" if is_none => pub builtin_plugins: Option<Vec<serde_json::Value>>,
@@ -5089,7 +4871,6 @@ wire_struct! {
     }
 
     /// Full local skill inventory and report-and-ignore source diagnostics.
-    #[doc = experimental_type_docs!()]
     pub struct SkillsResourcesDiscoverResult {
         /// Sources that failed to load; the remaining inventory is incomplete.
         "errors" => pub errors: Vec<String>,
@@ -5102,7 +4883,6 @@ wire_struct! {
     }
 
     /// The persisted result of a skill source installation.
-    #[doc = experimental_type_docs!()]
     pub struct SkillsResourcesInstallResult {
         /// Source classification.
         "kind" => pub kind: SkillResourceInstallKind,
@@ -5115,7 +4895,6 @@ wire_struct! {
     }
 
     /// The completed skill removal, with conservative disabled-state cleanup.
-    #[doc = experimental_type_docs!()]
     pub struct SkillsResourcesRemoveResult {
         /// Removed storage tier.
         "kind" => pub kind: SkillResourceRemoveKind,
@@ -5126,21 +4905,18 @@ wire_struct! {
     }
 
     /// Current runtime skill cache generation.
-    #[doc = experimental_type_docs!()]
     pub struct SkillsInvalidateResult {
         /// Monotonic runtime cache invalidation generation.
         "generation" => pub generation: i64,
     }
 
     /// Current runtime skill cache generation.
-    #[doc = experimental_type_docs!()]
     pub struct SkillsGetCacheGenerationResult {
         /// Monotonic runtime cache invalidation generation.
         "generation" => pub generation: i64,
     }
 
     /// Skills discovered across global and project sources.
-    #[doc = experimental_type_docs!()]
     pub struct SkillsDiscoverResult {
         /// Messages for skills that failed to load (e.g. malformed SKILL.md). Empty when host skills are excluded so host-local paths are not disclosed to multitenant callers.
         "errors" if is_none => pub errors: Option<Vec<String>>,
@@ -5149,35 +4925,30 @@ wire_struct! {
     }
 
     /// Canonical locations where skills can be created so the runtime will recognize them.
-    #[doc = experimental_type_docs!()]
     pub struct SkillsGetDiscoveryPathsResult {
         /// Canonical skill create/discovery directories, in priority order
         "paths" => pub paths: Vec<SkillDiscoveryPath>,
     }
 
     /// User-configured MCP servers, keyed by server name.
-    #[doc = experimental_type_docs!()]
     pub struct McpConfigListResult {
         /// All MCP servers from user config, keyed by name
         "servers" => pub servers: HashMap<String, serde_json::Value>,
     }
 
     /// Fresh user MCP server names, including invalid entries but excluding installation-owned entries. This read does not change the validated configuration cache.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpConfigUserServerNamesForConfigDirResult {
         /// User-owned persisted server names, including entries that validation skips.
         "names" => pub names: Vec<String>,
     }
 
     /// Request id naming a cancellable registry search.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpRegistryAllocateRequestIdResult {
         /// Request ID for `mcp.registry.search` and `mcp.registry.cancel`. It serves one search. Allocation can reclaim unused IDs at the 1,024-ID reservation limit.
         "requestId" => pub request_id: i64,
     }
 
     /// MCP server configurations keyed by server name.
-    #[doc = experimental_type_docs!()]
     pub struct McpDiscoverPluginServersResult {
         /// Server names explicitly disabled by configuration.
         "disabledServers" if is_none => pub disabled_servers: Option<Vec<String>>,
@@ -5188,7 +4959,6 @@ wire_struct! {
     }
 
     /// A secret-free GitHub descriptor, an ordinary signed-out result, or a bounded degraded result.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpGitHubResolveForInvocationResult {
         /// Built-in descriptor without authentication headers; absent when unavailable.
         "server" if is_none => pub server: Option<serde_json::Value>,
@@ -5199,7 +4969,6 @@ wire_struct! {
     }
 
     /// Extensions discovered from persisted Copilot home state and their effective loading mode. Launch-scoped additional plugins are not included.
-    #[doc = experimental_type_docs!()]
     pub struct ExtensionsDiscoverResult {
         /// Discovered user and enabled installed-plugin extensions from persisted Copilot home state
         "extensions" => pub extensions: Vec<DiscoveredExtension>,
@@ -5208,21 +4977,18 @@ wire_struct! {
     }
 
     /// Configuration after the original engine retains approved account-authenticated servers.
-    #[doc = experimental_type_docs!()]
     pub(crate) struct McpSourcePrepareGitHubAuthResult {
         /// Remaining ordinary MCP configuration. Approval grants never leave the engine.
         "additionalConfigJson" => pub additional_config_json: String,
     }
 
     /// Identifies the target session.
-    #[doc = experimental_type_docs!()]
     pub struct SkillProviderListParams {
         /// Target session identifier
         "sessionId" => pub session_id: SessionId,
     }
 
     /// Canvas open result returned by the provider.
-    #[doc = experimental_type_docs!()]
     pub struct CanvasOpenResult {
         /// Provider-supplied status text
         "status" if is_none => pub status: Option<String>,
@@ -5249,9 +5015,8 @@ pub type McpSecretsSaveResult = McpSecretSaveResult;
 #[doc = experimental_type_docs!()]
 pub(crate) type ExtensionsBeginProcessShutdownResult = i64;
 
-closed_enum! {
+experimental_wire! { closed_enum;
     /// Which kind of opaque handle was presented
-    #[doc = experimental_type_docs!()]
     pub enum CatalogHandleType {
         /// A search candidate handle.
         Candidate => "candidate",
@@ -5267,9 +5032,8 @@ constant_enum! {
     pub enum CatalogHandleRejectedErrorKind { HandleRejected => "handle-rejected" }
 }
 
-closed_enum! {
+experimental_wire! { closed_enum;
     /// Why a presented handle was rejected
-    #[doc = experimental_type_docs!()]
     pub enum CatalogHandleRejectionReason {
         /// The handle is unparseable or unknown.
         Invalid => "invalid",
@@ -5291,9 +5055,8 @@ constant_enum! {
     pub enum CatalogNotInstallableErrorKind { NotInstallable => "not-installable" }
 }
 
-closed_enum! {
+experimental_wire! { closed_enum;
     /// Why a discoverable candidate cannot be installed
-    #[doc = experimental_type_docs!()]
     pub enum CatalogNotInstallableReason {
         /// This kind of resource is not installable through this surface.
         KindNotInstallable => "kind-not-installable",
@@ -5309,9 +5072,8 @@ constant_enum! {
     pub enum CatalogUnavailableTransportErrorKind { UnavailableTransport => "unavailable-transport" }
 }
 
-closed_enum! {
+experimental_wire! { closed_enum;
     /// Why no usable transport could be offered
-    #[doc = experimental_type_docs!()]
     pub enum CatalogUnavailableTransportReason {
         /// The card advertises no transport this runtime can use.
         NoEligibleTransport => "no-eligible-transport",
@@ -5322,7 +5084,6 @@ closed_enum! {
     }
 
     /// Server transport type: stdio, http, sse (deprecated), or memory
-    #[doc = experimental_type_docs!()]
     pub enum DiscoveredMcpServerType {
         /// Server communicates over stdio with a local child process.
         Stdio => "stdio",
@@ -5346,9 +5107,8 @@ constant_enum! {
     pub enum McpInstallationReviewInstallAction { Install => "install" }
 }
 
-closed_enum! {
+experimental_wire! { closed_enum;
     /// Explicit backend selection is part of the final review; failures never switch backends.
-    #[doc = experimental_type_docs!()]
     pub enum McpInstallationSecretStorage {
         /// The selected operating-system keychain, without fallback to file storage.
         Keychain => "keychain",
@@ -5419,9 +5179,8 @@ pub enum McpAdditionalConfigSource {
     File(McpAdditionalConfigSourceFile),
 }
 
-closed_enum! {
+experimental_wire! { closed_enum;
     /// Allowed values for the `McpAppsSetHostContextDetailsAvailableDisplayMode` enumeration.
-    #[doc = experimental_type_docs!()]
     pub enum McpAppsSetHostContextDetailsAvailableDisplayMode {
         /// Rendered inline within the host conversation surface
         Inline => "inline",
@@ -5432,7 +5191,6 @@ closed_enum! {
     }
 
     /// Current display mode (SEP-1865)
-    #[doc = experimental_type_docs!()]
     pub enum McpAppsSetHostContextDetailsDisplayMode {
         /// Rendered inline within the host conversation surface
         Inline => "inline",
@@ -5443,7 +5201,6 @@ closed_enum! {
     }
 
     /// Platform type for responsive design
-    #[doc = experimental_type_docs!()]
     pub enum McpAppsSetHostContextDetailsPlatform {
         /// Host runs in a web browser
         Web => "web",
@@ -5454,7 +5211,6 @@ closed_enum! {
     }
 
     /// UI theme preference per SEP-1865
-    #[doc = experimental_type_docs!()]
     pub enum McpAppsSetHostContextDetailsTheme {
         /// Light UI theme
         Light => "light",
@@ -5463,7 +5219,6 @@ closed_enum! {
     }
 
     /// Persisted MCP configuration projection. The default document view returns persisted JSON.
-    #[doc = experimental_type_docs!()]
     pub(crate) enum McpConfigReadView {
         /// Return the persisted MCP document.
         Document => "document",
@@ -5472,7 +5227,6 @@ closed_enum! {
     }
 
     /// Controls if tools provided by this server can be loaded on demand via tool search (auto) or always included in the initial tool list (never)
-    #[doc = experimental_type_docs!()]
     pub enum McpServerConfigDeferTools {
         /// Tools may be deferred under certain conditions
         Auto => "auto",
@@ -5505,9 +5259,8 @@ pub enum McpHeadersHandlePendingHeadersRefreshRequest {
     Error(McpHeadersHandlePendingHeadersRefreshRequestError),
 }
 
-closed_enum! {
+experimental_wire! { closed_enum;
     /// Bounded refusal categories, without echoing handles, credentials or configuration.
-    #[doc = experimental_type_docs!()]
     pub enum McpInstallationFailureReason {
         /// The selected choice or request is unsupported or malformed.
         InvalidRequest => "invalid-request",
@@ -5566,9 +5319,8 @@ constant_enum! {
     pub enum McpInstallationManagementOutcomeInstallPreparedKind { InstallPrepared => "install-prepared" }
 }
 
-closed_enum! {
+experimental_wire! { closed_enum;
     /// Configuration ownership and setup observations, distinct from tool permissions.
-    #[doc = experimental_type_docs!()]
     pub enum McpInstallationState {
         /// Owned configuration exists; inventory alone does not grant activation.
         NeedsSetup => "needs-setup",
@@ -5737,9 +5489,8 @@ pub enum McpOauthPendingRequestResponse {
     RuntimeRefresh(McpOauthPendingRequestResponseRuntimeRefresh),
 }
 
-closed_enum! {
+experimental_wire! { closed_enum;
     /// Why a passive MCP OAuth probe determined authentication is needed.
-    #[doc = experimental_type_docs!()]
     pub enum McpOauthProbeNeedsAuthReason {
         /// No token was sent and the server requires authentication.
         Initial => "initial",
@@ -5775,9 +5526,8 @@ pub enum McpOauthProbeResult {
     Failed(McpOauthProbeResultFailed),
 }
 
-closed_enum! {
+experimental_wire! { closed_enum;
     /// OAuth grant type to use when authenticating to the remote MCP server.
-    #[doc = experimental_type_docs!()]
     pub enum McpServerConfigHttpOauthGrantType {
         /// Interactive browser-based authorization code flow with PKCE.
         AuthorizationCode => "authorization_code",
@@ -5809,16 +5559,14 @@ constant_enum! {
     pub enum McpPlanInstallPlannedKind { Planned => "planned" }
 }
 
-closed_enum! {
+experimental_wire! { closed_enum;
     /// Discriminator for a candidate-backed install-plan source
-    #[doc = experimental_type_docs!()]
     pub enum McpPlanInstallSourceCandidateKind {
         /// Plan from a candidate returned by catalog search.
         Candidate => "candidate",
     }
 
     /// Discriminator for a caller-supplied-card install-plan source
-    #[doc = experimental_type_docs!()]
     pub enum McpPlanInstallSourceCardKind {
         /// Plan directly from a caller-supplied card.
         Card => "card",
@@ -5854,9 +5602,8 @@ pub enum McpPlanInstallResult {
     Unavailable(CatalogUnavailableError),
 }
 
-closed_enum! {
+experimental_wire! { closed_enum;
     /// How a resolved MCP registry policy filters servers.
-    #[doc = experimental_type_docs!()]
     pub(crate) enum McpRegistryPolicyFilterKind {
         /// The policy allows every server.
         Noop => "noop",
@@ -5867,7 +5614,6 @@ closed_enum! {
     }
 
     /// Severity of an MCP registry policy log message.
-    #[doc = experimental_type_docs!()]
     pub(crate) enum McpRegistryPolicyLogLevel {
         /// Diagnostic detail.
         Debug => "debug",
@@ -5876,7 +5622,6 @@ closed_enum! {
     }
 
     /// Remote transport type. Defaults to "http" when omitted.
-    #[doc = experimental_type_docs!()]
     pub enum McpServerConfigHttpType {
         /// Streamable HTTP transport.
         Http => "http",
@@ -5885,20 +5630,17 @@ closed_enum! {
     }
 
     /// Local transport for a session-owned IDE endpoint.
-    #[doc = experimental_type_docs!()]
     pub enum McpServerConfigLocalType {
         /// Existing Unix socket or Windows named pipe.
         LocalHttp => "local-http",
     }
 
     /// In-process MCP transport type.
-    #[doc = experimental_type_docs!()]
     pub(crate) enum McpServerConfigMemoryType {
         Memory => "memory",
     }
 
     /// Local MCP transport type.
-    #[doc = experimental_type_docs!()]
     pub enum McpServerConfigStdioType {
         /// Legacy alias for the local stdio transport.
         Local => "local",
@@ -5907,7 +5649,6 @@ closed_enum! {
     }
 
     /// The result of a built-in plugin activation.
-    #[doc = experimental_type_docs!()]
     pub enum PluginActivationStatus {
         /// Every enabled sessionStart hook of the plugin completed.
         Activated => "activated",
@@ -5924,7 +5665,6 @@ closed_enum! {
     }
 
     /// Bounded refusal categories for verified Agent Plugin installation.
-    #[doc = experimental_type_docs!()]
     pub enum PluginInstallationFailureReason {
         /// The selected session does not have the Agent Finder plugin installation feature flag enabled.
         FeatureDisabled => "feature-disabled",
@@ -6070,9 +5810,8 @@ constant_enum! {
     pub enum PluginInstallationReviewAction { Install => "install" }
 }
 
-closed_enum! {
+experimental_wire! { closed_enum;
     /// Which tier this directory belongs to
-    #[doc = experimental_type_docs!()]
     pub enum SkillDiscoveryScope {
         /// A project's repository skill directory.
         Project => "project",
@@ -6085,7 +5824,6 @@ closed_enum! {
     }
 
     /// Bounded refusal categories for verified Skill installation management.
-    #[doc = experimental_type_docs!()]
     pub enum SkillInstallationFailureReason {
         /// The selected session does not have the Agent Finder Skill installation feature flag enabled for acquisition.
         FeatureDisabled => "feature-disabled",
@@ -6297,9 +6035,8 @@ pub enum SkillInstallationResult {
     NetworkFailure(CatalogNetworkFailureError),
 }
 
-closed_enum! {
+experimental_wire! { closed_enum;
     /// Source acquisition used by a direct skill installation.
-    #[doc = experimental_type_docs!()]
     pub enum SkillInstallSourceKind {
         /// A skill file retrieved through HTTPS.
         Url => "url",
@@ -6310,7 +6047,6 @@ closed_enum! {
     }
 
     /// Destination scope for a directly installed skill file.
-    #[doc = experimental_type_docs!()]
     pub enum SkillInstallSourceScope {
         /// Personal skill storage.
         Personal => "personal",
@@ -6319,7 +6055,6 @@ closed_enum! {
     }
 
     /// Resource removed by a direct-source operation.
-    #[doc = experimental_type_docs!()]
     pub enum SkillRemoveSourceKind {
         /// A discovery registration removed without deleting its contents.
         Directory => "directory",

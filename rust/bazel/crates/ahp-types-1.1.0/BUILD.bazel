@@ -6,10 +6,8 @@
 #     bazel run @@//src/sdk/rust/bazel:vendor
 ###############################################################################
 
+load("@copilot_agent_runtime//src/sdk/rust/bazel/crates:alias_rules.bzl", "hub_alias")
+
 package(default_visibility = ["//visibility:public"])
 
-alias(
-    name = "ahp-types-1.1.0",
-    actual = "@sdk_vendor__ahp-types-1.1.0//:ahp_types",
-    tags = ["manual"],
-)
+hub_alias("ahp-types-1.1.0")

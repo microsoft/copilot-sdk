@@ -6,10 +6,8 @@
 #     bazel run @@//src/sdk/rust/bazel:vendor
 ###############################################################################
 
+load("@copilot_agent_runtime//src/sdk/rust/bazel/crates:alias_rules.bzl", "hub_alias")
+
 package(default_visibility = ["//visibility:public"])
 
-alias(
-    name = "tokio-tungstenite",
-    actual = "@sdk_vendor__tokio-tungstenite-0.30.0//:tokio_tungstenite",
-    tags = ["manual"],
-)
+hub_alias("tokio-tungstenite")

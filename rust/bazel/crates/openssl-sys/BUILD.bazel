@@ -6,10 +6,8 @@
 #     bazel run @@//src/sdk/rust/bazel:vendor
 ###############################################################################
 
+load("@copilot_agent_runtime//src/sdk/rust/bazel/crates:alias_rules.bzl", "hub_alias")
+
 package(default_visibility = ["//visibility:public"])
 
-alias(
-    name = "openssl-sys",
-    actual = "@sdk_vendor__openssl-sys-0.9.119//:openssl_sys",
-    tags = ["manual"],
-)
+hub_alias("openssl-sys")

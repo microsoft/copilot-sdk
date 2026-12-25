@@ -6,10 +6,8 @@
 #     bazel run @@//src/sdk/rust/bazel:vendor
 ###############################################################################
 
+load("@copilot_agent_runtime//src/sdk/rust/bazel/crates:alias_rules.bzl", "hub_alias")
+
 package(default_visibility = ["//visibility:public"])
 
-alias(
-    name = "rustls-platform-verifier",
-    actual = "@sdk_vendor__rustls-platform-verifier-0.7.1//:rustls_platform_verifier",
-    tags = ["manual"],
-)
+hub_alias("rustls-platform-verifier")

@@ -543,7 +543,2311 @@ _CONDITIONS = {
 
 ###############################################################################
 
+_ARCHIVE_BUILDS = {
+    "adler2-2.0.1": dict(
+        edition = "2021",
+    ),
+    "aead-0.6.1": dict(
+        deps = [
+            "@sdk_vendor__crypto-common-0.2.2//:crypto_common",
+            "@sdk_vendor__inout-0.2.6//:inout",
+        ],
+        aliases = {
+            "@sdk_vendor__crypto-common-0.2.2//:crypto_common": "common",
+        },
+        edition = "2024",
+    ),
+    "aes-gcm-0.11.1": dict(
+        deps = [
+            "@sdk_vendor__aead-0.6.1//:aead",
+            "@sdk_vendor__aes-0.9.4//:aes",
+            "@sdk_vendor__cipher-0.5.3//:cipher",
+            "@sdk_vendor__ctr-0.10.1//:ctr",
+            "@sdk_vendor__ctutils-0.4.9//:ctutils",
+            "@sdk_vendor__ghash-0.6.0//:ghash",
+        ],
+        crate_features = [
+            "aes",
+        ],
+        edition = "2024",
+    ),
+    "aho-corasick-1.1.5": dict(
+        deps = [
+            "@sdk_vendor__memchr-2.8.4//:memchr",
+        ],
+        crate_features = [
+            "perf-literal",
+            "std",
+        ],
+        edition = "2021",
+    ),
+    "async-trait-0.1.92": dict(
+        proc_macro = True,
+        deps = [
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__syn-3.0.10//:syn",
+        ],
+        edition = "2021",
+    ),
+    "atomic-waker-1.1.2": dict(
+        edition = "2018",
+    ),
+    "aws-lc-rs-1.20.0": dict(
+        deps = [
+            ":build_script_build",
+            "@sdk_vendor__aws-lc-sys-0.48.0//:aws_lc_sys",
+            "@sdk_vendor__zeroize-1.9.2//:zeroize",
+        ],
+        crate_features = [
+            "aws-lc-sys",
+            "prebuilt-nasm",
+        ],
+        edition = "2021",
+        build_script = dict(
+            link_deps = [
+                "@sdk_vendor__aws-lc-sys-0.48.0//:aws_lc_sys",
+            ],
+            links = "aws_lc_rs_1_20_0_sys",
+        ),
+    ),
+    "base64-0.23.1": dict(
+        crate_features = [
+            "alloc",
+            "default",
+            "simd-unsafe",
+            "std",
+        ],
+        edition = "2021",
+    ),
+    "base64ct-1.8.3": dict(
+        crate_features = [
+            "alloc",
+        ],
+        edition = "2024",
+    ),
+    "block-buffer-0.10.4": dict(
+        deps = [
+            "@sdk_vendor__generic-array-0.14.7//:generic_array",
+        ],
+        edition = "2018",
+    ),
+    "block-buffer-0.12.3": dict(
+        deps = [
+            "@sdk_vendor__hybrid-array-0.4.16//:hybrid_array",
+        ],
+        edition = "2024",
+    ),
+    "bumpalo-3.20.4": dict(
+        crate_features = [
+            "default",
+        ],
+        edition = "2021",
+    ),
+    "bytes-1.12.2": dict(
+        crate_features = [
+            "default",
+            "std",
+        ],
+        edition = "2021",
+    ),
+    "cfg-if-1.0.5": dict(
+        edition = "2018",
+    ),
+    "cfg_aliases-0.2.2": dict(
+        edition = "2018",
+    ),
+    "cipher-0.5.3": dict(
+        deps = [
+            "@sdk_vendor__block-buffer-0.12.3//:block_buffer",
+            "@sdk_vendor__crypto-common-0.2.2//:crypto_common",
+            "@sdk_vendor__inout-0.2.6//:inout",
+        ],
+        aliases = {
+            "@sdk_vendor__crypto-common-0.2.2//:crypto_common": "common",
+        },
+        crate_features = [
+            "block-buffer",
+            "stream-wrapper",
+        ],
+        edition = "2024",
+    ),
+    "cmake-0.1.58": dict(
+        deps = [
+            "@sdk_vendor__cc-1.15.0//:cc",
+        ],
+        edition = "2021",
+    ),
+    "cmov-0.5.4": dict(
+        edition = "2024",
+    ),
+    "combine-4.6.10": dict(
+        deps = [
+            "@sdk_vendor__memchr-2.8.4//:memchr",
+        ],
+        edition = "2018",
+    ),
+    "const-oid-0.10.3": dict(
+        edition = "2024",
+    ),
+    "constant_time_eq-0.6.2": dict(
+        deps = [
+            ":build_script_build",
+        ],
+        crate_features = [
+            "default",
+            "std",
+        ],
+        edition = "2021",
+        build_script = dict(
+            proc_macro_deps = [
+                "@sdk_vendor__rustversion-1.0.23//:rustversion",
+            ],
+        ),
+    ),
+    "core-foundation-0.10.1": dict(
+        deps = [
+            "@sdk_vendor__core-foundation-sys-0.8.7//:core_foundation_sys",
+            "@sdk_vendor__libc-0.2.192//:libc",
+        ],
+        crate_features = [
+            "default",
+            "link",
+        ],
+        edition = "2021",
+    ),
+    "core-foundation-sys-0.8.7": dict(
+        crate_features = [
+            "default",
+            "link",
+        ],
+        edition = "2018",
+    ),
+    "cpubits-0.1.1": dict(
+        edition = "2024",
+    ),
+    "crc32fast-1.5.6": dict(
+        deps = [
+            ":build_script_build",
+            "@sdk_vendor__cfg-if-1.0.5//:cfg_if",
+        ],
+        crate_features = [
+            "default",
+            "std",
+        ],
+        edition = "2021",
+        build_script = {},
+    ),
+    "crypto-common-0.1.7": dict(
+        deps = [
+            "@sdk_vendor__generic-array-0.14.7//:generic_array",
+            "@sdk_vendor__typenum-1.20.1//:typenum",
+        ],
+        crate_features = [
+            "std",
+        ],
+        edition = "2018",
+    ),
+    "crypto-common-0.2.2": dict(
+        deps = [
+            "@sdk_vendor__hybrid-array-0.4.16//:hybrid_array",
+        ],
+        edition = "2024",
+    ),
+    "ctr-0.10.1": dict(
+        deps = [
+            "@sdk_vendor__cipher-0.5.3//:cipher",
+        ],
+        edition = "2024",
+    ),
+    "ctutils-0.4.9": dict(
+        deps = [
+            "@sdk_vendor__cmov-0.5.4//:cmov",
+        ],
+        edition = "2024",
+    ),
+    "curve25519-dalek-derive-0.1.1": dict(
+        proc_macro = True,
+        deps = [
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__syn-2.0.119//:syn",
+        ],
+        edition = "2021",
+    ),
+    "data-encoding-2.11.1": dict(
+        crate_features = [
+            "alloc",
+            "default",
+            "std",
+        ],
+        edition = "2018",
+    ),
+    "der-0.8.3": dict(
+        deps = [
+            "@sdk_vendor__pem-rfc7468-1.0.0//:pem_rfc7468",
+            "@sdk_vendor__zeroize-1.9.2//:zeroize",
+        ],
+        crate_features = [
+            "alloc",
+            "pem",
+            "std",
+            "zeroize",
+        ],
+        edition = "2024",
+    ),
+    "digest-0.10.7": dict(
+        deps = [
+            "@sdk_vendor__block-buffer-0.10.4//:block_buffer",
+            "@sdk_vendor__crypto-common-0.1.7//:crypto_common",
+        ],
+        crate_features = [
+            "alloc",
+            "block-buffer",
+            "core-api",
+            "default",
+            "std",
+        ],
+        edition = "2018",
+    ),
+    "digest-0.11.3": dict(
+        deps = [
+            "@sdk_vendor__block-buffer-0.12.3//:block_buffer",
+            "@sdk_vendor__const-oid-0.10.3//:const_oid",
+            "@sdk_vendor__crypto-common-0.2.2//:crypto_common",
+            "@sdk_vendor__ctutils-0.4.9//:ctutils",
+        ],
+        aliases = {
+            "@sdk_vendor__crypto-common-0.2.2//:crypto_common": "common",
+        },
+        crate_features = [
+            "alloc",
+            "block-api",
+            "default",
+            "mac",
+            "oid",
+        ],
+        edition = "2024",
+    ),
+    "displaydoc-0.2.7": dict(
+        proc_macro = True,
+        deps = [
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__syn-3.0.10//:syn",
+        ],
+        edition = "2021",
+    ),
+    "dunce-1.0.5": dict(
+        edition = "2021",
+    ),
+    "dyn-clone-1.0.20": dict(
+        edition = "2018",
+    ),
+    "equivalent-1.0.3": dict(
+        edition = "2015",
+    ),
+    "fallible-iterator-0.3.0": dict(
+        crate_features = [
+            "alloc",
+            "default",
+        ],
+        edition = "2018",
+    ),
+    "fallible-streaming-iterator-0.1.9": dict(
+        edition = "2015",
+    ),
+    "fastrand-2.5.0": dict(
+        crate_features = [
+            "alloc",
+            "default",
+            "std",
+        ],
+        edition = "2018",
+    ),
+    "fiat-crypto-0.3.0": dict(
+        edition = "2021",
+    ),
+    "find-msvc-tools-0.1.18": dict(
+        edition = "2021",
+    ),
+    "flate2-1.1.11": dict(
+        deps = [
+            "@sdk_vendor__crc32fast-1.5.6//:crc32fast",
+            "@sdk_vendor__miniz_oxide-0.9.1//:miniz_oxide",
+        ],
+        crate_features = [
+            "any_impl",
+            "default",
+            "miniz_oxide",
+            "runtime_detection",
+            "rust_backend",
+        ],
+        edition = "2018",
+    ),
+    "fnv-1.0.7": dict(
+        crate_features = [
+            "default",
+            "std",
+        ],
+        crate_root = "lib.rs",
+        edition = "2015",
+    ),
+    "foldhash-0.2.0": dict(
+        edition = "2021",
+    ),
+    "foreign-types-0.3.2": dict(
+        deps = [
+            "@sdk_vendor__foreign-types-shared-0.1.1//:foreign_types_shared",
+        ],
+        edition = "2015",
+    ),
+    "foreign-types-shared-0.1.1": dict(
+        edition = "2015",
+    ),
+    "form_urlencoded-1.2.3": dict(
+        deps = [
+            "@sdk_vendor__percent-encoding-2.3.2//:percent_encoding",
+        ],
+        crate_features = [
+            "alloc",
+            "std",
+        ],
+        edition = "2018",
+    ),
+    "futures-channel-0.3.34": dict(
+        deps = [
+            "@sdk_vendor__futures-core-0.3.34//:futures_core",
+        ],
+        crate_features = [
+            "alloc",
+            "default",
+            "std",
+        ],
+        edition = "2018",
+    ),
+    "futures-core-0.3.34": dict(
+        crate_features = [
+            "alloc",
+            "default",
+            "std",
+        ],
+        edition = "2018",
+    ),
+    "futures-executor-0.3.34": dict(
+        deps = [
+            "@sdk_vendor__futures-core-0.3.34//:futures_core",
+            "@sdk_vendor__futures-task-0.3.34//:futures_task",
+            "@sdk_vendor__futures-util-0.3.34//:futures_util",
+        ],
+        crate_features = [
+            "std",
+        ],
+        edition = "2018",
+    ),
+    "futures-io-0.3.34": dict(
+        edition = "2018",
+    ),
+    "futures-macro-0.3.34": dict(
+        proc_macro = True,
+        deps = [
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__syn-3.0.10//:syn",
+        ],
+        edition = "2018",
+    ),
+    "futures-sink-0.3.34": dict(
+        crate_features = [
+            "alloc",
+            "default",
+            "std",
+        ],
+        edition = "2018",
+    ),
+    "futures-task-0.3.34": dict(
+        crate_features = [
+            "alloc",
+            "std",
+        ],
+        edition = "2018",
+    ),
+    "futures-util-0.3.34": dict(
+        deps = [
+            "@sdk_vendor__futures-core-0.3.34//:futures_core",
+            "@sdk_vendor__futures-sink-0.3.34//:futures_sink",
+            "@sdk_vendor__futures-task-0.3.34//:futures_task",
+            "@sdk_vendor__pin-project-lite-0.2.19//:pin_project_lite",
+            "@sdk_vendor__slab-0.4.12//:slab",
+        ],
+        proc_macro_deps = [
+            "@sdk_vendor__futures-macro-0.3.34//:futures_macro",
+        ],
+        crate_features = [
+            "alloc",
+            "async-await",
+            "async-await-macro",
+            "default",
+            "futures-macro",
+            "futures-sink",
+            "sink",
+            "slab",
+            "std",
+        ],
+        edition = "2018",
+    ),
+    "generic-array-0.14.7": dict(
+        deps = [
+            ":build_script_build",
+            "@sdk_vendor__typenum-1.20.1//:typenum",
+        ],
+        crate_features = [
+            "more_lengths",
+        ],
+        edition = "2015",
+        build_script = dict(
+            deps = [
+                "@sdk_vendor__version_check-0.9.5//:version_check",
+            ],
+        ),
+    ),
+    "ghash-0.6.0": dict(
+        deps = [
+            "@sdk_vendor__polyval-0.7.3//:polyval",
+        ],
+        edition = "2024",
+    ),
+    "h2-0.4.21": dict(
+        deps = [
+            "@sdk_vendor__atomic-waker-1.1.2//:atomic_waker",
+            "@sdk_vendor__bytes-1.12.2//:bytes",
+            "@sdk_vendor__fnv-1.0.7//:fnv",
+            "@sdk_vendor__futures-core-0.3.34//:futures_core",
+            "@sdk_vendor__futures-sink-0.3.34//:futures_sink",
+            "@sdk_vendor__http-1.6.0//:http",
+            "@sdk_vendor__indexmap-2.15.0//:indexmap",
+            "@sdk_vendor__slab-0.4.12//:slab",
+            "@sdk_vendor__tokio-1.54.2//:tokio",
+            "@sdk_vendor__tokio-util-0.7.20//:tokio_util",
+            "@sdk_vendor__tracing-0.1.45//:tracing",
+        ],
+        edition = "2021",
+    ),
+    "hashbrown-0.17.2": dict(
+        deps = [
+            "@sdk_vendor__foldhash-0.2.0//:foldhash",
+        ],
+        crate_features = [
+            "default-hasher",
+        ],
+        edition = "2024",
+    ),
+    "hashlink-0.12.3": dict(
+        deps = [
+            "@sdk_vendor__hashbrown-0.17.2//:hashbrown",
+        ],
+        edition = "2024",
+    ),
+    "hkdf-0.13.0": dict(
+        deps = [
+            "@sdk_vendor__hmac-0.13.0//:hmac",
+        ],
+        edition = "2024",
+    ),
+    "hmac-0.13.0": dict(
+        deps = [
+            "@sdk_vendor__digest-0.11.3//:digest",
+        ],
+        edition = "2024",
+    ),
+    "hpke-0.15.3": dict(
+        deps = [
+            "@sdk_vendor__aead-0.6.1//:aead",
+            "@sdk_vendor__aes-gcm-0.11.1//:aes_gcm",
+            "@sdk_vendor__curve25519-dalek-5.1.0//:curve25519_dalek",
+            "@sdk_vendor__hkdf-0.13.0//:hkdf",
+            "@sdk_vendor__hybrid-array-0.4.16//:hybrid_array",
+            "@sdk_vendor__rand_core-0.10.1//:rand_core",
+            "@sdk_vendor__sha2-0.11.3//:sha2",
+            "@sdk_vendor__subtle-2.6.1//:subtle",
+            "@sdk_vendor__x25519-dalek-3.0.0//:x25519_dalek",
+            "@sdk_vendor__zeroize-1.9.2//:zeroize",
+        ],
+        crate_features = [
+            "aes",
+            "alloc",
+            "hkdfsha2",
+            "x25519",
+        ],
+        edition = "2024",
+    ),
+    "http-1.6.0": dict(
+        deps = [
+            "@sdk_vendor__bytes-1.12.2//:bytes",
+            "@sdk_vendor__itoa-1.0.19//:itoa",
+        ],
+        crate_features = [
+            "default",
+            "std",
+        ],
+        edition = "2021",
+    ),
+    "http-body-1.1.0": dict(
+        deps = [
+            "@sdk_vendor__bytes-1.12.2//:bytes",
+            "@sdk_vendor__http-1.6.0//:http",
+        ],
+        edition = "2018",
+    ),
+    "http-body-util-0.1.5": dict(
+        deps = [
+            "@sdk_vendor__bytes-1.12.2//:bytes",
+            "@sdk_vendor__futures-core-0.3.34//:futures_core",
+            "@sdk_vendor__http-1.6.0//:http",
+            "@sdk_vendor__http-body-1.1.0//:http_body",
+            "@sdk_vendor__pin-project-lite-0.2.19//:pin_project_lite",
+        ],
+        crate_features = [
+            "default",
+        ],
+        edition = "2018",
+    ),
+    "httparse-1.10.1": dict(
+        deps = [
+            ":build_script_build",
+        ],
+        crate_features = [
+            "default",
+            "std",
+        ],
+        edition = "2018",
+        build_script = {},
+    ),
+    "hybrid-array-0.4.16": dict(
+        deps = [
+            "@sdk_vendor__typenum-1.20.1//:typenum",
+        ],
+        edition = "2024",
+    ),
+    "hyper-1.13.1": dict(
+        deps = [
+            "@sdk_vendor__atomic-waker-1.1.2//:atomic_waker",
+            "@sdk_vendor__bytes-1.12.2//:bytes",
+            "@sdk_vendor__futures-channel-0.3.34//:futures_channel",
+            "@sdk_vendor__futures-core-0.3.34//:futures_core",
+            "@sdk_vendor__h2-0.4.21//:h2",
+            "@sdk_vendor__http-1.6.0//:http",
+            "@sdk_vendor__http-body-1.1.0//:http_body",
+            "@sdk_vendor__httparse-1.10.1//:httparse",
+            "@sdk_vendor__itoa-1.0.19//:itoa",
+            "@sdk_vendor__pin-project-lite-0.2.19//:pin_project_lite",
+            "@sdk_vendor__smallvec-1.16.7//:smallvec",
+            "@sdk_vendor__tokio-1.54.2//:tokio",
+            "@sdk_vendor__want-0.3.2//:want",
+        ],
+        crate_features = [
+            "client",
+            "default",
+            "http1",
+            "http2",
+        ],
+        edition = "2021",
+    ),
+    "hyper-rustls-0.27.11": dict(
+        deps = [
+            "@sdk_vendor__http-1.6.0//:http",
+            "@sdk_vendor__hyper-1.13.1//:hyper",
+            "@sdk_vendor__hyper-util-0.1.22//:hyper_util",
+            "@sdk_vendor__rustls-0.23.49//:rustls",
+            "@sdk_vendor__tokio-1.54.2//:tokio",
+            "@sdk_vendor__tokio-rustls-0.26.6//:tokio_rustls",
+            "@sdk_vendor__tower-service-0.3.3//:tower_service",
+        ],
+        crate_features = [
+            "http1",
+            "http2",
+            "tls12",
+        ],
+        edition = "2021",
+    ),
+    "hyper-tls-0.6.0": dict(
+        deps = [
+            "@sdk_vendor__bytes-1.12.2//:bytes",
+            "@sdk_vendor__http-body-util-0.1.5//:http_body_util",
+            "@sdk_vendor__hyper-1.13.1//:hyper",
+            "@sdk_vendor__hyper-util-0.1.22//:hyper_util",
+            "@sdk_vendor__native-tls-0.2.18//:native_tls",
+            "@sdk_vendor__tokio-1.54.2//:tokio",
+            "@sdk_vendor__tokio-native-tls-0.3.1//:tokio_native_tls",
+            "@sdk_vendor__tower-service-0.3.3//:tower_service",
+        ],
+        crate_features = [
+            "alpn",
+        ],
+        edition = "2018",
+    ),
+    "hyper-util-0.1.22": dict(
+        deps = [
+            "@sdk_vendor__base64-0.23.1//:base64",
+            "@sdk_vendor__bytes-1.12.2//:bytes",
+            "@sdk_vendor__futures-channel-0.3.34//:futures_channel",
+            "@sdk_vendor__futures-util-0.3.34//:futures_util",
+            "@sdk_vendor__http-1.6.0//:http",
+            "@sdk_vendor__http-body-1.1.0//:http_body",
+            "@sdk_vendor__httparse-1.10.1//:httparse",
+            "@sdk_vendor__hyper-1.13.1//:hyper",
+            "@sdk_vendor__ipnet-2.12.3//:ipnet",
+            "@sdk_vendor__libc-0.2.192//:libc",
+            "@sdk_vendor__percent-encoding-2.3.2//:percent_encoding",
+            "@sdk_vendor__pin-project-lite-0.2.19//:pin_project_lite",
+            "@sdk_vendor__socket2-0.6.7//:socket2",
+            "@sdk_vendor__sync_wrapper-1.0.3//:sync_wrapper",
+            "@sdk_vendor__tokio-1.54.2//:tokio",
+            "@sdk_vendor__tower-service-0.3.3//:tower_service",
+            "@sdk_vendor__tracing-0.1.45//:tracing",
+        ],
+        crate_features = [
+            "client",
+            "client-legacy",
+            "client-proxy",
+            "default",
+            "http1",
+            "http2",
+            "tokio",
+        ],
+        edition = "2024",
+    ),
+    "icu_collections-2.4.0": dict(
+        deps = [
+            "@sdk_vendor__potential_utf-0.1.6//:potential_utf",
+            "@sdk_vendor__utf8_iter-1.1.0//:utf8_iter",
+            "@sdk_vendor__yoke-0.8.4//:yoke",
+            "@sdk_vendor__zerofrom-0.1.8//:zerofrom",
+            "@sdk_vendor__zerovec-0.11.9//:zerovec",
+        ],
+        proc_macro_deps = [
+            "@sdk_vendor__displaydoc-0.2.7//:displaydoc",
+        ],
+        edition = "2024",
+    ),
+    "icu_locale_core-2.4.0": dict(
+        deps = [
+            "@sdk_vendor__litemap-0.8.3//:litemap",
+            "@sdk_vendor__tinystr-0.8.5//:tinystr",
+            "@sdk_vendor__writeable-0.6.4//:writeable",
+            "@sdk_vendor__zerovec-0.11.9//:zerovec",
+        ],
+        proc_macro_deps = [
+            "@sdk_vendor__displaydoc-0.2.7//:displaydoc",
+        ],
+        crate_features = [
+            "zerovec",
+        ],
+        edition = "2024",
+    ),
+    "icu_normalizer-2.4.0": dict(
+        deps = [
+            "@sdk_vendor__icu_collections-2.4.0//:icu_collections",
+            "@sdk_vendor__icu_normalizer_data-2.4.0//:icu_normalizer_data",
+            "@sdk_vendor__icu_provider-2.4.0//:icu_provider",
+            "@sdk_vendor__smallvec-1.16.7//:smallvec",
+            "@sdk_vendor__zerovec-0.11.9//:zerovec",
+        ],
+        crate_features = [
+            "compiled_data",
+        ],
+        edition = "2024",
+    ),
+    "icu_normalizer_data-2.4.0": dict(
+        deps = [
+            ":build_script_build",
+        ],
+        edition = "2024",
+        build_script = {},
+    ),
+    "icu_properties-2.4.0": dict(
+        deps = [
+            "@sdk_vendor__icu_collections-2.4.0//:icu_collections",
+            "@sdk_vendor__icu_locale_core-2.4.0//:icu_locale_core",
+            "@sdk_vendor__icu_properties_data-2.4.0//:icu_properties_data",
+            "@sdk_vendor__icu_provider-2.4.0//:icu_provider",
+            "@sdk_vendor__zerotrie-0.2.5//:zerotrie",
+            "@sdk_vendor__zerovec-0.11.9//:zerovec",
+        ],
+        proc_macro_deps = [
+            "@sdk_vendor__displaydoc-0.2.7//:displaydoc",
+        ],
+        crate_features = [
+            "compiled_data",
+        ],
+        edition = "2024",
+    ),
+    "icu_properties_data-2.4.0": dict(
+        deps = [
+            ":build_script_build",
+        ],
+        edition = "2024",
+        build_script = {},
+    ),
+    "icu_provider-2.4.0": dict(
+        deps = [
+            "@sdk_vendor__icu_locale_core-2.4.0//:icu_locale_core",
+            "@sdk_vendor__writeable-0.6.4//:writeable",
+            "@sdk_vendor__yoke-0.8.4//:yoke",
+            "@sdk_vendor__zerofrom-0.1.8//:zerofrom",
+            "@sdk_vendor__zerotrie-0.2.5//:zerotrie",
+            "@sdk_vendor__zerovec-0.11.9//:zerovec",
+        ],
+        proc_macro_deps = [
+            "@sdk_vendor__displaydoc-0.2.7//:displaydoc",
+        ],
+        crate_features = [
+            "baked",
+        ],
+        edition = "2024",
+    ),
+    "idna-1.1.0": dict(
+        deps = [
+            "@sdk_vendor__idna_adapter-1.2.2//:idna_adapter",
+            "@sdk_vendor__smallvec-1.16.7//:smallvec",
+            "@sdk_vendor__utf8_iter-1.1.0//:utf8_iter",
+        ],
+        crate_features = [
+            "alloc",
+            "compiled_data",
+            "std",
+        ],
+        edition = "2018",
+    ),
+    "idna_adapter-1.2.2": dict(
+        deps = [
+            "@sdk_vendor__icu_normalizer-2.4.0//:icu_normalizer",
+            "@sdk_vendor__icu_properties-2.4.0//:icu_properties",
+        ],
+        crate_features = [
+            "compiled_data",
+        ],
+        edition = "2024",
+    ),
+    "indexmap-2.15.0": dict(
+        deps = [
+            "@sdk_vendor__equivalent-1.0.3//:equivalent",
+            "@sdk_vendor__hashbrown-0.17.2//:hashbrown",
+            "@sdk_vendor__serde_core-1.0.230//:serde_core",
+        ],
+        crate_features = [
+            "default",
+            "serde",
+            "std",
+        ],
+        edition = "2024",
+    ),
+    "inout-0.2.6": dict(
+        deps = [
+            "@sdk_vendor__hybrid-array-0.4.16//:hybrid_array",
+        ],
+        edition = "2024",
+    ),
+    "ipnet-2.12.3": dict(
+        crate_features = [
+            "alloc",
+            "default",
+            "std",
+        ],
+        edition = "2018",
+    ),
+    "itoa-1.0.19": dict(
+        edition = "2021",
+    ),
+    "jiff-0.2.46": dict(
+        deps = [
+            "@sdk_vendor__jiff-core-0.1.8//:jiff_core",
+        ],
+        aliases = {
+            "@sdk_vendor__jiff-core-0.1.8//:jiff_core": "jcore",
+        },
+        crate_features = [
+            "alloc",
+            "std",
+        ],
+        edition = "2021",
+    ),
+    "jiff-core-0.1.8": dict(
+        crate_features = [
+            "alloc",
+            "default",
+            "std",
+            "tz-fat",
+        ],
+        edition = "2021",
+    ),
+    "jiff-static-0.2.46": dict(
+        proc_macro = True,
+        deps = [
+            "@sdk_vendor__jiff-core-0.1.8//:jiff_core",
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__syn-2.0.119//:syn",
+        ],
+        aliases = {
+            "@sdk_vendor__jiff-core-0.1.8//:jiff_core": "jcore",
+        },
+        edition = "2021",
+    ),
+    "jni-macros-0.22.4": dict(
+        proc_macro = True,
+        deps = [
+            ":build_script_build",
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__simd_cesu8-1.2.1//:simd_cesu8",
+            "@sdk_vendor__syn-2.0.119//:syn",
+        ],
+        edition = "2024",
+        build_script = dict(
+            deps = [
+                "@sdk_vendor__rustc_version-0.4.1//:rustc_version",
+            ],
+        ),
+    ),
+    "jni-sys-0.4.1": dict(
+        proc_macro_deps = [
+            "@sdk_vendor__jni-sys-macros-0.4.1//:jni_sys_macros",
+        ],
+        edition = "2021",
+    ),
+    "jni-sys-macros-0.4.1": dict(
+        proc_macro = True,
+        deps = [
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__syn-2.0.119//:syn",
+        ],
+        edition = "2021",
+    ),
+    "js-sys-0.3.107": dict(
+        deps = [
+            "@sdk_vendor__cfg-if-1.0.5//:cfg_if",
+            "@sdk_vendor__wasm-bindgen-0.2.130//:wasm_bindgen",
+        ],
+        edition = "2021",
+    ),
+    "libsqlite3-sys-0.41.0": dict(
+        deps = [
+            ":build_script_build",
+        ],
+        crate_features = [
+            "bundled",
+            "bundled-wasm",
+            "bundled_bindings",
+            "cc",
+            "default",
+            "min_sqlite_version_3_45_3",
+            "pkg-config",
+            "vcpkg",
+        ],
+        edition = "2024",
+        build_script = dict(
+            deps = [
+                "@sdk_vendor__cc-1.15.0//:cc",
+                "@sdk_vendor__pkg-config-0.3.34//:pkg_config",
+                "@sdk_vendor__vcpkg-0.2.15//:vcpkg",
+            ],
+            links = "sqlite3",
+        ),
+    ),
+    "linux-raw-sys-0.12.1": dict(
+        crate_features = [
+            "auxvec",
+            "elf",
+            "errno",
+            "general",
+            "ioctl",
+            "no_std",
+        ],
+        edition = "2021",
+    ),
+    "litemap-0.8.3": dict(
+        edition = "2021",
+    ),
+    "lock_api-0.4.14": dict(
+        deps = [
+            "@sdk_vendor__scopeguard-1.2.0//:scopeguard",
+        ],
+        crate_features = [
+            "atomic_usize",
+            "default",
+        ],
+        edition = "2021",
+    ),
+    "log-0.4.35": dict(
+        edition = "2021",
+    ),
+    "memchr-2.8.4": dict(
+        crate_features = [
+            "alloc",
+            "default",
+            "std",
+        ],
+        edition = "2021",
+    ),
+    "miniz_oxide-0.9.1": dict(
+        deps = [
+            "@sdk_vendor__adler2-2.0.1//:adler2",
+            "@sdk_vendor__simd-adler32-0.3.10//:simd_adler32",
+        ],
+        crate_features = [
+            "default",
+            "simd",
+            "simd-adler32",
+            "with-alloc",
+        ],
+        edition = "2021",
+    ),
+    "nix-0.32.0": dict(
+        deps = [
+            ":build_script_build",
+            "@sdk_vendor__bitflags-2.13.2//:bitflags",
+            "@sdk_vendor__cfg-if-1.0.5//:cfg_if",
+            "@sdk_vendor__libc-0.2.192//:libc",
+        ],
+        crate_features = [
+            "fs",
+        ],
+        edition = "2021",
+        build_script = dict(
+            deps = [
+                "@sdk_vendor__cfg_aliases-0.2.2//:cfg_aliases",
+            ],
+        ),
+    ),
+    "once_cell-1.21.4": dict(
+        crate_features = [
+            "alloc",
+            "race",
+            "std",
+        ],
+        edition = "2021",
+    ),
+    "openssl-0.10.83": dict(
+        deps = [
+            ":build_script_build",
+            "@sdk_vendor__bitflags-2.13.2//:bitflags",
+            "@sdk_vendor__cfg-if-1.0.5//:cfg_if",
+            "@sdk_vendor__foreign-types-0.3.2//:foreign_types",
+            "@sdk_vendor__libc-0.2.192//:libc",
+            "@sdk_vendor__openssl-sys-0.9.119//:openssl_sys",
+        ],
+        proc_macro_deps = [
+            "@sdk_vendor__openssl-macros-0.1.2//:openssl_macros",
+        ],
+        aliases = {
+            "@sdk_vendor__openssl-sys-0.9.119//:openssl_sys": "ffi",
+        },
+        crate_features = [
+            "default",
+        ],
+        edition = "2021",
+        build_script = dict(
+            link_deps = [
+                "@sdk_vendor__openssl-sys-0.9.119//:openssl_sys",
+            ],
+        ),
+    ),
+    "openssl-macros-0.1.2": dict(
+        proc_macro = True,
+        deps = [
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__syn-3.0.10//:syn",
+        ],
+        edition = "2021",
+    ),
+    "openssl-probe-0.2.2": dict(
+        edition = "2021",
+    ),
+    "parking_lot-0.12.5": dict(
+        deps = [
+            "@sdk_vendor__lock_api-0.4.14//:lock_api",
+            "@sdk_vendor__parking_lot_core-0.9.12//:parking_lot_core",
+        ],
+        crate_features = [
+            "default",
+        ],
+        edition = "2021",
+    ),
+    "pem-rfc7468-1.0.0": dict(
+        deps = [
+            "@sdk_vendor__base64ct-1.8.3//:base64ct",
+        ],
+        crate_features = [
+            "alloc",
+        ],
+        edition = "2024",
+    ),
+    "percent-encoding-2.3.2": dict(
+        crate_features = [
+            "alloc",
+            "default",
+            "std",
+        ],
+        edition = "2018",
+    ),
+    "pin-project-lite-0.2.19": dict(
+        edition = "2018",
+    ),
+    "pkg-config-0.3.34": dict(
+        edition = "2021",
+    ),
+    "portable-atomic-1.15.0": dict(
+        deps = [
+            ":build_script_build",
+        ],
+        edition = "2018",
+        build_script = {},
+    ),
+    "portable-atomic-util-0.2.8": dict(
+        deps = [
+            ":build_script_build",
+            "@sdk_vendor__portable-atomic-1.15.0//:portable_atomic",
+        ],
+        edition = "2018",
+        build_script = {},
+    ),
+    "potential_utf-0.1.6": dict(
+        deps = [
+            "@sdk_vendor__zerovec-0.11.9//:zerovec",
+        ],
+        crate_features = [
+            "zerovec",
+        ],
+        edition = "2021",
+    ),
+    "ppv-lite86-0.2.21": dict(
+        deps = [
+            "@sdk_vendor__zerocopy-0.8.66//:zerocopy",
+        ],
+        crate_features = [
+            "simd",
+            "std",
+        ],
+        edition = "2021",
+    ),
+    "proc-macro2-1.0.107": dict(
+        deps = [
+            ":build_script_build",
+            "@sdk_vendor__unicode-ident-1.0.27//:unicode_ident",
+        ],
+        crate_features = [
+            "default",
+            "proc-macro",
+        ],
+        edition = "2021",
+        build_script = {},
+    ),
+    "quote-1.0.47": dict(
+        deps = [
+            ":build_script_build",
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+        ],
+        crate_features = [
+            "default",
+            "proc-macro",
+        ],
+        edition = "2021",
+        build_script = {},
+    ),
+    "r-efi-5.3.0": dict(
+        edition = "2018",
+    ),
+    "r-efi-7.2.0": dict(
+        edition = "2018",
+    ),
+    "rand-0.10.5": dict(
+        deps = [
+            "@sdk_vendor__chacha20-0.10.2//:chacha20",
+            "@sdk_vendor__getrandom-0.4.4//:getrandom",
+            "@sdk_vendor__rand_core-0.10.1//:rand_core",
+        ],
+        crate_features = [
+            "alloc",
+            "default",
+            "std",
+            "std_rng",
+            "sys_rng",
+            "thread_rng",
+        ],
+        edition = "2024",
+    ),
+    "rand-0.9.5": dict(
+        deps = [
+            "@sdk_vendor__rand_chacha-0.9.0//:rand_chacha",
+            "@sdk_vendor__rand_core-0.9.5//:rand_core",
+        ],
+        crate_features = [
+            "alloc",
+            "default",
+            "os_rng",
+            "small_rng",
+            "std",
+            "std_rng",
+            "thread_rng",
+        ],
+        edition = "2021",
+    ),
+    "rand_chacha-0.10.1": dict(
+        deps = [
+            "@sdk_vendor__ppv-lite86-0.2.21//:ppv_lite86",
+            "@sdk_vendor__rand_core-0.10.1//:rand_core",
+        ],
+        edition = "2024",
+    ),
+    "rand_chacha-0.9.0": dict(
+        deps = [
+            "@sdk_vendor__ppv-lite86-0.2.21//:ppv_lite86",
+            "@sdk_vendor__rand_core-0.9.5//:rand_core",
+        ],
+        crate_features = [
+            "std",
+        ],
+        edition = "2021",
+    ),
+    "rand_core-0.10.1": dict(
+        edition = "2024",
+    ),
+    "rand_core-0.9.5": dict(
+        deps = [
+            "@sdk_vendor__getrandom-0.3.4//:getrandom",
+        ],
+        crate_features = [
+            "os_rng",
+            "std",
+        ],
+        edition = "2021",
+    ),
+    "ref-cast-1.0.27": dict(
+        deps = [
+            ":build_script_build",
+        ],
+        proc_macro_deps = [
+            "@sdk_vendor__ref-cast-impl-1.0.27//:ref_cast_impl",
+        ],
+        edition = "2021",
+        build_script = {},
+    ),
+    "ref-cast-impl-1.0.27": dict(
+        proc_macro = True,
+        deps = [
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__syn-3.0.10//:syn",
+        ],
+        edition = "2021",
+    ),
+    "regex-1.13.2": dict(
+        deps = [
+            "@sdk_vendor__aho-corasick-1.1.5//:aho_corasick",
+            "@sdk_vendor__memchr-2.8.4//:memchr",
+            "@sdk_vendor__regex-automata-0.4.19//:regex_automata",
+            "@sdk_vendor__regex-syntax-0.8.12//:regex_syntax",
+        ],
+        crate_features = [
+            "default",
+            "perf",
+            "perf-backtrack",
+            "perf-cache",
+            "perf-dfa",
+            "perf-inline",
+            "perf-literal",
+            "perf-onepass",
+            "std",
+            "unicode",
+            "unicode-age",
+            "unicode-bool",
+            "unicode-case",
+            "unicode-gencat",
+            "unicode-perl",
+            "unicode-script",
+            "unicode-segment",
+        ],
+        edition = "2021",
+    ),
+    "regex-automata-0.4.19": dict(
+        deps = [
+            "@sdk_vendor__aho-corasick-1.1.5//:aho_corasick",
+            "@sdk_vendor__memchr-2.8.4//:memchr",
+            "@sdk_vendor__regex-syntax-0.8.12//:regex_syntax",
+        ],
+        crate_features = [
+            "alloc",
+            "dfa-onepass",
+            "hybrid",
+            "meta",
+            "nfa-backtrack",
+            "nfa-pikevm",
+            "nfa-thompson",
+            "perf-inline",
+            "perf-literal",
+            "perf-literal-multisubstring",
+            "perf-literal-substring",
+            "std",
+            "syntax",
+            "unicode",
+            "unicode-age",
+            "unicode-bool",
+            "unicode-case",
+            "unicode-gencat",
+            "unicode-perl",
+            "unicode-script",
+            "unicode-segment",
+            "unicode-word-boundary",
+        ],
+        edition = "2021",
+    ),
+    "regex-syntax-0.8.12": dict(
+        crate_features = [
+            "default",
+            "std",
+            "unicode",
+            "unicode-age",
+            "unicode-bool",
+            "unicode-case",
+            "unicode-gencat",
+            "unicode-perl",
+            "unicode-script",
+            "unicode-segment",
+        ],
+        edition = "2021",
+    ),
+    "rsqlite-vfs-0.2.0": dict(
+        deps = [
+            "@sdk_vendor__thiserror-2.0.24//:thiserror",
+        ],
+        edition = "2021",
+    ),
+    "rusqlite-0.44.0": dict(
+        deps = [
+            "@sdk_vendor__bitflags-2.13.2//:bitflags",
+            "@sdk_vendor__fallible-iterator-0.3.0//:fallible_iterator",
+            "@sdk_vendor__fallible-streaming-iterator-0.1.9//:fallible_streaming_iterator",
+            "@sdk_vendor__hashlink-0.12.3//:hashlink",
+            "@sdk_vendor__libsqlite3-sys-0.41.0//:libsqlite3_sys",
+            "@sdk_vendor__smallvec-1.16.7//:smallvec",
+        ],
+        crate_features = [
+            "bundled",
+            "cache",
+            "default",
+            "ffi-sqlite-wasm-rs",
+            "hashlink",
+            "modern_sqlite",
+        ],
+        edition = "2024",
+    ),
+    "rustc_version-0.4.1": dict(
+        deps = [
+            "@sdk_vendor__semver-1.0.28//:semver",
+        ],
+        edition = "2018",
+    ),
+    "rustls-0.23.49": dict(
+        deps = [
+            ":build_script_build",
+            "@sdk_vendor__aws-lc-rs-1.20.0//:aws_lc_rs",
+            "@sdk_vendor__log-0.4.35//:log",
+            "@sdk_vendor__once_cell-1.21.4//:once_cell",
+            "@sdk_vendor__rustls-pki-types-1.16.0//:rustls_pki_types",
+            "@sdk_vendor__rustls-webpki-0.103.17//:webpki",
+            "@sdk_vendor__subtle-2.6.1//:subtle",
+            "@sdk_vendor__zeroize-1.9.2//:zeroize",
+        ],
+        aliases = {
+            "@sdk_vendor__rustls-pki-types-1.16.0//:rustls_pki_types": "pki_types",
+        },
+        crate_features = [
+            "aws-lc-rs",
+            "aws_lc_rs",
+            "log",
+            "logging",
+            "std",
+            "tls12",
+        ],
+        edition = "2021",
+        build_script = dict(
+            link_deps = [
+                "@sdk_vendor__aws-lc-rs-1.20.0//:aws_lc_rs",
+            ],
+        ),
+    ),
+    "rustls-pki-types-1.16.0": dict(
+        deps = [
+            "@sdk_vendor__zeroize-1.9.2//:zeroize",
+        ],
+        crate_features = [
+            "alloc",
+            "default",
+            "std",
+        ],
+        edition = "2021",
+    ),
+    "rustls-platform-verifier-android-0.2.0": dict(
+        edition = "2021",
+    ),
+    "rustversion-1.0.23": dict(
+        proc_macro = True,
+        deps = [
+            ":build_script_build",
+        ],
+        edition = "2018",
+        build_script = dict(
+            crate_root = "build/build.rs",
+        ),
+    ),
+    "schannel-0.1.31": dict(
+        edition = "2018",
+    ),
+    "schemars-1.2.3": dict(
+        deps = [
+            "@sdk_vendor__dyn-clone-1.0.20//:dyn_clone",
+            "@sdk_vendor__ref-cast-1.0.27//:ref_cast",
+            "@sdk_vendor__serde-1.0.230//:serde",
+            "@sdk_vendor__serde_json-1.0.157//:serde_json",
+        ],
+        proc_macro_deps = [
+            "@sdk_vendor__schemars_derive-1.2.3//:schemars_derive",
+        ],
+        crate_features = [
+            "default",
+            "derive",
+            "schemars_derive",
+            "std",
+        ],
+        edition = "2021",
+    ),
+    "schemars_derive-1.2.3": dict(
+        proc_macro = True,
+        deps = [
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__serde_derive_internals-0.30.0//:serde_derive_internals",
+            "@sdk_vendor__syn-3.0.10//:syn",
+        ],
+        edition = "2021",
+    ),
+    "scopeguard-1.2.0": dict(
+        edition = "2015",
+    ),
+    "security-framework-3.7.0": dict(
+        deps = [
+            "@sdk_vendor__bitflags-2.13.2//:bitflags",
+            "@sdk_vendor__core-foundation-0.10.1//:core_foundation",
+            "@sdk_vendor__core-foundation-sys-0.8.7//:core_foundation_sys",
+            "@sdk_vendor__libc-0.2.192//:libc",
+            "@sdk_vendor__security-framework-sys-2.17.0//:security_framework_sys",
+        ],
+        crate_features = [
+            "OSX_10_14",
+            "alpn",
+            "default",
+            "session-tickets",
+        ],
+        edition = "2024",
+    ),
+    "security-framework-sys-2.17.0": dict(
+        deps = [
+            "@sdk_vendor__core-foundation-sys-0.8.7//:core_foundation_sys",
+            "@sdk_vendor__libc-0.2.192//:libc",
+        ],
+        crate_features = [
+            "OSX_10_13",
+            "default",
+        ],
+        edition = "2021",
+    ),
+    "semver-1.0.28": dict(
+        crate_features = [
+            "default",
+            "std",
+        ],
+        edition = "2021",
+    ),
+    "serde-1.0.230": dict(
+        deps = [
+            ":build_script_build",
+            "@sdk_vendor__serde_core-1.0.230//:serde_core",
+        ],
+        proc_macro_deps = [
+            "@sdk_vendor__serde_derive-1.0.230//:serde_derive",
+        ],
+        crate_features = [
+            "alloc",
+            "default",
+            "derive",
+            "serde_derive",
+            "std",
+        ],
+        edition = "2021",
+        build_script = {},
+    ),
+    "serde_core-1.0.230": dict(
+        deps = [
+            ":build_script_build",
+        ],
+        crate_features = [
+            "alloc",
+            "result",
+            "std",
+        ],
+        edition = "2021",
+        build_script = {},
+    ),
+    "serde_derive-1.0.230": dict(
+        proc_macro = True,
+        deps = [
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__syn-3.0.10//:syn",
+        ],
+        crate_features = [
+            "default",
+        ],
+        edition = "2021",
+    ),
+    "serde_derive_internals-0.30.0": dict(
+        deps = [
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__syn-3.0.10//:syn",
+        ],
+        crate_root = "lib.rs",
+        edition = "2021",
+    ),
+    "serde_json-1.0.157": dict(
+        deps = [
+            ":build_script_build",
+            "@sdk_vendor__foldhash-0.2.0//:foldhash",
+            "@sdk_vendor__indexmap-2.15.0//:indexmap",
+            "@sdk_vendor__itoa-1.0.19//:itoa",
+            "@sdk_vendor__memchr-2.8.4//:memchr",
+            "@sdk_vendor__serde_core-1.0.230//:serde_core",
+            "@sdk_vendor__zmij-1.0.23//:zmij",
+        ],
+        crate_features = [
+            "alloc",
+            "default",
+            "indexmap",
+            "preserve_order",
+            "raw_value",
+            "std",
+        ],
+        edition = "2021",
+        build_script = {},
+    ),
+    "serde_repr-0.1.21": dict(
+        proc_macro = True,
+        deps = [
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__syn-3.0.10//:syn",
+        ],
+        edition = "2021",
+    ),
+    "serial_test-4.0.1": dict(
+        deps = [
+            "@sdk_vendor__futures-executor-0.3.34//:futures_executor",
+            "@sdk_vendor__futures-util-0.3.34//:futures_util",
+            "@sdk_vendor__log-0.4.35//:log",
+            "@sdk_vendor__once_cell-1.21.4//:once_cell",
+            "@sdk_vendor__parking_lot-0.12.5//:parking_lot",
+        ],
+        proc_macro_deps = [
+            "@sdk_vendor__serial_test_derive-4.0.1//:serial_test_derive",
+        ],
+        crate_features = [
+            "async",
+            "default",
+            "logging",
+        ],
+        edition = "2018",
+    ),
+    "serial_test_derive-4.0.1": dict(
+        proc_macro = True,
+        deps = [
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__syn-3.0.10//:syn",
+        ],
+        crate_features = [
+            "async",
+            "default",
+        ],
+        edition = "2018",
+    ),
+    "shlex-2.0.1": dict(
+        crate_features = [
+            "default",
+            "std",
+        ],
+        edition = "2018",
+    ),
+    "signal-hook-registry-1.4.9": dict(
+        deps = [
+            "@sdk_vendor__errno-0.3.15//:errno",
+            "@sdk_vendor__libc-0.2.192//:libc",
+        ],
+        edition = "2015",
+    ),
+    "simd-adler32-0.3.10": dict(
+        edition = "2018",
+    ),
+    "simd_cesu8-1.2.1": dict(
+        deps = [
+            "@sdk_vendor__simdutf8-0.1.5//:simdutf8",
+        ],
+        crate_features = [
+            "default",
+            "std",
+        ],
+        edition = "2021",
+    ),
+    "simdutf8-0.1.5": dict(
+        crate_features = [
+            "std",
+        ],
+        edition = "2018",
+    ),
+    "slab-0.4.12": dict(
+        crate_features = [
+            "default",
+            "std",
+        ],
+        edition = "2018",
+    ),
+    "smallvec-1.16.7": dict(
+        crate_features = [
+            "const_generics",
+            "const_new",
+        ],
+        edition = "2018",
+    ),
+    "sqlite-wasm-rs-0.7.1": dict(
+        deps = [
+            ":build_script_build",
+            "@sdk_vendor__rsqlite-vfs-0.2.0//:rsqlite_vfs",
+        ],
+        edition = "2021",
+        build_script = dict(
+            deps = [
+                "@sdk_vendor__cc-1.15.0//:cc",
+            ],
+            links = "wsqlite3",
+        ),
+    ),
+    "stable_deref_trait-1.2.1": dict(
+        edition = "2015",
+    ),
+    "subtle-2.6.1": dict(
+        crate_features = [
+            "const-generics",
+        ],
+        edition = "2018",
+    ),
+    "syn-2.0.119": dict(
+        deps = [
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__unicode-ident-1.0.27//:unicode_ident",
+        ],
+        crate_features = [
+            "clone-impls",
+            "default",
+            "derive",
+            "extra-traits",
+            "full",
+            "parsing",
+            "printing",
+            "proc-macro",
+            "visit",
+        ],
+        edition = "2021",
+    ),
+    "syn-3.0.10": dict(
+        deps = [
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__unicode-ident-1.0.27//:unicode_ident",
+        ],
+        crate_features = [
+            "clone-impls",
+            "default",
+            "derive",
+            "extra-traits",
+            "fold",
+            "full",
+            "parsing",
+            "printing",
+            "proc-macro",
+            "visit",
+            "visit-mut",
+        ],
+        edition = "2021",
+    ),
+    "sync_wrapper-1.0.3": dict(
+        deps = [
+            "@sdk_vendor__futures-core-0.3.34//:futures_core",
+        ],
+        crate_features = [
+            "futures",
+            "futures-core",
+        ],
+        edition = "2021",
+    ),
+    "synstructure-0.14.0": dict(
+        deps = [
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__syn-3.0.10//:syn",
+        ],
+        crate_features = [
+            "default",
+            "proc-macro",
+        ],
+        edition = "2018",
+    ),
+    "thiserror-2.0.24": dict(
+        deps = [
+            ":build_script_build",
+        ],
+        proc_macro_deps = [
+            "@sdk_vendor__thiserror-impl-2.0.24//:thiserror_impl",
+        ],
+        crate_features = [
+            "default",
+            "std",
+        ],
+        edition = "2021",
+        build_script = {},
+    ),
+    "thiserror-impl-2.0.24": dict(
+        proc_macro = True,
+        deps = [
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__syn-3.0.10//:syn",
+        ],
+        edition = "2021",
+    ),
+    "tinystr-0.8.5": dict(
+        deps = [
+            "@sdk_vendor__zerovec-0.11.9//:zerovec",
+        ],
+        proc_macro_deps = [
+            "@sdk_vendor__displaydoc-0.2.7//:displaydoc",
+        ],
+        crate_features = [
+            "zerovec",
+        ],
+        edition = "2021",
+    ),
+    "tokio-macros-2.7.2": dict(
+        proc_macro = True,
+        deps = [
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__syn-3.0.10//:syn",
+        ],
+        edition = "2021",
+    ),
+    "tokio-native-tls-0.3.1": dict(
+        deps = [
+            "@sdk_vendor__native-tls-0.2.18//:native_tls",
+            "@sdk_vendor__tokio-1.54.2//:tokio",
+        ],
+        edition = "2018",
+    ),
+    "tokio-rustls-0.26.6": dict(
+        deps = [
+            "@sdk_vendor__rustls-0.23.49//:rustls",
+            "@sdk_vendor__tokio-1.54.2//:tokio",
+        ],
+        crate_features = [
+            "aws_lc_rs",
+            "tls12",
+        ],
+        edition = "2021",
+    ),
+    "tokio-stream-0.1.19": dict(
+        deps = [
+            "@sdk_vendor__futures-core-0.3.34//:futures_core",
+            "@sdk_vendor__pin-project-lite-0.2.19//:pin_project_lite",
+            "@sdk_vendor__tokio-1.54.2//:tokio",
+            "@sdk_vendor__tokio-util-0.7.20//:tokio_util",
+        ],
+        crate_features = [
+            "default",
+            "sync",
+            "time",
+            "tokio-util",
+        ],
+        edition = "2021",
+    ),
+    "tokio-tungstenite-0.29.0": dict(
+        deps = [
+            "@sdk_vendor__futures-util-0.3.34//:futures_util",
+            "@sdk_vendor__log-0.4.35//:log",
+            "@sdk_vendor__tokio-1.54.2//:tokio",
+            "@sdk_vendor__tungstenite-0.29.0//:tungstenite",
+        ],
+        crate_features = [
+            "connect",
+            "handshake",
+            "stream",
+        ],
+        edition = "2018",
+    ),
+    "tower-0.5.3": dict(
+        deps = [
+            "@sdk_vendor__futures-core-0.3.34//:futures_core",
+            "@sdk_vendor__futures-util-0.3.34//:futures_util",
+            "@sdk_vendor__pin-project-lite-0.2.19//:pin_project_lite",
+            "@sdk_vendor__sync_wrapper-1.0.3//:sync_wrapper",
+            "@sdk_vendor__tokio-1.54.2//:tokio",
+            "@sdk_vendor__tower-layer-0.3.3//:tower_layer",
+            "@sdk_vendor__tower-service-0.3.3//:tower_service",
+        ],
+        crate_features = [
+            "futures-core",
+            "futures-util",
+            "pin-project-lite",
+            "retry",
+            "sync_wrapper",
+            "timeout",
+            "tokio",
+            "util",
+        ],
+        edition = "2018",
+    ),
+    "tower-http-0.6.11": dict(
+        deps = [
+            "@sdk_vendor__bitflags-2.13.2//:bitflags",
+            "@sdk_vendor__bytes-1.12.2//:bytes",
+            "@sdk_vendor__futures-util-0.3.34//:futures_util",
+            "@sdk_vendor__http-1.6.0//:http",
+            "@sdk_vendor__http-body-1.1.0//:http_body",
+            "@sdk_vendor__pin-project-lite-0.2.19//:pin_project_lite",
+            "@sdk_vendor__tower-0.5.3//:tower",
+            "@sdk_vendor__tower-layer-0.3.3//:tower_layer",
+            "@sdk_vendor__tower-service-0.3.3//:tower_service",
+            "@sdk_vendor__url-2.5.9//:url",
+        ],
+        crate_features = [
+            "follow-redirect",
+            "futures-util",
+            "tower",
+        ],
+        edition = "2018",
+    ),
+    "tower-layer-0.3.3": dict(
+        edition = "2018",
+    ),
+    "tower-service-0.3.3": dict(
+        edition = "2018",
+    ),
+    "tracing-0.1.45": dict(
+        deps = [
+            "@sdk_vendor__pin-project-lite-0.2.19//:pin_project_lite",
+            "@sdk_vendor__tracing-core-0.1.37//:tracing_core",
+        ],
+        proc_macro_deps = [
+            "@sdk_vendor__tracing-attributes-0.1.32//:tracing_attributes",
+        ],
+        crate_features = [
+            "attributes",
+            "default",
+            "std",
+            "tracing-attributes",
+        ],
+        edition = "2018",
+    ),
+    "tracing-attributes-0.1.32": dict(
+        proc_macro = True,
+        deps = [
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__syn-3.0.10//:syn",
+        ],
+        edition = "2018",
+    ),
+    "tracing-core-0.1.37": dict(
+        crate_features = [
+            "std",
+        ],
+        edition = "2018",
+    ),
+    "try-lock-0.2.5": dict(
+        edition = "2015",
+    ),
+    "tungstenite-0.29.0": dict(
+        deps = [
+            "@sdk_vendor__bytes-1.12.2//:bytes",
+            "@sdk_vendor__data-encoding-2.11.1//:data_encoding",
+            "@sdk_vendor__http-1.6.0//:http",
+            "@sdk_vendor__httparse-1.10.1//:httparse",
+            "@sdk_vendor__log-0.4.35//:log",
+            "@sdk_vendor__rand-0.9.5//:rand",
+            "@sdk_vendor__sha1-0.10.7//:sha1",
+            "@sdk_vendor__thiserror-2.0.24//:thiserror",
+        ],
+        crate_features = [
+            "data-encoding",
+            "handshake",
+            "http",
+            "httparse",
+            "sha1",
+        ],
+        edition = "2021",
+    ),
+    "typed-path-0.13.0": dict(
+        edition = "2021",
+    ),
+    "typenum-1.20.1": dict(
+        crate_features = [
+            "const-generics",
+        ],
+        edition = "2018",
+    ),
+    "unicode-ident-1.0.27": dict(
+        edition = "2021",
+    ),
+    "universal-hash-0.6.1": dict(
+        deps = [
+            "@sdk_vendor__crypto-common-0.2.2//:crypto_common",
+            "@sdk_vendor__ctutils-0.4.9//:ctutils",
+        ],
+        aliases = {
+            "@sdk_vendor__crypto-common-0.2.2//:crypto_common": "common",
+        },
+        edition = "2024",
+    ),
+    "untrusted-0.9.0": dict(
+        edition = "2018",
+    ),
+    "ureq-proto-0.7.2": dict(
+        deps = [
+            "@sdk_vendor__base64-0.23.1//:base64",
+            "@sdk_vendor__http-1.6.0//:http",
+            "@sdk_vendor__httparse-1.10.1//:httparse",
+            "@sdk_vendor__log-0.4.35//:log",
+        ],
+        crate_features = [
+            "client",
+        ],
+        edition = "2024",
+    ),
+    "url-2.5.9": dict(
+        deps = [
+            "@sdk_vendor__form_urlencoded-1.2.3//:form_urlencoded",
+            "@sdk_vendor__idna-1.1.0//:idna",
+            "@sdk_vendor__percent-encoding-2.3.2//:percent_encoding",
+        ],
+        crate_features = [
+            "default",
+            "std",
+        ],
+        edition = "2018",
+    ),
+    "utf8-zero-0.8.1": dict(
+        crate_features = [
+            "default",
+            "std",
+        ],
+        edition = "2021",
+    ),
+    "utf8_iter-1.1.0": dict(
+        deps = [
+            "@sdk_vendor__utf_types-1.0.0//:utf_types",
+        ],
+        edition = "2021",
+    ),
+    "utf_types-1.0.0": dict(
+        edition = "2021",
+    ),
+    "uuid-1.30.0": dict(
+        deps = [
+            "@sdk_vendor__getrandom-0.4.4//:getrandom",
+        ],
+        crate_features = [
+            "rng",
+            "v4",
+        ],
+        edition = "2021",
+    ),
+    "vcpkg-0.2.15": dict(
+        edition = "2015",
+    ),
+    "version_check-0.9.5": dict(
+        edition = "2015",
+    ),
+    "want-0.3.2": dict(
+        deps = [
+            "@sdk_vendor__try-lock-0.2.5//:try_lock",
+        ],
+        edition = "2018",
+    ),
+    "wasm-bindgen-0.2.130": dict(
+        deps = [
+            ":build_script_build",
+            "@sdk_vendor__cfg-if-1.0.5//:cfg_if",
+            "@sdk_vendor__wasm-bindgen-shared-0.2.130//:wasm_bindgen_shared",
+        ],
+        proc_macro_deps = [
+            "@sdk_vendor__wasm-bindgen-macro-0.2.130//:wasm_bindgen_macro",
+        ],
+        edition = "2021",
+        build_script = dict(
+            aliases = {
+                "@sdk_vendor__rustversion-1.0.23//:rustversion": "rustversion_compat",
+            },
+            link_deps = [
+                "@sdk_vendor__wasm-bindgen-shared-0.2.130//:wasm_bindgen_shared",
+            ],
+            proc_macro_deps = [
+                "@sdk_vendor__rustversion-1.0.23//:rustversion",
+            ],
+        ),
+    ),
+    "wasm-bindgen-futures-0.4.80": dict(
+        deps = [
+            "@sdk_vendor__js-sys-0.3.107//:js_sys",
+            "@sdk_vendor__wasm-bindgen-0.2.130//:wasm_bindgen",
+        ],
+        edition = "2021",
+    ),
+    "wasm-bindgen-macro-0.2.130": dict(
+        proc_macro = True,
+        deps = [
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__wasm-bindgen-macro-support-0.2.130//:wasm_bindgen_macro_support",
+        ],
+        edition = "2021",
+    ),
+    "wasm-bindgen-macro-support-0.2.130": dict(
+        deps = [
+            "@sdk_vendor__bumpalo-3.20.4//:bumpalo",
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__syn-3.0.10//:syn",
+            "@sdk_vendor__wasm-bindgen-shared-0.2.130//:wasm_bindgen_shared",
+        ],
+        edition = "2021",
+    ),
+    "wasm-bindgen-shared-0.2.130": dict(
+        deps = [
+            ":build_script_build",
+            "@sdk_vendor__unicode-ident-1.0.27//:unicode_ident",
+        ],
+        edition = "2021",
+        build_script = dict(
+            links = "wasm_bindgen",
+        ),
+    ),
+    "wasm-streams-0.5.0": dict(
+        deps = [
+            "@sdk_vendor__futures-util-0.3.34//:futures_util",
+            "@sdk_vendor__js-sys-0.3.107//:js_sys",
+            "@sdk_vendor__wasm-bindgen-0.2.130//:wasm_bindgen",
+            "@sdk_vendor__wasm-bindgen-futures-0.4.80//:wasm_bindgen_futures",
+            "@sdk_vendor__web-sys-0.3.107//:web_sys",
+        ],
+        edition = "2021",
+    ),
+    "web-sys-0.3.107": dict(
+        deps = [
+            "@sdk_vendor__js-sys-0.3.107//:js_sys",
+            "@sdk_vendor__wasm-bindgen-0.2.130//:wasm_bindgen",
+        ],
+        edition = "2021",
+    ),
+    "webpki-root-certs-1.0.12": dict(
+        deps = [
+            "@sdk_vendor__rustls-pki-types-1.16.0//:rustls_pki_types",
+        ],
+        aliases = {
+            "@sdk_vendor__rustls-pki-types-1.16.0//:rustls_pki_types": "pki_types",
+        },
+        edition = "2021",
+    ),
+    "windows-link-0.2.1": dict(
+        edition = "2021",
+    ),
+    "windows-sys-0.52.0": dict(
+        deps = [
+            "@sdk_vendor__windows-targets-0.52.6//:windows_targets",
+        ],
+        edition = "2021",
+    ),
+    "windows-sys-0.61.2": dict(
+        deps = [
+            "@sdk_vendor__windows-link-0.2.1//:windows_link",
+        ],
+        crate_features = [
+            "Wdk",
+            "Wdk_Foundation",
+            "Wdk_Storage",
+            "Wdk_Storage_FileSystem",
+            "Wdk_System",
+            "Wdk_System_IO",
+            "Win32",
+            "Win32_Foundation",
+            "Win32_Networking",
+            "Win32_Networking_WinSock",
+            "Win32_Security",
+            "Win32_Security_Authorization",
+            "Win32_Security_Cryptography",
+            "Win32_Storage",
+            "Win32_Storage_FileSystem",
+            "Win32_System",
+            "Win32_System_Com",
+            "Win32_System_Diagnostics",
+            "Win32_System_Diagnostics_Debug",
+            "Win32_System_Diagnostics_ProcessSnapshotting",
+            "Win32_System_Diagnostics_ToolHelp",
+            "Win32_System_IO",
+            "Win32_System_JobObjects",
+            "Win32_System_Kernel",
+            "Win32_System_Pipes",
+            "Win32_System_SystemServices",
+            "Win32_System_Threading",
+            "Win32_System_WindowsProgramming",
+            "Win32_UI",
+            "Win32_UI_Shell",
+            "default",
+        ],
+        edition = "2021",
+    ),
+    "windows_aarch64_gnullvm-0.52.6": dict(
+        deps = [
+            ":build_script_build",
+        ],
+        edition = "2021",
+        build_script = {},
+    ),
+    "windows_aarch64_msvc-0.52.6": dict(
+        deps = [
+            ":build_script_build",
+        ],
+        edition = "2021",
+        build_script = {},
+    ),
+    "windows_i686_gnu-0.52.6": dict(
+        deps = [
+            ":build_script_build",
+        ],
+        edition = "2021",
+        build_script = {},
+    ),
+    "windows_i686_gnullvm-0.52.6": dict(
+        deps = [
+            ":build_script_build",
+        ],
+        edition = "2021",
+        build_script = {},
+    ),
+    "windows_i686_msvc-0.52.6": dict(
+        deps = [
+            ":build_script_build",
+        ],
+        edition = "2021",
+        build_script = {},
+    ),
+    "windows_x86_64_gnu-0.52.6": dict(
+        deps = [
+            ":build_script_build",
+        ],
+        edition = "2021",
+        build_script = {},
+    ),
+    "windows_x86_64_gnullvm-0.52.6": dict(
+        deps = [
+            ":build_script_build",
+        ],
+        edition = "2021",
+        build_script = {},
+    ),
+    "windows_x86_64_msvc-0.52.6": dict(
+        deps = [
+            ":build_script_build",
+        ],
+        edition = "2021",
+        build_script = {},
+    ),
+    "wit-bindgen-0.57.1": dict(
+        deps = [
+            ":build_script_build",
+        ],
+        edition = "2024",
+        build_script = {},
+    ),
+    "writeable-0.6.4": dict(
+        edition = "2021",
+    ),
+    "x25519-dalek-3.0.0": dict(
+        deps = [
+            "@sdk_vendor__curve25519-dalek-5.1.0//:curve25519_dalek",
+            "@sdk_vendor__rand_core-0.10.1//:rand_core",
+            "@sdk_vendor__zeroize-1.9.2//:zeroize",
+        ],
+        crate_features = [
+            "static_secrets",
+            "zeroize",
+        ],
+        edition = "2024",
+    ),
+    "yoke-0.8.4": dict(
+        deps = [
+            "@sdk_vendor__stable_deref_trait-1.2.1//:stable_deref_trait",
+            "@sdk_vendor__zerofrom-0.1.8//:zerofrom",
+        ],
+        proc_macro_deps = [
+            "@sdk_vendor__yoke-derive-0.8.4//:yoke_derive",
+        ],
+        crate_features = [
+            "derive",
+            "zerofrom",
+        ],
+        edition = "2021",
+    ),
+    "yoke-derive-0.8.4": dict(
+        proc_macro = True,
+        deps = [
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__syn-3.0.10//:syn",
+            "@sdk_vendor__synstructure-0.14.0//:synstructure",
+        ],
+        edition = "2021",
+    ),
+    "zerocopy-0.8.66": dict(
+        deps = [
+            ":build_script_build",
+        ],
+        crate_features = [
+            "simd",
+        ],
+        edition = "2021",
+        build_script = {},
+    ),
+    "zerocopy-derive-0.8.66": dict(
+        proc_macro = True,
+        deps = [
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__syn-2.0.119//:syn",
+        ],
+        edition = "2021",
+    ),
+    "zerofrom-0.1.8": dict(
+        proc_macro_deps = [
+            "@sdk_vendor__zerofrom-derive-0.1.8//:zerofrom_derive",
+        ],
+        crate_features = [
+            "derive",
+        ],
+        edition = "2021",
+    ),
+    "zerofrom-derive-0.1.8": dict(
+        proc_macro = True,
+        deps = [
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__syn-3.0.10//:syn",
+            "@sdk_vendor__synstructure-0.14.0//:synstructure",
+        ],
+        edition = "2021",
+    ),
+    "zeroize-1.9.2": dict(
+        proc_macro_deps = [
+            "@sdk_vendor__zeroize_derive-1.5.0//:zeroize_derive",
+        ],
+        crate_features = [
+            "alloc",
+            "default",
+            "derive",
+            "zeroize_derive",
+        ],
+        edition = "2024",
+    ),
+    "zeroize_derive-1.5.0": dict(
+        proc_macro = True,
+        deps = [
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__syn-2.0.119//:syn",
+        ],
+        edition = "2024",
+    ),
+    "zerotrie-0.2.5": dict(
+        deps = [
+            "@sdk_vendor__yoke-0.8.4//:yoke",
+            "@sdk_vendor__zerofrom-0.1.8//:zerofrom",
+        ],
+        proc_macro_deps = [
+            "@sdk_vendor__displaydoc-0.2.7//:displaydoc",
+        ],
+        crate_features = [
+            "yoke",
+            "zerofrom",
+        ],
+        edition = "2021",
+    ),
+    "zerovec-0.11.9": dict(
+        deps = [
+            "@sdk_vendor__yoke-0.8.4//:yoke",
+            "@sdk_vendor__zerofrom-0.1.8//:zerofrom",
+        ],
+        proc_macro_deps = [
+            "@sdk_vendor__zerovec-derive-0.11.7//:zerovec_derive",
+        ],
+        crate_features = [
+            "derive",
+            "yoke",
+        ],
+        edition = "2021",
+    ),
+    "zerovec-derive-0.11.7": dict(
+        proc_macro = True,
+        deps = [
+            "@sdk_vendor__proc-macro2-1.0.107//:proc_macro2",
+            "@sdk_vendor__quote-1.0.47//:quote",
+            "@sdk_vendor__syn-3.0.10//:syn",
+        ],
+        edition = "2021",
+    ),
+    "zlib-rs-0.6.10": dict(
+        edition = "2021",
+    ),
+    "zmij-1.0.23": dict(
+        deps = [
+            ":build_script_build",
+        ],
+        edition = "2021",
+        build_script = {},
+    ),
+}
+
 def _crates_io_archive(name, version, sha256):
+    attrs = _ARCHIVE_BUILDS.get(name + "-" + version)
+    if attrs == None:
+        build = {"build_file": Label("//src/sdk/rust/bazel/crates:BUILD.{0}-{1}.bazel".format(name, version))}
+    else:
+        args = dict(attrs, name = name.replace("-", "_"), cargo_name = name, version = version)
+        build = {"build_file_content": """load("@copilot_agent_runtime//bazel/3rdparty:crate_inputs.bzl", "vendored_crate")
+
+package(default_visibility = ["//visibility:public"])
+
+vendored_crate(
+%s
+)
+""" % "\n".join(["    %s = %s," % (key, repr(value)) for key, value in args.items()])}
     maybe(
         http_archive,
         name = "sdk_vendor__{0}-{1}".format(name, version),
@@ -551,7 +2855,7 @@ def _crates_io_archive(name, version, sha256):
         type = "tar.gz",
         urls = ["https://static.crates.io/crates/{}/{}/download".format(name, version)],
         strip_prefix = name + "-" + version,
-        build_file = Label("//src/sdk/rust/bazel/crates:BUILD.{0}-{1}.bazel".format(name, version)),
+        **build
     )
 
 def crate_repositories():

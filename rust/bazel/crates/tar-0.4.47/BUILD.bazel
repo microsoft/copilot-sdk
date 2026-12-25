@@ -6,10 +6,8 @@
 #     bazel run @@//src/sdk/rust/bazel:vendor
 ###############################################################################
 
+load("@copilot_agent_runtime//src/sdk/rust/bazel/crates:alias_rules.bzl", "hub_alias")
+
 package(default_visibility = ["//visibility:public"])
 
-alias(
-    name = "tar-0.4.47",
-    actual = "@sdk_vendor__tar-0.4.47//:tar",
-    tags = ["manual"],
-)
+hub_alias("tar-0.4.47")

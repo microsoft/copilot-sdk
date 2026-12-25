@@ -26,81 +26,18 @@ pub struct ClientRpc<'a> {
 }
 
 impl<'a> ClientRpc<'a> {
-    /// `acp.*` sub-namespace.
-    pub fn acp(&self) -> ClientRpcAcp<'a> {
-        ClientRpcAcp {
-            client: self.client,
-        }
-    }
-
-    /// `agents.*` sub-namespace.
-    pub fn agents(&self) -> ClientRpcAgents<'a> {
-        ClientRpcAgents {
-            client: self.client,
-        }
-    }
-
-    /// `ahp.*` sub-namespace.
-    pub fn ahp(&self) -> ClientRpcAhp<'a> {
-        ClientRpcAhp {
-            client: self.client,
-        }
-    }
-
-    /// `cafeMetrics.*` sub-namespace.
-    pub fn cafe_metrics(&self) -> ClientRpcCafeMetrics<'a> {
-        ClientRpcCafeMetrics {
-            client: self.client,
-        }
-    }
-
-    /// `catalog.*` sub-namespace.
-    pub fn catalog(&self) -> ClientRpcCatalog<'a> {
-        ClientRpcCatalog {
-            client: self.client,
-        }
-    }
-
-    /// `logging.*` sub-namespace.
-    pub fn logging(&self) -> ClientRpcLogging<'a> {
-        ClientRpcLogging {
-            client: self.client,
-        }
-    }
-
-    /// `mcpSource.*` sub-namespace.
-    pub fn mcp_source(&self) -> ClientRpcMcpSource<'a> {
-        ClientRpcMcpSource {
-            client: self.client,
-        }
-    }
-
-    /// `models.*` sub-namespace.
-    pub fn models(&self) -> ClientRpcModels<'a> {
-        ClientRpcModels {
-            client: self.client,
-        }
-    }
-
-    /// `providers.*` sub-namespace.
-    pub fn providers(&self) -> ClientRpcProviders<'a> {
-        ClientRpcProviders {
-            client: self.client,
-        }
-    }
-
-    /// `remote.*` sub-namespace.
-    pub fn remote(&self) -> ClientRpcRemote<'a> {
-        ClientRpcRemote {
-            client: self.client,
-        }
-    }
-
-    /// `session.*` sub-namespace.
-    pub fn session(&self) -> ClientRpcSession<'a> {
-        ClientRpcSession {
-            client: self.client,
-        }
+    rpc_children! { client;
+        pub fn acp(&self) -> ClientRpcAcp<'a> = "acp.*";
+        pub fn agents(&self) -> ClientRpcAgents<'a> = "agents.*";
+        pub fn ahp(&self) -> ClientRpcAhp<'a> = "ahp.*";
+        pub fn cafe_metrics(&self) -> ClientRpcCafeMetrics<'a> = "cafeMetrics.*";
+        pub fn catalog(&self) -> ClientRpcCatalog<'a> = "catalog.*";
+        pub fn logging(&self) -> ClientRpcLogging<'a> = "logging.*";
+        pub fn mcp_source(&self) -> ClientRpcMcpSource<'a> = "mcpSource.*";
+        pub fn models(&self) -> ClientRpcModels<'a> = "models.*";
+        pub fn providers(&self) -> ClientRpcProviders<'a> = "providers.*";
+        pub fn remote(&self) -> ClientRpcRemote<'a> = "remote.*";
+        pub fn session(&self) -> ClientRpcSession<'a> = "session.*";
     }
 }
 
@@ -183,18 +120,9 @@ pub struct ClientRpcAhp<'a> {
 }
 
 impl<'a> ClientRpcAhp<'a> {
-    /// `ahp.connectionLogs.*` sub-namespace.
-    pub fn connection_logs(&self) -> ClientRpcAhpConnectionLogs<'a> {
-        ClientRpcAhpConnectionLogs {
-            client: self.client,
-        }
-    }
-
-    /// `ahp.connections.*` sub-namespace.
-    pub fn connections(&self) -> ClientRpcAhpConnections<'a> {
-        ClientRpcAhpConnections {
-            client: self.client,
-        }
+    rpc_children! { client;
+        pub fn connection_logs(&self) -> ClientRpcAhpConnectionLogs<'a> = "ahp.connectionLogs.*";
+        pub fn connections(&self) -> ClientRpcAhpConnections<'a> = "ahp.connections.*";
     }
 }
 
@@ -432,11 +360,8 @@ pub struct ClientRpcLogging<'a> {
 }
 
 impl<'a> ClientRpcLogging<'a> {
-    /// `logging.runtime.*` sub-namespace.
-    pub fn runtime(&self) -> ClientRpcLoggingRuntime<'a> {
-        ClientRpcLoggingRuntime {
-            client: self.client,
-        }
+    rpc_children! { client;
+        pub fn runtime(&self) -> ClientRpcLoggingRuntime<'a> = "logging.runtime.*";
     }
 }
 
@@ -565,60 +490,15 @@ pub struct ClientRpcSession<'a> {
 }
 
 impl<'a> ClientRpcSession<'a> {
-    /// `session.cafeMetrics.*` sub-namespace.
-    pub fn cafe_metrics(&self) -> ClientRpcSessionCafeMetrics<'a> {
-        ClientRpcSessionCafeMetrics {
-            client: self.client,
-        }
-    }
-
-    /// `session.canvasSource.*` sub-namespace.
-    pub fn canvas_source(&self) -> ClientRpcSessionCanvasSource<'a> {
-        ClientRpcSessionCanvasSource {
-            client: self.client,
-        }
-    }
-
-    /// `session.eventLog.*` sub-namespace.
-    pub fn event_log(&self) -> ClientRpcSessionEventLog<'a> {
-        ClientRpcSessionEventLog {
-            client: self.client,
-        }
-    }
-
-    /// `session.mcp.*` sub-namespace.
-    pub fn mcp(&self) -> ClientRpcSessionMcp<'a> {
-        ClientRpcSessionMcp {
-            client: self.client,
-        }
-    }
-
-    /// `session.mcpSource.*` sub-namespace.
-    pub fn mcp_source(&self) -> ClientRpcSessionMcpSource<'a> {
-        ClientRpcSessionMcpSource {
-            client: self.client,
-        }
-    }
-
-    /// `session.remote.*` sub-namespace.
-    pub fn remote(&self) -> ClientRpcSessionRemote<'a> {
-        ClientRpcSessionRemote {
-            client: self.client,
-        }
-    }
-
-    /// `session.sandbox.*` sub-namespace.
-    pub fn sandbox(&self) -> ClientRpcSessionSandbox<'a> {
-        ClientRpcSessionSandbox {
-            client: self.client,
-        }
-    }
-
-    /// `session.taskAnalytics.*` sub-namespace.
-    pub fn task_analytics(&self) -> ClientRpcSessionTaskAnalytics<'a> {
-        ClientRpcSessionTaskAnalytics {
-            client: self.client,
-        }
+    rpc_children! { client;
+        pub fn cafe_metrics(&self) -> ClientRpcSessionCafeMetrics<'a> = "session.cafeMetrics.*";
+        pub fn canvas_source(&self) -> ClientRpcSessionCanvasSource<'a> = "session.canvasSource.*";
+        pub fn event_log(&self) -> ClientRpcSessionEventLog<'a> = "session.eventLog.*";
+        pub fn mcp(&self) -> ClientRpcSessionMcp<'a> = "session.mcp.*";
+        pub fn mcp_source(&self) -> ClientRpcSessionMcpSource<'a> = "session.mcpSource.*";
+        pub fn remote(&self) -> ClientRpcSessionRemote<'a> = "session.remote.*";
+        pub fn sandbox(&self) -> ClientRpcSessionSandbox<'a> = "session.sandbox.*";
+        pub fn task_analytics(&self) -> ClientRpcSessionTaskAnalytics<'a> = "session.taskAnalytics.*";
     }
 }
 
@@ -691,20 +571,10 @@ pub struct ClientRpcSessionMcp<'a> {
 }
 
 impl<'a> ClientRpcSessionMcp<'a> {
-    /// `mcp.externalClient.*` sub-namespace.
-    pub fn external_client(&self) -> ClientRpcSessionMcpExternalClient<'a> {
-        ClientRpcSessionMcpExternalClient {
-            client: self.client,
-        }
+    rpc_children! { client;
+        pub fn external_client(&self) -> ClientRpcSessionMcpExternalClient<'a> = "mcp.externalClient.*";
+        pub fn oauth(&self) -> ClientRpcSessionMcpOauth<'a> = "mcp.oauth.*";
     }
-
-    /// `mcp.oauth.*` sub-namespace.
-    pub fn oauth(&self) -> ClientRpcSessionMcpOauth<'a> {
-        ClientRpcSessionMcpOauth {
-            client: self.client,
-        }
-    }
-
     rpc_methods! {
         /// Configures the built-in GitHub MCP server for the session's current auth context.
         wire "session.mcp.configureGitHub"

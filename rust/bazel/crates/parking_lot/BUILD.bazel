@@ -6,10 +6,8 @@
 #     bazel run @@//src/sdk/rust/bazel:vendor
 ###############################################################################
 
+load("@copilot_agent_runtime//src/sdk/rust/bazel/crates:alias_rules.bzl", "hub_alias")
+
 package(default_visibility = ["//visibility:public"])
 
-alias(
-    name = "parking_lot",
-    actual = "@sdk_vendor__parking_lot-0.12.5//:parking_lot",
-    tags = ["manual"],
-)
+hub_alias("parking_lot")

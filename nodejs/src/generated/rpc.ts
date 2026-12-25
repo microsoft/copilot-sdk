@@ -27758,14 +27758,6 @@ interface HostTelemetryConfigurationFields {
    * Runtime telemetry service configuration serialized by the host.
    */
   hostConfigJson: string;
-  /**
-   * Attach native runtime backtraces to N-API errors for the rest of this process. Defaults to false.
-   *
-   * @internal
-   *
-   * @internal
-   */
-  nativeErrorBacktraces?: boolean;
 }
 /**
  * Resolved attribution and policy for an application-owned runtime.

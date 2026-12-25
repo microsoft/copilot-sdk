@@ -49199,25 +49199,17 @@ class _HostTelemetryConfiguration:
     options: _HostTelemetryOptions
     """Resolved application telemetry policy and attribution."""
 
-    # Internal: this field is an internal SDK API and is not part of the public surface.
-    native_error_backtraces: bool | None = None
-    """Attach native runtime backtraces to N-API errors for the rest of this process. Defaults
-    to false.
-    """
-
     @staticmethod
     def from_dict(obj: Any) -> '_HostTelemetryConfiguration':
         assert isinstance(obj, dict)
         host_config_json = from_str(obj.get("hostConfigJson"))
         options = _HostTelemetryOptions.from_dict(obj.get("options"))
-        native_error_backtraces = from_union([from_bool, from_none], obj.get("nativeErrorBacktraces"))
-        return _HostTelemetryConfiguration(host_config_json, options, native_error_backtraces)
+        return _HostTelemetryConfiguration(host_config_json, options)
 
     def to_dict(self) -> dict:
         result: dict = {}
         result["hostConfigJson"] = from_str(self.host_config_json)
         result["options"] = to_class(_HostTelemetryOptions, self.options)
-        _put_optional(result, "nativeErrorBacktraces", self.native_error_backtraces, from_bool)
         return result
 
 # Experimental: this type is part of an experimental API and may change or be removed.

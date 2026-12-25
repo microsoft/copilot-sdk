@@ -6,10 +6,8 @@
 #     bazel run @@//src/sdk/rust/bazel:vendor
 ###############################################################################
 
+load("@copilot_agent_runtime//src/sdk/rust/bazel/crates:alias_rules.bzl", "hub_alias")
+
 package(default_visibility = ["//visibility:public"])
 
-alias(
-    name = "tokio-rustls-0.26.6",
-    actual = "@sdk_vendor__tokio-rustls-0.26.6//:tokio_rustls",
-    tags = ["manual"],
-)
+hub_alias("tokio-rustls-0.26.6")
