@@ -69,6 +69,44 @@ macro_rules! closed_enum {
     )+};
 }
 
+// The namespace supplies the signature and transport call. Cancellation helpers
+// have their own documentation rather than another wire-method section.
+macro_rules! rpc_methods {
+    ($(
+        $(#[$summary:meta])*
+        $(
+            wire $wire:literal
+            $(params $params:literal)?
+            $(returns $returns:literal)?
+            $(#[$attr:meta])*
+        )?
+        pub $(($scope:ident))? async fn $name:ident(&$this:ident $(, $arg:ident: $ty:ty)*) -> $result:ty
+            => $call:expr $(, discard $ignored:ty)?;
+    )+) => {$(
+        $(#[$summary])*
+        $(
+            ///
+            #[doc = concat!(" Wire method: `", $wire, "`.")]
+            $(
+                ///
+                /// # Parameters
+                ///
+                #[doc = concat!(" * `params` - ", $params)]
+            )?
+            $(
+                ///
+                /// # Returns
+                ///
+                #[doc = concat!(" ", $returns)]
+            )?
+            $(#[$attr])*
+        )?
+        pub $(($scope))? async fn $name(&$this $(, $arg: $ty)*) -> $result {
+            $call.await$(.map(|_: $ignored| ()))?
+        }
+    )+};
+}
+
 pub mod api_types;
 #[cfg(feature = "local-runtime")]
 pub(crate) mod cli_api_types;

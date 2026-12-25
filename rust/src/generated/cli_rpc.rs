@@ -111,38 +111,26 @@ pub struct ClientRpcAcp<'a> {
 }
 
 impl<'a> ClientRpcAcp<'a> {
-    /// Serves ACP through the original trusted SDK host's engine until its transport ends. Closes ACP sessions before completion. Refuses other peers and unrelated engines.
-    ///
-    /// Wire method: `acp.serve`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - ACP transport configuration for an existing in-process SDK engine.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn serve(&self, params: AcpServeRequest) -> Result<(), Error> {
-        call_client(self.client, ACP_SERVE, params)
-            .await
-            .map(|_: serde::de::IgnoredAny| ())
-    }
+    rpc_methods! {
+        /// Serves ACP through the original trusted SDK host's engine until its transport ends. Closes ACP sessions before completion. Refuses other peers and unrelated engines.
+        wire "acp.serve"
+        params "ACP transport configuration for an existing in-process SDK engine."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn serve(&self, params: AcpServeRequest) -> Result<(), Error>
+            => call_client(self.client, ACP_SERVE, params), discard serde::de::IgnoredAny;
 
-    /// Stops the original trusted SDK host's ACP transport and waits for its sessions to close.
-    ///
-    /// Wire method: `acp.shutdown`.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn shutdown(&self) -> Result<(), Error> {
-        call_client(self.client, ACP_SHUTDOWN, EmptyParams {})
-            .await
-            .map(|_: serde::de::IgnoredAny| ())
-    }
+        /// Stops the original trusted SDK host's ACP transport and waits for its sessions to close.
+        wire "acp.shutdown"
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn shutdown(&self) -> Result<(), Error>
+            => call_client(self.client, ACP_SHUTDOWN, EmptyParams {}), discard serde::de::IgnoredAny;
 
-    /// Stops the original trusted SDK host's ACP listener and sessions without waiting for its telemetry callbacks. Allows a telemetry callback to request shutdown without waiting for itself. The acp.serve request still drains all callbacks.
-    ///
-    /// Wire method: `acp.requestShutdown`.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn request_shutdown(&self) -> Result<(), Error> {
-        call_client(self.client, ACP_REQUESTSHUTDOWN, EmptyParams {})
-            .await
-            .map(|_: serde::de::IgnoredAny| ())
+        /// Stops the original trusted SDK host's ACP listener and sessions without waiting for its telemetry callbacks. Allows a telemetry callback to request shutdown without waiting for itself. The acp.serve request still drains all callbacks.
+        wire "acp.requestShutdown"
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn request_shutdown(&self) -> Result<(), Error>
+            => call_client(self.client, ACP_REQUESTSHUTDOWN, EmptyParams {}), discard serde::de::IgnoredAny;
+
     }
 }
 
@@ -153,73 +141,38 @@ pub struct ClientRpcAgents<'a> {
 }
 
 impl<'a> ClientRpcAgents<'a> {
-    /// Lists the agents this runtime ships, by name. A consumer separating shipped agents from ones the user or a plugin authored should compare against these names rather than against `AgentInfo.source`: an authored agent may carry the `builtin` source while not being one of these, and the runtime treats the two as separate questions. `disableableNames` is the subset a user may turn off, which a client needs to decide whether to offer a toggle. `yamlBasedNames` is the subset backed by a shipped YAML definition, which a client needs before asking the runtime to load one.
-    ///
-    /// Wire method: `agents.getBuiltins`.
-    ///
-    /// # Returns
-    ///
-    /// The agents this runtime ships, named so a consumer can tell them apart from authored ones.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn get_builtins(&self) -> Result<AgentsGetBuiltinsResult, Error> {
-        call_client(self.client, AGENTS_GETBUILTINS, EmptyParams {}).await
-    }
+    rpc_methods! {
+        /// Lists the agents this runtime ships, by name. A consumer separating shipped agents from ones the user or a plugin authored should compare against these names rather than against `AgentInfo.source`: an authored agent may carry the `builtin` source while not being one of these, and the runtime treats the two as separate questions. `disableableNames` is the subset a user may turn off, which a client needs to decide whether to offer a toggle. `yamlBasedNames` is the subset backed by a shipped YAML definition, which a client needs before asking the runtime to load one.
+        wire "agents.getBuiltins"
+        returns "The agents this runtime ships, named so a consumer can tell them apart from authored ones."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn get_builtins(&self) -> Result<AgentsGetBuiltinsResult, Error>
+            => call_client(self.client, AGENTS_GETBUILTINS, EmptyParams {});
 
-    /// Lists the shipped agents a client should offer right now, filtered by the feature flags it passes. `getBuiltins` names every agent the runtime knows about; some of those are gated, so a client rendering a picker wants this narrower list together with the description to show beside each name.
-    ///
-    /// Wire method: `agents.getAvailableBuiltins`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - The feature flags to evaluate shipped agents against.
-    ///
-    /// # Returns
-    ///
-    /// The shipped agents available under the requested flags.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn get_available_builtins(
-        &self,
-        params: AgentsGetAvailableBuiltinsRequest,
-    ) -> Result<AgentsGetAvailableBuiltinsResult, Error> {
-        call_client(self.client, AGENTS_GETAVAILABLEBUILTINS, params).await
-    }
+        /// Lists the shipped agents a client should offer right now, filtered by the feature flags it passes. `getBuiltins` names every agent the runtime knows about; some of those are gated, so a client rendering a picker wants this narrower list together with the description to show beside each name.
+        wire "agents.getAvailableBuiltins"
+        params "The feature flags to evaluate shipped agents against."
+        returns "The shipped agents available under the requested flags."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn get_available_builtins(&self, params: AgentsGetAvailableBuiltinsRequest) -> Result<AgentsGetAvailableBuiltinsResult, Error>
+            => call_client(self.client, AGENTS_GETAVAILABLEBUILTINS, params);
 
-    /// Loads one shipped agent's YAML definition, for a client that needs what the agent declares rather than only its name. `getBuiltins` reports which names have a definition to load: a name outside its `yamlBasedNames` is special-cased in code and has none. The definition crosses as its own JSON rather than as contract-typed fields, because the runtime parses it with the agent schema's tolerant shape and re-typing it here would drop the keys that shape accepts and this one does not. The projected `__nativeCustomAgent` view the runtime derives is included, so a caller reading the declared model and a caller rendering the agent see the same definition.
-    ///
-    /// Wire method: `agents.getBuiltinDefinition`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - The shipped agent whose definition to load.
-    ///
-    /// # Returns
-    ///
-    /// One shipped agent's definition.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn get_builtin_definition(
-        &self,
-        params: AgentsGetBuiltinDefinitionRequest,
-    ) -> Result<AgentsGetBuiltinDefinitionResult, Error> {
-        call_client(self.client, AGENTS_GETBUILTINDEFINITION, params).await
-    }
+        /// Loads one shipped agent's YAML definition, for a client that needs what the agent declares rather than only its name. `getBuiltins` reports which names have a definition to load: a name outside its `yamlBasedNames` is special-cased in code and has none. The definition crosses as its own JSON rather than as contract-typed fields, because the runtime parses it with the agent schema's tolerant shape and re-typing it here would drop the keys that shape accepts and this one does not. The projected `__nativeCustomAgent` view the runtime derives is included, so a caller reading the declared model and a caller rendering the agent see the same definition.
+        wire "agents.getBuiltinDefinition"
+        params "The shipped agent whose definition to load."
+        returns "One shipped agent's definition."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn get_builtin_definition(&self, params: AgentsGetBuiltinDefinitionRequest) -> Result<AgentsGetBuiltinDefinitionResult, Error>
+            => call_client(self.client, AGENTS_GETBUILTINDEFINITION, params);
 
-    /// Resolves the model a custom agent asks for against the models actually available, and answers both the model to switch to and the warning a user should see when the agent's preference cannot be met. A custom agent may name several acceptable models in preference order, so the decision is a match rather than a lookup, and an agent whose preference is unavailable is a normal outcome that produces a warning rather than an error. A host must call this rather than pick the first available name itself, because the preference order and the wording of the warning are what keep one installation's agent selection the same as another's.
-    ///
-    /// Wire method: `agents.customAgentInitialModelDecision`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - The models a custom agent asks for, and the models actually available.
-    ///
-    /// # Returns
-    ///
-    /// The model to switch to, and the warning to show when the agent's preference could not be met.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn custom_agent_initial_model_decision(
-        &self,
-        params: AgentsCustomAgentInitialModelDecisionParams,
-    ) -> Result<AgentsCustomAgentInitialModelDecisionResult, Error> {
-        call_client(self.client, AGENTS_CUSTOMAGENTINITIALMODELDECISION, params).await
+        /// Resolves the model a custom agent asks for against the models actually available, and answers both the model to switch to and the warning a user should see when the agent's preference cannot be met. A custom agent may name several acceptable models in preference order, so the decision is a match rather than a lookup, and an agent whose preference is unavailable is a normal outcome that produces a warning rather than an error. A host must call this rather than pick the first available name itself, because the preference order and the wording of the warning are what keep one installation's agent selection the same as another's.
+        wire "agents.customAgentInitialModelDecision"
+        params "The models a custom agent asks for, and the models actually available."
+        returns "The model to switch to, and the warning to show when the agent's preference could not be met."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn custom_agent_initial_model_decision(&self, params: AgentsCustomAgentInitialModelDecisionParams) -> Result<AgentsCustomAgentInitialModelDecisionResult, Error>
+            => call_client(self.client, AGENTS_CUSTOMAGENTINITIALMODELDECISION, params);
+
     }
 }
 
@@ -252,65 +205,36 @@ pub struct ClientRpcAhpConnectionLogs<'a> {
 }
 
 impl<'a> ClientRpcAhpConnectionLogs<'a> {
-    /// Opens a redacted diagnostic log owned by this admitted SDK connection, before any relay authentication starts.
-    ///
-    /// Wire method: `ahp.connectionLogs.open`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Opens a diagnostic log before outgoing authentication starts.
-    ///
-    /// # Returns
-    ///
-    /// Identifies a diagnostic log owned by the originating SDK connection.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn open(
-        &self,
-        params: AhpConnectionLogOpenRequest,
-    ) -> Result<AhpConnectionLogRequest, Error> {
-        call_client(self.client, AHP_CONNECTIONLOGS_OPEN, params).await
-    }
+    rpc_methods! {
+        /// Opens a redacted diagnostic log owned by this admitted SDK connection, before any relay authentication starts.
+        wire "ahp.connectionLogs.open"
+        params "Opens a diagnostic log before outgoing authentication starts."
+        returns "Identifies a diagnostic log owned by the originating SDK connection."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn open(&self, params: AhpConnectionLogOpenRequest) -> Result<AhpConnectionLogRequest, Error>
+            => call_client(self.client, AHP_CONNECTIONLOGS_OPEN, params);
 
-    /// Appends diagnostic text through the runtime's live secret filter to an owned connection log.
-    ///
-    /// Wire method: `ahp.connectionLogs.write`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Appends a redacted diagnostic message to a connection log.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn write(&self, params: AhpConnectionLogWriteRequest) -> Result<(), Error> {
-        call_client(self.client, AHP_CONNECTIONLOGS_WRITE, params)
-            .await
-            .map(|_: serde::de::IgnoredAny| ())
-    }
+        /// Appends diagnostic text through the runtime's live secret filter to an owned connection log.
+        wire "ahp.connectionLogs.write"
+        params "Appends a redacted diagnostic message to a connection log."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn write(&self, params: AhpConnectionLogWriteRequest) -> Result<(), Error>
+            => call_client(self.client, AHP_CONNECTIONLOGS_WRITE, params), discard serde::de::IgnoredAny;
 
-    /// Waits for an owned connection log's admitted writes to reach its file.
-    ///
-    /// Wire method: `ahp.connectionLogs.flush`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Identifies a diagnostic log owned by the originating SDK connection.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn flush(&self, params: AhpConnectionLogRequest) -> Result<(), Error> {
-        call_client(self.client, AHP_CONNECTIONLOGS_FLUSH, params)
-            .await
-            .map(|_: serde::de::IgnoredAny| ())
-    }
+        /// Waits for an owned connection log's admitted writes to reach its file.
+        wire "ahp.connectionLogs.flush"
+        params "Identifies a diagnostic log owned by the originating SDK connection."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn flush(&self, params: AhpConnectionLogRequest) -> Result<(), Error>
+            => call_client(self.client, AHP_CONNECTIONLOGS_FLUSH, params), discard serde::de::IgnoredAny;
 
-    /// Flushes and closes an owned connection log. The log lifetime is independent of relay authentication and retries.
-    ///
-    /// Wire method: `ahp.connectionLogs.close`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Identifies a diagnostic log owned by the originating SDK connection.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn close(&self, params: AhpConnectionLogRequest) -> Result<(), Error> {
-        call_client(self.client, AHP_CONNECTIONLOGS_CLOSE, params)
-            .await
-            .map(|_: serde::de::IgnoredAny| ())
+        /// Flushes and closes an owned connection log. The log lifetime is independent of relay authentication and retries.
+        wire "ahp.connectionLogs.close"
+        params "Identifies a diagnostic log owned by the originating SDK connection."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn close(&self, params: AhpConnectionLogRequest) -> Result<(), Error>
+            => call_client(self.client, AHP_CONNECTIONLOGS_CLOSE, params), discard serde::de::IgnoredAny;
+
     }
 }
 
@@ -321,244 +245,110 @@ pub struct ClientRpcAhpConnections<'a> {
 }
 
 impl<'a> ClientRpcAhpConnections<'a> {
-    /// Creates a session at the remote AHP source and returns its refreshed catalog state. This does not create a local SDK attachment.
-    ///
-    /// Wire method: `ahp.connections.createSession`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Creates a session at the remote source, not a local SDK attachment.
-    ///
-    /// # Returns
-    ///
-    /// A session created at the remote source and its refreshed connection snapshot.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn create_session(
-        &self,
-        params: AhpConnectionCreateSessionRequest,
-    ) -> Result<AhpConnectionCreateSessionResult, Error> {
-        call_client(self.client, AHP_CONNECTIONS_CREATESESSION, params).await
-    }
+    rpc_methods! {
+        /// Creates a session at the remote AHP source and returns its refreshed catalog state. This does not create a local SDK attachment.
+        wire "ahp.connections.createSession"
+        params "Creates a session at the remote source, not a local SDK attachment."
+        returns "A session created at the remote source and its refreshed connection snapshot."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn create_session(&self, params: AhpConnectionCreateSessionRequest) -> Result<AhpConnectionCreateSessionResult, Error>
+            => call_client(self.client, AHP_CONNECTIONS_CREATESESSION, params);
 
-    /// Selects a source catalog session without subscribing to its complete state. A null summary means no session matched.
-    ///
-    /// Wire method: `ahp.connections.selectSession`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Selects a remote source session without opening a session subscription.
-    ///
-    /// # Returns
-    ///
-    /// The selected source catalog row.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn select_session(
-        &self,
-        params: AhpConnectionSelectSessionRequest,
-    ) -> Result<AhpConnectionSelectSessionResult, Error> {
-        call_client(self.client, AHP_CONNECTIONS_SELECTSESSION, params).await
-    }
+        /// Selects a source catalog session without subscribing to its complete state. A null summary means no session matched.
+        wire "ahp.connections.selectSession"
+        params "Selects a remote source session without opening a session subscription."
+        returns "The selected source catalog row."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn select_session(&self, params: AhpConnectionSelectSessionRequest) -> Result<AhpConnectionSelectSessionResult, Error>
+            => call_client(self.client, AHP_CONNECTIONS_SELECTSESSION, params);
 
-    /// Disposes a session at the remote source for every attached client. This is not a local SDK detach.
-    ///
-    /// Wire method: `ahp.connections.disposeSession`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Disposes a remote source session for every attached client.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn dispose_session(
-        &self,
-        params: AhpConnectionDisposeSessionRequest,
-    ) -> Result<(), Error> {
-        call_client(self.client, AHP_CONNECTIONS_DISPOSESESSION, params)
-            .await
-            .map(|_: serde::de::IgnoredAny| ())
-    }
+        /// Disposes a session at the remote source for every attached client. This is not a local SDK detach.
+        wire "ahp.connections.disposeSession"
+        params "Disposes a remote source session for every attached client."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn dispose_session(&self, params: AhpConnectionDisposeSessionRequest) -> Result<(), Error>
+            => call_client(self.client, AHP_CONNECTIONS_DISPOSESESSION, params), discard serde::de::IgnoredAny;
 
-    /// Creates an inert outgoing AHP connection owned by this admitted SDK connection. Uses the account of the named session that this connection owns, else the connection's original auth owner or server auth context. Never accepts a setup bearer.
-    ///
-    /// Wire method: `ahp.connections.create`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Creates an inert outgoing connection under the named owned session's account, else the caller's original auth owner or server auth context.
-    ///
-    /// # Returns
-    ///
-    /// The connection's current protocol snapshot and negotiated client identity.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn create(
-        &self,
-        params: AhpConnectionCreateRequest,
-    ) -> Result<AhpConnectionStateResult, Error> {
-        call_client(self.client, AHP_CONNECTIONS_CREATE, params).await
-    }
+        /// Creates an inert outgoing AHP connection owned by this admitted SDK connection. Uses the account of the named session that this connection owns, else the connection's original auth owner or server auth context. Never accepts a setup bearer.
+        wire "ahp.connections.create"
+        params "Creates an inert outgoing connection under the named owned session's account, else the caller's original auth owner or server auth context."
+        returns "The connection's current protocol snapshot and negotiated client identity."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn create(&self, params: AhpConnectionCreateRequest) -> Result<AhpConnectionStateResult, Error>
+            => call_client(self.client, AHP_CONNECTIONS_CREATE, params);
 
-    /// Creates an inert outgoing AHP connection owned by this admitted SDK connection. Uses the account of the named session that this connection owns, else the connection's original auth owner or server auth context. Never accepts a setup bearer.
-    ///
-    /// Wire method: `ahp.connections.create`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Creates an inert outgoing connection under the named owned session's account, else the caller's original auth owner or server auth context.
-    ///
-    /// # Returns
-    ///
-    /// The connection's current protocol snapshot and negotiated client identity.
-    #[doc = experimental_api_docs!(rpc)]
-    ///
-    /// Accepts [`AhpConnectionCreateOptions`], including inputs added after [`AhpConnectionCreateRequest`].
-    pub async fn create_with_options(
-        &self,
-        params: AhpConnectionCreateOptions,
-    ) -> Result<AhpConnectionStateResult, Error> {
-        call_client(self.client, AHP_CONNECTIONS_CREATE, params).await
-    }
+        /// Creates an inert outgoing AHP connection owned by this admitted SDK connection. Uses the account of the named session that this connection owns, else the connection's original auth owner or server auth context. Never accepts a setup bearer.
+        wire "ahp.connections.create"
+        params "Creates an inert outgoing connection under the named owned session's account, else the caller's original auth owner or server auth context."
+        returns "The connection's current protocol snapshot and negotiated client identity."
+        #[doc = experimental_api_docs!(rpc)]
+        ///
+        /// Accepts [`AhpConnectionCreateOptions`], including inputs added after [`AhpConnectionCreateRequest`].
+        pub async fn create_with_options(&self, params: AhpConnectionCreateOptions) -> Result<AhpConnectionStateResult, Error>
+            => call_client(self.client, AHP_CONNECTIONS_CREATE, params);
 
-    /// Attaches a runtime-owned SDK session facade to a session on the caller's outgoing AHP connection. Session state, history, approvals, and turn lifetimes stay in the runtime.
-    ///
-    /// Wire method: `ahp.connections.attachSession`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Attaches a runtime session facade to an existing AHP session.
-    ///
-    /// # Returns
-    ///
-    /// A registered runtime session and its independent attachment lease.
-    /// Read session.remote.readProjection before using host state.
-    /// The first read waits for subscription readiness and reports initialization errors.
-    /// Release the lease if initialization fails.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn attach_session(
-        &self,
-        params: AhpSessionAttachRequest,
-    ) -> Result<AhpSessionAttachResult, Error> {
-        call_client(self.client, AHP_CONNECTIONS_ATTACHSESSION, params).await
-    }
+        /// Attaches a runtime-owned SDK session facade to a session on the caller's outgoing AHP connection. Session state, history, approvals, and turn lifetimes stay in the runtime.
+        wire "ahp.connections.attachSession"
+        params "Attaches a runtime session facade to an existing AHP session."
+        returns "A registered runtime session and its independent attachment lease.\nRead session.remote.readProjection before using host state.\nThe first read waits for subscription readiness and reports initialization errors.\nRelease the lease if initialization fails."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn attach_session(&self, params: AhpSessionAttachRequest) -> Result<AhpSessionAttachResult, Error>
+            => call_client(self.client, AHP_CONNECTIONS_ATTACHSESSION, params);
 
-    /// Releases the caller's AHP session facade, settles pending requests, and releases its subscription without disposing the host session.
-    ///
-    /// Wire method: `ahp.connections.detachSession`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Releases this caller's runtime facade without disposing the host's session.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn detach_session(&self, params: AhpSessionDetachRequest) -> Result<(), Error> {
-        call_client(self.client, AHP_CONNECTIONS_DETACHSESSION, params)
-            .await
-            .map(|_: serde::de::IgnoredAny| ())
-    }
+        /// Releases the caller's AHP session facade, settles pending requests, and releases its subscription without disposing the host session.
+        wire "ahp.connections.detachSession"
+        params "Releases this caller's runtime facade without disposing the host's session."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn detach_session(&self, params: AhpSessionDetachRequest) -> Result<(), Error>
+            => call_client(self.client, AHP_CONNECTIONS_DETACHSESSION, params), discard serde::de::IgnoredAny;
 
-    /// Connects and initializes an owned outgoing AHP connection. Connection errors remain in the returned state.
-    ///
-    /// Wire method: `ahp.connections.connect`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Selects an outgoing connection owned by this SDK connection.
-    ///
-    /// # Returns
-    ///
-    /// The connection's current protocol snapshot and negotiated client identity.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn connect(
-        &self,
-        params: AhpConnectionRequest,
-    ) -> Result<AhpConnectionStateResult, Error> {
-        call_client(self.client, AHP_CONNECTIONS_CONNECT, params).await
-    }
+        /// Connects and initializes an owned outgoing AHP connection. Connection errors remain in the returned state.
+        wire "ahp.connections.connect"
+        params "Selects an outgoing connection owned by this SDK connection."
+        returns "The connection's current protocol snapshot and negotiated client identity."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn connect(&self, params: AhpConnectionRequest) -> Result<AhpConnectionStateResult, Error>
+            => call_client(self.client, AHP_CONNECTIONS_CONNECT, params);
 
-    /// Reconnects the same outgoing client and restores its active subscriptions.
-    ///
-    /// Wire method: `ahp.connections.reconnect`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Selects an outgoing connection owned by this SDK connection.
-    ///
-    /// # Returns
-    ///
-    /// The connection's current protocol snapshot and negotiated client identity.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn reconnect(
-        &self,
-        params: AhpConnectionRequest,
-    ) -> Result<AhpConnectionStateResult, Error> {
-        call_client(self.client, AHP_CONNECTIONS_RECONNECT, params).await
-    }
+        /// Reconnects the same outgoing client and restores its active subscriptions.
+        wire "ahp.connections.reconnect"
+        params "Selects an outgoing connection owned by this SDK connection."
+        returns "The connection's current protocol snapshot and negotiated client identity."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn reconnect(&self, params: AhpConnectionRequest) -> Result<AhpConnectionStateResult, Error>
+            => call_client(self.client, AHP_CONNECTIONS_RECONNECT, params);
 
-    /// Refreshes the outgoing connection's session catalog.
-    ///
-    /// Wire method: `ahp.connections.refresh`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Selects an outgoing connection owned by this SDK connection.
-    ///
-    /// # Returns
-    ///
-    /// The connection's current protocol snapshot and negotiated client identity.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn refresh(
-        &self,
-        params: AhpConnectionRequest,
-    ) -> Result<AhpConnectionStateResult, Error> {
-        call_client(self.client, AHP_CONNECTIONS_REFRESH, params).await
-    }
+        /// Refreshes the outgoing connection's session catalog.
+        wire "ahp.connections.refresh"
+        params "Selects an outgoing connection owned by this SDK connection."
+        returns "The connection's current protocol snapshot and negotiated client identity."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn refresh(&self, params: AhpConnectionRequest) -> Result<AhpConnectionStateResult, Error>
+            => call_client(self.client, AHP_CONNECTIONS_REFRESH, params);
 
-    /// Authenticates pending protected resources with this connection's renewable account-bound credential. Reports failures per resource.
-    ///
-    /// Wire method: `ahp.connections.authenticate`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Authenticates pending protected resources with the connection's renewable credential source.
-    ///
-    /// # Returns
-    ///
-    /// Authentication outcome for each protected resource.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn authenticate(
-        &self,
-        params: AhpConnectionAuthenticateRequest,
-    ) -> Result<AhpConnectionsAuthenticateResult, Error> {
-        call_client(self.client, AHP_CONNECTIONS_AUTHENTICATE, params).await
-    }
+        /// Authenticates pending protected resources with this connection's renewable account-bound credential. Reports failures per resource.
+        wire "ahp.connections.authenticate"
+        params "Authenticates pending protected resources with the connection's renewable credential source."
+        returns "Authentication outcome for each protected resource."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn authenticate(&self, params: AhpConnectionAuthenticateRequest) -> Result<AhpConnectionsAuthenticateResult, Error>
+            => call_client(self.client, AHP_CONNECTIONS_AUTHENTICATE, params);
 
-    /// Waits for the next connection-owned event batch. Only one reader may wait at a time. Disposal releases the waiter.
-    ///
-    /// Wire method: `ahp.connections.readEvents`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Selects an outgoing connection owned by this SDK connection.
-    ///
-    /// # Returns
-    ///
-    /// Events admitted for this connection, in protocol order.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn read_events(
-        &self,
-        params: AhpConnectionRequest,
-    ) -> Result<AhpConnectionReadEventsResult, Error> {
-        call_client(self.client, AHP_CONNECTIONS_READEVENTS, params).await
-    }
+        /// Waits for the next connection-owned event batch. Only one reader may wait at a time. Disposal releases the waiter.
+        wire "ahp.connections.readEvents"
+        params "Selects an outgoing connection owned by this SDK connection."
+        returns "Events admitted for this connection, in protocol order."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn read_events(&self, params: AhpConnectionRequest) -> Result<AhpConnectionReadEventsResult, Error>
+            => call_client(self.client, AHP_CONNECTIONS_READEVENTS, params);
 
-    /// Disposes an owned outgoing connection, cancels its protocol work, and releases its subscriptions.
-    ///
-    /// Wire method: `ahp.connections.dispose`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Selects an outgoing connection owned by this SDK connection.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn dispose(&self, params: AhpConnectionRequest) -> Result<(), Error> {
-        call_client(self.client, AHP_CONNECTIONS_DISPOSE, params)
-            .await
-            .map(|_: serde::de::IgnoredAny| ())
+        /// Disposes an owned outgoing connection, cancels its protocol work, and releases its subscriptions.
+        wire "ahp.connections.dispose"
+        params "Selects an outgoing connection owned by this SDK connection."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn dispose(&self, params: AhpConnectionRequest) -> Result<(), Error>
+            => call_client(self.client, AHP_CONNECTIONS_DISPOSE, params), discard serde::de::IgnoredAny;
+
     }
 }
 
@@ -569,103 +359,50 @@ pub struct ClientRpcCafeMetrics<'a> {
 }
 
 impl<'a> ClientRpcCafeMetrics<'a> {
-    /// Starts anonymous CAFE metrics for this process. The runtime selects the endpoint from COPILOT_CAFE_METRICS_URL or this connection's original auth owner. Offline and unsupported platforms refuse startup. Release eligibility must resolve before samples are sent. Requires the private trusted CLI host capability.
-    ///
-    /// Wire method: `cafeMetrics.start`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Versions and provider configuration for CAFE.
-    ///
-    /// # Returns
-    ///
-    /// CAFE startup result.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn start(
-        &self,
-        params: CafeMetricsStartRequest,
-    ) -> Result<CafeMetricsStartResult, Error> {
-        call_client(self.client, CAFEMETRICS_START, params).await
-    }
+    rpc_methods! {
+        /// Starts anonymous CAFE metrics for this process. The runtime selects the endpoint from COPILOT_CAFE_METRICS_URL or this connection's original auth owner. Offline and unsupported platforms refuse startup. Release eligibility must resolve before samples are sent. Requires the private trusted CLI host capability.
+        wire "cafeMetrics.start"
+        params "Versions and provider configuration for CAFE."
+        returns "CAFE startup result."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn start(&self, params: CafeMetricsStartRequest) -> Result<CafeMetricsStartResult, Error>
+            => call_client(self.client, CAFEMETRICS_START, params);
 
-    /// Resolves release eligibility once from the immutable release lookup shared with auto-update. Requires the private trusted CLI host capability.
-    ///
-    /// Wire method: `cafeMetrics.resolveAdmission`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Immutable release lookup result.
-    ///
-    /// # Returns
-    ///
-    /// Admission result.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn resolve_admission(
-        &self,
-        params: CafeMetricsResolveAdmissionRequest,
-    ) -> Result<CafeMetricsResolveAdmissionResult, Error> {
-        call_client(self.client, CAFEMETRICS_RESOLVEADMISSION, params).await
-    }
+        /// Resolves release eligibility once from the immutable release lookup shared with auto-update. Requires the private trusted CLI host capability.
+        wire "cafeMetrics.resolveAdmission"
+        params "Immutable release lookup result."
+        returns "Admission result."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn resolve_admission(&self, params: CafeMetricsResolveAdmissionRequest) -> Result<CafeMetricsResolveAdmissionResult, Error>
+            => call_client(self.client, CAFEMETRICS_RESOLVEADMISSION, params);
 
-    /// Records only the first interactive CLI readiness observation in this process. Invalid durations produce no sample. Requires the private trusted CLI host capability.
-    ///
-    /// Wire method: `cafeMetrics.recordCliReady`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Existing initial interactive CLI readiness observation.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn record_cli_ready(
-        &self,
-        params: CafeMetricsRecordCliReadyRequest,
-    ) -> Result<(), Error> {
-        call_client(self.client, CAFEMETRICS_RECORDCLIREADY, params)
-            .await
-            .map(|_: serde::de::IgnoredAny| ())
-    }
+        /// Records only the first interactive CLI readiness observation in this process. Invalid durations produce no sample. Requires the private trusted CLI host capability.
+        wire "cafeMetrics.recordCliReady"
+        params "Existing initial interactive CLI readiness observation."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn record_cli_ready(&self, params: CafeMetricsRecordCliReadyRequest) -> Result<(), Error>
+            => call_client(self.client, CAFEMETRICS_RECORDCLIREADY, params), discard serde::de::IgnoredAny;
 
-    /// Records one terminal resume result. Does nothing before startup. Requires the private trusted CLI host capability.
-    ///
-    /// Wire method: `cafeMetrics.recordResumeResult`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Terminal result of one resume attempt.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn record_resume_result(
-        &self,
-        params: CafeMetricsRecordResumeResultRequest,
-    ) -> Result<(), Error> {
-        call_client(self.client, CAFEMETRICS_RECORDRESUMERESULT, params)
-            .await
-            .map(|_: serde::de::IgnoredAny| ())
-    }
+        /// Records one terminal resume result. Does nothing before startup. Requires the private trusted CLI host capability.
+        wire "cafeMetrics.recordResumeResult"
+        params "Terminal result of one resume attempt."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn record_resume_result(&self, params: CafeMetricsRecordResumeResultRequest) -> Result<(), Error>
+            => call_client(self.client, CAFEMETRICS_RECORDRESUMERESULT, params), discard serde::de::IgnoredAny;
 
-    /// Stops recording and drains within one 1.5-second deadline. flushOnly sends at most one batch without stopping recording. Requires the private trusted CLI host capability.
-    ///
-    /// Wire method: `cafeMetrics.shutdown`.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn shutdown(&self) -> Result<(), Error> {
-        call_client(self.client, CAFEMETRICS_SHUTDOWN, EmptyParams {})
-            .await
-            .map(|_: serde::de::IgnoredAny| ())
-    }
+        /// Stops recording and drains within one 1.5-second deadline. flushOnly sends at most one batch without stopping recording. Requires the private trusted CLI host capability.
+        wire "cafeMetrics.shutdown"
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn shutdown(&self) -> Result<(), Error>
+            => call_client(self.client, CAFEMETRICS_SHUTDOWN, EmptyParams {}), discard serde::de::IgnoredAny;
 
-    /// Stops recording and drains within one 1.5-second deadline. flushOnly sends at most one batch without stopping recording. Requires the private trusted CLI host capability.
-    ///
-    /// Wire method: `cafeMetrics.shutdown`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Preliminary flush or final disposal.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn shutdown_with_params(
-        &self,
-        params: CafeMetricsShutdownRequest,
-    ) -> Result<(), Error> {
-        call_client(self.client, CAFEMETRICS_SHUTDOWN, params)
-            .await
-            .map(|_: serde::de::IgnoredAny| ())
+        /// Stops recording and drains within one 1.5-second deadline. flushOnly sends at most one batch without stopping recording. Requires the private trusted CLI host capability.
+        wire "cafeMetrics.shutdown"
+        params "Preliminary flush or final disposal."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn shutdown_with_params(&self, params: CafeMetricsShutdownRequest) -> Result<(), Error>
+            => call_client(self.client, CAFEMETRICS_SHUTDOWN, params), discard serde::de::IgnoredAny;
+
     }
 }
 
@@ -676,23 +413,15 @@ pub struct ClientRpcCatalog<'a> {
 }
 
 impl<'a> ClientRpcCatalog<'a> {
-    /// Discards a collection of unconsumed candidate or installation-plan handles in one operation. Returns one boolean per input in the same order: true only when that handle was removed; absent, consumed, foreign or wrong-kind handles return false. Repeated handles return true at most once. Does not install anything, cancel an installation, or release selection references. Server-scoped because catalog handles also exist before a session is created.
-    ///
-    /// Wire method: `catalog.releaseHandles`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Discards unconsumed catalog handles in one collection without installing anything.
-    ///
-    /// # Returns
-    ///
-    /// Whether each matching unconsumed handle was removed, in request order.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn release_handles(
-        &self,
-        params: CatalogReleaseHandlesRequest,
-    ) -> Result<CatalogReleaseHandlesResult, Error> {
-        call_client(self.client, CATALOG_RELEASEHANDLES, params).await
+    rpc_methods! {
+        /// Discards a collection of unconsumed candidate or installation-plan handles in one operation. Returns one boolean per input in the same order: true only when that handle was removed; absent, consumed, foreign or wrong-kind handles return false. Repeated handles return true at most once. Does not install anything, cancel an installation, or release selection references. Server-scoped because catalog handles also exist before a session is created.
+        wire "catalog.releaseHandles"
+        params "Discards unconsumed catalog handles in one collection without installing anything."
+        returns "Whether each matching unconsumed handle was removed, in request order."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn release_handles(&self, params: CatalogReleaseHandlesRequest) -> Result<CatalogReleaseHandlesResult, Error>
+            => call_client(self.client, CATALOG_RELEASEHANDLES, params);
+
     }
 }
 
@@ -718,18 +447,14 @@ pub struct ClientRpcLoggingRuntime<'a> {
 }
 
 impl<'a> ClientRpcLoggingRuntime<'a> {
-    /// Starts forwarding the runtime's own tracing records to the trusted CLI host as log host events, for a host that has no runtime-written process log. The first call sets the level; later calls do nothing. Marked internal because it exists to carry the CLI's runtime log sink off the napi boundary.
-    ///
-    /// Wire method: `logging.runtime.forward`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Forwards the runtime's own `tracing` records to the calling host.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn forward(&self, params: RuntimeLogForwardRequest) -> Result<(), Error> {
-        call_client(self.client, LOGGING_RUNTIME_FORWARD, params)
-            .await
-            .map(|_: serde::de::IgnoredAny| ())
+    rpc_methods! {
+        /// Starts forwarding the runtime's own tracing records to the trusted CLI host as log host events, for a host that has no runtime-written process log. The first call sets the level; later calls do nothing. Marked internal because it exists to carry the CLI's runtime log sink off the napi boundary.
+        wire "logging.runtime.forward"
+        params "Forwards the runtime's own `tracing` records to the calling host."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn forward(&self, params: RuntimeLogForwardRequest) -> Result<(), Error>
+            => call_client(self.client, LOGGING_RUNTIME_FORWARD, params), discard serde::de::IgnoredAny;
+
     }
 }
 
@@ -740,23 +465,15 @@ pub struct ClientRpcMcpSource<'a> {
 }
 
 impl<'a> ClientRpcMcpSource<'a> {
-    /// Validates explicit account-authenticated MCP approvals and retains opaque grants in the original engine before any session opens. Requires the private CLI host capability.
-    ///
-    /// Wire method: `mcpSource.prepareGitHubAuth`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Explicit host approval for account-authenticated MCP endpoints.
-    ///
-    /// # Returns
-    ///
-    /// Configuration after the original engine retains approved account-authenticated servers.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn prepare_git_hub_auth(
-        &self,
-        params: McpGitHubAuthPrepareRequest,
-    ) -> Result<McpGitHubAuthPrepareResult, Error> {
-        call_client(self.client, MCPSOURCE_PREPAREGITHUBAUTH, params).await
+    rpc_methods! {
+        /// Validates explicit account-authenticated MCP approvals and retains opaque grants in the original engine before any session opens. Requires the private CLI host capability.
+        wire "mcpSource.prepareGitHubAuth"
+        params "Explicit host approval for account-authenticated MCP endpoints."
+        returns "Configuration after the original engine retains approved account-authenticated servers."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn prepare_git_hub_auth(&self, params: McpGitHubAuthPrepareRequest) -> Result<McpGitHubAuthPrepareResult, Error>
+            => call_client(self.client, MCPSOURCE_PREPAREGITHUBAUTH, params);
+
     }
 }
 
@@ -767,80 +484,39 @@ pub struct ClientRpcModels<'a> {
 }
 
 impl<'a> ClientRpcModels<'a> {
-    /// Resolves a trusted host's captured selection using its local provider context without changing a session.
-    ///
-    /// Wire method: `models.resolveSelection`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Captured host inputs for resolving a session's selected model.
-    ///
-    /// # Returns
-    ///
-    /// Selection facts without mutating the session.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn resolve_selection(
-        &self,
-        params: ModelResolveSelectionRequest,
-    ) -> Result<ModelResolveSelectionResult, Error> {
-        call_client(self.client, MODELS_RESOLVESELECTION, params).await
-    }
+    rpc_methods! {
+        /// Resolves a trusted host's captured selection using its local provider context without changing a session.
+        wire "models.resolveSelection"
+        params "Captured host inputs for resolving a session's selected model."
+        returns "Selection facts without mutating the session."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn resolve_selection(&self, params: ModelResolveSelectionRequest) -> Result<ModelResolveSelectionResult, Error>
+            => call_client(self.client, MODELS_RESOLVESELECTION, params);
 
-    /// Validates the model, reasoning effort, and plan-mode selection a trusted in-process CLI host gathered for a non-interactive session before its first turn. Reads the calling host's state for `sessionId`, claims an explicit command-line reasoning effort, and records the plan-mode Auto fallback.
-    ///
-    /// Wire method: `models.resolveHeadlessConfiguration`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - The model selection a non-interactive host validates before its first turn.
-    ///
-    /// # Returns
-    ///
-    /// The validated model, reasoning effort, and plan-mode selection for a non-interactive first turn.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn resolve_headless_configuration(
-        &self,
-        params: ModelsResolveHeadlessConfigurationRequest,
-    ) -> Result<ModelsResolveHeadlessConfigurationResult, Error> {
-        call_client(self.client, MODELS_RESOLVEHEADLESSCONFIGURATION, params).await
-    }
+        /// Validates the model, reasoning effort, and plan-mode selection a trusted in-process CLI host gathered for a non-interactive session before its first turn. Reads the calling host's state for `sessionId`, claims an explicit command-line reasoning effort, and records the plan-mode Auto fallback.
+        wire "models.resolveHeadlessConfiguration"
+        params "The model selection a non-interactive host validates before its first turn."
+        returns "The validated model, reasoning effort, and plan-mode selection for a non-interactive first turn."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn resolve_headless_configuration(&self, params: ModelsResolveHeadlessConfigurationRequest) -> Result<ModelsResolveHeadlessConfigurationResult, Error>
+            => call_client(self.client, MODELS_RESOLVEHEADLESSCONFIGURATION, params);
 
-    /// Resolves the default model from the calling host's settings, without the managed model of any session.
-    ///
-    /// Wire method: `models.resolveDefault`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Host inputs for resolving the default model without retaining an agent's selection.
-    ///
-    /// # Returns
-    ///
-    /// Default selection facts. Resolution does not change the session or persisted settings.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn resolve_default(
-        &self,
-        params: ModelResolveDefaultRequest,
-    ) -> Result<ModelResolveDefaultResult, Error> {
-        call_client(self.client, MODELS_RESOLVEDEFAULT, params).await
-    }
+        /// Resolves the default model from the calling host's settings, without the managed model of any session.
+        wire "models.resolveDefault"
+        params "Host inputs for resolving the default model without retaining an agent's selection."
+        returns "Default selection facts. Resolution does not change the session or persisted settings."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn resolve_default(&self, params: ModelResolveDefaultRequest) -> Result<ModelResolveDefaultResult, Error>
+            => call_client(self.client, MODELS_RESOLVEDEFAULT, params);
 
-    /// Reads Auto picker availability from the controller's local session snapshot.
-    ///
-    /// Wire method: `models.hostAutoAvailability`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Selects the controller's local session projection for an Auto picker read.
-    ///
-    /// # Returns
-    ///
-    /// Whether Auto is available in the controller's model picker.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn host_auto_availability(
-        &self,
-        params: ModelHostAutoAvailabilityRequest,
-    ) -> Result<ModelsHostAutoAvailabilityResult, Error> {
-        call_client(self.client, MODELS_HOSTAUTOAVAILABILITY, params).await
+        /// Reads Auto picker availability from the controller's local session snapshot.
+        wire "models.hostAutoAvailability"
+        params "Selects the controller's local session projection for an Auto picker read."
+        returns "Whether Auto is available in the controller's model picker."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn host_auto_availability(&self, params: ModelHostAutoAvailabilityRequest) -> Result<ModelsHostAutoAvailabilityResult, Error>
+            => call_client(self.client, MODELS_HOSTAUTOAVAILABILITY, params);
+
     }
 }
 
@@ -851,23 +527,15 @@ pub struct ClientRpcProviders<'a> {
 }
 
 impl<'a> ClientRpcProviders<'a> {
-    /// Resolves the host provider context and its diagnostics before creating a session.
-    ///
-    /// Wire method: `providers.resolveContext`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Inputs for resolving a host provider context.
-    ///
-    /// # Returns
-    ///
-    /// Provider context and diagnostics for the host.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn resolve_context(
-        &self,
-        params: ProviderContextResolveRequest,
-    ) -> Result<ProviderContextResolveResult, Error> {
-        call_client(self.client, PROVIDERS_RESOLVECONTEXT, params).await
+    rpc_methods! {
+        /// Resolves the host provider context and its diagnostics before creating a session.
+        wire "providers.resolveContext"
+        params "Inputs for resolving a host provider context."
+        returns "Provider context and diagnostics for the host."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn resolve_context(&self, params: ProviderContextResolveRequest) -> Result<ProviderContextResolveResult, Error>
+            => call_client(self.client, PROVIDERS_RESOLVECONTEXT, params);
+
     }
 }
 
@@ -878,23 +546,15 @@ pub struct ClientRpcRemote<'a> {
 }
 
 impl<'a> ClientRpcRemote<'a> {
-    /// Reads the Mission Control task URL that this host registered for a session, or null without a registration.
-    ///
-    /// Wire method: `remote.getRegisteredFrontendUrl`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Reads the task link this host registered for a session it does not own.
-    ///
-    /// # Returns
-    ///
-    /// The runtime-registered task link for this session. The URL is null when no Mission Control attachment exists.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn get_registered_frontend_url(
-        &self,
-        params: RemoteGetRegisteredFrontendUrlRequest,
-    ) -> Result<RemoteGetFrontendUrlResult, Error> {
-        call_client(self.client, REMOTE_GETREGISTEREDFRONTENDURL, params).await
+    rpc_methods! {
+        /// Reads the Mission Control task URL that this host registered for a session, or null without a registration.
+        wire "remote.getRegisteredFrontendUrl"
+        params "Reads the task link this host registered for a session it does not own."
+        returns "The runtime-registered task link for this session. The URL is null when no Mission Control attachment exists."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn get_registered_frontend_url(&self, params: RemoteGetRegisteredFrontendUrlRequest) -> Result<RemoteGetFrontendUrlResult, Error>
+            => call_client(self.client, REMOTE_GETREGISTEREDFRONTENDURL, params);
+
     }
 }
 
@@ -969,32 +629,21 @@ pub struct ClientRpcSessionCafeMetrics<'a> {
 }
 
 impl<'a> ClientRpcSessionCafeMetrics<'a> {
-    /// Records live model-call events, including subagents, and root compaction events. Replaces any earlier recorder. Requires the private trusted CLI host capability.
-    ///
-    /// Wire method: `session.cafeMetrics.attach`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Identifies the target session.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn attach(&self, params: SessionCafeMetricsAttachParams) -> Result<(), Error> {
-        call_client(self.client, SESSION_CAFEMETRICS_ATTACH, params)
-            .await
-            .map(|_: serde::de::IgnoredAny| ())
-    }
+    rpc_methods! {
+        /// Records live model-call events, including subagents, and root compaction events. Replaces any earlier recorder. Requires the private trusted CLI host capability.
+        wire "session.cafeMetrics.attach"
+        params "Identifies the target session."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn attach(&self, params: SessionCafeMetricsAttachParams) -> Result<(), Error>
+            => call_client(self.client, SESSION_CAFEMETRICS_ATTACH, params), discard serde::de::IgnoredAny;
 
-    /// Stops recording this session. Does nothing if it has no recorder. Requires the private trusted CLI host capability.
-    ///
-    /// Wire method: `session.cafeMetrics.detach`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Identifies the target session.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn detach(&self, params: SessionCafeMetricsDetachParams) -> Result<(), Error> {
-        call_client(self.client, SESSION_CAFEMETRICS_DETACH, params)
-            .await
-            .map(|_: serde::de::IgnoredAny| ())
+        /// Stops recording this session. Does nothing if it has no recorder. Requires the private trusted CLI host capability.
+        wire "session.cafeMetrics.detach"
+        params "Identifies the target session."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn detach(&self, params: SessionCafeMetricsDetachParams) -> Result<(), Error>
+            => call_client(self.client, SESSION_CAFEMETRICS_DETACH, params), discard serde::de::IgnoredAny;
+
     }
 }
 
@@ -1005,18 +654,14 @@ pub struct ClientRpcSessionCanvasSource<'a> {
 }
 
 impl<'a> ClientRpcSessionCanvasSource<'a> {
-    /// Closes a canvas through its original session source. Requires the privately admitted in-process CLI host.
-    ///
-    /// Wire method: `session.canvasSource.close`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Closes a canvas through its original owned or attached session namespace.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn close(&self, params: CanvasSourceCloseRequest) -> Result<(), Error> {
-        call_client(self.client, SESSION_CANVASSOURCE_CLOSE, params)
-            .await
-            .map(|_: serde::de::IgnoredAny| ())
+    rpc_methods! {
+        /// Closes a canvas through its original session source. Requires the privately admitted in-process CLI host.
+        wire "session.canvasSource.close"
+        params "Closes a canvas through its original owned or attached session namespace."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn close(&self, params: CanvasSourceCloseRequest) -> Result<(), Error>
+            => call_client(self.client, SESSION_CANVASSOURCE_CLOSE, params), discard serde::de::IgnoredAny;
+
     }
 }
 
@@ -1027,23 +672,15 @@ pub struct ClientRpcSessionEventLog<'a> {
 }
 
 impl<'a> ClientRpcSessionEventLog<'a> {
-    /// Publishes an existing event type for an admitted controller. The runtime validates, timestamps, orders, projects, and stores the event.
-    ///
-    /// Wire method: `session.eventLog.publish`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Publishes a controller event through the runtime-owned session log.
-    ///
-    /// # Returns
-    ///
-    /// Runtime acceptance of a controller event.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn publish(
-        &self,
-        params: SessionEventLogPublishParams,
-    ) -> Result<SessionEventPublishResult, Error> {
-        call_client(self.client, SESSION_EVENTLOG_PUBLISH, params).await
+    rpc_methods! {
+        /// Publishes an existing event type for an admitted controller. The runtime validates, timestamps, orders, projects, and stores the event.
+        wire "session.eventLog.publish"
+        params "Publishes a controller event through the runtime-owned session log."
+        returns "Runtime acceptance of a controller event."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn publish(&self, params: SessionEventLogPublishParams) -> Result<SessionEventPublishResult, Error>
+            => call_client(self.client, SESSION_EVENTLOG_PUBLISH, params);
+
     }
 }
 
@@ -1068,23 +705,15 @@ impl<'a> ClientRpcSessionMcp<'a> {
         }
     }
 
-    /// Configures the built-in GitHub MCP server for the session's current auth context.
-    ///
-    /// Wire method: `session.mcp.configureGitHub`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Credential-free authentication identity used to configure GitHub MCP.
-    ///
-    /// # Returns
-    ///
-    /// Result of configuring GitHub MCP.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn configure_git_hub(
-        &self,
-        params: McpConfigureGitHubRequest,
-    ) -> Result<McpConfigureGitHubResult, Error> {
-        call_client(self.client, SESSION_MCP_CONFIGUREGITHUB, params).await
+    rpc_methods! {
+        /// Configures the built-in GitHub MCP server for the session's current auth context.
+        wire "session.mcp.configureGitHub"
+        params "Credential-free authentication identity used to configure GitHub MCP."
+        returns "Result of configuring GitHub MCP."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn configure_git_hub(&self, params: McpConfigureGitHubRequest) -> Result<McpConfigureGitHubResult, Error>
+            => call_client(self.client, SESSION_MCP_CONFIGUREGITHUB, params);
+
     }
 }
 
@@ -1095,23 +724,15 @@ pub struct ClientRpcSessionMcpExternalClient<'a> {
 }
 
 impl<'a> ClientRpcSessionMcpExternalClient<'a> {
-    /// Private trusted CLI transport for a caller-owned live MCP client. Exchanges serializable advertisements, correlated tool and protocol callbacks, progress, reverse requests, cancellation, and catalog notifications. The caller retains the client and transport.
-    ///
-    /// Wire method: `session.mcp.externalClient.exchange`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Object envelope for one trusted live-client transport operation.
-    ///
-    /// # Returns
-    ///
-    /// Operation-specific reply or a complete live-client callback frame.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn exchange(
-        &self,
-        params: SessionMcpExternalClientExchangeParams,
-    ) -> Result<McpExternalClientResult, Error> {
-        call_client(self.client, SESSION_MCP_EXTERNALCLIENT_EXCHANGE, params).await
+    rpc_methods! {
+        /// Private trusted CLI transport for a caller-owned live MCP client. Exchanges serializable advertisements, correlated tool and protocol callbacks, progress, reverse requests, cancellation, and catalog notifications. The caller retains the client and transport.
+        wire "session.mcp.externalClient.exchange"
+        params "Object envelope for one trusted live-client transport operation."
+        returns "Operation-specific reply or a complete live-client callback frame."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn exchange(&self, params: SessionMcpExternalClientExchangeParams) -> Result<McpExternalClientResult, Error>
+            => call_client(self.client, SESSION_MCP_EXTERNALCLIENT_EXCHANGE, params);
+
     }
 }
 
@@ -1122,168 +743,75 @@ pub struct ClientRpcSessionMcpOauth<'a> {
 }
 
 impl<'a> ClientRpcSessionMcpOauth<'a> {
-    /// Reserves a host-driven OAuth flow identity before authentication or cancellation.
-    ///
-    /// Wire method: `session.mcp.oauth.prepareFlow`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Correlation identity reserved before an effectful authentication request.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn prepare_flow(
-        &self,
-        params: SessionMcpOauthPrepareFlowParams,
-    ) -> Result<(), Error> {
-        call_client(self.client, SESSION_MCP_OAUTH_PREPAREFLOW, params)
-            .await
-            .map(|_: serde::de::IgnoredAny| ())
-    }
+    rpc_methods! {
+        /// Reserves a host-driven OAuth flow identity before authentication or cancellation.
+        wire "session.mcp.oauth.prepareFlow"
+        params "Correlation identity reserved before an effectful authentication request."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn prepare_flow(&self, params: SessionMcpOauthPrepareFlowParams) -> Result<(), Error>
+            => call_client(self.client, SESSION_MCP_OAUTH_PREPAREFLOW, params), discard serde::de::IgnoredAny;
 
-    /// Cancels an exact host-driven OAuth flow on its original session requester.
-    ///
-    /// Wire method: `session.mcp.oauth.cancelFlow`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Correlation identity reserved before an effectful authentication request.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn cancel_flow(&self, params: SessionMcpOauthCancelFlowParams) -> Result<(), Error> {
-        call_client(self.client, SESSION_MCP_OAUTH_CANCELFLOW, params)
-            .await
-            .map(|_: serde::de::IgnoredAny| ())
-    }
+        /// Cancels an exact host-driven OAuth flow on its original session requester.
+        wire "session.mcp.oauth.cancelFlow"
+        params "Correlation identity reserved before an effectful authentication request."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn cancel_flow(&self, params: SessionMcpOauthCancelFlowParams) -> Result<(), Error>
+            => call_client(self.client, SESSION_MCP_OAUTH_CANCELFLOW, params), discard serde::de::IgnoredAny;
 
-    /// Authenticates an arbitrary MCP URL through the original session credential owner, with correlated host progress and authorization callbacks.
-    ///
-    /// Wire method: `session.mcp.oauth.authenticate`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Full host-driven authentication for an arbitrary, possibly unsaved, MCP URL.
-    ///
-    /// # Returns
-    ///
-    /// Token projection for the existing host-delegated provider.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn authenticate(
-        &self,
-        params: SessionMcpOauthAuthenticateParams,
-    ) -> Result<McpOauthAuthenticateResult, Error> {
-        call_client(self.client, SESSION_MCP_OAUTH_AUTHENTICATE, params).await
-    }
+        /// Authenticates an arbitrary MCP URL through the original session credential owner, with correlated host progress and authorization callbacks.
+        wire "session.mcp.oauth.authenticate"
+        params "Full host-driven authentication for an arbitrary, possibly unsaved, MCP URL."
+        returns "Token projection for the existing host-delegated provider."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn authenticate(&self, params: SessionMcpOauthAuthenticateParams) -> Result<McpOauthAuthenticateResult, Error>
+            => call_client(self.client, SESSION_MCP_OAUTH_AUTHENTICATE, params);
 
-    /// Checks whether the selected MCP credential owner has a valid access token.
-    ///
-    /// Wire method: `session.mcp.oauth.hasValidTokens`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - A narrow token-validity query against the chosen credential owner.
-    ///
-    /// # Returns
-    ///
-    /// Whether the credential operation succeeded.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn has_valid_tokens(
-        &self,
-        params: SessionMcpOauthHasValidTokensParams,
-    ) -> Result<SessionMcpOauthHasValidTokensResult, Error> {
-        call_client(self.client, SESSION_MCP_OAUTH_HASVALIDTOKENS, params).await
-    }
+        /// Checks whether the selected MCP credential owner has a valid access token.
+        wire "session.mcp.oauth.hasValidTokens"
+        params "A narrow token-validity query against the chosen credential owner."
+        returns "Whether the credential operation succeeded."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn has_valid_tokens(&self, params: SessionMcpOauthHasValidTokensParams) -> Result<SessionMcpOauthHasValidTokensResult, Error>
+            => call_client(self.client, SESSION_MCP_OAUTH_HASVALIDTOKENS, params);
 
-    /// Attempts silent MCP token refresh without opening a browser.
-    ///
-    /// Wire method: `session.mcp.oauth.tryRefreshTokens`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - A narrow token-validity query against the chosen credential owner.
-    ///
-    /// # Returns
-    ///
-    /// Whether the credential operation succeeded.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn try_refresh_tokens(
-        &self,
-        params: SessionMcpOauthTryRefreshTokensParams,
-    ) -> Result<SessionMcpOauthTryRefreshTokensResult, Error> {
-        call_client(self.client, SESSION_MCP_OAUTH_TRYREFRESHTOKENS, params).await
-    }
+        /// Attempts silent MCP token refresh without opening a browser.
+        wire "session.mcp.oauth.tryRefreshTokens"
+        params "A narrow token-validity query against the chosen credential owner."
+        returns "Whether the credential operation succeeded."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn try_refresh_tokens(&self, params: SessionMcpOauthTryRefreshTokensParams) -> Result<SessionMcpOauthTryRefreshTokensResult, Error>
+            => call_client(self.client, SESSION_MCP_OAUTH_TRYREFRESHTOKENS, params);
 
-    /// Stores a confidential MCP client's static secret in its selected credential owner.
-    ///
-    /// Wire method: `session.mcp.oauth.saveStaticClientSecret`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Persist a confidential client's static secret without exposing token-store CRUD.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn save_static_client_secret(
-        &self,
-        params: SessionMcpOauthSaveStaticClientSecretParams,
-    ) -> Result<(), Error> {
-        call_client(
-            self.client,
-            SESSION_MCP_OAUTH_SAVESTATICCLIENTSECRET,
-            params,
-        )
-        .await
-        .map(|_: serde::de::IgnoredAny| ())
-    }
+        /// Stores a confidential MCP client's static secret in its selected credential owner.
+        wire "session.mcp.oauth.saveStaticClientSecret"
+        params "Persist a confidential client's static secret without exposing token-store CRUD."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn save_static_client_secret(&self, params: SessionMcpOauthSaveStaticClientSecretParams) -> Result<(), Error>
+            => call_client(self.client, SESSION_MCP_OAUTH_SAVESTATICCLIENTSECRET, params), discard serde::de::IgnoredAny;
 
-    /// Releases an explicit host-owned MCP OAuth store on its original session requester.
-    ///
-    /// Wire method: `session.mcp.oauth.disposeStore`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Dispose an explicit host store without altering the session authorizer's owner.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn dispose_store(
-        &self,
-        params: SessionMcpOauthDisposeStoreParams,
-    ) -> Result<(), Error> {
-        call_client(self.client, SESSION_MCP_OAUTH_DISPOSESTORE, params)
-            .await
-            .map(|_: serde::de::IgnoredAny| ())
-    }
+        /// Releases an explicit host-owned MCP OAuth store on its original session requester.
+        wire "session.mcp.oauth.disposeStore"
+        params "Dispose an explicit host store without altering the session authorizer's owner."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn dispose_store(&self, params: SessionMcpOauthDisposeStoreParams) -> Result<(), Error>
+            => call_client(self.client, SESSION_MCP_OAUTH_DISPOSESTORE, params), discard serde::de::IgnoredAny;
 
-    /// Completes a tokenless initialize handshake for an unsaved remote MCP URL, preserving session egress and the refusing authentication challenge.
-    ///
-    /// Wire method: `session.mcp.oauth.testConnection`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Tokenless initialize handshake for a possibly unsaved remote MCP server.
-    ///
-    /// # Returns
-    ///
-    /// Outcome of the tokenless handshake, with the original challenge when available.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn test_connection(
-        &self,
-        params: SessionMcpOauthTestConnectionParams,
-    ) -> Result<McpOauthTestConnectionResult, Error> {
-        call_client(self.client, SESSION_MCP_OAUTH_TESTCONNECTION, params).await
-    }
+        /// Completes a tokenless initialize handshake for an unsaved remote MCP URL, preserving session egress and the refusing authentication challenge.
+        wire "session.mcp.oauth.testConnection"
+        params "Tokenless initialize handshake for a possibly unsaved remote MCP server."
+        returns "Outcome of the tokenless handshake, with the original challenge when available."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn test_connection(&self, params: SessionMcpOauthTestConnectionParams) -> Result<McpOauthTestConnectionResult, Error>
+            => call_client(self.client, SESSION_MCP_OAUTH_TESTCONNECTION, params);
 
-    /// Derives an MCP credential key through the selected session account and store owner.
-    ///
-    /// Wire method: `session.mcp.oauth.storeKey`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Derive a credential key through the selected account and store owner.
-    ///
-    /// # Returns
-    ///
-    /// The selected owner's OAuth credential key.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn store_key(
-        &self,
-        params: SessionMcpOauthStoreKeyParams,
-    ) -> Result<SessionMcpOauthStoreKeyResult, Error> {
-        call_client(self.client, SESSION_MCP_OAUTH_STOREKEY, params).await
+        /// Derives an MCP credential key through the selected session account and store owner.
+        wire "session.mcp.oauth.storeKey"
+        params "Derive a credential key through the selected account and store owner."
+        returns "The selected owner's OAuth credential key."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn store_key(&self, params: SessionMcpOauthStoreKeyParams) -> Result<SessionMcpOauthStoreKeyResult, Error>
+            => call_client(self.client, SESSION_MCP_OAUTH_STOREKEY, params);
+
     }
 }
 
@@ -1294,23 +822,15 @@ pub struct ClientRpcSessionMcpSource<'a> {
 }
 
 impl<'a> ClientRpcSessionMcpSource<'a> {
-    /// Manages the original trusted CLI host's live IDE client on the canonical session graph. Requires the private host capability and original session ownership; remote peers cannot confer first-party trust.
-    ///
-    /// Wire method: `session.mcpSource.ideClient`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Original-host request for a session-owned IDE bridge.
-    ///
-    /// # Returns
-    ///
-    /// Result of an original-host IDE operation.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn ide_client(
-        &self,
-        params: SessionMcpSourceIdeClientParams,
-    ) -> Result<McpIdeClientResult, Error> {
-        call_client(self.client, SESSION_MCPSOURCE_IDECLIENT, params).await
+    rpc_methods! {
+        /// Manages the original trusted CLI host's live IDE client on the canonical session graph. Requires the private host capability and original session ownership; remote peers cannot confer first-party trust.
+        wire "session.mcpSource.ideClient"
+        params "Original-host request for a session-owned IDE bridge."
+        returns "Result of an original-host IDE operation."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn ide_client(&self, params: SessionMcpSourceIdeClientParams) -> Result<McpIdeClientResult, Error>
+            => call_client(self.client, SESSION_MCPSOURCE_IDECLIENT, params);
+
     }
 }
 
@@ -1321,78 +841,38 @@ pub struct ClientRpcSessionRemote<'a> {
 }
 
 impl<'a> ClientRpcSessionRemote<'a> {
-    /// Replaces an owned session subscription in release and restore phases. Release returns a generation so the caller can check cancellation before restore. Restore requires the same lease and generation and waits for the authoritative snapshot to apply.
-    ///
-    /// Wire method: `session.remote.reattach`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Request for one phase of replacing an attached session's transport subscription.
-    ///
-    /// # Returns
-    ///
-    /// Runtime generation that fences the two subscription replacement phases.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn reattach(
-        &self,
-        params: SessionRemoteReattachParams,
-    ) -> Result<AhpSessionLeaseResult, Error> {
-        call_client(self.client, SESSION_REMOTE_REATTACH, params).await
-    }
+    rpc_methods! {
+        /// Replaces an owned session subscription in release and restore phases. Release returns a generation so the caller can check cancellation before restore. Restore requires the same lease and generation and waits for the authoritative snapshot to apply.
+        wire "session.remote.reattach"
+        params "Request for one phase of replacing an attached session's transport subscription."
+        returns "Runtime generation that fences the two subscription replacement phases."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn reattach(&self, params: SessionRemoteReattachParams) -> Result<AhpSessionLeaseResult, Error>
+            => call_client(self.client, SESSION_REMOTE_REATTACH, params);
 
-    /// Reads this caller's read-only AHP collaboration and pending-request projection, waiting after an unchanged revision.
-    ///
-    /// Wire method: `session.remote.readProjection`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Reads the host-owned collaboration and pending-request projection.
-    ///
-    /// # Returns
-    ///
-    /// A read-only host projection for clients with synchronous render paths.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn read_projection(
-        &self,
-        params: SessionRemoteReadProjectionParams,
-    ) -> Result<AhpSessionProjectionResult, Error> {
-        call_client(self.client, SESSION_REMOTE_READPROJECTION, params).await
-    }
+        /// Reads this caller's read-only AHP collaboration and pending-request projection, waiting after an unchanged revision.
+        wire "session.remote.readProjection"
+        params "Reads the host-owned collaboration and pending-request projection."
+        returns "A read-only host projection for clients with synchronous render paths."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn read_projection(&self, params: SessionRemoteReadProjectionParams) -> Result<AhpSessionProjectionResult, Error>
+            => call_client(self.client, SESSION_REMOTE_READPROJECTION, params);
 
-    /// Submits one message through its originating trusted CLI host's request-owned admission callback. The runtime owns preparation, routing, and the admitted write.
-    ///
-    /// Wire method: `session.remote.sendWithAdmission`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - One trusted CLI host's message and its invocation-local admission identity.
-    ///
-    /// # Returns
-    ///
-    /// Result of sending a user message
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn send_with_admission(
-        &self,
-        params: SessionRemoteSendWithAdmissionParams,
-    ) -> Result<SendResult, Error> {
-        call_client(self.client, SESSION_REMOTE_SENDWITHADMISSION, params).await
-    }
+        /// Submits one message through its originating trusted CLI host's request-owned admission callback. The runtime owns preparation, routing, and the admitted write.
+        wire "session.remote.sendWithAdmission"
+        params "One trusted CLI host's message and its invocation-local admission identity."
+        returns "Result of sending a user message"
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn send_with_admission(&self, params: SessionRemoteSendWithAdmissionParams) -> Result<SendResult, Error>
+            => call_client(self.client, SESSION_REMOTE_SENDWITHADMISSION, params);
 
-    /// Publishes composer or view state through an owned AHP session. The runtime coalesces updates and owns retries.
-    ///
-    /// Wire method: `session.remote.publishState`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Publishes this client's collaboration state through the AHP host.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn publish_state(
-        &self,
-        params: SessionRemotePublishStateParams,
-    ) -> Result<(), Error> {
-        call_client(self.client, SESSION_REMOTE_PUBLISHSTATE, params)
-            .await
-            .map(|_: serde::de::IgnoredAny| ())
+        /// Publishes composer or view state through an owned AHP session. The runtime coalesces updates and owns retries.
+        wire "session.remote.publishState"
+        params "Publishes this client's collaboration state through the AHP host."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn publish_state(&self, params: SessionRemotePublishStateParams) -> Result<(), Error>
+            => call_client(self.client, SESSION_REMOTE_PUBLISHSTATE, params), discard serde::de::IgnoredAny;
+
     }
 }
 
@@ -1403,23 +883,15 @@ pub struct ClientRpcSessionSandbox<'a> {
 }
 
 impl<'a> ClientRpcSessionSandbox<'a> {
-    /// Invokes a closed sandbox operation through the session's original authenticated attachment or AHP owner. Requires a trusted in-process host and a matching runtime-owned session binding. Never falls back to the local presentation session.
-    ///
-    /// Wire method: `session.sandbox.invokeOwned`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Request for an admitted host to use its original remote sandbox owner.
-    ///
-    /// # Returns
-    ///
-    /// Existing result of the sandbox operation on its original transport owner.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn invoke_owned(
-        &self,
-        params: SessionSandboxInvokeOwnedParams,
-    ) -> Result<SandboxInvokeOwnedResult, Error> {
-        call_client(self.client, SESSION_SANDBOX_INVOKEOWNED, params).await
+    rpc_methods! {
+        /// Invokes a closed sandbox operation through the session's original authenticated attachment or AHP owner. Requires a trusted in-process host and a matching runtime-owned session binding. Never falls back to the local presentation session.
+        wire "session.sandbox.invokeOwned"
+        params "Request for an admitted host to use its original remote sandbox owner."
+        returns "Existing result of the sandbox operation on its original transport owner."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn invoke_owned(&self, params: SessionSandboxInvokeOwnedParams) -> Result<SandboxInvokeOwnedResult, Error>
+            => call_client(self.client, SESSION_SANDBOX_INVOKEOWNED, params);
+
     }
 }
 
@@ -1430,21 +902,14 @@ pub struct ClientRpcSessionTaskAnalytics<'a> {
 }
 
 impl<'a> ClientRpcSessionTaskAnalytics<'a> {
-    /// Judges an offline eval run's final task analytics unit before the host starts its process shutdown, and records how long that held the exit. A no-op unless the process opted in to offline eval capture. Requires the trusted in-process CLI host.
-    ///
-    /// Wire method: `session.taskAnalytics.flushBeforeExit`.
-    ///
-    /// # Parameters
-    ///
-    /// * `params` - Identifies the target session.
-    #[doc = experimental_api_docs!(rpc)]
-    pub async fn flush_before_exit(
-        &self,
-        params: SessionTaskAnalyticsFlushBeforeExitParams,
-    ) -> Result<(), Error> {
-        call_client(self.client, SESSION_TASKANALYTICS_FLUSHBEFOREEXIT, params)
-            .await
-            .map(|_: serde::de::IgnoredAny| ())
+    rpc_methods! {
+        /// Judges an offline eval run's final task analytics unit before the host starts its process shutdown, and records how long that held the exit. A no-op unless the process opted in to offline eval capture. Requires the trusted in-process CLI host.
+        wire "session.taskAnalytics.flushBeforeExit"
+        params "Identifies the target session."
+        #[doc = experimental_api_docs!(rpc)]
+        pub async fn flush_before_exit(&self, params: SessionTaskAnalyticsFlushBeforeExitParams) -> Result<(), Error>
+            => call_client(self.client, SESSION_TASKANALYTICS_FLUSHBEFOREEXIT, params), discard serde::de::IgnoredAny;
+
     }
 }
 
