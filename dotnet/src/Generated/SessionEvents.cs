@@ -9157,6 +9157,11 @@ public sealed partial class SessionAutoModeResolvedData
     [JsonPropertyName("chosenModel")]
     public required string ChosenModel { get; set; }
 
+    /// <summary>Display name of `chosenModel` from Copilot's model catalog, so clients can name a model their own model list does not include (such as one Auto routes to but the picker omits). Absent when no usable name is known; clients should then fall back to `chosenModel`.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("chosenModelName")]
+    public string? ChosenModelName { get; set; }
+
     /// <summary>The chosen model's score shortfall relative to the top candidate.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     [JsonPropertyName("chosenShortfall")]

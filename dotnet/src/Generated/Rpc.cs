@@ -70630,24 +70630,6 @@ public sealed class ServerRpc
         return await CopilotClient.InvokeRpcAsync<PingResult>(_rpc, "ping", [request], cancellationToken);
     }
 
-    /// <summary>Performs the SDK server connection handshake and validates the optional connection token. Marked internal because this is JSON-RPC transport plumbing invoked automatically by an SDK client's own `connect()` wrapper, not a user-facing method. Stays internal as long as the SDK client owns the handshake; would only become public if the SDK ever exposed the raw schema surface to consumers without a connection wrapper.</summary>
-    /// <param name="githubClientId">GitHub.com OAuth application client ID for runtime-managed sign-in and Entra token exchange.</param>
-    /// <param name="githubClientSecret">Matching OAuth application secret for browser sign-in. Not required for Entra token exchange or device sign-in. Omit both fields to use the built-in CLI registration.</param>
-    /// <param name="entra">Entra application used by this client's authentication flows. Required to enable built-in Microsoft Entra sign-in and token renewal; other authentication methods remain available.</param>
-    /// <param name="entraTokenProvider">Opt this connection in to host-owned Entra identity and token acquisition through entraToken.getToken. Requires entra.clientId and an explicit true acknowledgement in the response. SDKs set this internally when a callback is configured.</param>
-    /// <param name="enableGitHubTelemetryForwarding">Opt this connection in to GitHub telemetry forwarding for its lifetime. When set, the runtime forwards this host's telemetry across all its sessions, its sessionless events, and explicitly process-wide events over the `gitHubTelemetry.event` notification. Connections intentionally sharing one server receive that server's events; independently embedded runtime hosts do not receive each other's host-owned events. Regular events are also written to the runtime's normal GitHub/CTS path (dual-write); host-only compatibility events are forward-only and intentionally skip that path. Intended for first-party hosts that re-emit the events into their own telemetry stores. Both unrestricted and restricted events are forwarded, each tagged with a `restricted` discriminator; a backstop drops restricted events when restricted telemetry is disabled — using the process-global gate for ordinary events and an explicit session-scoped decision for host-only events.</param>
-    /// <param name="clientInfo">Identity of the integrating host. Optional; omit it to keep the default attribution.</param>
-    /// <param name="supportedTaskKinds">Task kinds this connection can decode when observing session tasks. Omit to retain agent and shell compatibility.</param>
-    /// <param name="token">Connection token; required when the server was started with COPILOT_CONNECTION_TOKEN.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Handshake result reporting the server's protocol version and package version on success.</returns>
-    [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-    internal async Task<ConnectResult> ConnectAsync(string? githubClientId = null, string? githubClientSecret = null, EntraAuthConfig? entra = null, bool? entraTokenProvider = null, bool? enableGitHubTelemetryForwarding = null, ConnectClientInfo? clientInfo = null, IList<TaskKind>? supportedTaskKinds = null, string? token = null, CancellationToken cancellationToken = default)
-    {
-        var request = new ConnectRequest { GitHubClientId = githubClientId, GitHubClientSecret = githubClientSecret, Entra = entra, EntraTokenProvider = entraTokenProvider, EnableGitHubTelemetryForwarding = enableGitHubTelemetryForwarding, ClientInfo = clientInfo, SupportedTaskKinds = supportedTaskKinds, Token = token };
-        return await CopilotClient.InvokeRpcAsync<ConnectResult>(_rpc, "connect", [request], cancellationToken);
-    }
-
     /// <summary>Registers the calling SDK client as the per-entrypoint extension launch provider. Call before creating any sessions. When omitted, the runtime uses its built-in extension launcher.</summary>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
     [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
@@ -70842,16 +70824,6 @@ public sealed class ServerHostApi
         _rpc = rpc;
     }
 
-    /// <summary>Reads or atomically creates the stable compute UUID used by hosted environments in the selected canonical settings document. Preserves concurrent edits and refuses malformed files or identities.</summary>
-    /// <param name="configDir">Explicit Copilot configuration directory; omission uses the SDK server's configured home.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Stable compute identity stored atomically in the canonical settings document.</returns>
-    internal async Task<HostGetOrCreateComputeIdResult> GetOrCreateComputeIdAsync(string? configDir = null, CancellationToken cancellationToken = default)
-    {
-        var request = new HostGetOrCreateComputeIdRequest { ConfigDir = configDir };
-        return await CopilotClient.InvokeRpcAsync<HostGetOrCreateComputeIdResult>(_rpc, "host.getOrCreateComputeId", [request], cancellationToken);
-    }
-
     /// <summary>Publishes an attached resident session for this listener's lifetime without copying it.</summary>
     /// <param name="hostId">Listener UUID returned by host.start.</param>
     /// <param name="sessionId">Canonical runtime session ID attached to the listener's owning connection.</param>
@@ -70864,23 +70836,6 @@ public sealed class ServerHostApi
 
         var request = new HostPublishSessionRequest { HostId = hostId, SessionId = sessionId };
         return await CopilotClient.InvokeRpcAsync<HostPublishSessionResult>(_rpc, "host.publishSession", [request], cancellationToken);
-    }
-
-    /// <summary>Runs an in-process SDK embedder's private credential lifecycle protocol. The runtime retains each transaction and its displaced registration. Callback admission uses the original connection in this same engine. This is host migration plumbing, not a public credential API.</summary>
-    /// <param name="action">Credential lifecycle transition or host-owned credential observation.</param>
-    /// <param name="transactionId">Opaque runtime transaction capability returned by begin.</param>
-    /// <param name="connectionId">Original callback connection. The runtime verifies that it belongs to this host's engine.</param>
-    /// <param name="registrationId">Existing credential registration, never a bearer token.</param>
-    /// <param name="sessionId">Session resolved by the original host lifecycle.</param>
-    /// <param name="previousRegistrationId">Registration retained by a resident ambient-auth rollback.</param>
-    /// <param name="resume">Whether begin resumes an existing session.</param>
-    /// <param name="callback">Whether the original connection owns a renewable SDK callback rather than a static token context.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Projection of the authoritative runtime credential transaction.</returns>
-    internal async Task<HostCredentialLifecycleResult> CredentialsAsync(HostCredentialLifecycleAction action, string? transactionId = null, long? connectionId = null, string? registrationId = null, string? sessionId = null, string? previousRegistrationId = null, bool? resume = null, bool? callback = null, CancellationToken cancellationToken = default)
-    {
-        var request = new HostCredentialLifecycleRequest { Action = action, TransactionId = transactionId, ConnectionId = connectionId, RegistrationId = registrationId, SessionId = sessionId, PreviousRegistrationId = previousRegistrationId, Resume = resume, Callback = callback };
-        return await CopilotClient.InvokeRpcAsync<HostCredentialLifecycleResult>(_rpc, "host.credentials", [request], cancellationToken);
     }
 
     /// <summary>Withdraws a live or dormant application publication from an owned live host and revokes AHP attachments without deleting local session history, worktrees, or ongoing work. Returns false when already absent; rejects nonapplication publications.</summary>
@@ -70908,38 +70863,6 @@ public sealed class ServerHostApi
     {
         var request = new HostListSessionsRequest { HostId = hostId };
         return await CopilotClient.InvokeRpcAsync<HostListSessionsResult>(_rpc, "host.listSessions", [request], cancellationToken);
-    }
-
-    /// <summary>Requests app-owned materialization over the owning SDK participant.</summary>
-    /// <param name="handoffId">Unique identity for this participation, independent of the session lifetime.</param>
-    /// <param name="config">Host-selected SDK creation or resume settings, without executable callbacks or tools.</param>
-    /// <param name="authentication">Trusted admission identity supplied by the hosting participant. Required by the runtime before a handoff is admitted.</param>
-    /// <param name="resume">Resume an app-owned durable session instead of creating a new session.</param>
-    /// <param name="preferResident">
-    /// For an explicit publication, borrow an existing owning-connection resident
-    /// instead of invoking the resume factory. Cold sessions still use the factory.
-    /// </param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The resident session the application has materialized on its own connection.</returns>
-    internal async Task<HostCreateSessionResult> CreateSessionAsync(string handoffId, IDictionary<string, JsonElement> config, HostSessionAuthentication? authentication = null, bool? resume = null, bool? preferResident = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(handoffId);
-        ArgumentNullException.ThrowIfNull(config);
-
-        var request = new HostCreateSessionRequest { HandoffId = handoffId, Config = config, Authentication = authentication, Resume = resume, PreferResident = preferResident };
-        return await CopilotClient.InvokeRpcAsync<HostCreateSessionResult>(_rpc, "host.createSession", [request], cancellationToken);
-    }
-
-    /// <summary>Releases app ownership retention after AHP detaches.</summary>
-    /// <param name="handoffId">Identity of the participation to release without destroying the session.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Empty acknowledgement for a completed host lifecycle operation.</returns>
-    internal async Task<HostReleaseSessionResult> ReleaseSessionAsync(string handoffId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(handoffId);
-
-        var request = new HostReleaseSessionRequest { HandoffId = handoffId };
-        return await CopilotClient.InvokeRpcAsync<HostReleaseSessionResult>(_rpc, "host.releaseSession", [request], cancellationToken);
     }
 
     /// <summary>Starts a connection-owned AHP host with explicit localServer and/or githubEnvironment transports as a supervised SDK participant.</summary>
@@ -70985,127 +70908,6 @@ public sealed class ServerHostApi
         return await CopilotClient.InvokeRpcAsync<HostDisposeResult>(_rpc, "host.dispose", [request], cancellationToken);
     }
 
-    /// <summary>Applies supplied session-default fields to this SDK-owned runtime host. Only its original native SDK owner can update defaults. Omitted fields and existing sessions stay unchanged. configDirectory is startup-only and is rejected here. Hosts can resolve policy through the runtime before configuring defaults and starting transports.</summary>
-    /// <param name="configDirectory">State and configuration directory. Applied before authentication and settings initialization.</param>
-    /// <param name="workingDirectory">Working directory for host defaults and relative launcher paths; does not change process cwd.</param>
-    /// <param name="integrationId">Consumer integration identity for sessions created by the host.</param>
-    /// <param name="applicationTelemetry">
-    /// Let the original application configure process telemetry after startup policy resolves.
-    /// The runtime queues telemetry until host.configureTelemetry supplies those facts.
-    /// </param>
-    /// <param name="sessionCapabilities">Capabilities that the host provides to its sessions.</param>
-    /// <param name="useCliSessionCapabilities">Use the runtime's CLI capability defaults unless sessionCapabilities is explicit.</param>
-    /// <param name="extensionSdkPath">Default extension SDK override. An explicit session path takes precedence, even when invalid.</param>
-    /// <param name="bundledExtensionSdkPath">Bundled extension SDK path used when the selected session or host override is absent or invalid.</param>
-    /// <param name="mcpAppsRequestEnabled">Whether the host supports MCP App requests.</param>
-    /// <param name="allowAllMcpServerInstructions">Whether sessions accept instructions from all configured MCP servers.</param>
-    /// <param name="requireManagedSettings">Require managed settings even when a session request does not opt in.</param>
-    /// <param name="sessionLifecycleMode">Hook default for SDK creation and cold resume. Raw sessions.open retains its existing defaults.</param>
-    /// <param name="persistUnnamedSessions">Persist local sessions that have no user-supplied name.</param>
-    /// <param name="claimSessionOnResume">Claim existing local storage before reading a resumed session, including resident resumes.</param>
-    /// <param name="rejectResumeOfSessionInUse">Refuse cold resume when another live process owns the session. Claims before reading history.</param>
-    /// <param name="featureFlags">Resolved host feature flags. Session construction retains caller-specific flags separately.</param>
-    /// <param name="experimentalFeatureFlags">Resolved host experimental feature flags.</param>
-    /// <param name="nonExperimentalFeatureFlags">Resolved host non-experimental feature flags.</param>
-    /// <param name="featureFlagConfiguration">Host defaults for the session's live feature service, separate from resolved assignments.</param>
-    /// <param name="contextManagementToolsConfigPreference">Explicit host preference for context-management tools.</param>
-    /// <param name="contextManagementToolsSubagentsConfigPreference">Explicit host preference for subagent context-management tools.</param>
-    /// <param name="expAudience">Audience inputs used by the host's experiment assignment cache.</param>
-    /// <param name="connectorsHostOverride">Explicit host override for the CONNECTORS flag.</param>
-    /// <param name="managedMcpExpOverride">Explicit host override for the managed MCP experiment.</param>
-    /// <param name="managedMcpHostOverride">Resolved host value of the MANAGED_MCP_SERVERS flag.</param>
-    /// <param name="connectorsHostConfigPreference">Host-owned connectors setting, when it replaces the stored user preference.</param>
-    /// <param name="connectorFlagEnvironment">Host flag-resolution environment, separate from the live credential owner.</param>
-    /// <param name="modelFamily">Default model family for new sessions.</param>
-    /// <param name="builtinPlugins">Host-owned built-in plugin descriptors.</param>
-    /// <param name="additionalPlugins">Additional host plugin descriptors.</param>
-    /// <param name="additionalMcpServers">Additional MCP server defaults. Explicit session entries take precedence.</param>
-    /// <param name="builtinSkillsDirectory">Directory that contains host-provided built-in skills.</param>
-    /// <param name="eventsLogDirectory">Optional destination for session event logs.</param>
-    /// <param name="eventsLogIncludesSubagents">Include subagent events in the configured event logs.</param>
-    /// <param name="powerShellPromptPrewarm">
-    /// When true, start one best-effort background PowerShell prompt resolution as this configuration is applied.
-    /// It has no effect off Windows or when a resolution is already reusable or in flight. False or omitted starts nothing.
-    /// </param>
-    /// <param name="expectManagedMcpPolicy">
-    /// When true, arm the managed MCP policy gate for interactive sessions as this configuration is applied.
-    /// Interactive sessions then wait for the managed policy before they start MCP servers. False or omitted changes nothing.
-    /// </param>
-    /// <param name="additionalEnvVarNamesToFilterFromShellsAndMcp">
-    /// Additional secret environment variable names. The runtime strips them from shell, MCP,
-    /// extension and hook environments, and redacts their values. Applied before host startup.
-    /// </param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task ConfigureSessionDefaultsAsync(string? configDirectory = null, string? workingDirectory = null, string? integrationId = null, bool? applicationTelemetry = null, IList<string>? sessionCapabilities = null, bool? useCliSessionCapabilities = null, string? extensionSdkPath = null, string? bundledExtensionSdkPath = null, bool? mcpAppsRequestEnabled = null, bool? allowAllMcpServerInstructions = null, bool? requireManagedSettings = null, SessionLifecycleMode? sessionLifecycleMode = null, bool? persistUnnamedSessions = null, bool? claimSessionOnResume = null, bool? rejectResumeOfSessionInUse = null, object? featureFlags = null, object? experimentalFeatureFlags = null, object? nonExperimentalFeatureFlags = null, SessionFeatureFlagConfiguration? featureFlagConfiguration = null, bool? contextManagementToolsConfigPreference = null, bool? contextManagementToolsSubagentsConfigPreference = null, RuntimeHostExpAudience? expAudience = null, bool? connectorsHostOverride = null, object? managedMcpExpOverride = null, bool? managedMcpHostOverride = null, bool? connectorsHostConfigPreference = null, IDictionary<string, string>? connectorFlagEnvironment = null, string? modelFamily = null, IEnumerable<object?>? builtinPlugins = null, IEnumerable<object?>? additionalPlugins = null, IDictionary<string, JsonElement>? additionalMcpServers = null, string? builtinSkillsDirectory = null, string? eventsLogDirectory = null, bool? eventsLogIncludesSubagents = null, bool? powerShellPromptPrewarm = null, bool? expectManagedMcpPolicy = null, IList<string>? additionalEnvVarNamesToFilterFromShellsAndMcp = null, CancellationToken cancellationToken = default)
-    {
-        var request = new HostConfigureSessionDefaultsRequest { ConfigDirectory = configDirectory, WorkingDirectory = workingDirectory, IntegrationId = integrationId, ApplicationTelemetry = applicationTelemetry, SessionCapabilities = sessionCapabilities, UseCliSessionCapabilities = useCliSessionCapabilities, ExtensionSdkPath = extensionSdkPath, BundledExtensionSdkPath = bundledExtensionSdkPath, McpAppsRequestEnabled = mcpAppsRequestEnabled, AllowAllMcpServerInstructions = allowAllMcpServerInstructions, RequireManagedSettings = requireManagedSettings, SessionLifecycleMode = sessionLifecycleMode, PersistUnnamedSessions = persistUnnamedSessions, ClaimSessionOnResume = claimSessionOnResume, RejectResumeOfSessionInUse = rejectResumeOfSessionInUse, FeatureFlags = CopilotClient.ToJsonElementForWire(featureFlags), ExperimentalFeatureFlags = CopilotClient.ToJsonElementForWire(experimentalFeatureFlags), NonExperimentalFeatureFlags = CopilotClient.ToJsonElementForWire(nonExperimentalFeatureFlags), FeatureFlagConfiguration = featureFlagConfiguration, ContextManagementToolsConfigPreference = contextManagementToolsConfigPreference, ContextManagementToolsSubagentsConfigPreference = contextManagementToolsSubagentsConfigPreference, ExpAudience = expAudience, ConnectorsHostOverride = connectorsHostOverride, ManagedMcpExpOverride = CopilotClient.ToJsonElementForWire(managedMcpExpOverride), ManagedMcpHostOverride = managedMcpHostOverride, ConnectorsHostConfigPreference = connectorsHostConfigPreference, ConnectorFlagEnvironment = connectorFlagEnvironment, ModelFamily = modelFamily, BuiltinPlugins = builtinPlugins?.Select(static v => CopilotClient.ToJsonElementForWire(v) ?? JsonElement.Parse("null")).ToList(), AdditionalPlugins = additionalPlugins?.Select(static v => CopilotClient.ToJsonElementForWire(v) ?? JsonElement.Parse("null")).ToList(), AdditionalMcpServers = additionalMcpServers, BuiltinSkillsDirectory = builtinSkillsDirectory, EventsLogDirectory = eventsLogDirectory, EventsLogIncludesSubagents = eventsLogIncludesSubagents, PowerShellPromptPrewarm = powerShellPromptPrewarm, ExpectManagedMcpPolicy = expectManagedMcpPolicy, AdditionalEnvVarNamesToFilterFromShellsAndMcp = additionalEnvVarNamesToFilterFromShellsAndMcp };
-        await CopilotClient.InvokeRpcAsync(_rpc, "host.configureSessionDefaults", [request], cancellationToken);
-    }
-
-    /// <summary>Validates explicit GitHub-account MCP server approvals and retains the native grants on this canonical host. Only the original runtime controller may call this method, before sessions use the policy. Returns the remaining explicit MCP configuration without exporting approval handles.</summary>
-    /// <param name="specifications">Explicit server-name and approved-origin pairs from the application.</param>
-    /// <param name="additionalConfigJson">Unprepared explicit MCP server configuration, serialized as JSON.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Remaining MCP configuration after the canonical runtime records GitHub-account approvals.</returns>
-    internal async Task<HostPrepareMcpGitHubAuthResult> PrepareMcpGitHubAuthAsync(IList<string> specifications, string additionalConfigJson, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(specifications);
-        ArgumentNullException.ThrowIfNull(additionalConfigJson);
-
-        var request = new HostPrepareMcpGitHubAuthRequest { Specifications = specifications, AdditionalConfigJson = additionalConfigJson };
-        return await CopilotClient.InvokeRpcAsync<HostPrepareMcpGitHubAuthResult>(_rpc, "host.prepareMcpGithubAuth", [request], cancellationToken);
-    }
-
-    /// <summary>Supplies resolved application facts to a runtime started with applicationTelemetry enabled. Only the original SDK controller can configure this process pipeline. Configuration is accepted once, before telemetry initialization completes; credentials remain with the live runtime auth owner.</summary>
-    /// <param name="options">Resolved application telemetry policy and attribution.</param>
-    /// <param name="hostConfigJson">Runtime telemetry service configuration serialized by the host.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task ConfigureTelemetryAsync(HostTelemetryOptions options, string hostConfigJson, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(options);
-        ArgumentNullException.ThrowIfNull(hostConfigJson);
-
-        var request = new HostConfigureTelemetryRequest { Options = options, HostConfigJson = hostConfigJson };
-        await CopilotClient.InvokeRpcAsync(_rpc, "host.configureTelemetry", [request], cancellationToken);
-    }
-
-    /// <summary>Publishes the original SDK controller's existing local foreground selection without requesting a UI switch. Null clears selection. Publication requests return an exact cleanup receipt; conditional clears preserve successor selections. Only the original runtime controller can publish, and the selected local session must belong to this host.</summary>
-    /// <param name="sessionId">Existing local session, or null to clear the foreground selection.</param>
-    /// <param name="returnPublication">Return a new publication identity for conditional cleanup. Requires a non-null sessionId. Defaults to false.</param>
-    /// <param name="expectedPublication">Clear only this matching publication and session incarnation. Requires a null sessionId.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Null by default, or the outcome of an explicit publication or conditional clear.</returns>
-    internal async Task<HostForegroundSessionUpdate?> SetForegroundSessionAsync(string? sessionId, bool? returnPublication = null, HostForegroundSessionPublication? expectedPublication = null, CancellationToken cancellationToken = default)
-    {
-        var request = new HostSetForegroundSessionRequest { SessionId = sessionId, ReturnPublication = returnPublication, ExpectedPublication = expectedPublication };
-        return await CopilotClient.InvokeRpcAsync<HostForegroundSessionUpdate?>(_rpc, "host.setForegroundSession", [request], cancellationToken);
-    }
-
-    /// <summary>Retains an existing local session for the original SDK controller independently of foreground selection. The runtime binds the lease to its session generation and controller connection. Controller disconnection releases the lease.</summary>
-    /// <param name="sessionId">Existing local session to retain independently of foreground selection.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A connection-owned session retention lease.</returns>
-    internal async Task<HostRetainSessionResult> RetainSessionAsync(string sessionId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(sessionId);
-
-        var request = new HostRetainSessionRequest { SessionId = sessionId };
-        return await CopilotClient.InvokeRpcAsync<HostRetainSessionResult>(_rpc, "host.retainSession", [request], cancellationToken);
-    }
-
-    /// <summary>Releases a retention lease only on its original SDK controller connection. Returns false for a foreign, unknown, or already released lease. Does not close the session.</summary>
-    /// <param name="sessionId">Session associated with the lease.</param>
-    /// <param name="retentionId">Runtime lease identifier from host.retainSession.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether the caller released its session retention lease.</returns>
-    internal async Task<HostReleaseSessionRetentionResult> ReleaseSessionRetentionAsync(string sessionId, long retentionId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(sessionId);
-
-        var request = new HostReleaseSessionRetentionRequest { SessionId = sessionId, RetentionId = retentionId };
-        return await CopilotClient.InvokeRpcAsync<HostReleaseSessionRetentionResult>(_rpc, "host.releaseSessionRetention", [request], cancellationToken);
-    }
-
     /// <summary>Changes remote creation admission on a host owned by this SDK connection without disconnecting clients. Acknowledgement means subsequent admissions use the new policy; already-admitted creation may complete.</summary>
     /// <param name="hostId">Listener UUID owned by the calling SDK connection.</param>
     /// <param name="allowCreatingNewSessions">After acknowledgement, subsequent remote creation admissions use this policy. Already-admitted requests may finish.</param>
@@ -71117,69 +70919,6 @@ public sealed class ServerHostApi
 
         var request = new HostSetSessionCreationPolicyRequest { HostId = hostId, AllowCreatingNewSessions = allowCreatingNewSessions };
         return await CopilotClient.InvokeRpcAsync<HostSetSessionCreationPolicyResult>(_rpc, "host.setSessionCreationPolicy", [request], cancellationToken);
-    }
-
-    /// <summary>Resolves current authenticated credentials and remote-control policy only for the runtime-owned Mission Control hosting participant.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Private credentials delivered only to a runtime-owned Mission Control hosting participant.</returns>
-    internal async Task<HostGetEnvironmentCredentialsResult> GetEnvironmentCredentialsAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<HostGetEnvironmentCredentialsResult>(_rpc, "host.getEnvironmentCredentials", [], cancellationToken);
-    }
-
-    /// <summary>Returns listener settings only to the supervised hosting participant over its SDK connection.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Normalized listener settings delivered only to the supervised hosting participant.</returns>
-    internal async Task<HostGetConfigurationResult> GetConfigurationAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<HostGetConfigurationResult>(_rpc, "host.getConfiguration", [], cancellationToken);
-    }
-
-    /// <summary>Resolves the host account credential without applying Mission Control transport policy, only for its supervised GitHub hosting participant.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Private credentials delivered only to a runtime-owned Mission Control hosting participant.</returns>
-    internal async Task<HostGetAuthenticationCredentialsResult> GetAuthenticationCredentialsAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<HostGetAuthenticationCredentialsResult>(_rpc, "host.getAuthenticationCredentials", [], cancellationToken);
-    }
-
-    /// <summary>Validates a decrypted admission credential through the owning application, only for its supervised custom-authentication participant.</summary>
-    /// <param name="requestId">Unique validation attempt, scoped to this host.</param>
-    /// <param name="token">Decrypted admission token, never an inference credential.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Validated admission credential, or null when the application rejects it.</returns>
-    internal async Task<HostAuthenticationResult?> AuthenticateAsync(string requestId, string token, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(requestId);
-        ArgumentNullException.ThrowIfNull(token);
-
-        var request = new HostAuthenticateRequest { RequestId = requestId, Token = token };
-        return await CopilotClient.InvokeRpcAsync<HostAuthenticationResult?>(_rpc, "host.authenticate", [request], cancellationToken);
-    }
-
-    /// <summary>Cancels a supervised participant's pending admission validation.</summary>
-    /// <param name="requestId">Validation attempt to cancel.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Empty acknowledgement for a completed host lifecycle operation.</returns>
-    internal async Task<HostCancelAuthenticationResult> CancelAuthenticationAsync(string requestId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(requestId);
-
-        var request = new HostCancelAuthenticationRequest { RequestId = requestId };
-        return await CopilotClient.InvokeRpcAsync<HostCancelAuthenticationResult>(_rpc, "host.cancelAuthentication", [request], cancellationToken);
-    }
-
-    /// <summary>Reports a supervised hosting participant's bound AHP endpoint after its SDK handshake.</summary>
-    /// <param name="encryptionKeys">Current backend public sealing keys, supplied only for opted-in direct-listener discovery.</param>
-    /// <param name="address">Actual bound WebSocket URL.</param>
-    /// <param name="token">Configured secret token, absent when authentication is disabled.</param>
-    /// <param name="environmentId">Registered environment ID, reported only once the relay transport is connected.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Empty acknowledgement for a completed host lifecycle operation.</returns>
-    internal async Task<HostReadyResult> ReadyAsync(IList<HostSealingKey>? encryptionKeys = null, string? address = null, string? token = null, string? environmentId = null, CancellationToken cancellationToken = default)
-    {
-        var request = new HostReadyRequest { EncryptionKeys = encryptionKeys, Address = address, Token = token, EnvironmentId = environmentId };
-        return await CopilotClient.InvokeRpcAsync<HostReadyResult>(_rpc, "host.ready", [request], cancellationToken);
     }
 
     /// <summary>Transports APIs.</summary>
@@ -71303,13 +71042,6 @@ internal sealed class ServerHostEventsApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Resolves after the runtime sends this connection every host.event notification emitted before the request, so a client that reads notifications in order has received them first. Session-scoped events held behind a pending create or resume response stay held. Marked internal because it exists to carry the CLI host-event barrier off the napi boundary.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task FlushAsync(CancellationToken cancellationToken = default)
-    {
-        await CopilotClient.InvokeRpcAsync(_rpc, "host.events.flush", [], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped RemoteHosts APIs.</summary>
@@ -71322,166 +71054,6 @@ public sealed class ServerRemoteHostsApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Executes a closed native relay operation through an outgoing engine owned by this SDK connection. Does not accept arbitrary JSON-RPC methods or copy canonical session state.</summary>
-    /// <param name="hostId">Owned outgoing connection UUID.</param>
-    /// <param name="command">Native engine command; arbitrary protocol methods are not accepted.</param>
-    /// <param name="sessionUri">AHP session or chat URI; absent only for connection-wide commands.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Result of a closed native relay operation.</returns>
-    internal async Task<RemoteHostsCommandResult> CommandAsync(string hostId, RemoteHostCommand command, string? sessionUri = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(hostId);
-        ArgumentNullException.ThrowIfNull(command);
-
-        var request = new RemoteHostsCommandRequest { HostId = hostId, Command = command, SessionUri = sessionUri };
-        return await CopilotClient.InvokeRpcAsync<RemoteHostsCommandResult>(_rpc, "remoteHosts.command", [request], cancellationToken);
-    }
-
-    /// <summary>Allocates an inert outgoing AHP connection owned by this SDK connection. Direct credential sharing requires explicit permission; credentials never cross this interface.</summary>
-    /// <param name="hostId">Application-generated UUID, also usable to dispose a canceled creation.</param>
-    /// <param name="transport">The single endpoint this connection may contact.</param>
-    /// <param name="clientId">Optional stable application client identity for the AHP handshake.</param>
-    /// <param name="diagnosticLogId">Optional file logger owned by this SDK connection, with its filter and flush boundary.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>An allocated, inert outgoing connection.</returns>
-    internal async Task<RemoteHostsCreateResult> CreateAsync(string hostId, RemoteHostTransport transport, string? clientId = null, string? diagnosticLogId = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(hostId);
-        ArgumentNullException.ThrowIfNull(transport);
-
-        var request = new RemoteHostsCreateRequest { HostId = hostId, Transport = transport, ClientId = clientId, DiagnosticLogId = diagnosticLogId };
-        return await CopilotClient.InvokeRpcAsync<RemoteHostsCreateResult>(_rpc, "remoteHosts.create", [request], cancellationToken);
-    }
-
-    /// <summary>Connects an owned outgoing AHP engine using its original transport and renewable account credential.</summary>
-    /// <param name="hostId">Outgoing connection UUID returned by create.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>An outgoing connection's canonical engine snapshot.</returns>
-    internal async Task<RemoteHostsConnectResult> ConnectAsync(string hostId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(hostId);
-
-        var request = new RemoteHostsConnectRequest { HostId = hostId };
-        return await CopilotClient.InvokeRpcAsync<RemoteHostsConnectResult>(_rpc, "remoteHosts.connect", [request], cancellationToken);
-    }
-
-    /// <summary>Reconnects the same outgoing AHP engine and restores its admitted subscriptions without changing account identity.</summary>
-    /// <param name="hostId">Outgoing connection UUID returned by create.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>An outgoing connection's canonical engine snapshot.</returns>
-    internal async Task<RemoteHostsReconnectResult> ReconnectAsync(string hostId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(hostId);
-
-        var request = new RemoteHostsReconnectRequest { HostId = hostId };
-        return await CopilotClient.InvokeRpcAsync<RemoteHostsReconnectResult>(_rpc, "remoteHosts.reconnect", [request], cancellationToken);
-    }
-
-    /// <summary>Reads the existing outgoing engine snapshot without network access.</summary>
-    /// <param name="hostId">Outgoing connection UUID returned by create.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>An outgoing connection's canonical engine snapshot.</returns>
-    internal async Task<RemoteHostsGetStateResult> GetStateAsync(string hostId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(hostId);
-
-        var request = new RemoteHostsGetStateRequest { HostId = hostId };
-        return await CopilotClient.InvokeRpcAsync<RemoteHostsGetStateResult>(_rpc, "remoteHosts.getState", [request], cancellationToken);
-    }
-
-    /// <summary>Refreshes the owned remote host's session inventory without attaching to its sessions.</summary>
-    /// <param name="hostId">Outgoing connection UUID returned by create.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>An outgoing connection's canonical engine snapshot.</returns>
-    internal async Task<RemoteHostsListSessionsResult> ListSessionsAsync(string hostId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(hostId);
-
-        var request = new RemoteHostsListSessionsRequest { HostId = hostId };
-        return await CopilotClient.InvokeRpcAsync<RemoteHostsListSessionsResult>(_rpc, "remoteHosts.listSessions", [request], cancellationToken);
-    }
-
-    /// <summary>Cancels pending allocation and disposes an outgoing connection. Safe before create completes and after prior disposal.</summary>
-    /// <param name="hostId">Outgoing connection UUID returned by create.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Completion of an outgoing connection operation with no result.</returns>
-    internal async Task<RemoteHostsDisposeResult> DisposeAsync(string hostId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(hostId);
-
-        var request = new RemoteHostsDisposeRequest { HostId = hostId };
-        return await CopilotClient.InvokeRpcAsync<RemoteHostsDisposeResult>(_rpc, "remoteHosts.dispose", [request], cancellationToken);
-    }
-
-    /// <summary>Answers advertised and explicitly requested protected resources with this connection's renewable GitHub credential. Reports independent outcomes.</summary>
-    /// <param name="hostId">Owned outgoing connection UUID.</param>
-    /// <param name="extraResources">Additional protected resources to answer alongside advertised requirements.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Independent authentication outcomes; one failure does not hide other outcomes.</returns>
-    internal async Task<RemoteHostsAuthenticateResourcesResult> AuthenticateResourcesAsync(string hostId, IList<string>? extraResources = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(hostId);
-
-        var request = new RemoteHostsAuthenticateResourcesRequest { HostId = hostId, ExtraResources = extraResources };
-        return await CopilotClient.InvokeRpcAsync<RemoteHostsAuthenticateResourcesResult>(_rpc, "remoteHosts.authenticateResources", [request], cancellationToken);
-    }
-
-    /// <summary>Creates a remote session, including native project provisioning when requested, and returns the engine's existing post-creation refresh.</summary>
-    /// <param name="hostId">Owned outgoing connection UUID.</param>
-    /// <param name="text">Optional initial prompt, sent exactly once by the owning engine.</param>
-    /// <param name="options">Native AHP session options, including model, provider, directory, and project selection.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The created session and the refresh already performed by its owning engine.</returns>
-    internal async Task<RemoteHostsCreateSessionResult> CreateSessionAsync(string hostId, string? text = null, object? options = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(hostId);
-
-        var request = new RemoteHostsCreateSessionRequest { HostId = hostId, Text = text, Options = CopilotClient.ToJsonElementForWire(options) };
-        return await CopilotClient.InvokeRpcAsync<RemoteHostsCreateSessionResult>(_rpc, "remoteHosts.createSession", [request], cancellationToken);
-    }
-
-    /// <summary>Deletes a session through its existing outgoing host engine without creating a local session model.</summary>
-    /// <param name="hostId">Owned outgoing connection UUID.</param>
-    /// <param name="sessionUri">AHP session URI advertised by that connection.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Completion of an outgoing connection operation with no result.</returns>
-    internal async Task<RemoteHostsDeleteSessionResult> DeleteSessionAsync(string hostId, string sessionUri, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(hostId);
-        ArgumentNullException.ThrowIfNull(sessionUri);
-
-        var request = new RemoteHostsDeleteSessionRequest { HostId = hostId, SessionUri = sessionUri };
-        return await CopilotClient.InvokeRpcAsync<RemoteHostsDeleteSessionResult>(_rpc, "remoteHosts.deleteSession", [request], cancellationToken);
-    }
-
-    /// <summary>Retains a native refcounted remote session subscription and delivers projected actions to the owning SDK connection.</summary>
-    /// <param name="hostId">Owned outgoing connection UUID.</param>
-    /// <param name="sessionUri">AHP session URI advertised by that connection.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Completion of an outgoing connection operation with no result.</returns>
-    internal async Task<RemoteHostsSubscribeSessionResult> SubscribeSessionAsync(string hostId, string sessionUri, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(hostId);
-        ArgumentNullException.ThrowIfNull(sessionUri);
-
-        var request = new RemoteHostsSubscribeSessionRequest { HostId = hostId, SessionUri = sessionUri };
-        return await CopilotClient.InvokeRpcAsync<RemoteHostsSubscribeSessionResult>(_rpc, "remoteHosts.subscribeSession", [request], cancellationToken);
-    }
-
-    /// <summary>Releases one native remote session subscription without deleting or stopping the remote session.</summary>
-    /// <param name="hostId">Owned outgoing connection UUID.</param>
-    /// <param name="sessionUri">AHP session URI advertised by that connection.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Completion of an outgoing connection operation with no result.</returns>
-    internal async Task<RemoteHostsUnsubscribeSessionResult> UnsubscribeSessionAsync(string hostId, string sessionUri, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(hostId);
-        ArgumentNullException.ThrowIfNull(sessionUri);
-
-        var request = new RemoteHostsUnsubscribeSessionRequest { HostId = hostId, SessionUri = sessionUri };
-        return await CopilotClient.InvokeRpcAsync<RemoteHostsUnsubscribeSessionResult>(_rpc, "remoteHosts.unsubscribeSession", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped Plugins APIs.</summary>
@@ -71493,23 +71065,6 @@ public sealed class ServerPluginsApi
     internal ServerPluginsApi(JsonRpc rpc)
     {
         _rpc = rpc;
-    }
-
-    /// <summary>Lists plugin inventory with invocation settings and policy without changing the existing plugin list operation.</summary>
-    /// <param name="workingDirectory">Working directory for repository overlay and live marketplace resolution.</param>
-    /// <param name="configOverride">Trusted caller-composed read configuration, not persisted by inspection.</param>
-    /// <param name="seedEnabledPluginsFromInstalled">Seeds pre-migration enablement from installed records below explicit overrides.</param>
-    /// <param name="managedSettings">Effective policy for read-only inspection; mutation guards retain their own authority.</param>
-    /// <param name="pluginDirectories">Additional plugin directories in host precedence order.</param>
-    /// <param name="includeUninstalled">Includes pending managed plugins by default. False excludes uninstalled rows before source merging.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Persisted, live, built-in, and host-directory plugins with canonical shadowing and scan diagnostics.</returns>
-    internal async Task<PluginInvocationInventoryResult> InspectInventoryAsync(string workingDirectory, object? configOverride, bool seedEnabledPluginsFromInstalled, object? managedSettings = null, IList<string>? pluginDirectories = null, bool? includeUninstalled = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(workingDirectory);
-
-        var request = new PluginInspectInventoryRequest { WorkingDirectory = workingDirectory, ConfigOverride = CopilotClient.ToJsonElementForWire(configOverride) ?? JsonElement.Parse("null"), SeedEnabledPluginsFromInstalled = seedEnabledPluginsFromInstalled, ManagedSettings = CopilotClient.ToJsonElementForWire(managedSettings), PluginDirectories = pluginDirectories, IncludeUninstalled = includeUninstalled };
-        return await CopilotClient.InvokeRpcAsync<PluginInvocationInventoryResult>(_rpc, "plugins.inspectInventory", [request], cancellationToken);
     }
 
     /// <summary>Plans installation of an Agent Plugin search candidate from its verified Agent Finder materialisation without writing files. Only candidates that carry a handle can be planned. The review shows only verified data, and installing leaves the plugin disabled until it is enabled through plugins.enable.</summary>
@@ -71690,31 +71245,6 @@ public sealed class ServerPluginsPolicyApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Resolves plugin policy through the original connection's credential owner and retains the effective managed settings layers.</summary>
-    /// <param name="workingDirectory">Working directory used by a directory-sensitive policy helper.</param>
-    /// <param name="policyHelperEnabled">Whether a configured policy helper may run.</param>
-    /// <param name="cacheOnly">Reads account and server policy from local caches without network access.</param>
-    /// <param name="strict">Stops on ingestion exceptions instead of reloading the device layer.</param>
-    /// <param name="clientName">Host client identity supplied to the policy helper.</param>
-    /// <param name="userAgent">Host user agent supplied to policy retrieval.</param>
-    /// <param name="platform">Host platform in Node platform spelling.</param>
-    /// <param name="homeDirectory">Host home directory for policy and cache locations.</param>
-    /// <param name="retainPolicy">Retains authoritative source layers for subsequent guarded mutations.</param>
-    /// <param name="authInfo">Optional active account identity; credentials still resolve through the original owner.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Resolved plugin policy and authoritative failure posture. Fresh successful resolutions retain the original policy layers for mutation guards; cache-only inspection never changes retained policy.</returns>
-    internal async Task<PluginPolicyResolveInvocationResult> ResolveForInvocationAsync(string workingDirectory, bool policyHelperEnabled, bool cacheOnly, bool strict, string clientName, string userAgent, string platform, string homeDirectory, bool? retainPolicy = null, AuthIdentity? authInfo = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(workingDirectory);
-        ArgumentNullException.ThrowIfNull(clientName);
-        ArgumentNullException.ThrowIfNull(userAgent);
-        ArgumentNullException.ThrowIfNull(platform);
-        ArgumentNullException.ThrowIfNull(homeDirectory);
-
-        var request = new PluginPolicyResolveInvocationRequest { WorkingDirectory = workingDirectory, PolicyHelperEnabled = policyHelperEnabled, CacheOnly = cacheOnly, Strict = strict, ClientName = clientName, UserAgent = userAgent, Platform = platform, HomeDirectory = homeDirectory, RetainPolicy = retainPolicy, AuthInfo = authInfo };
-        return await CopilotClient.InvokeRpcAsync<PluginPolicyResolveInvocationResult>(_rpc, "plugins.policy.resolveForInvocation", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped PluginsBuiltin APIs.</summary>
@@ -71747,35 +71277,6 @@ public sealed class ServerPluginsBuiltinApi
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(request.Paths);
         await CopilotClient.InvokeRpcAsync(_rpc, "plugins.builtin.set", [request], cancellationToken);
-    }
-
-    /// <summary>Discovers bundled plugins through the installed distribution resolver and authoritative manifest scanner.</summary>
-    /// <param name="baseDirectory">Host module directory used to locate the installed distribution.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Bundled plugin records and diagnostics from the original manifest scanner.</returns>
-    internal async Task<PluginBuiltinDiscoverResult> DiscoverAsync(string baseDirectory, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(baseDirectory);
-
-        var request = new PluginBuiltinDiscoverRequest { BaseDirectory = baseDirectory };
-        return await CopilotClient.InvokeRpcAsync<PluginBuiltinDiscoverResult>(_rpc, "plugins.builtin.discover", [request], cancellationToken);
-    }
-
-    /// <summary>Resolves bundled Browser activation from managed-over-user whole-plugin policy through this connection's original credential owner. Preserves policy-helper and forced-refresh failures and the existing two-second inspection budget.</summary>
-    /// <param name="clientName">Embedding client identity for the policy helper.</param>
-    /// <param name="workingDirectory">Working directory for the policy helper.</param>
-    /// <param name="userSettings">Effective user and trusted repository settings.</param>
-    /// <param name="audience">Existing launch populations for the policy-helper gate.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Browser activation after the managed-over-user whole-plugin policy.</returns>
-    internal async Task<PluginsBuiltinResolveActivationResult> ResolveActivationAsync(string clientName, string workingDirectory, object? userSettings, McpInvocationAudience audience, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(clientName);
-        ArgumentNullException.ThrowIfNull(workingDirectory);
-        ArgumentNullException.ThrowIfNull(audience);
-
-        var request = new PluginsBuiltinResolveActivationRequest { ClientName = clientName, WorkingDirectory = workingDirectory, UserSettings = CopilotClient.ToJsonElementForWire(userSettings) ?? JsonElement.Parse("null"), Audience = audience };
-        return await CopilotClient.InvokeRpcAsync<PluginsBuiltinResolveActivationResult>(_rpc, "plugins.builtin.resolveActivation", [request], cancellationToken);
     }
 }
 
@@ -71882,21 +71383,6 @@ public sealed class ServerPluginsSourcesApi
     internal ServerPluginsSourcesApi(JsonRpc rpc)
     {
         _rpc = rpc;
-    }
-
-    /// <summary>Resolves persisted, explicit, and trusted live plugins with runtime-owned managed policy. Live records remain separate from persisted installations.</summary>
-    /// <param name="configDir">Configuration root for user settings and persisted installations.</param>
-    /// <param name="workingDirectory">Working directory for trusted repository overlays and live marketplaces.</param>
-    /// <param name="pluginDirectories">Explicit plugin directories in host precedence order.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Active plugins and the separate persisted inventory, without persisting live directory records.</returns>
-    internal async Task<PluginSourcesResolveResult> ResolveAsync(string configDir, string workingDirectory, IList<string>? pluginDirectories = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(configDir);
-        ArgumentNullException.ThrowIfNull(workingDirectory);
-
-        var request = new PluginSourcesResolveRequest { ConfigDir = configDir, WorkingDirectory = workingDirectory, PluginDirectories = pluginDirectories };
-        return await CopilotClient.InvokeRpcAsync<PluginSourcesResolveResult>(_rpc, "plugins.sources.resolve", [request], cancellationToken);
     }
 }
 
@@ -72139,63 +71625,6 @@ public sealed class ServerSkillsResourcesApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Loads standalone skill records and diagnostics with explicit host settings, workspace paths, and plugin sources.</summary>
-    /// <param name="host">Host paths and working directory.</param>
-    /// <param name="pluginDirectories">Explicit plugin directories, appended after persisted and live plugin sources.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Full local skill inventory and report-and-ignore source diagnostics.</returns>
-    internal async Task<SkillResourceDiscoverResult> DiscoverAsync(SkillResourceContext host, IList<string>? pluginDirectories = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(host);
-
-        var request = new SkillResourceDiscoverRequest { Host = host, PluginDirectories = pluginDirectories };
-        return await CopilotClient.InvokeRpcAsync<SkillResourceDiscoverResult>(_rpc, "skills.resources.discover", [request], cancellationToken);
-    }
-
-    /// <summary>Registers a skill directory or installs a local or HTTPS definition through the original runtime owner.</summary>
-    /// <param name="host">Host paths and working directory.</param>
-    /// <param name="source">Local file, directory, or HTTPS source.</param>
-    /// <param name="project">Use the preferred project creation directory instead of personal storage.</param>
-    /// <param name="userAgent">User agent for the existing runtime HTTPS fetcher.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The persisted result of a skill source installation.</returns>
-    internal async Task<SkillResourceInstallResult> InstallAsync(SkillResourceContext host, string source, bool? project = null, string? userAgent = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(host);
-        ArgumentNullException.ThrowIfNull(source);
-
-        var request = new SkillResourceInstallRequest { Host = host, Source = source, Project = project, UserAgent = userAgent };
-        return await CopilotClient.InvokeRpcAsync<SkillResourceInstallResult>(_rpc, "skills.resources.install", [request], cancellationToken);
-    }
-
-    /// <summary>Removes a personal or project skill or unregisters a directory with the existing scoped removal rules.</summary>
-    /// <param name="host">Host paths and working directory.</param>
-    /// <param name="target">Skill name or registered directory.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The completed skill removal, with conservative disabled-state cleanup.</returns>
-    internal async Task<SkillResourceRemoveResult> RemoveAsync(SkillResourceContext host, string target, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(host);
-        ArgumentNullException.ThrowIfNull(target);
-
-        var request = new SkillResourceRemoveRequest { Host = host, Target = target };
-        return await CopilotClient.InvokeRpcAsync<SkillResourceRemoveResult>(_rpc, "skills.resources.remove", [request], cancellationToken);
-    }
-
-    /// <summary>Atomically changes one user's skill disable entry under explicit host settings paths.</summary>
-    /// <param name="host">Host paths and working directory.</param>
-    /// <param name="name">Invocation name to enable or disable.</param>
-    /// <param name="enabled">Desired user-scope enablement.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task SetEnabledAsync(SkillResourceContext host, string name, bool enabled, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(host);
-        ArgumentNullException.ThrowIfNull(name);
-
-        var request = new SkillResourceSetEnabledRequest { Host = host, Name = name, Enabled = enabled };
-        await CopilotClient.InvokeRpcAsync(_rpc, "skills.resources.setEnabled", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped SkillsInstallations APIs.</summary>
@@ -72339,17 +71768,6 @@ public sealed class ServerAccountApi
         _rpc = rpc;
     }
 
-    /// <summary>Runs a connection-owned interactive account login through the original process authentication handle, preserving device and browser flows, policy, persistence, and cancellation.</summary>
-    /// <param name="request">A pre-session login action. Every action after open retains the same credential and persistence owner.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The result of one connection-owned pre-session login action.</returns>
-    internal async Task<AccountLoginProcessResult> LoginProcessAsync(AccountLoginProcessRequest request, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        var payload = JsonSerializer.SerializeToNode(request, RpcJsonContext.Default.AccountLoginProcessRequest);
-        return await CopilotClient.InvokeRpcAsync<AccountLoginProcessResult>(_rpc, "account.loginProcess", [payload], cancellationToken);
-    }
-
     /// <summary>Gets quota for the connection's default account, a saved account, or an explicit GitHub token.</summary>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
     /// <returns>Quota for the current or selected account.</returns>
@@ -72374,14 +71792,6 @@ public sealed class ServerAccountApi
     public async Task<AccountGetCurrentAuthResult> GetCurrentAuthAsync(CancellationToken cancellationToken = default)
     {
         return await CopilotClient.InvokeRpcAsync<AccountGetCurrentAuthResult>(_rpc, "account.getCurrentAuth", [], cancellationToken);
-    }
-
-    /// <summary>Resolves the connection's current credential and returns its exact credential-source selection identity and credential-free metadata together, or null when no account is available. Only an in-process SDK embedder connection may call it; the embedder passes the selection identity to session creation and resume so the session uses the credential that it validated.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The resolved credential-owner state, or null when no account is available.</returns>
-    internal async Task<SessionAuthState?> ResolveCurrentStateAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<SessionAuthState?>(_rpc, "account.resolveCurrentState", [], cancellationToken);
     }
 
     /// <summary>Gets all authenticated users available for account switching.</summary>
@@ -72440,94 +71850,6 @@ public sealed class ServerAccountApi
     public async Task<bool> LogoutCurrentAsync(CancellationToken cancellationToken = default)
     {
         return await CopilotClient.InvokeRpcAsync<bool>(_rpc, "account.logoutCurrent", [], cancellationToken);
-    }
-
-    /// <summary>Resolves relay endpoints through the original account owner, or through the account of an owned session given by sessionId. Requires a usable GitHub credential and preserves the owner's captured environment.</summary>
-    /// <param name="sessionId">A session this connection owns. Its account supplies the credential. Omission selects the connection's account.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Relay endpoints from the original account owner and its captured credential environment.</returns>
-    internal async Task<AccountRelayBootstrapConfig> GetRelayBootstrapConfigAsync(string? sessionId = null, CancellationToken cancellationToken = default)
-    {
-        var request = new AccountCredentialSessionRequest { SessionId = sessionId };
-        return await CopilotClient.InvokeRpcAsync<AccountRelayBootstrapConfig>(_rpc, "account.getRelayBootstrapConfig", [request], cancellationToken);
-    }
-
-    /// <summary>Returns the active account's GitHub API URL when its current credential is usable, or null when no authenticated credential exists. Resolves credentials through the original account owner, or through the account of an owned session given by sessionId.</summary>
-    /// <param name="sessionId">A session this connection owns. Its account supplies the credential. Omission selects the connection's account.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The authenticated account's GitHub API URL, or null when no usable credential exists.</returns>
-    internal async Task<string?> GetGitHubApiUrlIfAuthenticatedAsync(string? sessionId = null, CancellationToken cancellationToken = default)
-    {
-        var request = new AccountCredentialSessionRequest { SessionId = sessionId };
-        return await CopilotClient.InvokeRpcAsync<string?>(_rpc, "account.getGitHubApiUrlIfAuthenticated", [request], cancellationToken);
-    }
-
-    /// <summary>Renders the sign-in banner and the one-line account description the runtime uses for an authentication identity. The runtime words these in several places for its own callers, so a host that announces a sign-in or an account switch should render them from here rather than composing its own, which would let the two spellings drift apart.</summary>
-    /// <param name="identity">Identity to describe.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The wording the runtime uses for an authentication identity.</returns>
-    internal async Task<AccountDescribeAuthInfoResult> DescribeAuthInfoAsync(AuthIdentity identity, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(identity);
-
-        var request = new AccountDescribeAuthInfoRequest { Identity = identity };
-        return await CopilotClient.InvokeRpcAsync<AccountDescribeAuthInfoResult>(_rpc, "account.describeAuthInfo", [request], cancellationToken);
-    }
-
-    /// <summary>Reports whether the supplied identity can create gists. Gists are unavailable on GitHub Enterprise Cloud with data residency, and to Enterprise Managed Users on github.com, so a host that offers gist actions should hide or disable them when this reports no support.</summary>
-    /// <param name="identity">Identity to evaluate.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether the identity can create gists, and why not when it cannot.</returns>
-    internal async Task<AccountGetGistSupportResult> GetGistSupportAsync(AuthIdentity identity, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(identity);
-
-        var request = new AccountGetGistSupportRequest { Identity = identity };
-        return await CopilotClient.InvokeRpcAsync<AccountGetGistSupportResult>(_rpc, "account.getGistSupport", [request], cancellationToken);
-    }
-
-    /// <summary>Resolves a path on the identity's GitHub host into an absolute URL. Falls back to the public host when identity is omitted.</summary>
-    /// <param name="path">Host-relative path, without a leading slash, for example `settings/copilot/features`.</param>
-    /// <param name="identity">Identity whose host the path resolves against. Omit identity to use the public github.com host.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>An absolute URL on the selected GitHub host.</returns>
-    internal async Task<AccountGetWebUrlResult> GetWebUrlAsync(string path, AuthIdentity? identity = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(path);
-
-        var request = new AccountGetWebUrlRequest { Path = path, Identity = identity };
-        return await CopilotClient.InvokeRpcAsync<AccountGetWebUrlResult>(_rpc, "account.getWebUrl", [request], cancellationToken);
-    }
-
-    /// <summary>Names the environment variable supplying a classic personal access token, if one is set. A classic token cannot be upgraded in place, so a host that finds one should tell the user which variable to unset rather than starting an interactive sign-in that the variable would override.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The environment variable supplying a classic personal access token, when one is set.</returns>
-    internal async Task<AccountGetTokenEnvVarResult> GetTokenEnvVarAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<AccountGetTokenEnvVarResult>(_rpc, "account.getTokenEnvVar", [], cancellationToken);
-    }
-
-    /// <summary>Enrolls the supplied identity in Copilot Free. A host offers this when a signed-in user has no Copilot subscription, so that signing up does not mean leaving for a browser. The runtime resolves the identity's credential itself, so the caller sends none. Read `kind` before `status`: an identity whose credential cannot be resolved answers `no-token` rather than failing the call, because that asks the user to sign in again rather than reporting that enrollment broke. Enrolling an already-enrolled account succeeds and reports `already_subscribed`. This does not refresh the caller's cached account state; a host that shows subscription status should re-read it afterwards.</summary>
-    /// <param name="identity">Identity to enroll, in the shape `session.gitHubAuth.getCurrentAuthInfo` returns. The runtime resolves the credential for it, so no credential is sent.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>What came of a Copilot Free enrollment attempt.</returns>
-    internal async Task<AccountSubscribeCopilotFreeResult> SubscribeCopilotFreeAsync(AuthIdentity identity, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(identity);
-
-        var request = new AccountSubscribeCopilotFreeRequest { Identity = identity };
-        return await CopilotClient.InvokeRpcAsync<AccountSubscribeCopilotFreeResult>(_rpc, "account.subscribeCopilotFree", [request], cancellationToken);
-    }
-
-    /// <summary>Resolves the base URL of the GitHub host from its configured names, normalizing a bare hostname into an `https://` URL and falling back to the public github.com host when neither name is set. Unlike `account.getWebUrl` this needs no identity, so a host can reach it before anyone has signed in -- which is when an enterprise instance must already be known.</summary>
-    /// <param name="copilotGhHost">Host from the Copilot-specific setting, which wins when both are set. A bare hostname is normalized to `https://`.</param>
-    /// <param name="ghHost">Host from the general GitHub CLI setting, used when the Copilot-specific one is absent.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Absolute base URL of the GitHub host.</returns>
-    internal async Task<AccountGetHostUrlResult> GetHostUrlAsync(string? copilotGhHost = null, string? ghHost = null, CancellationToken cancellationToken = default)
-    {
-        var request = new AccountGetHostUrlRequest { CopilotGhHost = copilotGhHost, GhHost = ghHost };
-        return await CopilotClient.InvokeRpcAsync<AccountGetHostUrlResult>(_rpc, "account.getHostUrl", [request], cancellationToken);
     }
 
     /// <summary>AuthProvider APIs.</summary>
@@ -72617,53 +71939,6 @@ public sealed class ServerAccountWebReauthorizeApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Starts a browser reauthorization of one saved GitHub.com OAuth account through the original account owner, without creating a session. Returns the authorize URL with the account login as a hint; the runtime rejects a credential for another account before persistence. The calling connection owns the flow; connection teardown cancels it.</summary>
-    /// <param name="selectionId">Opaque credential selector returned by account.getAllUsers.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A started login flow: its opaque id and first step.</returns>
-    internal async Task<AuthLoginBegun> BeginAsync(string selectionId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(selectionId);
-
-        var request = new AccountWebReauthorizeBeginRequest { SelectionId = selectionId };
-        return await CopilotClient.InvokeRpcAsync<AuthLoginBegun>(_rpc, "account.webReauthorize.begin", [request], cancellationToken);
-    }
-
-    /// <summary>Awaits the browser callback and token exchange, or answers a previous plaintext-storage request. Never saves plaintext without a later explicit decision. Rejects another connection's flow, a flow created by account.authenticate, and a changed original account owner.</summary>
-    /// <param name="flowId">Identifier returned by webReauthorize.begin.</param>
-    /// <param name="allowPlaintext">Explicit storage decision after a needs-plaintext-consent result.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>One step in an interactive login flow. The consumer acts on the step and calls advance to proceed. Browser-open is encoded as two distinct steps by design: `open-url` is CONSUMER-driven (the provider surfaces the authorize URL and the consumer opens it — github.com/GHEC web), while `needs-interaction` is PROVIDER-driven (the provider opens the browser or broker UI itself and does not surface a URL — Entra). A device-code flow surfaces its one-time code as `device-code`; the consumer shows the code, may open the verification URI, and calls advance, which resolves once the user has authorized the device.</returns>
-    internal async Task<AuthLoginStep> AdvanceAsync(string flowId, bool? allowPlaintext = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(flowId);
-
-        var request = new AccountWebReauthorizeAdvanceRequest { FlowId = flowId, AllowPlaintext = allowPlaintext };
-        return await CopilotClient.InvokeRpcAsync<AuthLoginStep>(_rpc, "account.webReauthorize.advance", [request], cancellationToken);
-    }
-
-    /// <summary>Opens the authorize URL for a browser reauthorization flow owned by this connection.</summary>
-    /// <param name="flowId">Identifier returned by webReauthorize.begin.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task OpenBrowserAsync(string flowId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(flowId);
-
-        var request = new AccountWebReauthorizeRequest { FlowId = flowId };
-        await CopilotClient.InvokeRpcAsync(_rpc, "account.webReauthorize.openBrowser", [request], cancellationToken);
-    }
-
-    /// <summary>Cancels this connection's browser reauthorization flow, stops its loopback listener, and discards any pending plaintext-storage decision.</summary>
-    /// <param name="flowId">Identifier returned by webReauthorize.begin.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task CancelAsync(string flowId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(flowId);
-
-        var request = new AccountWebReauthorizeRequest { FlowId = flowId };
-        await CopilotClient.InvokeRpcAsync(_rpc, "account.webReauthorize.cancel", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped Sessions APIs.</summary>
@@ -72675,52 +71950,6 @@ public sealed class ServerSessionsApi
     internal ServerSessionsApi(JsonRpc rpc)
     {
         _rpc = rpc;
-    }
-
-    /// <summary>Validates an explicit session name with the canonical session naming rules and returns an optional error.</summary>
-    /// <param name="name">Original name, without whitespace normalization.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The shared session-name policy decision.</returns>
-    internal async Task<SessionsValidateNameResult> ValidateNameAsync(string name, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(name);
-
-        var request = new SessionsValidateNameRequest { Name = name };
-        return await CopilotClient.InvokeRpcAsync<SessionsValidateNameResult>(_rpc, "sessions.validateName", [request], cancellationToken);
-    }
-
-    /// <summary>Validates semantic session JSONL and imports canonical events into a fresh local session with rollback. Dry runs perform no authentication, network calls, or writes.</summary>
-    /// <param name="jsonl">Semantic session JSONL, not native session events.</param>
-    /// <param name="inputPath">Absolute input path used to resolve attachment references.</param>
-    /// <param name="defaultWorkingDirectory">Default working directory when the document supplies none.</param>
-    /// <param name="settings">Runtime settings overrides, with the original caller's configuration root.</param>
-    /// <param name="dryRun">Validate without authentication, network access, or writes.</param>
-    /// <param name="workingDirectory">Explicit working directory override.</param>
-    /// <param name="name">Explicit session name override.</param>
-    /// <param name="clientName">Name of the embedding client.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Semantic session import outcome.</returns>
-    internal async Task<SessionsImportSemanticResult> ImportSemanticAsync(string jsonl, string inputPath, string defaultWorkingDirectory, object? settings = null, bool? dryRun = null, string? workingDirectory = null, string? name = null, string? clientName = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(jsonl);
-        ArgumentNullException.ThrowIfNull(inputPath);
-        ArgumentNullException.ThrowIfNull(defaultWorkingDirectory);
-
-        var request = new SessionsImportSemanticRequest { Jsonl = jsonl, InputPath = inputPath, DefaultWorkingDirectory = defaultWorkingDirectory, Settings = CopilotClient.ToJsonElementForWire(settings), DryRun = dryRun, WorkingDirectory = workingDirectory, Name = name, ClientName = clientName };
-        return await CopilotClient.InvokeRpcAsync<SessionsImportSemanticResult>(_rpc, "sessions.importSemantic", [request], cancellationToken);
-    }
-
-    /// <summary>Validates semantic session JSONL and imports canonical events into a fresh local session with rollback. Dry runs perform no authentication, network calls, or writes.</summary>
-    /// <param name="request">Semantic conversation input for local import or validation.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Semantic session import outcome.</returns>
-    internal async Task<SessionsImportSemanticResult> ImportSemanticAsync(SessionsImportSemanticRequest request, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        ArgumentNullException.ThrowIfNull(request.Jsonl);
-        ArgumentNullException.ThrowIfNull(request.InputPath);
-        ArgumentNullException.ThrowIfNull(request.DefaultWorkingDirectory);
-        return await CopilotClient.InvokeRpcAsync<SessionsImportSemanticResult>(_rpc, "sessions.importSemantic", [request], cancellationToken);
     }
 
     /// <summary>Validates semantic session JSONL and imports a new local session. Dry runs create no session.</summary>
@@ -72810,63 +72039,6 @@ public sealed class ServerSessionsApi
         return await CopilotClient.InvokeRpcAsync<SessionList>(_rpc, "sessions.list", [request], cancellationToken);
     }
 
-    /// <summary>Lists canonical live session identities owned by this engine. Includes SDK and protocol sessions without scanning saved history or consulting terminal views.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Canonical live membership owned by this runtime engine.</returns>
-    internal async Task<SessionsListActiveResult> ListActiveAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<SessionsListActiveResult>(_rpc, "sessions.listActive", [], cancellationToken);
-    }
-
-    /// <summary>Lists canonical live session identities owned by this engine. Includes SDK and protocol sessions without scanning saved history or consulting terminal views.</summary>
-    /// <param name="request">Optional private projections of canonical live membership.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Canonical live membership owned by this runtime engine.</returns>
-    internal async Task<SessionsListActiveResult> ListActiveAsync(SessionsListActiveRequest request, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        return await CopilotClient.InvokeRpcAsync<SessionsListActiveResult>(_rpc, "sessions.listActive", [request], cancellationToken);
-    }
-
-    /// <summary>Reads lightweight persisted metadata for one local session without opening it.</summary>
-    /// <param name="sessionId">Session ID to inspect.</param>
-    /// <param name="fileMetadataOnly">When true, read only journal file metadata. Omit summary, workspace context, and detached status without reading journal contents. Defaults to false.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Persisted local session metadata when the session exists.</returns>
-    internal async Task<SessionsGetMetadataResult> GetMetadataAsync(string sessionId, bool? fileMetadataOnly = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(sessionId);
-
-        var request = new SessionsGetMetadataRequest { SessionId = sessionId, FileMetadataOnly = fileMetadataOnly };
-        return await CopilotClient.InvokeRpcAsync<SessionsGetMetadataResult>(_rpc, "sessions.getMetadata", [request], cancellationToken);
-    }
-
-    /// <summary>Lists persisted local sessions with optional exact working-directory, repository, detached-session, and result-limit pushdown. Hydrates disk-backed session metadata lazily in newest-modified, ascending-ID order until the limit is satisfied.</summary>
-    /// <param name="limit">Maximum number of matching local sessions to return, ordered newest modified time first with ascending session ID tie-breaking.</param>
-    /// <param name="cwd">Exact working directory filter, compared after lexical path normalization (case-insensitively on Windows).</param>
-    /// <param name="repository">Repository filter (`owner/repo`), matched ASCII case-insensitively.</param>
-    /// <param name="includeDetached">Whether to include detached sessions. Defaults to `false` when omitted.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Sessions matching the filter, ordered most-recently-modified first.</returns>
-    internal async Task<SessionList> ListLocalAsync(long? limit = null, string? cwd = null, string? repository = null, bool? includeDetached = null, CancellationToken cancellationToken = default)
-    {
-        var request = new SessionsListLocalRequest { Limit = limit, Cwd = cwd, Repository = repository, IncludeDetached = includeDetached };
-        return await CopilotClient.InvokeRpcAsync<SessionList>(_rpc, "sessions.listLocal", [request], cancellationToken);
-    }
-
-    /// <summary>Lists one step of the signed-in user's Mission Control tasks, including archived tasks, as remote session metadata. Each step follows the task list's `Link: rel="next"` header (falling back to the next page number when there is none) for up to one active and one archived page, and returns a continuation for the next step. HTTP failures are reported in `failure` rather than as an RPC error so callers keep the status, payload and `retryAfterMs`.</summary>
-    /// <param name="maxRecords">Most raw Mission Control records this step may accept, before deduplication or filtering. Pass the listing's remaining record budget: when a step has to drop records from a page to fit, it ends the listing and returns no continuation, because resuming would skip them.</param>
-    /// <param name="continuation">Opaque continuation from the previous step's result. Omit to start a listing. Continuations are only valid in the runtime process that returned them.</param>
-    /// <param name="integrationId">Integration identifier to send to Mission Control, so the listing is attributed to the calling client. Defaults to the runtime's integration identifier.</param>
-    /// <param name="selectionId">Signed-in account to list tasks for, as an account selection identifier. When set, the step fails rather than falling back to another account if this one is no longer signed in. Defaults to the runtime's current account.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>One step of a Mission Control task listing: up to one active page and one archived page.</returns>
-    internal async Task<SessionsListRemotePageResult> ListRemotePageAsync(int maxRecords, string? continuation = null, string? integrationId = null, string? selectionId = null, CancellationToken cancellationToken = default)
-    {
-        var request = new SessionsListRemotePageRequest { MaxRecords = maxRecords, Continuation = continuation, IntegrationId = integrationId, SelectionId = selectionId };
-        return await CopilotClient.InvokeRpcAsync<SessionsListRemotePageResult>(_rpc, "sessions.listRemotePage", [request], cancellationToken);
-    }
-
     /// <summary>Reads client-owned metadata for multiple persisted local sessions without opening them. Results preserve request order and report missing, corrupt, unsupported, or temporarily unavailable sessions independently.</summary>
     /// <param name="sessionIds">Session IDs to inspect. Results preserve this order.</param>
     /// <param name="keys">Case-sensitive keys to project from each valid bag. Each key must be non-empty, at most 256 UTF-8 bytes, and outside the reserved `copilot/` and `github/` namespaces. Omit to return every entry.</param>
@@ -72920,16 +72092,6 @@ public sealed class ServerSessionsApi
         return await CopilotClient.InvokeRpcAsync<SessionsReadBinaryAssetResult>(_rpc, "sessions.readBinaryAsset", [request], cancellationToken);
     }
 
-    /// <summary>Lists recent local session IDs that contain user-visible history, omitting housekeeping-only sessions.</summary>
-    /// <param name="limit">Maximum number of session IDs to return.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Recent local session IDs that contain user-visible history.</returns>
-    internal async Task<SessionsListNonEmptySessionIdsResult> ListNonEmptySessionIdsAsync(long? limit = null, CancellationToken cancellationToken = default)
-    {
-        var request = new SessionsListNonEmptySessionIdsRequest { Limit = limit };
-        return await CopilotClient.InvokeRpcAsync<SessionsListNonEmptySessionIdsResult>(_rpc, "sessions.listNonEmptySessionIds", [request], cancellationToken);
-    }
-
     /// <summary>Finds the local session bound to a GitHub task ID, if any.</summary>
     /// <param name="taskId">GitHub task ID to look up.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
@@ -72953,26 +72115,6 @@ public sealed class ServerSessionsApi
 
         var request = new SessionsFindByPrefixRequest { Prefix = prefix, ConfigDir = configDir };
         return await CopilotClient.InvokeRpcAsync<SessionsFindByPrefixResult>(_rpc, "sessions.findByPrefix", [request], cancellationToken);
-    }
-
-    /// <summary>Resolves a UUID prefix across resident and persisted sessions, including incomplete and detached sessions. Requires a trusted in-process CLI host.</summary>
-    /// <param name="prefix">UUID prefix (&gt;=7 hex chars, &lt;36 chars). Returns the unique session ID, or undefined when there is no match or the prefix matches multiple sessions.</param>
-    /// <param name="configDir">Configuration directory containing the session state. Omitted to use the server's configured home.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Session ID matching the prefix, omitted when no unique match exists.</returns>
-    internal async Task<SessionsFindByPrefixResult> ResolvePersistedPrefixAsync(string prefix, string? configDir = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(prefix);
-
-        var request = new SessionsFindByPrefixRequest { Prefix = prefix, ConfigDir = configDir };
-        return await CopilotClient.InvokeRpcAsync<SessionsFindByPrefixResult>(_rpc, "sessions.resolvePersistedPrefix", [request], cancellationToken);
-    }
-
-    /// <summary>Applies process-exit flush limits to every current session before a trusted in-process host closes its protocol connections. This changes neither admission nor session lifetime; the host still owns its shutdown order.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task PrepareProcessExitAsync(CancellationToken cancellationToken = default)
-    {
-        await CopilotClient.InvokeRpcAsync(_rpc, "sessions.prepareProcessExit", [], cancellationToken);
     }
 
     /// <summary>Finds all exact friendly-name candidates in the configured or explicitly selected local session profile without opening sessions or reading history. Matches persisted workspace names, not deprecated summaries. Unreadable or malformed candidate metadata is skipped. A missing store returns no matches; other store enumeration errors fail the request.</summary>
@@ -73010,18 +72152,6 @@ public sealed class ServerSessionsApi
         return await CopilotClient.InvokeRpcAsync<SessionsHasEventsResult>(_rpc, "sessions.hasEvents", [request], cancellationToken);
     }
 
-    /// <summary>Computes the absolute path to a session's persisted events.jsonl file. Internal: filesystem paths are only meaningful in-process (CLI and runtime share a filesystem). Currently used by the CLI's contribution-graph feature to read historical events directly. Remote SDK consumers must not depend on this; a proper event-query API would replace it if the contribution graph ever needed to work over the wire.</summary>
-    /// <param name="sessionId">Session ID whose event-log file path to compute.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Absolute path to the session's events.jsonl file on disk.</returns>
-    internal async Task<SessionsGetEventFilePathResult> GetEventFilePathAsync(string sessionId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(sessionId);
-
-        var request = new SessionsGetEventFilePathRequest { SessionId = sessionId };
-        return await CopilotClient.InvokeRpcAsync<SessionsGetEventFilePathResult>(_rpc, "sessions.getEventFilePath", [request], cancellationToken);
-    }
-
     /// <summary>Returns the on-disk byte size of each session's workspace directory.</summary>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
     /// <returns>Map of sessionId -&gt; on-disk size in bytes for each session's workspace directory.</returns>
@@ -73040,18 +72170,6 @@ public sealed class ServerSessionsApi
 
         var request = new SessionsCheckInUseRequest { SessionIds = sessionIds };
         return await CopilotClient.InvokeRpcAsync<SessionsCheckInUseResult>(_rpc, "sessions.checkInUse", [request], cancellationToken);
-    }
-
-    /// <summary>Returns a session's persisted remote-steerable flag, if any has been recorded. Internal: this is CLI-specific book-keeping used by `--continue` / `--resume` to inherit the prior session's remote-steerable preference. SDK consumers that want similar behavior should manage their own persistence around start/stop calls rather than relying on this runtime-side flag.</summary>
-    /// <param name="sessionId">Session ID to look up the persisted remote-steerable flag for.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The session's persisted remote-steerable flag, or omitted when no value has been persisted.</returns>
-    internal async Task<SessionsGetPersistedRemoteSteerableResult> GetPersistedRemoteSteerableAsync(string sessionId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(sessionId);
-
-        var request = new SessionsGetPersistedRemoteSteerableRequest { SessionId = sessionId };
-        return await CopilotClient.InvokeRpcAsync<SessionsGetPersistedRemoteSteerableResult>(_rpc, "sessions.getPersistedRemoteSteerable", [request], cancellationToken);
     }
 
     /// <summary>Closes a session: emits shutdown, flushes pending events, releases the in-use lock, and disposes the active session.</summary>
@@ -73077,18 +72195,6 @@ public sealed class ServerSessionsApi
 
         var request = new SessionsBulkDeleteRequest { SessionIds = sessionIds };
         return await CopilotClient.InvokeRpcAsync<SessionBulkDeleteResult>(_rpc, "sessions.bulkDelete", [request], cancellationToken);
-    }
-
-    /// <summary>Deletes one local session from disk after running the same lifecycle hooks as the session manager.</summary>
-    /// <param name="sessionId">Session ID to delete.</param>
-    /// <param name="sessionPath">Internal resolved session directory path to delete.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task DeleteAsync(string sessionId, string? sessionPath = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(sessionId);
-
-        var request = new SessionsDeleteRequest { SessionId = sessionId, SessionPath = sessionPath };
-        await CopilotClient.InvokeRpcAsync(_rpc, "sessions.delete", [request], cancellationToken);
     }
 
     /// <summary>Deletes sessions older than the given threshold, with optional dry-run and exclusion list.</summary>
@@ -73139,18 +72245,6 @@ public sealed class ServerSessionsApi
         return await CopilotClient.InvokeRpcAsync<SessionsReleaseLockResult>(_rpc, "sessions.releaseLock", [request], cancellationToken);
     }
 
-    /// <summary>Atomically claims the in-use lock for an unused local session ID before the session is created. Internal: backs the CLI's `--new-session-id` collision check. A later create with the same ID takes over the claim, and `sessions.releaseLock` releases it.</summary>
-    /// <param name="sessionId">Session ID to reserve.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Outcome of reserving a caller-supplied session ID.</returns>
-    internal async Task<SessionsReserveNewResult> ReserveNewAsync(string sessionId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(sessionId);
-
-        var request = new SessionsReserveNewRequest { SessionId = sessionId };
-        return await CopilotClient.InvokeRpcAsync<SessionsReserveNewResult>(_rpc, "sessions.reserveNew", [request], cancellationToken);
-    }
-
     /// <summary>Backfills missing summary and context fields on the supplied session metadata records.</summary>
     /// <param name="sessions">Session metadata records to enrich. Records that already have summary and context are returned unchanged.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
@@ -73161,54 +72255,6 @@ public sealed class ServerSessionsApi
 
         var request = new SessionsEnrichMetadataRequest { Sessions = sessions };
         return await CopilotClient.InvokeRpcAsync<SessionEnrichMetadataResult>(_rpc, "sessions.enrichMetadata", [request], cancellationToken);
-    }
-
-    /// <summary>Creates the workspace record for a session that has not been opened yet. A host that hands a session off to another application — writing the record and then launching that application against the session ID — needs the record on disk before any session exists to carry it, which the session-scoped workspace methods cannot do. Replaces any existing record and resets the checkpoint index. When writing to the local filesystem, a stored `fork_count` survives on disk. Returns the record it built, so a surviving stored `fork_count` can differ from the answer.</summary>
-    /// <param name="sessionId">Session ID the workspace record belongs to.</param>
-    /// <param name="sessionStatePath">Directory the session's state is written under when no session filesystem provider is configured. Ignored when a provider is configured; the provider's session state path is used instead.</param>
-    /// <param name="convention">`windows` (any letter case) selects Windows path rules. Any other value selects POSIX path rules.</param>
-    /// <param name="context">Starting working-directory context. The record keeps `cwd`, `gitRoot`, `repository`, `hostType`, `branch`, and `clientName`. Other fields, including `repositoryHost`, `headCommit`, and `baseCommit`, are ignored. `hostType` must be `github` or `ado`.</param>
-    /// <param name="name">User-supplied display name for the workspace.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The workspace record that was written.</returns>
-    internal async Task<SessionsCreateWorkspaceResult> CreateWorkspaceAsync(string sessionId, string sessionStatePath, string convention, SessionWorkingDirectoryContextWithClient? context = null, string? name = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(sessionId);
-        ArgumentNullException.ThrowIfNull(sessionStatePath);
-        ArgumentNullException.ThrowIfNull(convention);
-
-        var request = new SessionsCreateWorkspaceRequest { SessionId = sessionId, SessionStatePath = sessionStatePath, Convention = convention, Context = context, Name = name };
-        return await CopilotClient.InvokeRpcAsync<SessionsCreateWorkspaceResult>(_rpc, "sessions.createWorkspace", [request], cancellationToken);
-    }
-
-    /// <summary>Reads a session's workspace record straight from disk, without opening the session. Resuming by session ID has to know where the session lives before it can connect, so the lookup cannot come from the session-scoped workspace methods, which resolve their location from a live session's context. Returns no record when the file is absent.</summary>
-    /// <param name="sessionsHome">Root directory every session's state directory sits under.</param>
-    /// <param name="sessionId">Session ID naming the state directory under the sessions home. Rejected when it is absolute or contains a parent component, so it cannot escape the sessions home.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The workspace record on disk, omitted when the session has none.</returns>
-    internal async Task<SessionsLoadWorkspaceResult> LoadWorkspaceAsync(string sessionsHome, string sessionId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(sessionsHome);
-        ArgumentNullException.ThrowIfNull(sessionId);
-
-        var request = new SessionsLoadWorkspaceRequest { SessionsHome = sessionsHome, SessionId = sessionId };
-        return await CopilotClient.InvokeRpcAsync<SessionsLoadWorkspaceResult>(_rpc, "sessions.loadWorkspace", [request], cancellationToken);
-    }
-
-    /// <summary>Merges fields into a session's workspace record on disk, creating the record when it is absent. The counterpart to `sessions.loadWorkspace`, for the same before-the-session-exists case. It preserves stored workspace-schema fields the request does not supply, does not preserve stored keys outside the workspace schema, and never replaces a stored `fork_count`.</summary>
-    /// <param name="sessionsHome">Root directory every session's state directory sits under.</param>
-    /// <param name="sessionId">Session ID naming the state directory under the sessions home. Rejected when it is absolute or contains a parent component, so it cannot escape the sessions home.</param>
-    /// <param name="fieldsJson">Workspace-schema fields to merge into the record, as a JSON object. Fields the object omits keep their stored values, except stored keys outside the schema are not preserved and a stored `fork_count` is never replaced.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The merge completed. The record carries the supplied workspace-schema fields, but a stored `fork_count` stays.</returns>
-    internal async Task<SessionsUpdateWorkspaceFieldsResult> UpdateWorkspaceFieldsAsync(string sessionsHome, string sessionId, string fieldsJson, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(sessionsHome);
-        ArgumentNullException.ThrowIfNull(sessionId);
-        ArgumentNullException.ThrowIfNull(fieldsJson);
-
-        var request = new SessionsUpdateWorkspaceFieldsRequest { SessionsHome = sessionsHome, SessionId = sessionId, FieldsJson = fieldsJson };
-        return await CopilotClient.InvokeRpcAsync<SessionsUpdateWorkspaceFieldsResult>(_rpc, "sessions.updateWorkspaceFields", [request], cancellationToken);
     }
 
     /// <summary>Reloads user, plugin, and (optionally) repo hooks on the active session.</summary>
@@ -73257,18 +72303,6 @@ public sealed class ServerSessionsApi
 
         var request = new SessionsSetAdditionalPluginsRequest { Plugins = plugins };
         return await CopilotClient.InvokeRpcAsync<SessionsSetAdditionalPluginsResult>(_rpc, "sessions.setAdditionalPlugins", [request], cancellationToken);
-    }
-
-    /// <summary>Gets the dynamic-context board entry count associated with a session, when available. Internal: this exists solely so CLI telemetry events (`rem_spawn_gate`, `rem_consolidation_complete`) can pair START / END board counts around the detached rem-agent spawn. "Dynamic context board" is a runtime-internal concept that is not part of the public SDK contract; the long-term plan is to relocate the telemetry emission into the runtime so this method can be deleted entirely.</summary>
-    /// <param name="sessionId">Session ID whose board entry count should be returned.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Dynamic-context board entry count, when available.</returns>
-    internal async Task<SessionsGetBoardEntryCountResult> GetBoardEntryCountAsync(string sessionId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(sessionId);
-
-        var request = new SessionsGetBoardEntryCountRequest { SessionId = sessionId };
-        return await CopilotClient.InvokeRpcAsync<SessionsGetBoardEntryCountResult>(_rpc, "sessions.getBoardEntryCount", [request], cancellationToken);
     }
 
     /// <summary>Attaches the runtime-managed remote-control singleton to a session, awaiting initial setup. If remote control is already attached to a different session, the singleton is transferred (preserving the underlying Mission Control connection). Returns the final status.</summary>
@@ -73334,22 +72368,6 @@ public sealed class ServerSessionsApi
         return await CopilotClient.InvokeRpcAsync<RemoteControlStatusResult>(_rpc, "sessions.getRemoteControlStatus", [], cancellationToken);
     }
 
-    /// <summary>Attaches (or detaches) an in-process ExtensionController delegate for the given session in a local host adapter. Pass `controller: undefined` to detach. Internal because the controller cannot cross the JSON-RPC boundary; the runtime manages its own session extension service.</summary>
-    /// <param name="sessionId">Session to attach the extension controller delegate to.</param>
-    /// <param name="launchProcesses">Whether discovered extension processes may run.</param>
-    /// <param name="retainProcessesIfUnchanged">Keep compatible extension processes instead of restarting them.</param>
-    /// <param name="managementToolsEnabled">Whether extension management operations are enabled.</param>
-    /// <param name="exposeManagementTools">Whether the model receives extension management tools.</param>
-    /// <param name="includeSources">Discovery sources allowed by the host's trust decision.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task ConfigureSessionExtensionsAsync(string sessionId, bool? launchProcesses = null, bool? retainProcessesIfUnchanged = null, bool? managementToolsEnabled = null, bool? exposeManagementTools = null, IList<string>? includeSources = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(sessionId);
-
-        var request = new ConfigureSessionExtensionsParams { SessionId = sessionId, LaunchProcesses = launchProcesses, RetainProcessesIfUnchanged = retainProcessesIfUnchanged, ManagementToolsEnabled = managementToolsEnabled, ExposeManagementTools = exposeManagementTools, IncludeSources = includeSources };
-        await CopilotClient.InvokeRpcAsync(_rpc, "sessions.configureSessionExtensions", [request], cancellationToken);
-    }
-
     /// <summary>ForgeProposals APIs.</summary>
     public ServerSessionsForgeProposalsApi ForgeProposals => field ?? RpcNamespace.Publish(ref field, new(_rpc));
 }
@@ -73364,107 +72382,6 @@ public sealed class ServerSessionsForgeProposalsApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Reads a Forge proposal's before-generation capture from the canonical store owned by the configured runtime host. The request cannot select a database.</summary>
-    /// <param name="id">Canonical proposal identifier.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Stored before-generation capture, or null when no capture exists.</returns>
-    internal async Task<SessionsForgeProposalsWorkspaceBeforeResult> WorkspaceBeforeAsync(string id, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(id);
-
-        var request = new SessionsForgeProposalsWorkspaceBeforeRequest { Id = id };
-        return await CopilotClient.InvokeRpcAsync<SessionsForgeProposalsWorkspaceBeforeResult>(_rpc, "sessions.forgeProposals.workspaceBefore", [request], cancellationToken);
-    }
-
-    /// <summary>Reconciles a generated artifact with canonical Forge proposals. Reuses a ready or reviewing fingerprint, completes an eligible generation, or creates and completes an on-demand generation. Existing store transitions retain their transaction and persisted compatibility semantics. SDK skill-review clients can use the same canonical lifecycle without implementing another store.</summary>
-    /// <param name="scope">Repository and branch that own the proposal.</param>
-    /// <param name="triggerMode">Whether a new generation may start when no existing generation completes.</param>
-    /// <param name="fingerprint">Content-addressed artifact identity.</param>
-    /// <param name="manifest">Ordered restoration metadata.</param>
-    /// <param name="summary">File-change counts.</param>
-    /// <param name="proposalId">Existing generation identifier, when generation started earlier.</param>
-    /// <param name="workspaceBeforeByPath">Original workspace capture for an on-demand generation.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Existing ready proposal or completed generation; null for an ineligible automatic generation.</returns>
-    internal async Task<SessionsForgeProposalsReconcileResult> ReconcileAsync(ForgeProposalScope scope, ForgeProposalTriggerMode triggerMode, string fingerprint, IList<ForgeProposalManifestEntry> manifest, ForgeProposalSummary summary, string? proposalId = null, IDictionary<string, string>? workspaceBeforeByPath = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(scope);
-        ArgumentNullException.ThrowIfNull(fingerprint);
-        ArgumentNullException.ThrowIfNull(manifest);
-        ArgumentNullException.ThrowIfNull(summary);
-
-        var request = new SessionsForgeProposalsReconcileRequest { Scope = scope, TriggerMode = triggerMode, Fingerprint = fingerprint, Manifest = manifest, Summary = summary, ProposalId = proposalId, WorkspaceBeforeByPath = workspaceBeforeByPath };
-        return await CopilotClient.InvokeRpcAsync<SessionsForgeProposalsReconcileResult>(_rpc, "sessions.forgeProposals.reconcile", [request], cancellationToken);
-    }
-
-    /// <summary>Marks stale generating proposals failed in the configured canonical store. The runtime clock and existing store transition own the cutoff and persisted update.</summary>
-    /// <param name="scope">Repository and branch to inspect.</param>
-    /// <param name="timeoutMs">Generation age in milliseconds. Defaults to fifteen minutes.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Number of generations that the canonical store marked failed.</returns>
-    internal async Task<SessionsForgeProposalsFailStaleResult> FailStaleAsync(ForgeProposalScope scope, double? timeoutMs = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(scope);
-
-        var request = new SessionsForgeProposalsFailStaleRequest { Scope = scope, TimeoutMs = timeoutMs };
-        return await CopilotClient.InvokeRpcAsync<SessionsForgeProposalsFailStaleResult>(_rpc, "sessions.forgeProposals.failStale", [request], cancellationToken);
-    }
-
-    /// <summary>Reads a Forge proposal's exact binary before-generation capture from the canonical store owned by the configured runtime host. The request cannot select a database.</summary>
-    /// <param name="id">Canonical proposal identifier.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Exact binary before-generation capture of one proposal.</returns>
-    internal async Task<SessionsForgeProposalsBinaryBeforeResult> BinaryBeforeAsync(string id, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(id);
-
-        var request = new SessionsForgeProposalsBinaryBeforeRequest { Id = id };
-        return await CopilotClient.InvokeRpcAsync<SessionsForgeProposalsBinaryBeforeResult>(_rpc, "sessions.forgeProposals.binaryBefore", [request], cancellationToken);
-    }
-
-    /// <summary>Lists Forge proposals in one repository and branch scope from the configured canonical store, most recently updated first. The request cannot select a database.</summary>
-    /// <param name="scope">Repository and branch to list.</param>
-    /// <param name="statuses">Statuses to include. Absent or empty includes every status.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Canonical Forge proposals in one scope.</returns>
-    internal async Task<SessionsForgeProposalsListResult> ListAsync(ForgeProposalScope scope, IList<ForgeProposalStatus>? statuses = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(scope);
-
-        var request = new SessionsForgeProposalsListRequest { Scope = scope, Statuses = statuses };
-        return await CopilotClient.InvokeRpcAsync<SessionsForgeProposalsListResult>(_rpc, "sessions.forgeProposals.list", [request], cancellationToken);
-    }
-
-    /// <summary>Starts a Forge proposal generation in the configured canonical store. The runtime assigns the identifier and creation time, and supersedes generating, ready and reviewing proposals in the same scope in one transaction.</summary>
-    /// <param name="scope">Repository and branch that own the new generation.</param>
-    /// <param name="triggerMode">Generation trigger.</param>
-    /// <param name="workspaceBeforeByPath">Original path-to-content workspace capture.</param>
-    /// <param name="workspaceBinaryBeforeByPath">Exact path-to-base64 workspace capture. An empty map still marks an exact capture.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Generating proposal created by the runtime.</returns>
-    internal async Task<SessionsForgeProposalsBeginResult> BeginAsync(ForgeProposalScope scope, ForgeProposalTriggerMode triggerMode, IDictionary<string, string>? workspaceBeforeByPath = null, IDictionary<string, string>? workspaceBinaryBeforeByPath = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(scope);
-
-        var request = new SessionsForgeProposalsBeginRequest { Scope = scope, TriggerMode = triggerMode, WorkspaceBeforeByPath = workspaceBeforeByPath, WorkspaceBinaryBeforeByPath = workspaceBinaryBeforeByPath };
-        return await CopilotClient.InvokeRpcAsync<SessionsForgeProposalsBeginResult>(_rpc, "sessions.forgeProposals.begin", [request], cancellationToken);
-    }
-
-    /// <summary>Moves a Forge proposal to another status in the configured canonical store when its current status is expected. The runtime clock sets the update time, and a terminal status clears the exact binary capture.</summary>
-    /// <param name="id">Canonical proposal identifier.</param>
-    /// <param name="status">New status.</param>
-    /// <param name="expectedStatuses">Current statuses that permit the transition. Absent or empty permits any status.</param>
-    /// <param name="failureReason">Failure classification to store with the new status.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether the canonical store changed the proposal.</returns>
-    internal async Task<SessionsForgeProposalsTransitionResult> TransitionAsync(string id, ForgeProposalStatus status, IList<ForgeProposalStatus>? expectedStatuses = null, string? failureReason = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(id);
-
-        var request = new SessionsForgeProposalsTransitionRequest { Id = id, Status = status, ExpectedStatuses = expectedStatuses, FailureReason = failureReason };
-        return await CopilotClient.InvokeRpcAsync<SessionsForgeProposalsTransitionResult>(_rpc, "sessions.forgeProposals.transition", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped Memories APIs.</summary>
@@ -73476,23 +72393,6 @@ public sealed class ServerMemoriesApi
     internal ServerMemoriesApi(JsonRpc rpc)
     {
         _rpc = rpc;
-    }
-
-    /// <summary>Validates and imports semantic memory JSONL through original-owner credentials and scoped runtime sessions. Preserves account policy and conflicts. Dry runs perform no authentication, network calls, or writes.</summary>
-    /// <param name="jsonl">Semantic memory JSONL.</param>
-    /// <param name="workingDirectory">Working directory for temporary, scoped memory sessions.</param>
-    /// <param name="settings">Runtime settings overrides, with the original caller's configuration root.</param>
-    /// <param name="dryRun">Validate without authentication, network access, or writes.</param>
-    /// <param name="onConflict">Conflict policy, defaulting to error.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Semantic memory import outcome.</returns>
-    internal async Task<MemoriesImportSemanticResult> ImportSemanticAsync(string jsonl, string workingDirectory, object? settings = null, bool? dryRun = null, SemanticMemoryConflictPolicy? onConflict = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(jsonl);
-        ArgumentNullException.ThrowIfNull(workingDirectory);
-
-        var request = new MemoriesImportSemanticRequest { Jsonl = jsonl, WorkingDirectory = workingDirectory, Settings = CopilotClient.ToJsonElementForWire(settings), DryRun = dryRun, OnConflict = onConflict };
-        return await CopilotClient.InvokeRpcAsync<MemoriesImportSemanticResult>(_rpc, "memories.importSemantic", [request], cancellationToken);
     }
 
     /// <summary>Validates semantic memory JSONL and stores records under the server's account and repository policy. Dry runs submit no records.</summary>
@@ -73521,19 +72421,6 @@ public sealed class ServerSecretsApi
     internal ServerSecretsApi(JsonRpc rpc)
     {
         _rpc = rpc;
-    }
-
-    /// <summary>Redacts host output with the runtime's current secret sources, including when SDK-managed secret registration is disabled. Extensions cannot call this method. Does not retain the input.</summary>
-    /// <param name="text">Content to redact. The runtime never returns its registered secret values.</param>
-    /// <param name="format">Content representation. Defaults to plain text.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Content after runtime-owned redaction.</returns>
-    internal async Task<SecretsFilterForHostResult> FilterForHostAsync(string text, SecretFilterFormat? format = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(text);
-
-        var request = new SecretsFilterForHostRequest { Text = text, Format = format };
-        return await CopilotClient.InvokeRpcAsync<SecretsFilterForHostResult>(_rpc, "secrets.filterForHost", [request], cancellationToken);
     }
 
     /// <summary>Registers secret values for best-effort redaction in session logs and exports while this client remains connected. Repeated adds are idempotent. Discouraged for runtime code: retain an owned secret registration instead. Remove rotating or unused values with secrets.removeFilterValues; historical output and late echoes may no longer be redacted after removal or disconnect.</summary>
@@ -73584,24 +72471,6 @@ internal sealed class ServerDebugApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Collects explicitly selected host diagnostics without a live session. Session identity is archive metadata only. Redacts against live process registrations and sensitive values selected from caller and child environment snapshots for this collection only. Extensions cannot call this method. IDE and SDK hosts can archive pre-collected diagnostics before session startup.</summary>
-    /// <param name="sessionId">Archive metadata and process-log selection identity, not a live session reference.</param>
-    /// <param name="destination">Where the bundle should be written.</param>
-    /// <param name="include">Explicit diagnostic paths and selection. No session defaults are inferred.</param>
-    /// <param name="additionalEntries">Caller-provided server-local files or directories to include.</param>
-    /// <param name="environment">Caller environment snapshot. Only runtime-selected sensitive values affect this collection.</param>
-    /// <param name="additionalEnvironments">Child environment snapshots whose selected secrets must also be redacted. Values are not registered globally.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Result of collecting a session debug bundle.</returns>
-    internal async Task<DebugCollectLogsResult> CollectLogsForHostAsync(string sessionId, DebugCollectLogsDestination destination, DebugCollectLogsInclude? include = null, IList<DebugCollectLogsEntry>? additionalEntries = null, IDictionary<string, string>? environment = null, IList<IDictionary<string, string>>? additionalEnvironments = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(sessionId);
-        ArgumentNullException.ThrowIfNull(destination);
-
-        var request = new DebugCollectLogsForHostRequest { SessionId = sessionId, Destination = destination, Include = include, AdditionalEntries = additionalEntries, Environment = environment, AdditionalEnvironments = additionalEnvironments };
-        return await CopilotClient.InvokeRpcAsync<DebugCollectLogsResult>(_rpc, "debug.collectLogsForHost", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped Git APIs.</summary>
@@ -73614,417 +72483,6 @@ public sealed class ServerGitApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Reads the checked-out branch name, returning an empty string on detached HEAD.</summary>
-    /// <param name="cwd">Absolute path to a directory inside the git working tree to query.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A textual result of a Git operation.</returns>
-    internal async Task<GitStringResult> BranchNameAsync(string cwd, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(cwd);
-
-        var request = new GitCwdRequest { Cwd = cwd };
-        return await CopilotClient.InvokeRpcAsync<GitStringResult>(_rpc, "git.branchName", [request], cancellationToken);
-    }
-
-    /// <summary>Lists configured remote names.</summary>
-    /// <param name="cwd">Absolute path to a directory inside the git working tree to query.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The remote names configured in a checkout.</returns>
-    internal async Task<GitRemotesResult> RemotesAsync(string cwd, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(cwd);
-
-        var request = new GitCwdRequest { Cwd = cwd };
-        return await CopilotClient.InvokeRpcAsync<GitRemotesResult>(_rpc, "git.remotes", [request], cancellationToken);
-    }
-
-    /// <summary>Reads a named remote's URL, defaulting to origin.</summary>
-    /// <param name="cwd">Absolute working-tree directory.</param>
-    /// <param name="remote">Remote name. Omission selects the helper's normal remote.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A textual result of a Git operation.</returns>
-    internal async Task<GitStringResult> RemoteUrlAsync(string cwd, string? remote = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(cwd);
-
-        var request = new GitDefaultBranchRequest { Cwd = cwd, Remote = remote };
-        return await CopilotClient.InvokeRpcAsync<GitStringResult>(_rpc, "git.remoteUrl", [request], cancellationToken);
-    }
-
-    /// <summary>Counts staged, unstaged, and untracked changes without submodule changes.</summary>
-    /// <param name="cwd">Absolute path to a directory inside the git working tree to query.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Counts of index, checkout, and untracked changes.</returns>
-    internal async Task<GitChangeCountsResult> ChangeCountsAsync(string cwd, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(cwd);
-
-        var request = new GitCwdRequest { Cwd = cwd };
-        return await CopilotClient.InvokeRpcAsync<GitChangeCountsResult>(_rpc, "git.changeCounts", [request], cancellationToken);
-    }
-
-    /// <summary>Checks whether a local branch exists.</summary>
-    /// <param name="gitRoot">Absolute repository root.</param>
-    /// <param name="branch">Branch name to check.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The answer to a repository predicate.</returns>
-    internal async Task<GitBooleanResult> BranchExistsAsync(string gitRoot, string branch, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(gitRoot);
-        ArgumentNullException.ThrowIfNull(branch);
-
-        var request = new GitBranchRequest { GitRoot = gitRoot, Branch = branch };
-        return await CopilotClient.InvokeRpcAsync<GitBooleanResult>(_rpc, "git.branchExists", [request], cancellationToken);
-    }
-
-    /// <summary>Stages all checkout changes and creates a commit, with normal Git hooks enabled.</summary>
-    /// <param name="cwd">Absolute checkout directory.</param>
-    /// <param name="message">Commit message, passed as one Git argument.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The created commit.</returns>
-    internal async Task<GitCommitAllResult> CommitAllAsync(string cwd, string message, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(cwd);
-        ArgumentNullException.ThrowIfNull(message);
-
-        var request = new GitCommitAllRequest { Cwd = cwd, Message = message };
-        return await CopilotClient.InvokeRpcAsync<GitCommitAllResult>(_rpc, "git.commitAll", [request], cancellationToken);
-    }
-
-    /// <summary>Reads file content from HEAD with a five-megabyte output limit.</summary>
-    /// <param name="cwd">Absolute checkout directory.</param>
-    /// <param name="path">Repository-relative file path.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A textual result of a Git operation.</returns>
-    internal async Task<GitStringResult> ReadHeadFileAsync(string cwd, string path, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(cwd);
-        ArgumentNullException.ThrowIfNull(path);
-
-        var request = new GitReadHeadFileRequest { Cwd = cwd, Path = path };
-        return await CopilotClient.InvokeRpcAsync<GitStringResult>(_rpc, "git.readHeadFile", [request], cancellationToken);
-    }
-
-    /// <summary>Creates or reuses a named worktree without changing the source checkout.</summary>
-    /// <param name="gitRoot">Absolute repository root.</param>
-    /// <param name="name">Worktree branch name.</param>
-    /// <param name="baseRef">Base ref. Omission resolves the default branch with a HEAD fallback.</param>
-    /// <param name="pathTemplate">Worktree path template.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A created or reused worktree.</returns>
-    internal async Task<GitPreparedWorktree> CreateWorktreeAsync(string gitRoot, string name, string? baseRef = null, string? pathTemplate = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(gitRoot);
-        ArgumentNullException.ThrowIfNull(name);
-
-        var request = new GitNamedWorktreeRequest { GitRoot = gitRoot, Name = name, BaseRef = baseRef, PathTemplate = pathTemplate };
-        return await CopilotClient.InvokeRpcAsync<GitPreparedWorktree>(_rpc, "git.createWorktree", [request], cancellationToken);
-    }
-
-    /// <summary>Checks both branch and target-directory collisions using the worktree path template.</summary>
-    /// <param name="gitRoot">Absolute repository root.</param>
-    /// <param name="name">Worktree branch name.</param>
-    /// <param name="baseRef">Base ref. Omission resolves the default branch with a HEAD fallback.</param>
-    /// <param name="pathTemplate">Worktree path template.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The answer to a repository predicate.</returns>
-    internal async Task<GitBooleanResult> WorktreeNameAvailableAsync(string gitRoot, string name, string? baseRef = null, string? pathTemplate = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(gitRoot);
-        ArgumentNullException.ThrowIfNull(name);
-
-        var request = new GitNamedWorktreeRequest { GitRoot = gitRoot, Name = name, BaseRef = baseRef, PathTemplate = pathTemplate };
-        return await CopilotClient.InvokeRpcAsync<GitBooleanResult>(_rpc, "git.worktreeNameAvailable", [request], cancellationToken);
-    }
-
-    /// <summary>Discovers a repository root, optionally resolving linked worktrees to the main checkout.</summary>
-    /// <param name="cwd">Absolute directory from which to discover the repository.</param>
-    /// <param name="resolveWorktrees">Resolve a linked worktree to its main repository. Defaults to false.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Repository discovery, including the explicit not-found result.</returns>
-    internal async Task<GitRootResult> FindRootAsync(string cwd, bool? resolveWorktrees = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(cwd);
-
-        var request = new GitFindRootRequest { Cwd = cwd, ResolveWorktrees = resolveWorktrees };
-        return await CopilotClient.InvokeRpcAsync<GitRootResult>(_rpc, "git.findRoot", [request], cancellationToken);
-    }
-
-    /// <summary>Discovers a root without masking Git access or policy errors; a non-repository returns null.</summary>
-    /// <param name="cwd">Absolute path to a directory inside the git working tree to query.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A Git value, or null when the requested identity does not exist.</returns>
-    internal async Task<GitOptionalStringResult> FindRootCheckedAsync(string cwd, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(cwd);
-
-        var request = new GitCwdRequest { Cwd = cwd };
-        return await CopilotClient.InvokeRpcAsync<GitOptionalStringResult>(_rpc, "git.findRootChecked", [request], cancellationToken);
-    }
-
-    /// <summary>Reads the branch identity, including detached@ followed by the short commit hash on detached HEAD.</summary>
-    /// <param name="cwd">Absolute path to a directory inside the git working tree to query.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A Git value, or null when the requested identity does not exist.</returns>
-    internal async Task<GitOptionalStringResult> CurrentBranchAsync(string cwd, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(cwd);
-
-        var request = new GitCwdRequest { Cwd = cwd };
-        return await CopilotClient.InvokeRpcAsync<GitOptionalStringResult>(_rpc, "git.currentBranch", [request], cancellationToken);
-    }
-
-    /// <summary>Resolves the default branch of a repository remote.</summary>
-    /// <param name="cwd">Absolute working-tree directory.</param>
-    /// <param name="remote">Remote name. Omission selects the helper's normal remote.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A textual result of a Git operation.</returns>
-    internal async Task<GitStringResult> DefaultBranchAsync(string cwd, string? remote = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(cwd);
-
-        var request = new GitDefaultBranchRequest { Cwd = cwd, Remote = remote };
-        return await CopilotClient.InvokeRpcAsync<GitStringResult>(_rpc, "git.defaultBranch", [request], cancellationToken);
-    }
-
-    /// <summary>Classifies repository remotes as GitHub or Azure DevOps, with an explicit no-root fallback.</summary>
-    /// <param name="cwd">Absolute directory, or the discovered root when fromRoot is true.</param>
-    /// <param name="fromRoot">Skip root discovery. Defaults to false.</param>
-    /// <param name="found">Whether prior discovery found a root. False returns no known hosts.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Known forge hosts reachable through repository remotes.</returns>
-    internal async Task<GitRemoteHostDetection> DetectRemoteHostsAsync(string cwd, bool? fromRoot = null, bool? found = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(cwd);
-
-        var request = new GitDetectRemoteHostsRequest { Cwd = cwd, FromRoot = fromRoot, Found = found };
-        return await CopilotClient.InvokeRpcAsync<GitRemoteHostDetection>(_rpc, "git.detectRemoteHosts", [request], cancellationToken);
-    }
-
-    /// <summary>Reads the repository identifier and forge host for a checkout.</summary>
-    /// <param name="cwd">Absolute path to a directory inside the git working tree to query.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Repository identity, or null when no supported forge is configured.</returns>
-    internal async Task<GitRepoIdentifierResult> RepositoryIdentifierAsync(string cwd, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(cwd);
-
-        var request = new GitCwdRequest { Cwd = cwd };
-        return await CopilotClient.InvokeRpcAsync<GitRepoIdentifierResult>(_rpc, "git.repositoryIdentifier", [request], cancellationToken);
-    }
-
-    /// <summary>Reads checkout status, preserving failures unless clean fallback is explicitly requested.</summary>
-    /// <param name="cwd">Absolute working-tree directory.</param>
-    /// <param name="fallbackToClean">Return a clean status on failure. Defaults to false, which propagates errors.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Tracked and untracked changes in a checkout.</returns>
-    internal async Task<GitWorkingTreeStatus> WorkingTreeStatusAsync(string cwd, bool? fallbackToClean = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(cwd);
-
-        var request = new GitWorkingTreeStatusRequest { Cwd = cwd, FallbackToClean = fallbackToClean };
-        return await CopilotClient.InvokeRpcAsync<GitWorkingTreeStatus>(_rpc, "git.workingTreeStatus", [request], cancellationToken);
-    }
-
-    /// <summary>Summarizes checkout changes with a caller-selected file limit.</summary>
-    /// <param name="gitRoot">Absolute repository root.</param>
-    /// <param name="maxFiles">Maximum number of files to include.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A textual result of a Git operation.</returns>
-    internal async Task<GitStringResult> WorktreeChangeSummaryAsync(string gitRoot, long maxFiles, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(gitRoot);
-
-        var request = new GitWorktreeSummaryRequest { GitRoot = gitRoot, MaxFiles = maxFiles };
-        return await CopilotClient.InvokeRpcAsync<GitStringResult>(_rpc, "git.worktreeChangeSummary", [request], cancellationToken);
-    }
-
-    /// <summary>Checks whether Git accepts a branch name.</summary>
-    /// <param name="gitRoot">Absolute repository root.</param>
-    /// <param name="branch">Branch name to check.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The answer to a repository predicate.</returns>
-    internal async Task<GitBooleanResult> IsValidBranchNameAsync(string gitRoot, string branch, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(gitRoot);
-        ArgumentNullException.ThrowIfNull(branch);
-
-        var request = new GitBranchRequest { GitRoot = gitRoot, Branch = branch };
-        return await CopilotClient.InvokeRpcAsync<GitBooleanResult>(_rpc, "git.isValidBranchName", [request], cancellationToken);
-    }
-
-    /// <summary>Creates a worktree and moves local changes, preserving stash recovery and submodule diagnostics.</summary>
-    /// <param name="gitRoot">Absolute repository root.</param>
-    /// <param name="branch">Requested branch name.</param>
-    /// <param name="allowSuffix">Permit a numeric suffix on branch collisions.</param>
-    /// <param name="pathTemplate">Worktree path template. Omission uses the normal sibling layout.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A completed move or an actionable recovery message.</returns>
-    internal async Task<GitMoveWorktreeResult> MoveWorktreeChangesAsync(string gitRoot, string branch, bool allowSuffix, string? pathTemplate = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(gitRoot);
-        ArgumentNullException.ThrowIfNull(branch);
-
-        var request = new GitMoveWorktreeRequest { GitRoot = gitRoot, Branch = branch, AllowSuffix = allowSuffix, PathTemplate = pathTemplate };
-        return await CopilotClient.InvokeRpcAsync<GitMoveWorktreeResult>(_rpc, "git.moveWorktreeChanges", [request], cancellationToken);
-    }
-
-    /// <summary>Creates a worktree with collision suffixes and default-branch fallback when requested.</summary>
-    /// <param name="gitRoot">Absolute repository root.</param>
-    /// <param name="branch">Requested branch name.</param>
-    /// <param name="allowSuffix">Permit a numeric suffix on branch collisions.</param>
-    /// <param name="baseRef">Base ref. Omission resolves the default branch, with a HEAD fallback.</param>
-    /// <param name="pathTemplate">Worktree path template. Omission uses the normal sibling layout.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A new worktree and the base ref actually used.</returns>
-    internal async Task<GitCreatedWorktree> CreateWorktreeFromBaseAsync(string gitRoot, string branch, bool allowSuffix, string? baseRef = null, string? pathTemplate = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(gitRoot);
-        ArgumentNullException.ThrowIfNull(branch);
-
-        var request = new GitWorktreeRequest { GitRoot = gitRoot, Branch = branch, AllowSuffix = allowSuffix, BaseRef = baseRef, PathTemplate = pathTemplate };
-        return await CopilotClient.InvokeRpcAsync<GitCreatedWorktree>(_rpc, "git.createWorktreeFromBase", [request], cancellationToken);
-    }
-
-    /// <summary>Creates or reuses a pull request worktree after fetching its ref.</summary>
-    /// <param name="gitRoot">Absolute repository root.</param>
-    /// <param name="number">Issue or pull request number.</param>
-    /// <param name="title">Resource title used in the branch name.</param>
-    /// <param name="remote">Remote to fetch. Omission uses the normal remote.</param>
-    /// <param name="pathTemplate">Worktree path template.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A created or reused worktree.</returns>
-    internal async Task<GitPreparedWorktree> CreatePullRequestWorktreeAsync(string gitRoot, long number, string title, string? remote = null, string? pathTemplate = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(gitRoot);
-        ArgumentNullException.ThrowIfNull(title);
-
-        var request = new GitResourceWorktreeRequest { GitRoot = gitRoot, Number = number, Title = title, Remote = remote, PathTemplate = pathTemplate };
-        return await CopilotClient.InvokeRpcAsync<GitPreparedWorktree>(_rpc, "git.createPullRequestWorktree", [request], cancellationToken);
-    }
-
-    /// <summary>Creates or reuses an issue worktree.</summary>
-    /// <param name="gitRoot">Absolute repository root.</param>
-    /// <param name="number">Issue or pull request number.</param>
-    /// <param name="title">Resource title used in the branch name.</param>
-    /// <param name="remote">Remote to fetch. Omission uses the normal remote.</param>
-    /// <param name="pathTemplate">Worktree path template.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A created or reused worktree.</returns>
-    internal async Task<GitPreparedWorktree> CreateIssueWorktreeAsync(string gitRoot, long number, string title, string? remote = null, string? pathTemplate = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(gitRoot);
-        ArgumentNullException.ThrowIfNull(title);
-
-        var request = new GitResourceWorktreeRequest { GitRoot = gitRoot, Number = number, Title = title, Remote = remote, PathTemplate = pathTemplate };
-        return await CopilotClient.InvokeRpcAsync<GitPreparedWorktree>(_rpc, "git.createIssueWorktree", [request], cancellationToken);
-    }
-
-    /// <summary>Collects bounded checkout diffs, optionally ignoring whitespace-only edits.</summary>
-    /// <param name="cwd">Absolute working-tree directory.</param>
-    /// <param name="ignoreWhitespace">Omit whitespace-only changes. Defaults to false.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Changed files in a checkout.</returns>
-    internal async Task<GitDiffChangesResult> DiffChangesAsync(string cwd, bool? ignoreWhitespace = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(cwd);
-
-        var request = new GitDiffChangesRequest { Cwd = cwd, IgnoreWhitespace = ignoreWhitespace };
-        return await CopilotClient.InvokeRpcAsync<GitDiffChangesResult>(_rpc, "git.diffChanges", [request], cancellationToken);
-    }
-
-    /// <summary>Carries persisted trust from a main repository root to a worktree. A trusted subdirectory never grants trust for the full repository.</summary>
-    /// <param name="source">Source checkout directory; resolved to the main repository root before the trust check.</param>
-    /// <param name="destination">Destination worktree directory.</param>
-    /// <param name="configDir">Host configuration directory. Omission uses the normal configuration root.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task InheritWorktreeTrustAsync(string source, string destination, string? configDir = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(source);
-        ArgumentNullException.ThrowIfNull(destination);
-
-        var request = new GitInheritTrustRequest { Source = source, Destination = destination, ConfigDir = configDir };
-        await CopilotClient.InvokeRpcAsync(_rpc, "git.inheritWorktreeTrust", [request], cancellationToken);
-    }
-
-    /// <summary>Switches the checkout to an existing local branch.</summary>
-    /// <param name="gitRoot">Absolute repository root.</param>
-    /// <param name="branch">Branch name to check.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task SwitchBranchAsync(string gitRoot, string branch, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(gitRoot);
-        ArgumentNullException.ThrowIfNull(branch);
-
-        var request = new GitBranchRequest { GitRoot = gitRoot, Branch = branch };
-        await CopilotClient.InvokeRpcAsync(_rpc, "git.switchBranch", [request], cancellationToken);
-    }
-
-    /// <summary>Creates a branch at HEAD and pushes it with upstream tracking to the selected remote.</summary>
-    /// <param name="cwd">Absolute checkout directory.</param>
-    /// <param name="branch">New branch name.</param>
-    /// <param name="remote">Remote name. Omission selects origin.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task CreateAndPushBranchAsync(string cwd, string branch, string? remote = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(cwd);
-        ArgumentNullException.ThrowIfNull(branch);
-
-        var request = new GitCreateAndPushBranchRequest { Cwd = cwd, Branch = branch, Remote = remote };
-        await CopilotClient.InvokeRpcAsync(_rpc, "git.createAndPushBranch", [request], cancellationToken);
-    }
-
-    /// <summary>Reads the remote that the branch checked out in a working tree tracks, as `branch.&lt;name&gt;.remote` configures it. Reports `origin` rather than failing whenever there is no tracking configuration to read — on a detached HEAD, on a branch with no upstream, or when git itself fails — because a caller asking which remote to talk to needs an answer it can act on, not an error. Marked internal because it exists to carry a CLI call site off the napi boundary onto the SDK contract; it is migration plumbing, not a surface consumers are meant to depend on.</summary>
-    /// <param name="cwd">Absolute path to a directory inside the git working tree to query.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The remote the checked-out branch tracks.</returns>
-    internal async Task<GitCurrentBranchRemoteResult> CurrentBranchRemoteAsync(string cwd, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(cwd);
-
-        var request = new GitCwdRequest { Cwd = cwd };
-        return await CopilotClient.InvokeRpcAsync<GitCurrentBranchRemoteResult>(_rpc, "git.currentBranchRemote", [request], cancellationToken);
-    }
-
-    /// <summary>Computes the unstaged diff of the entire Git working tree containing cwd, including untracked files. Uses the runtime's existing Git diff implementation without requiring a live model session. Repository-review SDK hosts and CLI frontends use this operation independently of the foreground session.</summary>
-    /// <param name="cwd">Absolute working directory. Changes cover its entire Git working tree.</param>
-    /// <param name="ignoreWhitespace">Ignore whitespace-only changes. Defaults to false.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Workspace diff result for the requested mode.</returns>
-    internal async Task<WorkspaceDiffResult> DiffAsync(string cwd, bool? ignoreWhitespace = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(cwd);
-
-        var request = new GitDiffRequest { Cwd = cwd, IgnoreWhitespace = ignoreWhitespace };
-        return await CopilotClient.InvokeRpcAsync<WorkspaceDiffResult>(_rpc, "git.diff", [request], cancellationToken);
-    }
-
-    /// <summary>Collects the repository context of a working directory in one call: working tree root, repository identifier and host, current branch, and the HEAD and base commits. Every repository field is omitted when the path is not inside a git working tree, and the requested path is echoed back as `cwd`. The answer is the same `SessionWorkingDirectoryContext` that `session.metadata.recordContextChange` accepts, so a caller polling for a context change can forward the result unchanged. Marked internal because it exists to carry a CLI call site off the napi boundary onto the SDK contract; it is migration plumbing, not a surface consumers are meant to depend on. It can become public once an SDK consumer needs to derive session context from a directory itself.</summary>
-    /// <param name="cwd">Absolute working-tree directory.</param>
-    /// <param name="includeDefaultBranch">Include the default branch. Defaults to false.</param>
-    /// <param name="includeBaseCommit">Include merge-base probes. Defaults to true; false supports fast startup.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Session host's working directory and optional repository context.</returns>
-    internal async Task<GitWorkingDirectoryContextResult> WorkingDirectoryContextAsync(string cwd, bool? includeDefaultBranch = null, bool? includeBaseCommit = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(cwd);
-
-        var request = new GitContextRequest { Cwd = cwd, IncludeDefaultBranch = includeDefaultBranch, IncludeBaseCommit = includeBaseCommit };
-        return await CopilotClient.InvokeRpcAsync<GitWorkingDirectoryContextResult>(_rpc, "git.workingDirectoryContext", [request], cancellationToken);
-    }
-
-    /// <summary>Lists the GitHub repositories a working tree's remotes point at, one entry per distinct repository, so a caller can resolve a base and head repository without parsing remote URLs itself. When several remotes name the same repository, only the first is listed, and the entry keeps that remote name. Remotes pointing at no GitHub host are left out, so an empty list means the tree reaches GitHub through no remote. Failing to read the remotes is reported as an error rather than as an empty list, because the two mean different things to a caller. Marked internal because it exists to carry a CLI call site off the napi boundary onto the SDK contract; it is migration plumbing, not a surface consumers are meant to depend on.</summary>
-    /// <param name="gitRoot">Absolute path to the root of the git working tree.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The GitHub repositories a working tree's remotes point at.</returns>
-    internal async Task<GitReposFromRemotesResult> ReposFromRemotesAsync(string gitRoot, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(gitRoot);
-
-        var request = new GitReposFromRemotesRequest { GitRoot = gitRoot };
-        return await CopilotClient.InvokeRpcAsync<GitReposFromRemotesResult>(_rpc, "git.reposFromRemotes", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped Providers APIs.</summary>
@@ -74036,19 +72494,6 @@ public sealed class ServerProvidersApi
     internal ServerProvidersApi(JsonRpc rpc)
     {
         _rpc = rpc;
-    }
-
-    /// <summary>Resolves the host provider context and its diagnostics before creating a session.</summary>
-    /// <param name="isExplicitSource">Whether the host selected the path explicitly.</param>
-    /// <param name="path">Path to the host's provider configuration file. Native wire requests can omit this path for environment-only resolution.</param>
-    /// <param name="cliModel">Model selected by the host, when present.</param>
-    /// <param name="environment">Exact environment snapshot. Omit to read the process environment; an empty map disables ambient discovery.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Provider context and diagnostics for the host.</returns>
-    internal async Task<ProvidersResolveContextResult> ResolveContextAsync(bool isExplicitSource, string? path = null, string? cliModel = null, IDictionary<string, string>? environment = null, CancellationToken cancellationToken = default)
-    {
-        var request = new ProvidersResolveContextRequest { IsExplicitSource = isExplicitSource, Path = path, CliModel = cliModel, Environment = environment };
-        return await CopilotClient.InvokeRpcAsync<ProvidersResolveContextResult>(_rpc, "providers.resolveContext", [request], cancellationToken);
     }
 
     /// <summary>Config APIs.</summary>
@@ -74331,18 +72776,6 @@ public sealed class ServerLoggingFileApi
         var request = new LoggingFileCloseRequest { LogId = logId };
         await CopilotClient.InvokeRpcAsync(_rpc, "logging.file.close", [request], cancellationToken);
     }
-
-    /// <summary>Returns the AHP companion file of an owned process log once its writer has created it, and fails with a recorded write failure. Marked internal because it exists to carry the CLI's incoming-connections log display off the napi boundary.</summary>
-    /// <param name="logId">Opaque identifier returned by logging.file.open.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The AHP companion log of an owned process log.</returns>
-    internal async Task<LoggingFileAhpPathResult> AhpPathAsync(string logId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(logId);
-
-        var request = new LoggingFileAhpPathRequest { LogId = logId };
-        return await CopilotClient.InvokeRpcAsync<LoggingFileAhpPathResult>(_rpc, "logging.file.ahpPath", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped LoggingRuntime APIs.</summary>
@@ -74354,15 +72787,6 @@ internal sealed class ServerLoggingRuntimeApi
     internal ServerLoggingRuntimeApi(JsonRpc rpc)
     {
         _rpc = rpc;
-    }
-
-    /// <summary>Starts forwarding the runtime's own tracing records to the trusted CLI host as log host events, for a host that has no runtime-written process log. The first call sets the level; later calls do nothing. Marked internal because it exists to carry the CLI's runtime log sink off the napi boundary.</summary>
-    /// <param name="maxLevel">The most verbose record level to forward when forwarding starts.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task ForwardAsync(FileLogLevel maxLevel, CancellationToken cancellationToken = default)
-    {
-        var request = new LoggingRuntimeForwardRequest { MaxLevel = maxLevel };
-        await CopilotClient.InvokeRpcAsync(_rpc, "logging.runtime.forward", [request], cancellationToken);
     }
 }
 
@@ -74394,181 +72818,6 @@ public sealed class ServerAhpConnectionsApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Creates a session at the remote AHP source and returns its refreshed catalog state. This does not create a local SDK attachment.</summary>
-    /// <param name="connectionId">Owned outgoing connection identifier.</param>
-    /// <param name="text">Optional initial turn text.</param>
-    /// <param name="options">Source-side creation options.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A session created at the remote source and its refreshed connection snapshot.</returns>
-    internal async Task<AhpConnectionsCreateSessionResult> CreateSessionAsync(string connectionId, string? text = null, AhpConnectionSessionOptions? options = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(connectionId);
-
-        var request = new AhpConnectionsCreateSessionRequest { ConnectionId = connectionId, Text = text, Options = options };
-        return await CopilotClient.InvokeRpcAsync<AhpConnectionsCreateSessionResult>(_rpc, "ahp.connections.createSession", [request], cancellationToken);
-    }
-
-    /// <summary>Selects a source catalog session without subscribing to its complete state. A null summary means no session matched.</summary>
-    /// <param name="connectionId">Owned outgoing connection identifier.</param>
-    /// <param name="sessionId">Optional session identifier. Omission selects the host's default session.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The selected source catalog row.</returns>
-    internal async Task<AhpConnectionsSelectSessionResult> SelectSessionAsync(string connectionId, string? sessionId = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(connectionId);
-
-        var request = new AhpConnectionsSelectSessionRequest { ConnectionId = connectionId, SessionId = sessionId };
-        return await CopilotClient.InvokeRpcAsync<AhpConnectionsSelectSessionResult>(_rpc, "ahp.connections.selectSession", [request], cancellationToken);
-    }
-
-    /// <summary>Disposes a session at the remote source for every attached client. This is not a local SDK detach.</summary>
-    /// <param name="connectionId">Owned outgoing connection identifier.</param>
-    /// <param name="sessionUri">Remote AHP session URI.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task DisposeSessionAsync(string connectionId, string sessionUri, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(connectionId);
-        ArgumentNullException.ThrowIfNull(sessionUri);
-
-        var request = new AhpConnectionsDisposeSessionRequest { ConnectionId = connectionId, SessionUri = sessionUri };
-        await CopilotClient.InvokeRpcAsync(_rpc, "ahp.connections.disposeSession", [request], cancellationToken);
-    }
-
-    /// <summary>Creates an inert outgoing AHP connection owned by this admitted SDK connection. Uses the account of the named session that this connection owns, else the connection's original auth owner or server auth context. Never accepts a setup bearer.</summary>
-    /// <param name="transport">The one transport this connection uses.</param>
-    /// <param name="clientId">Optional stable client identity. Omission uses Mission Control's assigned identity or the engine default.</param>
-    /// <param name="logId">Optional connection-owned diagnostic log created before authentication.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The connection's current protocol snapshot and negotiated client identity.</returns>
-    internal async Task<AhpConnectionsCreateResult> CreateAsync(AhpConnectionTransport transport, string? clientId = null, string? logId = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(transport);
-
-        var request = new AhpConnectionsCreateRequest { Transport = transport, ClientId = clientId, LogId = logId };
-        return await CopilotClient.InvokeRpcAsync<AhpConnectionsCreateResult>(_rpc, "ahp.connections.create", [request], cancellationToken);
-    }
-
-    /// <summary>Creates an inert outgoing AHP connection owned by this admitted SDK connection. Uses the account of the named session that this connection owns, else the connection's original auth owner or server auth context. Never accepts a setup bearer.</summary>
-    /// <param name="request">Creates an inert outgoing connection under the named owned session's account, else the caller's original auth owner or server auth context.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The connection's current protocol snapshot and negotiated client identity.</returns>
-    internal async Task<AhpConnectionsCreateResult> CreateAsync(AhpConnectionsCreateRequest request, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        ArgumentNullException.ThrowIfNull(request.Transport);
-        return await CopilotClient.InvokeRpcAsync<AhpConnectionsCreateResult>(_rpc, "ahp.connections.create", [request], cancellationToken);
-    }
-
-    /// <summary>Attaches a runtime-owned SDK session facade to a session on the caller's outgoing AHP connection. Session state, history, approvals, and turn lifetimes stay in the runtime.</summary>
-    /// <param name="connectionId">Connection returned by ahp.connections.create, owned by this caller.</param>
-    /// <param name="sessionUri">Session URI advertised by that connection's host.</param>
-    /// <param name="optionsJson">Serialized session options. The runtime retains its existing auth owner.</param>
-    /// <param name="processWorkingDirectory">Controller working directory used only by local UI services.</param>
-    /// <param name="featureFlagServiceJson">Controller feature service configuration, without live native handles.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>
-    /// A registered runtime session and its independent attachment lease.
-    /// Read session.remote.readProjection before using host state.
-    /// The first read waits for subscription readiness and reports initialization errors.
-    /// Release the lease if initialization fails.
-    /// </returns>
-    internal async Task<AhpConnectionsAttachSessionResult> AttachSessionAsync(string connectionId, string sessionUri, string optionsJson, string processWorkingDirectory, string featureFlagServiceJson, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(connectionId);
-        ArgumentNullException.ThrowIfNull(sessionUri);
-        ArgumentNullException.ThrowIfNull(optionsJson);
-        ArgumentNullException.ThrowIfNull(processWorkingDirectory);
-        ArgumentNullException.ThrowIfNull(featureFlagServiceJson);
-
-        var request = new AhpConnectionsAttachSessionRequest { ConnectionId = connectionId, SessionUri = sessionUri, OptionsJson = optionsJson, ProcessWorkingDirectory = processWorkingDirectory, FeatureFlagServiceJson = featureFlagServiceJson };
-        return await CopilotClient.InvokeRpcAsync<AhpConnectionsAttachSessionResult>(_rpc, "ahp.connections.attachSession", [request], cancellationToken);
-    }
-
-    /// <summary>Releases the caller's AHP session facade, settles pending requests, and releases its subscription without disposing the host session.</summary>
-    /// <param name="sessionId">Runtime session identity returned by ahp.connections.attachSession.</param>
-    /// <param name="attachmentId">Lease returned to this facade by attachSession.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task DetachSessionAsync(string sessionId, string attachmentId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(sessionId);
-        ArgumentNullException.ThrowIfNull(attachmentId);
-
-        var request = new AhpConnectionsDetachSessionRequest { SessionId = sessionId, AttachmentId = attachmentId };
-        await CopilotClient.InvokeRpcAsync(_rpc, "ahp.connections.detachSession", [request], cancellationToken);
-    }
-
-    /// <summary>Connects and initializes an owned outgoing AHP connection. Connection errors remain in the returned state.</summary>
-    /// <param name="connectionId">Opaque identifier returned by ahp.connections.create.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The connection's current protocol snapshot and negotiated client identity.</returns>
-    internal async Task<AhpConnectionsConnectResult> ConnectAsync(string connectionId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(connectionId);
-
-        var request = new AhpConnectionsConnectRequest { ConnectionId = connectionId };
-        return await CopilotClient.InvokeRpcAsync<AhpConnectionsConnectResult>(_rpc, "ahp.connections.connect", [request], cancellationToken);
-    }
-
-    /// <summary>Reconnects the same outgoing client and restores its active subscriptions.</summary>
-    /// <param name="connectionId">Opaque identifier returned by ahp.connections.create.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The connection's current protocol snapshot and negotiated client identity.</returns>
-    internal async Task<AhpConnectionsReconnectResult> ReconnectAsync(string connectionId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(connectionId);
-
-        var request = new AhpConnectionsReconnectRequest { ConnectionId = connectionId };
-        return await CopilotClient.InvokeRpcAsync<AhpConnectionsReconnectResult>(_rpc, "ahp.connections.reconnect", [request], cancellationToken);
-    }
-
-    /// <summary>Refreshes the outgoing connection's session catalog.</summary>
-    /// <param name="connectionId">Opaque identifier returned by ahp.connections.create.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The connection's current protocol snapshot and negotiated client identity.</returns>
-    internal async Task<AhpConnectionsRefreshResult> RefreshAsync(string connectionId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(connectionId);
-
-        var request = new AhpConnectionsRefreshRequest { ConnectionId = connectionId };
-        return await CopilotClient.InvokeRpcAsync<AhpConnectionsRefreshResult>(_rpc, "ahp.connections.refresh", [request], cancellationToken);
-    }
-
-    /// <summary>Authenticates pending protected resources with this connection's renewable account-bound credential. Reports failures per resource.</summary>
-    /// <param name="connectionId">Opaque connection identifier.</param>
-    /// <param name="extraResources">Additional resources to authenticate. An omitted list is empty.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Authentication outcome for each protected resource.</returns>
-    internal async Task<IList<AhpConnectionResourceAuthResult>> AuthenticateAsync(string connectionId, IList<string>? extraResources = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(connectionId);
-
-        var request = new AhpConnectionsAuthenticateRequest { ConnectionId = connectionId, ExtraResources = extraResources };
-        return await CopilotClient.InvokeRpcAsync<IList<AhpConnectionResourceAuthResult>>(_rpc, "ahp.connections.authenticate", [request], cancellationToken);
-    }
-
-    /// <summary>Waits for the next connection-owned event batch. Only one reader may wait at a time. Disposal releases the waiter.</summary>
-    /// <param name="connectionId">Opaque identifier returned by ahp.connections.create.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Events admitted for this connection, in protocol order.</returns>
-    internal async Task<AhpConnectionsReadEventsResult> ReadEventsAsync(string connectionId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(connectionId);
-
-        var request = new AhpConnectionsReadEventsRequest { ConnectionId = connectionId };
-        return await CopilotClient.InvokeRpcAsync<AhpConnectionsReadEventsResult>(_rpc, "ahp.connections.readEvents", [request], cancellationToken);
-    }
-
-    /// <summary>Disposes an owned outgoing connection, cancels its protocol work, and releases its subscriptions.</summary>
-    /// <param name="connectionId">Opaque identifier returned by ahp.connections.create.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task DisposeAsync(string connectionId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(connectionId);
-
-        var request = new AhpConnectionsDisposeRequest { ConnectionId = connectionId };
-        await CopilotClient.InvokeRpcAsync(_rpc, "ahp.connections.dispose", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped AhpConnectionLogs APIs.</summary>
@@ -74581,57 +72830,6 @@ public sealed class ServerAhpConnectionLogsApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Opens a redacted diagnostic log owned by this admitted SDK connection, before any relay authentication starts.</summary>
-    /// <param name="path">Absolute destination for the connection log.</param>
-    /// <param name="environmentJson">Serialized environment metadata for the log header.</param>
-    /// <param name="secretValues">Initial values to redact, in addition to the runtime's live secret filter.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Identifies a diagnostic log owned by the originating SDK connection.</returns>
-    internal async Task<AhpConnectionLogsOpenResult> OpenAsync(string path, string environmentJson, IList<string> secretValues, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(path);
-        ArgumentNullException.ThrowIfNull(environmentJson);
-        ArgumentNullException.ThrowIfNull(secretValues);
-
-        var request = new AhpConnectionLogsOpenRequest { Path = path, EnvironmentJson = environmentJson, SecretValues = secretValues };
-        return await CopilotClient.InvokeRpcAsync<AhpConnectionLogsOpenResult>(_rpc, "ahp.connectionLogs.open", [request], cancellationToken);
-    }
-
-    /// <summary>Appends diagnostic text through the runtime's live secret filter to an owned connection log.</summary>
-    /// <param name="logId">Opaque connection-owned log identifier.</param>
-    /// <param name="message">Diagnostic text to redact and append.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task WriteAsync(string logId, string message, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(logId);
-        ArgumentNullException.ThrowIfNull(message);
-
-        var request = new AhpConnectionLogsWriteRequest { LogId = logId, Message = message };
-        await CopilotClient.InvokeRpcAsync(_rpc, "ahp.connectionLogs.write", [request], cancellationToken);
-    }
-
-    /// <summary>Waits for an owned connection log's admitted writes to reach its file.</summary>
-    /// <param name="logId">Opaque identifier returned by ahp.connectionLogs.open.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task FlushAsync(string logId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(logId);
-
-        var request = new AhpConnectionLogsFlushRequest { LogId = logId };
-        await CopilotClient.InvokeRpcAsync(_rpc, "ahp.connectionLogs.flush", [request], cancellationToken);
-    }
-
-    /// <summary>Flushes and closes an owned connection log. The log lifetime is independent of relay authentication and retries.</summary>
-    /// <param name="logId">Opaque identifier returned by ahp.connectionLogs.open.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task CloseAsync(string logId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(logId);
-
-        var request = new AhpConnectionLogsCloseRequest { LogId = logId };
-        await CopilotClient.InvokeRpcAsync(_rpc, "ahp.connectionLogs.close", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped Sandbox APIs.</summary>
@@ -74643,210 +72841,6 @@ public sealed class ServerSandboxApi
     internal ServerSandboxApi(JsonRpc rpc)
     {
         _rpc = rpc;
-    }
-
-    /// <summary>Atomically consumes the first-enable sandbox onboarding marker in the supplied host context. Reports whether this call first recorded the marker, including prior consumption through the sandbox enable command. The caller owns its onboarding message.</summary>
-    /// <param name="homeDirectory">The user's home directory, used when neither a configuration directory nor `COPILOT_HOME` is set.</param>
-    /// <param name="environment">The host's environment variables. `COPILOT_HOME` is read from here, as are the variables a settings hook may expand.</param>
-    /// <param name="configDir">The Copilot configuration directory, when the host set one. Takes precedence over `COPILOT_HOME` and the home directory.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The result of atomically consuming the user's first-enable sandbox marker.</returns>
-    internal async Task<SandboxConsumeOnboardingResult> ConsumeOnboardingAsync(string homeDirectory, IDictionary<string, JsonElement> environment, string? configDir = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(homeDirectory);
-        ArgumentNullException.ThrowIfNull(environment);
-
-        var request = new UserSettingsHostContext { HomeDirectory = homeDirectory, Environment = environment, ConfigDir = configDir };
-        return await CopilotClient.InvokeRpcAsync<SandboxConsumeOnboardingResult>(_rpc, "sandbox.consumeOnboarding", [request], cancellationToken);
-    }
-
-    /// <summary>Returns the runtime's writable temporary directory for local hosts that stage files for sandboxed tools. On macOS without TMPDIR, this is the runtime's private directory, not another host library's independent private directory. Remote clients must not interpret this runtime-local filesystem path.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The runtime-local temporary directory allowed by the default sandbox grants, with Node-style trailing-separator trimming.</returns>
-    internal async Task<string> GetTemporaryDirectoryAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<string>(_rpc, "sandbox.getTemporaryDirectory", [], cancellationToken);
-    }
-
-    /// <summary>Returns sandbox opt-out capability and managed-policy notices from the same authoritative policy rules. Hosts use this projection to keep status labels and policy notices consistent without duplicating policy defaults.</summary>
-    /// <param name="config">Effective sandbox configuration, after managed composition.</param>
-    /// <param name="sandboxFlag">Explicit sandbox flag, before feature gating.</param>
-    /// <param name="userSandboxEnabled">Saved user preference before the managed floor applies.</param>
-    /// <param name="managedRequiresSandbox">Whether managed policy requires the sandbox.</param>
-    /// <param name="enabledByUndeterminedPolicy">Whether unresolved policy enabled the fail-closed sandbox floor.</param>
-    /// <param name="policyUndetermined">Whether the managed policy remains unresolved.</param>
-    /// <param name="allowBypass">Whether managed policy allows an individual command bypass.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Authoritative policy labels and opt-out capability for a host.</returns>
-    internal async Task<SandboxGetPolicyPresentationResult> GetPolicyPresentationAsync(object? config, bool? sandboxFlag = null, bool? userSandboxEnabled = null, bool? managedRequiresSandbox = null, bool? enabledByUndeterminedPolicy = null, bool? policyUndetermined = null, bool? allowBypass = null, CancellationToken cancellationToken = default)
-    {
-        var request = new SandboxGetPolicyPresentationRequest { Config = CopilotClient.ToJsonElementForWire(config) ?? JsonElement.Parse("null"), SandboxFlag = sandboxFlag, UserSandboxEnabled = userSandboxEnabled, ManagedRequiresSandbox = managedRequiresSandbox, EnabledByUndeterminedPolicy = enabledByUndeterminedPolicy, PolicyUndetermined = policyUndetermined, AllowBypass = allowBypass };
-        return await CopilotClient.InvokeRpcAsync<SandboxGetPolicyPresentationResult>(_rpc, "sandbox.getPolicyPresentation", [request], cancellationToken);
-    }
-
-    /// <summary>Probes how shell commands start under the managed learning policy and explains why a host cannot apply permissive learning mode. Hosts must await this probe instead of assuming denial capture support.</summary>
-    /// <param name="config">Effective sandbox configuration.</param>
-    /// <param name="managedSandbox">Authoritative managed sandbox floor.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>How shell commands start under the managed learning policy.</returns>
-    internal async Task<SandboxGetLearningModeStartResult> GetLearningModeStartAsync(object? config, object? managedSandbox = null, CancellationToken cancellationToken = default)
-    {
-        var request = new SandboxGetLearningModeStartRequest { Config = CopilotClient.ToJsonElementForWire(config) ?? JsonElement.Parse("null"), ManagedSandbox = CopilotClient.ToJsonElementForWire(managedSandbox) };
-        return await CopilotClient.InvokeRpcAsync<SandboxGetLearningModeStartResult>(_rpc, "sandbox.getLearningModeStart", [request], cancellationToken);
-    }
-
-    /// <summary>Normalizes a sandbox credential host pattern or proxy URL with the runtime validation rule before a host saves it. Invalid host patterns fail the request; invalid proxy URLs return no accepted value.</summary>
-    /// <param name="kind">Runtime rule to apply.</param>
-    /// <param name="value">User-entered value.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Normalized value, absent when the runtime rejects a proxy URL.</returns>
-    internal async Task<SandboxNormalizeInputResult> NormalizeInputAsync(SandboxInputKind kind, string value, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(value);
-
-        var request = new SandboxNormalizeInputRequest { Kind = kind, Value = value };
-        return await CopilotClient.InvokeRpcAsync<SandboxNormalizeInputResult>(_rpc, "sandbox.normalizeInput", [request], cancellationToken);
-    }
-
-    /// <summary>Compares sandbox configurations under runtime identity rules, ignoring managed routing provenance and inactive routing flags. Hosts use this result to avoid restarting services when their effective policy does not change.</summary>
-    /// <param name="a">Previous configuration. Absent means no sandbox.</param>
-    /// <param name="b">New configuration. Absent means no sandbox.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether both configurations describe the same effective sandbox.</returns>
-    internal async Task<bool> ConfigsEqualAsync(object? a = null, object? b = null, CancellationToken cancellationToken = default)
-    {
-        var request = new SandboxConfigsEqualRequest { A = CopilotClient.ToJsonElementForWire(a), B = CopilotClient.ToJsonElementForWire(b) };
-        return await CopilotClient.InvokeRpcAsync<bool>(_rpc, "sandbox.configsEqual", [request], cancellationToken);
-    }
-
-    /// <summary>Raises a user's sandbox settings to an administrator's managed sandbox floor and returns the result a session should actually run under. The floor can only tighten: an enterprise force-on is reflected even when the user's own `enabled` is false, and a user cannot lower a setting the floor raised. The result is normalized through the declared sandbox shape, so a key reorder or an undeclared passthrough key is not mistaken for a policy change by callers that diff two results. A host must call this rather than merge the two layers itself, because reimplementing the direction of the fold is what turns an administrator's floor into a suggestion.</summary>
-    /// <param name="userSandbox">The user's own `sandbox` settings slice. Omitted when the user has configured none, which still yields the managed floor rather than a disabled sandbox.</param>
-    /// <param name="managedSandbox">The effective managed `sandbox` slice acting as a floor. Omitted when no administrator policy applies, in which case the user's own settings stand unchanged.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The user's sandbox settings raised to the managed floor.</returns>
-    internal async Task<SandboxResolveFlooredConfigResult> ResolveFlooredConfigAsync(object? userSandbox = null, object? managedSandbox = null, CancellationToken cancellationToken = default)
-    {
-        var request = new SandboxResolveFlooredConfigParams { UserSandbox = CopilotClient.ToJsonElementForWire(userSandbox), ManagedSandbox = CopilotClient.ToJsonElementForWire(managedSandbox) };
-        return await CopilotClient.InvokeRpcAsync<SandboxResolveFlooredConfigResult>(_rpc, "sandbox.resolveFlooredConfig", [request], cancellationToken);
-    }
-
-    /// <summary>Builds the effective filesystem policy one `@`-file picker checks its suggestions against, so Git discovery and grant canonicalization run once for the picker's lifetime instead of on every debounced keystroke. Returns no policy when the sandbox is absent or disabled, which the paired filter reads as "keep every candidate". A host must pair this with `sandbox.filterPickerCandidates` rather than resolve a grant list itself, because the picker's grants are narrower than a file tool's — the same path a built-in tool may read can be one the picker must not offer.</summary>
-    /// <param name="cwd">The session's working directory. Git discovery and grant canonicalization are resolved against it.</param>
-    /// <param name="sandbox">The session's resolved `sandbox` slice. Omitted, or disabled, yields no policy and every candidate is kept.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The prepared file-picker policy, or none when the sandbox is disabled.</returns>
-    internal async Task<SandboxPreparePickerPolicyResult> PreparePickerPolicyAsync(string cwd, object? sandbox = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(cwd);
-
-        var request = new SandboxPreparePickerPolicyParams { Cwd = cwd, Sandbox = CopilotClient.ToJsonElementForWire(sandbox) };
-        return await CopilotClient.InvokeRpcAsync<SandboxPreparePickerPolicyResult>(_rpc, "sandbox.preparePickerPolicy", [request], cancellationToken);
-    }
-
-    /// <summary>Checks a batch of `@`-file picker suggestions against a policy prepared by `sandbox.preparePickerPolicy` and returns one allow decision per candidate, positionally aligned with the request. Batched deliberately: each check canonicalizes a path component-by-component through the real filesystem, so one call amortizes that over a single hop rather than dozens while the user types. A directory the policy does not itself allow can still be kept as a waypoint to an allowed subtree. An absent policy keeps every candidate.</summary>
-    /// <param name="candidates">The candidates to check, in the order the answers are returned.</param>
-    /// <param name="cwd">The session's working directory, matching the one the policy was prepared from.</param>
-    /// <param name="sandbox">The policy returned by `sandbox.preparePickerPolicy`. Omitted keeps every candidate.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Per-candidate allow decisions, positionally aligned with the request.</returns>
-    internal async Task<SandboxFilterPickerCandidatesResult> FilterPickerCandidatesAsync(IList<SandboxPickerCandidate> candidates, string cwd, object? sandbox = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(candidates);
-        ArgumentNullException.ThrowIfNull(cwd);
-
-        var request = new SandboxFilterPickerCandidatesParams { Candidates = candidates, Cwd = cwd, Sandbox = CopilotClient.ToJsonElementForWire(sandbox) };
-        return await CopilotClient.InvokeRpcAsync<SandboxFilterPickerCandidatesResult>(_rpc, "sandbox.filterPickerCandidates", [request], cancellationToken);
-    }
-
-    /// <summary>The sandbox a single named feature actually launches under, which is not the same as the session's sandbox. A feature is routed out of the sandbox by its own flag — `sandboxMcpServers`, `sandboxLspServers` — so an enabled session can still start one server confined and another free. Returns a disabled sandbox rather than an error when the host has no sandbox slice at all, so an absent config and an opted-out feature read alike at the launch site. A host must ask per feature rather than reuse the session config, because reading only `enabled` confines a server the user opted out of, or reports as sandboxed one that is not.</summary>
-    /// <param name="routingFlag">The routing flag naming the feature being launched, such as `sandboxMcpServers` or `sandboxLspServers`.</param>
-    /// <param name="sandbox">The session's resolved `sandbox` slice. Omitted when the host has none, which yields a disabled sandbox rather than an error.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The sandbox a named feature actually launches under.</returns>
-    internal async Task<SandboxEffectiveForOptionalResult> ResolveForOptionalAsync(string routingFlag, object? sandbox = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(routingFlag);
-
-        var request = new SandboxEffectiveForOptionalParams { RoutingFlag = routingFlag, Sandbox = CopilotClient.ToJsonElementForWire(sandbox) };
-        return await CopilotClient.InvokeRpcAsync<SandboxEffectiveForOptionalResult>(_rpc, "sandbox.resolveForOptional", [request], cancellationToken);
-    }
-
-    /// <summary>Reports whether this machine can run an OS-level command sandbox at all. A host must ask before it offers sandboxing, because the answer is a property of the machine rather than of any setting: on Linux it depends on bubblewrap being installed, and on Windows on the OS build supporting BaseContainer. Probing it requires spawning a process the first time, so the answer is cached for the life of the runtime. A host that assumes support and enables the sandbox anyway produces a session in which every shell command fails.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>True when an OS-level sandbox can run on this host.</returns>
-    internal async Task<bool> CheckPlatformSupportAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<bool>(_rpc, "sandbox.checkPlatformSupport", [], cancellationToken);
-    }
-
-    /// <summary>Reports whether this Windows host's BaseContainer implementation can reach the host's loopback interface directly, which is what a local-network policy needs to avoid routing through the egress proxy. Like `sandbox.checkPlatformSupport`, the answer is a property of the machine's OS build rather than of any setting, and resolving it the first time spawns a platform probe. A host that offers the direct local-network option on a machine that lacks the capability produces a session whose sandboxed commands cannot reach local services. Always false off Windows.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>True when the sandbox on this host can reach host loopback directly.</returns>
-    internal async Task<bool> CheckWindowsHostLoopbackSupportAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<bool>(_rpc, "sandbox.checkWindowsHostLoopbackSupport", [], cancellationToken);
-    }
-
-    /// <summary>The explanation a host shows when it refuses an explicit request to turn the sandbox on for a machine that cannot run one. Carries the platform-specific remedy — install bubblewrap, update Windows — and the documentation link, so a host that got `false` from `sandbox.checkPlatformSupport` does not have to compose its own reason and cannot describe the same machine differently from the runtime's own spawn path.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The user-facing refusal, including the platform remedy and the documentation link.</returns>
-    internal async Task<string> GetUnsupportedMessageAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<string>(_rpc, "sandbox.getUnsupportedMessage", [], cancellationToken);
-    }
-
-    /// <summary>The notice a host shows when a stored `sandbox` setting is being ignored for this session because the machine cannot enforce it. Distinct from `sandbox.getUnsupportedMessage`, which refuses an explicit request: this one reports that a setting the user already saved is inert, states that commands will run unsandboxed, and confirms the stored setting itself is left alone. A host that stays silent here leaves the user believing a sandbox is active.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The user-facing notice that a saved sandbox setting is inert for this session.</returns>
-    internal async Task<string> GetUnsupportedSettingDisabledNoticeAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<string>(_rpc, "sandbox.getUnsupportedSettingDisabledNotice", [], cancellationToken);
-    }
-
-    /// <summary>The warning a host prints at startup when a session asked for a sandbox on a machine that cannot run one. The third of the unsupported notices, and the only one that depends on the policy in force: it names the remedy the reader can actually act on, which is the stored setting for an unmanaged host, an administrator for a managed one, and waiting for the policy to resolve when the sandbox stayed on only because the policy could not be determined. Returns no notice when the machine does support a sandbox, so a host can call it unconditionally on the startup path. A host that composes its own warning tells a managed user to change a setting their policy will overwrite.</summary>
-    /// <param name="managedSandbox">The managed `sandbox` slice, when a policy supplies one. The notice treats the sandbox as enforced only when this both enables it and sets `failIfUnavailable`, because a managed sandbox that tolerates being unavailable still leaves the user able to turn it off.</param>
-    /// <param name="enabledByUndeterminedPolicy">True when the sandbox stayed on only because the managed policy could not be determined. Distinguishes a policy that positively enforces the sandbox from one that merely failed to resolve, which is the difference between telling the user to contact an administrator and telling them to wait. Defaults to false.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The startup warning, absent when the machine can run a sandbox.</returns>
-    internal async Task<SandboxUnsupportedStartupNoticeResult> GetUnsupportedStartupNoticeAsync(object? managedSandbox = null, bool? enabledByUndeterminedPolicy = null, CancellationToken cancellationToken = default)
-    {
-        var request = new SandboxUnsupportedStartupNoticeParams { ManagedSandbox = CopilotClient.ToJsonElementForWire(managedSandbox), EnabledByUndeterminedPolicy = enabledByUndeterminedPolicy };
-        return await CopilotClient.InvokeRpcAsync<SandboxUnsupportedStartupNoticeResult>(_rpc, "sandbox.getUnsupportedStartupNotice", [request], cancellationToken);
-    }
-
-    /// <summary>The warning to show before a user adds a sandbox path grant, when the sandbox backend cannot honor it. On Windows a read/write grant on a drive root such as `C:\` or `V:\` is accepted but gives no access to the files inside it, so the warning steers the user to a specific folder. A read-only grant on a drive root works and gets no warning. The grant is still stored as written: this only advises. Returns no warning on other platforms and for paths that are not a drive root, so a host can call it unconditionally while the user types. A host must ask rather than test the path itself, because which volume shapes the backend honors is a property of the backend, and a host-side check goes stale when it changes.</summary>
-    /// <param name="resolvedPath">The grant as it will reach the sandbox: unquoted, anchored to the session's working directory and normalized. A relative path can give a false negative.</param>
-    /// <param name="readOnly">Whether the grant is read-only. Omitted means read/write, which gets the stricter advice.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Advice for a path grant, when it needs any.</returns>
-    internal async Task<SandboxPathGrantWarningResult> GetPathGrantWarningAsync(string resolvedPath, bool? readOnly = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(resolvedPath);
-
-        var request = new SandboxPathGrantWarningParams { ResolvedPath = resolvedPath, ReadOnly = readOnly };
-        return await CopilotClient.InvokeRpcAsync<SandboxPathGrantWarningResult>(_rpc, "sandbox.getPathGrantWarning", [request], cancellationToken);
-    }
-
-    /// <summary>Whether one slash command stays reachable while sandbox enforcement is unavailable and the session is otherwise blocked. The permitted set is deliberately narrow — commands that only report state, and the few that let the user repair or leave the situation — and it is keyed on the arguments as well as the name, so `/sandbox status` is admitted where `/sandbox enable` is not. A host must ask rather than keep its own list: a command this returns false for is one the runtime would refuse anyway, and a divergent list either strands the user with no way out or admits a command that acts on an unenforced session.</summary>
-    /// <param name="commandName">The command name as the user typed it, with or without its leading slash.</param>
-    /// <param name="args">The command's arguments, in order. Pass an empty array for a bare command: several entries in the allowlist admit the bare form and refuse every argument.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>True when the command stays available while enforcement is blocked.</returns>
-    internal async Task<bool> CheckEnforcementCommandAsync(string commandName, IList<string> args, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(commandName);
-        ArgumentNullException.ThrowIfNull(args);
-
-        var request = new SandboxEnforcementCommandAllowedParams { CommandName = commandName, Args = args };
-        return await CopilotClient.InvokeRpcAsync<bool>(_rpc, "sandbox.checkEnforcementCommand", [request], cancellationToken);
-    }
-
-    /// <summary>Returns the documentation URL a host should point a user at when it declines or downgrades a sandbox setting. The runtime owns the address so every surface cites the same page and a host does not hard-code a link that later moves.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The documentation URL a host cites when it declines or downgrades a sandbox setting.</returns>
-    internal async Task<SandboxDocsUrlResult> GetDocsUrlAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<SandboxDocsUrlResult>(_rpc, "sandbox.getDocsUrl", [], cancellationToken);
     }
 
     /// <summary>Reports whether the host running this runtime can run the command sandbox, without starting a session or spawning a sandboxed command.</summary>
@@ -75080,41 +73074,6 @@ public sealed class ServerSandboxProxySecretApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Reports where this runtime keeps the sandbox proxy password: the credential store directory and the entry identifier within it. Both are derived from the configuration directory this runtime was started with, so a host does not resolve them itself. Read this to recognize a `${secret:…}` value in stored sandbox settings as this runtime's own proxy password rather than a reference the user wrote by hand. Marked internal because it exists to carry a CLI call site off the napi boundary onto the SDK contract.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Where this runtime keeps the sandbox proxy password.</returns>
-    internal async Task<SandboxProxySecretLocation> GetLocationAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<SandboxProxySecretLocation>(_rpc, "sandbox.proxySecret.getLocation", [], cancellationToken);
-    }
-
-    /// <summary>Reads the stored sandbox proxy password from the credential store `sandbox.proxySecret.getLocation` names, preferring the OS keychain and falling back to the on-disk store. Reports an absent value rather than failing when no entry exists. Marked internal because it exists to carry a CLI call site off the napi boundary onto the SDK contract.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The stored sandbox proxy password, if one is present.</returns>
-    internal async Task<SandboxProxySecretGetResult> GetAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<SandboxProxySecretGetResult>(_rpc, "sandbox.proxySecret.get", [], cancellationToken);
-    }
-
-    /// <summary>Stores the sandbox proxy password in the credential store `sandbox.proxySecret.getLocation` names, replacing any existing entry. Reports whether the OS keychain accepted it or it fell back to the on-disk store. Marked internal because it exists to carry a CLI call site off the napi boundary onto the SDK contract.</summary>
-    /// <param name="value">The password to store for the sandbox proxy.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Where the sandbox proxy password was stored.</returns>
-    internal async Task<SandboxProxySecretSaveResult> SaveAsync(string value, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(value);
-
-        var request = new SandboxProxySecretSaveRequest { Value = value };
-        return await CopilotClient.InvokeRpcAsync<SandboxProxySecretSaveResult>(_rpc, "sandbox.proxySecret.save", [request], cancellationToken);
-    }
-
-    /// <summary>Removes the stored sandbox proxy password from the credential store `sandbox.proxySecret.getLocation` names. Succeeds when no entry exists, so it is safe to call while clearing a proxy password whose origin is unknown. Marked internal because it exists to carry a CLI call site off the napi boundary onto the SDK contract.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task DeleteAsync(CancellationToken cancellationToken = default)
-    {
-        await CopilotClient.InvokeRpcAsync(_rpc, "sandbox.proxySecret.delete", [], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped SandboxSettings APIs.</summary>
@@ -75127,71 +73086,6 @@ public sealed class ServerSandboxSettingsApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Resolves a stored sandbox settings object into the effective one, filling every value the user left unset with its default. Read this to render or reason about the sandbox configuration a session would actually run under, rather than the sparse document the user wrote.</summary>
-    /// <param name="stored">The sandbox settings as stored in the settings file. An empty object resolves to the defaults alone.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The effective sandbox settings, with every unset value resolved to its default.</returns>
-    internal async Task<IDictionary<string, JsonElement>> ApplyDefaultsAsync(object? stored, CancellationToken cancellationToken = default)
-    {
-        var request = new SandboxApplyDefaultsRequest { Stored = CopilotClient.ToJsonElementForWire(stored) ?? JsonElement.Parse("null") };
-        return await CopilotClient.InvokeRpcAsync<IDictionary<string, JsonElement>>(_rpc, "sandbox.settings.applyDefaults", [request], cancellationToken);
-    }
-
-    /// <summary>Resolves the settings file for an explicit host context. Editors can capture their file baseline before an asynchronous settings read.</summary>
-    /// <param name="homeDirectory">The user's home directory, used when neither a configuration directory nor `COPILOT_HOME` is set.</param>
-    /// <param name="environment">The host's environment variables. `COPILOT_HOME` is read from here, as are the variables a settings hook may expand.</param>
-    /// <param name="configDir">The Copilot configuration directory, when the host set one. Takes precedence over `COPILOT_HOME` and the home directory.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The settings file selected by the supplied configuration directory, home directory, and environment.</returns>
-    internal async Task<string> GetPathAsync(string homeDirectory, IDictionary<string, JsonElement> environment, string? configDir = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(homeDirectory);
-        ArgumentNullException.ThrowIfNull(environment);
-
-        var request = new UserSettingsHostContext { HomeDirectory = homeDirectory, Environment = environment, ConfigDir = configDir };
-        return await CopilotClient.InvokeRpcAsync<string>(_rpc, "sandbox.settings.getPath", [request], cancellationToken);
-    }
-
-    /// <summary>Reads sandbox settings from the supplied host context and applies runtime defaults. Editors and other local hosts can inspect both the resolved settings and the sparse stored override.</summary>
-    /// <param name="context">The configuration directory, home directory, and environment used to resolve settings.json.</param>
-    /// <param name="rejectWarnings">Reject a settings warning instead of returning recovered settings, for a caller about to edit the document.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The resolved sandbox settings and the user's sparse stored override.</returns>
-    internal async Task<SandboxSettingsLoadResult> LoadAsync(UserSettingsHostContext context, bool? rejectWarnings = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-
-        var request = new SandboxSettingsLoadRequest { Context = context, RejectWarnings = rejectWarnings };
-        return await CopilotClient.InvokeRpcAsync<SandboxSettingsLoadResult>(_rpc, "sandbox.settings.load", [request], cancellationToken);
-    }
-
-    /// <summary>Merges and persists a sandbox settings patch under the runtime settings transaction. Filesystem, network, and seatbelt patches update userPolicy without replacing unrelated settings.</summary>
-    /// <param name="context">The configuration directory, home directory, and environment used to resolve settings.json.</param>
-    /// <param name="patch">Sandbox settings changes. Filesystem, network, and seatbelt fields merge into userPolicy; other supported fields merge at the sandbox root.</param>
-    /// <param name="filesystemEdits">Optional sparse entry-level deltas for authored filesystem path lists.</param>
-    /// <param name="validationSessionId">Optional local session ID used to validate newly introduced Windows Enumerate overlaps against the session's effective policy before saving.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task UpdateAsync(UserSettingsHostContext context, object? patch, IList<SandboxPathListEdit>? filesystemEdits = null, string? validationSessionId = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-
-        var request = new SandboxSettingsUpdateRequest { Context = context, Patch = CopilotClient.ToJsonElementForWire(patch) ?? JsonElement.Parse("null"), FilesystemEdits = filesystemEdits, ValidationSessionId = validationSessionId };
-        await CopilotClient.InvokeRpcAsync(_rpc, "sandbox.settings.update", [request], cancellationToken);
-    }
-
-    /// <summary>Saves an accepted sandbox path grant for future sessions. Grants remain literal, duplicate entries are not added, and reported read-only entries are removed only by their exact stored spelling.</summary>
-    /// <param name="context">The configuration directory, home directory, and environment used to resolve settings.json.</param>
-    /// <param name="grant">The path grant to persist, including read-only entries to remove by their exact stored spelling.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task PersistPathGrantAsync(UserSettingsHostContext context, PermissionSandboxPathGrant grant, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(grant);
-
-        var request = new SandboxSettingsPersistPathGrantRequest { Context = context, Grant = grant };
-        await CopilotClient.InvokeRpcAsync(_rpc, "sandbox.settings.persistPathGrant", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped Permissions APIs.</summary>
@@ -75203,17 +73097,6 @@ public sealed class ServerPermissionsApi
     internal ServerPermissionsApi(JsonRpc rpc)
     {
         _rpc = rpc;
-    }
-
-    /// <summary>Interprets a verbatim managed `permissions` slice into the three policy questions a host asks before granting elevated permissions: whether bypass-permissions mode is forbidden, whether a policy exists that this build could not determine, and whether the layer supplies permission rules the session must enforce. An absent or empty slice means no managed policy applies. The runtime and its permission service share one policy type, so a new managed permission setting is interpreted in exactly one place; a host that reimplements the reading would silently diverge the first time that set grows. Hosts must fail closed on an undetermined policy rather than treating it as permission granted.</summary>
-    /// <param name="permissions">Legacy permissions-only input: the `permissions` object from a managed settings layer, for example `{"disableBypassPermissionsMode":"disable"}`. Mutually exclusive with settings. Omitted or null means no permissions-only policy applies.</param>
-    /// <param name="settings">Full managed settings object, including root permissions and sandbox.permissions, used to evaluate default and sandboxed bypass restrictions together. Mutually exclusive with permissions. Omit both inputs when no managed policy applies.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The policy questions a host asks before granting elevated permissions.</returns>
-    internal async Task<PermissionsEvaluateManagedPolicyResult> EvaluateManagedPolicyAsync(object? permissions = null, object? settings = null, CancellationToken cancellationToken = default)
-    {
-        var request = new PermissionsEvaluateManagedPolicyParams { Permissions = CopilotClient.ToJsonElementForWire(permissions), Settings = CopilotClient.ToJsonElementForWire(settings) };
-        return await CopilotClient.InvokeRpcAsync<PermissionsEvaluateManagedPolicyResult>(_rpc, "permissions.evaluateManagedPolicy", [request], cancellationToken);
     }
 
     /// <summary>ExtensionApprovals APIs.</summary>
@@ -75287,14 +73170,6 @@ public sealed class ServerPermissionsLocationsApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Drops stored per-location permission grants whose directory no longer exists, and reports which location keys were removed. Runs against the permission store under the runtime's own Copilot home, the same store `session.permissions.locations.resolve` reads. Marked internal because it exists to carry a CLI call site off the napi boundary onto the SDK contract; it is migration plumbing, not a surface consumers are meant to depend on. It can become public once an SDK consumer needs to prune its own permission store.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Which stored location permissions were dropped because their directory is gone.</returns>
-    internal async Task<LocationPermissionsCleanupResult> CleanupOrphanedAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<LocationPermissionsCleanupResult>(_rpc, "permissions.locations.cleanupOrphaned", [], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped PermissionsFolderTrust APIs.</summary>
@@ -75306,19 +73181,6 @@ public sealed class ServerPermissionsFolderTrustApi
     internal ServerPermissionsFolderTrustApi(JsonRpc rpc)
     {
         _rpc = rpc;
-    }
-
-    /// <summary>Reports whether a folder is trusted, reading the persisted trusted-folders list directly rather than through a session. Use this from a host that has no session yet, such as a one-shot command deciding whether to honor a checkout's own settings. It differs from the session-scoped check in two ways that matter: it takes the configuration directory to read the list from, instead of inheriting the session's, and it answers only from the persisted list, so trust a user granted for the lifetime of one session is not visible here. A host that has a session should prefer the session-scoped check, which also covers session-only trust.</summary>
-    /// <param name="path">Folder to check. A folder counts as trusted when it is itself listed, when an ancestor is listed, or when its git root is listed.</param>
-    /// <param name="configDir">Configuration directory to read the trusted-folders list from. Omit it to read the default location; supply it when the host has redirected its configuration, or the check answers from a list the host is not using.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Folder trust check result.</returns>
-    internal async Task<FolderTrustCheckResult> CheckTrustAsync(string path, string? configDir = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(path);
-
-        var request = new FolderTrustIsTrustedParams { Path = path, ConfigDir = configDir };
-        return await CopilotClient.InvokeRpcAsync<FolderTrustCheckResult>(_rpc, "permissions.folderTrust.checkTrust", [request], cancellationToken);
     }
 
     /// <summary>Remembers a local folder in the caller's persisted trusted-folders list without creating or changing a session. CLI-backed desktop hosts can use this before session creation through their existing CLI-owned SDK connection. The runtime canonicalizes the path and applies its existing Git-root and atomic persistence rules. An explicit configDir selects the caller's configuration root; otherwise COPILOT_HOME and the OS home apply, not the server or session root. Rejects persistence failures with the existing Failed to add trusted folder prefix. Requires a live, privately admitted CLI host connection or direct internal runtime dispatch. Ordinary SDK clients and AHP peers cannot grant this local trust.</summary>
@@ -75360,64 +73222,6 @@ internal sealed class ServerFeedbackUploadApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Starts the single saved desktop archive upload authorized at native host launch after fresh affirmative consent. Only its launch-bound owner may call this method; no file path, token, or destination is accepted over RPC.</summary>
-    /// <param name="affirmativeConsent">True only after the user has reviewed and affirmatively accepted the upload disclosure.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Connection-owned upload state. A launch-bound upload is retained until host shutdown; an account upload until its connection closes.</returns>
-    internal async Task<FeedbackUploadSnapshot> StartAsync(bool affirmativeConsent, CancellationToken cancellationToken = default)
-    {
-        var request = new FeedbackUploadStartRequest { AffirmativeConsent = affirmativeConsent };
-        return await CopilotClient.InvokeRpcAsync<FeedbackUploadSnapshot>(_rpc, "feedback.upload.start", [request], cancellationToken);
-    }
-
-    /// <summary>Resolves the feedback upload destination from this connection's credential environment without a network request. Returns the validated service origin, or fixed safe text when the configured destination is invalid.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Feedback upload destination resolved from the connection's credential environment. Exactly one field is present.</returns>
-    internal async Task<FeedbackUploadConfigurationResult> GetConfigurationAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<FeedbackUploadConfigurationResult>(_rpc, "feedback.upload.getConfiguration", [], cancellationToken);
-    }
-
-    /// <summary>Starts uploading one saved CLI feedback archive after fresh affirmative consent. Resolves the selected GitHub.com account through this connection's original account owner once, before the first request; the token never crosses the wire. The calling connection owns the upload; connection teardown cancels it. Read and cancel it with feedback.upload.read and feedback.upload.cancel.</summary>
-    /// <param name="archivePath">Path of the saved gzip-compressed tar archive to upload. The runtime never deletes it.</param>
-    /// <param name="selectionId">Opaque credential selector returned by account.getAllUsers.</param>
-    /// <param name="affirmativeConsent">True only after the user has reviewed and affirmatively accepted the upload disclosure.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Connection-owned upload state. A launch-bound upload is retained until host shutdown; an account upload until its connection closes.</returns>
-    internal async Task<FeedbackUploadSnapshot> StartForAccountAsync(string archivePath, string selectionId, bool affirmativeConsent, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(archivePath);
-        ArgumentNullException.ThrowIfNull(selectionId);
-
-        var request = new FeedbackUploadStartForAccountRequest { ArchivePath = archivePath, SelectionId = selectionId, AffirmativeConsent = affirmativeConsent };
-        return await CopilotClient.InvokeRpcAsync<FeedbackUploadSnapshot>(_rpc, "feedback.upload.startForAccount", [request], cancellationToken);
-    }
-
-    /// <summary>Reads local progress of a launch-bound or account upload owned by this connection, optionally waiting for a changed revision. Terminal outcomes return immediately. Canceling a read does not cancel the upload.</summary>
-    /// <param name="operationId">Opaque operation identifier returned by start.</param>
-    /// <param name="afterRevision">When supplied, wait until this revision changes or the operation settles.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Connection-owned upload state. A launch-bound upload is retained until host shutdown; an account upload until its connection closes.</returns>
-    internal async Task<FeedbackUploadSnapshot> ReadAsync(string operationId, long? afterRevision = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(operationId);
-
-        var request = new FeedbackUploadReadRequest { OperationId = operationId, AfterRevision = afterRevision };
-        return await CopilotClient.InvokeRpcAsync<FeedbackUploadSnapshot>(_rpc, "feedback.upload.read", [request], cancellationToken);
-    }
-
-    /// <summary>Requests cancellation of a launch-bound or account upload owned by this connection. Local archive remains available; remote cancellation is best effort, not erasure.</summary>
-    /// <param name="operationId">Opaque operation identifier returned by start; never grants ownership itself.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Acknowledges a local cancellation request, not remote erasure.</returns>
-    internal async Task<FeedbackUploadCancelResult> CancelAsync(string operationId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(operationId);
-
-        var request = new FeedbackUploadOperationRequest { OperationId = operationId };
-        return await CopilotClient.InvokeRpcAsync<FeedbackUploadCancelResult>(_rpc, "feedback.upload.cancel", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped Persistence APIs.</summary>
@@ -75429,21 +73233,6 @@ public sealed class ServerPersistenceApi
     internal ServerPersistenceApi(JsonRpc rpc)
     {
         _rpc = rpc;
-    }
-
-    /// <summary>Atomically replaces a JSON file's entire contents while holding the runtime's per-path lock. The lock lives in the runtime process, so a host that writes these files itself takes no part in it and can tear a concurrent runtime write; route the write here instead. Unlike a merging write this never reads or parses the existing file, so a previously corrupted snapshot is replaced wholesale rather than failing every later write. Use it only for callers that always persist a complete snapshot.</summary>
-    /// <param name="path">Absolute path of the file to replace. Parent directories are created when missing.</param>
-    /// <param name="dataJson">The serialized JSON document to write. It replaces the file's contents entirely; nothing is merged.</param>
-    /// <param name="fileHeader">Comment lines to emit above the document, for a format that tolerates them. Omit for strict JSON.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The outcome of a locked snapshot write.</returns>
-    internal async Task<PersistenceWriteRawJsonLockedResult> WriteRawJsonLockedAsync(string path, string dataJson, string? fileHeader = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(path);
-        ArgumentNullException.ThrowIfNull(dataJson);
-
-        var request = new PersistenceWriteRawJsonLockedRequest { Path = path, DataJson = dataJson, FileHeader = fileHeader };
-        return await CopilotClient.InvokeRpcAsync<PersistenceWriteRawJsonLockedResult>(_rpc, "persistence.writeRawJsonLocked", [request], cancellationToken);
     }
 }
 
@@ -75473,227 +73262,12 @@ public sealed class ServerUserSettingsApi
         _rpc = rpc;
     }
 
-    /// <summary>Adds or removes one hook key in the user `disabledHooks` setting, rewriting settings.json in place and leaving every other setting untouched. Reports a typed outcome rather than failing the call, so a host can tell an unparseable settings file apart from a write that could not complete.</summary>
-    /// <param name="settingsPath">Path of the settings.json to rewrite.</param>
-    /// <param name="disableKey">Durable content-hash key of the hook, as `hooks.discover` reports it in `disableKey`.</param>
-    /// <param name="disabled">True adds the key to `disabledHooks`, false removes it.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Outcome of rewriting the `disabledHooks` setting.</returns>
-    internal async Task<UserSettingsSetHookDisabledResult> SetHookDisabledAsync(string settingsPath, string disableKey, bool disabled, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(settingsPath);
-        ArgumentNullException.ThrowIfNull(disableKey);
-
-        var request = new UserSettingsSetHookDisabledRequest { SettingsPath = settingsPath, DisableKey = disableKey, Disabled = disabled };
-        return await CopilotClient.InvokeRpcAsync<UserSettingsSetHookDisabledResult>(_rpc, "user.settings.setHookDisabled", [request], cancellationToken);
-    }
-
-    /// <summary>Reads the user's settings document as `user.settings.loadWithWarning` does, without its warning, but from a caller-supplied configuration directory instead of the one the server resolved for itself. Use this when a consumer scopes a session to its own Copilot home — the SDK's per-session `configDir` override — so the settings read match the directory that session actually uses. An absent or empty `configDir` resolves the server's own home, making this identical to the `settings` that `user.settings.loadWithWarning` returns. Hook-validation relaxations are deliberately not caller-supplied: they continue to come from the server's environment, so a consumer cannot widen the host's hook policy through this method.</summary>
-    /// <param name="configDir">Copilot configuration directory to read the settings document from, taking precedence over the server's own `COPILOT_HOME` and default home. Omit it, or pass an empty string, to read the directory the server resolved for itself.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The stored user settings document, keyed by setting name.</returns>
-    internal async Task<IDictionary<string, JsonElement>> LoadForConfigDirAsync(string? configDir = null, CancellationToken cancellationToken = default)
-    {
-        var request = new UserSettingsLoadForConfigDirRequest { ConfigDir = configDir };
-        return await CopilotClient.InvokeRpcAsync<IDictionary<string, JsonElement>>(_rpc, "user.settings.loadForConfigDir", [request], cancellationToken);
-    }
-
-    /// <summary>Reads normalized user settings for an explicit host context, preserving its paths and literal hook environment. Returns JSON text so that nested settings do not consume the JSON-RPC envelope's nesting budget.</summary>
-    /// <param name="context">Host paths and environment used instead of the server process defaults.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The normalized user settings document as JSON text.</returns>
-    internal async Task<string> LoadForConfigDirJsonAsync(UserSettingsHostContext context, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-
-        var request = new UserSettingsForContextRequest { Context = context };
-        return await CopilotClient.InvokeRpcAsync<string>(_rpc, "user.settings.loadForConfigDirJson", [request], cancellationToken);
-    }
-
-    /// <summary>Reads a repository's checked-in settings document as stored, normalized, together with any diagnostic raised while reading it. This is the repository half of the layering `user.settings.get` reports: `user.settings.loadWithWarning` reads the user's own document, and this reads the one a repository checks in to govern the keys `user.settings.listGovernanceKeys` lists as repo-governable. A document that fails to parse, or that sets a key a repository may not govern, is reported through `warning` while the settings that did load are still returned, so a consumer surfaces the diagnostic and continues rather than failing the session. When `repoRoot` is the user's home directory the Claude-compatible configuration is skipped, so a home-directory session does not inherit a personal config as repository policy.</summary>
-    /// <param name="repoRoot">Absolute path of the repository root whose settings to read. When this is the user's home directory, the Claude-compatible configuration is skipped, so a home-directory session does not inherit a personal config as if it were repository policy.</param>
-    /// <param name="context">Host home directory and hook environment to resolve the repository settings with. Omit it to use the server's home directory and startup environment.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A repository's settings as stored, together with any diagnostic raised while reading them.</returns>
-    internal async Task<UserSettingsLoadRepoResult> LoadRepoAsync(string repoRoot, UserSettingsHostContext? context = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(repoRoot);
-
-        var request = new UserSettingsLoadRepoRequest { RepoRoot = repoRoot, Context = context };
-        return await CopilotClient.InvokeRpcAsync<UserSettingsLoadRepoResult>(_rpc, "user.settings.loadRepo", [request], cancellationToken);
-    }
-
-    /// <summary>Reads a repository's checked-in settings document as stored, normalized, together with any diagnostic raised while reading it. This is the repository half of the layering `user.settings.get` reports: `user.settings.loadWithWarning` reads the user's own document, and this reads the one a repository checks in to govern the keys `user.settings.listGovernanceKeys` lists as repo-governable. A document that fails to parse, or that sets a key a repository may not govern, is reported through `warning` while the settings that did load are still returned, so a consumer surfaces the diagnostic and continues rather than failing the session. When `repoRoot` is the user's home directory the Claude-compatible configuration is skipped, so a home-directory session does not inherit a personal config as repository policy.</summary>
-    /// <param name="request">Selects the repository whose checked-in settings to read.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A repository's settings as stored, together with any diagnostic raised while reading them.</returns>
-    internal async Task<UserSettingsLoadRepoResult> LoadRepoAsync(UserSettingsLoadRepoRequest request, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        ArgumentNullException.ThrowIfNull(request.RepoRoot);
-        return await CopilotClient.InvokeRpcAsync<UserSettingsLoadRepoResult>(_rpc, "user.settings.loadRepo", [request], cancellationToken);
-    }
-
-    /// <summary>Reads a repository's settings and merges them over a supplied user layer in one step, returning the settings a consumer should act on inside that repository. Use this rather than reading the two layers separately: the merge is per setting and collection-aware, so a repository adds to the collections it is allowed to influence without replacing the user's own entries, and a whole-document overlay would get that wrong. Any diagnostic raised while reading the repository layer is returned rather than printed, so the consumer decides how to surface it; the settings that did load are merged regardless.</summary>
-    /// <param name="repoRoot">Absolute path of the repository root whose settings to read. When this is the user's home directory, the Claude-compatible configuration is skipped, so a home-directory session does not inherit a personal config as if it were repository policy.</param>
-    /// <param name="userSettings">The user's own settings, keyed by setting name. The repository layer is merged over this; a repository may only add to the collection settings it is allowed to influence, so a user setting it does not name survives unchanged.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The settings a consumer should act on inside a repository, together with any diagnostic raised while reading the repository layer.</returns>
-    internal async Task<UserSettingsLoadAndMergeRepoResult> LoadAndMergeRepoAsync(string repoRoot, IDictionary<string, JsonElement> userSettings, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(repoRoot);
-        ArgumentNullException.ThrowIfNull(userSettings);
-
-        var request = new UserSettingsLoadAndMergeRepoRequest { RepoRoot = repoRoot, UserSettings = userSettings };
-        return await CopilotClient.InvokeRpcAsync<UserSettingsLoadAndMergeRepoResult>(_rpc, "user.settings.loadAndMergeRepo", [request], cancellationToken);
-    }
-
-    /// <summary>Reports the on-disk path of the settings document `user.settings.loadWithWarning` and `user.settings.set` read and write. Resolved the same way those methods resolve it, so a host that shows or opens the settings file names the file the runtime actually uses, including the extensionless legacy `settings` file when that is what is present.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The on-disk location of the user's settings document.</returns>
-    internal async Task<UserSettingsPathResult> GetPathAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<UserSettingsPathResult>(_rpc, "user.settings.getPath", [], cancellationToken);
-    }
-
-    /// <summary>Reads stored settings together with parser diagnostics. Omit context to keep the server's paths and hook environment. An optional trusted-host context selects both instead. The settings that did load remain available alongside the warning, so a consumer can report a partial read without discarding its result.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The user's stored settings, together with any diagnostic raised while reading them.</returns>
-    internal async Task<UserSettingsLoadWithWarningResult> LoadWithWarningAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<UserSettingsLoadWithWarningResult>(_rpc, "user.settings.loadWithWarning", [], cancellationToken);
-    }
-
-    /// <summary>Reads stored settings together with parser diagnostics. Omit context to keep the server's paths and hook environment. An optional trusted-host context selects both instead. The settings that did load remain available alongside the warning, so a consumer can report a partial read without discarding its result.</summary>
-    /// <param name="request">Selects an optional trusted-host context for settings and parser diagnostics.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The user's stored settings, together with any diagnostic raised while reading them.</returns>
-    internal async Task<UserSettingsLoadWithWarningResult> LoadWithWarningAsync(UserSettingsLoadWithWarningRequest request, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        return await CopilotClient.InvokeRpcAsync<UserSettingsLoadWithWarningResult>(_rpc, "user.settings.loadWithWarning", [request], cancellationToken);
-    }
-
-    /// <summary>Folds a user settings layer over a managed (enterprise policy) layer and returns the merged settings. The managed layer's governance keys win, `autoTier` resolves through its overridable form, and the two per-entry control maps (`enabledPlugins`, `extraKnownMarketplaces`) union across the layers and are then stamped back from the managed layer, so each entry an administrator declares wins while the user keeps control of the rest. The parameters are named for their layers rather than being a generic base/override pair: nothing about a settings object identifies which layer produced it, so the runtime cannot detect a transposed call, and transposing one resolves the governance keys in the user's favour instead of the administrator's. Supplying only one layer returns it unchanged, and supplying neither returns an empty object. Rejects a managed `autoTier` that is neither a user-configurable tier nor a single-key overridable form, rather than silently dropping it.</summary>
-    /// <param name="managed">The managed layer. Its governance keys win, and the per-entry `enabledPlugins` and `extraKnownMarketplaces` control maps are stamped back from it after the union. Omitted when the host is unmanaged.</param>
-    /// <param name="user">The user's own settings layer. Wins on every key the managed layer does not govern. Omitted when the user has no settings yet.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The user layer folded over the managed layer.</returns>
-    internal async Task<UserSettingsMergeManagedAndUserResult> MergeManagedAndUserAsync(object? managed = null, object? user = null, CancellationToken cancellationToken = default)
-    {
-        var request = new UserSettingsMergeManagedAndUserParams { Managed = CopilotClient.ToJsonElementForWire(managed), User = CopilotClient.ToJsonElementForWire(user) };
-        return await CopilotClient.InvokeRpcAsync<UserSettingsMergeManagedAndUserResult>(_rpc, "user.settings.mergeManagedAndUser", [request], cancellationToken);
-    }
-
-    /// <summary>Folds a repository's settings layer into the user layer. Each repo-overridable key carries a directional policy chosen so a repository can only add restrictions and never relax the user's own. The two per-entry managed control maps are the exception those directional rules cannot express — a repository may legitimately enable plugins and declare marketplaces — so they are re-stamped afterwards from the runtime's ambient managed policy. That makes the result depend on the runtime process's managed state and not on the arguments alone: a host must call this rather than reimplement the fold, or a repository could relax a restriction the administrator imposed. Rejects when either layer is not a JSON object.</summary>
-    /// <param name="userSettings">The user's settings, already resolved against any managed layer.</param>
-    /// <param name="repoSettings">The repository's checked-in settings layer.</param>
-    /// <param name="repoRoot">Root of the repository the layer was read from. When present, the repository's relative `directory` marketplaces are resolved against it before the merge.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The repository layer folded into the user layer.</returns>
-    internal async Task<UserSettingsMergeRepoValueResult> MergeRepoValueAsync(object? userSettings, object? repoSettings, string? repoRoot = null, CancellationToken cancellationToken = default)
-    {
-        var request = new UserSettingsMergeRepoValueParams { UserSettings = CopilotClient.ToJsonElementForWire(userSettings) ?? JsonElement.Parse("null"), RepoSettings = CopilotClient.ToJsonElementForWire(repoSettings) ?? JsonElement.Parse("null"), RepoRoot = repoRoot };
-        return await CopilotClient.InvokeRpcAsync<UserSettingsMergeRepoValueResult>(_rpc, "user.settings.mergeRepoValue", [request], cancellationToken);
-    }
-
-    /// <summary>Runs the one-time migration that moves a staff account's update channel to stable, and records that it ran. Idempotent and self-gating: it takes a lock over the global-state file, re-reads the completion stamp inside it, and returns `current` rather than migrating twice, so two hosts racing at startup cannot both migrate. Only a `migrated` status means the persisted settings changed and the caller should reload them. An account on the experimental channel is deliberately left alone and reported as `excluded-experimental`.</summary>
-    /// <param name="homeDirectory">The user's home directory, used when neither a configuration directory nor `COPILOT_HOME` is set.</param>
-    /// <param name="environment">The host's environment variables. `COPILOT_HOME` is read from here, as are the variables a settings hook may expand.</param>
-    /// <param name="configDir">The Copilot configuration directory, when the host set one. Takes precedence over `COPILOT_HOME` and the home directory.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The outcome of the one-time staff update-channel migration.</returns>
-    internal async Task<UserSettingsMigrateStaffUpdateChannelOnceResult> MigrateStaffUpdateChannelOnceAsync(string homeDirectory, IDictionary<string, JsonElement> environment, string? configDir = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(homeDirectory);
-        ArgumentNullException.ThrowIfNull(environment);
-
-        var request = new UserSettingsHostContext { HomeDirectory = homeDirectory, Environment = environment, ConfigDir = configDir };
-        return await CopilotClient.InvokeRpcAsync<UserSettingsMigrateStaffUpdateChannelOnceResult>(_rpc, "user.settings.migrateStaffUpdateChannelOnce", [request], cancellationToken);
-    }
-
-    /// <summary>Runs the one-time reset that clears a staff account's pinned model selection, and reports the timestamp the host should record. Idempotent and self-gating: the reset is gated on a fixed cutoff, so a caller that passes back the timestamp it recorded gets `didReset: false` rather than a second reset. It applies to staff accounts only; any other account is reported as not reset without the settings document being opened. Only `didReset: true` means the persisted settings changed, and only then are the updated settings returned for the host to adopt.</summary>
-    /// <param name="context">The configuration directory, home directory and environment to resolve the settings and global-state documents from. A host that scopes a session to its own Copilot home must pass that directory here, or the reset is evaluated against the server's own home instead.</param>
-    /// <param name="staff">Whether the signed-in account is a staff account. The reset applies only to staff, so anything other than `true` returns `didReset: false` without touching the settings document.</param>
-    /// <param name="staffModelResetAt">When the caller last recorded this reset, as an ISO-8601 timestamp. A timestamp at or after the cutoff means the reset already ran and is returned unchanged.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The outcome of the one-time staff model-selection reset.</returns>
-    internal async Task<UserSettingsResetStaffModelSelectionOnceResult> ResetStaffModelSelectionOnceAsync(UserSettingsHostContext context, bool? staff = null, string? staffModelResetAt = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-
-        var request = new UserSettingsResetStaffModelSelectionOnceRequest { Context = context, Staff = staff, StaffModelResetAt = staffModelResetAt };
-        return await CopilotClient.InvokeRpcAsync<UserSettingsResetStaffModelSelectionOnceResult>(_rpc, "user.settings.resetStaffModelSelectionOnce", [request], cancellationToken);
-    }
-
-    /// <summary>Reports the top-level keys in the user settings document that the runtime does not recognize, phrased for display to the user. This is a separate question from the warning `user.settings.loadWithWarning` returns: that one describes parts of the document the loader had to ignore to load the rest, whereas an unknown key parses cleanly and is simply not a setting, so a host that surfaces only the load warning silently accepts a misspelled key that will never take effect. Nothing is reported when the document is absent, unreadable, or failed to load, because an unknown-key list derived from a document the runtime could not read would be misleading rather than helpful. Inspection never modifies the document.</summary>
-    /// <param name="context">The configuration directory, home directory and environment to resolve the settings document from. A host that scopes a session to its own Copilot home must pass that directory here, or the server's own home is inspected instead.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The unrecognized top-level keys found in the user settings document, already phrased for display.</returns>
-    internal async Task<UserSettingsUnknownKeysWarningResult> GetUnknownKeysWarningAsync(UserSettingsHostContext context, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-
-        var request = new UserSettingsUnknownKeysWarningRequest { Context = context };
-        return await CopilotClient.InvokeRpcAsync<UserSettingsUnknownKeysWarningResult>(_rpc, "user.settings.getUnknownKeysWarning", [request], cancellationToken);
-    }
-
-    /// <summary>Resolves the effective runtime settings for a host that is about to start a session, layering the given overrides over the settings documents, the environment and the platform defaults. A host cannot assemble this itself: the precedence between a user document, a repository document, the managed layers and the environment is the runtime's own rule, and a host that re-implements it drifts from the server it is configuring. The working directory, environment and platform are taken as arguments rather than read from the server process, so a host resolving settings for a directory other than its own gets that directory's answer. Nothing is written; this only computes.</summary>
-    /// <param name="workingDirectory">The directory the settings are being resolved for. This selects the repository-scoped document, so a host resolving settings for a directory other than its own process working directory must pass that directory here.</param>
-    /// <param name="environment">The environment to read settings-bearing variables from. Passed explicitly rather than read from the server process so a host can resolve settings for an environment it is about to create rather than the one it runs in.</param>
-    /// <param name="platform">The platform to apply platform-specific defaults for, in the same spelling the host's own runtime reports.</param>
-    /// <param name="overrides">Settings that take precedence over every document and environment layer, such as the values a host derived from its own command line. Keyed by setting name, with each value carried verbatim, so a host may pass keys this runtime does not recognize. Absent when the host contributes no overrides of its own.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The effective runtime settings, keyed by setting name. Keys this runtime does not recognize are preserved rather than dropped, so a caller reading a document written by a newer runtime keeps every value.</returns>
-    internal async Task<IDictionary<string, JsonElement>> BuildRuntimeAsync(string workingDirectory, IDictionary<string, string> environment, string platform, IDictionary<string, JsonElement>? overrides = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(workingDirectory);
-        ArgumentNullException.ThrowIfNull(environment);
-        ArgumentNullException.ThrowIfNull(platform);
-
-        var request = new UserSettingsBuildRuntimeRequest { WorkingDirectory = workingDirectory, Environment = environment, Platform = platform, Overrides = overrides };
-        return await CopilotClient.InvokeRpcAsync<IDictionary<string, JsonElement>>(_rpc, "user.settings.buildRuntime", [request], cancellationToken);
-    }
-
-    /// <summary>Runs the one-time migration that moves a staff account's log level to the current default, and records that it ran. Idempotent and self-gating: it takes a lock over the global-state file and re-reads the completion stamp inside it, so two hosts racing at startup cannot both migrate. Only `refreshed` can have changed the persisted settings, and the settings it returns are the document re-read after the write, so a host should adopt them rather than reloading separately and racing the next writer.</summary>
-    /// <param name="context">The configuration directory, home directory and environment to resolve the settings and global-state documents from. A host that scopes a session to its own Copilot home must pass that directory here, or the migration is evaluated against the server's own home instead.</param>
-    /// <param name="cachedCompletedAt">When the caller last recorded this migration, as an ISO-8601 timestamp. Supplying it lets the runtime answer `current` without re-running the evaluation.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The outcome of the one-time staff log-level migration.</returns>
-    internal async Task<UserSettingsMigrateStaffLogLevelOnceResult> MigrateStaffLogLevelOnceAsync(UserSettingsHostContext context, string? cachedCompletedAt = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-
-        var request = new UserSettingsMigrateStaffLogLevelOnceRequest { Context = context, CachedCompletedAt = cachedCompletedAt };
-        return await CopilotClient.InvokeRpcAsync<UserSettingsMigrateStaffLogLevelOnceResult>(_rpc, "user.settings.migrateStaffLogLevelOnce", [request], cancellationToken);
-    }
-
-    /// <summary>Runs the one-time cleanup that removes obsolete CLI-owned settings and legacy rubber-duck keys from the user's settings document, and reports what it did. Idempotent and safe to call on every startup: with nothing obsolete left it reports `unchanged` and writes nothing. The cleanup preserves every key it does not recognize, so a setting written by a newer host is never dropped by an older one, and a document that fails to parse is reported `invalid` and left untouched rather than rewritten from a partial read. The cleaned document is not returned: it is written before this replies, so `user.settings.loadWithWarning` reads it authoritatively. A host that surfaces unrecognized keys through `user.settings.getUnknownKeysWarning` wants this first, because the keys this retires would otherwise be shown to the user as if they were misspelled settings.</summary>
-    /// <param name="configDir">The configuration directory holding the settings document to clean. A host that scopes a session to its own Copilot home passes that directory here; omit it to clean the document under the home the server resolved for itself. The home directory and environment are deliberately not caller-supplied: they decide only the settings path root and the two hook-parsing flags, and those describe the process doing the reading rather than the caller.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The outcome of the one-time obsolete-settings cleanup.</returns>
-    internal async Task<UserSettingsMigrateObsoleteOnDiskResult> MigrateObsoleteOnDiskAsync(string? configDir = null, CancellationToken cancellationToken = default)
-    {
-        var request = new UserSettingsMigrateObsoleteOnDiskRequest { ConfigDir = configDir };
-        return await CopilotClient.InvokeRpcAsync<UserSettingsMigrateObsoleteOnDiskResult>(_rpc, "user.settings.migrateObsoleteOnDisk", [request], cancellationToken);
-    }
-
     /// <summary>Lists every known user setting from settings.json, each with its effective value, its default, and whether it is at the default — so settings the user has never set still appear with their default value. Does not include repository- or enterprise-managed overrides that the runtime layers on top at session time.</summary>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
     /// <returns>Per-key metadata for every known user setting in settings.json, including settings left at their default. Excludes repository- and enterprise-managed overrides.</returns>
     public async Task<UserSettingsGetResult> GetAsync(CancellationToken cancellationToken = default)
     {
         return await CopilotClient.InvokeRpcAsync<UserSettingsGetResult>(_rpc, "user.settings.get", [], cancellationToken);
-    }
-
-    /// <summary>Resolves the on-disk locations of the settings files this runtime reads, so a consumer can show or open them. The user path is the same file `user.settings.get`, `user.settings.loadWithWarning`, and `user.settings.set` operate on. Supply `repoRoot` to also resolve that repository's checked-in and local settings paths. A path is reported whether or not the file exists.</summary>
-    /// <param name="repoRoot">Absolute path of a repository root. Supply it to also resolve that repository's two settings file paths; omit it to resolve only the user path.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>On-disk locations of the settings files this runtime reads. A path is reported whether or not the file exists.</returns>
-    internal async Task<UserSettingsGetPathsResult> GetPathsAsync(string? repoRoot = null, CancellationToken cancellationToken = default)
-    {
-        var request = new UserSettingsGetPathsRequest { RepoRoot = repoRoot };
-        return await CopilotClient.InvokeRpcAsync<UserSettingsGetPathsResult>(_rpc, "user.settings.getPaths", [request], cancellationToken);
     }
 
     /// <summary>Writes one or more user settings to settings.json, replacing each provided top-level key. A key whose value is null is removed.</summary>
@@ -75703,117 +73277,6 @@ public sealed class ServerUserSettingsApi
     {
         var request = new UserSettingsSetRequest { Settings = CopilotClient.ToJsonElementForWire(settings) ?? JsonElement.Parse("null") };
         await CopilotClient.InvokeRpcAsync(_rpc, "user.settings.set", [request], cancellationToken);
-    }
-
-    /// <summary>Lists the top-level user-setting keys by who is allowed to govern them: `repo` keys a repository may override through `.github/copilot/settings.json`, `claudeRepo` keys a repository may override through a Claude-compatible config, and `managed` keys an enterprise policy may fix. The lists are static for a given runtime build and fail closed: a key absent from a list cannot be governed that way.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Top-level user-setting keys grouped by who may govern them.</returns>
-    internal async Task<UserSettingsGovernanceKeysResult> ListGovernanceKeysAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<UserSettingsGovernanceKeysResult>(_rpc, "user.settings.listGovernanceKeys", [], cancellationToken);
-    }
-
-    /// <summary>Atomically edits one canonical user setting inside its settings-file lock. Reads, canonicalizes touched aliases, applies the edit, validates the resulting top-level setting and writes before releasing the lock. An explicit autoUpdatesChannel set completes the staff migration in the same transaction. Only a malformed existing file returns `invalid`; refused keys, invalid values and I/O errors reject the call. Optional trusted-host context selects paths and hook environment; configDir and context cannot be combined.</summary>
-    /// <param name="canonicalPath">Nonempty canonical path segments of the setting to edit, starting with its top-level key.</param>
-    /// <param name="operation">Set a scalar, add or remove a string list item, or remove the setting. The handler rejects a missing or incompatible value.</param>
-    /// <param name="configDir">Configuration directory to edit. Omitted or empty resolves the server's own home, as in `user.settings.loadForConfigDir`.</param>
-    /// <param name="value">Required boolean, string or number for set, required string for add-item and remove-item, and forbidden for remove. The runtime rejects all other JSON values.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Outcome of an atomic user or repository settings edit.</returns>
-    internal async Task<SettingsEditResult> EditAsync(IList<string> canonicalPath, SettingsEditOperation operation, string? configDir = null, object? value = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(canonicalPath);
-
-        var request = new UserSettingsEditRequest { CanonicalPath = canonicalPath, Operation = operation, ConfigDir = configDir, Value = CopilotClient.ToJsonElementForWire(value) };
-        return await CopilotClient.InvokeRpcAsync<SettingsEditResult>(_rpc, "user.settings.edit", [request], cancellationToken);
-    }
-
-    /// <summary>Atomically edits one canonical user setting inside its settings-file lock. Reads, canonicalizes touched aliases, applies the edit, validates the resulting top-level setting and writes before releasing the lock. An explicit autoUpdatesChannel set completes the staff migration in the same transaction. Only a malformed existing file returns `invalid`; refused keys, invalid values and I/O errors reject the call. Optional trusted-host context selects paths and hook environment; configDir and context cannot be combined.</summary>
-    /// <param name="request">One atomic edit of a canonical setting in settings.json.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Outcome of an atomic user or repository settings edit.</returns>
-    internal async Task<SettingsEditResult> EditAsync(UserSettingsEditRequest request, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        ArgumentNullException.ThrowIfNull(request.CanonicalPath);
-        return await CopilotClient.InvokeRpcAsync<SettingsEditResult>(_rpc, "user.settings.edit", [request], cancellationToken);
-    }
-
-    /// <summary>Rewrites legacy and snake_case setting names in a settings object to their canonical spelling. A caller editing settings.json must normalize before writing: a legacy key left in place survives the write, is re-normalized on the next load, and silently shadows the canonical value the write just stored.</summary>
-    /// <param name="settings">Free-form settings object, possibly using legacy or snake_case key names.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Settings object with canonical key names.</returns>
-    internal async Task<UserSettingsNormalizeResult> NormalizeAsync(object? settings, CancellationToken cancellationToken = default)
-    {
-        var request = new UserSettingsNormalizeRequest { Settings = CopilotClient.ToJsonElementForWire(settings) ?? JsonElement.Parse("null") };
-        return await CopilotClient.InvokeRpcAsync<UserSettingsNormalizeResult>(_rpc, "user.settings.normalize", [request], cancellationToken);
-    }
-
-    /// <summary>Diagnoses a set of already-loaded settings layers, reporting each key that will not take effect and why. Settings load tolerantly so that one bad key does not stop a session from starting; this method surfaces what was dropped so a caller can report it instead of silently ignoring the user's intent. Takes the layers as given rather than reading them, so a caller can diagnose exactly the content it is showing, including unsaved edits. Never echoes a setting's value, because a value may be a token or another secret. Marked internal because it exists to carry a CLI call site off the native addon, not to serve a consumer-facing need; it becomes public once an SDK consumer needs to inspect settings health itself.</summary>
-    /// <param name="sources">Layers to diagnose, in the precedence order the caller applies them.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The settings that will not take effect across the given layers.</returns>
-    internal async Task<UserSettingsProblemsResult> DiagnoseProblemsAsync(IList<UserSettingsProblemSource>? sources = null, CancellationToken cancellationToken = default)
-    {
-        var request = new UserSettingsProblemsRequest { Sources = sources };
-        return await CopilotClient.InvokeRpcAsync<UserSettingsProblemsResult>(_rpc, "user.settings.diagnoseProblems", [request], cancellationToken);
-    }
-
-    /// <summary>Diagnoses a set of already-loaded settings layers, reporting each key that will not take effect and why. Settings load tolerantly so that one bad key does not stop a session from starting; this method surfaces what was dropped so a caller can report it instead of silently ignoring the user's intent. Takes the layers as given rather than reading them, so a caller can diagnose exactly the content it is showing, including unsaved edits. Never echoes a setting's value, because a value may be a token or another secret. Marked internal because it exists to carry a CLI call site off the native addon, not to serve a consumer-facing need; it becomes public once an SDK consumer needs to inspect settings health itself.</summary>
-    /// <param name="request">The settings layers to diagnose.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The settings that will not take effect across the given layers.</returns>
-    internal async Task<UserSettingsProblemsResult> DiagnoseProblemsAsync(UserSettingsProblemsRequest request, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        return await CopilotClient.InvokeRpcAsync<UserSettingsProblemsResult>(_rpc, "user.settings.diagnoseProblems", [request], cancellationToken);
-    }
-
-    /// <summary>Validates one top-level setting subtree and writes just that key to settings.json as a single step. Doing both here closes the race a caller cannot close itself: between a separate preflight read and the write, the file may change. Rewriting only the touched key keeps legacy siblings out of settings.json. Answers a status rather than failing, so a validation problem and a write problem stay distinguishable.</summary>
-    /// <param name="canonicalPath">Canonical path of the setting the caller is editing. Currently informational only.</param>
-    /// <param name="topKey">Top-level setting name to write.</param>
-    /// <param name="value">Value to write for the whole top-level key. Omitted when `delete` is true. Explicit null is preserved and validated as null.</param>
-    /// <param name="delete">True to remove the top-level key instead of writing it.</param>
-    /// <param name="completeStaffUpdateChannelMigration">Records that the user chose an update channel explicitly, so the one-time staff channel migration stops reapplying. Honored only for the `autoUpdatesChannel` key.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Outcome of validating and writing one top-level setting subtree.</returns>
-    internal async Task<UserSettingsApplyTopKeyResult> ApplyTopKeyAsync(IList<string> canonicalPath, string topKey, object? value = null, bool? delete = null, bool? completeStaffUpdateChannelMigration = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(canonicalPath);
-        ArgumentNullException.ThrowIfNull(topKey);
-
-        var request = new UserSettingsApplyTopKeyRequest { CanonicalPath = canonicalPath, TopKey = topKey, Value = CopilotClient.ToJsonElementForWire(value), Delete = delete, CompleteStaffUpdateChannelMigration = completeStaffUpdateChannelMigration };
-        var payload = JsonSerializer.SerializeToNode(request, RpcJsonContext.Default.UserSettingsApplyTopKeyRequest)!.AsObject();
-        if (request.Delete != true && request.Value is null) payload["value"] = null;
-        return await CopilotClient.InvokeRpcAsync<UserSettingsApplyTopKeyResult>(_rpc, "user.settings.applyTopKey", [payload], cancellationToken);
-    }
-
-    /// <summary>Writes or removes one raw user setting under the settings transaction and file locks. Preserves unrelated keys and legacy spellings, and records explicit mutations so startup cleanup cannot delete the user's choice. Unlike applyTopKey, this operation does not validate or canonicalize settings. Invalid or unreadable files are replaced by default, matching the existing raw writer; set refuseOnReadFailure=true to reject instead. Set refuseOnUnrecoverableReadFailure=true to refuse content no JSONC recovery pass can read as an object, while retaining lenient recovery unless refuseOnReadFailure is also true. Deletion requires delete=true; otherwise value must be present.</summary>
-    /// <param name="key">The top-level setting to write without canonicalizing legacy siblings.</param>
-    /// <param name="value">The value to store. Explicit null is retained. Pass null when deleting.</param>
-    /// <param name="context">Optional host paths and environment. Omit to use the server's settings home.</param>
-    /// <param name="delete">Remove the key instead of writing it. Defaults to false.</param>
-    /// <param name="refuseOnReadFailure">Refuse to replace an unreadable or invalid file. Defaults to false.</param>
-    /// <param name="refuseOnUnrecoverableReadFailure">
-    /// Refuse content no JSONC recovery pass reads as an object. Defaults to false.
-    /// Recoverable content can still be repaired when refuseOnReadFailure is false.
-    /// </param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task WriteKeyAsync(string key, object? value, UserSettingsHostContext? context = null, bool? delete = null, bool? refuseOnReadFailure = null, bool? refuseOnUnrecoverableReadFailure = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(key);
-
-        var request = new UserSettingsWriteKeyRequest { Key = key, Value = CopilotClient.ToJsonElementForWire(value), Context = context, Delete = delete, RefuseOnReadFailure = refuseOnReadFailure, RefuseOnUnrecoverableReadFailure = refuseOnUnrecoverableReadFailure };
-        await CopilotClient.InvokeRpcAsync(_rpc, "user.settings.writeKey", [request], cancellationToken);
-    }
-
-    /// <summary>Replaces the user settings file's entire content in one write. A key absent from `settings` is removed, which is what distinguishes this from `user.settings.set`: that one merges, so it can never clear a key the caller has dropped. For a caller saving the result of a raw edit, a merge would silently resurrect every key the user deleted. Records the same one-time mutation marks a per-key write records, so a setting the user has now chosen explicitly stops being migrated for them.</summary>
-    /// <param name="settings">The settings object to store. It replaces the file's entire content, so a key absent here is removed.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task WriteAllAsync(object? settings, CancellationToken cancellationToken = default)
-    {
-        var request = new UserSettingsWriteAllRequest { Settings = CopilotClient.ToJsonElementForWire(settings) ?? JsonElement.Parse("null") };
-        await CopilotClient.InvokeRpcAsync(_rpc, "user.settings.writeAll", [request], cancellationToken);
     }
 
     /// <summary>Replaces the entire user settings object only when the file still contains exactly expectedFileText, including whitespace and comments. The comparison and replacement share the settings transaction and file locks. Returns false without writing or recording mutations on a mismatch. A missing file compares as "{}\n"; other read errors and write errors reject. Successful writes record changes to showReasoning and logLevel for startup cleanup. An explicit context requires a trusted host or direct SDK caller; otherwise the configured host profile applies. Settings editors can use this operation to save raw edits without overwriting another writer.</summary>
@@ -75828,122 +73291,6 @@ public sealed class ServerUserSettingsApi
 
         var request = new UserSettingsWriteAllIfUnchangedRequest { Settings = CopilotClient.ToJsonElementForWire(settings) ?? JsonElement.Parse("null"), ExpectedFileText = expectedFileText, Context = context };
         return await CopilotClient.InvokeRpcAsync<bool>(_rpc, "user.settings.writeAllIfUnchanged", [request], cancellationToken);
-    }
-
-    /// <summary>Merges a partial object into one top-level user setting under its cross-process transaction and local file lock. Unlike `user.settings.set`, this preserves unnamed sub-fields when the stored and supplied values are objects; otherwise the supplied value replaces the stored value. Optional `ifFieldsMatch` checks shallow fields of the stored object under those same locks, with missing fields equivalent to JSON null. A mismatch leaves the file unchanged and returns `applied: false`. A match returns `applied: true`. Without a precondition, the update remains unconditional and omits `applied`. Returns the current stored value in `value`.</summary>
-    /// <param name="key">Top-level user-setting key to merge into, such as `extensions`.</param>
-    /// <param name="value">Value to store for `key`. When both the stored value and this value are objects, their fields are shallow-merged and fields this object does not name are preserved. Otherwise this value replaces the stored value.</param>
-    /// <param name="ifFieldsMatch">Optional shallow field precondition checked against the stored object under the same cross-process transaction as the update. Missing fields compare as JSON null. Field values compare recursively; integer and floating-point representations of the same number compare equally without rounding integers to floating point. A mismatch leaves the file unchanged. Omit this object for an unconditional update.</param>
-    /// <param name="configDir">Copilot configuration directory to write the settings document in, taking precedence over the server's own `COPILOT_HOME` and default home. Omit it, or pass an empty string, to use the directory the server resolved for itself.</param>
-    /// <param name="subDir">Single-component name for the settings document at `&lt;configDir&gt;/settings/&lt;subDir&gt;.json`; path separators, `.` and `..` are rejected. Omit it, or pass an empty string, to use the main settings document.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The stored value of the user setting after the merge.</returns>
-    internal async Task<UserSettingsUpdateResult> UpdateAsync(string key, object? value, IDictionary<string, JsonElement>? ifFieldsMatch = null, string? configDir = null, string? subDir = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(key);
-
-        var request = new UserSettingsUpdateRequest { Key = key, Value = CopilotClient.ToJsonElementForWire(value) ?? JsonElement.Parse("null"), IfFieldsMatch = ifFieldsMatch, ConfigDir = configDir, SubDir = subDir };
-        return await CopilotClient.InvokeRpcAsync<UserSettingsUpdateResult>(_rpc, "user.settings.update", [request], cancellationToken);
-    }
-
-    /// <summary>Reads settings.json as stored for a caller that is about to edit it. Unlike `user.settings.get`, this returns file values rather than per-key metadata and defaults. Reports `missing` for an absent file and `invalid` when the existing file will not parse. Retired config.json and extensionless files are not read. An optional configDir overrides the configured host directory.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Contents of settings.json as stored, for a caller about to rewrite it.</returns>
-    internal async Task<UserSettingsLoadForEditResult> LoadForEditAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<UserSettingsLoadForEditResult>(_rpc, "user.settings.loadForEdit", [], cancellationToken);
-    }
-
-    /// <summary>Reads settings.json as stored for a caller that is about to edit it. Unlike `user.settings.get`, this returns file values rather than per-key metadata and defaults. Reports `missing` for an absent file and `invalid` when the existing file will not parse. Retired config.json and extensionless files are not read. An optional configDir overrides the configured host directory.</summary>
-    /// <param name="request">Selects the configuration directory whose user settings to read.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Contents of settings.json as stored, for a caller about to rewrite it.</returns>
-    internal async Task<UserSettingsLoadForEditResult> LoadForEditAsync(UserSettingsLoadForConfigDirRequest request, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        return await CopilotClient.InvokeRpcAsync<UserSettingsLoadForEditResult>(_rpc, "user.settings.loadForEdit", [request], cancellationToken);
-    }
-
-    /// <summary>Validates one top-level setting subtree without writing it, reporting each problem with the path it applies to. Scoped to a single top-level key on purpose: validating the whole file would reject an edit whenever an unrelated pre-existing field is malformed, locking the user out of the very tool that could fix it. Optional trusted-host context supplies the hook environment; omission keeps the existing process defaults.</summary>
-    /// <param name="topKey">Top-level setting name to validate.</param>
-    /// <param name="value">Value to validate. Omitted when `delete` is true.</param>
-    /// <param name="delete">True to validate a removal of this key. The current settings file is not read.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Outcome of validating one top-level setting subtree.</returns>
-    internal async Task<UserSettingsValidateResult> ValidateAsync(string topKey, object? value = null, bool? delete = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(topKey);
-
-        var request = new UserSettingsValidateRequest { TopKey = topKey, Value = CopilotClient.ToJsonElementForWire(value), Delete = delete };
-        return await CopilotClient.InvokeRpcAsync<UserSettingsValidateResult>(_rpc, "user.settings.validate", [request], cancellationToken);
-    }
-
-    /// <summary>Validates one top-level setting subtree without writing it, reporting each problem with the path it applies to. Scoped to a single top-level key on purpose: validating the whole file would reject an edit whenever an unrelated pre-existing field is malformed, locking the user out of the very tool that could fix it. Optional trusted-host context supplies the hook environment; omission keeps the existing process defaults.</summary>
-    /// <param name="request">A single top-level setting subtree to validate.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Outcome of validating one top-level setting subtree.</returns>
-    internal async Task<UserSettingsValidateResult> ValidateAsync(UserSettingsValidateRequest request, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        ArgumentNullException.ThrowIfNull(request.TopKey);
-        return await CopilotClient.InvokeRpcAsync<UserSettingsValidateResult>(_rpc, "user.settings.validate", [request], cancellationToken);
-    }
-
-    /// <summary>Reads advisory repository-owned resource disables under explicit host paths and persisted workspace trust.</summary>
-    /// <param name="context">Host paths and environment that select the user document.</param>
-    /// <param name="workingDirectory">Directory whose repository and persisted trust determine the overlay.</param>
-    /// <param name="key">Resource disable list to inspect.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The advisory repository disable list. A read failure returns no names and a diagnostic, rather than blocking a listing or mutation.</returns>
-    internal async Task<RepositoryDisabledNamesResult> RepositoryDisabledNamesAsync(UserSettingsHostContext context, string workingDirectory, RepositoryDisabledKey key, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(workingDirectory);
-
-        var request = new RepositoryDisabledNamesRequest { Context = context, WorkingDirectory = workingDirectory, Key = key };
-        return await CopilotClient.InvokeRpcAsync<RepositoryDisabledNamesResult>(_rpc, "user.settings.repositoryDisabledNames", [request], cancellationToken);
-    }
-
-    /// <summary>Reads contextual user settings with the trusted repository overlay for one working directory.</summary>
-    /// <param name="context">Host paths and environment that select the user document.</param>
-    /// <param name="workingDirectory">Directory whose repository and persisted trust determine the overlay.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The normalized user document with trusted repository settings.</returns>
-    internal async Task<IDictionary<string, JsonElement>> LoadForWorkingDirectoryAsync(UserSettingsHostContext context, string workingDirectory, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(workingDirectory);
-
-        var request = new UserSettingsForWorkingDirectoryRequest { Context = context, WorkingDirectory = workingDirectory };
-        return await CopilotClient.InvokeRpcAsync<IDictionary<string, JsonElement>>(_rpc, "user.settings.loadForWorkingDirectory", [request], cancellationToken);
-    }
-
-    /// <summary>Atomically writes and deletes top-level settings keys without replacing unrelated stored values or malformed documents.</summary>
-    /// <param name="context">Host paths and environment that select the target document.</param>
-    /// <param name="settings">Top-level values to write. Stored null remains a value, not deletion.</param>
-    /// <param name="deleteKeys">Top-level keys to remove in the same transaction.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Reports whether the atomic update succeeded or the existing document was invalid.</returns>
-    internal async Task<UserSettingsWriteKeysResult> WriteKeysAsync(UserSettingsHostContext context, IDictionary<string, JsonElement> settings, IList<string> deleteKeys, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(settings);
-        ArgumentNullException.ThrowIfNull(deleteKeys);
-
-        var request = new UserSettingsWriteKeysRequest { Context = context, Settings = settings, DeleteKeys = deleteKeys };
-        return await CopilotClient.InvokeRpcAsync<UserSettingsWriteKeysResult>(_rpc, "user.settings.writeKeys", [request], cancellationToken);
-    }
-
-    /// <summary>Atomically returns or creates the AHP environment compute identity under the explicit host settings context.</summary>
-    /// <param name="context">Host paths and environment used instead of the server process defaults.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The persisted AHP environment compute identity.</returns>
-    internal async Task<string> GetOrCreateAhpEnvironmentComputeIdAsync(UserSettingsHostContext context, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-
-        var request = new UserSettingsForContextRequest { Context = context };
-        return await CopilotClient.InvokeRpcAsync<string>(_rpc, "user.settings.getOrCreateAhpEnvironmentComputeId", [request], cancellationToken);
     }
 }
 
@@ -75972,70 +73319,6 @@ public sealed class ServerRepoSettingsApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Atomically edits one allowed top-level repository setting. Reads the raw file, preserves unrelated keys, applies one scalar or list edit, validates the result and writes under one file lock, so concurrent sibling or list edits are not lost. A malformed or unsafe existing file returns `invalid` without a write; rejected keys, invalid values and I/O errors reject the call.</summary>
-    /// <param name="repoRoot">Absolute path of the repository root.</param>
-    /// <param name="scope">Shared or local repository settings file.</param>
-    /// <param name="key">One canonical top-level repository setting that the allowlist permits.</param>
-    /// <param name="operation">Set a scalar, add or remove a string list item, or remove the setting. The handler rejects a missing or incompatible value.</param>
-    /// <param name="value">Required boolean, string or number for set, required string for add-item and remove-item, and forbidden for remove. The runtime rejects all other JSON values.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Outcome of an atomic user or repository settings edit.</returns>
-    internal async Task<SettingsEditResult> EditAsync(string repoRoot, RepoSettingsEditScope scope, string key, SettingsEditOperation operation, object? value = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(repoRoot);
-        ArgumentNullException.ThrowIfNull(key);
-
-        var request = new RepoSettingsEditRequest { RepoRoot = repoRoot, Scope = scope, Key = key, Operation = operation, Value = CopilotClient.ToJsonElementForWire(value) };
-        return await CopilotClient.InvokeRpcAsync<SettingsEditResult>(_rpc, "repo.settings.edit", [request], cancellationToken);
-    }
-
-    /// <summary>Reads one repository settings file without settings normalization or layering. The existing JSONC parser accepts comments and trailing commas and applies its prototype-safety rules. Missing or blank files return an empty valid config. Invalid files return an empty config with invalid=true; other read failures reject.</summary>
-    /// <param name="repoRoot">Absolute path of the repository root.</param>
-    /// <param name="scope">Use repo for shared settings or local for settings.local.json. Other scopes are rejected.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Parsed repository settings without normalization or layering.</returns>
-    internal async Task<RepoSettingsReadRawResult> ReadRawAsync(string repoRoot, string scope, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(repoRoot);
-        ArgumentNullException.ThrowIfNull(scope);
-
-        var request = new RepoSettingsReadRawRequest { RepoRoot = repoRoot, Scope = scope };
-        return await CopilotClient.InvokeRpcAsync<RepoSettingsReadRawResult>(_rpc, "repo.settings.readRaw", [request], cancellationToken);
-    }
-
-    /// <summary>Writes or removes one allowed top-level repository setting through the existing validator and file lock. Preserves unrelated stored keys. Invalid keys, values, existing documents, and I/O errors reject without replacing the file. Deletion requires delete=true; otherwise value must be present.</summary>
-    /// <param name="repoRoot">Absolute path of the repository root.</param>
-    /// <param name="scope">Use repo for shared settings or local for settings.local.json. Other scopes are rejected.</param>
-    /// <param name="key">Canonical top-level key permitted by the repository settings allowlist.</param>
-    /// <param name="value">Value to validate and write. Required unless delete is true; a null value is validated, not treated as deletion.</param>
-    /// <param name="delete">True to remove the key instead of writing it.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task WriteKeyAsync(string repoRoot, string scope, string key, object? value = null, bool? delete = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(repoRoot);
-        ArgumentNullException.ThrowIfNull(scope);
-        ArgumentNullException.ThrowIfNull(key);
-
-        var request = new RepoSettingsWriteKeyRequest { RepoRoot = repoRoot, Scope = scope, Key = key, Value = CopilotClient.ToJsonElementForWire(value), Delete = delete };
-        var payload = JsonSerializer.SerializeToNode(request, RpcJsonContext.Default.RepoSettingsWriteKeyRequest)!.AsObject();
-        if (request.Delete != true && request.Value is null) payload["value"] = null;
-        await CopilotClient.InvokeRpcAsync(_rpc, "repo.settings.writeKey", [payload], cancellationToken);
-    }
-
-    /// <summary>Replaces the repository-overridable settings in one locked write. Allowed keys present in settings are validated and written; allowed keys absent from settings are removed. Other input keys are ignored, and unknown keys already stored in the file remain unchanged. Invalid values or an invalid existing file reject without a partial write.</summary>
-    /// <param name="repoRoot">Absolute path of the repository root.</param>
-    /// <param name="scope">Use repo for shared settings or local for settings.local.json. Other scopes are rejected.</param>
-    /// <param name="settings">Object of allowed settings to store. Missing allowlisted keys are removed. Other input keys are ignored, while unknown stored keys are preserved.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task WriteAllAsync(string repoRoot, string scope, object? settings, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(repoRoot);
-        ArgumentNullException.ThrowIfNull(scope);
-
-        var request = new RepoSettingsWriteAllRequest { RepoRoot = repoRoot, Scope = scope, Settings = CopilotClient.ToJsonElementForWire(settings) ?? JsonElement.Parse("null") };
-        await CopilotClient.InvokeRpcAsync(_rpc, "repo.settings.writeAll", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped FeatureFlags APIs.</summary>
@@ -76048,59 +73331,6 @@ public sealed class ServerFeatureFlagsApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Resolves named gates against this installation's cached online-experiment assignment, for the account the runtime is already authenticated as. Unlike `featureFlags.resolve`, which layers static availability with the populations supplied, this reads the experiment assignment the runtime cached for its own current authentication, so a launch can honor a rollout before any session exists. The account is never taken from the request: naming one would read another account's cached assignments. The cached assignment answers immediately and any network refresh happens behind it, so this call does not wait on the network. Not available to an extension, which cannot carry the user's consent to read their assignment.</summary>
-    /// <param name="flags">The feature flags to resolve. A name this runtime does not declare is reported as an error rather than as a disabled flag.</param>
-    /// <param name="isStaff">Whether the caller is GitHub or Microsoft staff.</param>
-    /// <param name="isExperimental">Whether the caller is in an experimental population.</param>
-    /// <param name="isTeam">Whether the caller belongs to a team plan.</param>
-    /// <param name="streamerMode">Whether streamer mode is on, which withholds the populations an experiment would otherwise segment on.</param>
-    /// <param name="refreshWithoutSession">Whether the runtime may refresh the cached assignment over the network without an active session. The refresh never blocks this call: the answer comes from the cache either way, so a refresh only affects a later launch.</param>
-    /// <param name="workingDirectory">Repository directory whose team membership the runtime resolves.</param>
-    /// <param name="flagOverrides">Explicit static overrides applied after environment and configuration.</param>
-    /// <param name="expFlagOverrides">Explicit experiment overrides applied after cached assignments.</param>
-    /// <param name="isStaffGithub">GitHub-staff membership. Omit when it was never recorded: a legacy staff account then counts as both staff populations and keeps every staff feature.</param>
-    /// <param name="isStaffMicrosoft">Microsoft-staff membership. Omitted the same way as `isStaffGitHub`.</param>
-    /// <param name="environment">Environment to read flag overrides from. Defaults to this runtime process's own environment.</param>
-    /// <param name="config">User settings document whose `featureFlags` block is layered on top of the resolved set.</param>
-    /// <param name="firstLaunchAtMillis">When this installation first launched, in milliseconds since the Unix epoch. Experiments that segment on installation age read it. Omit when the first launch was never recorded.</param>
-    /// <param name="includeTeamMembership">Include isTeamRepository beside the requested gates. One launch can then share its fresh audience with static resolution. An empty flags list reads no authentication or experiment assignments.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The resolved gates, keyed by flag name.</returns>
-    internal async Task<IDictionary<string, bool>> ResolveStartupGatesAsync(IList<string> flags, bool isStaff, bool isExperimental, bool isTeam, bool streamerMode, bool refreshWithoutSession, string? workingDirectory = null, IDictionary<string, bool>? flagOverrides = null, object? expFlagOverrides = null, bool? isStaffGithub = null, bool? isStaffMicrosoft = null, IDictionary<string, string>? environment = null, object? config = null, double? firstLaunchAtMillis = null, bool? includeTeamMembership = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(flags);
-
-        var request = new FeatureFlagsResolveStartupGatesRequest { Flags = flags, IsStaff = isStaff, IsExperimental = isExperimental, IsTeam = isTeam, StreamerMode = streamerMode, RefreshWithoutSession = refreshWithoutSession, WorkingDirectory = workingDirectory, FlagOverrides = flagOverrides, ExpFlagOverrides = CopilotClient.ToJsonElementForWire(expFlagOverrides), IsStaffGitHub = isStaffGithub, IsStaffMicrosoft = isStaffMicrosoft, Environment = environment, Config = CopilotClient.ToJsonElementForWire(config), FirstLaunchAtMillis = firstLaunchAtMillis, IncludeTeamMembership = includeTeamMembership };
-        return await CopilotClient.InvokeRpcAsync<IDictionary<string, bool>>(_rpc, "featureFlags.resolveStartupGates", [request], cancellationToken);
-    }
-
-    /// <summary>Lists every feature flag this runtime declares, with the population each one is declared for, its experimental description, and the online-experiment flag it maps to. This is the static catalog: it describes how each flag is defined, not whether it is on for anyone. Use `featureFlags.resolve` for static values with caller overrides, not active runtime values or experiment assignments.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Every feature flag this runtime declares, with the shape each one was declared with.</returns>
-    internal async Task<FeatureFlagsMetadataResult> ListMetadataAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<FeatureFlagsMetadataResult>(_rpc, "featureFlags.listMetadata", [], cancellationToken);
-    }
-
-    /// <summary>Computes static feature flags from the supplied population and overrides without changing runtime state or verifying audience membership. Starts from declared availability, then applies direct feature-flag environment values, user settings, and explicit `flagOverrides`. It does not apply `COPILOT_EXP_*` experiment assignments, authenticated startup gates, or active runtime state. Settings include `enabledFeatureFlags`, the legacy `feature_flags.enabled` list, and supported convenience settings. Supply `baseFlags` to use an existing flag set instead of declared availability. Omit `isStaffGitHub` or `isStaffMicrosoft` when membership was never recorded: a legacy staff account then counts as both populations.</summary>
-    /// <param name="isStaff">Whether the caller is GitHub or Microsoft staff.</param>
-    /// <param name="isExperimental">Whether the caller is in an experimental population.</param>
-    /// <param name="isTeam">Whether the caller belongs to the team population used by feature availability.</param>
-    /// <param name="workingDirectory">Resolve repository team membership in the runtime instead of accepting a host classification.</param>
-    /// <param name="isStaffGithub">GitHub-staff membership. Omit when it was never recorded: a legacy staff account then counts as both staff populations and keeps every staff feature.</param>
-    /// <param name="isStaffMicrosoft">Microsoft-staff membership. Omitted the same way as `isStaffGitHub`.</param>
-    /// <param name="baseFlags">Resolve against this already-computed flag set rather than each flag's declared availability. Keyed by flag name.</param>
-    /// <param name="environment">Environment for direct feature-flag overrides and `COPILOT_CLI_ENABLED_FEATURE_FLAGS`. Does not apply `COPILOT_EXP_*` experiment assignments. Defaults to this runtime process's own environment.</param>
-    /// <param name="config">User settings to apply, including `enabledFeatureFlags`, legacy `feature_flags.enabled`, and supported convenience settings.</param>
-    /// <param name="flagOverrides">Flags forced to a value after every other layer, keyed by flag name.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The resolved feature flags, keyed by flag name.</returns>
-    internal async Task<IDictionary<string, bool>> ResolveAsync(bool isStaff, bool isExperimental, bool isTeam, string? workingDirectory = null, bool? isStaffGithub = null, bool? isStaffMicrosoft = null, IDictionary<string, bool>? baseFlags = null, IDictionary<string, string>? environment = null, object? config = null, IDictionary<string, bool>? flagOverrides = null, CancellationToken cancellationToken = default)
-    {
-        var request = new FeatureFlagsResolveRequest { IsStaff = isStaff, IsExperimental = isExperimental, IsTeam = isTeam, WorkingDirectory = workingDirectory, IsStaffGitHub = isStaffGithub, IsStaffMicrosoft = isStaffMicrosoft, BaseFlags = baseFlags, Environment = environment, Config = CopilotClient.ToJsonElementForWire(config), FlagOverrides = flagOverrides };
-        return await CopilotClient.InvokeRpcAsync<IDictionary<string, bool>>(_rpc, "featureFlags.resolve", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped ManagedSettings APIs.</summary>
@@ -76112,216 +73342,6 @@ public sealed class ServerManagedSettingsApi
     internal ServerManagedSettingsApi(JsonRpc rpc)
     {
         _rpc = rpc;
-    }
-
-    /// <summary>Discovers device-managed settings the way the runtime's own device layer does, and reports the sandbox floor and the load outcome alongside the validated document. This differs from `managedSettings.read` in three ways a policy-enforcing host depends on: a document that validates to an empty object is reported as absent rather than as an empty policy, a discovery error does not suppress a document that still validates, and a failure is reported as a flag rather than only as error text. Hosts that compose the device layer into an effective policy use this, because `managedSettings.read` cannot distinguish "no device policy" from "device policy could not be read" and would silently hand the user's own layer the win.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The device-managed settings layer, with the sandbox floor and the load outcome a host needs to compose it into an effective policy.</returns>
-    internal async Task<ManagedSettingsReadDeviceResult> ReadDeviceAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<ManagedSettingsReadDeviceResult>(_rpc, "managedSettings.readDevice", [], cancellationToken);
-    }
-
-    /// <summary>Retains the supplied managed layers as this runtime process's startup policy and re-applies the result to every live session. Hosts that own their own short-lived process policy use this, so a guarded mutation is checked against the policy the host actually fetched. Retaining is a whole-process replacement rather than a merge, so a host that already resolved a good policy must not retain a partial one over it. The failure flags are honest inputs rather than assumptions: reporting a fetch or load that failed keeps the layers already retained, and the interim fail-closed state, instead of clearing them.</summary>
-    /// <param name="deviceSourceFound">Whether a device policy source demonstrably exists. This, not a read error, is the evidence a device is managed, so a fail-closed policy gates on it.</param>
-    /// <param name="managedPolicyPresent">Whether any managed policy source exists, independently of fetch failures.</param>
-    /// <param name="serverSourceFound">Whether the server policy source exists, even when its response is unavailable.</param>
-    /// <param name="serverForcedRefreshFailure">Whether a required fresh server-policy confirmation failed.</param>
-    /// <param name="preserveServerState">Preserve the retained server layer during a device-only resolution.</param>
-    /// <param name="deviceSandboxUndetermined">Whether the device sandbox intent is unreadable independently of its other settings.</param>
-    /// <param name="sandboxFloorUndetermined">Whether the shared sandbox policy is undetermined. Diagnostic errors alone do not imply this flag.</param>
-    /// <param name="permissionPolicyUndetermined">Whether permission policy is undetermined. Sandbox-only uncertainty does not imply this flag.</param>
-    /// <param name="sandboxEnabledByUndeterminedPolicy">Whether uncertainty alone enabled the shared sandbox floor.</param>
-    /// <param name="serverFetchFailed">Whether the server fetch failed. Report it honestly: true keeps the already-retained server layer rather than replacing it with an absent one.</param>
-    /// <param name="deviceLoadFailed">Whether the device load failed. Report it honestly, for the same reason as `serverFetchFailed`.</param>
-    /// <param name="serverResponse">The resolved server policy. A known source can lack a response after a forced-refresh failure.</param>
-    /// <param name="deviceResponse">The device/MDM policy layer.</param>
-    /// <param name="deviceSandboxFloor">Sandbox floor declared by the device layer, carried separately so a document that failed validation can still raise the floor.</param>
-    /// <param name="sharedSandboxFloor">Shared server/device sandbox floor, excluding session-local helper policy.</param>
-    /// <param name="policyHelperResponse">The policy helper's response: the third managed layer that a process owning its startup policy resolves. It is retained with the other two so that every ambient read in this process, including the mutation guards and the governed marketplace allowlist that the `plugins.*` handlers derive, sees the whole policy the process fetched. A session-owning process omits it, because it resolves a helper per session against that session's working directory.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task RetainPolicyAsync(bool deviceSourceFound, bool managedPolicyPresent, bool serverSourceFound, bool serverForcedRefreshFailure, bool preserveServerState, bool deviceSandboxUndetermined, bool sandboxFloorUndetermined, bool permissionPolicyUndetermined, bool sandboxEnabledByUndeterminedPolicy, bool serverFetchFailed, bool deviceLoadFailed, object? serverResponse = null, object? deviceResponse = null, object? deviceSandboxFloor = null, object? sharedSandboxFloor = null, object? policyHelperResponse = null, CancellationToken cancellationToken = default)
-    {
-        var request = new ManagedSettingsRetainPolicyParams { DeviceSourceFound = deviceSourceFound, ManagedPolicyPresent = managedPolicyPresent, ServerSourceFound = serverSourceFound, ServerForcedRefreshFailure = serverForcedRefreshFailure, PreserveServerState = preserveServerState, DeviceSandboxUndetermined = deviceSandboxUndetermined, SandboxFloorUndetermined = sandboxFloorUndetermined, PermissionPolicyUndetermined = permissionPolicyUndetermined, SandboxEnabledByUndeterminedPolicy = sandboxEnabledByUndeterminedPolicy, ServerFetchFailed = serverFetchFailed, DeviceLoadFailed = deviceLoadFailed, ServerResponse = CopilotClient.ToJsonElementForWire(serverResponse), DeviceResponse = CopilotClient.ToJsonElementForWire(deviceResponse), DeviceSandboxFloor = CopilotClient.ToJsonElementForWire(deviceSandboxFloor), SharedSandboxFloor = CopilotClient.ToJsonElementForWire(sharedSandboxFloor), PolicyHelperResponse = CopilotClient.ToJsonElementForWire(policyHelperResponse) };
-        await CopilotClient.InvokeRpcAsync(_rpc, "managedSettings.retainPolicy", [request], cancellationToken);
-    }
-
-    /// <summary>Stamps an effective managed policy's individually-controlled entries onto a user settings document, returning the settings a host should actually act on. The managed layer wins on every plugin spec and marketplace name it names, and leaves everything it does not name as the user wrote it. Hosts use this rather than merging the two documents themselves, because the merge is per entry rather than per document and a whole-document overlay would either discard the user's unmanaged entries or let a user entry outrank a managed one. Omitting the managed layer returns the settings unchanged, which is what an unmanaged host wants. Rejects when either document is present but is not a JSON object rather than treating it as absent, since silently dropping a malformed policy hands the user's layer the win on exactly the entries the policy exists to control.</summary>
-    /// <param name="settings">The user settings document to stamp. Entries the managed layer does not name are returned exactly as supplied.</param>
-    /// <param name="managed">The effective managed policy, as composed by `managedSettings.resolveEffectiveValue`. Omit it on an unmanaged host: the settings then come back unchanged.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The user settings with the managed layer's controlled entries stamped on.</returns>
-    internal async Task<ManagedSettingsApplyControlsResult> ApplyControlsAsync(object? settings, object? managed = null, CancellationToken cancellationToken = default)
-    {
-        var request = new ManagedSettingsApplyControlsParams { Settings = CopilotClient.ToJsonElementForWire(settings) ?? JsonElement.Parse("null"), Managed = CopilotClient.ToJsonElementForWire(managed) };
-        return await CopilotClient.InvokeRpcAsync<ManagedSettingsApplyControlsResult>(_rpc, "managedSettings.applyControls", [request], cancellationToken);
-    }
-
-    /// <summary>Validates the managed settings a client is supplying for a session it is about to open, and returns them reduced to the keys a client is allowed to set. A client-supplied policy is not the same thing as an administrator's: it may only narrow permissions, so this accepts `permissions` and rejects every other key outright rather than ignoring it. Rejecting is the point — a host that silently dropped an unsupported key would report a policy as applied while running without it. Hosts call this before opening the session rather than letting the open fail, so a malformed policy is reported against the request that carried it. The runtime applies the same rule again when the session starts, so this cannot be used to smuggle a wider document past it. An accepted document that sets nothing comes back as an empty object, which is distinct from supplying nothing at all.</summary>
-    /// <param name="settings">The managed settings a client is supplying for a session it is about to open. Omit them when the client is imposing no policy of its own.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The accepted managed settings, reduced to the keys a client is allowed to set.</returns>
-    internal async Task<ManagedSettingsParseClientValueResult> ParseClientValueAsync(object? settings = null, CancellationToken cancellationToken = default)
-    {
-        var request = new ManagedSettingsParseClientValueParams { Settings = CopilotClient.ToJsonElementForWire(settings) };
-        return await CopilotClient.InvokeRpcAsync<ManagedSettingsParseClientValueResult>(_rpc, "managedSettings.parseClientValue", [request], cancellationToken);
-    }
-
-    /// <summary>Composes the supplied server, device/MDM, device sandbox floor and policy-helper layers into the single effective managed policy a host should enforce, resolving each key across the layers by the runtime's own precedence rules. Hosts that assemble managed layers themselves use this so their precedence matches the runtime's exactly instead of reimplementing it. The composition is not a pure function of its inputs: an advisory sandbox force-on that arrived over the server channel is declined when this host cannot run a sandbox, so the result reflects the runtime host's capabilities, and the returned settings carry `sandboxAdvisoryFloorDeclined: true` when that happened. Enforced channels (device/MDM and policy helper) are never declined, and a server force-on carrying `failIfUnavailable` is preserved so the session fails loudly instead of quietly running unsandboxed. Rejects when a supplied layer is present but is not a JSON object, rather than treating it as unmanaged, because silently dropping a malformed policy would hand the user's own layer the win on exactly the keys the policy exists to control.</summary>
-    /// <param name="server">The account's server-delivered org policy, as returned by a managed-settings fetch. Omitted before sign-in or when the fetch has not landed.</param>
-    /// <param name="mdm">The device layer: native MDM and managed-file settings describing the machine rather than the account.</param>
-    /// <param name="deviceSandboxFloor">The device sandbox floor, folded into the device layer under `sandbox` before composition.</param>
-    /// <param name="policyHelper">The policy-helper layer, an enforced channel sourced from a platform policy helper process.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The effective managed policy composed from the supplied layers.</returns>
-    internal async Task<ManagedSettingsResolveEffectiveValueResult> ResolveEffectiveValueAsync(object? server = null, object? mdm = null, object? deviceSandboxFloor = null, object? policyHelper = null, CancellationToken cancellationToken = default)
-    {
-        var request = new ManagedSettingsResolveEffectiveValueParams { Server = CopilotClient.ToJsonElementForWire(server), Mdm = CopilotClient.ToJsonElementForWire(mdm), DeviceSandboxFloor = CopilotClient.ToJsonElementForWire(deviceSandboxFloor), PolicyHelper = CopilotClient.ToJsonElementForWire(policyHelper) };
-        return await CopilotClient.InvokeRpcAsync<ManagedSettingsResolveEffectiveValueResult>(_rpc, "managedSettings.resolveEffectiveValue", [request], cancellationToken);
-    }
-
-    /// <summary>Decides what a host must do to its bypass-permissions state after a managed-policy resolution lands, given the state already in force and the account now signed in. A host holds two pieces of state — which layer disabled bypass mode, and for a server-delivered disable, the account it was pinned to — and cannot decide the next step from the new policy alone. Three rules make that so, and each one is a control rather than a preference. A device/MDM disable outranks the account, so a later server answer never lifts it. An unknown policy, which is what a failed fetch or a refusal this build cannot enforce yields, preserves whatever is in force instead of reverting to permissive. And a server disable is lifted only when the account it was pinned to is no longer the signed-in one, which is what makes signing in to an unrestricted account recover without a restart while a reconnect on the same restricted account does not. Hosts call this rather than reimplementing it because getting the pinning backwards either strands a disable on an account that never carried one or drops one that still applies. `setDisabledState` is omitted when the host must leave its stored flag untouched, which is distinct from being told to set it to false.</summary>
-    /// <param name="activeIdentity">The account signed in now. A `managed` disable pinned to a different account is lifted.</param>
-    /// <param name="policy">What the resolution said about bypass mode. Send `unknown` rather than omitting the field when there is no verdict.</param>
-    /// <param name="currentSource">Which layer currently disables bypass mode. Omit it when nothing does.</param>
-    /// <param name="currentManagedIdentity">The account a `managed` disable is pinned to. Omit it when the current source is not `managed`; it is ignored for the other sources.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The bypass-permissions state a host should hold after the resolution, and what it must do to get there.</returns>
-    internal async Task<ManagedSettingsResolveBypassDisableTransitionResult> ResolveBypassDisableTransitionAsync(string activeIdentity, ManagedSettingsBypassPolicyResolution policy, ManagedSettingsBypassDisableSource? currentSource = null, string? currentManagedIdentity = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(activeIdentity);
-
-        var request = new ManagedSettingsResolveBypassDisableTransitionParams { ActiveIdentity = activeIdentity, Policy = policy, CurrentSource = currentSource, CurrentManagedIdentity = currentManagedIdentity };
-        return await CopilotClient.InvokeRpcAsync<ManagedSettingsResolveBypassDisableTransitionResult>(_rpc, "managedSettings.resolveBypassDisableTransition", [request], cancellationToken);
-    }
-
-    /// <summary>Resolves managed (enterprise policy) settings for a host from every layer at once: the account's server-delivered policy, the device/MDM layer, and a platform policy helper. Hosts use this instead of fetching and composing the layers themselves, because the per-layer precedence and the fail-closed rules that apply when a layer cannot be confirmed are the runtime's own and must match the policy a session will later enforce. It does not retain or apply anything to process-global policy state, so a host may call it before any session exists — which is the point, since plugin activation and one-shot commands resolve policy before a session is available to carry it. The returned per-layer outcome flags are load-bearing rather than diagnostic: a host must distinguish an unmanaged device from a managed device whose policy could not be confirmed, and apply its fail-closed gates in the second case. Reports its diagnostics in `logMessages` rather than logging them, so a host that runs before a log sink exists still sees them.</summary>
-    /// <param name="userAgent">User agent to send with the policy fetch.</param>
-    /// <param name="environment">The host's environment variables, read for cache location and policy overrides. Supplied by the host rather than read from the runtime process so a command that selected its own configuration home is honored.</param>
-    /// <param name="platform">The host's platform, in Node's `process.platform` spelling, used to locate platform-specific cache and policy paths.</param>
-    /// <param name="homeDirectory">The host's home directory, used to resolve cache and managed-file locations.</param>
-    /// <param name="policyHelperClientName">Caller identity for a policy helper before session registration. Omit to keep the runtime default. This does not change clientName on managed-service requests.</param>
-    /// <param name="policyHelperReason">The policy-helper invocation reason. Defaults to sessionStart.</param>
-    /// <param name="selfFetch">Whether to run ingestion. Omit or set false to return an empty result without discovering or fetching policy.</param>
-    /// <param name="authInfo">The authenticated identity to resolve policy for. Omitted before sign-in, in which case no server layer is fetched.</param>
-    /// <param name="authTokenEnvVar">The environment variable selected by the host for explicit-token authentication. Its value comes from this request's environment; session credentials keep their owner.</param>
-    /// <param name="sessionId">The session whose credential store and working directory the policy helper should use. Omit it when no session exists yet and the process-wide store applies.</param>
-    /// <param name="deviceResponse">A device layer supplied by the host instead of discovered from the machine. Pair it with `hasDeviceResponse` so an explicit absence is distinguishable from an omitted override.</param>
-    /// <param name="hasDeviceResponse">Whether `deviceResponse` is an override at all. True with a null `deviceResponse` asserts the device layer is empty; false discovers it from the machine.</param>
-    /// <param name="bypassCacheRead">Whether to ignore a cached server policy when reading, forcing the resolution to come from a live fetch.</param>
-    /// <param name="serverPolicyCacheMode">How this ingestion may use the on-disk server-policy cache. Defaults to the runtime's own policy when omitted.</param>
-    /// <param name="policyHelperEnabled">Whether a configured platform policy helper may be run to produce an enforced helper layer.</param>
-    /// <param name="policyHelperWorkingDirectory">Directory the policy helper runs in when this ingestion is not owned by a registered session. A host resolving policy before its session exists must pass this, or a directory-sensitive helper judges the wrong repository.</param>
-    /// <param name="clientName">Name of the embedding client, reported to the managed-settings service as `client_id` so it can refuse to deliver a policy this client is too old to enforce. Omit it and the runtime reports a generic identity; the runtime version sent alongside is the gate that actually matters.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The managed policy layers an ingestion resolved, together with the per-layer outcome flags a host needs to decide how much to trust the result. The flags are reported rather than folded into the settings because a host must be able to distinguish an unmanaged device from a managed device whose policy could not be confirmed, and apply its fail-closed gates in the second case.</returns>
-    internal async Task<ManagedSettingsIngestResult> IngestAsync(string userAgent, object? environment, string platform, string homeDirectory, string? policyHelperClientName = null, ManagedSettingsPolicyHelperReason? policyHelperReason = null, bool? selfFetch = null, object? authInfo = null, string? authTokenEnvVar = null, string? sessionId = null, object? deviceResponse = null, bool? hasDeviceResponse = null, bool? bypassCacheRead = null, ManagedSettingsServerPolicyCacheMode? serverPolicyCacheMode = null, bool? policyHelperEnabled = null, string? policyHelperWorkingDirectory = null, string? clientName = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(userAgent);
-        ArgumentNullException.ThrowIfNull(platform);
-        ArgumentNullException.ThrowIfNull(homeDirectory);
-
-        var request = new ManagedSettingsIngestParams { UserAgent = userAgent, Environment = CopilotClient.ToJsonElementForWire(environment) ?? JsonElement.Parse("null"), Platform = platform, HomeDirectory = homeDirectory, PolicyHelperClientName = policyHelperClientName, PolicyHelperReason = policyHelperReason, SelfFetch = selfFetch, AuthInfo = CopilotClient.ToJsonElementForWire(authInfo), AuthTokenEnvVar = authTokenEnvVar, SessionId = sessionId, DeviceResponse = CopilotClient.ToJsonElementForWire(deviceResponse), HasDeviceResponse = hasDeviceResponse, BypassCacheRead = bypassCacheRead, ServerPolicyCacheMode = serverPolicyCacheMode, PolicyHelperEnabled = policyHelperEnabled, PolicyHelperWorkingDirectory = policyHelperWorkingDirectory, ClientName = clientName };
-        return await CopilotClient.InvokeRpcAsync<ManagedSettingsIngestResult>(_rpc, "managedSettings.ingest", [request], cancellationToken);
-    }
-
-    /// <summary>Resolves managed policy and retains its complete authoritative layers and fail-closed decisions for a trusted host that owns process startup policy. Unlike a separate ingest followed by retainPolicy, this keeps typed network restrictions, permission floors, helper authority, and source provenance inside the runtime. One-shot plugin hosts use the returned effective policy before guarded mutations. Session-owning hosts should use normal session policy resolution instead.</summary>
-    /// <param name="userAgent">User agent to send with the policy fetch.</param>
-    /// <param name="environment">The host's environment variables, read for cache location and policy overrides. Supplied by the host rather than read from the runtime process so a command that selected its own configuration home is honored.</param>
-    /// <param name="platform">The host's platform, in Node's `process.platform` spelling, used to locate platform-specific cache and policy paths.</param>
-    /// <param name="homeDirectory">The host's home directory, used to resolve cache and managed-file locations.</param>
-    /// <param name="policyHelperClientName">Caller identity for a policy helper before session registration. Omit to keep the runtime default. This does not change clientName on managed-service requests.</param>
-    /// <param name="policyHelperReason">The policy-helper invocation reason. Defaults to sessionStart.</param>
-    /// <param name="selfFetch">Whether to run ingestion. Omit or set false to return an empty result without discovering or fetching policy.</param>
-    /// <param name="authInfo">The authenticated identity to resolve policy for. Omitted before sign-in, in which case no server layer is fetched.</param>
-    /// <param name="authTokenEnvVar">The environment variable selected by the host for explicit-token authentication. Its value comes from this request's environment; session credentials keep their owner.</param>
-    /// <param name="sessionId">The session whose credential store and working directory the policy helper should use. Omit it when no session exists yet and the process-wide store applies.</param>
-    /// <param name="deviceResponse">A device layer supplied by the host instead of discovered from the machine. Pair it with `hasDeviceResponse` so an explicit absence is distinguishable from an omitted override.</param>
-    /// <param name="hasDeviceResponse">Whether `deviceResponse` is an override at all. True with a null `deviceResponse` asserts the device layer is empty; false discovers it from the machine.</param>
-    /// <param name="bypassCacheRead">Whether to ignore a cached server policy when reading, forcing the resolution to come from a live fetch.</param>
-    /// <param name="serverPolicyCacheMode">How this ingestion may use the on-disk server-policy cache. Defaults to the runtime's own policy when omitted.</param>
-    /// <param name="policyHelperEnabled">Whether a configured platform policy helper may be run to produce an enforced helper layer.</param>
-    /// <param name="policyHelperWorkingDirectory">Directory the policy helper runs in when this ingestion is not owned by a registered session. A host resolving policy before its session exists must pass this, or a directory-sensitive helper judges the wrong repository.</param>
-    /// <param name="clientName">Name of the embedding client, reported to the managed-settings service as `client_id` so it can refuse to deliver a policy this client is too old to enforce. Omit it and the runtime reports a generic identity; the runtime version sent alongside is the gate that actually matters.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The resolved host policy and the separate outcome of retaining it. A read-only host may display the ingestion after a retention failure; mutation hosts must stop.</returns>
-    internal async Task<ManagedSettingsIngestAndRetainResult> IngestAndRetainAsync(string userAgent, object? environment, string platform, string homeDirectory, string? policyHelperClientName = null, ManagedSettingsPolicyHelperReason? policyHelperReason = null, bool? selfFetch = null, object? authInfo = null, string? authTokenEnvVar = null, string? sessionId = null, object? deviceResponse = null, bool? hasDeviceResponse = null, bool? bypassCacheRead = null, ManagedSettingsServerPolicyCacheMode? serverPolicyCacheMode = null, bool? policyHelperEnabled = null, string? policyHelperWorkingDirectory = null, string? clientName = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(userAgent);
-        ArgumentNullException.ThrowIfNull(platform);
-        ArgumentNullException.ThrowIfNull(homeDirectory);
-
-        var request = new ManagedSettingsIngestParams { UserAgent = userAgent, Environment = CopilotClient.ToJsonElementForWire(environment) ?? JsonElement.Parse("null"), Platform = platform, HomeDirectory = homeDirectory, PolicyHelperClientName = policyHelperClientName, PolicyHelperReason = policyHelperReason, SelfFetch = selfFetch, AuthInfo = CopilotClient.ToJsonElementForWire(authInfo), AuthTokenEnvVar = authTokenEnvVar, SessionId = sessionId, DeviceResponse = CopilotClient.ToJsonElementForWire(deviceResponse), HasDeviceResponse = hasDeviceResponse, BypassCacheRead = bypassCacheRead, ServerPolicyCacheMode = serverPolicyCacheMode, PolicyHelperEnabled = policyHelperEnabled, PolicyHelperWorkingDirectory = policyHelperWorkingDirectory, ClientName = clientName };
-        return await CopilotClient.InvokeRpcAsync<ManagedSettingsIngestAndRetainResult>(_rpc, "managedSettings.ingestAndRetain", [request], cancellationToken);
-    }
-
-    /// <summary>Resolves the managed (enterprise policy) settings a host must enforce from startup, and judges the account against the enterprise sign-in pin in the same pass. This composes the layers the way `managedSettings.ingest` does and then answers the two questions a host cannot answer for itself: which fail-closed floors apply when a layer could not be confirmed, and whether this credential is allowed to sign in at all. The sign-in verdict is the reason a host must not assemble this itself from `managedSettings.ingest` — a pinned organization is an access control, and a host that composed the layers but skipped the pin would let a developer sign in with a personal or another enterprise's account and escape every control that keys off the signed-in identity. The verdict is computed on every resolution, including one that is not retained, so declining to apply policy never widens access. Set `retainAndApply` to keep the resolved policy as this runtime process's startup policy; leave it false to resolve without side effects.</summary>
-    /// <param name="userAgent">User agent to send with the policy fetch.</param>
-    /// <param name="environment">The host's environment variables, read for cache location, policy overrides, and the variables that would make a membership snapshot forgeable.</param>
-    /// <param name="platform">The host's platform, in Node's `process.platform` spelling, used to locate platform-specific cache and policy paths.</param>
-    /// <param name="homeDirectory">The host's home directory, used to resolve cache and managed-file locations.</param>
-    /// <param name="retainAndApply">Whether to retain the resolved policy as this runtime process's startup policy, so later work in the process enforces it. Set false to resolve without side effects, which is what a protocol host wants before session creation: its sessions apply the complete policy through the normal lifecycle, and retaining here would let a readiness credential affect unrelated sessions. The returned verdict is identical either way — this decides only whether the process keeps it.</param>
-    /// <param name="policyHelperClientName">Caller identity for a policy helper before session registration. Omit to keep the runtime default. This does not change clientName on managed-service requests.</param>
-    /// <param name="policyHelperReason">The policy-helper invocation reason. Defaults to sessionStart.</param>
-    /// <param name="selfFetch">Whether to run ingestion. Omit or set false to return an empty result without discovering or fetching policy.</param>
-    /// <param name="authInfo">The authenticated identity to resolve policy for. Omitted before sign-in, in which case no server layer is fetched and the sign-in pin is evaluated against no credential.</param>
-    /// <param name="authTokenEnvVar">The environment variable selected by the host for explicit-token authentication. Its value comes from this request's environment; session credentials keep their owner.</param>
-    /// <param name="sessionId">The session whose credential store, working directory and client kind the resolution should use. Omit it when no session exists yet and the process-wide store applies. A resolution whose session names a credential other than `authInfo` is returned but not retained, so a stale sign-in cannot apply policy for an account that has already been switched away from.</param>
-    /// <param name="deviceResponse">A device layer supplied by the host instead of discovered from the machine. Pair it with `hasDeviceResponse` so an explicit absence is distinguishable from an omitted override.</param>
-    /// <param name="hasDeviceResponse">Whether `deviceResponse` is an override at all. True with a null `deviceResponse` asserts the device layer is empty; false discovers it from the machine.</param>
-    /// <param name="bypassCacheRead">Whether to ignore a cached server policy when reading, forcing the resolution to come from a live fetch.</param>
-    /// <param name="serverPolicyCacheMode">How this resolution may use the on-disk server-policy cache. Defaults to the runtime's own policy when omitted. Rejected when combined with `bypassCacheRead`, because the two express the same decision and accepting both would leave the caller unsure which one the runtime honored.</param>
-    /// <param name="policyHelperEnabled">Whether a configured platform policy helper may be run to produce an enforced helper layer.</param>
-    /// <param name="policyHelperWorkingDirectory">Directory the policy helper runs in when this resolution is not owned by a registered session. A host resolving policy before its session exists must pass this, or a directory-sensitive helper judges the wrong repository.</param>
-    /// <param name="clientName">Name of the embedding client, reported to the managed-settings service as `client_id` so it can refuse to deliver a policy this client is too old to enforce.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The startup policy a resolution composed, the per-layer outcome flags a host needs to decide how much to trust it, and the enterprise sign-in verdict for the credential it ran against. The flags are reported rather than folded into the settings because a host must distinguish an unmanaged device from a managed device whose policy could not be confirmed, and apply its fail-closed gates in the second case.</returns>
-    internal async Task<ManagedSettingsResolveStartupPolicyResult> ResolveStartupPolicyAsync(string userAgent, object? environment, string platform, string homeDirectory, bool retainAndApply, string? policyHelperClientName = null, ManagedSettingsPolicyHelperReason? policyHelperReason = null, bool? selfFetch = null, object? authInfo = null, string? authTokenEnvVar = null, string? sessionId = null, object? deviceResponse = null, bool? hasDeviceResponse = null, bool? bypassCacheRead = null, ManagedSettingsServerPolicyCacheMode? serverPolicyCacheMode = null, bool? policyHelperEnabled = null, string? policyHelperWorkingDirectory = null, string? clientName = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(userAgent);
-        ArgumentNullException.ThrowIfNull(platform);
-        ArgumentNullException.ThrowIfNull(homeDirectory);
-
-        var request = new ManagedSettingsResolveStartupPolicyParams { UserAgent = userAgent, Environment = CopilotClient.ToJsonElementForWire(environment) ?? JsonElement.Parse("null"), Platform = platform, HomeDirectory = homeDirectory, RetainAndApply = retainAndApply, PolicyHelperClientName = policyHelperClientName, PolicyHelperReason = policyHelperReason, SelfFetch = selfFetch, AuthInfo = CopilotClient.ToJsonElementForWire(authInfo), AuthTokenEnvVar = authTokenEnvVar, SessionId = sessionId, DeviceResponse = CopilotClient.ToJsonElementForWire(deviceResponse), HasDeviceResponse = hasDeviceResponse, BypassCacheRead = bypassCacheRead, ServerPolicyCacheMode = serverPolicyCacheMode, PolicyHelperEnabled = policyHelperEnabled, PolicyHelperWorkingDirectory = policyHelperWorkingDirectory, ClientName = clientName };
-        return await CopilotClient.InvokeRpcAsync<ManagedSettingsResolveStartupPolicyResult>(_rpc, "managedSettings.resolveStartupPolicy", [request], cancellationToken);
-    }
-
-    /// <summary>Resolves the managed `remoteControl` policy for an account on its own, for a host deciding whether a remote-control session may start. Composes the same layers as `managedSettings.ingest` and returns only that one key, so a host does not have to know which layer won. An absent policy means the account is unmanaged for this capability and the host may proceed; that default is safe only while absence really does mean "no policy", so a service refusal that says an account policy exists which this client is too old to enforce resolves to an explicit disabled policy instead of to absence. A resolution that cannot be completed is rejected rather than answered as absence, for the same reason.</summary>
-    /// <param name="userAgent">User agent to send with the policy fetch.</param>
-    /// <param name="environment">The host's environment variables, read for cache location and policy overrides.</param>
-    /// <param name="platform">The host's platform, in Node's `process.platform` spelling, used to locate platform-specific cache and policy paths.</param>
-    /// <param name="homeDirectory">The host's home directory, used to resolve cache and managed-file locations.</param>
-    /// <param name="policyHelperClientName">Optional policy-helper caller identity. Does not change the managed-service clientName.</param>
-    /// <param name="policyHelperReason">The policy-helper invocation reason. Defaults to sessionStart.</param>
-    /// <param name="selfFetch">Whether to run ingestion. Omit or set false to return an empty result without discovering or fetching policy.</param>
-    /// <param name="authInfo">The authenticated identity to resolve policy for. Omitted before sign-in, in which case no server layer is fetched.</param>
-    /// <param name="authTokenEnvVar">The environment variable selected by the host for explicit-token authentication. Its value comes from this request's environment; session credentials keep their owner.</param>
-    /// <param name="deviceResponse">A device layer supplied by the host instead of discovered from the machine. Pair it with `hasDeviceResponse` so an explicit absence is distinguishable from an omitted override.</param>
-    /// <param name="hasDeviceResponse">Whether `deviceResponse` is an override at all. True with a null `deviceResponse` asserts the device layer is empty; false discovers it from the machine.</param>
-    /// <param name="policyHelperEnabled">Whether a configured platform policy helper may be run to produce an enforced helper layer.</param>
-    /// <param name="clientName">Name of the embedding client, reported to the managed-settings service as `client_id` so it can refuse to deliver a policy this client is too old to enforce. That refusal is exactly what turns into an explicit `disabled` below, so a host that omits this field forfeits the protection.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The managed remote-control policy in force for an account, if any. An absent policy means the account is unmanaged for this capability, which a host reads as allowed — so absence here is a positive statement that no policy applies, never a stand-in for a resolution that failed. A resolution that cannot be completed is rejected instead.</returns>
-    internal async Task<ManagedSettingsLoadRemoteControlResult> LoadRemoteControlAsync(string userAgent, object? environment, string platform, string homeDirectory, string? policyHelperClientName = null, ManagedSettingsPolicyHelperReason? policyHelperReason = null, bool? selfFetch = null, object? authInfo = null, string? authTokenEnvVar = null, object? deviceResponse = null, bool? hasDeviceResponse = null, bool? policyHelperEnabled = null, string? clientName = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(userAgent);
-        ArgumentNullException.ThrowIfNull(platform);
-        ArgumentNullException.ThrowIfNull(homeDirectory);
-
-        var request = new ManagedSettingsLoadRemoteControlParams { UserAgent = userAgent, Environment = CopilotClient.ToJsonElementForWire(environment) ?? JsonElement.Parse("null"), Platform = platform, HomeDirectory = homeDirectory, PolicyHelperClientName = policyHelperClientName, PolicyHelperReason = policyHelperReason, SelfFetch = selfFetch, AuthInfo = CopilotClient.ToJsonElementForWire(authInfo), AuthTokenEnvVar = authTokenEnvVar, DeviceResponse = CopilotClient.ToJsonElementForWire(deviceResponse), HasDeviceResponse = hasDeviceResponse, PolicyHelperEnabled = policyHelperEnabled, ClientName = clientName };
-        return await CopilotClient.InvokeRpcAsync<ManagedSettingsLoadRemoteControlResult>(_rpc, "managedSettings.loadRemoteControl", [request], cancellationToken);
-    }
-
-    /// <summary>Evaluates the device-channel enterprise sign-in pin (MDM plist, registry, or managed-settings file) against a credential, without resolving any server-delivered policy. This is the gate an entry point runs before it branches, and the only one that can refuse a developer's first sign-in: it is local, needs no credential, and a server-delivered pin only ever reaches accounts already inside the organization. It fails closed by construction — a discovery that cannot determine whether a pin exists refuses rather than allows, because a control that fails open under a triggerable condition is not a control. Hosts that also want the server channel should call `managedSettings.resolveStartupPolicy`, which folds both channels into one verdict.</summary>
-    /// <param name="environment">The host's environment variables. Read for the variables that would make an identity's membership snapshot forgeable, so a credential whose provenance cannot be trusted is refused rather than accepted.</param>
-    /// <param name="resolveCurrentAuth">Resolve the current credential from this connection's original auth owner only when device policy enforces a pin. Refreshes membership and preserves credential-resolution diagnostics. Defaults to false, which evaluates authInfo as supplied. Cannot be combined with authInfo; requires an original auth-owner binding.</param>
-    /// <param name="authInfo">The authenticated identity to judge. Omitted when signed out, which is the case the device channel exists to serve: it can refuse a first sign-in before any credential exists.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The verdict of the `forceLoginOrgs` enterprise sign-in pin for one credential. A managed device may pin Copilot to an approved set of GitHub organizations so a developer cannot sign in with a personal — or another enterprise's — account and escape every control that keys off the signed-in identity. A host must refuse to proceed when `allowed` is false; the remaining fields explain the refusal rather than qualifying it.</returns>
-    internal async Task<ForceLoginOrgsDecision> ResolveDeviceForceLoginOrgsGateAsync(object? environment, bool? resolveCurrentAuth = null, object? authInfo = null, CancellationToken cancellationToken = default)
-    {
-        var request = new ManagedSettingsResolveDeviceForceLoginOrgsGateParams { Environment = CopilotClient.ToJsonElementForWire(environment) ?? JsonElement.Parse("null"), ResolveCurrentAuth = resolveCurrentAuth, AuthInfo = CopilotClient.ToJsonElementForWire(authInfo) };
-        return await CopilotClient.InvokeRpcAsync<ForceLoginOrgsDecision>(_rpc, "managedSettings.resolveDeviceForceLoginOrgsGate", [request], cancellationToken);
     }
 
     /// <summary>Discovers device-managed settings from production MDM and managed-file sources, validates them against the runtime-owned managed-settings schema, and returns the canonical JSON without requiring a session. `managedSettings.resolve` returns the same device settings together with the account's server policy.</summary>
@@ -76485,16 +73505,6 @@ public sealed class ServerTelemetryApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Updates the trusted in-process CLI host's process-wide editor attribution after protocol negotiation. The runtime validates bounded editor names and versions before telemetry export. An omitted or unrecognized editor clears attribution. This method requires private CLI host admission; request metadata never establishes authority.</summary>
-    /// <param name="editorName">Editor name from negotiated protocol metadata. Omission clears attribution.</param>
-    /// <param name="editorVersion">Editor version from negotiated protocol metadata.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task SetHostEditorAttributionAsync(string? editorName = null, string? editorVersion = null, CancellationToken cancellationToken = default)
-    {
-        var request = new TelemetrySetHostEditorAttributionRequest { EditorName = editorName, EditorVersion = editorVersion };
-        await CopilotClient.InvokeRpcAsync(_rpc, "telemetry.setHostEditorAttribution", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped Hooks APIs.</summary>
@@ -76518,19 +73528,6 @@ public sealed class ServerHooksApi
     {
         var request = new HooksDiscoverRequest { HookDirectories = hookDirectories, ProjectPaths = projectPaths, ExcludeHostHooks = excludeHostHooks };
         return await CopilotClient.InvokeRpcAsync<HooksDiscoverResult>(_rpc, "hooks.discover", [request], cancellationToken);
-    }
-
-    /// <summary>Lists user and managed-policy hook actions from the server's configuration, including disabled user actions with their disable keys.</summary>
-    /// <param name="workingDirectory">Absolute working directory used as the hook source root and the repository root for managed-policy discovery.</param>
-    /// <param name="configDir">Copilot configuration directory whose settings and `hooks` directory to read, taking precedence over the server's own `COPILOT_HOME` and default home. Omit it, or pass an empty string, to read the directory the server resolved for itself.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>User and managed-policy hook actions from the server's configuration, including disabled user actions.</returns>
-    internal async Task<HooksListResourcesResult> ListResourcesAsync(string workingDirectory, string? configDir = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(workingDirectory);
-
-        var request = new HooksListResourcesRequest { WorkingDirectory = workingDirectory, ConfigDir = configDir };
-        return await CopilotClient.InvokeRpcAsync<HooksListResourcesResult>(_rpc, "hooks.listResources", [request], cancellationToken);
     }
 }
 
@@ -76563,92 +73560,12 @@ public sealed class ServerModelsApi
         return await CopilotClient.InvokeRpcAsync<ModelList>(_rpc, "models.list", [request], cancellationToken);
     }
 
-    /// <summary>Resolves a trusted host's captured selection using its local provider context without changing a session.</summary>
-    /// <param name="autoAvailable">Whether Auto is available.</param>
-    /// <param name="current">The model selection captured before resolution.</param>
-    /// <param name="settings">The effective user settings snapshot.</param>
-    /// <param name="gptDefaultEnabled">Whether the GPT default experiment is enabled.</param>
-    /// <param name="environment">The calling host's model environment snapshot.</param>
-    /// <param name="cliModel">Explicit command-line selection.</param>
-    /// <param name="models">The captured catalog, or absent when no catalog was loaded.</param>
-    /// <param name="providerContextId">The calling host's provider context identity.</param>
-    /// <param name="isStaff">The calling host's staff status.</param>
-    /// <param name="sessionModelOverride">The session model experiment assignment.</param>
-    /// <param name="providerDiscoveredModelIds">Provider model IDs in discovery order.</param>
-    /// <param name="managedModelDefaultMode">Composed startup mode for a fresh session with a managed model.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Selection facts without mutating the session.</returns>
-    internal async Task<ModelsResolveSelectionResult> ResolveSelectionAsync(bool autoAvailable, ModelResolveSelectionCurrent current, ModelResolveSelectionSettings settings, bool gptDefaultEnabled, ModelResolveSelectionEnvironment environment, string? cliModel = null, IList<ModelResolveSelectionCatalogEntry>? models = null, string? providerContextId = null, bool? isStaff = null, string? sessionModelOverride = null, IList<string>? providerDiscoveredModelIds = null, string? managedModelDefaultMode = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(current);
-        ArgumentNullException.ThrowIfNull(settings);
-        ArgumentNullException.ThrowIfNull(environment);
-
-        var request = new ModelsResolveSelectionRequest { AutoAvailable = autoAvailable, Current = current, Settings = settings, GptDefaultEnabled = gptDefaultEnabled, Environment = environment, CliModel = cliModel, Models = models, ProviderContextId = providerContextId, IsStaff = isStaff, SessionModelOverride = sessionModelOverride, ProviderDiscoveredModelIds = providerDiscoveredModelIds, ManagedModelDefaultMode = managedModelDefaultMode };
-        return await CopilotClient.InvokeRpcAsync<ModelsResolveSelectionResult>(_rpc, "models.resolveSelection", [request], cancellationToken);
-    }
-
     /// <summary>Returns the running runtime's complete catalog of well-known built-in model IDs without authentication or network access.</summary>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
     /// <returns>The running runtime's complete catalog of well-known built-in model IDs, including supported models and additional IDs with built-in metadata.</returns>
     public async Task<BuiltInModelCatalog> GetBuiltInCatalogAsync(CancellationToken cancellationToken = default)
     {
         return await CopilotClient.InvokeRpcAsync<BuiltInModelCatalog>(_rpc, "models.getBuiltInCatalog", [], cancellationToken);
-    }
-
-    /// <summary>Resolves the model, Auto routing profile, reasoning effort, and context tier a host's first session starts with, from the command-line, settings, and environment sources the host gathered. Command-line values win over settings, and settings win over the environment. Rejects a command-line Auto routing profile with a concrete model, an unknown profile, or a command-line profile the host cannot route on. An ambient profile the host cannot route on is ignored and reported in `autoTierFallbackNotice`. Needs no session, credentials, or network access.</summary>
-    /// <param name="providerConfigured">Whether the host configured a custom model provider.</param>
-    /// <param name="altProvidersEnabled">Whether alternative model providers are enabled.</param>
-    /// <param name="agentModel">Model the host pins for its agent, which owns reasoning-effort semantics when set.</param>
-    /// <param name="cliModel">Model named on the command line.</param>
-    /// <param name="configModel">Model named in the merged settings.</param>
-    /// <param name="environmentModel">Model named in the environment.</param>
-    /// <param name="configProviderId">Provider ID the merged settings pair with their model.</param>
-    /// <param name="cliAutoTier">Auto routing profile named on the command line.</param>
-    /// <param name="configAutoTier">Auto routing profile named in the merged settings.</param>
-    /// <param name="configFusionTier">Fusion tier named in the merged settings, unwrapped from its overridable form. A Fusion tier outranks the settings Auto routing profile.</param>
-    /// <param name="environmentAutoTier">Auto routing profile named in the environment.</param>
-    /// <param name="cliReasoningEffort">Reasoning effort named on the command line.</param>
-    /// <param name="configReasoningEffort">Reasoning effort named in the merged settings.</param>
-    /// <param name="cliContextTier">Context tier named on the command line.</param>
-    /// <param name="configContextTier">Context tier named in the merged settings.</param>
-    /// <param name="modelFamily">Model family the merged settings select.</param>
-    /// <param name="dynamicAutoTiersEnabled">Whether dynamic Auto routing is available to the session the host will create. Omitted means unavailable.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The model, Auto routing profile, reasoning effort, and context tier a host's first session starts with.</returns>
-    internal async Task<ModelsResolveStartupConfigurationResult> ResolveStartupConfigurationAsync(bool providerConfigured, bool altProvidersEnabled, string? agentModel = null, string? cliModel = null, string? configModel = null, string? environmentModel = null, string? configProviderId = null, string? cliAutoTier = null, string? configAutoTier = null, string? configFusionTier = null, string? environmentAutoTier = null, string? cliReasoningEffort = null, string? configReasoningEffort = null, string? cliContextTier = null, string? configContextTier = null, string? modelFamily = null, bool? dynamicAutoTiersEnabled = null, CancellationToken cancellationToken = default)
-    {
-        var request = new ModelsResolveStartupConfigurationRequest { ProviderConfigured = providerConfigured, AltProvidersEnabled = altProvidersEnabled, AgentModel = agentModel, CliModel = cliModel, ConfigModel = configModel, EnvironmentModel = environmentModel, ConfigProviderId = configProviderId, CliAutoTier = cliAutoTier, ConfigAutoTier = configAutoTier, ConfigFusionTier = configFusionTier, EnvironmentAutoTier = environmentAutoTier, CliReasoningEffort = cliReasoningEffort, ConfigReasoningEffort = configReasoningEffort, CliContextTier = cliContextTier, ConfigContextTier = configContextTier, ModelFamily = modelFamily, DynamicAutoTiersEnabled = dynamicAutoTiersEnabled };
-        return await CopilotClient.InvokeRpcAsync<ModelsResolveStartupConfigurationResult>(_rpc, "models.resolveStartupConfiguration", [request], cancellationToken);
-    }
-
-    /// <summary>Validates the model, reasoning effort, and plan-mode selection a trusted in-process CLI host gathered for a non-interactive session before its first turn. Reads the calling host's state for `sessionId`, claims an explicit command-line reasoning effort, and records the plan-mode Auto fallback.</summary>
-    /// <param name="sessionId">Session the host runs the turn in.</param>
-    /// <param name="providerConfigured">Whether the host configured a custom model provider.</param>
-    /// <param name="altProvidersEnabled">Whether alternative model providers are enabled.</param>
-    /// <param name="selectedModel">Model the host selected for the session.</param>
-    /// <param name="tokenBasedBilling">Whether the user has token-based billing.</param>
-    /// <param name="agentModel">Model the host pins for its agent, which owns reasoning-effort semantics when set.</param>
-    /// <param name="cliModel">Model named on the command line.</param>
-    /// <param name="initialModel">Model the session had before the host selected one.</param>
-    /// <param name="sessionReasoningEffort">Reasoning effort the session currently holds.</param>
-    /// <param name="cliReasoningEffort">Reasoning effort named on the command line.</param>
-    /// <param name="configReasoningEffort">Reasoning effort named in the merged settings.</param>
-    /// <param name="modelFamily">Model family the merged settings select.</param>
-    /// <param name="models">Model entries from a successful `session.model.list`. Omitted when the host has no catalog.</param>
-    /// <param name="initialAgentMode">Agent mode the session starts in.</param>
-    /// <param name="planModel">Model named in the merged settings for plan mode.</param>
-    /// <param name="planReasoningEffort">Reasoning effort named in the merged settings for plan mode.</param>
-    /// <param name="planContextTier">Context tier named in the merged settings for plan mode.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The validated model, reasoning effort, and plan-mode selection for a non-interactive first turn.</returns>
-    internal async Task<ModelsResolveHeadlessConfigurationResult> ResolveHeadlessConfigurationAsync(string sessionId, bool providerConfigured, bool altProvidersEnabled, string selectedModel, bool tokenBasedBilling, string? agentModel = null, string? cliModel = null, string? initialModel = null, string? sessionReasoningEffort = null, string? cliReasoningEffort = null, string? configReasoningEffort = null, string? modelFamily = null, IEnumerable<object?>? models = null, string? initialAgentMode = null, string? planModel = null, string? planReasoningEffort = null, string? planContextTier = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(sessionId);
-        ArgumentNullException.ThrowIfNull(selectedModel);
-
-        var request = new ModelsResolveHeadlessConfigurationRequest { SessionId = sessionId, ProviderConfigured = providerConfigured, AltProvidersEnabled = altProvidersEnabled, SelectedModel = selectedModel, TokenBasedBilling = tokenBasedBilling, AgentModel = agentModel, CliModel = cliModel, InitialModel = initialModel, SessionReasoningEffort = sessionReasoningEffort, CliReasoningEffort = cliReasoningEffort, ConfigReasoningEffort = configReasoningEffort, ModelFamily = modelFamily, Models = models?.Select(static v => CopilotClient.ToJsonElementForWire(v) ?? JsonElement.Parse("null")).ToList(), InitialAgentMode = initialAgentMode, PlanModel = planModel, PlanReasoningEffort = planReasoningEffort, PlanContextTier = planContextTier };
-        return await CopilotClient.InvokeRpcAsync<ModelsResolveHeadlessConfigurationResult>(_rpc, "models.resolveHeadlessConfiguration", [request], cancellationToken);
     }
 
     /// <summary>Reports the unit of each model's published token prices: AI Credits or nano-AIU. Pair these units with models.list prices by model ID and use identical account-selection options for both calls. When options are omitted, the current account and its model providers are used.</summary>
@@ -76667,40 +73584,6 @@ public sealed class ServerModelsApi
     {
         ArgumentNullException.ThrowIfNull(request);
         return await CopilotClient.InvokeRpcAsync<ModelTokenPriceUnitList>(_rpc, "models.listTokenPriceUnits", [request], cancellationToken);
-    }
-
-    /// <summary>Resolves the default model from the calling host's settings, without the managed model of any session.</summary>
-    /// <param name="settingsContext">Settings paths and host environment, read afresh for this request.</param>
-    /// <param name="models">
-    /// The caller's exact catalog snapshot, in its original order.
-    /// An unavailable catalog must be an empty array, not a cached session catalog.
-    /// </param>
-    /// <param name="autoAvailable">Whether the session currently permits Auto as a fallback.</param>
-    /// <param name="gptDefaultEnabled">The host's current GPT-default experiment evaluation.</param>
-    /// <param name="attachId">Original local attachment, supplied only by the trusted CLI bridge.</param>
-    /// <param name="cliModel">Explicit command-line selection, when present.</param>
-    /// <param name="isStaff">Staff status captured by the host. Missing status means false.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Default selection facts. Resolution does not change the session or persisted settings.</returns>
-    internal async Task<ModelsResolveDefaultResult> ResolveDefaultAsync(ModelPickerSettingsContext settingsContext, IList<ModelDefaultResolutionCatalogEntry> models, bool autoAvailable, bool gptDefaultEnabled, long? attachId = null, string? cliModel = null, bool? isStaff = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(settingsContext);
-        ArgumentNullException.ThrowIfNull(models);
-
-        var request = new ModelsResolveDefaultRequest { SettingsContext = settingsContext, Models = models, AutoAvailable = autoAvailable, GptDefaultEnabled = gptDefaultEnabled, AttachId = attachId, CliModel = cliModel, IsStaff = isStaff };
-        return await CopilotClient.InvokeRpcAsync<ModelsResolveDefaultResult>(_rpc, "models.resolveDefault", [request], cancellationToken);
-    }
-
-    /// <summary>Reads Auto picker availability from the controller's local session snapshot.</summary>
-    /// <param name="sessionId">Session identifier in the controller's runtime.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether Auto is available in the controller's model picker.</returns>
-    internal async Task<bool> HostAutoAvailabilityAsync(string sessionId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(sessionId);
-
-        var request = new ModelsHostAutoAvailabilityRequest { SessionId = sessionId };
-        return await CopilotClient.InvokeRpcAsync<bool>(_rpc, "models.hostAutoAvailability", [request], cancellationToken);
     }
 }
 
@@ -76907,18 +73790,6 @@ public sealed class ServerRemoteApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Reads the Mission Control task URL that this host registered for a session, or null without a registration.</summary>
-    /// <param name="publicSessionId">Public identity of the session that the task link was registered for.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The runtime-registered task link for this session. The URL is null when no Mission Control attachment exists.</returns>
-    internal async Task<RemoteGetFrontendUrlResult> GetRegisteredFrontendUrlAsync(string publicSessionId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(publicSessionId);
-
-        var request = new RemoteGetRegisteredFrontendUrlRequest { PublicSessionId = publicSessionId };
-        return await CopilotClient.InvokeRpcAsync<RemoteGetFrontendUrlResult>(_rpc, "remote.getRegisteredFrontendUrl", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped ContentExclusion APIs.</summary>
@@ -76980,13 +73851,6 @@ public sealed class ServerToolsLargeOutputApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Removes expired tool output files using the runtime's retention policy. Refuses extension callers.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task CleanupAsync(CancellationToken cancellationToken = default)
-    {
-        await CopilotClient.InvokeRpcAsync(_rpc, "tools.largeOutput.cleanup", [], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped Mcp APIs.</summary>
@@ -77019,45 +73883,6 @@ public sealed class ServerMcpApi
     {
         ArgumentNullException.ThrowIfNull(request);
         return await CopilotClient.InvokeRpcAsync<McpDiscoverResult>(_rpc, "mcp.discover", [request], cancellationToken);
-    }
-
-    /// <summary>Lists the MCP servers the runtime supplies itself, so a host that disables the built-ins wholesale suppresses exactly the set the runtime would otherwise add. The names are fixed for a build and depend on no configuration, session or account.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Names of the MCP servers the runtime supplies itself.</returns>
-    internal async Task<McpListBuiltinServerNamesResult> ListBuiltinServerNamesAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<McpListBuiltinServerNamesResult>(_rpc, "mcp.listBuiltinServerNames", [], cancellationToken);
-    }
-
-    /// <summary>Resolves built-in GitHub MCP exposure, source attribution, and workspace restrictions. Optionally builds a secretless descriptor through the calling connection's authentication owner. IDE and ACP hosts use this before session creation. Policy-only requests do not resolve credentials or probe the host.</summary>
-    /// <param name="flags">Invocation options, with precedence over settings.</param>
-    /// <param name="settings">Persisted user settings in their original shape.</param>
-    /// <param name="session">Session override to validate and merge after invocation options.</param>
-    /// <param name="fidesIfcEnabled">Enable the FIDES capability.</param>
-    /// <param name="excludeGhReplaceableTools">The runtime's shell and gh availability decision.</param>
-    /// <param name="workspace">Workspace state for automatic ADO restriction.</param>
-    /// <param name="buildConfig">Build a descriptor using the caller's current account.</param>
-    /// <param name="options">Explicit descriptor options, when the host already resolved exposure.</param>
-    /// <param name="authInfo">Pinned identity metadata for a host-owned registration.</param>
-    /// <param name="authContextId">Existing host auth context for an explicit session credential.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Effective GitHub MCP configuration and override attribution.</returns>
-    internal async Task<McpResolveGitHubConfigResult> ResolveGitHubConfigAsync(GitHubMcpOptions? flags = null, object? settings = null, object? session = null, bool? fidesIfcEnabled = null, bool? excludeGhReplaceableTools = null, McpGitHubWorkspace? workspace = null, bool? buildConfig = null, GitHubMcpOptions? options = null, object? authInfo = null, string? authContextId = null, CancellationToken cancellationToken = default)
-    {
-        var request = new McpResolveGitHubConfigRequest { Flags = flags, Settings = CopilotClient.ToJsonElementForWire(settings), Session = CopilotClient.ToJsonElementForWire(session), FidesIfcEnabled = fidesIfcEnabled, ExcludeGhReplaceableTools = excludeGhReplaceableTools, Workspace = workspace, BuildConfig = buildConfig, Options = options, AuthInfo = CopilotClient.ToJsonElementForWire(authInfo), AuthContextId = authContextId };
-        return await CopilotClient.InvokeRpcAsync<McpResolveGitHubConfigResult>(_rpc, "mcp.resolveGitHubConfig", [request], cancellationToken);
-    }
-
-    /// <summary>Reports whether the gh-replaceable GitHub MCP tools may be clipped for a session, which a host feeds back as the `excludeGhReplaceableTools` build option. The tools are redundant only when the session can reach a shell *and* the host has the `gh` that would replace them, so both halves are decided here. The shell half runs the platform shell tool through the runtime's own tool-filter matcher, so entry forms like `builtin:bash` and `builtin:*` behave exactly as they do when a session builds its tool catalog. The host half probes for `gh`, and is skipped entirely when the filters already rule the shell out. Host presence alone is not enough: a session restricted to, say, `view` would otherwise lose the built-in issue-read fallback while having no shell to replace it with. The answer describes the host the runtime runs on, so it is never forwarded to a remote engine.</summary>
-    /// <param name="availableTools">The session's tool allowlist, when it set one. Omitted means the session constrains nothing this way.</param>
-    /// <param name="excludedTools">The session's tool denylist, when it set one. Omitted means the session constrains nothing this way.</param>
-    /// <param name="toolFilterPrecedence">How the allowlist and denylist combine when both are set. Omitted uses the default excluded precedence; supply the session's explicit Update selection when present.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether the gh-replaceable GitHub MCP tools may be clipped for the session described by the request.</returns>
-    internal async Task<McpShouldExcludeGitHubToolsResult> ShouldExcludeGitHubToolsAsync(IList<string>? availableTools = null, IList<string>? excludedTools = null, OptionsUpdateToolFilterPrecedence? toolFilterPrecedence = null, CancellationToken cancellationToken = default)
-    {
-        var request = new McpShouldExcludeGitHubToolsRequest { AvailableTools = availableTools, ExcludedTools = excludedTools, ToolFilterPrecedence = toolFilterPrecedence };
-        return await CopilotClient.InvokeRpcAsync<McpShouldExcludeGitHubToolsResult>(_rpc, "mcp.shouldExcludeGitHubTools", [request], cancellationToken);
     }
 
     /// <summary>Requests a side-effect-free MCP install plan from a catalog candidate handle or a caller-supplied card. This host-implemented server method is available through SDK/TUI hosts; standalone and C-ABI runtimes whose host does not implement server-method dispatch return JSON-RPC MethodNotFound. A runtime with planning available returns a normalised plan and opaque single-use plan handle; a runtime without it returns the typed planning-unavailable result. A completed plan reports resource identity, provenance, eligible transport choices, the user-scope target, required typed values and secret placeholders, the policy result, the configuration changes installing would make, and whether a reload would be needed. Planning never writes configuration, stores a secret, or reloads MCP servers, so abandoning a plan needs no call and leaves nothing behind.</summary>
@@ -77246,55 +74071,6 @@ public sealed class ServerMcpConfigApi
         await CopilotClient.InvokeRpcAsync(_rpc, "mcp.config.add", [request], cancellationToken);
     }
 
-    /// <summary>Reads a persisted MCP document or fresh raw user membership from the selected MCP configuration root. Uses a separate result to preserve existing normalized list response construction in all SDKs.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Persisted MCP document or raw user membership. Separate from the existing normalized list result to preserve public SDK construction patterns.</returns>
-    internal async Task<McpConfigReadResult> ReadAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<McpConfigReadResult>(_rpc, "mcp.config.read", [], cancellationToken);
-    }
-
-    /// <summary>Reads a persisted MCP document or fresh raw user membership from the selected MCP configuration root. Uses a separate result to preserve existing normalized list response construction in all SDKs.</summary>
-    /// <param name="request">Persisted MCP document or fresh raw membership selection. Does not change the existing normalized list response.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Persisted MCP document or raw user membership. Separate from the existing normalized list result to preserve public SDK construction patterns.</returns>
-    internal async Task<McpConfigReadResult> ReadAsync(McpConfigReadRequest request, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        return await CopilotClient.InvokeRpcAsync<McpConfigReadResult>(_rpc, "mcp.config.read", [request], cancellationToken);
-    }
-
-    /// <summary>Writes a complete persisted MCP configuration document atomically under the existing installation ownership lease and updates its validated cache. Unlike per-server mutations, preserves document-level fields and bulk replacement semantics.</summary>
-    /// <param name="configJson">Complete MCP configuration JSON document. Unknown top-level fields remain intact. Invalid server entries use the existing persistence validation rules.</param>
-    /// <param name="configDir">Configuration root override. Omitted uses the host's root without changing its authentication owner.</param>
-    /// <param name="subDir">Configuration name beneath mcp-config. Omitted or empty selects mcp-config.json, with the existing extensionless fallback.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task WriteAsync(string configJson, string? configDir = null, string? subDir = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(configJson);
-
-        var request = new McpConfigWriteRequest { ConfigJson = configJson, ConfigDir = configDir, SubDir = subDir };
-        await CopilotClient.InvokeRpcAsync(_rpc, "mcp.config.write", [request], cancellationToken);
-    }
-
-    /// <summary>Lists regular JSON files and their modification and birth times in the selected MCP configuration directory, using the existing platform metadata and ordering rules.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Regular JSON files in the MCP configuration directory, newest modification time first. Unreadable or absent directories return an empty list.</returns>
-    internal async Task<McpConfigFilesResult> FilesAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<McpConfigFilesResult>(_rpc, "mcp.config.files", [], cancellationToken);
-    }
-
-    /// <summary>Lists regular JSON files and their modification and birth times in the selected MCP configuration directory, using the existing platform metadata and ordering rules.</summary>
-    /// <param name="request">MCP configuration directory selection for metadata enumeration.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Regular JSON files in the MCP configuration directory, newest modification time first. Unreadable or absent directories return an empty list.</returns>
-    internal async Task<McpConfigFilesResult> FilesAsync(McpConfigFilesRequest request, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        return await CopilotClient.InvokeRpcAsync<McpConfigFilesResult>(_rpc, "mcp.config.files", [request], cancellationToken);
-    }
-
     /// <summary>Updates an MCP server in user configuration.</summary>
     /// <param name="name">Name of the MCP server to update.</param>
     /// <param name="config">MCP server configuration (stdio process or remote HTTP/SSE).</param>
@@ -77377,53 +74153,6 @@ public sealed class ServerMcpConfigApi
     {
         await CopilotClient.InvokeRpcAsync(_rpc, "mcp.config.reload", [], cancellationToken);
     }
-
-    /// <summary>Validates and composes additional MCP documents in precedence order without modifying persisted configuration.</summary>
-    /// <param name="sources">Documents in low-to-high precedence order.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Validated additional MCP servers in source precedence order. Runtime-owned filtering remains outside the serialized document.</returns>
-    internal async Task<McpConfigComposeAdditionalResult> ComposeAdditionalAsync(IList<McpAdditionalConfigSource> sources, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(sources);
-
-        var request = new McpConfigComposeAdditionalRequest { Sources = sources };
-        return await CopilotClient.InvokeRpcAsync<McpConfigComposeAdditionalResult>(_rpc, "mcp.config.composeAdditional", [request], cancellationToken);
-    }
-
-    /// <summary>Reads fresh persisted user MCP server names under an explicit configuration root, including invalid entries but excluding installation-owned entries. Leaves the validated cache unchanged and requires a trusted host or direct SDK caller.</summary>
-    /// <param name="configDir">Configuration root containing the user MCP document.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Fresh user MCP server names, including invalid entries but excluding installation-owned entries. This read does not change the validated configuration cache.</returns>
-    internal async Task<McpConfigUserServerNamesResult> UserServerNamesForConfigDirAsync(string configDir, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(configDir);
-
-        var request = new McpConfigForConfigDirRequest { ConfigDir = configDir };
-        return await CopilotClient.InvokeRpcAsync<McpConfigUserServerNamesResult>(_rpc, "mcp.config.userServerNamesForConfigDir", [request], cancellationToken);
-    }
-
-    /// <summary>Composes explicit MCP source inventories through the shared loader, including trusted workspace and on-device sources. This read-only result grants no execution authority.</summary>
-    /// <param name="workingDirectory">Working directory for workspace discovery and relative source references.</param>
-    /// <param name="configDir">Configuration root for the user MCP document.</param>
-    /// <param name="repoRoot">Repository boundary for upward workspace discovery.</param>
-    /// <param name="installedPlugins">Resolved installed, live, and explicit plugin records in precedence order.</param>
-    /// <param name="builtinPlugins">Host-bundled plugin records, below user and workspace configuration.</param>
-    /// <param name="additionalConfig">Additional MCP configuration, merged after the other sources.</param>
-    /// <param name="includeWorkspaceSources">Include workspace files only where the runtime confirms folder trust.</param>
-    /// <param name="resolvedWorkspaceTrust">
-    /// Folder-trust decision already resolved by an admitted in-process CLI host.
-    /// Other clients must omit this field and use runtime folder-trust discovery.
-    /// </param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The composed MCP configuration and all omitted-source diagnostics.</returns>
-    internal async Task<McpConfigMergeSourcesResult> MergeSourcesAsync(string workingDirectory, string configDir, string? repoRoot = null, IEnumerable<object?>? installedPlugins = null, IEnumerable<object?>? builtinPlugins = null, object? additionalConfig = null, bool? includeWorkspaceSources = null, bool? resolvedWorkspaceTrust = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(workingDirectory);
-        ArgumentNullException.ThrowIfNull(configDir);
-
-        var request = new McpConfigMergeSourcesRequest { WorkingDirectory = workingDirectory, ConfigDir = configDir, RepoRoot = repoRoot, InstalledPlugins = installedPlugins?.Select(static v => CopilotClient.ToJsonElementForWire(v) ?? JsonElement.Parse("null")).ToList(), BuiltinPlugins = builtinPlugins?.Select(static v => CopilotClient.ToJsonElementForWire(v) ?? JsonElement.Parse("null")).ToList(), AdditionalConfig = CopilotClient.ToJsonElementForWire(additionalConfig), IncludeWorkspaceSources = includeWorkspaceSources, ResolvedWorkspaceTrust = resolvedWorkspaceTrust };
-        return await CopilotClient.InvokeRpcAsync<McpConfigMergeSourcesResult>(_rpc, "mcp.config.mergeSources", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped McpSecrets APIs.</summary>
@@ -77487,65 +74216,6 @@ public sealed class ServerMcpRegistryApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Allocates an ID for one cancellable MCP registry search. The ID exists before the search starts, so callers can cancel before it starts. The networking stack supplies the cancellation namespace. The runtime retains at most 1,024 unused IDs. At capacity, another allocation can reclaim an unused ID. Active searches retain their IDs until they finish.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Request id naming a cancellable registry search.</returns>
-    internal async Task<McpRegistryRequestIdResult> AllocateRequestIdAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<McpRegistryRequestIdResult>(_rpc, "mcp.registry.allocateRequestId", [], cancellationToken);
-    }
-
-    /// <summary>Searches the MCP registry the supplied credential may read, resolving the registry endpoint from policy first. Hosts usually send credential-free `AuthIdentity`; a `token` identity can be resolved only when it embeds a token, while `env` and `gh-cli` identities can use a token embedded in the request first. The runtime follows registry pages, keeps the newest entry per server name, cuts the list to `limit`, and sorts an empty-query result by GitHub stars. Each server object is carried opaquely.</summary>
-    /// <param name="requestId">Request ID from `mcp.registry.allocateRequestId`. The search refuses unknown, reclaimed, or canceled IDs and IDs that another search or request already uses.</param>
-    /// <param name="authInfo">The credential the search runs under, carried opaquely. Hosts usually send credential-free `AuthIdentity`; a `token` identity can be resolved only when it embeds a token, while `env` and `gh-cli` identities can use a token embedded in the request first.</param>
-    /// <param name="limit">Maximum number of servers to return.</param>
-    /// <param name="query">Free-text query. Omitted or empty asks the registry for its top servers rather than searching. A value that is not a string is refused.</param>
-    /// <param name="repository">Repository used for the policy lookup, as `owner/name`. The policy selects the registry URL and whether the user token goes to the registry. The registry receives this repository only when the policy entry lists it as required context. A value that is not a string is refused.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Servers selected from the registry response.</returns>
-    internal async Task<McpRegistrySearchResult> SearchAsync(long requestId, object? authInfo, long limit, string? query = null, string? repository = null, CancellationToken cancellationToken = default)
-    {
-        var request = new McpRegistrySearchRequest { RequestId = requestId, AuthInfo = CopilotClient.ToJsonElementForWire(authInfo) ?? JsonElement.Parse("null"), Limit = limit, Query = query, Repository = repository };
-        return await CopilotClient.InvokeRpcAsync<McpRegistrySearchResult>(_rpc, "mcp.registry.search", [request], cancellationToken);
-    }
-
-    /// <summary>Abandons the registry search that uses the given request ID. It acts only on IDs from `mcp.registry.allocateRequestId`, so it never cancels another component's request. Answers `canceled: true` when it stops a running search. Answers `canceled: false` for unknown or reclaimed IDs, completed or canceled searches, and unused reservations. It releases an unused reservation, so a later search with that ID is refused.</summary>
-    /// <param name="requestId">Request ID from `mcp.registry.allocateRequestId` that the search uses.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether the cancel reached a live search.</returns>
-    internal async Task<McpRegistryCancelResult> CancelAsync(long requestId, CancellationToken cancellationToken = default)
-    {
-        var request = new McpRegistryCancelRequest { RequestId = requestId };
-        return await CopilotClient.InvokeRpcAsync<McpRegistryCancelResult>(_rpc, "mcp.registry.cancel", [request], cancellationToken);
-    }
-
-    /// <summary>Resolves the enterprise MCP registry policy for a host that starts MCP servers outside a runtime session. The runtime resolves the account's credential, fetches the policy for the repository at `cwd`, and keeps each credential it resolves redacted from runtime output until the calling connection closes. The credential never crosses the boundary. A policy fetch failure resolves a policy that blocks every non-default server.</summary>
-    /// <param name="authInfo">The account whose policy applies, carried opaquely as the host's `AuthInfo`. The runtime resolves its credential and never returns it. Omitted resolves the policy without a credential.</param>
-    /// <param name="sessionId">A runtime session whose current credential is preferred when it matches `authInfo`. Omitted, unknown, or mismatched sessions resolve the credential from `authInfo` alone.</param>
-    /// <param name="mcp3pEnabled">The session's third-party MCP policy, as `session.mcp.getThirdPartyPolicy` reports it.</param>
-    /// <param name="cwd">Working directory whose repository selects the organization policy. A missing or relative path uses the runtime process directory.</param>
-    /// <param name="userAgent">User agent for the policy request. Omitted uses the runtime default.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The resolved MCP registry policy, its telemetry metadata, and its log messages.</returns>
-    internal async Task<McpRegistryResolvePolicyResult> ResolvePolicyAsync(object? authInfo = null, string? sessionId = null, bool? mcp3pEnabled = null, string? cwd = null, string? userAgent = null, CancellationToken cancellationToken = default)
-    {
-        var request = new McpRegistryResolvePolicyRequest { AuthInfo = CopilotClient.ToJsonElementForWire(authInfo), SessionId = sessionId, Mcp3pEnabled = mcp3pEnabled, Cwd = cwd, UserAgent = userAgent };
-        return await CopilotClient.InvokeRpcAsync<McpRegistryResolvePolicyResult>(_rpc, "mcp.registry.resolvePolicy", [request], cancellationToken);
-    }
-
-    /// <summary>Removes the non-default MCP servers that a resolved registry policy blocks from a configuration. A registry policy asks each configured registry about each non-default server. Default servers always pass. The call keeps no state, so a host may filter several configurations with one policy.</summary>
-    /// <param name="policy">The policy from `mcp.registry.resolvePolicy`.</param>
-    /// <param name="config">The configuration to filter, with `mcpServers` keyed by server name. An in-process server carries `serverInstance` as a boolean marker.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The configuration with blocked servers removed, and the policy decision for each non-default server.</returns>
-    internal async Task<McpRegistryFilterConfigResult> FilterConfigAsync(McpRegistryPolicy policy, object? config, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(policy);
-
-        var request = new McpRegistryFilterConfigRequest { Policy = policy, Config = CopilotClient.ToJsonElementForWire(config) ?? JsonElement.Parse("null") };
-        return await CopilotClient.InvokeRpcAsync<McpRegistryFilterConfigResult>(_rpc, "mcp.registry.filterConfig", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped McpOauth APIs.</summary>
@@ -77557,60 +74227,6 @@ public sealed class ServerMcpOauthApi
     internal ServerMcpOauthApi(JsonRpc rpc)
     {
         _rpc = rpc;
-    }
-
-    /// <summary>Reads the static OAuth client a remote MCP server configuration pins, so a host can decide whether to register a client dynamically or reuse the configured one. Omits `clientConfig` when no non-empty `oauthClientId` is configured. The client secret is deliberately never carried here: the runtime loads it from the OAuth secret store at flow time.</summary>
-    /// <param name="config">The server configuration to read. A configuration that pins no client answers nothing.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The OAuth client the configuration pins, when it pins one.</returns>
-    internal async Task<McpOauthStaticClientConfigResult> StaticClientConfigAsync(object? config, CancellationToken cancellationToken = default)
-    {
-        var request = new McpOauthStaticClientConfigRequest { Config = CopilotClient.ToJsonElementForWire(config) ?? JsonElement.Parse("null") };
-        return await CopilotClient.InvokeRpcAsync<McpOauthStaticClientConfigResult>(_rpc, "mcp.oauth.staticClientConfig", [request], cancellationToken);
-    }
-
-    /// <summary>Reads raw protected-resource metadata after a 401 establishes that OAuth is required. Uses the metadata URL from the server's `WWW-Authenticate` challenge when provided; otherwise, tries conventional metadata endpoints derived from the request URL. A host configuring a remote server interactively needs the unparsed document to classify the challenge before it starts OAuth. The request URL and each metadata URL pass through the named session's egress policy and sandbox proxy. The runtime refuses URLs that the session may not reach.</summary>
-    /// <param name="requestUrl">URL of the remote MCP server that answered 401.</param>
-    /// <param name="headersJson">Request headers the configured server sends, as a serialized JSON object. Omit to send none.</param>
-    /// <param name="resourceMetadataUrl">Metadata URL named in the server's `WWW-Authenticate` challenge. Omit to try conventional metadata endpoints derived from the request URL. It is server-controlled, so it passes the same egress policy check as the request URL.</param>
-    /// <param name="userAgent">User agent to send. Omit to use the runtime's own.</param>
-    /// <param name="sandboxProxy">Proxy the request must travel through. Omit to use the session's own egress settings.</param>
-    /// <param name="sessionId">Locally owned session whose egress policy and sandbox proxy constrain the request. Omitted or nonlocal session IDs provide no local session egress state.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Raw protected-resource metadata from the explicit metadata URL or conventional discovery.</returns>
-    internal async Task<McpOauthFetchProtectedResourceMetadataResult> FetchProtectedResourceMetadataAsync(string requestUrl, string? headersJson = null, string? resourceMetadataUrl = null, string? userAgent = null, string? sandboxProxy = null, string? sessionId = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(requestUrl);
-
-        var request = new McpOauthFetchProtectedResourceMetadataRequest { RequestUrl = requestUrl, HeadersJson = headersJson, ResourceMetadataUrl = resourceMetadataUrl, UserAgent = userAgent, SandboxProxy = sandboxProxy, SessionId = sessionId };
-        return await CopilotClient.InvokeRpcAsync<McpOauthFetchProtectedResourceMetadataResult>(_rpc, "mcp.oauth.fetchProtectedResourceMetadata", [request], cancellationToken);
-    }
-
-    /// <summary>Asks a remote MCP server's authorization server whether it supports Dynamic Client Registration, after a 401 has already established that OAuth is required. A host configuring a remote server interactively needs this to choose between registering a client automatically and asking the user for client credentials. The request travels through the named session's egress policy and sandbox proxy, so a server that session may not reach is refused rather than contacted.</summary>
-    /// <param name="serverUrl">URL of the remote MCP server that answered 401.</param>
-    /// <param name="resourceMetadataText">Raw protected-resource metadata text from the server's `WWW-Authenticate` challenge. Omit to discover the authorization server from the server URL instead.</param>
-    /// <param name="sandboxProxy">Proxy the request must travel through. Omit to use the session's own egress settings.</param>
-    /// <param name="sessionId">Locally owned session whose egress policy and sandbox proxy constrain the request. Omitted or nonlocal session IDs provide no local session egress state.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether the server's authorization server registers clients dynamically.</returns>
-    internal async Task<McpOauthCheckDcrSupportResult> CheckDcrSupportAsync(string serverUrl, string? resourceMetadataText = null, string? sandboxProxy = null, string? sessionId = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(serverUrl);
-
-        var request = new McpOauthCheckDcrSupportRequest { ServerUrl = serverUrl, ResourceMetadataText = resourceMetadataText, SandboxProxy = sandboxProxy, SessionId = sessionId };
-        return await CopilotClient.InvokeRpcAsync<McpOauthCheckDcrSupportResult>(_rpc, "mcp.oauth.checkDcrSupport", [request], cancellationToken);
-    }
-
-    /// <summary>Reports whether an authorization server URL belongs to Microsoft Entra ID. Entra does not support Dynamic Client Registration, so a host that finds no DCR support can still authorize against it with a pre-registered client instead of asking the user for client credentials.</summary>
-    /// <param name="authorizationServerUrl">Authorization server URL, typically the one `mcp.oauth.checkDcrSupport` discovered.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether the URL is a Microsoft Entra ID authorization server.</returns>
-    internal async Task<McpOauthIsMicrosoftAuthorizationServerResult> IsMicrosoftAuthorizationServerAsync(string authorizationServerUrl, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(authorizationServerUrl);
-
-        var request = new McpOauthIsMicrosoftAuthorizationServerRequest { AuthorizationServerUrl = authorizationServerUrl };
-        return await CopilotClient.InvokeRpcAsync<McpOauthIsMicrosoftAuthorizationServerResult>(_rpc, "mcp.oauth.isMicrosoftAuthorizationServer", [request], cancellationToken);
     }
 }
 
@@ -77692,27 +74308,6 @@ public sealed class ServerMcpGitHubApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Resolves a secret-free built-in GitHub MCP descriptor through this connection's original credential owner. Preserves invocation tool overrides, shell filters, Azure DevOps narrowing, and cached GitHub IQ selection within the existing two-second inspection budget. Does not start an MCP connection.</summary>
-    /// <param name="workingDirectory">Repository context for host detection and shell availability.</param>
-    /// <param name="userSettings">Effective user and trusted repository settings.</param>
-    /// <param name="disabledServers">Effective disabled servers, after enable overrides.</param>
-    /// <param name="integrationId">Client integration identifier for the secret-free descriptor.</param>
-    /// <param name="audience">Existing launch populations; account identity comes only from the connection.</param>
-    /// <param name="flags">Invocation tool overrides, above settings.</param>
-    /// <param name="toolFilters">Tool filters used by the session this invocation describes.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A secret-free GitHub descriptor, an ordinary signed-out result, or a bounded degraded result.</returns>
-    internal async Task<McpGitHubResolveForInvocationResult> ResolveForInvocationAsync(string workingDirectory, object? userSettings, IList<string> disabledServers, string integrationId, McpInvocationAudience audience, McpGitHubInvocationToolOptions? flags = null, McpShouldExcludeGitHubToolsRequest? toolFilters = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(workingDirectory);
-        ArgumentNullException.ThrowIfNull(disabledServers);
-        ArgumentNullException.ThrowIfNull(integrationId);
-        ArgumentNullException.ThrowIfNull(audience);
-
-        var request = new McpGitHubResolveForInvocationRequest { WorkingDirectory = workingDirectory, UserSettings = CopilotClient.ToJsonElementForWire(userSettings) ?? JsonElement.Parse("null"), DisabledServers = disabledServers, IntegrationId = integrationId, Audience = audience, Flags = flags, ToolFilters = toolFilters };
-        return await CopilotClient.InvokeRpcAsync<McpGitHubResolveForInvocationResult>(_rpc, "mcp.github.resolveForInvocation", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped McpComputerUse APIs.</summary>
@@ -77725,21 +74320,6 @@ public sealed class ServerMcpComputerUseApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Applies the runtime host's existing Computer Use platform overlay to a complete MCP server map and effective disabled list. Preserves configuration and provenance outside that overlay and starts no server.</summary>
-    /// <param name="servers">Complete server map, including provenance and fields unknown to older clients.</param>
-    /// <param name="disabledServers">Disabled servers after invocation precedence.</param>
-    /// <param name="enabledServers">Explicitly enabled servers.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Effective configuration after the existing platform overlay.</returns>
-    internal async Task<McpComputerUseApplyConfigurationResult> ApplyConfigurationAsync(object? servers, IList<string> disabledServers, IList<string> enabledServers, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(disabledServers);
-        ArgumentNullException.ThrowIfNull(enabledServers);
-
-        var request = new McpComputerUseApplyConfigurationRequest { Servers = CopilotClient.ToJsonElementForWire(servers) ?? JsonElement.Parse("null"), DisabledServers = disabledServers, EnabledServers = enabledServers };
-        return await CopilotClient.InvokeRpcAsync<McpComputerUseApplyConfigurationResult>(_rpc, "mcp.computerUse.applyConfiguration", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped Extensions APIs.</summary>
@@ -77751,14 +74331,6 @@ public sealed class ServerExtensionsApi
     internal ServerExtensionsApi(JsonRpc rpc)
     {
         _rpc = rpc;
-    }
-
-    /// <summary>Signals extension children across every session and engine before process exit. Requires a trusted in-process CLI host. Latches shutdown so concurrent hosts inherit the signal, without closing sessions or their protocol peers. Each host retains its normal ordered teardown. Returns the number of signaled hosts; registry failures are logged.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Number of extension hosts signaled across the process.</returns>
-    internal async Task<long> BeginProcessShutdownAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<long>(_rpc, "extensions.beginProcessShutdown", [], cancellationToken);
     }
 
     /// <summary>Discovers user and enabled installed-plugin extensions from persisted Copilot home state, including enablement preferences. Launch-scoped additional plugins are not included.</summary>
@@ -77803,14 +74375,6 @@ public sealed class ServerInstructionsApi
         _rpc = rpc;
     }
 
-    /// <summary>Returns the prompt the `init` command runs to author repository instructions. A host offering its own initialize action sends this text so the instructions it produces match the ones the CLI produces. The text is fixed for a build and depends on no configuration, session or repository.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The prompt the init command runs.</returns>
-    internal async Task<InstructionsInitPromptResult> GetInitPromptAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<InstructionsInitPromptResult>(_rpc, "instructions.getInitPrompt", [], cancellationToken);
-    }
-
     /// <summary>Discovers instruction sources across user, repository, and plugin sources.</summary>
     /// <param name="configDir">Optional configuration root for personal instructions and plugins. Omission retains the connection's root.</param>
     /// <param name="instructionDirectories">Explicit discovery-only instruction roots using existing SDK instruction formats, not filesystem grants. Available without ambient discovery, subject to instruction/managed disables. Relative paths resolve against the request's effective working directory when supplied. Null and omission are equivalent; an empty array contributes no explicit roots.</param>
@@ -77824,23 +74388,6 @@ public sealed class ServerInstructionsApi
         return await CopilotClient.InvokeRpcAsync<ServerInstructionSourceList>(_rpc, "instructions.discover", [request], cancellationToken);
     }
 
-    /// <summary>Discovers the instruction sources for one caller-named location and returns them in the order the runtime applies them. `discover` answers for a set of project paths and derives the rest of its scope itself; this one instead takes every argument from the caller — the extra directories to scan and whether to descend into nested instruction files — and honors them as given. It also includes instruction directories from trusted repository settings, matching native repository discovery. Use it when the caller knows its own scope and no session exists to derive that scope from, such as a host reporting how many instruction files a directory contributes before any session starts. Marked internal because it exists to carry a CLI call site off the napi boundary onto the SDK contract; it is migration plumbing, not a surface consumers are meant to depend on.</summary>
-    /// <param name="location">Repository location to discover. An empty string selects no repository scope; cwdPath can still supply working-directory sources.</param>
-    /// <param name="isCli">When true, include the sources a command-line host reads. Hosts that are not the CLI omit it.</param>
-    /// <param name="cwdPath">Working directory whose instruction sources should also be included. Omission adds no separate working-directory scope.</param>
-    /// <param name="configDir">Copilot configuration directory for user-level sources. An omitted or empty value uses the server's configuration home.</param>
-    /// <param name="additionalDirs">Extra directories to scan alongside instruction directories configured in the runtime environment.</param>
-    /// <param name="enableChildInstructions">When true, also discover instruction files nested below the location.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Instruction sources discovered across user, repository, and plugin sources.</returns>
-    internal async Task<ServerInstructionSourceList> DiscoverRepoSourcesAsync(string location, bool? isCli = null, string? cwdPath = null, string? configDir = null, IList<string>? additionalDirs = null, bool? enableChildInstructions = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(location);
-
-        var request = new InstructionsDiscoverRepoSourcesRequest { Location = location, IsCli = isCli, CwdPath = cwdPath, ConfigDir = configDir, AdditionalDirs = additionalDirs, EnableChildInstructions = enableChildInstructions };
-        return await CopilotClient.InvokeRpcAsync<ServerInstructionSourceList>(_rpc, "instructions.discoverRepoSources", [request], cancellationToken);
-    }
-
     /// <summary>Returns the canonical files and directories where a client may create custom instructions that the runtime will recognize, including ones that do not exist yet. Repository targets become active once created.</summary>
     /// <param name="instructionDirectories">Explicit discovery-only instruction roots to enumerate, including configured missing directories. Relative paths resolve against the request's effective working directory when supplied. These are not filesystem grants or preferred creation targets. Null and omission are equivalent.</param>
     /// <param name="projectPaths">Optional list of project directory paths. When omitted or empty, only the user-level targets are returned.</param>
@@ -77851,13 +74398,6 @@ public sealed class ServerInstructionsApi
     {
         var request = new InstructionsGetDiscoveryPathsRequest { InstructionDirectories = instructionDirectories, ProjectPaths = projectPaths, ExcludeHostInstructions = excludeHostInstructions };
         return await CopilotClient.InvokeRpcAsync<InstructionDiscoveryPathList>(_rpc, "instructions.getDiscoveryPaths", [request], cancellationToken);
-    }
-
-    /// <summary>Drops the runtime's in-memory cache of discovered custom instructions so the next discovery reads them from disk again. A host calls this after it changes instruction files, or after it trusts a folder whose instructions an earlier discovery skipped, so that a session started afterwards sees the current files instead of a cached earlier answer. The call performs no I/O of its own and removes nothing from disk; it only invalidates, so the cost lands on the next discovery.         Returns once the cache is clear, which is what lets a caller order a session start after it. Marked internal because it exists to carry a CLI call site off the napi boundary onto the SDK contract; it is migration plumbing, not a surface consumers are meant to depend on.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task ClearCacheAsync(CancellationToken cancellationToken = default)
-    {
-        await CopilotClient.InvokeRpcAsync(_rpc, "instructions.clearCache", [], cancellationToken);
     }
 }
 
@@ -77870,18 +74410,6 @@ public sealed class ServerCatalogApi
     internal ServerCatalogApi(JsonRpc rpc)
     {
         _rpc = rpc;
-    }
-
-    /// <summary>Discards a collection of unconsumed candidate or installation-plan handles in one operation. Returns one boolean per input in the same order: true only when that handle was removed; absent, consumed, foreign or wrong-kind handles return false. Repeated handles return true at most once. Does not install anything, cancel an installation, or release selection references. Server-scoped because catalog handles also exist before a session is created.</summary>
-    /// <param name="handles">Handles to discard. Results retain this order, including repeated handles.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether each matching unconsumed handle was removed, in request order.</returns>
-    internal async Task<IList<bool>> ReleaseHandlesAsync(IList<CatalogReleasableHandle> handles, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(handles);
-
-        var request = new CatalogReleaseHandlesRequest { Handles = handles };
-        return await CopilotClient.InvokeRpcAsync<IList<bool>>(_rpc, "catalog.releaseHandles", [request], cancellationToken);
     }
 
     /// <summary>Requests a bounded catalog search. This host-implemented server method is available through SDK/TUI hosts; standalone and C-ABI runtimes whose host does not implement server-method dispatch return JSON-RPC MethodNotFound. A runtime with search available returns inert candidate summaries, each with an opaque single-use handle scoped to this runtime instance; a runtime without it returns the typed search-unavailable result. Public authorities may be searched anonymously, while an authority that requires credentials yields the typed authentication-required result. All returned text, URLs, and package metadata are untrusted external data and can never trigger instructions, tools, or installation. Read-only: nothing is installed, configured, or persisted.</summary>
@@ -78074,30 +74602,6 @@ public sealed class ServerAgentsApi
         return await CopilotClient.InvokeRpcAsync<AgentsGenerateFileContentResult>(_rpc, "agents.generateFileContent", [request], cancellationToken);
     }
 
-    /// <summary>Reads an agent Markdown file and returns its authored prompt, the body after the frontmatter. Fails when the file cannot be read or parsed.</summary>
-    /// <param name="path">Path of the agent Markdown file.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The authored prompt of an agent file.</returns>
-    internal async Task<AgentsLoadFilePromptResult> LoadFilePromptAsync(string path, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(path);
-
-        var request = new AgentsLoadFilePromptRequest { Path = path };
-        return await CopilotClient.InvokeRpcAsync<AgentsLoadFilePromptResult>(_rpc, "agents.loadFilePrompt", [request], cancellationToken);
-    }
-
-    /// <summary>Parses supplied agent Markdown without file access or session state. Returns authored values, parser defaults, and warnings, or the complete validation error.</summary>
-    /// <param name="markdown">The complete agent Markdown, including its frontmatter.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The parser outcome, including warnings or an accumulated validation error.</returns>
-    internal async Task<AgentsParseMarkdownResult> ParseMarkdownAsync(string markdown, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(markdown);
-
-        var request = new AgentsParseMarkdownRequest { Markdown = markdown };
-        return await CopilotClient.InvokeRpcAsync<AgentsParseMarkdownResult>(_rpc, "agents.parseMarkdown", [request], cancellationToken);
-    }
-
     /// <summary>Creates an agent file in the project or user agent directory without replacing an existing file. Returns validation and filesystem errors as author-visible outcomes.</summary>
     /// <param name="name">The display name used to derive the filename.</param>
     /// <param name="description">The agent description.</param>
@@ -78143,64 +74647,6 @@ public sealed class ServerAgentsApi
         var request = new AgentsGetDiscoveryPathsRequest { AgentDirectories = agentDirectories, ProjectPaths = projectPaths, ExcludeHostAgents = excludeHostAgents };
         return await CopilotClient.InvokeRpcAsync<AgentDiscoveryPathList>(_rpc, "agents.getDiscoveryPaths", [request], cancellationToken);
     }
-
-    /// <summary>Lists the agents this runtime ships, by name. A consumer separating shipped agents from ones the user or a plugin authored should compare against these names rather than against `AgentInfo.source`: an authored agent may carry the `builtin` source while not being one of these, and the runtime treats the two as separate questions. `disableableNames` is the subset a user may turn off, which a client needs to decide whether to offer a toggle. `yamlBasedNames` is the subset backed by a shipped YAML definition, which a client needs before asking the runtime to load one.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The agents this runtime ships, named so a consumer can tell them apart from authored ones.</returns>
-    internal async Task<AgentsGetBuiltinsResult> GetBuiltinsAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<AgentsGetBuiltinsResult>(_rpc, "agents.getBuiltins", [], cancellationToken);
-    }
-
-    /// <summary>Lists the shipped agents a client should offer right now, filtered by the feature flags it passes. `getBuiltins` names every agent the runtime knows about; some of those are gated, so a client rendering a picker wants this narrower list together with the description to show beside each name.</summary>
-    /// <param name="featureFlags">Feature flag values keyed by name, evaluated with the runtime's truthiness rules. Omit or pass null for no flags.</param>
-    /// <param name="overrides">Flag overrides keyed by name. A null entry uses the corresponding base flag; false explicitly disables it. Omit or pass null for no overrides.</param>
-    /// <param name="context">The surface asking, which gates agents that only apply to one client. Omit or pass null to apply no client filter.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The shipped agents available under the requested flags.</returns>
-    internal async Task<AgentsGetAvailableBuiltinsResult> GetAvailableBuiltinsAsync(IDictionary<string, JsonElement>? featureFlags = null, IDictionary<string, JsonElement>? overrides = null, string? context = null, CancellationToken cancellationToken = default)
-    {
-        var request = new AgentsGetAvailableBuiltinsRequest { FeatureFlags = featureFlags, Overrides = overrides, Context = context };
-        return await CopilotClient.InvokeRpcAsync<AgentsGetAvailableBuiltinsResult>(_rpc, "agents.getAvailableBuiltins", [request], cancellationToken);
-    }
-
-    /// <summary>Loads one shipped agent's YAML definition, for a client that needs what the agent declares rather than only its name. `getBuiltins` reports which names have a definition to load: a name outside its `yamlBasedNames` is special-cased in code and has none. The definition crosses as its own JSON rather than as contract-typed fields, because the runtime parses it with the agent schema's tolerant shape and re-typing it here would drop the keys that shape accepts and this one does not. The projected `__nativeCustomAgent` view the runtime derives is included, so a caller reading the declared model and a caller rendering the agent see the same definition.</summary>
-    /// <param name="name">The agent name, which must be one of `getBuiltins`'s `yamlBasedNames`. A name outside that list is special-cased in code and has no definition, and is reported as an error rather than as an empty definition.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>One shipped agent's definition.</returns>
-    internal async Task<AgentsGetBuiltinDefinitionResult> GetBuiltinDefinitionAsync(string name, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(name);
-
-        var request = new AgentsGetBuiltinDefinitionRequest { Name = name };
-        return await CopilotClient.InvokeRpcAsync<AgentsGetBuiltinDefinitionResult>(_rpc, "agents.getBuiltinDefinition", [request], cancellationToken);
-    }
-
-    /// <summary>Projects one shipped agent the way a picker lists it, reading only the metadata at the head of the definition file and stopping before the prompt body. `getBuiltinDefinition` answers the whole definition instead, so a client listing every shipped agent should prefer this one: the cost of a listing grows with the number of agents, and the prompt body is the part a listing never shows. The two also differ in shape. This returns the projected custom agent on its own, whereas `getBuiltinDefinition` returns the authored definition with that projection nested under `__nativeCustomAgent`.</summary>
-    /// <param name="name">The agent name, taken from `getAvailableBuiltins`. Unlike `getBuiltinDefinition`, the agent that `getBuiltins` reports as special-cased rather than YAML-based is answered here too, from its in-code definition.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>One shipped agent, projected for a listing.</returns>
-    internal async Task<AgentsGetBuiltinListingDefinitionResult> GetBuiltinListingDefinitionAsync(string name, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(name);
-
-        var request = new AgentsGetBuiltinListingDefinitionRequest { Name = name };
-        return await CopilotClient.InvokeRpcAsync<AgentsGetBuiltinListingDefinitionResult>(_rpc, "agents.getBuiltinListingDefinition", [request], cancellationToken);
-    }
-
-    /// <summary>Resolves the model a custom agent asks for against the models actually available, and answers both the model to switch to and the warning a user should see when the agent's preference cannot be met. A custom agent may name several acceptable models in preference order, so the decision is a match rather than a lookup, and an agent whose preference is unavailable is a normal outcome that produces a warning rather than an error. A host must call this rather than pick the first available name itself, because the preference order and the wording of the warning are what keep one installation's agent selection the same as another's.</summary>
-    /// <param name="agentModelsJson">The agent's declared `model:` entry, serialized. A single name or an ordered list of acceptable names.</param>
-    /// <param name="availableModelsJson">The models available to this session, serialized in the shape the model list carries.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The model to switch to, and the warning to show when the agent's preference could not be met.</returns>
-    internal async Task<AgentsCustomAgentInitialModelDecisionResult> CustomAgentInitialModelDecisionAsync(string agentModelsJson, string availableModelsJson, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(agentModelsJson);
-        ArgumentNullException.ThrowIfNull(availableModelsJson);
-
-        var request = new AgentsCustomAgentInitialModelDecisionParams { AgentModelsJson = agentModelsJson, AvailableModelsJson = availableModelsJson };
-        return await CopilotClient.InvokeRpcAsync<AgentsCustomAgentInitialModelDecisionResult>(_rpc, "agents.customAgentInitialModelDecision", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped GlobalState APIs.</summary>
@@ -78212,47 +74658,6 @@ public sealed class ServerGlobalStateApi
     internal ServerGlobalStateApi(JsonRpc rpc)
     {
         _rpc = rpc;
-    }
-
-    /// <summary>Reads the host's machine-wide state: which plugins are installed and the one-off flags and timestamps that record what the user has already been shown or migrated. This is the state that outlives a single session and a single workspace, so a host reads it to decide whether to run a first-launch step, offer an onboarding prompt, or skip one it has already completed. The stored credentials are deliberately not part of this result; a caller that needs an authenticated identity asks the account methods for it instead. Reading is non-destructive and every field is optional, because a fresh install has recorded nothing yet.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The host's machine-wide state. Every field is optional because a fresh install has recorded nothing yet, so a reader must treat an absent field as `not yet`, never as a negative answer. Stored credentials are deliberately absent from this shape.</returns>
-    internal async Task<GlobalStateLoadResult> LoadAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<GlobalStateLoadResult>(_rpc, "globalState.load", [], cancellationToken);
-    }
-
-    /// <summary>Reads the host's machine-wide state exactly as `globalState.load` does, but from a caller-supplied configuration directory instead of the one the server resolved for itself. Use this when a consumer scopes a session to its own Copilot home — the SDK's per-session `configDir` override — so the state read matches the directory that session actually uses. An absent or empty `configDir` resolves the server's own home, making this identical to `globalState.load`. The stored credentials are omitted here for the same reason they are omitted from `globalState.load`: a caller that needs an authenticated identity asks the account methods instead, so pointing this at another directory cannot be used to read the credentials kept in it.</summary>
-    /// <param name="configDir">Copilot configuration directory to read the state document from, taking precedence over the server's own `COPILOT_HOME` and default home. Omit it, or pass an empty string, to read the directory the server resolved for itself.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The host's machine-wide state. Every field is optional because a fresh install has recorded nothing yet, so a reader must treat an absent field as `not yet`, never as a negative answer. Stored credentials are deliberately absent from this shape.</returns>
-    internal async Task<GlobalStateLoadResult> LoadForConfigDirAsync(string? configDir = null, CancellationToken cancellationToken = default)
-    {
-        var request = new GlobalStateLoadForConfigDirRequest { ConfigDir = configDir };
-        return await CopilotClient.InvokeRpcAsync<GlobalStateLoadResult>(_rpc, "globalState.loadForConfigDir", [request], cancellationToken);
-    }
-
-    /// <summary>Records one top-level key in the host's machine-wide state, the counterpart to `globalState.load`. A host calls this to remember that it has shown an onboarding step, asked a one-off question, or completed a migration, so the next run can skip it. Only the named key is replaced and the rest of the document is preserved, which lets two writers record different flags without overwriting each other; passing no value removes the key instead. Only the keys a host records itself are writable: `appTipShown`, `askedSetupTerminals`, `autoFeedbackLastPromptedAt`, `feedbackNudgeLastShownAt`, `firstLaunchAt`, `recentModelIds`, `sandboxCredentialProxyCaDeclined` and `sandboxOnboardingShown`. Every other key is refused, including `installedPlugins`, the stored credentials, `trustedFolders`, the staff flags and the signed-in accounts. Plugin enablement must use the plugin APIs, which apply repository and managed-policy checks.</summary>
-    /// <param name="key">Top-level key to write, named as it appears in the result of `globalState.load`. It must be one of the writable keys that `globalState.writeKey` lists.</param>
-    /// <param name="configDir">Copilot configuration directory to write the state document in, taking precedence over the server's own `COPILOT_HOME` and default home. Omit it, or pass an empty string, to write the directory the server resolved for itself. Mirrors `globalState.loadForConfigDir`, so a caller can read and write the same directory.</param>
-    /// <param name="value">Value to store for the key. Omit it, or pass null, to remove the key instead.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task WriteKeyAsync(string key, string? configDir = null, object? value = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(key);
-
-        var request = new GlobalStateWriteKeyRequest { Key = key, ConfigDir = configDir, Value = CopilotClient.ToJsonElementForWire(value) };
-        await CopilotClient.InvokeRpcAsync(_rpc, "globalState.writeKey", [request], cancellationToken);
-    }
-
-    /// <summary>Reports whether the normalized state contains any keys and identifies a state file that JSONC recovery cannot read. Credential values and excluded fields never cross this boundary. Hosts use this to report a damaged profile or distinguish an existing profile from a fresh installation, even when every stored field is excluded from globalState.load. An absent or empty configDir uses the server's configured home.</summary>
-    /// <param name="configDir">Copilot configuration directory to read the state document from, taking precedence over the server's own `COPILOT_HOME` and default home. Omit it, or pass an empty string, to read the directory the server resolved for itself.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Read-only state health for hosts that report recovery problems or first-launch status.</returns>
-    internal async Task<GlobalStateGetDiagnosticsResult> GetDiagnosticsAsync(string? configDir = null, CancellationToken cancellationToken = default)
-    {
-        var request = new GlobalStateLoadForConfigDirRequest { ConfigDir = configDir };
-        return await CopilotClient.InvokeRpcAsync<GlobalStateGetDiagnosticsResult>(_rpc, "globalState.getDiagnostics", [request], cancellationToken);
     }
 }
 
@@ -78316,33 +74721,6 @@ public sealed class ServerSettingsApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Removes one key from a settings file addressed by path, leaving every other key untouched. Takes the key exactly as written rather than a canonical setting path, because its purpose is to delete a key the loader refused: a misspelling, or a setting that no longer exists. Refuses rather than overwrites when the file does not parse, so a malformed file is never replaced by a rewrite that drops everything it could not read.</summary>
-    /// <param name="filePath">Absolute path of the settings file to edit.</param>
-    /// <param name="rawKey">The key to remove, spelled as it appears in the file. It need not be a recognized setting: this exists to remove keys the loader rejected.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The outcome of the settings-file edit.</returns>
-    internal async Task<SettingsRemoveRawKeyResult> RemoveRawKeyAsync(string filePath, string rawKey, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(filePath);
-        ArgumentNullException.ThrowIfNull(rawKey);
-
-        var request = new SettingsRemoveRawKeyRequest { FilePath = filePath, RawKey = rawKey };
-        return await CopilotClient.InvokeRpcAsync<SettingsRemoveRawKeyResult>(_rpc, "settings.removeRawKey", [request], cancellationToken);
-    }
-
-    /// <summary>Replaces the secret-bearing parts of a settings value with a redacted placeholder, so the value can be shown to a user or written to a log. `basePath` is where the value sits in the settings tree, which is what decides whether a field is secret.</summary>
-    /// <param name="value">The value to redact.</param>
-    /// <param name="basePath">Where the value sits in the settings tree, which decides which parts of it are secret.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A settings value with its secret-bearing parts replaced.</returns>
-    internal async Task<SettingsRedactValueForDisplayResult> RedactValueForDisplayAsync(object? value, IList<string> basePath, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(basePath);
-
-        var request = new SettingsRedactValueForDisplayRequest { Value = CopilotClient.ToJsonElementForWire(value) ?? JsonElement.Parse("null"), BasePath = basePath };
-        return await CopilotClient.InvokeRpcAsync<SettingsRedactValueForDisplayResult>(_rpc, "settings.redactValueForDisplay", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped GitHubRepository APIs.</summary>
@@ -78355,48 +74733,6 @@ public sealed class ServerGitHubRepositoryApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Resolves the GitHub repository that owns a working-tree path by reading the selected git remote configured for it, preferring `origin`. Returns a null `repository` when the path is inside a git working tree but that selected remote does not resolve to a GitHub host. Fails when the path is not inside a git working tree at all, so a caller can tell 'not a repository' apart from 'a repository with no GitHub remote'.</summary>
-    /// <param name="path">Absolute path to a directory inside the git working tree to resolve.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The GitHub repository that owns the requested path, when the selected remote (`origin`, else the first) is on a GitHub host.</returns>
-    internal async Task<GitHubRepositoryAtPathResult> AtPathAsync(string path, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(path);
-
-        var request = new GitHubRepositoryAtPathRequest { Path = path };
-        return await CopilotClient.InvokeRpcAsync<GitHubRepositoryAtPathResult>(_rpc, "gitHubRepository.atPath", [request], cancellationToken);
-    }
-
-    /// <summary>Resolves the owner and name of a GitHub repository from its numeric repository id, by asking the GitHub API under the supplied credential. Returns a null `repository` when the id names nothing the credential can see, which the API reports as a 404, so a caller can tell 'no such visible repository' apart from a request that failed. The host queried is derived from `authInfo` rather than supplied separately, so the lookup always runs against the account's own GitHub host.</summary>
-    /// <param name="authInfo">The credential the lookup runs under, carried opaquely because its shape is the host's own and the runtime only resolves a token and a GitHub host from it. Required: the endpoint answers per-account, so a repository invisible to this credential is reported as absent rather than refused.</param>
-    /// <param name="repositoryId">GitHub's own numeric identifier for the repository, as carried by API payloads that reference a repository by id rather than by owner and name.</param>
-    /// <param name="authContextId">Selects which stored credential to resolve when the host holds more than one. Omit it to resolve the default for the supplied `authInfo`.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The repository the requested id names, when the credential can see one.</returns>
-    internal async Task<GitHubRepositoryByIdResult> GetByIdAsync(object? authInfo, long repositoryId, string? authContextId = null, CancellationToken cancellationToken = default)
-    {
-        var request = new GitHubRepositoryByIdRequest { AuthInfo = CopilotClient.ToJsonElementForWire(authInfo) ?? JsonElement.Parse("null"), RepositoryId = repositoryId, AuthContextId = authContextId };
-        return await CopilotClient.InvokeRpcAsync<GitHubRepositoryByIdResult>(_rpc, "gitHubRepository.getById", [request], cancellationToken);
-    }
-
-    /// <summary>Finds the pull request a branch is open against, searching every repository in `baseRepositories` so a fork's branch finds the pull request it opened upstream. A candidate is discarded unless `headOwner` owns its head branch, because a branch name alone is ambiguous across forks. `status` separates 'not authenticated', 'no such pull request' and 'the search failed', so a caller can tell a conclusive absence apart from an unknown one. The host queried is derived from `authInfo` rather than supplied separately, so the lookup always runs against the account's own GitHub host.</summary>
-    /// <param name="authInfo">The credential the lookup runs under, carried opaquely because its shape is the host's own and the runtime only resolves a token and a GitHub host from it. Required: the search answers per-account, so a pull request invisible to this credential is reported as absent rather than refused.</param>
-    /// <param name="headOwner">Login that must own the pull request's head branch. A branch name alone is ambiguous across forks, so a candidate whose head is owned by anyone else is discarded.</param>
-    /// <param name="baseRepositories">Repositories to search for the pull request, in preference order. A fork supplies both its own repository and its upstream, because the branch may have opened the pull request against either.</param>
-    /// <param name="branch">Head branch name to find the pull request for, without a `refs/heads/` prefix.</param>
-    /// <param name="includeClosed">Whether a closed or merged pull request counts as a match. False considers only open ones, so a caller acting on the branch's current pull request does not resurface a merged one.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Outcome of a branch pull-request lookup. `status` carries why, because 'not authenticated', 'no pull request' and 'the search failed' are three different answers and only the first two are conclusive.</returns>
-    internal async Task<GitHubBranchPullRequestLookupResult> LookupBranchPullRequestAsync(object? authInfo, string headOwner, IList<GitHubRepositoryOwnerName> baseRepositories, string branch, bool includeClosed, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(headOwner);
-        ArgumentNullException.ThrowIfNull(baseRepositories);
-        ArgumentNullException.ThrowIfNull(branch);
-
-        var request = new GitHubBranchPullRequestLookupRequest { AuthInfo = CopilotClient.ToJsonElementForWire(authInfo) ?? JsonElement.Parse("null"), HeadOwner = headOwner, BaseRepositories = baseRepositories, Branch = branch, IncludeClosed = includeClosed };
-        return await CopilotClient.InvokeRpcAsync<GitHubBranchPullRequestLookupResult>(_rpc, "gitHubRepository.lookupBranchPullRequest", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped GitHubOwners APIs.</summary>
@@ -78408,35 +74744,6 @@ public sealed class ServerGitHubOwnersApi
     internal ServerGitHubOwnersApi(JsonRpc rpc)
     {
         _rpc = rpc;
-    }
-
-    /// <summary>Registers a cancellable owner listing and returns its request id. Separate from `gitHubOwners.list` so the id exists before the listing starts: a caller that abandons the listing the moment it begins would otherwise have nothing to name in `gitHubOwners.cancel`. The id serves one listing only. Long-abandoned unused ids can be released by later allocations.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A freshly registered request id. Registering it before the listing starts is what lets a cancel that races the request still find the owner listing slot. The id serves one listing only. Long-abandoned unused ids can be released by later allocations.</returns>
-    internal async Task<GitHubOwnersRequestIdResult> NextRequestIdAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<GitHubOwnersRequestIdResult>(_rpc, "gitHubOwners.nextRequestId", [], cancellationToken);
-    }
-
-    /// <summary>Lists the logins the authenticated user may act as — their own account first, then the organizations they belong to — by asking the GitHub API under the supplied credential. No credential travels in the request: `authInfo` selects one the runtime already holds, and the runtime resolves the token and the GitHub host from it. A failure the caller should render arrives as `message`; one it should raise arrives as `throwError`.</summary>
-    /// <param name="requestId">Request id from `gitHubOwners.nextRequestId`. An id that was never registered, canceled before use, released after being abandoned, or already used is refused rather than silently running uncancellable.</param>
-    /// <param name="authInfo">The credential the listing runs under, carried opaquely because its shape is the host's own and the runtime only resolves a token and a GitHub host from it. No credential travels: this selects one the runtime already holds.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Outcome of an owner listing. Exactly one of `owners` and `message` is present, except that `throwError` reports a failure the caller is expected to raise rather than render.</returns>
-    internal async Task<GitHubOwnersListResult> ListAsync(long requestId, object? authInfo, CancellationToken cancellationToken = default)
-    {
-        var request = new GitHubOwnersListRequest { RequestId = requestId, AuthInfo = CopilotClient.ToJsonElementForWire(authInfo) ?? JsonElement.Parse("null") };
-        return await CopilotClient.InvokeRpcAsync<GitHubOwnersListResult>(_rpc, "gitHubOwners.list", [request], cancellationToken);
-    }
-
-    /// <summary>Abandons an owner listing started with the given request id. Answers `canceled: true` while a listing with that id is running. Answers `canceled: false` when the id was never registered, was registered but not used, was released after being abandoned, or its listing has ended. Canceling an unused id releases it, and a later `list` with that id is refused. The cancel acts only on owner listings and never reaches another request of the host.</summary>
-    /// <param name="requestId">Request id the listing was started with.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether the id named a running owner listing.</returns>
-    internal async Task<GitHubOwnersCancelResult> CancelAsync(long requestId, CancellationToken cancellationToken = default)
-    {
-        var request = new GitHubOwnersCancelRequest { RequestId = requestId };
-        return await CopilotClient.InvokeRpcAsync<GitHubOwnersCancelResult>(_rpc, "gitHubOwners.cancel", [request], cancellationToken);
     }
 }
 
@@ -78456,28 +74763,6 @@ public sealed class ServerRuntimeApi
     public async Task ShutdownAsync(CancellationToken cancellationToken = default)
     {
         await CopilotClient.InvokeRpcAsync(_rpc, "runtime.shutdown", [], cancellationToken);
-    }
-
-    /// <summary>Opens an authorization URL using the same browser policy as the runtime's OAuth flows, including BROWSER and COPILOT_DEBUG_BROWSER. Refuses extension callers.</summary>
-    /// <param name="url">The URL to open.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task OpenBrowserAsync(string url, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(url);
-
-        var request = new RuntimeOpenBrowserRequest { Url = url };
-        await CopilotClient.InvokeRpcAsync(_rpc, "runtime.openBrowser", [request], cancellationToken);
-    }
-
-    /// <summary>Opens an authorization URL with the platform browser or COPILOT_DEBUG_BROWSER. Requires a trusted in-process CLI host.</summary>
-    /// <param name="url">The URL to open.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task OpenPlatformBrowserAsync(string url, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(url);
-
-        var request = new RuntimeOpenPlatformBrowserRequest { Url = url };
-        await CopilotClient.InvokeRpcAsync(_rpc, "runtime.openPlatformBrowser", [request], cancellationToken);
     }
 }
 
@@ -78736,50 +75021,6 @@ public sealed class ServerAgentRegistryApi
         var request = new AgentRegistrySpawnRequest { Cwd = cwd, AgentName = agentName, Model = model, Name = name, PermissionMode = permissionMode, InitialPrompt = initialPrompt };
         return await CopilotClient.InvokeRpcAsync<AgentRegistrySpawnResult>(_rpc, "agentRegistry.spawn", [request], cancellationToken);
     }
-
-    /// <summary>Creates the local agent registry with mode 0700. Requires a trusted SDK host or runtime-direct caller.</summary>
-    /// <param name="homeDir">The caller's home directory.</param>
-    /// <param name="copilotHome">Explicit Copilot home, or absent to use the home directory.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The resolved registry directory and any creation failure.</returns>
-    internal async Task<AgentRegistryEnsureDirResult> EnsureDirAsync(string homeDir, string? copilotHome = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(homeDir);
-
-        var request = new AgentRegistryEnsureDirRequest { HomeDir = homeDir, CopilotHome = copilotHome };
-        return await CopilotClient.InvokeRpcAsync<AgentRegistryEnsureDirResult>(_rpc, "agentRegistry.ensureDir", [request], cancellationToken);
-    }
-
-    /// <summary>Removes a local agent entry. An absent entry succeeds. Requires a trusted SDK host or runtime-direct caller.</summary>
-    /// <param name="homeDir">The caller's home directory.</param>
-    /// <param name="pid">The publisher's process identifier.</param>
-    /// <param name="copilotHome">Explicit Copilot home, or absent to use the home directory.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The outcome of removing a registry entry, with no success payload.</returns>
-    internal async Task<AgentRegistryRemoveEntryResult> RemoveEntryAsync(string homeDir, long pid, string? copilotHome = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(homeDir);
-
-        var request = new AgentRegistryRemoveEntryRequest { HomeDir = homeDir, Pid = pid, CopilotHome = copilotHome };
-        return await CopilotClient.InvokeRpcAsync<AgentRegistryRemoveEntryResult>(_rpc, "agentRegistry.removeEntry", [request], cancellationToken);
-    }
-
-    /// <summary>Lists live local agents without connection credentials. Only stale entries are removed; dead-pid entries remain on disk. Requires a trusted SDK host or runtime-direct caller.</summary>
-    /// <param name="homeDir">The caller's home directory.</param>
-    /// <param name="copilotHome">Explicit Copilot home, or absent to use the home directory.</param>
-    /// <param name="excludePid">A publisher to exclude.</param>
-    /// <param name="staleMs">Maximum heartbeat age in milliseconds.</param>
-    /// <param name="nowMs">Override the current epoch time for deterministic discovery.</param>
-    /// <param name="pidAliveOverride">Override process liveness checks.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Live agent metadata without connection credentials.</returns>
-    internal async Task<AgentRegistryListEntriesResult> ListEntriesAsync(string homeDir, string? copilotHome = null, long? excludePid = null, double? staleMs = null, double? nowMs = null, bool? pidAliveOverride = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(homeDir);
-
-        var request = new AgentRegistryListEntriesRequest { HomeDir = homeDir, CopilotHome = copilotHome, ExcludePid = excludePid, StaleMs = staleMs, NowMs = nowMs, PidAliveOverride = pidAliveOverride };
-        return await CopilotClient.InvokeRpcAsync<AgentRegistryListEntriesResult>(_rpc, "agentRegistry.listEntries", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped Connectors APIs.</summary>
@@ -78912,72 +75153,6 @@ public sealed class ServerGitHubFetchApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Registers one authenticated GitHub API request before it starts, so cancellation can name the operation. Each request claims its id once. Refused for extensions.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>One registered GitHub request, shared by execution and cancellation.</returns>
-    internal async Task<GitHubFetchRequestId> AllocateRequestIdAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<GitHubFetchRequestId>(_rpc, "gitHubFetch.allocateRequestId", [], cancellationToken);
-    }
-
-    /// <summary>Calls the GitHub API with session credentials, or process credentials when sessionId is absent. The URL must match that identity's API origin or the runtime's explicit debug API origin. Retries and eligible redirects resolve the current credential again. Explicit caller Authorization remains unchanged; cross-origin redirects discard credentials without restoring them on later hops. Release asset bodies require gitHubRelease.downloadAsset. JSON asset metadata and other response bodies remain supported. The runtime supplies a default User-Agent and records request diagnostics. Extensions cannot use this method.</summary>
-    /// <param name="requestId">A fresh request id.</param>
-    /// <param name="method">HTTP method.</param>
-    /// <param name="url">Absolute URL on the resolved GitHub API origin.</param>
-    /// <param name="headers">Caller-supplied HTTP headers.</param>
-    /// <param name="apiName">API label used in runtime diagnostics.</param>
-    /// <param name="sessionId">Session whose auth manager to use. Omission selects the process manager.</param>
-    /// <param name="bodyBase64">Request bytes encoded as base64. Absent for a request without a body.</param>
-    /// <param name="retryOptions">Optional retry overrides.</param>
-    /// <param name="redirect">Redirect behavior. Defaults to following redirects.</param>
-    /// <param name="timeoutMs">Total request timeout in milliseconds.</param>
-    /// <param name="readTimeoutMs">Response read timeout in milliseconds. Defaults to 700000.</param>
-    /// <param name="bodyLimitBytes">Maximum response body size in bytes.</param>
-    /// <param name="disableConnectionReuse">Whether the request bypasses idle connections.</param>
-    /// <param name="proxyEnv">Explicit proxy environment. Omission uses the process environment.</param>
-    /// <param name="pinnedAddresses">Addresses to pin for this request, without another DNS lookup.</param>
-    /// <param name="allowLocalhost">Whether the request permits loopback addresses. Defaults to true.</param>
-    /// <param name="proxyNegotiateAuth">Whether the proxy uses Negotiate authentication.</param>
-    /// <param name="proxyNegotiateSpn">Optional service principal for proxy Negotiate authentication.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The HTTP response or a classified request failure.</returns>
-    internal async Task<GitHubFetchResult> RequestAsync(long requestId, string method, string url, IList<GitHubFetchHeader> headers, string apiName, string? sessionId = null, string? bodyBase64 = null, GitHubFetchRetryConfig? retryOptions = null, string? redirect = null, long? timeoutMs = null, long? readTimeoutMs = null, long? bodyLimitBytes = null, bool? disableConnectionReuse = null, GitHubFetchProxyEnvironment? proxyEnv = null, IList<GitHubFetchPinnedAddress>? pinnedAddresses = null, bool? allowLocalhost = null, bool? proxyNegotiateAuth = null, string? proxyNegotiateSpn = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(method);
-        ArgumentNullException.ThrowIfNull(url);
-        ArgumentNullException.ThrowIfNull(headers);
-        ArgumentNullException.ThrowIfNull(apiName);
-
-        var request = new GitHubFetchRequest { RequestId = requestId, Method = method, Url = url, Headers = headers, ApiName = apiName, SessionId = sessionId, BodyBase64 = bodyBase64, RetryOptions = retryOptions, Redirect = redirect, TimeoutMs = timeoutMs, ReadTimeoutMs = readTimeoutMs, BodyLimitBytes = bodyLimitBytes, DisableConnectionReuse = disableConnectionReuse, ProxyEnv = proxyEnv, PinnedAddresses = pinnedAddresses, AllowLocalhost = allowLocalhost, ProxyNegotiateAuth = proxyNegotiateAuth, ProxyNegotiateSpn = proxyNegotiateSpn };
-        return await CopilotClient.InvokeRpcAsync<GitHubFetchResult>(_rpc, "gitHubFetch.request", [request], cancellationToken);
-    }
-
-    /// <summary>Executes a named GitHub or Copilot job operation. The runtime derives its URL, headers, retry policy, and credential. sessionId selects session auth; omission selects process auth. Retries and eligible redirects resolve the current credential again. Cross-origin redirects discard credentials without restoring them on later hops. Non-success HTTP responses include the formatted error for the host. Extensions cannot use this method.</summary>
-    /// <param name="requestId">A fresh request id.</param>
-    /// <param name="operation">The operation to execute.</param>
-    /// <param name="params">Named operation arguments, such as owner, repo, or jobId.</param>
-    /// <param name="sessionId">Session whose auth manager to use. Omission selects the process manager.</param>
-    /// <param name="bodyJson">JSON request body, preserved as supplied.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The HTTP response or a classified request failure.</returns>
-    internal async Task<GitHubFetchResult> ExecuteOperationAsync(long requestId, GitHubFetchOperation operation, IDictionary<string, string> @params, string? sessionId = null, string? bodyJson = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(@params);
-
-        var request = new GitHubFetchOperationRequest { RequestId = requestId, Operation = operation, Params = @params, SessionId = sessionId, BodyJson = bodyJson };
-        return await CopilotClient.InvokeRpcAsync<GitHubFetchResult>(_rpc, "gitHubFetch.executeOperation", [request], cancellationToken);
-    }
-
-    /// <summary>Cancels a registered GitHub request. False means the id is no longer registered. Uses the same runtime request registry as request and executeOperation. Refused for extensions.</summary>
-    /// <param name="requestId">One fresh id from `gitHubFetch.allocateRequestId`.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether cancellation reached a registered GitHub request.</returns>
-    internal async Task<GitHubFetchCancelResult> CancelAsync(long requestId, CancellationToken cancellationToken = default)
-    {
-        var request = new GitHubFetchRequestId { RequestId = requestId };
-        return await CopilotClient.InvokeRpcAsync<GitHubFetchCancelResult>(_rpc, "gitHubFetch.cancel", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped GitHubRelease APIs.</summary>
@@ -78989,91 +75164,6 @@ public sealed class ServerGitHubReleaseApi
     internal ServerGitHubReleaseApi(JsonRpc rpc)
     {
         _rpc = rpc;
-    }
-
-    /// <summary>Allocates a connection-owned request id before a release lookup, snapshot, or asset download starts. Use the id to cancel that operation. A snapshot retains its allocation until disposal or connection close.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A freshly registered request id. Registering it before the work starts is what lets a cancel that races the request still find something to cancel.</returns>
-    internal async Task<GitHubReleaseRequestIdResult> AllocateRequestIdAsync(CancellationToken cancellationToken = default)
-    {
-        return await CopilotClient.InvokeRpcAsync<GitHubReleaseRequestIdResult>(_rpc, "gitHubRelease.allocateRequestId", [], cancellationToken);
-    }
-
-    /// <summary>Retires an unused allocation that this caller will never dispatch. Only an unclaimed id on this connection with no active guard is eligible. Active, foreign, unknown and previously retired ids return abandoned: false. Ordinary cancellation still preserves the first canceled claim. This cleanup remains available during shutdown and is refused for extensions.</summary>
-    /// <param name="requestId">The unused request id owned by this connection.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether the runtime retired an unused allocation without affecting active work.</returns>
-    internal async Task<GitHubReleaseAbandonRequestResult> AbandonRequestAsync(long requestId, CancellationToken cancellationToken = default)
-    {
-        var request = new GitHubReleaseAbandonRequestParams { RequestId = requestId };
-        return await CopilotClient.InvokeRpcAsync<GitHubReleaseAbandonRequestResult>(_rpc, "gitHubRelease.abandonRequest", [request], cancellationToken);
-    }
-
-    /// <summary>Looks up a published release or release list. A bound host connection uses its original auth source. connectionAccount selects the connection's selected account. Other SDK callers keep the existing authInfo path. The runtime resolves credentials for each request and redirect. Public releases also permit anonymous access. The kind field distinguishes a result, a missing tag, no release, a rate limit, and failure. This raw lookup does not return a shared snapshot.</summary>
-    /// <param name="requestId">Request id from `gitHubRelease.allocateRequestId`. An id that was never registered, or one already used, is refused rather than silently running uncancellable.</param>
-    /// <param name="query">Which release to look up.</param>
-    /// <param name="authInfo">The credential the lookup runs under, carried opaquely because its shape is the host's own and the runtime only resolves a token and a GitHub host from it. No credential travels: this selects one the runtime already holds. Omitted when the caller has no credential, which still succeeds against the public release repository at a lower rate limit.</param>
-    /// <param name="value">The tag to look up. Required by the `tag` query and ignored by the others.</param>
-    /// <param name="connectionAccount">True runs the lookup under this connection's selected account, as `gitHubRelease.getSnapshot` does, instead of authInfo. It excludes authInfo. If the account cannot be captured, for example after a rejected login or revocation, the lookup uses the standard environment token, else no credential. Omission preserves ordinary lookups.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Outcome of a release lookup. `releaseJson` is present only for `found`, and `message` only for the kinds that carry an explanation.</returns>
-    internal async Task<GitHubReleaseLookupResult> LookupAsync(long requestId, GitHubReleaseQuery query, object? authInfo = null, string? value = null, bool? connectionAccount = null, CancellationToken cancellationToken = default)
-    {
-        var request = new GitHubReleaseLookupRequest { RequestId = requestId, Query = query, AuthInfo = CopilotClient.ToJsonElementForWire(authInfo), Value = value, ConnectionAccount = connectionAccount };
-        return await CopilotClient.InvokeRpcAsync<GitHubReleaseLookupResult>(_rpc, "gitHubRelease.lookup", [request], cancellationToken);
-    }
-
-    /// <summary>Loads one immutable release snapshot for an update client or SDK host. The runtime retains the original credential source and resolves it for each request. Calls with the same allocated request id and options share one lookup and result. A dropped waiter does not cancel that lookup. Use gitHubRelease.cancel to dispose the operation. The runtime admits one failure report before it publishes a failed result. Extensions cannot use this method.</summary>
-    /// <param name="requestId">An unused id from gitHubRelease.allocateRequestId. Reuse the same id and options to read the same snapshot.</param>
-    /// <param name="updateChannel">The release channel used for update selection.</param>
-    /// <param name="buildVersion">The version embedded in the caller's build.</param>
-    /// <param name="cliVersionOverride">Optional runtime version override. Invalid or noncanonical values do not replace buildVersion.</param>
-    /// <param name="packageIdentity">The embedded package identity. Omission uses the existing development-version fallback rule.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The shared release result with its original lookup duration. Runtime worker faults remain RPC errors.</returns>
-    internal async Task<GitHubReleaseSnapshotResult> GetSnapshotAsync(long requestId, GitHubReleaseUpdateChannel updateChannel, string buildVersion, string? cliVersionOverride = null, GitHubReleasePackageIdentity? packageIdentity = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(buildVersion);
-
-        var request = new GitHubReleaseSnapshotRequest { RequestId = requestId, UpdateChannel = updateChannel, BuildVersion = buildVersion, CliVersionOverride = cliVersionOverride, PackageIdentity = packageIdentity };
-        return await CopilotClient.InvokeRpcAsync<GitHubReleaseSnapshotResult>(_rpc, "gitHubRelease.getSnapshot", [request], cancellationToken);
-    }
-
-    /// <summary>Cancels an allocated operation on this connection. For a snapshot, disposal also waits for its owned lookup and retires its credential authority. It does not delete completed caller-owned downloads. An unknown or foreign id returns canceled: false. A completed download still returns its owned file, which the caller must dispose.</summary>
-    /// <param name="requestId">Request id the lookup or download was started with.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether the cancel reached live work.</returns>
-    internal async Task<GitHubReleaseCancelResult> CancelAsync(long requestId, CancellationToken cancellationToken = default)
-    {
-        var request = new GitHubReleaseCancelRequest { RequestId = requestId };
-        return await CopilotClient.InvokeRpcAsync<GitHubReleaseCancelResult>(_rpc, "gitHubRelease.cancel", [request], cancellationToken);
-    }
-
-    /// <summary>Streams a published Copilot release asset to a private file and computes its SHA-256. The URL must name an HTTPS release download in a supported repository. A snapshotRequestId retains that snapshot's original credential source, and connectionAccount selects the connection's selected account. Otherwise, a bound host uses its original owner, and other SDK callers keep the authInfo path. Each request and redirect resolves credentials again. Revocation after the credential is captured fails without an auth fallback. Ordinary credential rejection and transport fallback keep their existing behavior. A digest mismatch removes the file. The result contains file metadata, not archive bytes. The caller must dispose the completed file after use. The download's own requestId controls progress and cancellation. Extensions cannot use this method.</summary>
-    /// <param name="requestId">Request id from `gitHubRelease.allocateRequestId`. An id that was never registered, or one already used, is refused rather than silently running uncancellable.</param>
-    /// <param name="assetUrl">The asset's `browser_download_url` from the release JSON: an HTTPS release download URL of a repository that `gitHubRelease.lookup` serves.</param>
-    /// <param name="authInfo">The credential the download runs under, carried opaquely because its shape is the host's own and the runtime only resolves a token from it. No credential travels: this selects one the runtime already holds. Omitted when the caller has no credential, which still succeeds against the public release repository at a lower rate limit.</param>
-    /// <param name="expectedSha256">Expected SHA-256 of the asset: 64 hex digits in either case, or the release asset's `digest` value as is (`sha256:` and the hex digits). When given and the downloaded bytes differ, the file is removed and the result is `digest-mismatch`.</param>
-    /// <param name="snapshotRequestId">Snapshot request id from this connection. The download retains that snapshot's original credential source instead of authInfo. Missing, foreign, canceled, or revoked references fail without fallback. Omission preserves ordinary downloads. The download still uses its own requestId for progress and cancellation.</param>
-    /// <param name="connectionAccount">True runs the download under this connection's selected account, as `gitHubRelease.getSnapshot` does, instead of authInfo. It excludes authInfo and snapshotRequestId. If the account cannot be captured, for example after a rejected login or revocation, the download continues anonymously. Omission preserves ordinary downloads.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Outcome of an asset download. Each field is present only for the kinds its description names.</returns>
-    internal async Task<GitHubReleaseDownloadAssetResult> DownloadAssetAsync(long requestId, string assetUrl, object? authInfo = null, string? expectedSha256 = null, long? snapshotRequestId = null, bool? connectionAccount = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(assetUrl);
-
-        var request = new GitHubReleaseDownloadAssetRequest { RequestId = requestId, AssetUrl = assetUrl, AuthInfo = CopilotClient.ToJsonElementForWire(authInfo), ExpectedSha256 = expectedSha256, SnapshotRequestId = snapshotRequestId, ConnectionAccount = connectionAccount };
-        return await CopilotClient.InvokeRpcAsync<GitHubReleaseDownloadAssetResult>(_rpc, "gitHubRelease.downloadAsset", [request], cancellationToken);
-    }
-
-    /// <summary>Reports how many bytes a running `gitHubRelease.downloadAsset` has written, for a progress display. The runtime sends no progress notification for a download, so a host polls this while the download runs. An id with no running download reports zero bytes and no total, which is the normal answer before the body starts and after the download ends.</summary>
-    /// <param name="requestId">Request id the download was started with.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Byte progress of a running download.</returns>
-    internal async Task<GitHubReleaseDownloadProgressResult> GetDownloadProgressAsync(long requestId, CancellationToken cancellationToken = default)
-    {
-        var request = new GitHubReleaseDownloadProgressRequest { RequestId = requestId };
-        return await CopilotClient.InvokeRpcAsync<GitHubReleaseDownloadProgressResult>(_rpc, "gitHubRelease.getDownloadProgress", [request], cancellationToken);
     }
 }
 
@@ -79087,316 +75177,6 @@ public sealed class ServerCloudTasksApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Builds remote-session metadata from an accepted Mission Control task and the host's repository context. An IDE or SDK host uses this after cloud-task creation to register the same session identity, timestamps, name, ordered session ids, and environment id as the CLI. This pure operation makes no network request and creates no session. Nonempty repository owners take precedence over the account owner. Service-owned task fields remain unrestricted. Extensions cannot use this host operation.</summary>
-    /// <param name="task">Task record returned by Mission Control; service-owned fields remain unrestricted.</param>
-    /// <param name="owner">Account owner used when the repository has no nonempty owner.</param>
-    /// <param name="repository">Repository supplied when the host created the task.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Session metadata and the first nonempty environment id carried by the task.</returns>
-    internal async Task<CloudTasksBuildSessionMetadataResult> BuildSessionMetadataAsync(object? task, string? owner = null, RemoteSessionRepository? repository = null, CancellationToken cancellationToken = default)
-    {
-        var request = new CloudTasksBuildSessionMetadataRequest { Task = CopilotClient.ToJsonElementForWire(task) ?? JsonElement.Parse("null"), Owner = owner, Repository = repository };
-        return await CopilotClient.InvokeRpcAsync<CloudTasksBuildSessionMetadataResult>(_rpc, "cloudTasks.buildSessionMetadata", [request], cancellationToken);
-    }
-
-    /// <summary>Selects the ordered session logs and boundary prompts for an existing remote task record. IDE and SDK hosts can reconstruct remote history with the same task-session ordering as the CLI. This pure operation does not fetch logs, create sessions, or resolve credentials. Explicit nonempty sessionIds preserve caller order; an empty or omitted list uses the task's sessions in creation order. Unlike cloudTasks.getSessionReplay, this accepts a task the host already fetched and permits explicit session selection. Extensions cannot call this internal host operation.</summary>
-    /// <param name="task">Service-owned task record, or null when the task lookup produced no record.</param>
-    /// <param name="resourceId">Remote resource identifier included in the diagnostic result.</param>
-    /// <param name="sessionIds">Explicit session order. An empty list falls back to the task's sessions.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Ordered session-log requests without fetching logs or opening a session.</returns>
-    internal async Task<CloudTasksPlanSessionLogsResult> PlanSessionLogsAsync(object? task, string resourceId, IList<string>? sessionIds = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(resourceId);
-
-        var request = new CloudTasksPlanSessionLogsParams { Task = CopilotClient.ToJsonElementForWire(task) ?? JsonElement.Parse("null"), ResourceId = resourceId, SessionIds = sessionIds };
-        return await CopilotClient.InvokeRpcAsync<CloudTasksPlanSessionLogsResult>(_rpc, "cloudTasks.planSessionLogs", [request], cancellationToken);
-    }
-
-    /// <summary>Starts a cloud coding-agent task, the remote run whose record `cloudTasks.get` later reads. Answered above any session because the task it creates is not a background task inside one. Hosts other than the CLI want this: a GitHub App or an SDK consumer that hands work to a cloud agent creates the same task under the same credential, and resolving it here keeps one credential, endpoint and validation path. Target the task either by repository, supplying both `repositoryOwner` and `repositoryName`, or by `owner` alone for an account-level run. The result separates a rejected request from a failed one: when `ok` is false, `reason` categorises the rejection and `message` carries the explanation to show, while `failure` describes the HTTP call itself and is present only when one was actually made.</summary>
-    /// <param name="authInfo">The credential the task is created under, carried opaquely because its shape is the host's own and the runtime only resolves a token and an API endpoint from it.</param>
-    /// <param name="integrationId">Name of the embedding client, reported to the service so it can attribute the request.</param>
-    /// <param name="baseUrl">Explicit Mission Control endpoint selected by the host. Omission derives it from the identity.</param>
-    /// <param name="authContextId">Selects which stored credential to resolve when the host holds more than one. Omit it to resolve the default for the supplied `authInfo`.</param>
-    /// <param name="repositoryOwner">Account or organization owning the repository the task runs against. Supply it together with `repositoryName`.</param>
-    /// <param name="repositoryName">Name of the repository the task runs against. Supply it together with `repositoryOwner`.</param>
-    /// <param name="multiplayer">Creates an organization-owned, unlisted multiplayer task when true.</param>
-    /// <param name="owner">Account the task is created for when it is not tied to a repository. Supply it only when `repositoryOwner` and `repositoryName` are omitted.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The outcome of starting a cloud task. A rejected request and a failed one are reported separately: `reason` and `message` describe a request the service declined, while `statusCode` and `errorMessage` describe the HTTP call itself and appear only when one was actually made.</returns>
-    internal async Task<CloudTasksCreateResult> CreateAsync(object? authInfo, string integrationId, string? baseUrl = null, string? authContextId = null, string? repositoryOwner = null, string? repositoryName = null, bool? multiplayer = null, string? owner = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(integrationId);
-
-        var request = new CloudTasksCreateParams { AuthInfo = CopilotClient.ToJsonElementForWire(authInfo) ?? JsonElement.Parse("null"), IntegrationId = integrationId, BaseUrl = baseUrl, AuthContextId = authContextId, RepositoryOwner = repositoryOwner, RepositoryName = repositoryName, Multiplayer = multiplayer, Owner = owner };
-        return await CopilotClient.InvokeRpcAsync<CloudTasksCreateResult>(_rpc, "cloudTasks.create", [request], cancellationToken);
-    }
-
-    /// <summary>Deletes one cloud coding-agent task, the remote run `cloudTasks.create` started. The deletion is a soft one: the service withdraws the task from its listings rather than destroying the record, so a host removing a run from its own UI is the intended caller. Answered above any session for the same reason as `cloudTasks.get` -- the task is remote and has no local counterpart. Hosts other than the CLI want this: a GitHub App or an SDK consumer that manages cloud agent runs withdraws the same record under the same credential, and resolving it here keeps one credential-resolution and endpoint path. The runtime resolves each token from `authInfo` or `authContextId`. A host may preserve an explicit `baseUrl`; omission derives the endpoint from `authInfo`. Set `requireCredential` to stop before HTTP when no nonempty GitHub credential resolves; `credentialResolved` then distinguishes that case from an HTTP failure. Omission preserves the existing request and result behavior. HTTP failures retain `statusCode`, `errorMessage` and `errorPayloadJson` instead of being raised as errors.</summary>
-    /// <param name="authInfo">The credential the deletion is performed under, carried opaquely because its shape is the host's own and the runtime only resolves a token and an API endpoint from it. Required: the task endpoint is per-account, so there is no unauthenticated form of this call.</param>
-    /// <param name="integrationId">Name of the embedding client, reported to Mission Control so the service can attribute the request.</param>
-    /// <param name="taskId">Identifier of the cloud task to delete.</param>
-    /// <param name="baseUrl">Explicit Mission Control endpoint selected by the host. Omission derives it from the identity.</param>
-    /// <param name="authContextId">Selects which stored credential to resolve when the host holds more than one. Omit it to resolve the default for the supplied `authInfo`.</param>
-    /// <param name="requireCredential">When true, stop without an HTTP request if the identity has no nonempty GitHub credential. Omission preserves the existing request behavior, including the Mission Control access-token override.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The HTTP outcome of deleting a cloud task. When `requireCredential` is true, `credentialResolved` distinguishes missing credentials from an HTTP outcome. HTTP failures retain the service's explanation instead of being raised as errors.</returns>
-    internal async Task<CloudTasksDeleteResult> DeleteAsync(object? authInfo, string integrationId, string taskId, string? baseUrl = null, string? authContextId = null, bool? requireCredential = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(integrationId);
-        ArgumentNullException.ThrowIfNull(taskId);
-
-        var request = new CloudTasksDeleteParams { AuthInfo = CopilotClient.ToJsonElementForWire(authInfo) ?? JsonElement.Parse("null"), IntegrationId = integrationId, TaskId = taskId, BaseUrl = baseUrl, AuthContextId = authContextId, RequireCredential = requireCredential };
-        return await CopilotClient.InvokeRpcAsync<CloudTasksDeleteResult>(_rpc, "cloudTasks.delete", [request], cancellationToken);
-    }
-
-    /// <summary>Lists remote task metadata for an explicit account, with numbered pagination, optional full-catalog scans and structured HTTP failures. SDK hosts and the CLI use the same credential, Mission Control endpoint and repository-enrichment pipeline.</summary>
-    /// <param name="authInfo">Account whose remote tasks are listed.</param>
-    /// <param name="integrationId">Embedding client attribution sent to Mission Control.</param>
-    /// <param name="includeArchived">Include archived tasks as well as active tasks.</param>
-    /// <param name="limit">Maximum tasks requested per service page.</param>
-    /// <param name="allPages">Fetch all numbered pages instead of only the first page.</param>
-    /// <param name="taskCatalog">Preserve all tasks instead of only resumable remote sessions.</param>
-    /// <param name="timeoutMs">Overall listing deadline in milliseconds.</param>
-    /// <param name="authContextId">Retained credential context for the account, when supplied by the host.</param>
-    /// <param name="page">Positive numbered page to fetch; cannot be combined with allPages.</param>
-    /// <param name="maxRecords">Maximum raw records to read before filtering and deduplication.</param>
-    /// <param name="joined">List the multiplayer tasks the user created or joined instead of the tasks they own.</param>
-    /// <param name="debugGithubApiUrl">GitHub repository-enrichment endpoint override.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Remote task metadata and pagination, including structured HTTP or partial-archive failures.</returns>
-    internal async Task<CloudTasksListResult> ListAsync(object? authInfo, string integrationId, bool includeArchived, double limit, bool allPages, bool taskCatalog, double timeoutMs, string? authContextId = null, long? page = null, long? maxRecords = null, bool? joined = null, string? debugGithubApiUrl = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(integrationId);
-
-        var request = new CloudTasksListRequest { AuthInfo = CopilotClient.ToJsonElementForWire(authInfo) ?? JsonElement.Parse("null"), IntegrationId = integrationId, IncludeArchived = includeArchived, Limit = limit, AllPages = allPages, TaskCatalog = taskCatalog, TimeoutMs = timeoutMs, AuthContextId = authContextId, Page = page, MaxRecords = maxRecords, Joined = joined, DebugGitHubApiUrl = debugGithubApiUrl };
-        return await CopilotClient.InvokeRpcAsync<CloudTasksListResult>(_rpc, "cloudTasks.list", [request], cancellationToken);
-    }
-
-    /// <summary>Reads one cloud coding-agent task from Mission Control, through GitHub's API gateway. This is the task a cloud agent runs on a host's behalf, not a background task inside a session, so it is answered above any session and the `tasks` group does not cover it. Hosts other than the CLI want this: a GitHub App or an SDK consumer that shows the state of a cloud agent run must read the same task record, and resolving it here keeps one credential-resolution, task-URL and circuit-breaker path instead of each host rebuilding them. The result is the HTTP outcome rather than the task itself: a caller must read `ok` and `statusCode` before `payloadJson`, because a 404 is reported as a non-ok result rather than an error, which is what lets a caller tell "no such task" apart from "the API call failed".</summary>
-    /// <param name="authInfo">The credential the read is performed under, carried opaquely because its shape is the host's own and the runtime only resolves a token from it. Required: the task endpoint is per-account, so there is no unauthenticated form of this read.</param>
-    /// <param name="integrationId">Name of the embedding client, reported to the task API so the service can attribute the request.</param>
-    /// <param name="taskId">Identifier of the cloud task to read.</param>
-    /// <param name="authContextId">Selects which stored credential to resolve when the host holds more than one. Omit it to resolve the default for the supplied `authInfo`.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The HTTP outcome of reading a cloud task, rather than the task alone. A 404 arrives here as a non-ok result with `statusCode` 404, not as an error, so a caller can tell an absent task apart from a failed call.</returns>
-    internal async Task<CloudTasksGetResult> GetAsync(object? authInfo, string integrationId, string taskId, string? authContextId = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(integrationId);
-        ArgumentNullException.ThrowIfNull(taskId);
-
-        var request = new CloudTasksGetParams { AuthInfo = CopilotClient.ToJsonElementForWire(authInfo) ?? JsonElement.Parse("null"), IntegrationId = integrationId, TaskId = taskId, AuthContextId = authContextId };
-        return await CopilotClient.InvokeRpcAsync<CloudTasksGetResult>(_rpc, "cloudTasks.get", [request], cancellationToken);
-    }
-
-    /// <summary>Reads a Mission Control session to resolve its environment and connection target. SDK hosts and ACP clients use this before attaching to a cloud session. The runtime resolves the credential and endpoint for each request; HTTP failures remain structured results.</summary>
-    /// <param name="authInfo">Identity whose credential and Copilot endpoint the runtime resolves for this request.</param>
-    /// <param name="integrationId">Integration identifier sent to Mission Control.</param>
-    /// <param name="sessionId">Remote Mission Control session identifier.</param>
-    /// <param name="authContextId">Registered credential owner, when the host uses one.</param>
-    /// <param name="credentialSessionId">
-    /// Live session owned by this SDK server whose retained credential authenticates the lookup.
-    /// The identity must match that session. Cannot be combined with authContextId.
-    /// </param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The HTTP outcome of reading a cloud task, rather than the task alone. A 404 arrives here as a non-ok result with `statusCode` 404, not as an error, so a caller can tell an absent task apart from a failed call.</returns>
-    internal async Task<CloudTasksGetResult> GetSessionAsync(AuthIdentity authInfo, string integrationId, string sessionId, string? authContextId = null, string? credentialSessionId = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(authInfo);
-        ArgumentNullException.ThrowIfNull(integrationId);
-        ArgumentNullException.ThrowIfNull(sessionId);
-
-        var request = new CloudTasksGetSessionParams { AuthInfo = authInfo, IntegrationId = integrationId, SessionId = sessionId, AuthContextId = authContextId, CredentialSessionId = credentialSessionId };
-        return await CopilotClient.InvokeRpcAsync<CloudTasksGetResult>(_rpc, "cloudTasks.getSession", [request], cancellationToken);
-    }
-
-    /// <summary>Checks whether a GitHub repository can host a multiplayer cloud task. The runtime resolves the repository's numeric GitHub id and asks Mission Control under the supplied credential, so no raw token crosses the SDK boundary and a repository the user cannot see is reported as `repository_required`. `baseUrl` is the host-selected Mission Control endpoint, including any configured staging override. Read `repositoryFound` first, then `ok`; a failed Mission Control request carries `statusCode` and `errorMessage`, while a successful one carries `eligible` and an optional service-provided `reason`.</summary>
-    /// <param name="authInfo">The credential the repository lookup and Mission Control request use, carried opaquely so no raw token crosses the SDK boundary.</param>
-    /// <param name="integrationId">Name of the embedding client, reported to Mission Control.</param>
-    /// <param name="repositoryOwner">GitHub repository owner.</param>
-    /// <param name="repositoryName">GitHub repository name.</param>
-    /// <param name="authContextId">Selects which stored credential to resolve when the host holds more than one.</param>
-    /// <param name="baseUrl">Optional Mission Control base URL override. When omitted, the runtime selects the credential owner's route, including any configured staging override.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The repository lookup and Mission Control eligibility outcome. `repositoryFound` is false when the supplied credential cannot see that repository; `ok` describes the Mission Control request and is meaningful only when the repository was found.</returns>
-    internal async Task<CloudTasksGetMultiplayerEligibilityResult> GetMultiplayerEligibilityAsync(object? authInfo, string integrationId, string repositoryOwner, string repositoryName, string? authContextId = null, string? baseUrl = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(integrationId);
-        ArgumentNullException.ThrowIfNull(repositoryOwner);
-        ArgumentNullException.ThrowIfNull(repositoryName);
-
-        var request = new CloudTasksGetMultiplayerEligibilityParams { AuthInfo = CopilotClient.ToJsonElementForWire(authInfo) ?? JsonElement.Parse("null"), IntegrationId = integrationId, RepositoryOwner = repositoryOwner, RepositoryName = repositoryName, AuthContextId = authContextId, BaseUrl = baseUrl };
-        return await CopilotClient.InvokeRpcAsync<CloudTasksGetMultiplayerEligibilityResult>(_rpc, "cloudTasks.getMultiplayerEligibility", [request], cancellationToken);
-    }
-
-    /// <summary>Reads the logs a cloud coding-agent session produced, from Mission Control through GitHub's API gateway. Answered above any session, for the same reason as `cloudTasks.get`: the session being asked about runs remotely and has no local counterpart. Read `resolved` first. It is false when no Copilot API URL could be resolved for the credential, which is a different outcome from a request that was made and failed, and a caller that treats the two alike will report a transport error for an account that simply has no API endpoint. When `resolved` is true, `debugMessages` carries the diagnostics the fetch produced and should be logged whatever the outcome, `errorString` reports a retrieval fault, and only then do `ok` and `statusCode` describe the HTTP result.</summary>
-    /// <param name="authInfo">The credential the read is performed under, carried opaquely because its shape is the host's own and the runtime only resolves a token and an API endpoint from it.</param>
-    /// <param name="sessionId">Identifier of the cloud session whose logs are read.</param>
-    /// <param name="authContextId">Selects which stored credential to resolve when the host holds more than one. Omit it to resolve the default for the supplied `authInfo`.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The outcome of reading a cloud session's logs. `resolved` distinguishes "this credential has no Copilot API endpoint" from "the request was made and failed"; every other field describes a request that was actually attempted.</returns>
-    internal async Task<CloudTasksGetSessionLogsResult> GetSessionLogsAsync(object? authInfo, string sessionId, string? authContextId = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(sessionId);
-
-        var request = new CloudTasksGetSessionLogsParams { AuthInfo = CopilotClient.ToJsonElementForWire(authInfo) ?? JsonElement.Parse("null"), SessionId = sessionId, AuthContextId = authContextId };
-        return await CopilotClient.InvokeRpcAsync<CloudTasksGetSessionLogsResult>(_rpc, "cloudTasks.getSessionLogs", [request], cancellationToken);
-    }
-
-    /// <summary>Assembles a task's event timeline from recorded Mission Control session logs in caller order. SDK hosts with cached logs or a selected subset use this without another network request. Empty log arrays contribute nothing; prompts precede their session's converted events, and only the first session.start remains. This operation creates no local session and needs no credentials.</summary>
-    /// <param name="sessions">Ordered sessions. Sessions with empty logs contribute no events or prompt.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The event timeline assembled from recorded remote sessions.</returns>
-    internal async Task<CloudTasksAssembleSessionEventsResult> AssembleSessionEventsAsync(IList<CloudTasksSessionLogsInput> sessions, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(sessions);
-
-        var request = new CloudTasksAssembleSessionEventsParams { Sessions = sessions };
-        return await CopilotClient.InvokeRpcAsync<CloudTasksAssembleSessionEventsResult>(_rpc, "cloudTasks.assembleSessionEvents", [request], cancellationToken);
-    }
-
-    /// <summary>Replays a cloud task's recorded event timeline and returns the event log a session resumed from it would hold. The runtime resumes the timeline into a temporary session that no host owns, reads its whole log through the same filtering and externalization as `session.eventLog.read`, and removes the session before it answers. Replay can compact history and remove transient events, so the result can differ from the input. An empty timeline is a task that has not started and returns no events. Use this to inspect or export a remote task's history without a session handle. This operation makes no network request and needs no credentials.</summary>
-    /// <param name="eventsJson">JSON event array, as cloudTasks.assembleSessionEvents returns in eventsJson or cloudTasks.getSessionReplay returns in replayEventsJson.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The event log a session resumed from the timeline holds.</returns>
-    internal async Task<CloudTasksReplaySessionEventsResult> ReplaySessionEventsAsync(string eventsJson, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(eventsJson);
-
-        var request = new CloudTasksReplaySessionEventsParams { EventsJson = eventsJson };
-        return await CopilotClient.InvokeRpcAsync<CloudTasksReplaySessionEventsResult>(_rpc, "cloudTasks.replaySessionEvents", [request], cancellationToken);
-    }
-
-    /// <summary>Reconstructs the session a cloud coding-agent task recorded, by reading that task's events and ordering them for replay. Answered above any session, for the same reason as `cloudTasks.get`: the session being rebuilt ran remotely and has no local counterpart. Hosts other than the CLI want this: an SDK consumer attaching to a run in progress, an ACP client resuming one, or a GitHub App rendering a task's transcript all rebuild the same history from the same events, and resolving it here keeps one credential, endpoint, ordering and anchor-detection path. A newly created task has no events yet, so this polls for them and fails once they do not arrive. Read `preStart` before either list: when it is true the session has not started, `replayEventsJson` is deliberately empty because there is no history to reconstruct, and only `observedEventsJson` is meaningful.</summary>
-    /// <param name="authInfo">The credential the read is performed under, carried opaquely because its shape is the host's own and the runtime only resolves a token and an API endpoint from it.</param>
-    /// <param name="integrationId">Name of the embedding client, reported to the service so it can attribute the request.</param>
-    /// <param name="taskId">Identifier of the cloud task whose recorded events are replayed.</param>
-    /// <param name="baseUrl">Explicit Mission Control endpoint selected by the host. Omission derives it from the identity.</param>
-    /// <param name="authContextId">Selects which stored credential to resolve when the host holds more than one. Omit it to resolve the default for the supplied `authInfo`.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A cloud task's recorded events, ordered for replay. Read `preStart` first: it selects which of the two event lists a caller should use, and they differ deliberately.</returns>
-    internal async Task<CloudTasksGetSessionReplayResult> GetSessionReplayAsync(object? authInfo, string integrationId, string taskId, string? baseUrl = null, string? authContextId = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(integrationId);
-        ArgumentNullException.ThrowIfNull(taskId);
-
-        var request = new CloudTasksGetSessionReplayParams { AuthInfo = CopilotClient.ToJsonElementForWire(authInfo) ?? JsonElement.Parse("null"), IntegrationId = integrationId, TaskId = taskId, BaseUrl = baseUrl, AuthContextId = authContextId };
-        return await CopilotClient.InvokeRpcAsync<CloudTasksGetSessionReplayResult>(_rpc, "cloudTasks.getSessionReplay", [request], cancellationToken);
-    }
-
-    /// <summary>Reads whether one cloud coding-agent task is shared, from the Mission Control service. Answered above any session, for the same reason as `cloudTasks.get`: the task is a remote record with no local counterpart. Hosts other than the CLI want this: an SDK consumer or a GitHub App that offers a "share this run" affordance must read the same flag from the same service, and resolving it here keeps one credential-resolution and endpoint path. The credential is resolved from `authInfo` inside the runtime rather than being carried across the door, so no caller handles a raw token. Read `credentialResolved` first: it is false when the account has no usable credential, in which case no request was made at all, which a caller must not report as a failed request.</summary>
-    /// <param name="authInfo">The credential the read is performed under, carried opaquely because its shape is the host's own and the runtime only resolves a token and an API endpoint from it. The token itself is never carried across the door.</param>
-    /// <param name="integrationId">Name of the embedding client, reported to the service so it can attribute the request.</param>
-    /// <param name="taskId">Identifier of the cloud task whose sharing status is read.</param>
-    /// <param name="baseUrl">Explicit Mission Control endpoint selected by the host. Omission derives it from the identity.</param>
-    /// <param name="authContextId">Selects which stored credential to resolve when the host holds more than one. Omit it to resolve the default for the supplied `authInfo`.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The sharing status a cloud task carries after the call. Read `credentialResolved` first: when it is false no request was attempted at all, which is a different outcome from a request the service declined.</returns>
-    internal async Task<CloudTasksSharingStatusResult> GetSharingStatusAsync(object? authInfo, string integrationId, string taskId, string? baseUrl = null, string? authContextId = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(integrationId);
-        ArgumentNullException.ThrowIfNull(taskId);
-
-        var request = new CloudTasksGetSharingStatusParams { AuthInfo = CopilotClient.ToJsonElementForWire(authInfo) ?? JsonElement.Parse("null"), IntegrationId = integrationId, TaskId = taskId, BaseUrl = baseUrl, AuthContextId = authContextId };
-        return await CopilotClient.InvokeRpcAsync<CloudTasksSharingStatusResult>(_rpc, "cloudTasks.getSharingStatus", [request], cancellationToken);
-    }
-
-    /// <summary>Changes whether one cloud coding-agent task is shared, through the Mission Control service, and reports the status the task carries afterwards. The companion to `cloudTasks.getSharingStatus` and answered above any session for the same reason. The status is sent verbatim and is not narrowed to a closed set, because the service owns these values. The credential is resolved from `authInfo` inside the runtime rather than being carried across the door. Read `credentialResolved` first: it is false when the account has no usable credential, in which case nothing was changed and no request was made.</summary>
-    /// <param name="authInfo">The credential the change is performed under, carried opaquely because its shape is the host's own and the runtime only resolves a token and an API endpoint from it. The token itself is never carried across the door.</param>
-    /// <param name="integrationId">Name of the embedding client, reported to the service so it can attribute the request.</param>
-    /// <param name="taskId">Identifier of the cloud task whose sharing status is changed.</param>
-    /// <param name="sharingStatus">The sharing status to set, sent to the service verbatim. It is a free-form string rather than a closed set because the service owns these values and may add one; narrowing it here would reject a status the service accepts.</param>
-    /// <param name="baseUrl">Explicit Mission Control endpoint selected by the host. Omission derives it from the identity.</param>
-    /// <param name="authContextId">Selects which stored credential to resolve when the host holds more than one. Omit it to resolve the default for the supplied `authInfo`.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The sharing status a cloud task carries after the call. Read `credentialResolved` first: when it is false no request was attempted at all, which is a different outcome from a request the service declined.</returns>
-    internal async Task<CloudTasksSharingStatusResult> SetSharingStatusAsync(object? authInfo, string integrationId, string taskId, string sharingStatus, string? baseUrl = null, string? authContextId = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(integrationId);
-        ArgumentNullException.ThrowIfNull(taskId);
-        ArgumentNullException.ThrowIfNull(sharingStatus);
-
-        var request = new CloudTasksSetSharingStatusParams { AuthInfo = CopilotClient.ToJsonElementForWire(authInfo) ?? JsonElement.Parse("null"), IntegrationId = integrationId, TaskId = taskId, SharingStatus = sharingStatus, BaseUrl = baseUrl, AuthContextId = authContextId };
-        return await CopilotClient.InvokeRpcAsync<CloudTasksSharingStatusResult>(_rpc, "cloudTasks.setSharingStatus", [request], cancellationToken);
-    }
-
-    /// <summary>Finds a cloud task identifier from a cloud history session UUID. IDEs and SDK hosts use this lookup before opening a cloud task link. Multiple task mappings remain ambiguous, and history without a task mapping remains cloud-only. The runtime resolves current account credentials for each request and does not open or take ownership of the remote session.</summary>
-    /// <param name="sessionId">Cloud history session UUID to look up.</param>
-    /// <param name="authInfo">Account identity used to resolve the current credential and Copilot endpoint.</param>
-    /// <param name="integrationId">Client integration identifier sent with the history request.</param>
-    /// <param name="authSessionId">Local credential-owning session attached to this connection on this SDK engine. This routes to the session's current auth owner; it grants no access. Its identity must match authInfo. Never supply the target cloud UUID. Omit for the connection's default credential owner.</param>
-    /// <param name="authContextId">Retained credential owner used to renew credentials for this request.</param>
-    /// <param name="copilotApiUrl">Expected Copilot API endpoint. When supplied, it must match the credential owner's configured endpoint.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Cloud history lookup outcome. This result never opens the mapped task.</returns>
-    internal async Task<CloudTasksLookupCloudHistoryIdResult> LookupCloudHistoryIdAsync(string sessionId, object? authInfo, string integrationId, string? authSessionId = null, string? authContextId = null, string? copilotApiUrl = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(sessionId);
-        ArgumentNullException.ThrowIfNull(integrationId);
-
-        var request = new CloudTasksLookupCloudHistoryIdParams { SessionId = sessionId, AuthInfo = CopilotClient.ToJsonElementForWire(authInfo) ?? JsonElement.Parse("null"), IntegrationId = integrationId, AuthSessionId = authSessionId, AuthContextId = authContextId, CopilotApiUrl = copilotApiUrl };
-        return await CopilotClient.InvokeRpcAsync<CloudTasksLookupCloudHistoryIdResult>(_rpc, "cloudTasks.lookupCloudHistoryId", [request], cancellationToken);
-    }
-
-    /// <summary>Finds the session a caller should open for one cloud coding-agent task. A task identifier alone does not say what to open: the run may already exist locally, it may exist only in the cloud, or it may be a task that cannot be resumed at all. Resolving that needs a local session scan and a Mission Control lookup that agree on identity, which is why it is answered here rather than left to each host. Hosts other than the CLI want it: an IDE or a GitHub App that opens a run from a task link faces the same three outcomes. Read `kind` before any other field. `local-session` carries `sessionId`, `remote-session` carries `metadataJson`, `unresumable-task` means the task exists but cannot be continued, and `none` means no session matched. A failed service call is reported as `error` rather than raised, so a caller can surface the service's own message. Pass every local session identifier already rejected in `ignoredLocalSessionIds` and call again to get the next candidate; that is how a host skips a local session it could not load.</summary>
-    /// <param name="taskId">Identifier of the cloud task to resolve.</param>
-    /// <param name="authInfo">The credential the lookup is performed under, carried opaquely because its shape is the host's own and the runtime only resolves a token and an API endpoint from it. Required: the task endpoint is per-account, so there is no unauthenticated form of this call.</param>
-    /// <param name="integrationId">Name of the embedding client, reported to Mission Control so the service can attribute the request.</param>
-    /// <param name="allowEmptyCliTask">Whether a task carrying no recorded CLI run still counts as a match. Set it when the caller wants the task itself, not only a run that already produced a session.</param>
-    /// <param name="hasRemoteSessionManager">Whether the caller can open a cloud session. When false, a task that resolves only to a remote run is reported as unresumable instead, because the caller could not act on it.</param>
-    /// <param name="ignoredLocalSessionIds">Local session identifiers the caller has already rejected, so resolution skips them and returns the next candidate. Pass the identifiers accumulated across earlier calls, not only the last one.</param>
-    /// <param name="authContextId">Selects which stored credential to resolve when the host holds more than one. Omit it to resolve the default for the supplied `authInfo`.</param>
-    /// <param name="debugGithubApiUrl">Overrides the GitHub API base URL the task lookup goes to. Intended for testing against a non-production service; omit it in normal use.</param>
-    /// <param name="sessionsHome">Directory holding persisted session state to scan for a local match. Omit it to use the default session home.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>What a caller should open for the task. The four outcomes are distinct and carry different payloads, so read `kind` before any other field.</returns>
-    internal async Task<CloudTasksResolveTaskIdResult> ResolveTaskIdAsync(string taskId, object? authInfo, string integrationId, bool allowEmptyCliTask, bool hasRemoteSessionManager, IList<string> ignoredLocalSessionIds, string? authContextId = null, string? debugGithubApiUrl = null, string? sessionsHome = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(taskId);
-        ArgumentNullException.ThrowIfNull(integrationId);
-        ArgumentNullException.ThrowIfNull(ignoredLocalSessionIds);
-
-        var request = new CloudTasksResolveTaskIdParams { TaskId = taskId, AuthInfo = CopilotClient.ToJsonElementForWire(authInfo) ?? JsonElement.Parse("null"), IntegrationId = integrationId, AllowEmptyCliTask = allowEmptyCliTask, HasRemoteSessionManager = hasRemoteSessionManager, IgnoredLocalSessionIds = ignoredLocalSessionIds, AuthContextId = authContextId, DebugGitHubApiUrl = debugGithubApiUrl, SessionsHome = sessionsHome };
-        return await CopilotClient.InvokeRpcAsync<CloudTasksResolveTaskIdResult>(_rpc, "cloudTasks.resolveTaskId", [request], cancellationToken);
-    }
-
-    /// <summary>Resolves one resume value to the session a host should open. The value can be a local session identifier or prefix, or a cloud task identifier. The runtime checks persisted local sessions first, then, when `authInfo` is present, the Mission Control task and its sessions, and decides whether a remote session can be hosted in the working directory. Hosts other than the CLI want this: an IDE or SDK host that resumes by identifier faces the same local, hosted, handoff and repository-mismatch outcomes. The runtime resolves the current credential for each request. A failed service call is reported in the error fields rather than raised. Read `kind` before any other field. When the caller cannot load a returned local candidate, it calls again with the matching skip flag or with the identifier in `ignoredLocalSessionIds`.</summary>
-    /// <param name="id">The resume value to resolve: a local session identifier or prefix, or a cloud task identifier.</param>
-    /// <param name="integrationId">Name of the embedding client, reported to Mission Control so the service can attribute the request.</param>
-    /// <param name="allowEmptyCliTask">Whether a task with no recorded CLI run can be hosted locally. Set it when the caller resumes with a remote session.</param>
-    /// <param name="hasRemoteSessionManager">Whether the caller can open a cloud session. When false, a task that resolves only to a remote run is reported as unresumable.</param>
-    /// <param name="skipExactLocal">Skip the exact and prefix local-session lookups, because the caller already rejected their candidate.</param>
-    /// <param name="skipTaskLocal">Skip the local lookup by task identifier, because the caller already rejected its candidate.</param>
-    /// <param name="ignoredLocalSessionIds">Local session identifiers the caller has already rejected, so resolution skips them and returns the next candidate. Pass the identifiers accumulated across earlier calls.</param>
-    /// <param name="authInfo">Account identity for the Mission Control steps. The runtime resolves the current token for each request. Omit it to run only the local lookups.</param>
-    /// <param name="authContextId">Retained credential owner used to renew credentials for this request. Omit it to resolve the default credential for `authInfo`.</param>
-    /// <param name="debugGithubApiUrl">Overrides the GitHub API base URL the task lookup goes to. Intended for testing against a non-production service; omit it in normal use.</param>
-    /// <param name="sessionsHome">Directory holding persisted session state to scan for a local match. Omit it to use the default session home.</param>
-    /// <param name="workingDirectory">Working-directory repository context used to check whether a remote session can be hosted here. Omit it when the caller has no context.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>One step of resume-target resolution. Read `kind` before any other field. A caller that rejects a `session` candidate calls again with the matching skip flag or ignored identifier.</returns>
-    internal async Task<CloudTasksResolveResumeTargetResult> ResolveResumeTargetAsync(string id, string integrationId, bool allowEmptyCliTask, bool hasRemoteSessionManager, bool skipExactLocal, bool skipTaskLocal, IList<string> ignoredLocalSessionIds, object? authInfo = null, string? authContextId = null, string? debugGithubApiUrl = null, string? sessionsHome = null, CloudTasksResumeWorkingDirectory? workingDirectory = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(id);
-        ArgumentNullException.ThrowIfNull(integrationId);
-        ArgumentNullException.ThrowIfNull(ignoredLocalSessionIds);
-
-        var request = new CloudTasksResolveResumeTargetParams { Id = id, IntegrationId = integrationId, AllowEmptyCliTask = allowEmptyCliTask, HasRemoteSessionManager = hasRemoteSessionManager, SkipExactLocal = skipExactLocal, SkipTaskLocal = skipTaskLocal, IgnoredLocalSessionIds = ignoredLocalSessionIds, AuthInfo = CopilotClient.ToJsonElementForWire(authInfo), AuthContextId = authContextId, DebugGitHubApiUrl = debugGithubApiUrl, SessionsHome = sessionsHome, WorkingDirectory = workingDirectory };
-        return await CopilotClient.InvokeRpcAsync<CloudTasksResolveResumeTargetResult>(_rpc, "cloudTasks.resolveResumeTarget", [request], cancellationToken);
-    }
-
-    /// <summary>Resolves task type, expiration timestamp, and state before a host reconstructs a remote session. IDE and SDK hosts need the same collaborator classification and explicit-override rules as the CLI. This operation reads the supplied Mission Control record without network requests or session creation. The service owns the task record's shape; unknown fields do not affect resolution. Explicit taskType and state values take precedence, including empty strings. The host applies any Date override after this call.</summary>
-    /// <param name="task">Mission Control task record, with its service-owned fields preserved.</param>
-    /// <param name="taskType">Explicit task type that takes precedence over the task's collaborators.</param>
-    /// <param name="state">Explicit session state that takes precedence over the task's state.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Metadata for a reconstructed remote session, after explicit overrides apply.</returns>
-    internal async Task<CloudTasksResolveSessionFacetsResult> ResolveSessionFacetsAsync(object? task = null, string? taskType = null, string? state = null, CancellationToken cancellationToken = default)
-    {
-        var request = new CloudTasksResolveSessionFacetsRequest { Task = CopilotClient.ToJsonElementForWire(task), TaskType = taskType, State = state };
-        return await CopilotClient.InvokeRpcAsync<CloudTasksResolveSessionFacetsResult>(_rpc, "cloudTasks.resolveSessionFacets", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped CafeMetrics APIs.</summary>
@@ -79408,71 +75188,6 @@ public sealed class ServerCafeMetricsApi
     internal ServerCafeMetricsApi(JsonRpc rpc)
     {
         _rpc = rpc;
-    }
-
-    /// <summary>Starts anonymous CAFE metrics for this process. The runtime selects the endpoint from COPILOT_CAFE_METRICS_URL or this connection's original auth owner. Offline and unsupported platforms refuse startup. Release eligibility must resolve before samples are sent. Requires the private trusted CLI host capability.</summary>
-    /// <param name="appVersion">Effective comparison version and appVersion tag.</param>
-    /// <param name="buildVersion">Raw package build version.</param>
-    /// <param name="customProviderConfigured">Whether the host uses a custom model provider.</param>
-    /// <param name="embeddedPackageIdentity">Embedded package identity. Omission enables the unbundled development fallback.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>CAFE startup result.</returns>
-    internal async Task<CafeMetricsStartResult> StartAsync(string appVersion, string buildVersion, bool customProviderConfigured, CafeMetricsEmbeddedPackageIdentity? embeddedPackageIdentity = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(appVersion);
-        ArgumentNullException.ThrowIfNull(buildVersion);
-
-        var request = new CafeMetricsStartRequest { AppVersion = appVersion, BuildVersion = buildVersion, CustomProviderConfigured = customProviderConfigured, EmbeddedPackageIdentity = embeddedPackageIdentity };
-        return await CopilotClient.InvokeRpcAsync<CafeMetricsStartResult>(_rpc, "cafeMetrics.start", [request], cancellationToken);
-    }
-
-    /// <summary>Resolves release eligibility once from the immutable release lookup shared with auto-update. Requires the private trusted CLI host capability.</summary>
-    /// <param name="request">Immutable release lookup result.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Admission result.</returns>
-    internal async Task<CafeMetricsResolveAdmissionResult> ResolveAdmissionAsync(CafeMetricsResolveAdmissionRequest request, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        var payload = JsonSerializer.SerializeToNode(request, RpcJsonContext.Default.CafeMetricsResolveAdmissionRequest);
-        return await CopilotClient.InvokeRpcAsync<CafeMetricsResolveAdmissionResult>(_rpc, "cafeMetrics.resolveAdmission", [payload], cancellationToken);
-    }
-
-    /// <summary>Records only the first interactive CLI readiness observation in this process. Invalid durations produce no sample. Requires the private trusted CLI host capability.</summary>
-    /// <param name="launchScenario">Intent captured before the first interactive mount.</param>
-    /// <param name="durationMs">Existing startup_duration_ms, without rounding or a new clock. Absent when unavailable.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task RecordCliReadyAsync(CafeMetricsLaunchScenario launchScenario, double? durationMs = null, CancellationToken cancellationToken = default)
-    {
-        var request = new CafeMetricsRecordCliReadyRequest { LaunchScenario = launchScenario, DurationMs = durationMs };
-        await CopilotClient.InvokeRpcAsync(_rpc, "cafeMetrics.recordCliReady", [request], cancellationToken);
-    }
-
-    /// <summary>Records one terminal resume result. Does nothing before startup. Requires the private trusted CLI host capability.</summary>
-    /// <param name="stage">Last phase reached.</param>
-    /// <param name="outcome">Terminal outcome.</param>
-    /// <param name="reason">Bounded result classification.</param>
-    /// <param name="recovered">Whether an event-log recovery projection was used.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task RecordResumeResultAsync(CafeMetricsResumeStage stage, CafeMetricsResumeOutcome outcome, CafeMetricsResumeReason reason, bool recovered, CancellationToken cancellationToken = default)
-    {
-        var request = new CafeMetricsRecordResumeResultRequest { Stage = stage, Outcome = outcome, Reason = reason, Recovered = recovered };
-        await CopilotClient.InvokeRpcAsync(_rpc, "cafeMetrics.recordResumeResult", [request], cancellationToken);
-    }
-
-    /// <summary>Stops recording and drains within one 1.5-second deadline. flushOnly sends at most one batch without stopping recording. Requires the private trusted CLI host capability.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task ShutdownAsync(CancellationToken cancellationToken = default)
-    {
-        await CopilotClient.InvokeRpcAsync(_rpc, "cafeMetrics.shutdown", [], cancellationToken);
-    }
-
-    /// <summary>Stops recording and drains within one 1.5-second deadline. flushOnly sends at most one batch without stopping recording. Requires the private trusted CLI host capability.</summary>
-    /// <param name="request">Preliminary flush or final disposal.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task ShutdownAsync(CafeMetricsShutdownRequest request, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        await CopilotClient.InvokeRpcAsync(_rpc, "cafeMetrics.shutdown", [request], cancellationToken);
     }
 }
 
@@ -79486,42 +75201,6 @@ public sealed class ServerAcpApi
     {
         _rpc = rpc;
     }
-
-    /// <summary>Serves ACP through the original trusted SDK host's engine until its transport ends. Closes ACP sessions before completion. Refuses other peers and unrelated engines.</summary>
-    /// <param name="serverId">The SDK engine that owns the calling connection.</param>
-    /// <param name="stdio">Whether to serve the process's standard input and output.</param>
-    /// <param name="agentVersion">The host application version.</param>
-    /// <param name="loginCommand">The executable an editor can use to authenticate.</param>
-    /// <param name="loginArgs">The authentication command arguments.</param>
-    /// <param name="telemetry">Whether the SDK client supplies the ACP telemetry callback.</param>
-    /// <param name="port">The TCP port, required unless stdio is selected.</param>
-    /// <param name="host">The TCP interface, or absent for loopback.</param>
-    /// <param name="bootOptions">The session options resolved by the embedding host.</param>
-    /// <param name="tempDir">An absolute attachment directory, or absent for the platform default.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task ServeAsync(long serverId, bool stdio, string agentVersion, string loginCommand, IList<string> loginArgs, bool telemetry, long? port = null, string? host = null, object? bootOptions = null, string? tempDir = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(agentVersion);
-        ArgumentNullException.ThrowIfNull(loginCommand);
-        ArgumentNullException.ThrowIfNull(loginArgs);
-
-        var request = new AcpServeRequest { ServerId = serverId, Stdio = stdio, AgentVersion = agentVersion, LoginCommand = loginCommand, LoginArgs = loginArgs, Telemetry = telemetry, Port = port, Host = host, BootOptions = CopilotClient.ToJsonElementForWire(bootOptions), TempDir = tempDir };
-        await CopilotClient.InvokeRpcAsync(_rpc, "acp.serve", [request], cancellationToken);
-    }
-
-    /// <summary>Stops the original trusted SDK host's ACP transport and waits for its sessions to close.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task ShutdownAsync(CancellationToken cancellationToken = default)
-    {
-        await CopilotClient.InvokeRpcAsync(_rpc, "acp.shutdown", [], cancellationToken);
-    }
-
-    /// <summary>Stops the original trusted SDK host's ACP listener and sessions without waiting for its telemetry callbacks. Allows a telemetry callback to request shutdown without waiting for itself. The acp.serve request still drains all callbacks.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task RequestShutdownAsync(CancellationToken cancellationToken = default)
-    {
-        await CopilotClient.InvokeRpcAsync(_rpc, "acp.requestShutdown", [], cancellationToken);
-    }
 }
 
 /// <summary>Provides server-scoped McpSource APIs.</summary>
@@ -79533,20 +75212,6 @@ public sealed class ServerMcpSourceApi
     internal ServerMcpSourceApi(JsonRpc rpc)
     {
         _rpc = rpc;
-    }
-
-    /// <summary>Validates explicit account-authenticated MCP approvals and retains opaque grants in the original engine before any session opens. Requires the private CLI host capability.</summary>
-    /// <param name="specifications">Explicit server-name and exact-origin approvals from the host command line.</param>
-    /// <param name="additionalConfigJson">Additional MCP configuration before approved servers leave ordinary configuration.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Configuration after the original engine retains approved account-authenticated servers.</returns>
-    internal async Task<McpGitHubAuthPrepareResult> PrepareGitHubAuthAsync(IList<string> specifications, string additionalConfigJson, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(specifications);
-        ArgumentNullException.ThrowIfNull(additionalConfigJson);
-
-        var request = new McpGitHubAuthPrepareRequest { Specifications = specifications, AdditionalConfigJson = additionalConfigJson };
-        return await CopilotClient.InvokeRpcAsync<McpGitHubAuthPrepareResult>(_rpc, "mcpSource.prepareGitHubAuth", [request], cancellationToken);
     }
 }
 
@@ -79763,28 +75428,6 @@ public sealed class SessionRpc
         await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.suspend", [rpcRequest], cancellationToken);
     }
 
-    /// <summary>Retains the active session for a subscribed view without creating, resuming, or copying it. Editors and other SDK clients use this while a view outlives its original connection owner. The token belongs to this connection and session generation. Connection teardown releases it automatically.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>One connection-owned view retention for the current session generation.</returns>
-    [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-    internal async Task<SessionRetainViewResult> RetainViewAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<SessionRetainViewResult>(_session, "session.retainView", cancellationToken);
-    }
-
-    /// <summary>Releases one view retention from the original connection and session generation. Unknown tokens, tokens owned by another connection, and tokens from an older generation return released false. Explicit session close and deletion keep their existing behavior.</summary>
-    /// <param name="retentionId">The token returned by session.retainView on the original connection.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether this request released its original view retention.</returns>
-    [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-    internal async Task<SessionReleaseViewResult> ReleaseViewAsync(long retentionId, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new SessionReleaseViewRequest { SessionId = _session.SessionId, RetentionId = retentionId };
-        return await CopilotClient.InvokeRpcAsync<SessionReleaseViewResult>(_session.Rpc, "session.releaseView", [request], cancellationToken);
-    }
-
     /// <summary>Sends a user message to the session and returns its message ID.</summary>
     /// <param name="prompt">The user message text.</param>
     /// <param name="displayPrompt">If provided, this is shown in the timeline instead of `prompt`.</param>
@@ -79829,50 +75472,6 @@ public sealed class SessionRpc
         return await CopilotClient.InvokeRpcAsync<SendResult>(_session.Rpc, "session.send", [wireRequest], cancellationToken);
     }
 
-    /// <summary>Submits one message through normal admission and waits for its request-owned completion. Returns the exact root assistant event, or an explicit aborted/no-response outcome. Cancelling or timing out the wait does not abort agent work. Unsupported execution hosts reject the method before admitting the message.</summary>
-    /// <param name="prompt">The user message text.</param>
-    /// <param name="displayPrompt">If provided, this is shown in the timeline instead of `prompt`.</param>
-    /// <param name="attachments">Optional attachments (files, directories, selections, blobs, GitHub references) to include with the message.</param>
-    /// <param name="mode">How to deliver the message. `enqueue` (default) appends to the message queue. `immediate` interjects during an in-progress turn.</param>
-    /// <param name="prepend">If true, adds the message to the front of the queue instead of the end.</param>
-    /// <param name="billable">If false, this message will not trigger a Premium Request Unit charge. User messages default to billable.</param>
-    /// <param name="requiredTool">If set, the request will fail if the named tool is not available when this message is among the user messages at the start of the current exchange.</param>
-    /// <param name="source">Optional provenance tag copied to the resulting user.message event. Must be `user`, `system`, `command-&lt;command-id&gt;` for command-originated messages, `schedule-&lt;numeric-id&gt;` for scheduled prompts, `agent-&lt;agent-id&gt;` for prompts sent by another agent, or `automation-&lt;automation-id&gt;` for turns a host sends on behalf of an automation the user configured. An automation turn defines the session's task like a user message but carries no human authority.</param>
-    /// <param name="agentAuthored">Set to true when an agent, not the user, wrote this message, such as the kickoff of a session another agent created. Automatic permission decisions then treat it as another agent's message, never as the user's own words or authorization. Compaction repeats a limited number of the original messages word for word next to its summary. The user's own messages and the conversation's first message take priority there, so any other marked message can be cut short or survive only in the summary. Otherwise, delivery and what the model sees do not change. Copied to the resulting user.message event. Remote sessions, hosted by Mission Control or over AHP, drop the mark.</param>
-    /// <param name="agentMode">The UI mode the agent was in when this message was sent. Defaults to the session's current mode.</param>
-    /// <param name="requestHeaders">Custom HTTP headers to include in outbound model requests for this turn. Merged with session-level provider headers; per-turn headers augment and overwrite session-level headers with the same key.</param>
-    /// <param name="responseFormat">Provider-native output format for this turn, including all tool-call iterations. Not inherited by later turns or subagents. Ordinary steering inherits the active format; specifying responseFormat with mode: immediate is an error, even while idle. Returned assistant content remains text; the runtime does not parse or validate it. Unsupported models or schemas produce provider errors.</param>
-    /// <param name="traceparent">W3C Trace Context traceparent header for distributed tracing of this agent turn.</param>
-    /// <param name="tracestate">W3C Trace Context tracestate header for distributed tracing.</param>
-    /// <param name="clientTurnId">Opaque caller-chosen ID for the turn this message starts. The runtime copies it unchanged into `params._meta["com.github.copilot/turnId"]` on every MCP `tools/call` the agent makes while serving that turn, including calls from sub-agents it spawns and from Autopilot continuations of it. Steering (`mode: "immediate"`) that a running turn consumes hands its value, whatever the steering's source, to a successor turn: the value replaces the running turn's from the next model call onward. Visible user steering without one clears it; other steering without one leaves it unchanged. A turn started without one, including one the runtime starts itself, carries no turn ID. The `user.message` event for each message the send delivers echoes it as `clientTurnId` when the message is consumed, and is persisted like other events; the value stamped on MCP calls is held in memory only and is not restored on resume.</param>
-    /// <param name="sendAdmissionId">SDK-owned invocation identifier for an embedder.sendAdmission callback after canonical queue admission. Only the original trusted in-process host may request it. Does not change wait or turn completion semantics.</param>
-    /// <param name="wait">If true, await completion of the agentic loop for this message before returning. Defaults to false (fire-and-forget). When true, the result still contains the same `messageId`; the caller can rely on the agent having processed the message before the call resolves. Transport-dependent tail semantics: on a LOCAL (in-process) session the wait additionally blocks until the completed turn's event tail has been dispatched to this session's in-process subscribers, so a subsequent read of subscriber state already reflects the turn; on a REMOTE session the wait resolves once the loop completes and mirrored delivery follows over the wire. Callers that need the stronger local guarantee on remote sessions should await the event stream explicitly.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Internal request-correlated completion of one submitted message.</returns>
-    [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-    internal async Task<SendAndWaitResult> SendAndWaitAsync(string prompt, string? displayPrompt = null, IList<Attachment>? attachments = null, SendMode? mode = null, bool? prepend = null, bool? billable = null, string? requiredTool = null, string? source = null, bool? agentAuthored = null, SendAgentMode? agentMode = null, IDictionary<string, string>? requestHeaders = null, ResponseFormat? responseFormat = null, string? traceparent = null, string? tracestate = null, string? clientTurnId = null, string? sendAdmissionId = null, bool? wait = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(prompt);
-        _session.ThrowIfDisposed();
-
-        var request = new SendRequestWithSession { SessionId = _session.SessionId, Prompt = prompt, DisplayPrompt = displayPrompt, Attachments = attachments, Mode = mode, Prepend = prepend, Billable = billable, RequiredTool = requiredTool, Source = source, AgentAuthored = agentAuthored, AgentMode = agentMode, RequestHeaders = requestHeaders, ResponseFormat = responseFormat, Traceparent = traceparent, Tracestate = tracestate, ClientTurnId = clientTurnId, SendAdmissionId = sendAdmissionId, Wait = wait };
-        return await CopilotClient.InvokeRpcAsync<SendAndWaitResult>(_session.Rpc, "session.sendAndWait", [request], cancellationToken);
-    }
-
-    /// <summary>Submits one message through normal admission and waits for its request-owned completion. Returns the exact root assistant event, or an explicit aborted/no-response outcome. Cancelling or timing out the wait does not abort agent work. Unsupported execution hosts reject the method before admitting the message.</summary>
-    /// <param name="request">Parameters for sending a user message to the session.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Internal request-correlated completion of one submitted message.</returns>
-    [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-    internal async Task<SendAndWaitResult> SendAndWaitAsync(SendRequest request, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        ArgumentNullException.ThrowIfNull(request.Prompt);
-        _session.ThrowIfDisposed();
-        var wireRequest = new SendRequestWithSession { SessionId = _session.SessionId, Prompt = request.Prompt, MaxToolTurns = request.MaxToolTurns, DisplayPrompt = request.DisplayPrompt, Attachments = request.Attachments, Mode = request.Mode, Prepend = request.Prepend, Billable = request.Billable, RequiredTool = request.RequiredTool, Source = request.Source, AgentAuthored = request.AgentAuthored, AgentMode = request.AgentMode, RequestHeaders = request.RequestHeaders, ResponseFormat = request.ResponseFormat, Traceparent = request.Traceparent, Tracestate = request.Tracestate, ClientTurnId = request.ClientTurnId, SendAdmissionId = request.SendAdmissionId, Wait = request.Wait };
-        return await CopilotClient.InvokeRpcAsync<SendAndWaitResult>(_session.Rpc, "session.sendAndWait", [wireRequest], cancellationToken);
-    }
-
     /// <summary>Appends messages in order and runs one agent turn over the resulting history. An empty batch runs over existing history. The owning in-process SDK host may mix user prompts with system and developer instructions on supported BYOK routes: OpenAI Chat Completions and Responses, Anthropic Messages, and Gemini Interactions. Instructions are stored in history unless their `lifetime` is `turn`, which limits them to the turn the batch starts. Mixed batches require at least one user prompt and cannot steer an in-flight turn. Remote-backed (Mission Control) sessions do not support this method.</summary>
     /// <param name="messages">Messages to apply before running one agent loop. Messages append in order unless a host instruction uses position `start`. The last user message initiates the turn. An empty array runs over existing history. Batches with host instructions require a user message and do not support immediate delivery.</param>
     /// <param name="mode">How to deliver the messages. `enqueue` (default) appends to the message queue. `immediate` interjects during an in-progress turn.</param>
@@ -79908,21 +75507,6 @@ public sealed class SessionRpc
         _session.ThrowIfDisposed();
         var wireRequest = new SendMessagesRequestWithSession { SessionId = _session.SessionId, Messages = request.Messages, MaxToolTurns = request.MaxToolTurns, Mode = request.Mode, Prepend = request.Prepend, AgentMode = request.AgentMode, RequestHeaders = request.RequestHeaders, ResponseFormat = request.ResponseFormat, Traceparent = request.Traceparent, Tracestate = request.Tracestate, ClientTurnId = request.ClientTurnId, SendAdmissionId = request.SendAdmissionId, Wait = request.Wait };
         return await CopilotClient.InvokeRpcAsync<SendMessagesResult>(_session.Rpc, "session.sendMessages", [wireRequest], cancellationToken);
-    }
-
-    /// <summary>Queues or sends an internal system notification to the session according to its passive policy.</summary>
-    /// <param name="message">Notification text to deliver to the model.</param>
-    /// <param name="kind">Optional structured notification kind.</param>
-    /// <param name="options">Internal delivery options, including passive policy.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    [Experimental(global::Microsoft.Copilot.Diagnostics.Experimental)]
-    internal async Task SendSystemNotificationAsync(string message, object? kind = null, object? options = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(message);
-        _session.ThrowIfDisposed();
-
-        var request = new SendSystemNotificationRequest { SessionId = _session.SessionId, Message = message, Kind = CopilotClient.ToJsonElementForWire(kind), Options = CopilotClient.ToJsonElementForWire(options) };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.sendSystemNotification", [request], cancellationToken);
     }
 
     /// <summary>Aborts the current agent turn.</summary>
@@ -80030,17 +75614,6 @@ internal sealed class PersistenceApi
     {
         _session = session;
     }
-
-    /// <summary>Flushes durable state through the original session writer, metadata, callback, and tracking owners.</summary>
-    /// <param name="force">Persist an otherwise empty session when true. Defaults to false.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task FlushAsync(bool? force = null, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new SessionPersistenceFlushRequest { SessionId = _session.SessionId, Force = force };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.persistence.flush", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides session-scoped Extensions APIs.</summary>
@@ -80052,110 +75625,6 @@ public sealed class ExtensionsApi
     internal ExtensionsApi(CopilotSession session)
     {
         _session = session;
-    }
-
-    /// <summary>Updates the original host's live extension management-tool gate. Returns false when no service is configured.</summary>
-    /// <param name="enabled">Whether the host permits extension management tools.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task<bool> SetManagementToolsEnabledAsync(bool enabled, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new SessionExtensionsSetManagementToolsEnabledRequest { SessionId = _session.SessionId, Enabled = enabled };
-        return await CopilotClient.InvokeRpcAsync<bool>(_session.Rpc, "session.extensions.setManagementToolsEnabled", [request], cancellationToken);
-    }
-
-    /// <summary>Configures the original host's extension service with runtime-owned settings, policy, plugin discovery, and lifecycle fences. Only the original session host may supply launch resources.</summary>
-    /// <param name="hostServerId">Existing extension host engine. The original session authority must own its session generation.</param>
-    /// <param name="sdkPath">Path to the host's extension SDK.</param>
-    /// <param name="cliDistDir">Directory that contains the host's CLI distribution.</param>
-    /// <param name="launcherProgram">Executable that launches extension processes.</param>
-    /// <param name="workingDirectory">Working directory captured by the host for this configuration.</param>
-    /// <param name="launchProcesses">Whether this configuration permits extension processes to launch.</param>
-    /// <param name="retainProcessesIfUnchanged">Whether compatible unchanged processes remain active.</param>
-    /// <param name="managementToolsEnabled">Host gate for extension management tools.</param>
-    /// <param name="initialStartupToken">Existing initial startup token, when configuration belongs to startup.</param>
-    /// <param name="hostValidationToken">Opaque token for the original host's eligibility check after native discovery.</param>
-    /// <param name="disabledIds">Explicit disabled IDs. When absent, the runtime reads the selected profile.</param>
-    /// <param name="includeSources">Explicit source filters. When absent, the runtime uses all allowed sources.</param>
-    /// <param name="mountedPlugins">Host-mounted plugins outside the persisted installation records.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Distinguishes an absent extension service from an installed service with an empty inventory.</returns>
-    internal async Task<SessionExtensionsInspectServiceResult> ConfigureHostAsync(long hostServerId, string sdkPath, string cliDistDir, string launcherProgram, string workingDirectory, bool launchProcesses, bool retainProcessesIfUnchanged, bool managementToolsEnabled, string? initialStartupToken = null, string? hostValidationToken = null, IList<string>? disabledIds = null, IList<string>? includeSources = null, IEnumerable<object?>? mountedPlugins = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(sdkPath);
-        ArgumentNullException.ThrowIfNull(cliDistDir);
-        ArgumentNullException.ThrowIfNull(launcherProgram);
-        ArgumentNullException.ThrowIfNull(workingDirectory);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionExtensionsConfigureHostRequest { SessionId = _session.SessionId, HostServerId = hostServerId, SdkPath = sdkPath, CliDistDir = cliDistDir, LauncherProgram = launcherProgram, WorkingDirectory = workingDirectory, LaunchProcesses = launchProcesses, RetainProcessesIfUnchanged = retainProcessesIfUnchanged, ManagementToolsEnabled = managementToolsEnabled, InitialStartupToken = initialStartupToken, HostValidationToken = hostValidationToken, DisabledIds = disabledIds, IncludeSources = includeSources, MountedPlugins = mountedPlugins?.Select(static v => CopilotClient.ToJsonElementForWire(v) ?? JsonElement.Parse("null")).ToList() };
-        return await CopilotClient.InvokeRpcAsync<SessionExtensionsInspectServiceResult>(_session.Rpc, "session.extensions.configureHost", [request], cancellationToken);
-    }
-
-    /// <summary>Inspects whether the selected session has an attached extension service and returns its current inventory without starting or replacing it.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Distinguishes an absent extension service from an installed service with an empty inventory.</returns>
-    internal async Task<SessionExtensionsInspectServiceResult> InspectServiceAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<SessionExtensionsInspectServiceResult>(_session, "session.extensions.inspectService", cancellationToken);
-    }
-
-    /// <summary>Installs the canonical extension service for a local session through the host's registered extension launch provider. Preserves startup barriers, trust source restrictions, disabled overrides, launch gates, and unchanged activations. Available only to the original SDK-owned runtime controller or the trusted in-process CLI host. Network clients and extensions cannot configure the host service.</summary>
-    /// <param name="homeDirectory">Configuration home used for extension discovery and logs.</param>
-    /// <param name="projectRoot">Project root used for extension discovery.</param>
-    /// <param name="workingDirectory">Working directory used for extension discovery and child processes.</param>
-    /// <param name="sdkPath">SDK module path supplied to extension children.</param>
-    /// <param name="blockedEnv">Environment names excluded from inherited child environments.</param>
-    /// <param name="disabledIds">Source-qualified extension identifiers disabled by the host.</param>
-    /// <param name="disabledIdsFromSettings">Whether disabled identifiers follow the persisted settings on subsequent reloads.</param>
-    /// <param name="launchProcesses">Whether installation starts extension processes.</param>
-    /// <param name="retainProcessesIfUnchanged">Whether unchanged activations survive this installation.</param>
-    /// <param name="managementToolsEnabled">Whether extension management tools can change extension state.</param>
-    /// <param name="initialStartupToken">Existing runtime startup barrier to settle with this installation.</param>
-    /// <param name="sessionStatePath">Session state directory, when workspace storage is enabled.</param>
-    /// <param name="includeSources">Discovery sources allowed by workspace trust. Omit to permit every policy-eligible source.</param>
-    /// <param name="exposeManagementTools">Whether this host offers the extension management tools to the model.</param>
-    /// <param name="settingsPath">Settings file used to persist extension preferences.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task ConfigureAsync(string homeDirectory, string projectRoot, string workingDirectory, string sdkPath, IList<string> blockedEnv, IList<string> disabledIds, bool disabledIdsFromSettings, bool launchProcesses, bool retainProcessesIfUnchanged, bool managementToolsEnabled, string? initialStartupToken = null, string? sessionStatePath = null, IList<string>? includeSources = null, bool? exposeManagementTools = null, string? settingsPath = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(homeDirectory);
-        ArgumentNullException.ThrowIfNull(projectRoot);
-        ArgumentNullException.ThrowIfNull(workingDirectory);
-        ArgumentNullException.ThrowIfNull(sdkPath);
-        ArgumentNullException.ThrowIfNull(blockedEnv);
-        ArgumentNullException.ThrowIfNull(disabledIds);
-        _session.ThrowIfDisposed();
-
-        var request = new ExtensionsConfigureRequest { SessionId = _session.SessionId, HomeDirectory = homeDirectory, ProjectRoot = projectRoot, WorkingDirectory = workingDirectory, SdkPath = sdkPath, BlockedEnv = blockedEnv, DisabledIds = disabledIds, DisabledIdsFromSettings = disabledIdsFromSettings, LaunchProcesses = launchProcesses, RetainProcessesIfUnchanged = retainProcessesIfUnchanged, ManagementToolsEnabled = managementToolsEnabled, InitialStartupToken = initialStartupToken, SessionStatePath = sessionStatePath, IncludeSources = includeSources, ExposeManagementTools = exposeManagementTools, SettingsPath = settingsPath };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.extensions.configure", [request], cancellationToken);
-    }
-
-    /// <summary>Reads canonical extension opt-out and startup state for an existing local session. Only the original runtime controller or its trusted in-process session host may query this state. A failed or canceled resume preserves the preceding explicit opt-out.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Canonical extension policy and readiness for an existing local session.</returns>
-    internal async Task<SessionExtensionsGetHostStateResult> GetHostStateAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<SessionExtensionsGetHostStateResult>(_session, "session.extensions.getHostState", cancellationToken);
-    }
-
-    /// <summary>Changes the live management gate on the canonical extension service without restarting its processes. Available only to the original SDK-owned runtime controller or the trusted in-process CLI host. A session without an installed service remains unchanged.</summary>
-    /// <param name="enabled">Whether extension management tools can change extension state.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task SetManagementToolsAsync(bool enabled, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new ExtensionsSetManagementToolsRequest { SessionId = _session.SessionId, Enabled = enabled };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.extensions.setManagementTools", [request], cancellationToken);
-    }
-
-    /// <summary>Stops the canonical extension service and waits for its process and contribution cleanup. Available only to the original SDK-owned runtime controller or the trusted in-process CLI host. Does not close the session or its host.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task ShutdownAsync(CancellationToken cancellationToken = default)
-    {
-        await SessionRpc.InvokeSessionOnlyAsync<object>(_session, "session.extensions.shutdown", cancellationToken);
     }
 
     /// <summary>Returns the runtime-derived extension policy for the session's actual project and managed-settings context. managedAllowedSources reports only the effective managed policy; it does not include user enablement, session source selection, plugin activation, discovered entries, or launch approval. A null managedAllowedSources value means policy is unresolved, while omission means the runtime does not support this report. enforcementVersion 1 means this runtime enforces strictPluginOnlyCustomization for executable extensions. Hosts executing independent extension targets must deny standalone targets unless standalone is allowed; plugin_only requires runtime-verified eligible plugin provenance, not a caller-supplied source label or transport bridge. pending is not confirmed absence. Older runtimes return method-not-found and must not be represented as enforcing this restriction. Re-read on managed-settings changes; a snapshot is not a launch authorization token.</summary>
@@ -80249,19 +75718,6 @@ public sealed class PluginsApi
     internal PluginsApi(CopilotSession session)
     {
         _session = session;
-    }
-
-    /// <summary>Inspects extension contributions for a changed plugin under the selected session's activation policy and installation root.</summary>
-    /// <param name="changedPluginSpec">Plugin name or marketplace-qualified spec whose in-place change can require extension restarts.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether a changed active plugin contributes extension directories, including empty directories.</returns>
-    internal async Task<SessionPluginInspectExtensionContributionsResult> InspectExtensionContributionsAsync(string changedPluginSpec, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(changedPluginSpec);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionPluginInspectExtensionContributionsRequest { SessionId = _session.SessionId, ChangedPluginSpec = changedPluginSpec };
-        return await CopilotClient.InvokeRpcAsync<SessionPluginInspectExtensionContributionsResult>(_session.Rpc, "session.plugins.inspectExtensionContributions", [request], cancellationToken);
     }
 
     /// <summary>Lists globally installed, live, built-in, and enterprise-managed desired plugins using the live session's authoritative account, working directory, and retained managed policy.</summary>
@@ -80369,14 +75825,6 @@ public sealed class PluginsApi
         await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.plugins.reload", [rpcRequest], cancellationToken);
     }
 
-    /// <summary>Reconciles canonical workspace consent and plugin policy for the original embedding host, then returns effective activation.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Canonical activation after workspace consent and plugin policy reconciliation.</returns>
-    internal async Task<SessionPluginsResolveActivationResult> ResolveActivationAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<SessionPluginsResolveActivationResult>(_session, "session.plugins.resolveActivation", cancellationToken);
-    }
-
     /// <summary>Installs or updates the plugins the session's managed settings require now, without waiting for the next automatic attempt after a failure, then reloads plugins. Reports progress and failures with the same `session.info` and `session.warning` events as automatic preparation. Fails when the runtime does not prepare managed plugins for the session.</summary>
     /// <param name="request">Plugins required by the session's managed settings to install or update again.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
@@ -80387,14 +75835,6 @@ public sealed class PluginsApi
 
         var rpcRequest = new SessionPluginsRetryManagedRequestWithSession { SessionId = _session.SessionId, Plugins = request?.Plugins };
         return await CopilotClient.InvokeRpcAsync<SessionPluginsRetryManagedResult>(_session.Rpc, "session.plugins.retryManaged", [rpcRequest], cancellationToken);
-    }
-
-    /// <summary>Inspects available and inactive plugins with live, external, and trusted bundled provenance under the bound session's configuration and policy.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Available plugin inventory under the selected session's settings, policy, source roots, and trusted bundle registration.</returns>
-    internal async Task<SessionPluginInventoryResult> InspectInventoryAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<SessionPluginInventoryResult>(_session, "session.plugins.inspectInventory", cancellationToken);
     }
 
     /// <summary>Marketplaces APIs.</summary>
@@ -80512,20 +75952,6 @@ public sealed class NameApi
         _session = session;
     }
 
-    /// <summary>Generates a friendly session name with the original session's utility-model policy and renewable credentials. Does not change the stored name.</summary>
-    /// <param name="userMessage">Conversation text from which to derive a name.</param>
-    /// <param name="manual">Whether a user explicitly requested the name. Defaults to false.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Utility generation outcome under the session's model and credential policy.</returns>
-    internal async Task<SessionNameGenerateResult> GenerateAsync(string userMessage, bool? manual = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(userMessage);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionNameGenerateRequest { SessionId = _session.SessionId, UserMessage = userMessage, Manual = manual };
-        return await CopilotClient.InvokeRpcAsync<SessionNameGenerateResult>(_session.Rpc, "session.name.generate", [request], cancellationToken);
-    }
-
     /// <summary>Gets the session's friendly name.</summary>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
     /// <returns>The session's friendly name, or null when not yet set.</returns>
@@ -80571,38 +75997,6 @@ public sealed class ModelApi
         _session = session;
     }
 
-    /// <summary>Refines draft text with the original session's utility-model policy and renewable credentials. Does not send a conversation turn, run tools, or change history.</summary>
-    /// <param name="text">Draft text to refine. The runtime does not add it to conversation history.</param>
-    /// <param name="attachId">Original authenticated local attachment, when the in-process CLI refines an attached draft.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Utility generation outcome under the session's model and credential policy.</returns>
-    internal async Task<SessionModelRefinePromptResult> RefinePromptAsync(string text, long? attachId = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(text);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelRefinePromptRequest { SessionId = _session.SessionId, Text = text, AttachId = attachId };
-        return await CopilotClient.InvokeRpcAsync<SessionModelRefinePromptResult>(_session.Rpc, "session.model.refinePrompt", [request], cancellationToken);
-    }
-
-    /// <summary>Generates a branch slug with the original session's model policy and renewable credentials, including its established derived-name fallback.</summary>
-    /// <param name="conversation">Conversation messages in their original order.</param>
-    /// <param name="changeSummary">Summary of the changes the branch will contain.</param>
-    /// <param name="fallbackPrefix">Prefix for the established derived-name fallback.</param>
-    /// <param name="taskPrompt">Original task, when available.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A generated or derived branch slug.</returns>
-    internal async Task<SessionModelGenerateBranchSlugResult> GenerateBranchSlugAsync(IList<string> conversation, string changeSummary, string fallbackPrefix, string? taskPrompt = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(conversation);
-        ArgumentNullException.ThrowIfNull(changeSummary);
-        ArgumentNullException.ThrowIfNull(fallbackPrefix);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelGenerateBranchSlugRequest { SessionId = _session.SessionId, Conversation = conversation, ChangeSummary = changeSummary, FallbackPrefix = fallbackPrefix, TaskPrompt = taskPrompt };
-        return await CopilotClient.InvokeRpcAsync<SessionModelGenerateBranchSlugResult>(_session.Rpc, "session.model.generateBranchSlug", [request], cancellationToken);
-    }
-
     /// <summary>Gets the session's authoritative model snapshot, including the committed Auto preference and any newer unclaimed Auto preference waiting for a future user turn.</summary>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
     /// <returns>The session's authoritative model snapshot. Auto preference fields are configuration for the virtual `auto` model and do not change the selected model identifier. The context tier is restored from the session journal on resume.</returns>
@@ -80626,55 +76020,6 @@ public sealed class ModelApi
         return await CopilotClient.InvokeRpcAsync<CurrentModel>(_session.Rpc, "session.model.getCurrent", [wireRequest], cancellationToken);
     }
 
-    /// <summary>Resolves a default model from fresh host settings, the host environment, and the caller's exact catalog snapshot, without retaining the current model or reasoning override. Does not fetch models, read the session catalog cache, or mutate selection. Requires a trusted host because the request supplies a settings context.</summary>
-    /// <param name="settingsContext">Settings paths and host environment, read afresh for this request.</param>
-    /// <param name="models">
-    /// The caller's exact catalog snapshot, in its original order.
-    /// An unavailable catalog must be an empty array, not a cached session catalog.
-    /// </param>
-    /// <param name="autoAvailable">Whether the session currently permits Auto as a fallback.</param>
-    /// <param name="gptDefaultEnabled">The host's current GPT-default experiment evaluation.</param>
-    /// <param name="attachId">Original local attachment, supplied only by the trusted CLI bridge.</param>
-    /// <param name="cliModel">Explicit command-line selection, when present.</param>
-    /// <param name="isStaff">Staff status captured by the host. Missing status means false.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Default selection facts. Resolution does not change the session or persisted settings.</returns>
-    internal async Task<SessionModelResolveDefaultResult> ResolveDefaultAsync(ModelPickerSettingsContext settingsContext, IList<ModelDefaultResolutionCatalogEntry> models, bool autoAvailable, bool gptDefaultEnabled, long? attachId = null, string? cliModel = null, bool? isStaff = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(settingsContext);
-        ArgumentNullException.ThrowIfNull(models);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelResolveDefaultRequest { SessionId = _session.SessionId, SettingsContext = settingsContext, Models = models, AutoAvailable = autoAvailable, GptDefaultEnabled = gptDefaultEnabled, AttachId = attachId, CliModel = cliModel, IsStaff = isStaff };
-        return await CopilotClient.InvokeRpcAsync<SessionModelResolveDefaultResult>(_session.Rpc, "session.model.resolveDefault", [request], cancellationToken);
-    }
-
-    /// <summary>Resolves a model from a trusted host's captured selection, settings, catalog, and provider context without changing the session.</summary>
-    /// <param name="autoAvailable">Whether Auto is available.</param>
-    /// <param name="current">The model selection captured before resolution.</param>
-    /// <param name="settings">The effective user settings snapshot.</param>
-    /// <param name="gptDefaultEnabled">Whether the GPT default experiment is enabled.</param>
-    /// <param name="environment">The calling host's model environment snapshot.</param>
-    /// <param name="cliModel">Explicit command-line selection.</param>
-    /// <param name="models">The captured catalog, or absent when no catalog was loaded.</param>
-    /// <param name="providerContextId">The calling host's provider context identity.</param>
-    /// <param name="isStaff">The calling host's staff status.</param>
-    /// <param name="sessionModelOverride">The session model experiment assignment.</param>
-    /// <param name="providerDiscoveredModelIds">Provider model IDs in discovery order.</param>
-    /// <param name="managedModelDefaultMode">Composed startup mode for a fresh session with a managed model.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Selection facts without mutating the session.</returns>
-    internal async Task<SessionModelResolveSelectionResult> ResolveSelectionAsync(bool autoAvailable, ModelResolveSelectionCurrent current, ModelResolveSelectionSettings settings, bool gptDefaultEnabled, ModelResolveSelectionEnvironment environment, string? cliModel = null, IList<ModelResolveSelectionCatalogEntry>? models = null, string? providerContextId = null, bool? isStaff = null, string? sessionModelOverride = null, IList<string>? providerDiscoveredModelIds = null, string? managedModelDefaultMode = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(current);
-        ArgumentNullException.ThrowIfNull(settings);
-        ArgumentNullException.ThrowIfNull(environment);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelResolveSelectionRequest { SessionId = _session.SessionId, AutoAvailable = autoAvailable, Current = current, Settings = settings, GptDefaultEnabled = gptDefaultEnabled, Environment = environment, CliModel = cliModel, Models = models, ProviderContextId = providerContextId, IsStaff = isStaff, SessionModelOverride = sessionModelOverride, ProviderDiscoveredModelIds = providerDiscoveredModelIds, ManagedModelDefaultMode = managedModelDefaultMode };
-        return await CopilotClient.InvokeRpcAsync<SessionModelResolveSelectionResult>(_session.Rpc, "session.model.resolveSelection", [request], cancellationToken);
-    }
-
     /// <summary>Reads the session's cached startup model state without fetching a catalog or resolving credentials. An interactive host can claim the one-time enablement prompt after applying its startup configuration. Claims remain shared with the owning host and are scoped to this session's lifetime.</summary>
     /// <param name="claimEnablement">Claims the session's one-time enablement prompt only when its catalog is ready.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
@@ -80685,26 +76030,6 @@ public sealed class ModelApi
 
         var request = new ModelStartupAdmissionRequest { SessionId = _session.SessionId, ClaimEnablement = claimEnablement };
         return await CopilotClient.InvokeRpcAsync<ModelStartupAdmissionResult>(_session.Rpc, "session.model.startupAdmission", [request], cancellationToken);
-    }
-
-    /// <summary>Reports Auto eligibility for a model picker without fetching a catalog or resolving credentials. An unhydrated roster account is ineligible. Other accounts use the runtime process COPILOT_API_URL or the account API endpoint. This differs from turn resolution eligibility.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether Auto is available in the model picker.</returns>
-    internal async Task<bool> IsAutoAvailableForPickerAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<bool>(_session, "session.model.isAutoAvailableForPicker", cancellationToken);
-    }
-
-    /// <summary>Classifies a serialized model-catalog error and returns request identifiers, authorization details, and the bound account's Copilot settings URL. Hosts use these facts to present catalog failures without parsing provider errors or deriving enterprise URLs themselves. Does not resolve credentials or fetch models.</summary>
-    /// <param name="wireErrorJson">Provider error JSON, when the catalog supplied structured error details.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Model-catalog failure facts without host-specific presentation text.</returns>
-    internal async Task<SessionModelDescribeLoadErrorResult> DescribeLoadErrorAsync(string? wireErrorJson = null, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelDescribeLoadErrorRequest { SessionId = _session.SessionId, WireErrorJson = wireErrorJson };
-        return await CopilotClient.InvokeRpcAsync<SessionModelDescribeLoadErrorResult>(_session.Rpc, "session.model.describeLoadError", [request], cancellationToken);
     }
 
     /// <summary>Switches the session to a model and optional reasoning configuration.</summary>
@@ -80762,67 +76087,6 @@ public sealed class ModelApi
         return await CopilotClient.InvokeRpcAsync<ModelSwitchAutoTierResult>(_session.Rpc, "session.model.switchFusionTier", [request], cancellationToken);
     }
 
-    /// <summary>Resolves and applies organization-managed and repository model overlays.</summary>
-    /// <param name="deviceManagedModel">Model required by device-managed policy, when configured.</param>
-    /// <param name="serverManagedModel">Model required by server-managed policy, when configured.</param>
-    /// <param name="policyHelperModel">Startup default model from the enterprise policy helper, when configured. Weakest of the managed sources: it applies only when neither device nor server policy names a model, and an explicit user selection still wins.</param>
-    /// <param name="modelDefaultMode">Composed managed startup mode. Used only when a managed model is present.</param>
-    /// <param name="savedModel">The CLI's explicitly saved personal default, not its current session model.</param>
-    /// <param name="savedModelProviderId">The provider of the saved personal default, if one was specified.</param>
-    /// <param name="autoTier">Effective default Auto routing preference from user and managed settings. Applies only to fresh sessions and never replaces a per-session selection.</param>
-    /// <param name="repoModel">Model selected by repository settings, when configured.</param>
-    /// <param name="repoModelProviderId">Provider owning the repository-selected model. Omitted repository provider identity retains legacy bare-model behavior.</param>
-    /// <param name="repoReasoningEffort">Reasoning effort selected by repository settings, when configured.</param>
-    /// <param name="repoContextTier">Context tier selected by repository settings, when configured.</param>
-    /// <param name="repoAutoTier">Auto routing preference selected by repository settings, when configured. Applied only when the overlay selects the Auto model; beside a concrete model it stays dormant.</param>
-    /// <param name="cliModel">Model explicitly selected by the CLI, when provided.</param>
-    /// <param name="deferredResume">Whether the overlay is being applied while resuming a deferred session.</param>
-    /// <param name="startupModelPolicyPending">Whether the account's startup model policy is still pending. The overlay then seeds only the Auto routing preference and leaves the model decision to a later overlay.</param>
-    /// <param name="managedReasoningEffort">Reasoning effort paired with the effective organization-managed model. Applies only when that concrete managed model is selected; it is ignored for Auto and for CLI, resume, or user overrides.</param>
-    /// <param name="managedContextTier">Context tier paired with the effective organization-managed model. Applies only when that concrete managed model is selected; it is ignored for Auto and for CLI, resume, or user overrides.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The model identifier active on the session after the switch.</returns>
-    internal async Task<ModelSwitchToResult> ApplyStartupOverlayAsync(string? deviceManagedModel = null, string? serverManagedModel = null, string? policyHelperModel = null, string? modelDefaultMode = null, string? savedModel = null, string? savedModelProviderId = null, AutoTier? autoTier = null, string? repoModel = null, string? repoModelProviderId = null, string? repoReasoningEffort = null, string? repoContextTier = null, string? repoAutoTier = null, string? cliModel = null, bool? deferredResume = null, bool? startupModelPolicyPending = null, string? managedReasoningEffort = null, string? managedContextTier = null, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new ModelApplyStartupOverlayRequest { SessionId = _session.SessionId, DeviceManagedModel = deviceManagedModel, ServerManagedModel = serverManagedModel, PolicyHelperModel = policyHelperModel, ModelDefaultMode = modelDefaultMode, SavedModel = savedModel, SavedModelProviderId = savedModelProviderId, AutoTier = autoTier, RepoModel = repoModel, RepoModelProviderId = repoModelProviderId, RepoReasoningEffort = repoReasoningEffort, RepoContextTier = repoContextTier, RepoAutoTier = repoAutoTier, CliModel = cliModel, DeferredResume = deferredResume, StartupModelPolicyPending = startupModelPolicyPending, ManagedReasoningEffort = managedReasoningEffort, ManagedContextTier = managedContextTier };
-        return await CopilotClient.InvokeRpcAsync<ModelSwitchToResult>(_session.Rpc, "session.model.applyStartupOverlay", [request], cancellationToken);
-    }
-
-    /// <summary>Clears an unchanged startup model/provider seed before default-model resolution, optionally installing a session model assignment first. Never clears a resumed or user-selected model.</summary>
-    /// <param name="expectedModel">The expectedModel parameter.</param>
-    /// <param name="expectedProviderId">Provider captured with the startup seed; omission matches only an unqualified seed.</param>
-    /// <param name="sessionModelOverride">
-    /// Session-scoped default-model assignment. When present, the runtime first installs the
-    /// session's standard model inputs (`expectedModel` as the saved settings model, plus
-    /// `configProviderId`, `isStaff` and `gptDefaultModelEnabled`) and then clears the seed, so the
-    /// clear never resolves against empty inputs. The install happens even when the seed is kept.
-    /// </param>
-    /// <param name="configProviderId">Saved settings provider installed with `sessionModelOverride`; ignored without it.</param>
-    /// <param name="isStaff">Staff flag installed with `sessionModelOverride`; omission means false.</param>
-    /// <param name="gptDefaultModelEnabled">GPT default-model experiment flag installed with `sessionModelOverride`; omission means false.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task<SessionModelClearStartupSeedResult> ClearStartupSeedAsync(string expectedModel, string? expectedProviderId = null, string? sessionModelOverride = null, string? configProviderId = null, bool? isStaff = null, bool? gptDefaultModelEnabled = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(expectedModel);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelClearStartupSeedRequest { SessionId = _session.SessionId, ExpectedModel = expectedModel, ExpectedProviderId = expectedProviderId, SessionModelOverride = sessionModelOverride, ConfigProviderId = configProviderId, IsStaff = isStaff, GptDefaultModelEnabled = gptDefaultModelEnabled };
-        return await CopilotClient.InvokeRpcAsync<SessionModelClearStartupSeedResult>(_session.Rpc, "session.model.clearStartupSeed", [request], cancellationToken);
-    }
-
-    /// <summary>Makes an AI-credit limit the host requested for a cold resume the session's limit, replacing the one replay restored, without a limit-change event or telemetry. A limit at or below the AI credits the session has already used is refused, and the session keeps its recorded limit.</summary>
-    /// <param name="maxAiCredits">AI-credit limit the host requested for this resume.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task<SessionModelApplyRequestedSessionLimitsResult> ApplyRequestedSessionLimitsAsync(double maxAiCredits, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelApplyRequestedSessionLimitsRequest { SessionId = _session.SessionId, MaxAiCredits = maxAiCredits };
-        return await CopilotClient.InvokeRpcAsync<SessionModelApplyRequestedSessionLimitsResult>(_session.Rpc, "session.model.applyRequestedSessionLimits", [request], cancellationToken);
-    }
-
     /// <summary>Replaces or clears the host-supplied model allowlist for a running session.</summary>
     /// <param name="allowedModels">Exact model IDs to permit, or null to clear the host restriction.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
@@ -80871,57 +76135,6 @@ public sealed class ModelApi
         return await CopilotClient.InvokeRpcAsync<SessionModelGetSelectionPolicyResult>(_session.Rpc, "session.model.getSelectionPolicy", [wireRequest], cancellationToken);
     }
 
-    /// <summary>Reads allowed cached model metadata and runtime selection, account, and Auto policy without discovery, credential resolution, or mutation.</summary>
-    /// <param name="excludedModelIds">
-    /// Selection exclusions after the cached/registered merge. Bare IDs match all providers.
-    /// JSON [providerId, modelId] keys match one provider; null matches no provider.
-    /// </param>
-    /// <param name="excludedAzureRegistries">
-    /// Azure registry names excluded from each raw source before the cached/registered merge.
-    /// The predicate applies on every read, including newly cached or registered sources.
-    /// </param>
-    /// <param name="excludedModelKinds">Model kinds excluded after merge: fusion and routing. Other values have no effect.</param>
-    /// <param name="excludeAutoTierModels">Excludes Fusion identities offered as enabled, visible tiers by dynamic Auto metadata.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Immutable catalog and runtime selection facts, without discovery or Auto resolution.</returns>
-    internal async Task<SessionModelGetSelectionCatalogResult> GetSelectionCatalogAsync(IList<string>? excludedModelIds = null, IList<string>? excludedAzureRegistries = null, IList<string>? excludedModelKinds = null, bool? excludeAutoTierModels = null, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelGetSelectionCatalogRequest { SessionId = _session.SessionId, ExcludedModelIds = excludedModelIds, ExcludedAzureRegistries = excludedAzureRegistries, ExcludedModelKinds = excludedModelKinds, ExcludeAutoTierModels = excludeAutoTierModels };
-        return await CopilotClient.InvokeRpcAsync<SessionModelGetSelectionCatalogResult>(_session.Rpc, "session.model.getSelectionCatalog", [request], cancellationToken);
-    }
-
-    /// <summary>Reads the session's model selection with its status-line label, Auto routing, and Auto billing facts. This read never resolves credentials, fetches a catalog, or changes the selection.</summary>
-    /// <param name="request">Presentation options for a model status read.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The session's model selection and the display facts derived from it.</returns>
-    internal async Task<SessionModelGetStatusResult> GetStatusAsync(SessionModelGetStatusRequest? request = null, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var rpcRequest = new SessionModelGetStatusRequestWithSession { SessionId = _session.SessionId, StreamerMode = request?.StreamerMode };
-        return await CopilotClient.InvokeRpcAsync<SessionModelGetStatusResult>(_session.Rpc, "session.model.getStatus", [rpcRequest], cancellationToken);
-    }
-
-    /// <summary>Resolves and commits the interactive host's startup model, reasoning effort, and context tier for its own session after the model catalog loads, then returns the resulting status. Requires the trusted in-process CLI host. Returns ready false while the catalog is not loaded.</summary>
-    /// <param name="cliModel">Model requested on the command line or restored by the host.</param>
-    /// <param name="cliReasoningEffort">Reasoning effort requested on the command line.</param>
-    /// <param name="cliContextTier">Context tier requested on the command line.</param>
-    /// <param name="fallbackReasoningEffort">Reasoning effort from host settings, used when the session has none.</param>
-    /// <param name="fallbackContextTier">Context tier from host settings, used when the session has none.</param>
-    /// <param name="stateStaff">Whether the signed-in user has staff access.</param>
-    /// <param name="streamerMode">Masks model names that the catalog marks as hidden in streamer mode.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The session's model selection and the display facts derived from it.</returns>
-    internal async Task<SessionModelInitializeSelectionResult> InitializeSelectionAsync(string? cliModel = null, string? cliReasoningEffort = null, string? cliContextTier = null, string? fallbackReasoningEffort = null, string? fallbackContextTier = null, bool? stateStaff = null, bool? streamerMode = null, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelInitializeSelectionRequest { SessionId = _session.SessionId, CliModel = cliModel, CliReasoningEffort = cliReasoningEffort, CliContextTier = cliContextTier, FallbackReasoningEffort = fallbackReasoningEffort, FallbackContextTier = fallbackContextTier, StateStaff = stateStaff, StreamerMode = streamerMode };
-        return await CopilotClient.InvokeRpcAsync<SessionModelInitializeSelectionResult>(_session.Rpc, "session.model.initializeSelection", [request], cancellationToken);
-    }
-
     /// <summary>Updates the session's service tier preference without changing the selected model or its other settings.</summary>
     /// <param name="serviceTier">Service tier preference to record. Pass `{ tier: "default" }` to turn flex processing off.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
@@ -80935,33 +76148,6 @@ public sealed class ModelApi
         return await CopilotClient.InvokeRpcAsync<ModelSetServiceTierResult>(_session.Rpc, "session.model.setServiceTier", [request], cancellationToken);
     }
 
-    /// <summary>Reads canonical repository model restrictions and fallback choice for a directory supplied by the session's host. SDK applications use this to present repository restrictions separately from catalog pricing and host allowlists. The runtime inspects the supplied directory on this host, even for a relay session; it never substitutes the session directory. Missing or empty cwd returns a deny-all policy and a notice only once per runtime process. This read does not change model selection or host restrictions. Policy load errors reject the request.</summary>
-    /// <param name="cwd">Host directory to inspect. Missing or empty means deny all, not the session directory.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Repository policy and the runtime's process-wide missing-directory notice.</returns>
-    internal async Task<SessionModelGetRepositoryPolicyResult> GetRepositoryPolicyAsync(string? cwd = null, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelGetRepositoryPolicyRequest { SessionId = _session.SessionId, Cwd = cwd };
-        return await CopilotClient.InvokeRpcAsync<SessionModelGetRepositoryPolicyResult>(_session.Rpc, "session.model.getRepositoryPolicy", [request], cancellationToken);
-    }
-
-    /// <summary>Reads the initial provider-defined reasoning effort for a session without changing its selection. An existing session effort takes precedence.</summary>
-    /// <param name="providerConfigured">Whether the host configured a custom provider.</param>
-    /// <param name="altProvidersEnabled">Whether alternate providers are enabled.</param>
-    /// <param name="agentModel">The host's alternate agent model setting.</param>
-    /// <param name="modelFamily">The model family selected by the host's merged settings.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The provider's initial reasoning effort, when applicable.</returns>
-    internal async Task<ModelGetProviderReasoningDefaultResult> GetProviderReasoningDefaultAsync(bool providerConfigured, bool altProvidersEnabled, string? agentModel = null, string? modelFamily = null, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new ModelGetProviderReasoningDefaultRequest { SessionId = _session.SessionId, ProviderConfigured = providerConfigured, AltProvidersEnabled = altProvidersEnabled, AgentModel = agentModel, ModelFamily = modelFamily };
-        return await CopilotClient.InvokeRpcAsync<ModelGetProviderReasoningDefaultResult>(_session.Rpc, "session.model.getProviderReasoningDefault", [request], cancellationToken);
-    }
-
     /// <summary>Computes whether the session's current model shows reasoning summaries and how a host should present them: the default Ctrl+T visibility, reasoning headers, the hidden-summaries hint, and whether a persisted `showReasoning` setting is redundant. The runtime folds in the session's model catalog, selection and reasoning-summaries experiment assignment; the host supplies only its own persisted setting and current visibility. This method reads the session's resolved model catalog rather than resolving it, so call `session.model.list` first on a session that has not listed models or run a turn; until then the result is `ready: false`. A session that resolves models without a Copilot catalog, that is a BYOK registry or an alternate provider, never caches one and stays `ready: false`.</summary>
     /// <param name="persistedShowReasoning">The host's persisted `showReasoning` user setting, omitted when unset.</param>
     /// <param name="summariesVisible">Whether the host is currently showing reasoning summaries. Defaults to false.</param>
@@ -80973,64 +76159,6 @@ public sealed class ModelApi
 
         var request = new ModelGetReasoningSummariesRequest { SessionId = _session.SessionId, PersistedShowReasoning = persistedShowReasoning, SummariesVisible = summariesVisible };
         return await CopilotClient.InvokeRpcAsync<ModelGetReasoningSummariesResult>(_session.Rpc, "session.model.getReasoningSummaries", [request], cancellationToken);
-    }
-
-    /// <summary>Runs the one-time cleanup of a persisted `showReasoning` setting that only restates the session model's default. The runtime deletes the setting only when its value and in-process mutation revision are unchanged, then records the `reasoningSummariesCleanupDone` global state marker. It runs at most once for each session and does nothing when the marker exists or the global state document is unreadable. Returns `ready: false` without changes until the session has a model catalog and a selected model.</summary>
-    /// <param name="settingsContext">Settings paths and host environment that select the settings and global state documents.</param>
-    /// <param name="persistedShowReasoning">The host's persisted `showReasoning` user setting, omitted when unset.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Outcome of the one-time reasoning-summaries settings cleanup.</returns>
-    internal async Task<ModelInitializeReasoningSummariesResult> InitializeReasoningSummariesAsync(ModelPickerSettingsContext settingsContext, bool? persistedShowReasoning = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(settingsContext);
-        _session.ThrowIfDisposed();
-
-        var request = new ModelInitializeReasoningSummariesRequest { SessionId = _session.SessionId, SettingsContext = settingsContext, PersistedShowReasoning = persistedShowReasoning };
-        return await CopilotClient.InvokeRpcAsync<ModelInitializeReasoningSummariesResult>(_session.Rpc, "session.model.initializeReasoningSummaries", [request], cancellationToken);
-    }
-
-    /// <summary>Claims the `client_version_deprecated` warnings that the service published for the session's selected model, so the host can show them once at startup. The first call after the session has a model catalog and a selected model returns the warnings and records the claim for the session in this runtime process; later calls return no warnings. Calls before then return no warnings and do not record the claim. Only the session's original host can call this method.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Client-version deprecation warnings for the session's selected model, returned at most once for each session.</returns>
-    internal async Task<ModelClaimStartupDeprecationWarningsResult> ClaimStartupDeprecationWarningsAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<ModelClaimStartupDeprecationWarningsResult>(_session, "session.model.claimStartupDeprecationWarnings", cancellationToken);
-    }
-
-    /// <summary>Gets the complementary-family critic model that the rubber-duck agent's `complementary` strategy selects for the session's selected model. The runtime resolves a model display name or alias against the session's model catalog and uses the catalog's price category for that model. This method reads the session's cached model catalog and does not resolve it, so call `session.model.list` first on a session that has not listed models or run a turn; until then `modelId` is omitted.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The complementary-family critic model for the session's selected model.</returns>
-    internal async Task<SessionModelGetComplementaryCriticResult> GetComplementaryCriticAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<SessionModelGetComplementaryCriticResult>(_session, "session.model.getComplementaryCritic", cancellationToken);
-    }
-
-    /// <summary>Describes this client's Copilot model catalog using the session's original authentication and integration. Remote clients can enrich host models without forwarding this request to that host or changing its advertised membership. The result preserves raw CAPI descriptions, including billing.token_prices, capability flags, and snake_case limits. Unlike models.list and session.model.list, it does not normalize model fields. Sessions without Copilot authentication or with a custom provider return an empty list. Omitted skipCache preserves existing cache behavior.</summary>
-    /// <param name="skipCache">Bypass the existing catalog cache. The default is false.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>
-    /// Raw CAPI model descriptions for client-side catalog enrichment.
-    /// Unlike `models.list` and `session.model.list`, this result does not normalize model fields.
-    /// </returns>
-    internal async Task<SessionModelDescribeClientCatalogResult> DescribeClientCatalogAsync(bool? skipCache = null, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelDescribeClientCatalogRequest { SessionId = _session.SessionId, SkipCache = skipCache };
-        return await CopilotClient.InvokeRpcAsync<SessionModelDescribeClientCatalogResult>(_session.Rpc, "session.model.describeClientCatalog", [request], cancellationToken);
-    }
-
-    /// <summary>Enables the organization policy for a catalog model with the session's credentials. A failure returns type error and its message, not a rejected request.</summary>
-    /// <param name="modelId">Catalog model identifier.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The result of a model policy enablement.</returns>
-    internal async Task<SessionModelEnablePolicyResult> EnablePolicyAsync(string modelId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(modelId);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelEnablePolicyRequest { SessionId = _session.SessionId, ModelId = modelId };
-        return await CopilotClient.InvokeRpcAsync<SessionModelEnablePolicyResult>(_session.Rpc, "session.model.enablePolicy", [request], cancellationToken);
     }
 
     /// <summary>Lists models available to this session using its own auth and integration context. Connected hosts (CLI TUI, GitHub App) should call this through the session client so remote sessions return the remote CLI's available models rather than the caller's.</summary>
@@ -81059,98 +76187,6 @@ internal sealed class ModelListWatchApi
     {
         _session = session;
     }
-
-    /// <summary>Opens a model-list watch for the calling connection. The runtime keeps the watch's refresh generation, account ownership, retries, and Copilot Free activation, and refreshes the catalog when the session's credentials, providers, or settings change. Only the connection that opened a watch can use it, and the watch ends when that connection closes. Extensions cannot open a watch.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A new model-list watch.</returns>
-    internal async Task<SessionModelListWatchOpenResult> OpenAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<SessionModelListWatchOpenResult>(_session, "session.model.listWatch.open", cancellationToken);
-    }
-
-    /// <summary>Sets the provider context and command-line model that select the watch's catalog. A changed provider context or model starts a new generation, so earlier outcomes are not published. An unresolvable provider context rejects the request and leaves the context unchanged.</summary>
-    /// <param name="watchId">Identifier that `session.model.listWatch.open` returned to this connection.</param>
-    /// <param name="providerContextId">Provider configuration context. The runtime rejects an unresolvable context.</param>
-    /// <param name="cliModel">Model named on the command line, used to describe a provider model.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task UpdateContextAsync(string watchId, string? providerContextId = null, string? cliModel = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(watchId);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelListWatchUpdateContextRequest { SessionId = _session.SessionId, WatchId = watchId, ProviderContextId = providerContextId, CliModel = cliModel };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.model.listWatch.updateContext", [request], cancellationToken);
-    }
-
-    /// <summary>Refreshes the watch's catalog and returns the generation and the outcome it committed. With expectedSelectionId, the runtime waits for that account's credentials and retries a catalog that another account listed. Other refreshes retry such a catalog in the background and publish the result through nextOutcome.</summary>
-    /// <param name="watchId">Identifier that `session.model.listWatch.open` returned to this connection.</param>
-    /// <param name="skipCache">Bypass the session's model-list cache.</param>
-    /// <param name="expectedSelectionId">
-    /// Opaque account selection that must own the catalog. The runtime waits for that
-    /// account's credentials and retries a catalog that belongs to another account.
-    /// </param>
-    /// <param name="preserveExistingOnFailure">Keep the last successful catalog when this refresh fails. The default is false.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The generation that a refresh started and the outcome it committed.</returns>
-    internal async Task<SessionModelListWatchRefreshResult> RefreshAsync(string watchId, bool skipCache, string? expectedSelectionId = null, bool? preserveExistingOnFailure = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(watchId);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelListWatchRefreshRequest { SessionId = _session.SessionId, WatchId = watchId, SkipCache = skipCache, ExpectedSelectionId = expectedSelectionId, PreserveExistingOnFailure = preserveExistingOnFailure };
-        return await CopilotClient.InvokeRpcAsync<SessionModelListWatchRefreshResult>(_session.Rpc, "session.model.listWatch.refresh", [request], cancellationToken);
-    }
-
-    /// <summary>Waits for the next outcome that the runtime publishes for the watch's current generation, including refreshes that credential, provider, or settings changes start. Returns no publication when the watch closes.</summary>
-    /// <param name="watchId">Identifier that `session.model.listWatch.open` returned to this connection.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The next published model-list outcome.</returns>
-    internal async Task<SessionModelListWatchNextOutcomeResult> NextOutcomeAsync(string watchId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(watchId);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelListWatchNextOutcomeRequest { SessionId = _session.SessionId, WatchId = watchId };
-        return await CopilotClient.InvokeRpcAsync<SessionModelListWatchNextOutcomeResult>(_session.Rpc, "session.model.listWatch.nextOutcome", [request], cancellationToken);
-    }
-
-    /// <summary>Starts polling the catalog until the account lists Copilot Free models, for at most three attempts. Statuses arrive through nextActivationStatus. Returns started false when an activation for the watch is already running.</summary>
-    /// <param name="watchId">Identifier that `session.model.listWatch.open` returned to this connection.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether a Copilot Free activation started.</returns>
-    internal async Task<SessionModelListWatchStartCopilotFreeActivationResult> StartCopilotFreeActivationAsync(string watchId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(watchId);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelListWatchStartCopilotFreeActivationRequest { SessionId = _session.SessionId, WatchId = watchId };
-        return await CopilotClient.InvokeRpcAsync<SessionModelListWatchStartCopilotFreeActivationResult>(_session.Rpc, "session.model.listWatch.startCopilotFreeActivation", [request], cancellationToken);
-    }
-
-    /// <summary>Waits for the next Copilot Free activation status of the watch. Returns no status when the watch closes.</summary>
-    /// <param name="watchId">Identifier that `session.model.listWatch.open` returned to this connection.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The next Copilot Free activation status.</returns>
-    internal async Task<SessionModelListWatchNextActivationStatusResult> NextActivationStatusAsync(string watchId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(watchId);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelListWatchNextActivationStatusRequest { SessionId = _session.SessionId, WatchId = watchId };
-        return await CopilotClient.InvokeRpcAsync<SessionModelListWatchNextActivationStatusResult>(_session.Rpc, "session.model.listWatch.nextActivationStatus", [request], cancellationToken);
-    }
-
-    /// <summary>Closes the watch, stops its background retries and activation, and releases its pending waits. Rejects a watch that is unknown, closed, or opened by another session or connection.</summary>
-    /// <param name="watchId">Identifier that `session.model.listWatch.open` returned to this connection.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task CloseAsync(string watchId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(watchId);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionModelListWatchCloseRequest { SessionId = _session.SessionId, WatchId = watchId };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.model.listWatch.close", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides session-scoped Mcp APIs.</summary>
@@ -81178,17 +76214,6 @@ public sealed class McpApi
 
         var request = new SessionMcpCallToolRequest { SessionId = _session.SessionId, ServerName = serverName, ToolName = toolName, Arguments = CopilotClient.ToJsonElementForWire(arguments) ?? JsonElement.Parse("null") };
         return await CopilotClient.InvokeRpcAsync<IDictionary<string, JsonElement>?>(_session.Rpc, "session.mcp.callTool", [request], cancellationToken);
-    }
-
-    /// <summary>Records the IDE the host is connected to, so the agent's system prompt can name it and its workspace folder. Null or an omitted `ide` clears the recorded value, which is how a host reports that it is disconnected; there is no separate clear method. Both `ideName` and `workspaceFolder` are required together, because half a state cannot be attributed to a project.</summary>
-    /// <param name="ide">The connected IDE. Null or omitted clears the recorded IDE, which is how a host reports that it is disconnected.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task SetConnectedIdeInfoAsync(SessionConnectedIdeInfo? ide = null, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new SessionMcpSetConnectedIdeInfoParams { SessionId = _session.SessionId, Ide = ide };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.mcp.setConnectedIdeInfo", [request], cancellationToken);
     }
 
     /// <summary>Lists materialized MCP servers and their connection status. Cache misses may start and wait for MCP servers.</summary>
@@ -81246,18 +76271,6 @@ public sealed class McpApi
         await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.mcp.disable", [request], cancellationToken);
     }
 
-    /// <summary>Releases a session-only MCP disable after the host saves that choice in its settings. The live server stays disabled. Later reloads use the saved settings instead of the released override.</summary>
-    /// <param name="serverName">Name of the MCP server whose disable the host saved.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task ReleaseSessionDisableAsync(string serverName, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(serverName);
-        _session.ThrowIfDisposed();
-
-        var request = new McpReleaseSessionDisableRequest { SessionId = _session.SessionId, ServerName = serverName };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.mcp.releaseSessionDisable", [request], cancellationToken);
-    }
-
     /// <summary>Reloads MCP server connections for the session.</summary>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
     public async Task ReloadAsync(CancellationToken cancellationToken = default)
@@ -81271,29 +76284,6 @@ public sealed class McpApi
     public async Task<MoveMcpLoadingToBackgroundResult> MoveLoadingToBackgroundAsync(CancellationToken cancellationToken = default)
     {
         return await SessionRpc.InvokeSessionOnlyAsync<MoveMcpLoadingToBackgroundResult>(_session, "session.mcp.moveLoadingToBackground", cancellationToken);
-    }
-
-    /// <summary>Reloads MCP server connections for the session with an explicit host-provided configuration.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>MCP server startup filtering result.</returns>
-    internal async Task<McpStartServersResult> ReloadWithConfigAsync(CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new McpReloadWithConfigRequest { SessionId = _session.SessionId };
-        return await CopilotClient.InvokeRpcAsync<McpStartServersResult>(_session.Rpc, "session.mcp.reloadWithConfig", [request], cancellationToken);
-    }
-
-    /// <summary>Reads the original host's MCP server map, GitHub MCP preferences, load state, and reload revision without starting servers or publishing events.</summary>
-    /// <param name="awaitReload">Wait until no reload holds the session's MCP reload lock, then read the admitted configuration and its reload revision. When omitted or false, read the current state without waiting.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The session's host-provided MCP configuration and its reload revision.</returns>
-    internal async Task<McpConfigState> GetConfigStateAsync(bool? awaitReload = null, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new McpGetConfigStateRequest { SessionId = _session.SessionId, AwaitReload = awaitReload };
-        return await CopilotClient.InvokeRpcAsync<McpConfigState>(_session.Rpc, "session.mcp.getConfigState", [request], cancellationToken);
     }
 
     /// <summary>Runs an MCP sampling inference on behalf of an MCP server.</summary>
@@ -81346,17 +76336,6 @@ public sealed class McpApi
         return await SessionRpc.InvokeSessionOnlyAsync<McpRemoveGitHubResult>(_session, "session.mcp.removeGitHub", cancellationToken);
     }
 
-    /// <summary>Configures the built-in GitHub MCP server for the session's current auth context.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Result of configuring GitHub MCP.</returns>
-    internal async Task<McpConfigureGitHubResult> ConfigureGitHubAsync(CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new McpConfigureGitHubRequest { SessionId = _session.SessionId };
-        return await CopilotClient.InvokeRpcAsync<McpConfigureGitHubResult>(_session.Rpc, "session.mcp.configureGitHub", [request], cancellationToken);
-    }
-
     /// <summary>Starts an individual MCP server on the live session. Omit `config` for a config-free start-by-name of an already-configured server (reuses the server's already-registered configuration); supply `config` to start from a caller-supplied configuration. Session-scoped and ephemeral: the server is added to this session's running set only and is reaped when the session ends. Does NOT modify persistent user configuration (`mcp.config.*`), so it does not affect future sessions. The server surfaces through `session.mcp.list` and the `session.mcp_servers_loaded` / `session.mcp_server_status_changed` events like any other server. A local configuration connects the existing IDE endpoint under serverName `ide`. Runtime host admission controls the CLI policy exemption; request fields cannot grant it.</summary>
     /// <param name="serverName">Name of the MCP server to start.</param>
     /// <param name="config">MCP server configuration (stdio, remote HTTP/SSE, or session-only local IDE endpoint). Local IDE endpoints never write persistent configuration. Omit to start with the already-registered configuration.</param>
@@ -81399,43 +76378,6 @@ public sealed class McpApi
         await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.mcp.stopServer", [request], cancellationToken);
     }
 
-    /// <summary>Stops the session's MCP servers owned by one plugin. Only the original embedding host may perform this control.</summary>
-    /// <param name="pluginName">Name of the plugin whose owned MCP servers must stop.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Acknowledges completion of the scoped plugin MCP server stop.</returns>
-    internal async Task<SessionMcpStopPluginServersResult> StopPluginServersAsync(string pluginName, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(pluginName);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionMcpStopPluginServersRequest { SessionId = _session.SessionId, PluginName = pluginName };
-        return await CopilotClient.InvokeRpcAsync<SessionMcpStopPluginServersResult>(_session.Rpc, "session.mcp.stopPluginServers", [request], cancellationToken);
-    }
-
-    /// <summary>Registers a pre-connected external MCP client (e.g. IDE) on the session's host. The caller retains lifecycle ownership of the client and transport. Marked internal because the `client` and `transport` arguments are in-process MCP SDK instances that cannot be serialized across the JSON-RPC boundary; once the CLI moves on top of the SDK, external clients will be expressed as transport configs the runtime can construct itself.</summary>
-    /// <param name="serverName">Logical server name for the external client.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task RegisterExternalClientAsync(string serverName, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(serverName);
-        _session.ThrowIfDisposed();
-
-        var request = new McpRegisterExternalClientRequest { SessionId = _session.SessionId, ServerName = serverName };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.mcp.registerExternalClient", [request], cancellationToken);
-    }
-
-    /// <summary>Unregisters a previously registered external MCP client by server name. Marked internal as the paired companion of `registerExternalClient`: only in-process callers that registered a client this way can meaningfully unregister it. Disappears alongside `registerExternalClient`: once external clients are described to the runtime as config rather than handed in as instances, lifecycle (including deregistration) is owned entirely by the runtime.</summary>
-    /// <param name="serverName">Server name of the external client to unregister.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task UnregisterExternalClientAsync(string serverName, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(serverName);
-        _session.ThrowIfDisposed();
-
-        var request = new McpUnregisterExternalClientRequest { SessionId = _session.SessionId, ServerName = serverName };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.mcp.unregisterExternalClient", [request], cancellationToken);
-    }
-
     /// <summary>Checks whether a named MCP server is currently running on the session's host.</summary>
     /// <param name="serverName">Name of the MCP server to check.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
@@ -81455,22 +76397,6 @@ public sealed class McpApi
     public async Task<McpToolTokenBreakdownResult> GetToolTokenBreakdownAsync(CancellationToken cancellationToken = default)
     {
         return await SessionRpc.InvokeSessionOnlyAsync<McpToolTokenBreakdownResult>(_session, "session.mcp.getToolTokenBreakdown", cancellationToken);
-    }
-
-    /// <summary>Inspects source configuration without starting servers or resolving credentials. Workspace trust comes from the bound session and only a matching activation snapshot can attest the requested directory.</summary>
-    /// <param name="workingDirectory">Directory whose workspace sources to inspect.</param>
-    /// <param name="includeSessionSources">Include the matching session activation snapshot and additional configuration.</param>
-    /// <param name="explicitPlugins">Explicit host-mounted plugin records, without claiming folder trust or managed policy.</param>
-    /// <param name="additionalConfig">Additional host configuration, used only when includeSessionSources is true.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The composed MCP configuration and all omitted-source diagnostics.</returns>
-    internal async Task<McpConfigMergeSourcesResult> InspectConfigurationAsync(string workingDirectory, bool? includeSessionSources = null, IEnumerable<object?>? explicitPlugins = null, object? additionalConfig = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(workingDirectory);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionMcpInspectConfigurationRequest { SessionId = _session.SessionId, WorkingDirectory = workingDirectory, IncludeSessionSources = includeSessionSources, ExplicitPlugins = explicitPlugins?.Select(static v => CopilotClient.ToJsonElementForWire(v) ?? JsonElement.Parse("null")).ToList(), AdditionalConfig = CopilotClient.ToJsonElementForWire(additionalConfig) };
-        return await CopilotClient.InvokeRpcAsync<McpConfigMergeSourcesResult>(_session.Rpc, "session.mcp.inspectConfiguration", [request], cancellationToken);
     }
 
     /// <summary>Reads whether the session's current account policy permits third-party MCP servers without starting servers.</summary>
@@ -81512,19 +76438,6 @@ internal sealed class McpExternalClientApi
     internal McpExternalClientApi(CopilotSession session)
     {
         _session = session;
-    }
-
-    /// <summary>Private trusted CLI transport for a caller-owned live MCP client. Exchanges serializable advertisements, correlated tool and protocol callbacks, progress, reverse requests, cancellation, and catalog notifications. The caller retains the client and transport.</summary>
-    /// <param name="request">The operation and its serializable arguments.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Operation-specific reply or a complete live-client callback frame.</returns>
-    internal async Task<SessionMcpExternalClientExchangeResult> ExchangeAsync(McpExternalClientRequest request, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        _session.ThrowIfDisposed();
-
-        var rpcRequest = new SessionMcpExternalClientExchangeRequest { SessionId = _session.SessionId, Request = request };
-        return await CopilotClient.InvokeRpcAsync<SessionMcpExternalClientExchangeResult>(_session.Rpc, "session.mcp.externalClient.exchange", [rpcRequest], cancellationToken);
     }
 }
 
@@ -81602,161 +76515,6 @@ public sealed class McpOauthApi
 
         var request = new SessionMcpOauthPrepareLoginRequest { SessionId = _session.SessionId, ServerName = serverName, ExpectedInstallationId = expectedInstallationId, ForceReauth = forceReauth, ClientName = clientName, CallbackSuccessMessage = callbackSuccessMessage };
         return await CopilotClient.InvokeRpcAsync<SessionMcpOauthPrepareLoginResult>(_session.Rpc, "session.mcp.oauth.prepareLogin", [request], cancellationToken);
-    }
-
-    /// <summary>Reserves a host-driven OAuth flow identity before authentication or cancellation.</summary>
-    /// <param name="flowId">Host-chosen identity, unique within this session requester.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task PrepareFlowAsync(string flowId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(flowId);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionMcpOauthPrepareFlowRequest { SessionId = _session.SessionId, FlowId = flowId };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.mcp.oauth.prepareFlow", [request], cancellationToken);
-    }
-
-    /// <summary>Cancels an exact host-driven OAuth flow on its original session requester.</summary>
-    /// <param name="flowId">Host-chosen identity, unique within this session requester.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task CancelFlowAsync(string flowId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(flowId);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionMcpOauthCancelFlowRequest { SessionId = _session.SessionId, FlowId = flowId };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.mcp.oauth.cancelFlow", [request], cancellationToken);
-    }
-
-    /// <summary>Authenticates an arbitrary MCP URL through the original session credential owner, with correlated host progress and authorization callbacks.</summary>
-    /// <param name="flowId">Correlation identity reserved through prepareFlow.</param>
-    /// <param name="serverUrl">MCP endpoint, without a requirement for saved configuration.</param>
-    /// <param name="sessionless">Use environment session claims for a hostless compatibility call, while retaining this requester's egress authority.</param>
-    /// <param name="store">Credential owner. Omission uses the authoritative session store.</param>
-    /// <param name="sandboxProxy">Proxy fallback when the session has not published an egress entry.</param>
-    /// <param name="staticClientConfig">Static OAuth client settings for this attempt.</param>
-    /// <param name="configuredScope">Space-delimited OAuth scopes configured for the server, used when the server challenge omits scope.</param>
-    /// <param name="forceReauth">Bypass cached grants for explicit account selection.</param>
-    /// <param name="browserless">Fail with browser_required when silent authentication cannot complete.</param>
-    /// <param name="forceDeviceCode">Start device authorization instead of a browser flow.</param>
-    /// <param name="skipBrowserOpen">Let the host present the authorization URL without a runtime browser launch.</param>
-    /// <param name="authorizationTimeoutMs">Authorization timeout in milliseconds. Defaults to five minutes.</param>
-    /// <param name="deviceCodePollIntervalMs">Override the device authorization poll interval in milliseconds.</param>
-    /// <param name="deviceCodeOfferTimeoutMs">Delay before the runtime offers device authorization.</param>
-    /// <param name="clientName">Display name for new dynamic client registrations.</param>
-    /// <param name="clientIdMetadataUrl">Client metadata document URL. Omission uses the session identity.</param>
-    /// <param name="callbackSuccessMessage">Text displayed after a successful loopback callback.</param>
-    /// <param name="redirectPort">Fixed callback port. A busy port fails without fallback.</param>
-    /// <param name="redirectPath">Custom callback path for the OAuth loopback redirect URI.</param>
-    /// <param name="skipCachedAccessToken">Reject the cached access token but permit a refresh grant.</param>
-    /// <param name="includeExistingTokenScopes">Preserve previously granted scopes during additional consent.</param>
-    /// <param name="preservePendingFlowReplacementFlags">Preserve replacement policy when another pending flow owns consent.</param>
-    /// <param name="wwwAuthenticateParams">Challenge captured by the host, including an empty challenge.</param>
-    /// <param name="resourceMetadata">Raw protected-resource metadata already fetched by the host.</param>
-    /// <param name="serverName">Configured MCP server name, shown in the account broker's sign-in window title.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Token projection for the existing host-delegated provider.</returns>
-    internal async Task<SessionMcpOauthAuthenticateResult> AuthenticateAsync(string flowId, string serverUrl, bool? sessionless = null, McpOauthFlowStore? store = null, string? sandboxProxy = null, McpOauthFlowStaticClientConfig? staticClientConfig = null, string? configuredScope = null, bool? forceReauth = null, bool? browserless = null, bool? forceDeviceCode = null, bool? skipBrowserOpen = null, long? authorizationTimeoutMs = null, long? deviceCodePollIntervalMs = null, long? deviceCodeOfferTimeoutMs = null, string? clientName = null, string? clientIdMetadataUrl = null, string? callbackSuccessMessage = null, long? redirectPort = null, string? redirectPath = null, bool? skipCachedAccessToken = null, bool? includeExistingTokenScopes = null, bool? preservePendingFlowReplacementFlags = null, McpOauthWWWAuthenticateParams? wwwAuthenticateParams = null, string? resourceMetadata = null, string? serverName = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(flowId);
-        ArgumentNullException.ThrowIfNull(serverUrl);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionMcpOauthAuthenticateRequest { SessionId = _session.SessionId, FlowId = flowId, ServerUrl = serverUrl, Sessionless = sessionless, Store = store, SandboxProxy = sandboxProxy, StaticClientConfig = staticClientConfig, ConfiguredScope = configuredScope, ForceReauth = forceReauth, Browserless = browserless, ForceDeviceCode = forceDeviceCode, SkipBrowserOpen = skipBrowserOpen, AuthorizationTimeoutMs = authorizationTimeoutMs, DeviceCodePollIntervalMs = deviceCodePollIntervalMs, DeviceCodeOfferTimeoutMs = deviceCodeOfferTimeoutMs, ClientName = clientName, ClientIdMetadataUrl = clientIdMetadataUrl, CallbackSuccessMessage = callbackSuccessMessage, RedirectPort = redirectPort, RedirectPath = redirectPath, SkipCachedAccessToken = skipCachedAccessToken, IncludeExistingTokenScopes = includeExistingTokenScopes, PreservePendingFlowReplacementFlags = preservePendingFlowReplacementFlags, WwwAuthenticateParams = wwwAuthenticateParams, ResourceMetadata = resourceMetadata, ServerName = serverName };
-        return await CopilotClient.InvokeRpcAsync<SessionMcpOauthAuthenticateResult>(_session.Rpc, "session.mcp.oauth.authenticate", [request], cancellationToken);
-    }
-
-    /// <summary>Checks whether the selected MCP credential owner has a valid access token.</summary>
-    /// <param name="storeKey">Runtime OAuth credential key.</param>
-    /// <param name="sessionless">Preserve hostless credential and account selection.</param>
-    /// <param name="store">Credential owner. Omission uses the authoritative session store.</param>
-    /// <param name="staticClientConfig">Static client identity required for refresh, when configured.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether the credential operation succeeded.</returns>
-    internal async Task<bool> HasValidTokensAsync(string storeKey, bool? sessionless = null, McpOauthFlowStore? store = null, McpOauthFlowStaticClientConfig? staticClientConfig = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(storeKey);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionMcpOauthHasValidTokensRequest { SessionId = _session.SessionId, StoreKey = storeKey, Sessionless = sessionless, Store = store, StaticClientConfig = staticClientConfig };
-        return await CopilotClient.InvokeRpcAsync<bool>(_session.Rpc, "session.mcp.oauth.hasValidTokens", [request], cancellationToken);
-    }
-
-    /// <summary>Attempts silent MCP token refresh without opening a browser.</summary>
-    /// <param name="storeKey">Runtime OAuth credential key.</param>
-    /// <param name="sessionless">Preserve hostless credential and account selection.</param>
-    /// <param name="store">Credential owner. Omission uses the authoritative session store.</param>
-    /// <param name="staticClientConfig">Static client identity required for refresh, when configured.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether the credential operation succeeded.</returns>
-    internal async Task<bool> TryRefreshTokensAsync(string storeKey, bool? sessionless = null, McpOauthFlowStore? store = null, McpOauthFlowStaticClientConfig? staticClientConfig = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(storeKey);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionMcpOauthTryRefreshTokensRequest { SessionId = _session.SessionId, StoreKey = storeKey, Sessionless = sessionless, Store = store, StaticClientConfig = staticClientConfig };
-        return await CopilotClient.InvokeRpcAsync<bool>(_session.Rpc, "session.mcp.oauth.tryRefreshTokens", [request], cancellationToken);
-    }
-
-    /// <summary>Stores a confidential MCP client's static secret in its selected credential owner.</summary>
-    /// <param name="storeKey">Runtime OAuth credential key.</param>
-    /// <param name="secret">Secret to persist in the selected credential owner.</param>
-    /// <param name="sessionless">Preserve hostless credential and account selection.</param>
-    /// <param name="store">Credential owner. Omission uses the authoritative session store.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task SaveStaticClientSecretAsync(string storeKey, string secret, bool? sessionless = null, McpOauthFlowStore? store = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(storeKey);
-        ArgumentNullException.ThrowIfNull(secret);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionMcpOauthSaveStaticClientSecretRequest { SessionId = _session.SessionId, StoreKey = storeKey, Secret = secret, Sessionless = sessionless, Store = store };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.mcp.oauth.saveStaticClientSecret", [request], cancellationToken);
-    }
-
-    /// <summary>Releases an explicit host-owned MCP OAuth store on its original session requester.</summary>
-    /// <param name="storeId">Host-selected identity of the explicit store.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task DisposeStoreAsync(string storeId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(storeId);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionMcpOauthDisposeStoreRequest { SessionId = _session.SessionId, StoreId = storeId };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.mcp.oauth.disposeStore", [request], cancellationToken);
-    }
-
-    /// <summary>Completes a tokenless initialize handshake for an unsaved remote MCP URL, preserving session egress and the refusing authentication challenge.</summary>
-    /// <param name="url">Remote endpoint to initialize without an OAuth token.</param>
-    /// <param name="type">Transport. Omission selects Streamable HTTP.</param>
-    /// <param name="headers">Headers sent during the handshake.</param>
-    /// <param name="sandboxProxy">Proxy fallback when no session egress entry exists.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Outcome of the tokenless handshake, with the original challenge when available.</returns>
-    internal async Task<SessionMcpOauthTestConnectionResult> TestConnectionAsync(string url, McpOauthTestConnectionTransport? type = null, IDictionary<string, string>? headers = null, string? sandboxProxy = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(url);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionMcpOauthTestConnectionRequest { SessionId = _session.SessionId, Url = url, Type = type, Headers = headers, SandboxProxy = sandboxProxy };
-        return await CopilotClient.InvokeRpcAsync<SessionMcpOauthTestConnectionResult>(_session.Rpc, "session.mcp.oauth.testConnection", [request], cancellationToken);
-    }
-
-    /// <summary>Derives an MCP credential key through the selected session account and store owner.</summary>
-    /// <param name="serverUrl">MCP endpoint whose credentials the key identifies.</param>
-    /// <param name="clientId">Static OAuth client identity, when configured.</param>
-    /// <param name="clientIdMetadataUrl">Metadata document identity when no static client is configured.</param>
-    /// <param name="store">Credential owner. Omission uses the authoritative session store.</param>
-    /// <param name="sessionless">Preserve hostless credential and account selection.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The selected owner's OAuth credential key.</returns>
-    internal async Task<string> StoreKeyAsync(string serverUrl, string? clientId = null, string? clientIdMetadataUrl = null, McpOauthFlowStore? store = null, bool? sessionless = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(serverUrl);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionMcpOauthStoreKeyRequest { SessionId = _session.SessionId, ServerUrl = serverUrl, ClientId = clientId, ClientIdMetadataUrl = clientIdMetadataUrl, Store = store, Sessionless = sessionless };
-        return await CopilotClient.InvokeRpcAsync<string>(_session.Rpc, "session.mcp.oauth.storeKey", [request], cancellationToken);
     }
 
     /// <summary>Starts OAuth authentication for a remote MCP server. Owned servers require the original one-use prepareLogin handle and exact installation ID; manual servers retain the existing direct login behaviour.</summary>
@@ -82071,25 +76829,6 @@ public sealed class EventLogApi
         _session = session;
     }
 
-    /// <summary>Publishes an existing event type for an admitted controller. The runtime validates, timestamps, orders, projects, and stores the event.</summary>
-    /// <param name="eventId">Controller-assigned UUID returned to its synchronous UI caller.</param>
-    /// <param name="eventType">Existing session event type.</param>
-    /// <param name="dataJson">Serialized event payload.</param>
-    /// <param name="ephemeral">Whether this event belongs only to the live event stream.</param>
-    /// <param name="agentId">Optional agent attribution.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Runtime acceptance of a controller event.</returns>
-    internal async Task<SessionEventLogPublishResult> PublishAsync(string eventId, string eventType, string dataJson, bool ephemeral, string? agentId = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(eventId);
-        ArgumentNullException.ThrowIfNull(eventType);
-        ArgumentNullException.ThrowIfNull(dataJson);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionEventLogPublishRequest { SessionId = _session.SessionId, EventId = eventId, EventType = eventType, DataJson = dataJson, Ephemeral = ephemeral, AgentId = agentId };
-        return await CopilotClient.InvokeRpcAsync<SessionEventLogPublishResult>(_session.Rpc, "session.eventLog.publish", [request], cancellationToken);
-    }
-
     /// <summary>Reads a batch of session events from a cursor, optionally waiting for new events. Supports tail-first reads via `direction: backward`.</summary>
     /// <param name="cursor">Opaque cursor returned by a previous read in the same view. Omit on the first call to start from the beginning of the selected view.</param>
     /// <param name="view">Event stream to read. 'history' (default) returns original events and lazily follows predecessor journals, excluding checkpoint copies. 'replay' reads only the active replay head, including checkpoint state, without opening predecessor journals. Use replay for current state and fast transcript previews; use history to reconstruct the original visible transcript. Cursors must remain within the view that produced them.</param>
@@ -82173,102 +76912,6 @@ public sealed class RemoteApi
     internal RemoteApi(CopilotSession session)
     {
         _session = session;
-    }
-
-    /// <summary>Replaces an owned session subscription in release and restore phases. Release returns a generation so the caller can check cancellation before restore. Restore requires the same lease and generation and waits for the authoritative snapshot to apply.</summary>
-    /// <param name="phase">Release or restore operation for the caller's attachment lease.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Runtime generation that fences the two subscription replacement phases.</returns>
-    internal async Task<SessionRemoteReattachResult> ReattachAsync(AhpSessionLeasePhase phase, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(phase);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionRemoteReattachRequest { SessionId = _session.SessionId, Phase = phase };
-        return await CopilotClient.InvokeRpcAsync<SessionRemoteReattachResult>(_session.Rpc, "session.remote.reattach", [request], cancellationToken);
-    }
-
-    /// <summary>Reads this caller's read-only AHP collaboration and pending-request projection, waiting after an unchanged revision.</summary>
-    /// <param name="afterRevision">Last observed revision. An unchanged projection waits for an update.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A read-only host projection for clients with synchronous render paths.</returns>
-    internal async Task<SessionRemoteReadProjectionResult> ReadProjectionAsync(long? afterRevision = null, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new SessionRemoteReadProjectionRequest { SessionId = _session.SessionId, AfterRevision = afterRevision };
-        return await CopilotClient.InvokeRpcAsync<SessionRemoteReadProjectionResult>(_session.Rpc, "session.remote.readProjection", [request], cancellationToken);
-    }
-
-    /// <summary>Submits one message through its originating trusted CLI host's request-owned admission callback. The runtime owns preparation, routing, and the admitted write.</summary>
-    /// <param name="admissionId">Opaque identity registered by the originating client before this request.</param>
-    /// <param name="requestJson">
-    /// Serialized canonical SendRequest, including clientTurnId and all supplied message options.
-    /// The runtime validates these options and owns their preparation and routing.
-    /// </param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Result of sending a user message.</returns>
-    internal async Task<SendResult> SendWithAdmissionAsync(string admissionId, string requestJson, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(admissionId);
-        ArgumentNullException.ThrowIfNull(requestJson);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionRemoteSendWithAdmissionRequest { SessionId = _session.SessionId, AdmissionId = admissionId, RequestJson = requestJson };
-        return await CopilotClient.InvokeRpcAsync<SendResult>(_session.Rpc, "session.remote.sendWithAdmission", [request], cancellationToken);
-    }
-
-    /// <summary>Publishes composer or view state through an owned AHP session. The runtime coalesces updates and owns retries.</summary>
-    /// <param name="draftText">Latest composer text, when the composer changes.</param>
-    /// <param name="viewJson">Serialized peer view, when the visible surfaces change.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task PublishStateAsync(string? draftText = null, string? viewJson = null, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new SessionRemotePublishStateRequest { SessionId = _session.SessionId, DraftText = draftText, ViewJson = viewJson };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.remote.publishState", [request], cancellationToken);
-    }
-
-    /// <summary>Attaches runtime-owned Mission Control polling and steering to a retained session facade. SDK hosts and ACP clients can follow a cloud task without receiving a bearer token.</summary>
-    /// <param name="publicSessionId">Public facade identifier used for the host's frontend URL registration.</param>
-    /// <param name="authInfo">Identity whose credential and endpoints the runtime resolves.</param>
-    /// <param name="integrationId">Integration identifier sent to Mission Control.</param>
-    /// <param name="taskId">Cloud task whose events and commands this session follows.</param>
-    /// <param name="observedEventsJson">Previously observed events, including events excluded from replay.</param>
-    /// <param name="remoteSteerable">Whether this facade permits steering.</param>
-    /// <param name="rpcEnabled">Whether the attachment provides remote JSON-RPC commands.</param>
-    /// <param name="baseUrl">Explicit Mission Control endpoint; omission derives it from the identity.</param>
-    /// <param name="frontendBaseUrl">Explicit frontend origin; omission derives it from the identity.</param>
-    /// <param name="authContextId">Registered credential owner, when the host uses one.</param>
-    /// <param name="repositoryOwner">Repository owner associated with the remote task.</param>
-    /// <param name="repositoryName">Repository name associated with the remote task.</param>
-    /// <param name="pollIntervalMs">Poll interval in milliseconds; omission uses the runtime default.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Reports whether this call created the attachment. An existing attachment remains unchanged.</returns>
-    internal async Task<RemoteAttachMissionControlResult> AttachMissionControlAsync(string publicSessionId, AuthIdentity authInfo, string integrationId, string taskId, string observedEventsJson, bool remoteSteerable, bool rpcEnabled, string? baseUrl = null, string? frontendBaseUrl = null, string? authContextId = null, string? repositoryOwner = null, string? repositoryName = null, long? pollIntervalMs = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(publicSessionId);
-        ArgumentNullException.ThrowIfNull(authInfo);
-        ArgumentNullException.ThrowIfNull(integrationId);
-        ArgumentNullException.ThrowIfNull(taskId);
-        ArgumentNullException.ThrowIfNull(observedEventsJson);
-        _session.ThrowIfDisposed();
-
-        var request = new RemoteAttachMissionControlRequest { SessionId = _session.SessionId, PublicSessionId = publicSessionId, AuthInfo = authInfo, IntegrationId = integrationId, TaskId = taskId, ObservedEventsJson = observedEventsJson, RemoteSteerable = remoteSteerable, RpcEnabled = rpcEnabled, BaseUrl = baseUrl, FrontendBaseUrl = frontendBaseUrl, AuthContextId = authContextId, RepositoryOwner = repositoryOwner, RepositoryName = repositoryName, PollIntervalMs = pollIntervalMs };
-        return await CopilotClient.InvokeRpcAsync<RemoteAttachMissionControlResult>(_session.Rpc, "session.remote.attachMissionControl", [request], cancellationToken);
-    }
-
-    /// <summary>Waits for an attached cloud task to publish session.start. SDK hosts and ACP clients can distinguish an attached poller from a ready remote host. The caller retains timeout cleanup ownership.</summary>
-    /// <param name="timeoutMs">Maximum wait in milliseconds; omission uses the cloud startup default.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Reports cloud host readiness and the existing startup error when the host did not start. The caller retains cleanup ownership.</returns>
-    internal async Task<RemoteWaitForStartResult> WaitForStartAsync(long? timeoutMs = null, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new RemoteWaitForStartRequest { SessionId = _session.SessionId, TimeoutMs = timeoutMs };
-        return await CopilotClient.InvokeRpcAsync<RemoteWaitForStartResult>(_session.Rpc, "session.remote.waitForStart", [request], cancellationToken);
     }
 
     /// <summary>Gets this session's runtime-registered Mission Control task URL, or null without an attachment. SDK clients can display task links without reconstructing service-specific URLs.</summary>
@@ -82513,27 +77156,12 @@ public sealed class SandboxApi
         return await SessionRpc.InvokeSessionOnlyAsync<SandboxEnforcementStatus>(_session, "session.sandbox.getEnforcementStatus", cancellationToken);
     }
 
-    /// <summary>Reads this runtime's cached enforcement latch without contacting a remote owner or probing a sandbox backend. Hosts use this to answer owner-status callbacks without re-entering the remote status request.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Managed sandbox enforcement state for a session.</returns>
-    internal async Task<SandboxEnforcementStatus> GetCachedEnforcementStatusAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<SandboxEnforcementStatus>(_session, "session.sandbox.getCachedEnforcementStatus", cancellationToken);
-    }
-
     /// <summary>Reads authoritative effective sandbox policy, source attribution and temporary choices for one live session.</summary>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
     /// <returns>Effective session policy and runtime-owned session choices.</returns>
     public async Task<SessionSandboxGetStateResult> GetStateAsync(CancellationToken cancellationToken = default)
     {
         return await SessionRpc.InvokeSessionOnlyAsync<SessionSandboxGetStateResult>(_session, "session.sandbox.getState", cancellationToken);
-    }
-
-    /// <summary>Registers the live session's configured sandbox credentials with the runtime's process secret filter. Resolves credentials inside the runtime and returns no secret values. Local hosts call this after sandbox option updates so later logs redact the current proxy credentials.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task RegisterProxySecretsAsync(CancellationToken cancellationToken = default)
-    {
-        await SessionRpc.InvokeSessionOnlyAsync<object>(_session, "session.sandbox.registerProxySecrets", cancellationToken);
     }
 
     /// <summary>Clears temporary sandbox choices for one session and adopts the supplied preference under the current managed policy.</summary>
@@ -82559,21 +77187,6 @@ public sealed class SandboxApi
         _session.ThrowIfDisposed();
         var wireRequest = new SessionSandboxResetSessionChoicesRequestWithSession { SessionId = _session.SessionId, Config = request.Config, ConfigSource = request.ConfigSource, ExpectedChoice = request.ExpectedChoice };
         return await CopilotClient.InvokeRpcAsync<SessionSandboxResetSessionChoicesResult>(_session.Rpc, "session.sandbox.resetSessionChoices", [wireRequest], cancellationToken);
-    }
-
-    /// <summary>Invokes a closed sandbox operation through the session's original authenticated attachment or AHP owner. Requires a trusted in-process host and a matching runtime-owned session binding. Never falls back to the local presentation session.</summary>
-    /// <param name="owner">Transport selector; runtime authority and bindings still govern access.</param>
-    /// <param name="operation">Typed operation and its existing request parameters.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Existing result of the sandbox operation on its original transport owner.</returns>
-    internal async Task<SessionSandboxInvokeOwnedResult> InvokeOwnedAsync(SandboxTransportOwner owner, SandboxOwnedOperation operation, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(owner);
-        ArgumentNullException.ThrowIfNull(operation);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionSandboxInvokeOwnedRequest { SessionId = _session.SessionId, Owner = owner, Operation = operation };
-        return await CopilotClient.InvokeRpcAsync<SessionSandboxInvokeOwnedResult>(_session.Rpc, "session.sandbox.invokeOwned", [request], cancellationToken);
     }
 
     /// <summary>Lists possible secret-bearing environment variables available to new sandboxed shells that are not already covered by credential masking. Uses local name rules and known-provider host suggestions, never returns secret values, and changes no settings or network permissions. Returns no suggestions while the session is not sandboxed.</summary>
@@ -82676,138 +77289,6 @@ public sealed class GitHubAuthApi
 
         var request = new SessionSetCredentialsParams { SessionId = _session.SessionId, Credentials = credentials };
         return await CopilotClient.InvokeRpcAsync<SessionSetCredentialsResult>(_session.Rpc, "session.gitHubAuth.setCredentials", [request], cancellationToken);
-    }
-
-    /// <summary>Gets the current authentication information for internal session hosts.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Current authentication information, or null when no authentication is active.</returns>
-    internal async Task<AuthIdentity?> GetCurrentAuthInfoAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<AuthIdentity?>(_session, "session.gitHubAuth.getCurrentAuthInfo", cancellationToken);
-    }
-
-    /// <summary>Resolves authentication through the session's existing credential owner and applies it before returning a credential-free identity, or null when no account is available. Internal hosts use this before a model request when background sign-in has not finished. Preserves the session's provider and configuration; does not create another auth manager.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Current authentication information, or null when no authentication is active.</returns>
-    internal async Task<AuthIdentity?> ResolveCurrentAuthInfoAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<AuthIdentity?>(_session, "session.gitHubAuth.resolveCurrentAuthInfo", cancellationToken);
-    }
-
-    /// <summary>Resolves the session's existing credential manager and frozen environment without applying credentials or changing the foreground binding. Returns its exact credential-source selection identity and credential-free metadata together, or null after sign-out. Joins existing account resolution on a cache miss. An optional timeout bounds this lookup, not shared account work.</summary>
-    /// <param name="timeoutMs">Bounds the lookup in milliseconds. Omission or null means no deadline.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The resolved credential-owner state, or null when no account is available.</returns>
-    internal async Task<SessionAuthState?> ResolveCurrentStateAsync(long? timeoutMs = null, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new SessionGitHubAuthResolveCurrentStateRequest { SessionId = _session.SessionId, TimeoutMs = timeoutMs };
-        return await CopilotClient.InvokeRpcAsync<SessionAuthState?>(_session.Rpc, "session.gitHubAuth.resolveCurrentState", [request], cancellationToken);
-    }
-
-    /// <summary>Resolves the account of the session's credential manager and applies it to the session's credentials, without changing the manager's selection. Returns its credential-source selection identity and credential-free metadata, or null when no account is available. A credential that the session does not accept is not reported as an error.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The resolved credential-owner state, or null when no account is available.</returns>
-    internal async Task<SessionAuthState?> ApplyCurrentStateAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<SessionAuthState?>(_session, "session.gitHubAuth.applyCurrentState", cancellationToken);
-    }
-
-    /// <summary>Applies one account, resolved by the source session's credential manager, to this session's credentials, without changing any manager's selection. Fails when the source session cannot resolve the selection. Returns whether the session accepted the credential.</summary>
-    /// <param name="selectionId">Opaque credential-source identity from `account.getAllUsers` or a resolved auth state.</param>
-    /// <param name="sourceSessionId">Session whose credential manager resolves the selection, usually the session that reported it.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether the session accepted the selected account.</returns>
-    internal async Task<SessionGitHubAuthApplySelectionResult> ApplySelectionAsync(string selectionId, string sourceSessionId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(selectionId);
-        ArgumentNullException.ThrowIfNull(sourceSessionId);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionGitHubAuthApplySelectionRequest { SessionId = _session.SessionId, SelectionId = selectionId, SourceSessionId = sourceSessionId };
-        return await CopilotClient.InvokeRpcAsync<SessionGitHubAuthApplySelectionResult>(_session.Rpc, "session.gitHubAuth.applySelection", [request], cancellationToken);
-    }
-
-    /// <summary>Removes the credentials of a session that could not accept its selected account, so stale credentials cannot authorize later turns, and clears the credential manager's cache so a later lookup retries. Does not sign out the account.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task ClearCredentialsAsync(CancellationToken cancellationToken = default)
-    {
-        await SessionRpc.InvokeSessionOnlyAsync<object>(_session, "session.gitHubAuth.clearCredentials", cancellationToken);
-    }
-
-    /// <summary>Gets all authentication accounts available to the internal session host.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Authentication accounts available to the internal session host.</returns>
-    internal async Task<IList<SessionAuthStatus>> GetAllAuthAvailableAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<IList<SessionAuthStatus>>(_session, "session.gitHubAuth.getAllAuthAvailable", cancellationToken);
-    }
-
-    /// <summary>Refreshes Copilot account metadata for the session's current authentication. With `apply` true or omitted, the session's authentication manager fetches the Copilot user, installs it as the session's authentication and publishes an authentication change, as before; a failed or superseded refresh returns `unavailable`, or `authentication-required` when the session has no authentication. With `apply` false, each call resolves the session's current credential and makes one new lookup against the credential's GitHub host, bounded to 15 seconds, without reading or writing cached or host-supplied Copilot user metadata and without other side effects. A missing, unsupported, or rejected credential, or a credential for another `host`, returns `authentication-required`. A changed account selection, logout, disposal, offline mode, timeout, redirect, or invalid response returns `unavailable` or `authentication-required` instead of an error. `userAgent` and `host` require `apply` false.</summary>
-    /// <param name="apply">Whether to install the refreshed Copilot user as the session's authentication. When true or omitted, the session's authentication manager refreshes, installs and publishes the Copilot user. When false, one fresh lookup runs without side effects.</param>
-    /// <param name="userAgent">User agent to send with a lookup that does not apply. Defaults to the session's authentication user agent. Requires `apply` false.</param>
-    /// <param name="host">GitHub host the session's credential must belong to, such as `https://github.com`. A credential for another host returns `authentication-required` without a network request. A scheme-less host matches its `https://` form. Requires `apply` false.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Outcome of refreshing the Copilot user of the session's current authentication.</returns>
-    internal async Task<SessionGitHubAuthRefreshCopilotUserResult> RefreshCopilotUserAsync(bool? apply = null, string? userAgent = null, string? host = null, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new SessionGitHubAuthRefreshCopilotUserRequest { SessionId = _session.SessionId, Apply = apply, UserAgent = userAgent, Host = host };
-        return await CopilotClient.InvokeRpcAsync<SessionGitHubAuthRefreshCopilotUserResult>(_session.Rpc, "session.gitHubAuth.refreshCopilotUser", [request], cancellationToken);
-    }
-
-    /// <summary>Logs in a GitHub user through the internal session host.</summary>
-    /// <param name="host">GitHub host URL.</param>
-    /// <param name="login">GitHub login.</param>
-    /// <param name="token">GitHub authentication token.</param>
-    /// <param name="persist">Whether to persist the token after login.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Authentication credentials accepted only at native protocol ingress. Runtime outputs use credential-free `AuthIdentity` metadata.</returns>
-    internal async Task<AuthInfo> LoginAsync(string host, string login, string token, bool? persist = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(host);
-        ArgumentNullException.ThrowIfNull(login);
-        ArgumentNullException.ThrowIfNull(token);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionAuthLoginRequest { SessionId = _session.SessionId, Host = host, Login = login, Token = token, Persist = persist };
-        return await CopilotClient.InvokeRpcAsync<AuthInfo>(_session.Rpc, "session.gitHubAuth.login", [request], cancellationToken);
-    }
-
-    /// <summary>Switches the session to another available authentication.</summary>
-    /// <param name="authInfo">Authentication information to activate.</param>
-    /// <param name="token">Optional token paired with the authentication information.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task SwitchToAuthAsync(AuthInfo authInfo, string? token = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(authInfo);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionAuthSwitchRequest { SessionId = _session.SessionId, AuthInfo = authInfo, Token = token };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.gitHubAuth.switchToAuth", [request], cancellationToken);
-    }
-
-    /// <summary>Logs out a specific GitHub authentication.</summary>
-    /// <param name="authInfo">Authentication information to log out.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether the requested authentication was logged out.</returns>
-    internal async Task<bool> LogoutUserAsync(AuthInfo authInfo, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(authInfo);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionAuthLogoutUserRequest { SessionId = _session.SessionId, AuthInfo = authInfo };
-        return await CopilotClient.InvokeRpcAsync<bool>(_session.Rpc, "session.gitHubAuth.logoutUser", [request], cancellationToken);
-    }
-
-    /// <summary>Waits until staff-mode activation settles for the session's current account. Returns true only for the one call that claims this runtime's activation notice, and false when the account was already configured, the session closes, or the caller detaches. A pending or ineligible account keeps waiting for a later account.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether this call claimed the staff-mode activation notice.</returns>
-    internal async Task<bool> WaitForStaffModeActivationAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<bool>(_session, "session.gitHubAuth.waitForStaffModeActivation", cancellationToken);
     }
 }
 
@@ -82998,33 +77479,6 @@ internal sealed class CanvasProviderApi
     {
         _session = session;
     }
-
-    /// <summary>Registers an internal canvas provider connection and its contributions.</summary>
-    /// <param name="connectionId">Connection identifier for callback routing.</param>
-    /// <param name="info">Provider metadata supplied by the host.</param>
-    /// <param name="canvases">Canvas contributions supplied by the provider.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task RegisterAsync(string connectionId, object? info, IEnumerable<object?> canvases, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(connectionId);
-        ArgumentNullException.ThrowIfNull(canvases);
-        _session.ThrowIfDisposed();
-
-        var request = new CanvasProviderRegisterRequest { SessionId = _session.SessionId, ConnectionId = connectionId, Info = CopilotClient.ToJsonElementForWire(info) ?? JsonElement.Parse("null"), Canvases = canvases.Select(static v => CopilotClient.ToJsonElementForWire(v) ?? JsonElement.Parse("null")).ToList() };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.canvas.provider.register", [request], cancellationToken);
-    }
-
-    /// <summary>Unregisters an internal canvas provider connection.</summary>
-    /// <param name="connectionId">Connection identifier to unregister.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task UnregisterAsync(string connectionId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(connectionId);
-        _session.ThrowIfDisposed();
-
-        var request = new CanvasProviderUnregisterRequest { SessionId = _session.SessionId, ConnectionId = connectionId };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.canvas.provider.unregister", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides session-scoped CanvasSource APIs.</summary>
@@ -83036,19 +77490,6 @@ internal sealed class CanvasSourceApi
     internal CanvasSourceApi(CopilotSession session)
     {
         _session = session;
-    }
-
-    /// <summary>Closes a canvas through its original session source. Requires the privately admitted in-process CLI host.</summary>
-    /// <param name="instanceId">Open canvas instance identifier.</param>
-    /// <param name="attachId">Exact authenticated local attachment identifier. Omit for the SDK connection's owned session.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task CloseAsync(string instanceId, long? attachId = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(instanceId);
-        _session.ThrowIfDisposed();
-
-        var request = new CanvasSourceCloseRequest { SessionId = _session.SessionId, InstanceId = instanceId, AttachId = attachId };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.canvasSource.close", [request], cancellationToken);
     }
 }
 
@@ -83092,37 +77533,6 @@ public sealed class WorkflowApi
 
         var request = new WorkflowResumeRequest { SessionId = _session.SessionId, RunId = runId, Limits = limits, NotifyOnComplete = notifyOnComplete, LogPhaseNames = logPhaseNames };
         return await CopilotClient.InvokeRpcAsync<WorkflowResumeResult>(_session.Rpc, "session.workflow.resume", [request], cancellationToken);
-    }
-
-    /// <summary>Internal tool-originated dynamic workflow invocation.</summary>
-    /// <param name="name">Registered workflow name.</param>
-    /// <param name="args">Workflow input value.</param>
-    /// <param name="options">Tool-originated workflow invocation options.</param>
-    /// <param name="toolCallId">Opaque identifier of the originating tool call.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Complete current or terminal workflow run envelope.</returns>
-    internal async Task<WorkflowRunResult> RunFromToolAsync(string name, object? args, WorkflowToolRunOptions? options = null, string? toolCallId = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(name);
-        _session.ThrowIfDisposed();
-
-        var request = new WorkflowToolRunRequest { SessionId = _session.SessionId, Name = name, Args = CopilotClient.ToJsonElementForWire(args) ?? JsonElement.Parse("null"), Options = options, ToolCallId = toolCallId };
-        return await CopilotClient.InvokeRpcAsync<WorkflowRunResult>(_session.Rpc, "session.workflow.runFromTool", [request], cancellationToken);
-    }
-
-    /// <summary>Internal tool-originated dynamic workflow resume.</summary>
-    /// <param name="runId">Workflow run identifier.</param>
-    /// <param name="limits">Optional per-invocation resource ceiling overrides.</param>
-    /// <param name="toolCallId">Opaque identifier of the originating tool call.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Resolved persisted workflow identity and resumed run envelope.</returns>
-    internal async Task<WorkflowResumeResult> ResumeFromToolAsync(string runId, WorkflowRunLimits? limits = null, string? toolCallId = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(runId);
-        _session.ThrowIfDisposed();
-
-        var request = new WorkflowToolResumeRequest { SessionId = _session.SessionId, RunId = runId, Limits = limits, ToolCallId = toolCallId };
-        return await CopilotClient.InvokeRpcAsync<WorkflowResumeResult>(_session.Rpc, "session.workflow.resumeFromTool", [request], cancellationToken);
     }
 
     /// <summary>Gets the current or settled envelope for a dynamic workflow run.</summary>
@@ -83206,22 +77616,6 @@ public sealed class WorkflowApi
 
         var request = new WorkflowPauseRequest { SessionId = _session.SessionId, RunId = runId };
         return await CopilotClient.InvokeRpcAsync<WorkflowRunResult>(_session.Rpc, "session.workflow.pause", [request], cancellationToken);
-    }
-
-    /// <summary>Atomically pauses an owned dynamic workflow attempt at a durable checkpoint.</summary>
-    /// <param name="runId">Workflow run identifier.</param>
-    /// <param name="executionToken">Opaque token identifying the execution attempt that reached the checkpoint.</param>
-    /// <param name="key">Stable author-defined checkpoint key.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task<SessionWorkflowPauseAtCheckpointResult> PauseAtCheckpointAsync(string runId, string executionToken, string key, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(runId);
-        ArgumentNullException.ThrowIfNull(executionToken);
-        ArgumentNullException.ThrowIfNull(key);
-        _session.ThrowIfDisposed();
-
-        var request = new WorkflowPauseCheckpointRequest { SessionId = _session.SessionId, RunId = runId, ExecutionToken = executionToken, Key = key };
-        return await CopilotClient.InvokeRpcAsync<SessionWorkflowPauseAtCheckpointResult>(_session.Rpc, "session.workflow.pauseAtCheckpoint", [request], cancellationToken);
     }
 
     /// <summary>Records a batch of ordered dynamic workflow progress lines.</summary>
@@ -83801,14 +78195,6 @@ internal sealed class AutopilotApi
     {
         _session = session;
     }
-
-    /// <summary>Applies the runtime-owned Autopilot continuation policy at the session-idle decision point and routes any admitted continuation through the normal session send lifecycle. Only the SDK connection that owns the session can invoke this method.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Result of applying the ordinary session-idle Autopilot continuation decision.</returns>
-    internal async Task<AutopilotEvaluateIdleContinuationResult> EvaluateIdleContinuationAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<AutopilotEvaluateIdleContinuationResult>(_session, "session.autopilot.evaluateIdleContinuation", cancellationToken);
-    }
 }
 
 /// <summary>Provides session-scoped Completions APIs.</summary>
@@ -83884,14 +78270,6 @@ public sealed class CustomizationsApi
         _session = session;
     }
 
-    /// <summary>Reads current enterprise restrictions on this session's customization surfaces without fetching policy or changing the session. Clients can use this advisory snapshot for their controls; the runtime independently enforces policy when customizations load.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Current enterprise restrictions on session customizations. Malformed managed policy fails closed. MCP also remains restricted while its policy is pending; other surfaces reflect resolved policy.</returns>
-    internal async Task<CustomizationPolicy> GetPolicyAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<CustomizationPolicy>(_session, "session.customizations.getPolicy", cancellationToken);
-    }
-
     /// <summary>For local sessions, reconciles repository context and discovered instructions, plugins, skills, agents, hooks, MCP servers, and extensions after files appear or change under the working directory. Independent component failures are returned in outcomes and errors; a rejected call can have partially applied earlier steps. Remote sessions must reload on their agent host instead. The model-facing context is rebuilt on the next turn.</summary>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
     /// <returns>Results of reloading discovered session customizations. Inspect outcomes for reloaded, skipped, or failed subsystems; a rejection may follow partial mutation. Changes to the model-facing prompt and tools apply on the next turn.</returns>
@@ -83951,14 +78329,6 @@ public sealed class AgentApi
         return await CopilotClient.InvokeRpcAsync<AgentList>(_session.Rpc, "session.agent.list", [rpcRequest], cancellationToken);
     }
 
-    /// <summary>Reads the session's already loaded custom-agent definitions and its selected custom-agent definition without running discovery, plugin admission, or publishing events. Applies the agents lockdown filter to both and preserves session order. Returns session-provided agents while the discovery cache is empty.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Already loaded and selected custom-agent definitions without discovery, plugin admission, or events.</returns>
-    internal async Task<AgentAvailableSnapshotResult> GetAvailableSnapshotAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<AgentAvailableSnapshotResult>(_session, "session.agent.getAvailableSnapshot", cancellationToken);
-    }
-
     /// <summary>Sets an in-memory authored prompt override for an available agent. For built-in agents, this replaces only the static base prompt while preserving runtime-owned dynamic prompt composition and behavior. The special `general-purpose` agent is not overrideable. Overrides are not persisted; resumed and forked sessions start without them, so the host must re-apply them.</summary>
     /// <param name="id">Stable effective agent id. Plugin namespace separators are normalized.</param>
     /// <param name="prompt">Replacement authored prompt. Empty text is valid.</param>
@@ -83971,23 +78341,6 @@ public sealed class AgentApi
 
         var request = new AgentSetPromptRequest { SessionId = _session.SessionId, Id = id, Prompt = prompt };
         await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.agent.setPrompt", [request], cancellationToken);
-    }
-
-    /// <summary>Fetches the authored prompt of a remote custom agent with the session's credentials. Session prompt overrides do not apply. The result omits the prompt when the service does not find the agent.</summary>
-    /// <param name="repoOwner">Owner of the repository that defines the remote agent.</param>
-    /// <param name="repoName">Name of the repository that defines the remote agent.</param>
-    /// <param name="agentName">Name of the remote agent.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The authored prompt of a remote custom agent.</returns>
-    internal async Task<AgentFetchRemotePromptResult> FetchRemotePromptAsync(string repoOwner, string repoName, string agentName, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(repoOwner);
-        ArgumentNullException.ThrowIfNull(repoName);
-        ArgumentNullException.ThrowIfNull(agentName);
-        _session.ThrowIfDisposed();
-
-        var request = new AgentFetchRemotePromptRequest { SessionId = _session.SessionId, RepoOwner = repoOwner, RepoName = repoName, AgentName = agentName };
-        return await CopilotClient.InvokeRpcAsync<AgentFetchRemotePromptResult>(_session.Rpc, "session.agent.fetchRemotePrompt", [request], cancellationToken);
     }
 
     /// <summary>Gets the currently selected custom agent for the session.</summary>
@@ -84024,45 +78377,6 @@ public sealed class AgentApi
     public async Task<AgentReloadResult> ReloadAsync(CancellationToken cancellationToken = default)
     {
         return await SessionRpc.InvokeSessionOnlyAsync<AgentReloadResult>(_session, "session.agent.reload", cancellationToken);
-    }
-
-    /// <summary>Accepts one custom-agent metadata attempt using an ephemeral child of the bound session. Preserves its provider and renewable credential owner, selects the existing generation model, suppresses tools and subagent hooks, and limits generation to one turn. The accepting connection owns the attempt until result consumption, cancellation, or session closure.</summary>
-    /// <param name="description">The user's description of the agent to create.</param>
-    /// <param name="availableModels">The displayed models. Omission uses the session cache; an empty list remains empty before BYOK models are merged.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A metadata attempt owned by the accepting connection and session incarnation.</returns>
-    internal async Task<AgentMetadataGeneration> StartMetadataGenerationAsync(string description, IList<AgentMetadataModel>? availableModels = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(description);
-        _session.ThrowIfDisposed();
-
-        var request = new AgentStartMetadataGenerationRequest { SessionId = _session.SessionId, Description = description, AvailableModels = availableModels };
-        return await CopilotClient.InvokeRpcAsync<AgentMetadataGeneration>(_session.Rpc, "session.agent.startMetadataGeneration", [request], cancellationToken);
-    }
-
-    /// <summary>Waits for the accepted metadata execution, then consumes its result. The existing child owner retains asynchronous teardown. Only the accepting connection and session incarnation may consume the result, once.</summary>
-    /// <param name="generationId">The runtime-generated attempt identifier.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The validated metadata or the existing model-generation error.</returns>
-    internal async Task<AgentMetadataGenerationResult> GetMetadataGenerationResultAsync(string generationId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(generationId);
-        _session.ThrowIfDisposed();
-
-        var request = new AgentMetadataGenerationRequest { SessionId = _session.SessionId, GenerationId = generationId };
-        return await CopilotClient.InvokeRpcAsync<AgentMetadataGenerationResult>(_session.Rpc, "session.agent.getMetadataGenerationResult", [request], cancellationToken);
-    }
-
-    /// <summary>Cancels an accepted metadata attempt and joins its execution worker. The existing child owner retains asynchronous teardown. Cancellation works before or after a result wait starts, and releases a completed but unconsumed result. Only the accepting connection and session incarnation may cancel the attempt.</summary>
-    /// <param name="generationId">The runtime-generated attempt identifier.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task CancelMetadataGenerationAsync(string generationId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(generationId);
-        _session.ThrowIfDisposed();
-
-        var request = new AgentMetadataGenerationRequest { SessionId = _session.SessionId, GenerationId = generationId };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.agent.cancelMetadataGeneration", [request], cancellationToken);
     }
 }
 
@@ -84337,22 +78651,6 @@ public sealed class SkillsApi
         await SessionRpc.InvokeSessionOnlyAsync<object>(_session, "session.skills.ensureLoaded", cancellationToken);
     }
 
-    /// <summary>Reads already published local and provider skill records without loading skills, reading settings, or publishing events. Returns an empty list before initialization publishes skills and preserves catalog order, visibility, and disabled entries.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Already published skill records without discovery or catalog refresh.</returns>
-    internal async Task<SessionSkillsLoadedSnapshotResult> GetLoadedSnapshotAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<SessionSkillsLoadedSnapshotResult>(_session, "session.skills.getLoadedSnapshot", cancellationToken);
-    }
-
-    /// <summary>Inspects full local and provider skill records under the selected session's discovery, activation, and managed policy. Preserves effective disabled identities and loader diagnostics without accepting caller paths or settings.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Full inventory under the selected session's discovery and activation policy.</returns>
-    internal async Task<SessionSkillsInspectInventoryResult> InspectInventoryAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<SessionSkillsInspectInventoryResult>(_session, "session.skills.inspectInventory", cancellationToken);
-    }
-
     /// <summary>Resources APIs.</summary>
     internal SkillsResourcesApi Resources => field ?? RpcNamespace.Publish(ref field, new(_session));
 }
@@ -84366,33 +78664,6 @@ internal sealed class SkillsResourcesApi
     internal SkillsResourcesApi(CopilotSession session)
     {
         _session = session;
-    }
-
-    /// <summary>Installs a local or HTTPS skill definition or registers a skill directory under the selected session's profile and working directory. Reuses the canonical installer and refreshes the session-owned catalog.</summary>
-    /// <param name="source">Local definition, directory, or HTTPS source.</param>
-    /// <param name="project">Install into the preferred project directory instead of personal storage.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The persisted result of a skill source installation.</returns>
-    internal async Task<SkillResourceInstallResult> InstallAsync(string source, bool? project = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(source);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionSkillResourceInstallRequest { SessionId = _session.SessionId, Source = source, Project = project };
-        return await CopilotClient.InvokeRpcAsync<SkillResourceInstallResult>(_session.Rpc, "session.skills.resources.install", [request], cancellationToken);
-    }
-
-    /// <summary>Removes a personal or project skill or unregisters a directory under the selected session's profile. Uses the full session-owned provider inventory for conservative disabled-identity cleanup.</summary>
-    /// <param name="target">Skill name or registered directory.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The completed skill removal, with conservative disabled-state cleanup.</returns>
-    internal async Task<SkillResourceRemoveResult> RemoveAsync(string target, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(target);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionSkillResourceRemoveRequest { SessionId = _session.SessionId, Target = target };
-        return await CopilotClient.InvokeRpcAsync<SkillResourceRemoveResult>(_session.Rpc, "session.skills.resources.remove", [request], cancellationToken);
     }
 }
 
@@ -84449,20 +78720,6 @@ internal sealed class DiagnosticsLifecycleApi
     internal DiagnosticsLifecycleApi(CopilotSession session)
     {
         _session = session;
-    }
-
-    /// <summary>Reads a bounded page of retained experimental runtime lifecycle diagnostic events. The read is passive and never prepares conversation history or starts subsystem work.</summary>
-    /// <param name="cursor">Opaque cursor returned by an earlier lifecycle diagnostics read. Omit to start at the oldest retained event.</param>
-    /// <param name="max">Maximum number of events to return, from 1 through 500. Omit for 100.</param>
-    /// <param name="waitMs">Maximum time in milliseconds to wait for a new event, from 0 through 30000.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>One cursor-addressed page of retained experimental runtime lifecycle diagnostic events.</returns>
-    internal async Task<LifecycleDiagnosticsReadResult> ReadAsync(string? cursor = null, long? max = null, int? waitMs = null, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new LifecycleDiagnosticsReadRequest { SessionId = _session.SessionId, Cursor = cursor, Max = max, WaitMs = waitMs };
-        return await CopilotClient.InvokeRpcAsync<LifecycleDiagnosticsReadResult>(_session.Rpc, "session.diagnostics.lifecycle.read", [request], cancellationToken);
     }
 }
 
@@ -84603,27 +78860,6 @@ public sealed class ConnectorsApi
         return await CopilotClient.InvokeRpcAsync<ConnectorStatus>(_session.Rpc, "session.connectors.reconcile", [request], cancellationToken);
     }
 
-    /// <summary>Reconciles a fresh authoritative Connector catalog during startup. The shared deadline fails unfinished server starts individually; catalog, admission, and structural failures withdraw the Connector projection.</summary>
-    /// <param name="accountId">Opaque account selection ID previously returned by an account discovery API.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Authoritative session connector state. Account IDs are opaque routing identifiers and credentials are never included.</returns>
-    internal async Task<ConnectorStatus> ReconcileForStartupAsync(string accountId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(accountId);
-        _session.ThrowIfDisposed();
-
-        var request = new ConnectorAccountRequest { SessionId = _session.SessionId, AccountId = accountId };
-        return await CopilotClient.InvokeRpcAsync<ConnectorStatus>(_session.Rpc, "session.connectors.reconcileForStartup", [request], cancellationToken);
-    }
-
-    /// <summary>Removes the runtime-owned Connector MCP projection without changing service-side connections.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Authoritative session connector state. Account IDs are opaque routing identifiers and credentials are never included.</returns>
-    internal async Task<ConnectorStatus> WithdrawProjectionAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<ConnectorStatus>(_session, "session.connectors.withdrawProjection", cancellationToken);
-    }
-
     /// <summary>GitHubCliAuthorization APIs.</summary>
     internal ConnectorsGitHubCliAuthorizationApi GitHubCliAuthorization => field ?? RpcNamespace.Publish(ref field, new(_session));
 }
@@ -84637,82 +78873,6 @@ internal sealed class ConnectorsGitHubCliAuthorizationApi
     internal ConnectorsGitHubCliAuthorizationApi(CopilotSession session)
     {
         _session = session;
-    }
-
-    /// <summary>Starts `gh auth refresh` to add the Connector scopes to the session's current GitHub CLI account. The selection ID must match the session's current credential. The flow belongs to this connection, and closing the connection abandons it.</summary>
-    /// <param name="selectionId">Opaque selection ID of the session's current credential. The flow fails when the session uses another credential.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>A started GitHub CLI scope expansion.</returns>
-    internal async Task<ConnectorGitHubCliAuthorizationBegun> BeginAsync(string selectionId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(selectionId);
-        _session.ThrowIfDisposed();
-
-        var request = new ConnectorGitHubCliAuthorizationBeginRequest { SessionId = _session.SessionId, SelectionId = selectionId };
-        return await CopilotClient.InvokeRpcAsync<ConnectorGitHubCliAuthorizationBegun>(_session.Rpc, "session.connectors.gitHubCliAuthorization.begin", [request], cancellationToken);
-    }
-
-    /// <summary>Reads the GitHub CLI instructions written so far. The output can contain a one-time code.</summary>
-    /// <param name="flowId">Flow ID returned by begin.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Transient GitHub CLI instructions.</returns>
-    internal async Task<ConnectorGitHubCliAuthorizationOutput> ReadOutputAsync(string flowId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(flowId);
-        _session.ThrowIfDisposed();
-
-        var request = new ConnectorGitHubCliAuthorizationRequest { SessionId = _session.SessionId, FlowId = flowId };
-        return await CopilotClient.InvokeRpcAsync<ConnectorGitHubCliAuthorizationOutput>(_session.Rpc, "session.connectors.gitHubCliAuthorization.readOutput", [request], cancellationToken);
-    }
-
-    /// <summary>Waits for GitHub CLI authorization to finish and verifies that gh still uses the original account. Returns the refreshed credential-source selection and credential-free identity. It does not change the session credential.</summary>
-    /// <param name="flowId">Flow ID returned by begin.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>One resolved credential owner's selection and credential-free identity.</returns>
-    internal async Task<SessionConnectorsGitHubCliAuthorizationCompleteResult> CompleteAsync(string flowId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(flowId);
-        _session.ThrowIfDisposed();
-
-        var request = new ConnectorGitHubCliAuthorizationRequest { SessionId = _session.SessionId, FlowId = flowId };
-        return await CopilotClient.InvokeRpcAsync<SessionConnectorsGitHubCliAuthorizationCompleteResult>(_session.Rpc, "session.connectors.gitHubCliAuthorization.complete", [request], cancellationToken);
-    }
-
-    /// <summary>Applies the verified GitHub CLI credential to the session. The flow ends when this succeeds.</summary>
-    /// <param name="flowId">Flow ID returned by begin.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task ApplyAsync(string flowId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(flowId);
-        _session.ThrowIfDisposed();
-
-        var request = new ConnectorGitHubCliAuthorizationRequest { SessionId = _session.SessionId, FlowId = flowId };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.connectors.gitHubCliAuthorization.apply", [request], cancellationToken);
-    }
-
-    /// <summary>Requests cancellation of a running GitHub CLI authorization. Call abandon to end the flow.</summary>
-    /// <param name="flowId">Flow ID returned by begin.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task CancelAsync(string flowId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(flowId);
-        _session.ThrowIfDisposed();
-
-        var request = new ConnectorGitHubCliAuthorizationRequest { SessionId = _session.SessionId, FlowId = flowId };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.connectors.gitHubCliAuthorization.cancel", [request], cancellationToken);
-    }
-
-    /// <summary>Ends the flow without applying it. When gh already rotated the credential, restores the session's previous credential if possible. Returns the credential the session was left on after an abandoned or failed apply, or null.</summary>
-    /// <param name="flowId">Flow ID returned by begin.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The resolved credential-owner state, or null when no account is available.</returns>
-    internal async Task<SessionAuthState?> AbandonAsync(string flowId, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(flowId);
-        _session.ThrowIfDisposed();
-
-        var request = new ConnectorGitHubCliAuthorizationRequest { SessionId = _session.SessionId, FlowId = flowId };
-        return await CopilotClient.InvokeRpcAsync<SessionAuthState?>(_session.Rpc, "session.connectors.gitHubCliAuthorization.abandon", [request], cancellationToken);
     }
 }
 
@@ -84733,13 +78893,6 @@ public sealed class ManagedSettingsApi
     public async Task<ManagedSettingsResolvedData?> GetCurrentSnapshotAsync(CancellationToken cancellationToken = default)
     {
         return await SessionRpc.InvokeSessionOnlyAsync<ManagedSettingsResolvedData?>(_session, "session.managedSettings.getCurrentSnapshot", cancellationToken);
-    }
-
-    /// <summary>Re-emits the current retained managed-settings snapshot as an ephemeral `session.managed_settings_resolved` event. Does nothing when no snapshot exists. It does not fetch policy or wait for application.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task EmitResolvedSnapshotAsync(CancellationToken cancellationToken = default)
-    {
-        await SessionRpc.InvokeSessionOnlyAsync<object>(_session, "session.managedSettings.emitResolvedSnapshot", cancellationToken);
     }
 
     /// <summary>Waits for the session's existing policy ingest and tracked applications. Preserves enforcement failures, detached event delivery, and resource replacement checks without starting a new fetch.</summary>
@@ -84862,14 +79015,6 @@ public sealed class ProviderApi
         return await SessionRpc.InvokeSessionOnlyAsync<ProviderStatus>(_session, "session.provider.getStatus", cancellationToken);
     }
 
-    /// <summary>Reports whether a custom provider serves the selected model for usage and quota displays. Before a model is selected, a configured custom provider counts.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Credential-free provider configuration status for the selected model.</returns>
-    internal async Task<ProviderStatus> GetSelectedModelUsageStatusAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<ProviderStatus>(_session, "session.provider.getSelectedModelUsageStatus", cancellationToken);
-    }
-
     /// <summary>Withdraws named host-managed models from the session's BYOK registry, leaving every other entry untouched. The scoped counterpart to `provider.sync`: a snapshot can only describe entries the caller knows about, so using it to remove one model silently withdraws rows registered by another source, such as a plugin calling `provider.add` at runtime. Naming what to remove leaves unrelated entries alone. Selection ids that are not registered are ignored, so withdrawal is idempotent. A provider is removed only when one of the withdrawn models was the last entry referencing it; a provider that simply has no models, which is the normal state while its rows are supplied by catalog discovery, is left in place.</summary>
     /// <param name="models">Provider-qualified selection ids to withdraw. Ids that are not registered are ignored, so withdrawal is idempotent. A provider left with no models referencing it is removed too, unless it is the session's default provider.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
@@ -84941,35 +79086,6 @@ internal sealed class HostApi
     internal HostApi(CopilotSession session)
     {
         _session = session;
-    }
-
-    /// <summary>Updates transient callback and queue controls owned by the original private embedding host. Foreign and extension connections cannot update these controls.</summary>
-    /// <param name="shellAuthenticationPromptsShown">Whether the original host currently shows this session's shell password prompts.</param>
-    /// <param name="exitPlanModeCallbackEnabled">Whether the original host supplies the plan-approval callback.</param>
-    /// <param name="managedPolicyQueueDrainPaused">Whether managed-policy reconciliation pauses queued prompt processing.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Queue scheduling work released by a host control update.</returns>
-    internal async Task<SessionHostUpdateControlsResult> UpdateControlsAsync(bool? shellAuthenticationPromptsShown = null, bool? exitPlanModeCallbackEnabled = null, bool? managedPolicyQueueDrainPaused = null, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new SessionHostUpdateControlsRequest { SessionId = _session.SessionId, ShellAuthenticationPromptsShown = shellAuthenticationPromptsShown, ExitPlanModeCallbackEnabled = exitPlanModeCallbackEnabled, ManagedPolicyQueueDrainPaused = managedPolicyQueueDrainPaused };
-        return await CopilotClient.InvokeRpcAsync<SessionHostUpdateControlsResult>(_session.Rpc, "session.host.updateControls", [request], cancellationToken);
-    }
-
-    /// <summary>Returns the callback file sinks currently stored for the session. The original host reads them to configure its trajectory and events-log writers.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Callback file sinks currently stored for the session.</returns>
-    internal async Task<SessionHostGetCallbackFileSinksResult> GetCallbackFileSinksAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<SessionHostGetCallbackFileSinksResult>(_session, "session.host.getCallbackFileSinks", cancellationToken);
-    }
-
-    /// <summary>Waits until this canonical session generation starts disposal or this original host attachment closes. The original host uses this subscription to release its SDK handles and callback channels.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task WatchCloseAsync(CancellationToken cancellationToken = default)
-    {
-        await SessionRpc.InvokeSessionOnlyAsync<object>(_session, "session.host.watchClose", cancellationToken);
     }
 }
 
@@ -85304,20 +79420,6 @@ public sealed class CommandsApi
         return await CopilotClient.InvokeRpcAsync<SlashCommandInvocationResult>(_session.Rpc, "session.commands.invoke", [request], cancellationToken);
     }
 
-    /// <summary>Finalizes persistence associated with a client-applied slash-command effect.</summary>
-    /// <param name="effect">The slash-command result object that produced the pending effect, echoed back unchanged.</param>
-    /// <param name="outcome">Whether the host applied or cancelled the pending invocation effect.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether finalizing the invocation effect succeeded, and the failure reason when it did not.</returns>
-    internal async Task<CommandsFinalizeInvocationEffectResult> FinalizeInvocationEffectAsync(IDictionary<string, JsonElement> effect, CommandsInvocationEffectOutcome outcome, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(effect);
-        _session.ThrowIfDisposed();
-
-        var request = new CommandsFinalizeInvocationEffectRequest { SessionId = _session.SessionId, Effect = effect, Outcome = outcome };
-        return await CopilotClient.InvokeRpcAsync<CommandsFinalizeInvocationEffectResult>(_session.Rpc, "session.commands.finalizeInvocationEffect", [request], cancellationToken);
-    }
-
     /// <summary>Reports completion of a pending client-handled slash command.</summary>
     /// <param name="requestId">Request ID from the command invocation event.</param>
     /// <param name="error">Error message if the command handler failed.</param>
@@ -85375,22 +79477,6 @@ public sealed class CommandsApi
         var request = new CommandsRespondToQueuedCommandRequest { SessionId = _session.SessionId, RequestId = requestId, Result = result };
         return await CopilotClient.InvokeRpcAsync<CommandsRespondToQueuedCommandResult>(_session.Rpc, "session.commands.respondToQueuedCommand", [request], cancellationToken);
     }
-
-    /// <summary>Reports that the host's execution of a queued command started or stopped waiting for runtime state, so lifecycle progress can attribute the wait. Observational only: it never changes command execution.</summary>
-    /// <param name="requestId">Request ID from the `command.queued` event the host is executing.</param>
-    /// <param name="accountIdentity">Stable identity of the account whose managed policy the host awaits.</param>
-    /// <param name="requirement">Runtime state the host waits for.</param>
-    /// <param name="waiting">True when the wait starts and false when it ends.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether the runtime recorded the queued-command wait.</returns>
-    internal async Task<CommandsReportQueuedCommandWaitResult> ReportQueuedCommandWaitAsync(string requestId, string? accountIdentity, QueuedCommandWaitRequirement requirement, bool waiting, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(requestId);
-        _session.ThrowIfDisposed();
-
-        var request = new CommandsReportQueuedCommandWaitRequest { SessionId = _session.SessionId, RequestId = requestId, AccountIdentity = accountIdentity, Requirement = requirement, Waiting = waiting };
-        return await CopilotClient.InvokeRpcAsync<CommandsReportQueuedCommandWaitResult>(_session.Rpc, "session.commands.reportQueuedCommandWait", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides session-scoped TaskAnalytics APIs.</summary>
@@ -85402,13 +79488,6 @@ internal sealed class TaskAnalyticsApi
     internal TaskAnalyticsApi(CopilotSession session)
     {
         _session = session;
-    }
-
-    /// <summary>Judges an offline eval run's final task analytics unit before the host starts its process shutdown, and records how long that held the exit. A no-op unless the process opted in to offline eval capture. Requires the trusted in-process CLI host.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task FlushBeforeExitAsync(CancellationToken cancellationToken = default)
-    {
-        await SessionRpc.InvokeSessionOnlyAsync<object>(_session, "session.taskAnalytics.flushBeforeExit", cancellationToken);
     }
 }
 
@@ -85460,14 +79539,6 @@ internal sealed class CapabilitiesApi
     internal CapabilitiesApi(CopilotSession session)
     {
         _session = session;
-    }
-
-    /// <summary>Reads the session capabilities that this runtime's own session representation currently has, in the `SessionCapabilities` shape. Includes host-owned capabilities, direct capability updates, and attached providers without registering a provider. For a remote session, reports this runtime's local capabilities, not the remote execution host's capabilities. Omits connection-scoped `autoModeRecovery`.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>This runtime's current session capabilities, in the `SessionCapabilities` shape.</returns>
-    internal async Task<SessionCapabilitiesGetLocalResult> GetLocalAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<SessionCapabilitiesGetLocalResult>(_session, "session.capabilities.getLocal", cancellationToken);
     }
 }
 
@@ -85565,22 +79636,6 @@ public sealed class UiApi
         await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.ui.submitFusionFeedbackDetail", [request], cancellationToken);
     }
 
-    /// <summary>Resolves a pending elicitation request after direct interaction in the trusted in-process client or authenticated owning host. Only a response to the built-in ask_user tool becomes trusted human evidence; a decline or dismissal records the person's refusal, which grants nothing.</summary>
-    /// <param name="requestId">The unique request ID from the elicitation.requested event.</param>
-    /// <param name="result">The elicitation response (accept with form values, decline, or cancel).</param>
-    /// <param name="decisionContext">Who answered and how. When it says a person answered interactively (`source` `human_response` with `responseCapability` `interactive`), the runtime records the answer as the person's own authority for Assisted Permissions, but only from the session's authenticated owning connection or the in-process host; an answer from any other caller settles without it. The runtime decides which answers carry authority. Omit for automated answers.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Indicates whether the elicitation response was accepted; false if it was already resolved by another client.</returns>
-    internal async Task<UIElicitationResult> HandleHumanAskUserAsync(string requestId, UIElicitationResponse result, PermissionDecisionContext? decisionContext = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(requestId);
-        ArgumentNullException.ThrowIfNull(result);
-        _session.ThrowIfDisposed();
-
-        var request = new UIHandlePendingElicitationRequest { SessionId = _session.SessionId, RequestId = requestId, Result = result, DecisionContext = decisionContext };
-        return await CopilotClient.InvokeRpcAsync<UIElicitationResult>(_session.Rpc, "session.ui.handleHumanAskUser", [request], cancellationToken);
-    }
-
     /// <summary>Resolves a pending `user_input.requested` event with the user's response.</summary>
     /// <param name="requestId">The unique request ID from the user_input.requested event.</param>
     /// <param name="response">User response for a pending user-input request, with answer text and whether it was typed freeform.</param>
@@ -85595,22 +79650,6 @@ public sealed class UiApi
 
         var request = new UIHandlePendingUserInputRequest { SessionId = _session.SessionId, RequestId = requestId, Response = response, DecisionContext = decisionContext };
         return await CopilotClient.InvokeRpcAsync<UIHandlePendingResult>(_session.Rpc, "session.ui.handlePendingUserInput", [request], cancellationToken);
-    }
-
-    /// <summary>Resolves a pending `user_input.requested` event after direct interaction in the trusted in-process client or authenticated owning host.</summary>
-    /// <param name="requestId">The unique request ID from the user_input.requested event.</param>
-    /// <param name="response">User response for a pending user-input request, with answer text and whether it was typed freeform.</param>
-    /// <param name="decisionContext">Who answered and how. When it says a person answered interactively (`source` `human_response` with `responseCapability` `interactive`), the runtime records the answer as the person's own authority for Assisted Permissions, but only from the session's authenticated owning connection or the in-process host; an answer from any other caller settles without it. The runtime decides which answers carry authority. Omit for automated answers.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Indicates whether the pending UI request was resolved by this call.</returns>
-    internal async Task<UIHandlePendingResult> HandleHumanUserInputAsync(string requestId, UIUserInputResponse response, PermissionDecisionContext? decisionContext = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(requestId);
-        ArgumentNullException.ThrowIfNull(response);
-        _session.ThrowIfDisposed();
-
-        var request = new UIHandlePendingUserInputRequest { SessionId = _session.SessionId, RequestId = requestId, Response = response, DecisionContext = decisionContext };
-        return await CopilotClient.InvokeRpcAsync<UIHandlePendingResult>(_session.Rpc, "session.ui.handleHumanUserInput", [request], cancellationToken);
     }
 
     /// <summary>Resolves a pending `sampling.requested` event with a sampling result, or rejects it.</summary>
@@ -85670,22 +79709,6 @@ public sealed class UiApi
 
         var request = new UIHandlePendingExitPlanModeRequest { SessionId = _session.SessionId, RequestId = requestId, Response = response, DecisionContext = decisionContext };
         return await CopilotClient.InvokeRpcAsync<UIHandlePendingResult>(_session.Rpc, "session.ui.handlePendingExitPlanMode", [request], cancellationToken);
-    }
-
-    /// <summary>Resolves a pending `exit_plan_mode.requested` event after direct interaction in the trusted in-process client or authenticated owning host.</summary>
-    /// <param name="requestId">The unique request ID from the exit_plan_mode.requested event.</param>
-    /// <param name="response">User response for a pending exit-plan-mode request, with approval state, selected action, auto-approve flag, and feedback.</param>
-    /// <param name="decisionContext">Who answered and how. When it says a person answered interactively (`source` `human_response` with `responseCapability` `interactive`), the runtime records the answer as the person's own authority for Assisted Permissions, but only from the session's authenticated owning connection or the in-process host; an answer from any other caller settles without it. The runtime decides which answers carry authority. Omit for automated answers.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Indicates whether the pending UI request was resolved by this call.</returns>
-    internal async Task<UIHandlePendingResult> HandleHumanExitPlanModeAsync(string requestId, UIExitPlanModeResponse response, PermissionDecisionContext? decisionContext = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(requestId);
-        ArgumentNullException.ThrowIfNull(response);
-        _session.ThrowIfDisposed();
-
-        var request = new UIHandlePendingExitPlanModeRequest { SessionId = _session.SessionId, RequestId = requestId, Response = response, DecisionContext = decisionContext };
-        return await CopilotClient.InvokeRpcAsync<UIHandlePendingResult>(_session.Rpc, "session.ui.handleHumanExitPlanMode", [request], cancellationToken);
     }
 
     /// <summary>Registers an in-process handler for auto-mode-switch requests so the server bridge skips dispatch. Set `autoModeRecovery` to also handle Auto recovery consent offers.</summary>
@@ -85872,45 +79895,6 @@ public sealed class PermissionsApi
         return await CopilotClient.InvokeRpcAsync<bool>(_session.Rpc, "session.permissions.managedReviewRequired", [rpcRequest], cancellationToken);
     }
 
-    /// <summary>Re-checks a permission request against the session's current managed rules after an approval, so an approval can clear a managed ask gate but never a managed deny.</summary>
-    /// <param name="request">Original permission request, including all request-specific fields.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Managed-rule verdict for an approved permission request.</returns>
-    internal async Task<SessionPermissionsEvaluateManagedDenialResult> EvaluateManagedDenialAsync(object? request, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var rpcRequest = new SessionPermissionsEvaluateManagedDenialRequest { SessionId = _session.SessionId, Request = CopilotClient.ToJsonElementForWire(request) ?? JsonElement.Parse("null") };
-        return await CopilotClient.InvokeRpcAsync<SessionPermissionsEvaluateManagedDenialResult>(_session.Rpc, "session.permissions.evaluateManagedDenial", [rpcRequest], cancellationToken);
-    }
-
-    /// <summary>Records `permission_prompt` telemetry for a decision that a host-side handler settled outside the session's permission service, so the request still counts in the decision rates.</summary>
-    /// <param name="request">Permission request that the handler decided, including all request-specific fields.</param>
-    /// <param name="result">Permission result that the handler settled.</param>
-    /// <param name="decidedBy">Source of the decision, such as `delegated_handler` or `managed_policy`.</param>
-    /// <param name="permissionMode">Permission mode in effect when the request was delegated.</param>
-    /// <param name="agentMode">Agent mode in effect when the request was delegated.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task RecordPreServiceDecisionAsync(object? request, object? result, string decidedBy, string? permissionMode = null, string? agentMode = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(decidedBy);
-        _session.ThrowIfDisposed();
-
-        var rpcRequest = new SessionPermissionsRecordPreServiceDecisionRequest { SessionId = _session.SessionId, Request = CopilotClient.ToJsonElementForWire(request) ?? JsonElement.Parse("null"), Result = CopilotClient.ToJsonElementForWire(result) ?? JsonElement.Parse("null"), DecidedBy = decidedBy, PermissionMode = permissionMode, AgentMode = agentMode };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.permissions.recordPreServiceDecision", [rpcRequest], cancellationToken);
-    }
-
-    /// <summary>Declares whether the runtime settles the session's custom-tool permission requests in unattended Assisted Autopilot instead of the terminal host's permission handler. A headless terminal host whose handler does not answer custom-tool requests sets it. Only the session's non-extension connections may set it.</summary>
-    /// <param name="enabled">True when the host's permission handler leaves custom-tool requests to the runtime.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task SetRuntimeOwnedCustomToolsAsync(bool enabled, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new PermissionsSetRuntimeOwnedCustomToolsRequest { SessionId = _session.SessionId, Enabled = enabled };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.permissions.setRuntimeOwnedCustomTools", [request], cancellationToken);
-    }
-
     /// <summary>Reads whether permission prompts must produce session events after pending original-host permission updates settle. Hosts use this authoritative state before a temporary permission provider takes ownership.</summary>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
     /// <returns>Whether permission prompts must produce session events.</returns>
@@ -85979,20 +79963,6 @@ public sealed class PermissionsApi
 
         var request = new SessionPermissionsNotifyPendingPromptShownRequest { SessionId = _session.SessionId, RequestId = requestId };
         return await CopilotClient.InvokeRpcAsync<PermissionsNotifyPromptShownResult>(_session.Rpc, "session.permissions.notifyPendingPromptShown", [request], cancellationToken);
-    }
-
-    /// <summary>Reads advisory repository-owned resource disables using the bound session's configuration and matching workspace trust.</summary>
-    /// <param name="workingDirectory">Directory whose repository settings to inspect.</param>
-    /// <param name="key">Resource disable list to inspect.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The advisory repository disable list. A read failure returns no names and a diagnostic, rather than blocking a listing or mutation.</returns>
-    internal async Task<RepositoryDisabledNamesResult> RepositoryDisabledNamesAsync(string workingDirectory, RepositoryDisabledKey key, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(workingDirectory);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionRepositoryDisabledNamesRequest { SessionId = _session.SessionId, WorkingDirectory = workingDirectory, Key = key };
-        return await CopilotClient.InvokeRpcAsync<RepositoryDisabledNamesResult>(_session.Rpc, "session.permissions.repositoryDisabledNames", [request], cancellationToken);
     }
 
     /// <summary>AdditionalDirectories APIs.</summary>
@@ -86141,19 +80111,6 @@ public sealed class PermissionsLocationsApi
 
         var request = new PermissionLocationApplyParams { SessionId = _session.SessionId, WorkingDirectory = workingDirectory };
         return await CopilotClient.InvokeRpcAsync<PermissionLocationApplyResult>(_session.Rpc, "session.permissions.locations.apply", [request], cancellationToken);
-    }
-
-    /// <summary>Reports whether an approval saved for the session's location approves MCP sampling requests from a server. Each saved approval is matched on its own kind, so an approval for the tools of a server that happens to be named like a rule kind is not read as a sampling approval, which the rules `apply` reports cannot tell apart. Reading installs the location's saved approvals only when they have not been loaded yet and never restores approvals removed from the session. Blanket approval and launch rules are not considered. Marked internal because it carries one CLI decision; it can become public once an SDK consumer needs it.</summary>
-    /// <param name="serverName">Name of the MCP server that sent the sampling request.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>True when an approval saved for the session's location approves sampling from the server.</returns>
-    internal async Task<bool> CheckSamplingApprovalAsync(string serverName, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(serverName);
-        _session.ThrowIfDisposed();
-
-        var request = new PermissionLocationCheckSamplingApprovalParams { SessionId = _session.SessionId, ServerName = serverName };
-        return await CopilotClient.InvokeRpcAsync<bool>(_session.Rpc, "session.permissions.locations.checkSamplingApproval", [request], cancellationToken);
     }
 
     /// <summary>Persists a tool approval for a permission location and applies its rules to this session's live permission service.</summary>
@@ -86310,14 +80267,6 @@ public sealed class MetadataApi
         return await SessionRpc.InvokeSessionOnlyAsync<MetadataIsProcessingResult>(_session, "session.metadata.isProcessing", cancellationToken);
     }
 
-    /// <summary>Reads identifying metadata from the live session without workspace I/O, execution-directory restoration, or event publication.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Identifying metadata held by the live session, read without workspace I/O or execution-directory restoration.</returns>
-    internal async Task<MetadataGetLiveMetadataResult> GetLiveMetadataAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<MetadataGetLiveMetadataResult>(_session, "session.metadata.getLiveMetadata", cancellationToken);
-    }
-
     /// <summary>Returns a snapshot of activity flags for the session.</summary>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
     /// <returns>Current activity flags for the session.</returns>
@@ -86411,27 +80360,6 @@ internal sealed class SettingsApi
     internal SettingsApi(CopilotSession session)
     {
         _session = session;
-    }
-
-    /// <summary>Returns a redacted snapshot of session runtime settings, with secrets and raw feature flags excluded. Internal: the runtime settings shape is a runtime-internal surface and is deliberately kept out of the public SDK, because consumers should not depend on the runtime's internal settings layout. It remains callable in-process and is expected to be reworked as the runtime internals are consolidated.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Redacted, serializable view of session runtime settings for SDK boundary consumers. Secrets and raw feature flags are intentionally excluded.</returns>
-    internal async Task<SessionSettingsSnapshot> SnapshotAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<SessionSettingsSnapshot>(_session, "session.settings.snapshot", cancellationToken);
-    }
-
-    /// <summary>Evaluates a named Rust-owned settings predicate without exposing raw feature flags. Internal: the raw feature-flag names and composition are runtime-internal, so this predicate-evaluation helper is kept out of the public SDK surface and is callable in-process only.</summary>
-    /// <param name="name">Predicate name. The runtime owns the raw feature-flag names and composition logic.</param>
-    /// <param name="toolName">Tool name for tool-scoped predicates such as trivial-change handling.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Result of evaluating a Rust-owned settings predicate.</returns>
-    internal async Task<SessionSettingsEvaluatePredicateResult> EvaluatePredicateAsync(SessionSettingsPredicateName name, string? toolName = null, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new SessionSettingsEvaluatePredicateRequest { SessionId = _session.SessionId, Name = name, ToolName = toolName };
-        return await CopilotClient.InvokeRpcAsync<SessionSettingsEvaluatePredicateResult>(_session.Rpc, "session.settings.evaluatePredicate", [request], cancellationToken);
     }
 }
 
@@ -86585,43 +80513,6 @@ public sealed class HistoryApi
         return await SessionRpc.InvokeSessionOnlyAsync<HistoryListRewindPointsResult>(_session, "session.history.listRewindPoints", cancellationToken);
     }
 
-    /// <summary>Reports whether the local session's state directory holds durable evidence that file-change tracking was active in an earlier run. A passive disk read: it does not enable tracking or wait for the session to become idle. Reports false for a session without a local state directory.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether the session's local state directory holds durable evidence of earlier file-change tracking.</returns>
-    internal async Task<HistoryWasFileChangeTrackingActiveResult> WasFileChangeTrackingActiveAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<HistoryWasFileChangeTrackingActiveResult>(_session, "session.history.wasFileChangeTrackingActive", cancellationToken);
-    }
-
-    /// <summary>Enables rewind file-change tracking for a session with a local state directory. The rewind store loads earlier snapshots from that directory. Idempotent: a session that already tracks file changes is left unchanged. Fails for a session without a local state directory.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task EnableFileChangeTrackingAsync(CancellationToken cancellationToken = default)
-    {
-        await SessionRpc.InvokeSessionOnlyAsync<object>(_session, "session.history.enableFileChangeTracking", cancellationToken);
-    }
-
-    /// <summary>Stops rewind file-change tracking for the session's current registration. The rewind store finalizes the active turn and flushes it to disk. A later enable for the same registration does nothing. A no-op when the session does not track file changes.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task DisableFileChangeTrackingAsync(CancellationToken cancellationToken = default)
-    {
-        await SessionRpc.InvokeSessionOnlyAsync<object>(_session, "session.history.disableFileChangeTracking", cancellationToken);
-    }
-
-    /// <summary>Returns the session's chat history in conversation order. Deferred shell output is first written to the given directory or restored inline, and the hydrated history is kept on the session. Runtime-private message fields are removed.</summary>
-    /// <param name="outputDir">Session filesystem directory that receives deferred shell output that is too large to return inline.</param>
-    /// <param name="pathSeparator">Path separator of the session filesystem.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The session's chat history with deferred shell output hydrated.</returns>
-    internal async Task<HistoryGetChatMessagesResult> GetChatMessagesAsync(string outputDir, string pathSeparator, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(outputDir);
-        ArgumentNullException.ThrowIfNull(pathSeparator);
-        _session.ThrowIfDisposed();
-
-        var request = new HistoryGetChatMessagesRequest { SessionId = _session.SessionId, OutputDir = outputDir, PathSeparator = pathSeparator };
-        return await CopilotClient.InvokeRpcAsync<HistoryGetChatMessagesResult>(_session.Rpc, "session.history.getChatMessages", [request], cancellationToken);
-    }
-
     /// <summary>Previews the files that a conversation-and-files rewind would restore.</summary>
     /// <param name="eventId">ID of the user.message event that begins the discarded suffix.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
@@ -86740,14 +80631,6 @@ public sealed class QueueApi
     public async Task<QueuePendingItemsResult> PendingItemsAsync(CancellationToken cancellationToken = default)
     {
         return await SessionRpc.InvokeSessionOnlyAsync<QueuePendingItemsResult>(_session, "session.queue.pendingItems", cancellationToken);
-    }
-
-    /// <summary>Returns the internal native queue snapshot for in-process session orchestration.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Internal snapshot of native queue state for local session orchestration.</returns>
-    internal async Task<QueueSnapshotResult> SnapshotAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<QueueSnapshotResult>(_session, "session.queue.snapshot", cancellationToken);
     }
 
     /// <summary>Moves an addressable queued item to a public visible position.</summary>
@@ -86881,50 +80764,6 @@ public sealed class QueueApi
         return await CopilotClient.InvokeRpcAsync<QueueSendNowResult>(_session.Rpc, "session.queue.sendNow", [request], cancellationToken);
     }
 
-    /// <summary>Reports whether the local session has native queued work pending.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether the native queue has pending work.</returns>
-    internal async Task<QueueHasPendingResult> HasPendingAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<QueueHasPendingResult>(_session, "session.queue.hasPending", cancellationToken);
-    }
-
-    /// <summary>Begins a native deferred-idle drain when background work has quiesced.</summary>
-    /// <param name="activeBackgroundWork">Whether the host still has active background work.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether a deferred-idle drain should run.</returns>
-    internal async Task<QueueBeginDeferredIdleDrainResult> BeginDeferredIdleDrainAsync(bool activeBackgroundWork, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new QueueBeginDeferredIdleDrainRequest { SessionId = _session.SessionId, ActiveBackgroundWork = activeBackgroundWork };
-        return await CopilotClient.InvokeRpcAsync<QueueBeginDeferredIdleDrainResult>(_session.Rpc, "session.queue.beginDeferredIdleDrain", [request], cancellationToken);
-    }
-
-    /// <summary>Finishes a native deferred-idle drain and reports whether to drain queue work or emit idle.</summary>
-    /// <param name="activeBackgroundWork">Whether the host still has active background work.</param>
-    /// <param name="hasPending">Whether native queued work remains.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Action selected by the native deferred-idle drain.</returns>
-    internal async Task<QueueFinishDeferredIdleDrainResult> FinishDeferredIdleDrainAsync(bool activeBackgroundWork, bool hasPending, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new QueueFinishDeferredIdleDrainRequest { SessionId = _session.SessionId, ActiveBackgroundWork = activeBackgroundWork, HasPending = hasPending };
-        return await CopilotClient.InvokeRpcAsync<QueueFinishDeferredIdleDrainResult>(_session.Rpc, "session.queue.finishDeferredIdleDrain", [request], cancellationToken);
-    }
-
-    /// <summary>Marks session.idle as deferred by native background work state.</summary>
-    /// <param name="aborted">Whether the deferred idle was caused by an aborted foreground turn.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task DeferSessionIdleAsync(bool aborted, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new QueueDeferSessionIdleRequest { SessionId = _session.SessionId, Aborted = aborted };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.queue.deferSessionIdle", [request], cancellationToken);
-    }
-
     /// <summary>Removes the most recently queued user-facing item (LIFO).</summary>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
     /// <returns>Indicates whether a user-facing pending item was removed.</returns>
@@ -86938,33 +80777,6 @@ public sealed class QueueApi
     public async Task ClearAsync(CancellationToken cancellationToken = default)
     {
         await SessionRpc.InvokeSessionOnlyAsync<object>(_session, "session.queue.clear", cancellationToken);
-    }
-
-    /// <summary>Consumes queued native system notifications matching an internal filter.</summary>
-    /// <param name="filter">Opaque runtime-owned filter object.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Indicates whether a user-facing pending item was removed.</returns>
-    internal async Task<QueueRemoveMostRecentResult> ConsumeSystemNotificationsAsync(object? filter, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new QueueConsumeSystemNotificationsRequest { SessionId = _session.SessionId, Filter = CopilotClient.ToJsonElementForWire(filter) ?? JsonElement.Parse("null") };
-        return await CopilotClient.InvokeRpcAsync<QueueRemoveMostRecentResult>(_session.Rpc, "session.queue.consumeSystemNotifications", [request], cancellationToken);
-    }
-
-    /// <summary>Enqueues the internal resume-pending wake item when orphan handling needs a follow-up turn.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Result of enqueueing the resume-pending wake item.</returns>
-    internal async Task<QueueEnqueueResumePendingResult> EnqueueResumePendingAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<QueueEnqueueResumePendingResult>(_session, "session.queue.enqueueResumePending", cancellationToken);
-    }
-
-    /// <summary>Drains the native local-session work queue for in-process session orchestration.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task ProcessAsync(CancellationToken cancellationToken = default)
-    {
-        await SessionRpc.InvokeSessionOnlyAsync<object>(_session, "session.queue.process", cancellationToken);
     }
 }
 
@@ -86985,19 +80797,6 @@ public sealed class UsageApi
     public async Task<UsageGetMetricsResult> GetMetricsAsync(CancellationToken cancellationToken = default)
     {
         return await SessionRpc.InvokeSessionOnlyAsync<UsageGetMetricsResult>(_session, "session.usage.getMetrics", cancellationToken);
-    }
-
-    /// <summary>Internal host-only replacement of absolute code-change totals reported by a relay host.</summary>
-    /// <param name="linesAdded">Absolute added-line total, replacing the previous reading.</param>
-    /// <param name="linesRemoved">Absolute removed-line total, replacing the previous reading.</param>
-    /// <param name="filesCount">Absolute changed-file count; omission preserves the previous count.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task SetCodeChangesAsync(double linesAdded, double linesRemoved, double? filesCount = null, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new SessionUsageSetCodeChangesRequest { SessionId = _session.SessionId, LinesAdded = linesAdded, LinesRemoved = linesRemoved, FilesCount = filesCount };
-        await CopilotClient.InvokeRpcAsync(_session.Rpc, "session.usage.setCodeChanges", [request], cancellationToken);
     }
 }
 
@@ -87143,99 +80942,6 @@ public sealed class ScheduleApi
         return await SessionRpc.InvokeSessionOnlyAsync<ScheduleList>(_session, "session.schedule.list", cancellationToken);
     }
 
-    /// <summary>Hydrates the native schedule registry from persisted session events.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task HydrateAsync(CancellationToken cancellationToken = default)
-    {
-        await SessionRpc.InvokeSessionOnlyAsync<object>(_session, "session.schedule.hydrate", cancellationToken);
-    }
-
-    /// <summary>Reports whether the session has an active self-paced scheduled prompt.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Whether the session currently has an active self-paced schedule.</returns>
-    internal async Task<ScheduleHasSelfPacedResult> HasSelfPacedAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<ScheduleHasSelfPacedResult>(_session, "session.schedule.hasSelfPaced", cancellationToken);
-    }
-
-    /// <summary>Registers a relative-interval scheduled prompt.</summary>
-    /// <param name="interval">Human-readable interval such as `30s`, `5m`, or `2h`.</param>
-    /// <param name="prompt">Prompt text to enqueue when the schedule fires.</param>
-    /// <param name="recurring">Whether the schedule should re-arm after each tick. Defaults to true.</param>
-    /// <param name="displayPrompt">Optional display-only prompt label.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Result of registering or re-arming a scheduled prompt.</returns>
-    internal async Task<ScheduleAddResult> AddAsync(string interval, string prompt, bool? recurring = null, string? displayPrompt = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(interval);
-        ArgumentNullException.ThrowIfNull(prompt);
-        _session.ThrowIfDisposed();
-
-        var request = new ScheduleAddRequest { SessionId = _session.SessionId, Interval = interval, Prompt = prompt, Recurring = recurring, DisplayPrompt = displayPrompt };
-        return await CopilotClient.InvokeRpcAsync<ScheduleAddResult>(_session.Rpc, "session.schedule.add", [request], cancellationToken);
-    }
-
-    /// <summary>Registers a recurring cron scheduled prompt.</summary>
-    /// <param name="cron">5-field cron expression.</param>
-    /// <param name="prompt">Prompt text to enqueue when the schedule fires.</param>
-    /// <param name="recurring">Whether the schedule should re-arm after each tick. Defaults to true.</param>
-    /// <param name="displayPrompt">Optional display-only prompt label.</param>
-    /// <param name="tz">IANA timezone for evaluating the cron expression.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Result of registering or re-arming a scheduled prompt.</returns>
-    internal async Task<ScheduleAddResult> AddCronAsync(string cron, string prompt, bool? recurring = null, string? displayPrompt = null, string? tz = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(cron);
-        ArgumentNullException.ThrowIfNull(prompt);
-        _session.ThrowIfDisposed();
-
-        var request = new ScheduleAddCronRequest { SessionId = _session.SessionId, Cron = cron, Prompt = prompt, Recurring = recurring, DisplayPrompt = displayPrompt, Tz = tz };
-        return await CopilotClient.InvokeRpcAsync<ScheduleAddResult>(_session.Rpc, "session.schedule.addCron", [request], cancellationToken);
-    }
-
-    /// <summary>Registers an absolute-time scheduled prompt.</summary>
-    /// <param name="at">Epoch milliseconds when the prompt should fire.</param>
-    /// <param name="prompt">Prompt text to enqueue when the schedule fires.</param>
-    /// <param name="recurring">Whether the schedule should re-arm after each tick. Defaults to false.</param>
-    /// <param name="displayPrompt">Optional display-only prompt label.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Result of registering or re-arming a scheduled prompt.</returns>
-    internal async Task<ScheduleAddResult> AddAtAsync(long at, string prompt, bool? recurring = null, string? displayPrompt = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(prompt);
-        _session.ThrowIfDisposed();
-
-        var request = new ScheduleAddAtRequest { SessionId = _session.SessionId, At = at, Prompt = prompt, Recurring = recurring, DisplayPrompt = displayPrompt };
-        return await CopilotClient.InvokeRpcAsync<ScheduleAddResult>(_session.Rpc, "session.schedule.addAt", [request], cancellationToken);
-    }
-
-    /// <summary>Registers a self-paced scheduled prompt.</summary>
-    /// <param name="prompt">Prompt text to enqueue when the schedule fires.</param>
-    /// <param name="displayPrompt">Optional display-only prompt label.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Result of registering or re-arming a scheduled prompt.</returns>
-    internal async Task<ScheduleAddResult> AddSelfPacedAsync(string prompt, string? displayPrompt = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(prompt);
-        _session.ThrowIfDisposed();
-
-        var request = new ScheduleAddSelfPacedRequest { SessionId = _session.SessionId, Prompt = prompt, DisplayPrompt = displayPrompt };
-        return await CopilotClient.InvokeRpcAsync<ScheduleAddResult>(_session.Rpc, "session.schedule.addSelfPaced", [request], cancellationToken);
-    }
-
-    /// <summary>Re-arms an active self-paced scheduled prompt.</summary>
-    /// <param name="id">Id of the self-paced scheduled prompt.</param>
-    /// <param name="at">Epoch milliseconds when the prompt should next fire.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Result of registering or re-arming a scheduled prompt.</returns>
-    internal async Task<ScheduleAddResult> RearmSelfPacedAsync(long id, long at, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var request = new ScheduleRearmSelfPacedRequest { SessionId = _session.SessionId, Id = id, At = at };
-        return await CopilotClient.InvokeRpcAsync<ScheduleAddResult>(_session.Rpc, "session.schedule.rearmSelfPaced", [request], cancellationToken);
-    }
-
     /// <summary>Removes a scheduled prompt by id.</summary>
     /// <param name="id">Id of the scheduled prompt to remove.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
@@ -87259,45 +80965,6 @@ internal sealed class PrAutoApi
     {
         _session = session;
     }
-
-    /// <summary>Starts or replaces the runtime-owned pull request automation controller for the session.</summary>
-    /// <param name="owner">GitHub repository owner (organization or user login).</param>
-    /// <param name="repo">GitHub repository name.</param>
-    /// <param name="number">Pull request number.</param>
-    /// <param name="goal">Target goal for the pull request automation loop.</param>
-    /// <param name="host">Optional GitHub host name (defaults to github.com).</param>
-    /// <param name="instructions">Optional additional user instructions carried into bounded action turns.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Current status of the session's runtime-owned pull request automation controller.</returns>
-    internal async Task<PrAutoStatusResult> StartAsync(string owner, string repo, long number, PrAutoGoal goal, string? host = null, string? instructions = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(owner);
-        ArgumentNullException.ThrowIfNull(repo);
-        _session.ThrowIfDisposed();
-
-        var request = new PrAutoStartRequest { SessionId = _session.SessionId, Owner = owner, Repo = repo, Number = number, Goal = goal, Host = host, Instructions = instructions };
-        return await CopilotClient.InvokeRpcAsync<PrAutoStatusResult>(_session.Rpc, "session.prAuto.start", [request], cancellationToken);
-    }
-
-    /// <summary>Returns the current status of the session's runtime-owned pull request automation controller.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Current status of the session's runtime-owned pull request automation controller.</returns>
-    internal async Task<PrAutoStatusResult> StatusAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<PrAutoStatusResult>(_session, "session.prAuto.status", cancellationToken);
-    }
-
-    /// <summary>Stops the session's runtime-owned pull request automation controller.</summary>
-    /// <param name="request">Stop the session's runtime-owned pull request automation controller.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Result of stopping the session's runtime-owned pull request automation controller.</returns>
-    internal async Task<PrAutoStopResult> StopAsync(PrAutoStopRequest? request = null, CancellationToken cancellationToken = default)
-    {
-        _session.ThrowIfDisposed();
-
-        var rpcRequest = new PrAutoStopRequestWithSession { SessionId = _session.SessionId, ExpectedGoal = request?.ExpectedGoal };
-        return await CopilotClient.InvokeRpcAsync<PrAutoStopResult>(_session.Rpc, "session.prAuto.stop", [rpcRequest], cancellationToken);
-    }
 }
 
 /// <summary>Provides session-scoped CafeMetrics APIs.</summary>
@@ -87309,20 +80976,6 @@ internal sealed class CafeMetricsApi
     internal CafeMetricsApi(CopilotSession session)
     {
         _session = session;
-    }
-
-    /// <summary>Records live model-call events, including subagents, and root compaction events. Replaces any earlier recorder. Requires the private trusted CLI host capability.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task AttachAsync(CancellationToken cancellationToken = default)
-    {
-        await SessionRpc.InvokeSessionOnlyAsync<object>(_session, "session.cafeMetrics.attach", cancellationToken);
-    }
-
-    /// <summary>Stops recording this session. Does nothing if it has no recorder. Requires the private trusted CLI host capability.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    internal async Task DetachAsync(CancellationToken cancellationToken = default)
-    {
-        await SessionRpc.InvokeSessionOnlyAsync<object>(_session, "session.cafeMetrics.detach", cancellationToken);
     }
 }
 
@@ -87336,19 +80989,6 @@ internal sealed class McpSourceApi
     {
         _session = session;
     }
-
-    /// <summary>Manages the original trusted CLI host's live IDE client on the canonical session graph. Requires the private host capability and original session ownership; remote peers cannot confer first-party trust.</summary>
-    /// <param name="operation">The operation to apply to the original host's IDE bridge.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Result of an original-host IDE operation.</returns>
-    internal async Task<SessionMcpSourceIdeClientResult> IdeClientAsync(McpIdeClientOperation operation, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(operation);
-        _session.ThrowIfDisposed();
-
-        var request = new SessionMcpSourceIdeClientRequest { SessionId = _session.SessionId, Operation = operation };
-        return await CopilotClient.InvokeRpcAsync<SessionMcpSourceIdeClientResult>(_session.Rpc, "session.mcpSource.ideClient", [request], cancellationToken);
-    }
 }
 
 /// <summary>Provides session-scoped Research APIs.</summary>
@@ -87361,14 +81001,6 @@ internal sealed class ResearchApi
     {
         _session = session;
     }
-
-    /// <summary>Lists stored Markdown research reports from the bound session's authoritative state path. Preserves missing-directory, file-stat, timestamp, and stable ordering behavior without accepting a caller path or configuration.</summary>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>Stored Markdown reports, newest first, from the selected session.</returns>
-    internal async Task<ResearchListReportsResult> ListReportsAsync(CancellationToken cancellationToken = default)
-    {
-        return await SessionRpc.InvokeSessionOnlyAsync<ResearchListReportsResult>(_session, "session.research.listReports", cancellationToken);
-    }
 }
 
 /// <summary>Provides session-scoped GitHub APIs.</summary>
@@ -87380,22 +81012,6 @@ internal sealed class GitHubApi
     internal GitHubApi(CopilotSession session)
     {
         _session = session;
-    }
-
-    /// <summary>Creates a secret GitHub gist with the bound session's renewable credential owner and existing account restrictions. Preserves session, research, debug, and prompt-mode export errors without returning credentials.</summary>
-    /// <param name="files">File names mapped to their text content.</param>
-    /// <param name="description">The description that GitHub stores with the gist.</param>
-    /// <param name="useCase">The purpose that selects account restrictions and error messages.</param>
-    /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests. The default is <see cref="CancellationToken.None"/>.</param>
-    /// <returns>The URL returned by GitHub after it creates the secret gist.</returns>
-    internal async Task<GitHubCreateSecretGistResult> CreateSecretGistAsync(IDictionary<string, GitHubSecretGistFile> files, string description, GitHubSecretGistUseCase useCase, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(files);
-        ArgumentNullException.ThrowIfNull(description);
-        _session.ThrowIfDisposed();
-
-        var request = new GitHubCreateSecretGistRequest { SessionId = _session.SessionId, Files = files, Description = description, UseCase = useCase };
-        return await CopilotClient.InvokeRpcAsync<GitHubCreateSecretGistResult>(_session.Rpc, "session.github.createSecretGist", [request], cancellationToken);
     }
 }
 

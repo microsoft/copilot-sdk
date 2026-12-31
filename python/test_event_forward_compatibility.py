@@ -56,6 +56,7 @@ from copilot.session_events import (
     SandboxManagedControl,
     SandboxOutcome,
     SandboxPlatform,
+    SessionAutoModeResolvedData,
     SessionAutoTierSwitchFailedData,
     SessionCompactionCompleteData,
     SessionEvent,
@@ -216,6 +217,19 @@ class TestEventForwardCompatibility:
             assert event.to_dict()["maxToolTurns"] == 3
         assert turn.to_dict()["parentToolCallId"] == "parent"
         assert turn.to_dict()["toolTurnBudget"] == {"limit": 3, "used": 1}
+
+    def test_chosen_model_name_does_not_shift_existing_positional_auto_resolution_arguments(self):
+        resolved = SessionAutoModeResolvedData(
+            "model", None, None, None, None, 0.5, chosen_model_name="Model Name"
+        )
+        data = resolved.to_dict()
+        assert data["chosenShortfall"] == 0.5
+        assert data["chosenModelName"] == "Model Name"
+        assert SessionAutoModeResolvedData.from_dict(data).chosen_model_name == "Model Name"
+        assert (
+            SessionAutoModeResolvedData.from_dict({"chosenModel": "model"}).chosen_model_name
+            is None
+        )
 
     def test_usage_counts_do_not_shift_existing_positional_event_arguments(self):
         agents = {}

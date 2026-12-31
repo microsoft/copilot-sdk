@@ -713,6 +713,8 @@ type SessionAutoModeResolvedData struct {
 	CategoryScores map[string]float64 `json:"categoryScores,omitzero"`
 	// The concrete model the session will use after any intent refinement
 	ChosenModel string `json:"chosenModel"`
+	// Display name of `chosenModel` from Copilot's model catalog, so clients can name a model their own model list does not include (such as one Auto routes to but the picker omits). Absent when no usable name is known; clients should then fall back to `chosenModel`.
+	ChosenModelName *string `json:"chosenModelName,omitempty"`
 	// The chosen model's score shortfall relative to the top candidate
 	ChosenShortfall *float64 `json:"chosenShortfall,omitempty"`
 	// Classifier confidence for the predicted label, when available

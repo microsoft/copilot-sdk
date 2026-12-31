@@ -1135,6 +1135,7 @@ class SessionAutoModeResolvedData(_Record["SessionAutoModeResolvedData"]):
     available_models: list[str] | None = None
     candidate_models: list[str] | None = None
     category_scores: dict[str, float] | None = None
+    chosen_model_name: str | None = field(default=None, kw_only=True)
     chosen_shortfall: float | None = None
     confidence: float | None = None
     end_to_end_latency_ms: float | None = None

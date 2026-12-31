@@ -42,6 +42,8 @@ public final class SessionAutoModeResolvedEvent extends SessionEvent {
     public record SessionAutoModeResolvedEventData(
         /** The concrete model the session will use after any intent refinement */
         @JsonProperty("chosenModel") String chosenModel,
+        /** Display name of `chosenModel` from Copilot's model catalog, so clients can name a model their own model list does not include (such as one Auto routes to but the picker omits). Absent when no usable name is known; clients should then fall back to `chosenModel`. */
+        @JsonProperty("chosenModelName") String chosenModelName,
         /** The effective Auto routing preference at publication, including managed defaults. Recorded so resume can distinguish an unchanged preference from a tier switch. Absent when no preference is known or in older session histories. */
         @JsonProperty("autoTier") AutoTier autoTier,
         /** Coarse request-difficulty bucket, for explaining why a model was chosen ("picked X because this looks like high-reasoning work") */
@@ -101,6 +103,7 @@ public final class SessionAutoModeResolvedEvent extends SessionEvent {
         public static final class Builder {
             private Builder() {}
             private String chosenModel;
+            private String chosenModelName;
             private AutoTier autoTier;
             private AutoModeResolvedReasoningBucket reasoningBucket;
             private Map<String, Double> categoryScores;
@@ -128,6 +131,18 @@ public final class SessionAutoModeResolvedEvent extends SessionEvent {
             @com.microsoft.copilot.CopilotExperimental
             public Builder chosenModel(String value) {
                 this.chosenModel = value;
+                return this;
+            }
+
+            /**
+             * Sets the {@code chosenModelName} property.
+             * @param value the property value
+             * @return this builder
+             * @since 2.0.0
+             */
+            @com.microsoft.copilot.CopilotExperimental
+            public Builder chosenModelName(String value) {
+                this.chosenModelName = value;
                 return this;
             }
 
@@ -342,8 +357,9 @@ public final class SessionAutoModeResolvedEvent extends SessionEvent {
              * @since 2.0.0
              */
             public SessionAutoModeResolvedEventData build() {
-                return new SessionAutoModeResolvedEventData(WireJson.required(chosenModel, "chosenModel"), autoTier, reasoningBucket, categoryScores, predictedLabel, confidence, candidateModels,
-                        routingMethod, availableModels, fallback, fallbackReason, selectionReason, stickyOverride, routerLatencyMs, endToEndLatencyMs, chosenShortfall, hasImage, escalation);
+                return new SessionAutoModeResolvedEventData(WireJson.required(chosenModel, "chosenModel"), chosenModelName, autoTier, reasoningBucket, categoryScores, predictedLabel, confidence,
+                        candidateModels, routingMethod, availableModels, fallback, fallbackReason, selectionReason, stickyOverride, routerLatencyMs, endToEndLatencyMs, chosenShortfall, hasImage,
+                        escalation);
             }
         }
     }

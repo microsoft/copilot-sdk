@@ -7181,6 +7181,8 @@ experimental_wire! { wire_struct;
         "categoryScores" if is_none => pub category_scores: Option<HashMap<String, f64>>,
         /// The concrete model the session will use after any intent refinement
         "chosenModel" => pub chosen_model: String,
+        /// Display name of `chosenModel` from Copilot's model catalog, so clients can name a model their own model list does not include (such as one Auto routes to but the picker omits). Absent when no usable name is known; clients should then fall back to `chosenModel`.
+        "chosenModelName" if is_none => pub chosen_model_name: Option<String>,
         /// The chosen model's score shortfall relative to the top candidate
         "chosenShortfall" if is_none => pub chosen_shortfall: Option<f64>,
         /// Classifier confidence for the predicted label, when available

@@ -14850,6 +14850,10 @@ export interface AutoModeResolvedData {
    */
   chosenModel: string;
   /**
+   * Display name of `chosenModel` from Copilot's model catalog, so clients can name a model their own model list does not include (such as one Auto routes to but the picker omits). Absent when no usable name is known; clients should then fall back to `chosenModel`.
+   */
+  chosenModelName?: string;
+  /**
    * The chosen model's score shortfall relative to the top candidate
    */
   chosenShortfall?: number;
